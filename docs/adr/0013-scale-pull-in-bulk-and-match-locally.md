@@ -1,0 +1,19 @@
+# Scale phase: Sync everything that changed and match locally, not per Product
+
+Done last, after the testing phase works end to end with a handful of Products.
+
+In the testing phase each Source is queried per Product (OSV by package, NVD by CPE), which is the simplest approach for a handful of Products. It does not survive thousands. At NVD's keyless limit, one pass over 3,000 CPEs takes 5 hours, and 30 minutes even with a key. At GitHub's keyless limit of 60 requests per hour, the same pass takes 50 hours.
+
+In the scale phase each Source instead syncs everything that changed since its cursor, whichever Product it affects:
+
+- OSV: each ecosystem's `modified_id.csv` and zip export.
+- NVD: `lastModStartDate` and `lastModEndDate` windows of at most 120 days.
+- Wordfence: the full feed.
+- CISA KEV: the single JSON file.
+
+The matcher (ADR-0005) then links new Advisories to Products locally by Identifier. The cost of a Sync then depends on how many vulnerabilities changed, not on how many Products are watched.
+
+## Consequences
+
+- The database holds Advisories for Products nobody watches: hundreds of thousands of records. Plan for gigabytes of storage, not megabytes.
+- To keep this change cheap, the testing phase already keeps Syncs and matching as separate steps behind the same Source interface. Moving to bulk Syncs then replaces the adapters without touching anything that calls them.
