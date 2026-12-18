@@ -1,5 +1,6 @@
 # Catalog seed files
 
-The Catalog (Categories and the Products in them) lives in the database (ADR-0004). These YAML files seed it and are the way to bulk-import Products. Re-importing a file is safe: Products are keyed by their Identifiers.
+The Categories and Products to watch.
 
-`starter.yaml` is the small set used for testing.
+- **Testing phase:** these YAML files are the source of truth and are loaded into the database when the server starts (ADR-0004). `starter.yaml` is the small set used for testing.
+- **Scale phase, done last:** the database becomes the source of truth, and these files become a format for bulk import and export (ADR-0012). Importing a file again is safe, because Products are keyed by their Identifiers.

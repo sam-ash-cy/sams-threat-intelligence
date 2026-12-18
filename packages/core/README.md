@@ -11,5 +11,5 @@ src/
   ingest/        Sync runs, cursors, rate limiting, conditional requests
   matching/      Links Advisories to Products by Identifier (ADR-0005)
   catalog/       Loading and validating catalog seed files
-  store/         Database schema and repositories (ADR-0010)
+  store/         Database schema and repositories (ADR-0009)
 ```

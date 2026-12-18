@@ -19,6 +19,11 @@ catalog          YAML seed files for Categories and Products
 docs/adr         Architecture decision records
 ```
 
+## Roadmap
+
+1. **Testing phase:** a handful of Products from `catalog/starter.yaml`, Sources queried per Product, and the dashboard working end to end. ADRs 0001 to 0011.
+2. **Scale phase, done last:** thousands of Products, the Catalog moved into the database, and Sources synced in bulk and matched locally. ADRs 0012 and 0013.
+
 ## Requirements
 
 Node 22 or later. npm workspaces, no other tooling.
