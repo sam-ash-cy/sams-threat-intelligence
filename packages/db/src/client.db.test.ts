@@ -1,0 +1,77 @@
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { Secret } from "@sti/core";
+import { SQL } from "bun";
+import { count } from "drizzle-orm";
+import { loadCatalog } from "./catalog/load.ts";
+import { readCatalogFile } from "./catalog/read.ts";
+import { openDb } from "./client.ts";
+import { products } from "./schema.ts";
+
+const STARTER = `${import.meta.dir}/../../../catalog/starter.yaml`;
+
+describe("PGlite on disk", () => {
+  const dirs: string[] = [];
+  afterAll(async () => {
+    for (const dir of dirs) await rm(dir, { recursive: true, force: true });
+  });
+
+  test("creates its folder, migrates repeatedly and keeps data across restarts", async () => {
+    const dir = await mkdtemp(`${tmpdir()}/sti-pglite-`);
+    dirs.push(dir);
+    const dataDir = `${dir}/nested/pglite`;
+
+    const first = await openDb({ kind: "pglite", dataDir });
+    await first.migrate();
+    await first.migrate();
+    await loadCatalog(first.db, await readCatalogFile(STARTER));
+    await first.close();
+
+    const second = await openDb({ kind: "pglite", dataDir });
+    const [row] = await second.db.select({ n: count() }).from(products);
+    expect(row?.n).toBe(5);
+    await second.close();
+  }, 30_000);
+});
+
+/**
+ * The hosted driver against a real Postgres server. Runs when TEST_DATABASE_URL
+ * points at a server where the user may create databases (CI provides one).
+ * Each run creates and drops its own database.
+ */
+const serverUrl = process.env["TEST_DATABASE_URL"];
+
+describe.skipIf(serverUrl === undefined || serverUrl === "")("Postgres server via Bun.sql", () => {
+  // Generated here, never from input, so it is safe in the DDL below.
+  const name = `sti_test_${crypto.randomUUID().replaceAll("-", "")}`;
+  const admin = new SQL(serverUrl ?? "");
+  const url = new URL(serverUrl ?? "postgres://localhost");
+  url.pathname = `/${name}`;
+
+  afterAll(async () => {
+    await admin.unsafe(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+    await admin.close();
+  });
+
+  test("migrates and loads the starter catalog idempotently", async () => {
+    await admin.unsafe(`CREATE DATABASE ${name}`);
+    const handle = await openDb({
+      kind: "postgres",
+      url: new Secret(url.toString()),
+      maxConnections: 2,
+    });
+    try {
+      await handle.migrate();
+      await handle.migrate();
+      const catalog = await readCatalogFile(STARTER);
+      await loadCatalog(handle.db, catalog);
+      const second = await loadCatalog(handle.db, catalog);
+      expect(second.products).toEqual({ created: 0, updated: 0, unchanged: 5 });
+      const [row] = await handle.db.select({ n: count() }).from(products);
+      expect(row?.n).toBe(5);
+    } finally {
+      await handle.close();
+    }
+  }, 30_000);
+});

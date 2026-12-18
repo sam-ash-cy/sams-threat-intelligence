@@ -1,0 +1,201 @@
+import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import type { Catalog } from "@sti/core";
+import { aCatalog, aProduct, cpe, githubRepo, keyword, pkg } from "@sti/testing";
+import { asc, sql } from "drizzle-orm";
+import type { Database } from "../client.ts";
+import { schema } from "../index.ts";
+import { createTestDb } from "../testing.ts";
+import { CatalogConflictError, loadCatalog } from "./load.ts";
+import { readCatalogFile } from "./read.ts";
+
+const handle = await createTestDb();
+const db: Database = handle.db;
+afterAll(() => handle.close());
+
+beforeEach(async () => {
+  // One database per file; each test starts from empty Catalog tables.
+  await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
+});
+
+/** Every Catalog row, including IDs and timestamps, in a stable order. */
+async function snapshot() {
+  return {
+    categories: await db.select().from(schema.categories).orderBy(asc(schema.categories.id)),
+    products: await db.select().from(schema.products).orderBy(asc(schema.products.id)),
+    links: await db
+      .select()
+      .from(schema.productCategories)
+      .orderBy(asc(schema.productCategories.productId), asc(schema.productCategories.categoryId)),
+    identifiers: await db.select().from(schema.identifiers).orderBy(asc(schema.identifiers.id)),
+    feeds: await db.select().from(schema.productFeeds).orderBy(asc(schema.productFeeds.id)),
+  };
+}
+
+const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
+
+describe("loading the starter catalog", () => {
+  test("creates every Product, Category, Identifier and feed", async () => {
+    const summary = await loadCatalog(db, await readCatalogFile(STARTER));
+    expect(summary.products).toEqual({ created: 5, updated: 0, unchanged: 0 });
+    expect(summary.categories).toEqual({ created: 4, updated: 0, unchanged: 0 });
+    const rows = await snapshot();
+    expect(rows.products.map((p) => p.name)).toEqual([
+      "PHP",
+      "WordPress",
+      "Elementor",
+      "Laravel",
+      "Drupal",
+    ]);
+    expect(rows.identifiers).toHaveLength(10);
+    expect(rows.feeds).toHaveLength(3);
+    expect(rows.links).toHaveLength(5);
+  });
+
+  test("is idempotent: a second load changes no row, ID or timestamp", async () => {
+    const catalog = await readCatalogFile(STARTER);
+    await loadCatalog(db, catalog);
+    const before = await snapshot();
+    const summary = await loadCatalog(db, catalog);
+    expect(await snapshot()).toEqual(before);
+    expect(summary).toEqual({
+      categories: { created: 0, updated: 0, unchanged: 4 },
+      products: { created: 0, updated: 0, unchanged: 5 },
+      identifiers: { added: 0, removed: 0 },
+      feeds: { added: 0, removed: 0 },
+      links: { added: 0, removed: 0 },
+    });
+  });
+});
+
+describe("loading an edited catalog", () => {
+  const laravel = () =>
+    aProduct()
+      .named("Laravel")
+      .inCategories("php-frameworks")
+      .withIdentifier(pkg("Packagist", "laravel/framework"), githubRepo("laravel/framework"))
+      .withFeed("https://github.com/laravel/framework/releases.atom");
+
+  test("adds and removes Identifiers but keeps the IDs of those that stay", async () => {
+    await loadCatalog(db, aCatalog().withProduct(laravel()).build());
+    const [kept] = (await snapshot()).identifiers.filter((i) => i.kind === "package");
+
+    const edited = laravel().build();
+    await loadCatalog(db, {
+      categories: [{ slug: "php-frameworks", name: "php-frameworks" }],
+      products: [
+        {
+          ...edited,
+          identifiers: [pkg("Packagist", "laravel/framework"), cpe("cpe:2.3:a:laravel:laravel")],
+        },
+      ],
+    });
+
+    const identifiers = (await snapshot()).identifiers;
+    expect(identifiers.map((i) => `${i.kind} ${i.value}`).sort()).toEqual([
+      "cpe cpe:2.3:a:laravel:laravel",
+      "package Packagist:laravel/framework",
+    ]);
+    expect(identifiers.find((i) => i.kind === "package")?.id).toBe(kept?.id as number);
+  });
+
+  test("moves a Product between Categories and renames it in place", async () => {
+    await loadCatalog(db, aCatalog().withProduct(laravel()).build());
+    const before = await snapshot();
+    const summary = await loadCatalog(
+      db,
+      aCatalog()
+        .withProduct(laravel().named("Laravel").withSlug("laravel").inCategories("web-frameworks"))
+        .build(),
+    );
+    const after = await snapshot();
+    expect(after.products).toHaveLength(1);
+    expect(after.products[0]?.id).toBe(before.products[0]?.id as number);
+    expect(summary.links).toEqual({ added: 1, removed: 0 });
+
+    const renamed = await loadCatalog(db, {
+      categories: [],
+      products: [{ ...laravel().build(), name: "Laravel Framework", categories: [] }],
+    });
+    expect(renamed.products).toEqual({ created: 0, updated: 1, unchanged: 0 });
+    expect(renamed.links.removed).toBe(2);
+    const final = await snapshot();
+    expect(final.products[0]?.name).toBe("Laravel Framework");
+    expect(final.products[0]?.updatedAt.getTime()).toBeGreaterThan(
+      before.products[0]?.updatedAt.getTime() ?? Number.POSITIVE_INFINITY,
+    );
+    expect(final.links).toEqual([]);
+    expect(final.feeds).toHaveLength(1);
+  });
+
+  test("moves an Identifier and a feed from one Product to another in one load", async () => {
+    const feed = "https://example.org/feed.xml";
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withProduct(aProduct().named("A").withIdentifier(cpe("cpe:2.3:a:x:x")).withFeed(feed))
+        .build(),
+    );
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withProduct(aProduct().named("A"))
+        .withProduct(aProduct().named("B").withIdentifier(cpe("cpe:2.3:a:x:x")).withFeed(feed))
+        .build(),
+    );
+    const rows = await snapshot();
+    const b = rows.products.find((p) => p.name === "B");
+    expect(rows.identifiers.map((i) => i.productId)).toEqual([b?.id as number]);
+    expect(rows.feeds.map((f) => f.productId)).toEqual([b?.id as number]);
+  });
+
+  test("refuses an Identifier owned by a Product that is not in the file", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withProduct(aProduct().named("A").withIdentifier(cpe("cpe:2.3:a:x:x")))
+        .build(),
+    );
+    const other: Catalog = aCatalog()
+      .withProduct(aProduct().named("B").withIdentifier(cpe("cpe:2.3:a:x:x")))
+      .build();
+    expect(loadCatalog(db, other)).rejects.toThrow(
+      'cpe cpe:2.3:a:x:x on Product "B": already belongs to Product "A" in the database',
+    );
+    expect(loadCatalog(db, other)).rejects.toBeInstanceOf(CatalogConflictError);
+  });
+
+  test("refuses a feed owned by a Product that is not in the file, and changes nothing", async () => {
+    const feed = "https://example.org/feed.xml";
+    await loadCatalog(db, aCatalog().withProduct(aProduct().named("A").withFeed(feed)).build());
+    const before = await snapshot();
+    await expect(
+      loadCatalog(db, aCatalog().withProduct(aProduct().named("B").withFeed(feed)).build()),
+    ).rejects.toThrow(/already belongs to Product "A"/);
+    expect(await snapshot()).toEqual(before); // the transaction rolled back
+  });
+
+  test("lets two Products share a keyword", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withProduct(aProduct().named("A").withIdentifier(keyword("cms")))
+        .withProduct(aProduct().named("B").withIdentifier(keyword("cms")))
+        .build(),
+    );
+    expect((await snapshot()).identifiers).toHaveLength(2);
+  });
+
+  test("loads an empty Catalog", async () => {
+    const summary = await loadCatalog(db, { categories: [], products: [] });
+    expect(summary.products).toEqual({ created: 0, updated: 0, unchanged: 0 });
+  });
+
+  test("refuses a Product in a Category that does not exist", async () => {
+    expect(
+      loadCatalog(db, {
+        categories: [],
+        products: [{ ...aProduct().named("X").build(), categories: ["missing"] }],
+      }),
+    ).rejects.toThrow(/Category "missing", which does not exist/);
+  });
+});

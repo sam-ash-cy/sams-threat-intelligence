@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "files": {
+    "packages/db/src/client.db.test.ts": 6764,
+    "packages/db/src/catalog/load.db.test.ts": 3904,
+    "packages/db/src/schema.db.test.ts": 3581,
+    "packages/db/src/client.test.ts": 461,
+    "packages/core/src/domain/identifier.test.ts": 197,
+    "packages/core/src/catalog/parse.test.ts": 166,
+    "packages/core/src/config/env.test.ts": 132,
+    "packages/db/src/catalog/read.test.ts": 111,
+    "packages/testing/src/builders.test.ts": 99,
+    "packages/testing/src/network.test.ts": 41,
+    "scripts/coverage.test.ts": 14,
+    "packages/core/src/security/url.test.ts": 12,
+    "packages/core/src/domain/advisory.test.ts": 7,
+    "packages/core/src/domain/slug.test.ts": 6,
+    "packages/core/src/domain/source.test.ts": 5
+  }
+}

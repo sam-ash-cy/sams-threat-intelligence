@@ -1,0 +1,252 @@
+/**
+ * The database schema (ADR-0020). One TypeScript definition gives the row types
+ * and, through drizzle-kit, the committed SQL migrations in ../migrations.
+ *
+ * Wave 1 only writes the Catalog tables. The rest are laid down now, lean, so
+ * later waves add code rather than reshape storage: Sources and Sync cursors
+ * (ADR-0008, ADR-0013), raw Source Records (ADR-0007), Advisories and Aliases
+ * (ADR-0007), Matches with their tier (ADR-0005) and Bulletins (ADR-0012).
+ *
+ * Conventions: identity primary keys, timestamptz everywhere, a unique
+ * constraint on every natural key so that every write can be an idempotent upsert.
+ */
+import { IDENTIFIER_KINDS, MATCH_TIERS, ROUTES, SEVERITIES } from "@sti/core";
+import { sql } from "drizzle-orm";
+import {
+  bigint,
+  check,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+
+const createdAt = () =>
+  timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow();
+const tsz = (name: string) => timestamp(name, { withTimezone: true, mode: "date" });
+
+/** Builds `col IN ('a', 'b')` for a check constraint from a TypeScript list. */
+const oneOf = (column: string, values: readonly string[]) =>
+  sql.raw(`${column} IN (${values.map((v) => `'${v.replaceAll("'", "''")}'`).join(", ")})`);
+
+// ---------------------------------------------------------------- Catalog
+
+export const categories = pgTable("categories", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull().unique(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const products = pgTable("products", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** Many-to-many: a Product sits in any number of flat Categories (ADR-0004). */
+export const productCategories = pgTable(
+  "product_categories",
+  {
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.categoryId] }),
+    index("product_categories_category_idx").on(t.categoryId),
+  ],
+);
+
+export const identifiers = pgTable(
+  "identifiers",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: IDENTIFIER_KINDS }).notNull(),
+    /** Canonical lookup key from `identifierKey()` in @sti/core. */
+    value: text("value").notNull(),
+    /** The Identifier as written, e.g. { ecosystem, name } or { vendor, product }. */
+    data: jsonb("data").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check("identifiers_kind_check", oneOf("kind", IDENTIFIER_KINDS)),
+    // Also serves lookups by product_id, its leading column.
+    uniqueIndex("identifiers_product_kind_value_uq").on(t.productId, t.kind, t.value),
+    // An exact or name Identifier names one Product only; keywords may be shared (ADR-0005).
+    uniqueIndex("identifiers_kind_value_uq").on(t.kind, t.value).where(sql`kind <> 'keyword'`),
+  ],
+);
+
+/** RSS/Atom feeds; each belongs to exactly one Product (ADR-0012). */
+export const productFeeds = pgTable(
+  "product_feeds",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    url: text("url").notNull().unique(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("product_feeds_product_idx").on(t.productId)],
+);
+
+// ---------------------------------------------------------------- Fetching
+
+/** One outside provider of data, e.g. "osv" or "feed:<url>" (ADR-0013). */
+export const sources = pgTable(
+  "sources",
+  {
+    id: text("id").primaryKey(),
+    route: text("route", { enum: ROUTES }).notNull(),
+    createdAt: createdAt(),
+  },
+  () => [check("sources_route_check", oneOf("route", ROUTES))],
+);
+
+/** Where each Source's last successful Sync stopped, plus health (ADR-0008). */
+export const syncCursors = pgTable("sync_cursors", {
+  sourceId: text("source_id")
+    .primaryKey()
+    .references(() => sources.id, { onDelete: "cascade" }),
+  cursor: jsonb("cursor"),
+  etag: text("etag"),
+  lastModified: text("last_modified"),
+  lastAttemptAt: tsz("last_attempt_at"),
+  lastSuccessAt: tsz("last_success_at"),
+  lastError: text("last_error"),
+  updatedAt: updatedAt(),
+});
+
+// ---------------------------------------------------------------- Intelligence
+
+export const advisories = pgTable(
+  "advisories",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    /** The ID shown: the CVE when there is one (ADR-0007). */
+    displayId: text("display_id").notNull().unique(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    cvssScore: numeric("cvss_score", { precision: 3, scale: 1 }),
+    cvssVersion: text("cvss_version"),
+    severity: text("severity", { enum: SEVERITIES }).notNull().default("unscored"),
+    /** Affected version ranges exactly as published (ADR-0011). */
+    affected: jsonb("affected").notNull().default(sql`'[]'::jsonb`),
+    publishedAt: tsz("published_at"),
+    modifiedAt: tsz("modified_at"),
+    firstSeenAt: tsz("first_seen_at").notNull().defaultNow(),
+    /** Set only from CISA KEV (ADR-0007). */
+    exploitedAt: tsz("exploited_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check("advisories_severity_check", oneOf("severity", SEVERITIES)),
+    check("advisories_cvss_range_check", sql`cvss_score IS NULL OR cvss_score BETWEEN 0 AND 10`),
+    // "Newest" means published date (ADR-0008).
+    index("advisories_published_idx").on(t.publishedAt.desc().nullsLast()),
+  ],
+);
+
+/** Every ID an Advisory is known by. An Alias names one Advisory (ADR-0007). */
+export const aliases = pgTable(
+  "aliases",
+  {
+    alias: text("alias").primaryKey(),
+    advisoryId: integer("advisory_id")
+      .notNull()
+      .references(() => advisories.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+  },
+  (t) => [index("aliases_advisory_idx").on(t.advisoryId)],
+);
+
+/** One item exactly as a Source returned it, kept raw so merges can be rebuilt (ADR-0007). */
+export const sourceRecords = pgTable(
+  "source_records",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    externalId: text("external_id").notNull(),
+    payload: jsonb("payload").notNull(),
+    /** SHA-256 of the payload, to skip rewrites when nothing changed. */
+    contentHash: text("content_hash").notNull(),
+    advisoryId: integer("advisory_id").references(() => advisories.id, { onDelete: "set null" }),
+    modifiedAt: tsz("modified_at"),
+    fetchedAt: tsz("fetched_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("source_records_source_external_uq").on(t.sourceId, t.externalId),
+    index("source_records_advisory_idx").on(t.advisoryId),
+  ],
+);
+
+/** A Match: an Advisory affects a Product, at a tier (ADR-0005). */
+export const advisoryProducts = pgTable(
+  "advisory_products",
+  {
+    advisoryId: integer("advisory_id")
+      .notNull()
+      .references(() => advisories.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    tier: text("tier", { enum: MATCH_TIERS }).notNull(),
+    /** Which Identifier matched; kept null if that Identifier is later removed. */
+    identifierId: integer("identifier_id").references(() => identifiers.id, {
+      onDelete: "set null",
+    }),
+    matchedAt: tsz("matched_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.advisoryId, t.productId] }),
+    check("advisory_products_tier_check", oneOf("tier", MATCH_TIERS)),
+    index("advisory_products_product_idx").on(t.productId, t.tier),
+  ],
+);
+
+/** A post from a Product's feed. Never has a severity (ADR-0012). */
+export const bulletins = pgTable(
+  "bulletins",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    /** The feed item's guid or link. */
+    externalId: text("external_id").notNull(),
+    title: text("title").notNull(),
+    url: text("url").notNull(),
+    /** Plain text only; feed HTML is stripped before storing (ADR-0022). */
+    summary: text("summary").notNull().default(""),
+    publishedAt: tsz("published_at"),
+    firstSeenAt: tsz("first_seen_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("bulletins_source_external_uq").on(t.sourceId, t.externalId),
+    index("bulletins_product_published_idx").on(t.productId, t.publishedAt.desc().nullsLast()),
+  ],
+);
