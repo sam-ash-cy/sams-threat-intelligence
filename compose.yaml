@@ -1,0 +1,36 @@
+# Optional local Postgres server, the same engine the hosted site uses (ADR-0020).
+#
+# You do not need this for everyday work: without DATABASE_URL the app and the
+# tests use PGlite, in-process, with nothing to install. Use it to try the
+# hosted driver (Bun.sql) locally:
+#
+#   bun run pg:up                       # start Postgres on 127.0.0.1:5432
+#   bun run test:pg                     # run the Postgres-server tests against it
+#   DATABASE_URL=postgres://sti:sti@127.0.0.1:5432/sti bun run catalog:load
+#   bun run pg:down                     # stop it (data is kept in a volume)
+#
+# The credentials below are for this local, loopback-only container. Never
+# reuse them anywhere else (ADR-0022).
+name: sams-threat-intelligence
+
+services:
+  postgres:
+    # Pinned by digest so every machine and CI run the same image (ADR-0022).
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_USER: sti
+      POSTGRES_PASSWORD: sti
+      POSTGRES_DB: sti
+    ports:
+      # Bound to loopback only, so the database is not reachable from the network.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sti -d sti"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:
