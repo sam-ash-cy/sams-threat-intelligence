@@ -19,8 +19,12 @@ The full set of Products and Categories being watched.
 _Avoid_: Watchlist, config
 
 **Identifier**:
-A precise name for a Product in an outside system: a CPE, a package (ecosystem plus name), a WordPress plugin or theme slug, or a GitHub repository.
+A precise name for a Product in an outside system: a package (ecosystem plus name), a CPE, a WordPress plugin or theme slug, a GitHub repository, or a vendor and product name pair as written in CVE records.
 _Avoid_: Key, ID on its own
+
+**Coverage**:
+Which Sources are currently able to report on a Product. A Product with no working Source is "not covered".
+_Avoid_: Support, monitoring
 
 ### Fetching
 
@@ -51,9 +55,31 @@ One of the IDs an Advisory is known by, such as a CVE, GHSA or PKSA ID.
 _Avoid_: Reference
 
 **Match**:
-The link between an Advisory and a Product it affects, with a confidence: by Identifier or by keyword.
+The link between an Advisory and a Product it affects, with its tier: exact (by package, CPE, slug or repository), name (by vendor and product name) or possible (by keyword).
 _Avoid_: Hit, mapping
+
+**Bulletin**:
+A post from a vendor or project feed, such as a release announcement, attached to the Product whose feed it came from. It is not an Advisory and has no severity.
+_Avoid_: News, post, article
 
 **Exploited**:
 Describes an Advisory listed in CISA's Known Exploited Vulnerabilities catalog.
 _Avoid_: Active, critical, zero-day
+
+### People
+
+**Admin**:
+The one person who curates the Catalog, approves Suggestions and watches Source health.
+_Avoid_: Owner, moderator
+
+**Visitor**:
+Anyone using the public site. Visitors have no account.
+_Avoid_: User, customer, member
+
+**Follow**:
+A Visitor's choice to keep a Product in their personal Following view, stored only in their own browser.
+_Avoid_: Subscribe, watch, star
+
+**Suggestion**:
+A Visitor's request to add a Product to the Catalog, waiting for the Admin.
+_Avoid_: Request, submission
