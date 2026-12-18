@@ -18,3 +18,7 @@ The matcher (ADR-0005) then links new Advisories to Products locally by Identifi
 
 - The database holds Advisories for Products nobody watches: hundreds of thousands of records. Plan for gigabytes of storage, not megabytes.
 - No interface changes: the Source interface (ADR-0013) already takes a cursor and treats the requested Identifiers as optional, so moving to bulk Syncs means new adapters, not changes to the runner, the matcher or the UI.
+
+## Security
+
+Bulk downloads (zips, CSVs) are streamed with size limits, checked against zip bombs and path traversal, and validated record by record. See ADR-0022.

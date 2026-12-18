@@ -5,3 +5,7 @@ The thing being watched is a **Product** (PHP, WordPress, the Elementor plugin, 
 The first sketch made Category the unit that owned its Sources. That was dropped because two Categories sharing a Product would fetch and store the same data twice, and it breaks down once a Category holds many Products.
 
 There is one shared Catalog, curated by the Admin (ADR-0015). During the testing phase it is written in `catalog/*.yaml` and loaded into the database when the server starts. ADR-0017 changes this for the scale phase.
+
+## Security
+
+Catalog files are untrusted input: strict zod schemas reject unknown keys, the file size is capped, and feed URLs must be public https URLs. See ADR-0022.

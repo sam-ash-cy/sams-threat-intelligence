@@ -8,3 +8,7 @@ Each Source declares whether its key is optional or required:
 - **Wordfence:** required, so it is skipped without one. WordPress plugin Products then rely on the CVE List: Wordfence files its CVEs there, and those records carry the plugin slug in their reference links (ADR-0005).
 
 The whole app must run end to end with no keys set.
+
+## Security
+
+Keys are read by `loadEnv` and wrapped in `Secret`, which never prints its value. `.env` is gitignored and Gitleaks scans every push. Rotation steps are in ADR-0022.

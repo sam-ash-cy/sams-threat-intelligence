@@ -4,14 +4,14 @@ Every Source adapter in `packages/core` implements the same interface. It is des
 
 ```ts
 interface Source {
-  id: string;                         // "osv", "nvd", "cve-list", "feed:<url>", ...
+  id: string; // "osv", "nvd", "cve-list", "feed:<url>", ...
   route: "aggregator" | "feed" | "keyed" | "scrape";
   key: "none" | "optional" | "required";
   rateLimit: { requests: number; perSeconds: number };
   sync(input: {
-    cursor: Cursor | null;            // where the last successful Sync stopped
-    identifiers: Identifier[];        // what the Catalog wants; bulk Sources ignore it
-    request: ConditionalFetch;        // shared fetch with ETag/Last-Modified and throttling
+    cursor: Cursor | null; // where the last successful Sync stopped
+    identifiers: Identifier[]; // what the Catalog wants; bulk Sources ignore it
+    request: ConditionalFetch; // shared fetch with ETag/Last-Modified and throttling
   }): AsyncIterable<SourceRecordDraft>; // the runner stores these and saves the new cursor
 }
 ```
@@ -20,3 +20,7 @@ Two rules come with it:
 
 - **A Source only fetches and translates.** It never decides which Product a record belongs to. The matcher does that afterwards from stored Source Records (ADR-0005, ADR-0007). The one exception is a feed, whose Bulletins belong to the Product that owns it (ADR-0012).
 - **Throttling, retries, conditional requests and cursor saving live in the shared runner,** so an adapter is a small, testable translation. Each adapter is tested against recorded real responses kept as files in the repository.
+
+## Security
+
+The runner, not each adapter, owns the host allow-list, timeouts, size limits and redirect checks. Tests use recorded responses and the test network guard blocks live calls (ADR-0021, ADR-0022).

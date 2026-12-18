@@ -14,3 +14,7 @@ NVD adds CPEs to few new CVEs. Of the 500 most recent CVEs NVD published between
 
 - Adding a Product means finding its Identifiers. The add and suggest screens look them up (NVD's CPE search, package names, CVE vendor and product names) instead of asking from memory.
 - Vendors spell names inconsistently. The Admin page lists recent CVEs that matched no Product but whose names come close to one, so missing name pairs get added.
+
+## Security
+
+The Identifier lookups on the add and suggest screens call fixed endpoints with the typed text as an encoded parameter; Visitor input never becomes a URL the server fetches (SSRF, ADR-0022).

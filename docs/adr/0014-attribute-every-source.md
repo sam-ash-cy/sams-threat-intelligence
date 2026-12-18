@@ -11,3 +11,7 @@ The site will be public (ADR-0015), so it republishes other organisations' data 
 ## Consequences
 
 The launch checklist for the public MVP includes re-reading each Source's terms. Adding a new Source means adding its terms to the About page in the same change.
+
+## Security
+
+Links to Sources open with `rel="noopener noreferrer"`. Attribution text comes from our own configuration, not from Source data. See ADR-0022.
