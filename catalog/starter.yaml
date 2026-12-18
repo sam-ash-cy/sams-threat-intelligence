@@ -1,0 +1,40 @@
+# Starter catalog for testing. Format described in ADR-0004 and ADR-0005.
+categories:
+  - name: Languages & runtimes
+  - name: CMS
+  - name: WordPress plugins
+  - name: PHP frameworks
+
+products:
+  - name: PHP
+    categories: [Languages & runtimes]
+    identifiers:
+      - cpe: "cpe:2.3:a:php:php"
+      - github-repo: php/php-src
+    feeds:
+      - https://www.php.net/releases/feed.php
+
+  - name: WordPress
+    categories: [CMS]
+    identifiers:
+      - cpe: "cpe:2.3:a:wordpress:wordpress"
+    feeds:
+      - https://wordpress.org/news/category/security/feed/
+
+  - name: Elementor
+    categories: [WordPress plugins]
+    identifiers:
+      - wordpress-plugin: elementor
+
+  - name: Laravel
+    categories: [PHP frameworks]
+    identifiers:
+      - package: { ecosystem: Packagist, name: laravel/framework }
+
+  - name: Drupal
+    categories: [CMS]
+    identifiers:
+      - cpe: "cpe:2.3:a:drupal:drupal"
+      - package: { ecosystem: Packagist, name: drupal/core }
+    feeds:
+      - https://www.drupal.org/security/rss.xml
