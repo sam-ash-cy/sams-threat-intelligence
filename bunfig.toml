@@ -1,0 +1,16 @@
+# Bun configuration (ADR-0019, ADR-0021, ADR-0022).
+
+[install]
+# Pin exact versions when adding dependencies; bun.lock is the source of truth.
+exact = true
+# Dependency lifecycle scripts never run unless the package is listed in
+# package.json "trustedDependencies", which is deliberately empty (ADR-0022).
+
+[test]
+# Blocks real network access in every test file (ADR-0021).
+preload = ["./packages/testing/src/preload.ts"]
+# Per-test timeout. DB tests get a fresh PGlite per file (ADR-0020).
+timeout = 10000
+# Coverage thresholds live in scripts/coverage.ts, which also merges CI shards.
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["**/cli/**", "**/node_modules/**"]

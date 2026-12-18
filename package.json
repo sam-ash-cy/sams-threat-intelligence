@@ -2,11 +2,38 @@
   "name": "sams-threat-intelligence",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
-  "engines": {
-    "node": ">=22"
+  "trustedDependencies": [],
+  "scripts": {
+    "setup": "bun install --frozen-lockfile && bun run catalog:load",
+    "check": "bun run lint && bun run typecheck && bun run test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "typecheck": "tsc --noEmit -p . && bun run --filter './packages/*' typecheck",
+    "test": "bun test",
+    "test:unit": "bun test --path-ignore-patterns='**/*.db.test.ts'",
+    "test:db": "bun test db.test",
+    "test:parallel": "bun test --parallel",
+    "test:pg": "TEST_DATABASE_URL=postgres://sti:sti@127.0.0.1:5432/sti bun test db.test",
+    "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov && bun scripts/coverage.ts coverage/lcov.info",
+    "test:timings": "bun test --parallel --timings=test-timings.json --update-timings",
+    "db:generate": "drizzle-kit generate --config packages/db/drizzle.config.ts",
+    "db:migrate": "bun packages/db/src/cli/migrate.ts",
+    "db:reset": "rm -rf data/pglite && bun run catalog:load",
+    "catalog:load": "bun packages/db/src/cli/load-catalog.ts",
+    "pg:up": "docker compose up -d --wait postgres",
+    "pg:down": "docker compose down",
+    "pg:psql": "docker compose exec postgres psql -U sti -d sti"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/bun": "1.4.5",
+    "drizzle-kit": "0.31.11",
+    "typescript": "7.1.2"
   }
 }
