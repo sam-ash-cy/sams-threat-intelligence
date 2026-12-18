@@ -1,3 +1,3 @@
 # @sti/web
 
-The dashboard: browse Categories, search Products and Advisories, add Products to the Catalog. It talks only to `@sti/server`, never to an outside source (ADR-0008).
+The website: Latest, Categories, Products, Advisories, Following, Suggest, About and Admin. Its design and pages are specified in ADR-0016. It talks only to `@sti/server`, never to an outside Source (ADR-0008).
