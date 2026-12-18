@@ -1,0 +1,44 @@
+# Starter catalog for testing. Identifier kinds are described in catalog/README.md and ADR-0005.
+categories:
+  - name: Languages & runtimes
+  - name: CMS
+  - name: WordPress plugins
+  - name: PHP frameworks
+
+products:
+  - name: PHP
+    categories: [Languages & runtimes]
+    identifiers:
+      - github-repo: php/php-src
+      - cve-name: { vendor: "PHP Group", product: "PHP" }
+      - cpe: "cpe:2.3:a:php:php"
+    feeds:
+      - https://www.php.net/releases/feed.php
+
+  - name: WordPress
+    categories: [CMS]
+    identifiers:
+      - cpe: "cpe:2.3:a:wordpress:wordpress"
+      # cve-name to be added from the first WordPress core CVE record we see
+    feeds:
+      - https://wordpress.org/news/category/security/feed/
+
+  - name: Elementor
+    categories: [WordPress plugins]
+    identifiers:
+      - wordpress-plugin: elementor
+
+  - name: Laravel
+    categories: [PHP frameworks]
+    identifiers:
+      - package: { ecosystem: Packagist, name: laravel/framework }
+      - github-repo: laravel/framework
+
+  - name: Drupal
+    categories: [CMS]
+    identifiers:
+      - package: { ecosystem: Packagist, name: drupal/core }
+      - cve-name: { vendor: "Drupal", product: "Drupal core" }
+      - cpe: "cpe:2.3:a:drupal:drupal"
+    feeds:
+      - https://www.drupal.org/security/rss.xml
