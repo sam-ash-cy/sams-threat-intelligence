@@ -1,0 +1,64 @@
+import { describe, expect, test } from "bun:test";
+import { EnvError, loadEnv } from "./env.ts";
+import { Secret } from "./secret.ts";
+
+const HASH = "$argon2id$v=19$m=65536,t=2,p=1$c2FsdA$aGFzaA";
+
+describe("loadEnv", () => {
+  test("runs with no keys at all (ADR-0010)", () => {
+    const env = loadEnv({});
+    expect(env.NODE_ENV).toBe("development");
+    expect(env.PGLITE_DATA_DIR).toBe("./data/pglite");
+    expect(env.DATABASE_URL).toBeUndefined();
+    expect(env.NVD_API_KEY).toBeUndefined();
+  });
+
+  test("treats empty values, as in .env.example, as unset", () => {
+    const env = loadEnv({ NVD_API_KEY: "", GITHUB_TOKEN: "  ", LOG_LEVEL: "" });
+    expect(env.NVD_API_KEY).toBeUndefined();
+    expect(env.GITHUB_TOKEN).toBeUndefined();
+    expect(env.LOG_LEVEL).toBe("info");
+  });
+
+  test("wraps keys in Secret", () => {
+    const env = loadEnv({ NVD_API_KEY: "nvd-key-123", ADMIN_PASSWORD_HASH: HASH });
+    expect(env.NVD_API_KEY).toBeInstanceOf(Secret);
+    expect(env.NVD_API_KEY?.reveal()).toBe("nvd-key-123");
+    expect(env.ADMIN_PASSWORD_HASH?.reveal()).toBe(HASH);
+  });
+
+  test("never echoes a value in its errors (ADR-0022)", () => {
+    const leaked = "postgres-password-should-not-appear";
+    let message = "";
+    try {
+      loadEnv({ DATABASE_URL: `mysql://u:${leaked}@db/x`, ADMIN_PASSWORD_HASH: leaked });
+    } catch (error) {
+      expect(error).toBeInstanceOf(EnvError);
+      message = (error as Error).message;
+    }
+    expect(message).toContain("DATABASE_URL");
+    expect(message).toContain("ADMIN_PASSWORD_HASH");
+    expect(message).not.toContain(leaked);
+  });
+
+  test("requires a Postgres server in production", () => {
+    expect(() => loadEnv({ NODE_ENV: "production" })).toThrow(/DATABASE_URL/);
+    const env = loadEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://h/db" });
+    expect(env.DATABASE_URL?.reveal()).toBe("postgres://h/db");
+  });
+
+  test("returns a frozen object", () => {
+    expect(Object.isFrozen(loadEnv({}))).toBeTrue();
+  });
+});
+
+describe("Secret", () => {
+  const secret = new Secret("s3cr3t");
+
+  test("is redacted in strings, JSON and console output", () => {
+    expect(String(secret)).toBe("[redacted]");
+    expect(`${secret}`).toBe("[redacted]");
+    expect(JSON.stringify({ key: secret })).toBe('{"key":"[redacted]"}');
+    expect(Bun.inspect({ key: secret })).not.toContain("s3cr3t");
+  });
+});

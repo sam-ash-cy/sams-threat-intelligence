@@ -1,0 +1,59 @@
+import { z } from "zod";
+import { Secret } from "./secret.ts";
+
+/**
+ * Server configuration from environment variables. Every key is optional: the
+ * app runs end to end with none set (ADR-0010). Secrets are wrapped in
+ * `Secret`, and validation errors name the variable but never echo its value
+ * (ADR-0022).
+ */
+
+/** Treats an empty string (as in `KEY=` in .env.example) as unset. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    schema.optional(),
+  );
+
+const secret = (schema: z.ZodString = z.string()) =>
+  optional(schema.transform((v) => new Secret(v)));
+
+export const envSchema = z.object({
+  NODE_ENV: optional(z.enum(["development", "test", "production"])).default("development"),
+  LOG_LEVEL: optional(z.enum(["debug", "info", "warn", "error"])).default("info"),
+  /** When set, the hosted Postgres server is used through Bun.sql; otherwise PGlite (ADR-0020). */
+  DATABASE_URL: secret(
+    z.string().regex(/^postgres(ql)?:\/\//, "must be a postgres:// or postgresql:// URL"),
+  ),
+  /** PGlite data folder for local runs. */
+  PGLITE_DATA_DIR: optional(z.string()).default("./data/pglite"),
+  NVD_API_KEY: secret(),
+  GITHUB_TOKEN: secret(),
+  WORDFENCE_API_KEY: secret(),
+  /** argon2id hash of the Admin password, made with Bun.password.hash (ADR-0015, ADR-0022). */
+  ADMIN_PASSWORD_HASH: secret(
+    z.string().startsWith("$argon2id$", "must be an argon2id hash from Bun.password.hash"),
+  ),
+});
+
+export type Env = z.output<typeof envSchema>;
+
+export class EnvError extends Error {
+  constructor(problems: readonly string[]) {
+    super(`Invalid environment configuration:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+    this.name = "EnvError";
+  }
+}
+
+/** Reads and validates configuration. Pass `process.env` (or `Bun.env`) at the edge. */
+export function loadEnv(source: Readonly<Record<string, string | undefined>>): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    // Only the variable name and the rule, never the received value.
+    throw new EnvError(result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`));
+  }
+  if (result.data.NODE_ENV === "production" && result.data.DATABASE_URL === undefined) {
+    throw new EnvError(["DATABASE_URL: is required when NODE_ENV is production"]);
+  }
+  return Object.freeze(result.data);
+}
