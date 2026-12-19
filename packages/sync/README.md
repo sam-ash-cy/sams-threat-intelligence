@@ -11,10 +11,11 @@ src/cli/sync.ts                      the `bun run sync` command
 src/create-advisory-rebuilder.ts     createAdvisoryRebuilder(...): rebuilds Advisories after a Sync; retries after a failure
 src/registered-advisory-draft-readers.ts  registeredAdvisoryDraftReaders(): each Source's AdvisoryDraftReader (ADR-0026)
 src/cli/rebuild-advisories.ts        the `bun run rebuild-advisories` command
-src/registered-sources.ts            registeredSources(): empty until Wave 3 adds adapters
+src/registered-sources.ts            registeredSources(): the fixed Sources (NVD, GitHub Advisories, CISA KEV, Wordfence)
+src/read-sources-to-run.ts           readSourcesToRun(db): registered Sources plus one feed Source per Catalog feed
 src/source-keys-from-env.ts          sourceKeysFromEnv(env): API keys by Source ID (ADR-0010)
 src/resolve-host-addresses.ts        DNS lookup of every address, for the SSRF check
 src/sync-settings.ts                 timeouts, size limits, lease length, the generic User-Agent
 ```
 
-To add a Source in Wave 3, write it in `@sti/core` (`src/sources/`), test it against recorded responses with `createFakeFetch`, and add it to `registeredSources()`.
+To add a Source, write it in `@sti/core` (`src/sources/adapters/<source-id>/`), test it against recorded responses in `fixtures/` with `syncSourceWithFakes` or `runSourceWithFakeNetwork` from `@sti/testing`, and add it to `registeredSources()`. Feed Sources need no registration: each feed in the Catalog is one (ADR-0027). After a feed Source's Sync, the runner rebuilds its Bulletins (ADR-0012).

@@ -2,19 +2,23 @@ import { type Env, systemClock } from "@sti/core";
 import type { Database } from "@sti/db";
 import { createAdvisoryRebuilder } from "./create-advisory-rebuilder.ts";
 import { createSyncRunner } from "./create-sync-runner.ts";
+import { readSourcesToRun } from "./read-sources-to-run.ts";
 import { registeredAdvisoryDraftReaders } from "./registered-advisory-draft-readers.ts";
-import { registeredSources } from "./registered-sources.ts";
 import { resolveHostAddresses } from "./resolve-host-addresses.ts";
 import { sourceKeysFromEnv } from "./source-keys-from-env.ts";
 import { type SyncSchedule, startSyncSchedule } from "./start-sync-schedule.ts";
 
 /**
- * The hook `apps/server` calls at start-up (ADR-0008): every registered Source
- * on its timer, with the real fetch, DNS and clock, and Advisories rebuilt
- * after every Sync that stored something new (ADR-0026). `SYNC_INTERVAL_MINUTES=0`
+ * The hook `apps/server` calls at start-up (ADR-0008): every registered Source,
+ * and one feed Source per Catalog feed, each on its timer, with the real fetch,
+ * DNS and clock, and Advisories rebuilt after every Sync that stored something
+ * new (ADR-0026). `SYNC_INTERVAL_MINUTES=0`
  * turns the schedule off; `bun run sync` still works by hand.
  */
-export function startServerSyncSchedule(db: Database, env: Env): SyncSchedule | undefined {
+export async function startServerSyncSchedule(
+  db: Database,
+  env: Env,
+): Promise<SyncSchedule | undefined> {
   if (env.SYNC_INTERVAL_MINUTES === 0) return undefined;
   const log = (line: string) => console.log(`[sync] ${line}`);
   const runner = createSyncRunner({
@@ -34,7 +38,7 @@ export function startServerSyncSchedule(db: Database, env: Env): SyncSchedule | 
     pendingAtStart: true,
   });
   return startSyncSchedule({
-    sources: registeredSources(),
+    sources: await readSourcesToRun(db, log),
     runSource: async (source, options) => {
       const outcome = await runner.runSource(source, options);
       // Shutting down: never start a rebuild that cannot finish. The next start catches up.

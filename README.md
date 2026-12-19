@@ -28,7 +28,7 @@ Run `bun run site:up` again after changing code: it rebuilds the image. The site
 
 **Without Docker (fastest while coding).** `bun run dev` loads the starter catalog into PGlite and serves on http://localhost:3000, restarting whenever you save a file.
 
-What you will see for now: every Category and its Products, `/api/catalog` (the same as JSON), `/api/sources` (each Source's health and last Sync; empty until Wave 3 registers Sources) and `/health`. The real website (ADR-0016) replaces this page in a later wave.
+What you will see for now: every Category and its Products, `/api/catalog` (the same as JSON), `/api/sources` (each Source's health and last Sync, once it has run) and `/health`. The real website (ADR-0016) replaces this page in a later wave.
 
 Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key is optional.
 
@@ -48,7 +48,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts` |
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                              |
 | `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                 |
-| `bun run sync [sourceId]`       | Sync every registered Source now, or one. With PGlite, stop `bun run dev` first    |
+| `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first    |
 | `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)  |
 | `bun run db:migrate`            | Apply migrations to the configured database                                        |
 | `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration               |
@@ -108,15 +108,21 @@ packages/
       check-source-record-draft.ts    checks a record a Source yielded before it is stored
       summarize-sync-error.ts         the short, secret-free error text stored for a failed Sync
       sync-clock.ts                   the clock and sleep the runner uses, so tests control time
-    src/merge/                      turns Source Records into Advisories (ADR-0007, ADR-0026)
-      advisory-draft.ts               the Advisory draft every Source's reader produces, and its check
-      group-drafts-by-alias.ts        groups drafts that share an Alias; flags two CVEs instead of merging
-      merge-advisory-drafts.ts        picks severity, title, dates and Exploited for each Advisory
-      latest-kev-catalog.ts           the CVEs of the latest KEV catalog: only these are Exploited
-    src/matching/                   links Advisories to Products (ADR-0005)
-      match-advisory-to-products.ts   exact, name and possible Matches against the Catalog's Identifiers
-      cpe-prefix-covers.ts            version-agnostic CPE comparison
-      wordpress-slugs-from-references.ts  plugin and theme slugs from wordpress.org reference links
+      adapters/read-response-shape.ts      checks a Source's JSON against a zod schema; spots rate-limit failures
+      adapters/nvd/nvd-source.ts           NVD CVE API 2.0, in last-modified windows of at most 120 days
+      adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
+      adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
+      adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
+      adapters/                     one folder per Source adapter, each with its recorded fixtures/
+        product-feeds/                RSS/Atom feeds from the Catalog, stored as Bulletins (ADR-0012, ADR-0027)
+          product-feed-source.ts        one Source per Catalog feed: fetch, parse, one record per item
+          parse-feed-xml.ts             RSS 2.0, RSS 1.0 and Atom to plain-text items; refuses DOCTYPEs, caps sizes
+          html-to-plain-text.ts         reduces feed HTML to plain text (no tags, scripts or styles)
+          find-aliases-in-text.ts       the CVE, GHSA and PKSA IDs written in a post
+          feed-bulletin-payload.ts      the shape of a feed item's Source Record
+        wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027)
+          wordfence-source.ts           streams the production feed and keeps the Catalog's plugins and themes
+          read-json-object-entries.ts   reads one large JSON object record by record, in flat memory
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
@@ -135,6 +141,9 @@ packages/
     src/advisories/save-matches.ts              saves Matches (advisory_products)
     src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
+    src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
+    src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
+    src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
     src/cli/                        the `db:migrate` and `catalog:load` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)
@@ -143,10 +152,11 @@ packages/
     src/start-server-sync-schedule.ts  the hook apps/server calls at start-up
     src/run-sync-command.ts         what `bun run sync [sourceId]` does and prints
     src/cli/sync.ts                 the `bun run sync` command
-    src/registered-sources.ts       the Sources that run (empty until Wave 3)
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
+    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence)
+    src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)
     src/sync-settings.ts            timeouts, size limits, lease length and the User-Agent
@@ -158,6 +168,8 @@ packages/
     src/example-source/             a made-up Source, its draft reader and fixtures, to test the whole pipeline
     src/advisory-draft-builder.ts   aDraft("nvd")... to make Advisory drafts quickly
     src/advisory-fixtures/          trimmed CVE List, NVD, GitHub, OSV and KEV records, with test-only readers
+    src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
+    src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
 
 catalog/starter.yaml              the starting Categories and Products
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum

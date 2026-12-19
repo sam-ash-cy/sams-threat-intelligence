@@ -19,7 +19,7 @@ const server = Bun.serve({
 console.log(`Server running on ${server.url} (database: ${handle.kind})`);
 
 // Sources sync on a timer inside the server, never when a page loads (ADR-0008).
-const schedule = startServerSyncSchedule(handle.db, env);
+const schedule = await startServerSyncSchedule(handle.db, env);
 
 const shutDown = async () => {
   await server.stop();

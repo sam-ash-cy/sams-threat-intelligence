@@ -366,6 +366,23 @@ describe("keys (ADR-0010)", () => {
     expect(await runner.runSource(exampleSource)).toMatchObject({ result: "succeeded" });
     expect(calls[0]?.headers.get("x-api-key")).toBeNull();
   });
+
+  test("a key that raises the limit gives the faster limit, and none the slower (ADR-0025)", async () => {
+    const throttled: Source = {
+      ...exampleSource,
+      rateLimit: { requests: 1, perSeconds: 60 },
+      rateLimitWithKey: { requests: 10, perSeconds: 1 },
+    };
+    const elapsed = async (keys: Map<string, Secret>) => {
+      await db.execute(sql`TRUNCATE sources RESTART IDENTITY CASCADE`);
+      const clock = clockAt(NOW);
+      const { runner } = runnerFor(await firstSyncRoutes(), { keys, clock });
+      expect(await runner.runSource(throttled)).toMatchObject({ result: "succeeded" });
+      return clock.now().getTime() - NOW.getTime();
+    };
+    expect(await elapsed(new Map())).toBe(60_000);
+    expect(await elapsed(new Map([["example", new Secret("k")]]))).toBe(0);
+  });
 });
 
 describe("overlapping runs", () => {
@@ -489,6 +506,44 @@ describe("keeping the lease during a long Sync", () => {
     const cursor = await cursorRow("stoppable");
     expect(cursor).toMatchObject({ cursor: null, status: "failing", lockToken: null });
     expect((await recordRows()).map((r) => r.externalId)).toEqual(["one"]);
+  });
+});
+
+describe("a streamed response when the Sync is stopped", () => {
+  test("a stop that arrives with the headers cancels the body at once", async () => {
+    const controller = new AbortController();
+    const FILE = `https://${EXAMPLE_SOURCE_HOST}/big.json`;
+    let bodyCancelled = false;
+    let sourceGotResponse = false;
+    const streaming: Source = {
+      ...exampleSource,
+      id: "streaming",
+      async *sync({ request }) {
+        await request.fetch(FILE, { stream: true });
+        sourceGotResponse = true;
+        yield* [];
+        return { never: true };
+      },
+    };
+    const { runner } = runnerFor({
+      [FILE]: () => {
+        controller.abort(); // The server shuts down as the headers arrive.
+        return new Response(
+          new ReadableStream<Uint8Array>({
+            pull(c) {
+              c.enqueue(new Uint8Array(1));
+            },
+            cancel() {
+              bodyCancelled = true;
+            },
+          }),
+        );
+      },
+    });
+    const outcome = await runner.runSource(streaming, { signal: controller.signal });
+    expect(outcome).toMatchObject({ result: "failed" });
+    expect(sourceGotResponse).toBeFalse();
+    expect(bodyCancelled).toBeTrue();
   });
 });
 

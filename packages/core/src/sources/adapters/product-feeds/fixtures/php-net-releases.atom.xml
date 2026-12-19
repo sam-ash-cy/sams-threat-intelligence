@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:php="http://php.net/ns/releases">
+    <title>PHP.net releases</title>
+    <link href="/releases.atom" rel="self"/>
+    <icon>/images/news/php-logo.gif</icon>
+    <author>
+        <name>Webmaster</name>
+        <uri>http://php.net/contact</uri>
+        <email>php-webmaster@lists.php.net</email>
+    </author>
+    <id>http://php.net/releases/index.php</id>
+    <updated>2026-12-17T00:00:00+00:00</updated>
+    <entry>
+        <title>PHP 8.6.1 released!</title>
+        <id>http://php.net/releases/8_6_1.php</id>
+        <php:version>8.6.1</php:version>
+        <published>2026-12-17T00:00:00+00:00</published>
+        <summary type="html">There is a new PHP release in town!</summary>
+        <link rel="enclosure" title="PHP 8.6.1 (tar.gz)" href="/distributions/php-8.6.1.tar.gz">
+            <php:sha256>32684d9c10e9a412d7eec42697010f08eeef7fa225f28fef20fda95740c24018</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.6.1 (tar.bz2)" href="/distributions/php-8.6.1.tar.bz2">
+            <php:sha256>852d0ef985a1aec95c89c68be9c1a09f7c0d1f87f1305984c0441d3a098b2808</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.6.1 (tar.xz)" href="/distributions/php-8.6.1.tar.xz">
+            <php:sha256>0f10e14e6ba8727db99623ec63f71db63f7057bb64553b6da5b6332673cb95dd</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <php:tag>security</php:tag>
+        <updated>2026-12-17T00:00:00+00:00</updated>
+        <content src="http://php.net/releases/8_6_1.php" type="application/xhtml+xml"/>
+    </entry>
+    <entry>
+        <title>PHP 8.5.14 released!</title>
+        <id>http://php.net/releases/8_5_14.php</id>
+        <php:version>8.5.14</php:version>
+        <published>2026-12-17T00:00:00+00:00</published>
+        <summary type="html">There is a new PHP release in town!</summary>
+        <link rel="enclosure" title="PHP 8.5.14 (tar.gz)" href="/distributions/php-8.5.14.tar.gz">
+            <php:sha256>d8dc44125cc86137dbd5d8fa15852ecf319705c07d67ee8068656ee385742ca1</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.5.14 (tar.bz2)" href="/distributions/php-8.5.14.tar.bz2">
+            <php:sha256>594630390311b5a5414c10976290c1c7ccc89dfd6527ea8ca9287b6643093c55</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.5.14 (tar.xz)" href="/distributions/php-8.5.14.tar.xz">
+            <php:sha256>1aa2b57cb65747377cb76c54c21780b6fb5b1906af431f8e2812e5ab3435e17e</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <php:tag>security</php:tag>
+        <updated>2026-12-17T00:00:00+00:00</updated>
+        <content src="http://php.net/releases/8_5_14.php" type="application/xhtml+xml"/>
+    </entry>
+    <entry>
+        <title>PHP 8.4.29 released!</title>
+        <id>http://php.net/releases/8_4_29.php</id>
+        <php:version>8.4.29</php:version>
+        <published>2026-12-17T00:00:00+00:00</published>
+        <summary type="html">There is a new PHP release in town!</summary>
+        <link rel="enclosure" title="PHP 8.4.29 (tar.gz)" href="/distributions/php-8.4.29.tar.gz">
+            <php:sha256>af98d3953944696a41a2264fbea8551170ebbcc933527dc846d93ff17849097a</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.4.29 (tar.bz2)" href="/distributions/php-8.4.29.tar.bz2">
+            <php:sha256>789510506f9157b67c848c9f1674d72fcfcb34aede80e18660d33669e4daf9f7</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.4.29 (tar.xz)" href="/distributions/php-8.4.29.tar.xz">
+            <php:sha256>f9b561a9990affaf48d0bec376a6b8c15c3324db0eac178b2a90a31bd285db47</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <php:tag>security</php:tag>
+        <updated>2026-12-17T00:00:00+00:00</updated>
+        <content src="http://php.net/releases/8_4_29.php" type="application/xhtml+xml"/>
+    </entry>
+    <entry>
+        <title>PHP 8.3.38 released!</title>
+        <id>http://php.net/releases/8_3_38.php</id>
+        <php:version>8.3.38</php:version>
+        <published>2026-12-17T00:00:00+00:00</published>
+        <summary type="html">There is a new PHP release in town!</summary>
+        <link rel="enclosure" title="PHP 8.3.38 (tar.gz)" href="/distributions/php-8.3.38.tar.gz">
+            <php:sha256>ca6f298ed88d636d0e5ae32e48d4676f9046ef1d1b7acdea8384a92a1e789c2e</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.3.38 (tar.bz2)" href="/distributions/php-8.3.38.tar.bz2">
+            <php:sha256>c0853c44dcd8e92ac47cba9083bd8543dee757256d35ffd90781f00bf42835c7</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.3.38 (tar.xz)" href="/distributions/php-8.3.38.tar.xz">
+            <php:sha256>c66ae4a604629c44af9a702a60961053cbc989c3b1796c5d8f525a5a8f0ea415</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <php:tag>security</php:tag>
+        <updated>2026-12-17T00:00:00+00:00</updated>
+        <content src="http://php.net/releases/8_3_38.php" type="application/xhtml+xml"/>
+    </entry>
+    <entry>
+        <title>PHP 8.2.37 released!</title>
+        <id>http://php.net/releases/8_2_37.php</id>
+        <php:version>8.2.37</php:version>
+        <published>2026-12-17T00:00:00+00:00</published>
+        <summary type="html">There is a new PHP release in town!</summary>
+        <link rel="enclosure" title="PHP 8.2.37 (tar.gz)" href="/distributions/php-8.2.37.tar.gz">
+            <php:sha256>39f30a037ac1370d4bc4a656d40f73c4997b83bcabebb458c4f64a23e97f2ee1</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.2.37 (tar.bz2)" href="/distributions/php-8.2.37.tar.bz2">
+            <php:sha256>2dd641c14a70a215fd76dcbeb3378deddcb84fcdb89f862e2ddd23a5a5de7186</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <link rel="enclosure" title="PHP 8.2.37 (tar.xz)" href="/distributions/php-8.2.37.tar.xz">
+            <php:sha256>aa378de49f461ec66f17e9f6ed6df755452744680fad67275df60e70b40c4263</php:sha256>
+            <php:releaseDate>2026-12-17T00:00:00+00:00</php:releaseDate>
+        </link>
+        <php:tag>security</php:tag>
+        <updated>2026-12-17T00:00:00+00:00</updated>
+        <content src="http://php.net/releases/8_2_37.php" type="application/xhtml+xml"/>
+    </entry>
+</feed>

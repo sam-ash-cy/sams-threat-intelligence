@@ -35,7 +35,7 @@ describe("parseCatalog: valid files", () => {
       products: [{ name: "PHP" }],
     });
     expect(catalog.categories).toEqual([
-      { name: "Languages & runtimes", slug: "languages-runtimes" },
+      { name: "Languages & runtimes", slug: "languages-runtimes", watchAll: [] },
     ]);
     expect(catalog.products).toEqual([
       { name: "PHP", slug: "php", categories: [], identifiers: [], feeds: [] },
@@ -79,6 +79,21 @@ describe("parseCatalog: valid files", () => {
     expect(product?.categories).toEqual(["cms"]);
     expect(product?.identifiers).toHaveLength(1);
     expect(product?.feeds).toHaveLength(1);
+  });
+
+  test("watch-all marks a Category to watch WordPress plugins or themes in full (ADR-0027)", () => {
+    const built = aCatalog().withCategory(
+      aCategory().named("WordPress plugins").watchingAll("wordpress-plugin"),
+      aCategory().named("WordPress themes").watchingAll("wordpress-theme"),
+      cms,
+    );
+    expect(parseCatalog(built.toFile())).toEqual(built.build());
+    const catalog = parseCatalog({
+      categories: [
+        { name: "Both", "watch-all": ["wordpress-theme", "wordpress-plugin", "wordpress-theme"] },
+      ],
+    });
+    expect(catalog.categories[0]?.watchAll).toEqual(["wordpress-plugin", "wordpress-theme"]);
   });
 
   test("accepts an empty file", () => {
@@ -139,6 +154,15 @@ describe("parseCatalog: errors point at the bad entry", () => {
     expect(problems({ products: [{ name: "P", feeds: ["https://10.0.0.1/feed"] }] })).toHaveLength(
       1,
     );
+  });
+
+  test("watch-all takes only the WordPress plugin and theme kinds", () => {
+    expect(problems({ categories: [{ name: "Web", "watch-all": ["cpe"] }] })).toEqual([
+      'categories[0] "Web" > watch-all[0]: must be one of wordpress-plugin, wordpress-theme: only these kinds can be watched in full',
+    ]);
+    expect(
+      problems({ categories: [{ name: "Web", "watch-all": "wordpress-plugin" }] }),
+    ).toHaveLength(1);
   });
 
   test("unknown keys are errors, so typos never drop data", () => {

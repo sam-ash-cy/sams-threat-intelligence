@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- generator="Joomla! - Open Source Content Management" -->
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Joomla! Developer Network - Security Centre</title>
+		<description><![CDATA[Security announcements for the Joomla! CMS]]></description>
+		<link>https://developer.joomla.org/security-centre.html</link>
+		<lastBuildDate>Tue, 24 Nov 2026 14:12:38 +0000</lastBuildDate>
+		<generator>Joomla! - Open Source Content Management</generator>
+		<atom:link rel="self" type="application/rss+xml" href="https://developer.joomla.org/security-centre.feed?type=rss"/>
+		<language>en-gb</language>
+		<item>
+			<title>[20261101] - Core - XSS in media manager</title>
+			<link>https://developer.joomla.org/security-centre/1001-20261101-core-xss-in-media-manager.html</link>
+			<guid isPermaLink="true">https://developer.joomla.org/security-centre/1001-20261101-core-xss-in-media-manager.html</guid>
+			<description><![CDATA[<ul><li><strong>Project:</strong> Joomla!</li><li><strong>SubProject:</strong> CMS</li><li><strong>Impact:</strong> Moderate</li><li><strong>Versions:</strong> 4.0.0-5.4.1</li><li><strong>CVE Number:</strong> CVE-2026-23901</li></ul><h3>Description</h3><p>Inadequate filtering leads to an XSS vector.</p>]]></description>
+			<category>Security Centre</category>
+			<pubDate>Tue, 24 Nov 2026 14:00:00 +0000</pubDate>
+		</item>
+	</channel>
+</rss>

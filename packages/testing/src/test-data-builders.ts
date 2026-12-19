@@ -1,4 +1,4 @@
-import type { Catalog, Category, Identifier, Product } from "@sti/core";
+import type { Catalog, Category, Identifier, Product, WatchAllKind } from "@sti/core";
 import { slugify } from "@sti/core";
 
 /**
@@ -32,6 +32,7 @@ export const keyword = (word: string): Identifier => ({ kind: "keyword", keyword
 export class CategoryBuilder {
   #name = `Category ${nextId()}`;
   #slug: string | undefined;
+  #watchAll: WatchAllKind[] = [];
 
   named(name: string): this {
     this.#name = name;
@@ -43,14 +44,25 @@ export class CategoryBuilder {
     return this;
   }
 
+  /** Marks the Category to watch these kinds in full (ADR-0027). */
+  watchingAll(...kinds: WatchAllKind[]): this {
+    this.#watchAll = kinds;
+    return this;
+  }
+
   build(): Category {
-    return { name: this.#name, slug: this.#slug ?? slugify(this.#name) };
+    return {
+      name: this.#name,
+      slug: this.#slug ?? slugify(this.#name),
+      watchAll: this.#watchAll,
+    };
   }
 }
 
 export class ProductBuilder {
   #name = `Product ${nextId()}`;
   #slug: string | undefined;
+  #watchAll: WatchAllKind[] = [];
   #categories: string[] = [];
   #identifiers: Identifier[] = [];
   #feeds: string[] = [];
@@ -107,7 +119,7 @@ export class CatalogBuilder {
       const product = p instanceof ProductBuilder ? p.build() : p;
       for (const slug of product.categories) {
         if (!this.#categories.some((c) => c.slug === slug)) {
-          this.#categories.push({ slug, name: slug });
+          this.#categories.push({ slug, name: slug, watchAll: [] });
         }
       }
       this.#products.push(product);
@@ -124,7 +136,11 @@ export class CatalogBuilder {
     const catalog = this.build();
     const nameOf = (slug: string) => catalog.categories.find((c) => c.slug === slug)?.name ?? slug;
     return {
-      categories: catalog.categories.map((c) => ({ name: c.name, slug: c.slug })),
+      categories: catalog.categories.map((c) => ({
+        name: c.name,
+        slug: c.slug,
+        ...(c.watchAll.length > 0 ? { "watch-all": c.watchAll } : {}),
+      })),
       products: catalog.products.map((p) => ({
         name: p.name,
         slug: p.slug,

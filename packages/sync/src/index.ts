@@ -5,6 +5,7 @@
  */
 export * from "./create-advisory-rebuilder.ts";
 export * from "./create-sync-runner.ts";
+export * from "./read-sources-to-run.ts";
 export * from "./registered-advisory-draft-readers.ts";
 export * from "./registered-sources.ts";
 export * from "./resolve-host-addresses.ts";

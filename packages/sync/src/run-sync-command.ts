@@ -3,10 +3,11 @@ import type { SyncOutcome, SyncRunner } from "./create-sync-runner.ts";
 
 /**
  * `bun run sync [sourceId]`: runs every registered Source, or just one, once,
- * and prints how each went. Then, if given `rebuildAdvisories`, merges and
- * matches what was stored (ADR-0026). Returns the process exit code: 0 when
- * every Sync succeeded or was skipped, 1 when any failed or the rebuild
- * failed, 2 for an unknown Source ID.
+ * and prints how each went. An ID ending in `*` selects every Source it
+ * starts, so `bun run sync 'feed:*'` runs every feed. Then, if given
+ * `rebuildAdvisories`, merges and matches what was stored (ADR-0026).
+ * Returns the process exit code: 0 when every Sync succeeded or was skipped,
+ * 1 when any failed or the rebuild failed, 2 for an unknown Source ID.
  */
 export async function runSyncCommand(input: {
   readonly args: readonly string[];
@@ -18,7 +19,8 @@ export async function runSyncCommand(input: {
 }): Promise<number> {
   const { args, sources, runner, print } = input;
   const wanted = args[0];
-  const selected = wanted === undefined ? sources : sources.filter((s) => s.id === wanted);
+  const selected =
+    wanted === undefined ? sources : sources.filter((s) => sourceIdMatches(s.id, wanted));
   if (wanted !== undefined && selected.length === 0) {
     const known = sources.length === 0 ? "none yet" : sources.map((s) => s.id).join(", ");
     print(`Unknown Source "${wanted}". Known Sources: ${known}`);
@@ -42,6 +44,10 @@ export async function runSyncCommand(input: {
     }
   }
   return rebuildFailed || outcomes.some((o) => o.result === "failed") ? 1 : 0;
+}
+
+function sourceIdMatches(id: string, wanted: string): boolean {
+  return wanted.endsWith("*") ? id.startsWith(wanted.slice(0, -1)) : id === wanted;
 }
 
 export function describeSyncOutcome(outcome: SyncOutcome): string {

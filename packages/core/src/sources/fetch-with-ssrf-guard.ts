@@ -12,7 +12,11 @@ import { describeUrlForErrors, SourceFetchError } from "./source-fetch-error.ts"
  *      private, loopback, link-local and cloud metadata addresses.
  * Redirects are followed by hand so each one is checked, up to a limit. One
  * timeout covers the whole request, redirects and body included, and the body
- * is read as a stream and cut off at a size limit.
+ * is read as a stream and cut off at a size limit. With `streamBody`, a 2xx
+ * body is handed to the caller chunk by chunk instead of being buffered, with
+ * the same size limit, so a very large response (Wordfence) never sits in
+ * memory whole. Its timeout then counts only time spent waiting on the
+ * network, not time the caller spends between chunks (storing records).
  *
  * Runtime-neutral: `fetch` and DNS resolution are passed in, so tests use fakes
  * and the Bun-specific resolver lives in `@sti/sync`.
@@ -45,6 +49,22 @@ export interface GuardedRequest {
   readonly body?: string;
   /** Header names dropped if a redirect moves to another host, such as the API key. */
   readonly sensitiveHeaders?: readonly string[];
+  /**
+   * Hand a 2xx body over as `stream` instead of buffering it. Other statuses
+   * are still buffered: they are small, and nobody reads them as a stream.
+   */
+  readonly streamBody?: boolean;
+}
+
+/**
+ * A response body read as it arrives. The size limit and the request timeout
+ * still apply while it is read. Read it once, to the end, or `cancel()` it:
+ * the timeout counts time spent waiting for chunks, from the request's start,
+ * and not time the caller spends between them.
+ */
+export interface GuardedBodyStream {
+  chunks(): AsyncIterable<Uint8Array>;
+  cancel(): Promise<void>;
 }
 
 export interface GuardedResponse {
@@ -52,7 +72,10 @@ export interface GuardedResponse {
   /** The final URL, after redirects. */
   readonly url: string;
   readonly headers: Headers;
+  /** The whole body; empty when it comes as `stream` instead. */
   readonly body: Uint8Array;
+  /** Set only for a 2xx answer to a `streamBody` request. */
+  readonly stream?: GuardedBodyStream;
 }
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
@@ -95,35 +118,52 @@ async function checkHop(url: string, options: SsrfGuardOptions): Promise<URL> {
   return check.url;
 }
 
-/** Reads a body as a stream, stopping as soon as it passes `maxBytes`. */
-async function readBodyWithLimit(
-  response: Response,
-  url: URL,
-  maxBytes: number,
-  signal: AbortSignal,
-): Promise<Uint8Array> {
-  const tooLarge = () =>
-    new SourceFetchError(
-      "too-large",
-      `Response from ${describeUrlForErrors(url)} is larger than ${maxBytes} bytes`,
-    );
+function tooLargeError(url: URL, maxBytes: number): SourceFetchError {
+  return new SourceFetchError(
+    "too-large",
+    `Response from ${describeUrlForErrors(url)} is larger than ${maxBytes} bytes`,
+  );
+}
+
+/** Refuses a body whose declared length is already over the limit, before reading it. */
+async function refuseDeclaredTooLarge(response: Response, url: URL, maxBytes: number) {
   const declared = Number(response.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > maxBytes) {
     await response.body?.cancel().catch(() => {});
-    throw tooLarge();
+    throw tooLargeError(url, maxBytes);
   }
-  if (response.body === null) return new Uint8Array();
-  const reader = response.body.getReader();
+}
+
+/** Called around each wait for a chunk, so a stream can time only the network. */
+interface ReadTimer {
+  beforeRead(): void;
+  afterRead(): void;
+}
+
+/**
+ * Yields a body's chunks, failing as soon as they pass `maxBytes` in all. The
+ * reader is cancelled when the signal aborts, when the limit is passed, and
+ * when the caller stops early.
+ */
+async function* readBodyChunks(
+  body: ReadableStream<Uint8Array>,
+  url: URL,
+  maxBytes: number,
+  signal: AbortSignal,
+  readTimer?: ReadTimer,
+): AsyncGenerator<Uint8Array, void, void> {
+  const reader = body.getReader();
+  let finished = false;
   const stop = () => {
     reader.cancel().catch(() => {});
   };
   signal.addEventListener("abort", stop, { once: true });
-  const chunks: Uint8Array[] = [];
   let total = 0;
   try {
     for (;;) {
       let chunk: Awaited<ReturnType<typeof reader.read>>;
       try {
+        readTimer?.beforeRead();
         chunk = await reader.read();
       } catch (cause) {
         if (signal.aborted) throw signal.reason;
@@ -133,19 +173,39 @@ async function readBodyWithLimit(
           `The connection to ${describeUrlForErrors(url)} dropped while reading the response`,
           { cause },
         );
+      } finally {
+        readTimer?.afterRead();
       }
       const { done, value } = chunk;
       if (signal.aborted) throw signal.reason;
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        stop();
-        throw tooLarge();
+      if (done) {
+        finished = true;
+        return;
       }
-      chunks.push(value);
+      total += value.byteLength;
+      if (total > maxBytes) throw tooLargeError(url, maxBytes);
+      yield value;
     }
   } finally {
     signal.removeEventListener("abort", stop);
+    if (!finished) stop();
+  }
+}
+
+/** Reads a whole body into memory, stopping as soon as it passes `maxBytes`. */
+async function readBodyWithLimit(
+  response: Response,
+  url: URL,
+  maxBytes: number,
+  signal: AbortSignal,
+): Promise<Uint8Array> {
+  await refuseDeclaredTooLarge(response, url, maxBytes);
+  if (response.body === null) return new Uint8Array();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for await (const chunk of readBodyChunks(response.body, url, maxBytes, signal)) {
+    chunks.push(chunk);
+    total += chunk.byteLength;
   }
   const body = new Uint8Array(total);
   let offset = 0;
@@ -183,7 +243,10 @@ export async function fetchWithSsrfGuard(
   options: SsrfGuardOptions,
 ): Promise<GuardedResponse> {
   const controller = new AbortController();
+  const startedAt = Date.now();
   const timer = setTimeout(() => controller.abort(new GuardTimeout()), options.timeoutMs);
+  // Once a body is handed over as a stream, the stream clears the timer.
+  let timerHandedOver = false;
   const firstHost = (() => {
     try {
       return normaliseHost(new URL(url).hostname);
@@ -247,6 +310,31 @@ export async function fetchWithSsrfGuard(
         continue;
       }
 
+      if (
+        request.streamBody === true &&
+        response.status >= 200 &&
+        response.status < 300 &&
+        response.body !== null
+      ) {
+        await refuseDeclaredTooLarge(response, target, options.maxBodyBytes);
+        // From here the stream times only its waits on the network.
+        timerHandedOver = true;
+        clearTimeout(timer);
+        return {
+          status: response.status,
+          url: target.href,
+          headers: response.headers,
+          body: new Uint8Array(),
+          stream: streamOf(
+            response.body,
+            target,
+            options,
+            controller,
+            options.timeoutMs - (Date.now() - startedAt),
+          ),
+        };
+      }
+
       const bytes = await readBodyWithLimit(
         response,
         target,
@@ -256,14 +344,66 @@ export async function fetchWithSsrfGuard(
       return { status: response.status, url: target.href, headers: response.headers, body: bytes };
     }
   } catch (error) {
-    if (error instanceof GuardTimeout) {
-      throw new SourceFetchError(
-        "timeout",
-        `No complete response from ${describeUrlForErrors(current)} within ${options.timeoutMs} ms`,
-      );
-    }
-    throw error;
+    throw asTimeoutError(error, current, options.timeoutMs);
   } finally {
-    clearTimeout(timer);
+    if (!timerHandedOver) clearTimeout(timer);
   }
+}
+
+function asTimeoutError(error: unknown, url: string | URL, timeoutMs: number): unknown {
+  if (!(error instanceof GuardTimeout)) return error;
+  return new SourceFetchError(
+    "timeout",
+    `No complete response from ${describeUrlForErrors(url)} within ${timeoutMs} ms`,
+  );
+}
+
+/**
+ * The body as a stream that keeps the size limit and the request's timeout.
+ * The timeout is a budget of network time: what is left of it when the
+ * headers arrive is spent only while waiting for a chunk, so the caller may
+ * take as long as it needs with each one (the runner stores records then).
+ */
+function streamOf(
+  body: ReadableStream<Uint8Array>,
+  url: URL,
+  options: SsrfGuardOptions,
+  controller: AbortController,
+  budgetMs: number,
+): GuardedBodyStream {
+  let used = false;
+  let remaining = budgetMs;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let waitStartedAt = 0;
+  const readTimer: ReadTimer = {
+    beforeRead() {
+      waitStartedAt = Date.now();
+      timer = setTimeout(() => controller.abort(new GuardTimeout()), Math.max(remaining, 0));
+    },
+    afterRead() {
+      clearTimeout(timer);
+      timer = undefined;
+      remaining -= Date.now() - waitStartedAt;
+    },
+  };
+  return {
+    async *chunks() {
+      if (used) throw new Error("A streamed response body can be read only once");
+      used = true;
+      try {
+        yield* readBodyChunks(body, url, options.maxBodyBytes, controller.signal, readTimer);
+      } catch (error) {
+        throw asTimeoutError(error, url, options.timeoutMs);
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+    async cancel() {
+      clearTimeout(timer);
+      if (!used) {
+        used = true;
+        await body.cancel().catch(() => {});
+      }
+    },
+  };
 }

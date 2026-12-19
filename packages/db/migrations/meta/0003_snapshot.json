@@ -1,5 +1,5 @@
 {
-  "id": "01d9f19c-c484-464c-abfc-58a51da2e227",
+  "id": "8b148802-066e-453f-95a7-644bca8b7ce6",
   "prevId": "ab77cab9-8c9f-4a10-af5a-e00bb6697322",
   "version": "7",
   "dialect": "postgresql",
@@ -514,6 +514,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "watch_all": {
+          "name": "watch_all",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -549,7 +556,12 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "categories_watch_all_check": {
+          "name": "categories_watch_all_check",
+          "value": "watch_all <@ ARRAY['wordpress-plugin', 'wordpress-theme']::text[]"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.identifiers": {
@@ -680,88 +692,6 @@
           "value": "kind IN ('package', 'cpe', 'wordpress-plugin', 'wordpress-theme', 'github-repo', 'cve-name', 'keyword')"
         }
       },
-      "isRLSEnabled": false
-    },
-    "public.merge_conflicts": {
-      "name": "merge_conflicts",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "merge_conflicts_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "key": {
-          "name": "key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "cve_ids": {
-          "name": "cve_ids",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "shared_aliases": {
-          "name": "shared_aliases",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source_record_ids": {
-          "name": "source_record_ids",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "held_back_source_record_ids": {
-          "name": "held_back_source_record_ids",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "first_detected_at": {
-          "name": "first_detected_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "merge_conflicts_key_unique": {
-          "name": "merge_conflicts_key_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "key"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.product_categories": {

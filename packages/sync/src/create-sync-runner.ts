@@ -21,12 +21,14 @@ import {
   type Database,
   extendSyncLease,
   readCatalogIdentifiers,
+  readCatalogWatchAll,
   readSyncState,
   recordSyncFailure,
   recordSyncNeedsKey,
   recordSyncSuccess,
   registerSource,
   type StoredRecordCounts,
+  storeBulletinsFromFeedRecords,
   storeSourceRecords,
 } from "@sti/db";
 import { DEFAULT_SYNC_SETTINGS, type SyncSettings } from "./sync-settings.ts";
@@ -39,7 +41,8 @@ import { DEFAULT_SYNC_SETTINGS, type SyncSettings } from "./sync-settings.ts";
  *   2. takes the Source's lease, or reports "already-running";
  *   3. reads the cursor and ETag / Last-Modified of the last successful Sync;
  *   4. runs the adapter with the guarded, rate-limited fetch;
- *   5. checks each draft and stores it idempotently, in batches;
+ *   5. checks each draft and stores it idempotently, in batches, and for a
+ *      feed Source rebuilds its Bulletins from the stored records (ADR-0012);
  *   6. on success saves the new cursor and marks the Source "working";
  *      on any failure marks it "failing" and leaves the cursor alone, so the
  *      next Sync asks again from the same place. Records fetched before the
@@ -129,10 +132,12 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
   // One limiter per Source for the life of the process, so back-to-back Syncs
   // share the Source's rate limit (ADR-0008).
   const limiters = new Map<string, SourceRateLimiter>();
-  const limiterFor = (source: Source) => {
+  const limiterFor = (source: Source, hasKey: boolean) => {
     let limiter = limiters.get(source.id);
     if (limiter === undefined) {
-      limiter = createSourceRateLimiter(source.rateLimit, deps.clock);
+      // A key that raises the limit (ADR-0025). Keys are fixed for the life of the process.
+      const limit = hasKey ? (source.rateLimitWithKey ?? source.rateLimit) : source.rateLimit;
+      limiter = createSourceRateLimiter(limit, deps.clock);
       limiters.set(source.id, limiter);
     }
     return limiter;
@@ -162,17 +167,18 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
 
     const state = await readSyncState(db, source.id);
     const identifiers = await readCatalogIdentifiers(db);
+    const watchAll = await readCatalogWatchAll(db);
     const session = createConditionalFetch({
       allowedHosts: source.allowedHosts,
       guard: {
         fetch: deps.fetch,
         resolveHostAddresses: deps.resolveHostAddresses,
         userAgent: settings.userAgent,
-        timeoutMs: settings.timeoutMs,
-        maxBodyBytes: settings.maxBodyBytes,
+        timeoutMs: source.timeoutMs ?? settings.timeoutMs,
+        maxBodyBytes: source.maxResponseBytes ?? settings.maxBodyBytes,
         maxRedirects: settings.maxRedirects,
       },
-      limiter: limiterFor(source),
+      limiter: limiterFor(source, key !== null),
       clock,
       key,
       keyPlacement: source.keyPlacement,
@@ -184,7 +190,13 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       fetch: async (url, options) => {
         await keepLease(false);
         const response = await session.request.fetch(url, options);
-        await keepLease(false);
+        try {
+          await keepLease(false);
+        } catch (error) {
+          // Cancelled or lease lost: end a streamed body now, not at its timeout.
+          await response.discardBody();
+          throw error;
+        }
         return response;
       },
     };
@@ -201,6 +213,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     const generator = source.sync({
       cursor: state.cursor,
       identifiers,
+      watchAll,
       request,
       hasKey: key !== null,
       now: clock.now(),
@@ -232,6 +245,8 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       throw error;
     }
     await flush();
+    // A feed's items are also Bulletins of the Product that lists it (ADR-0012).
+    if (source.route === "feed") await storeBulletinsFromFeedRecords(db, source.id);
 
     const saved = await recordSyncSuccess(db, {
       sourceId: source.id,

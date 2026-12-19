@@ -1,3 +1,4 @@
+import type { WatchAllKind } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import type { KeyRequirement, Route, SourceRecordDraft } from "../domain/source.ts";
 import type { ConditionalFetch } from "./conditional-fetch.ts";
@@ -35,6 +36,12 @@ export interface SourceAttribution {
   readonly licence?: string;
 }
 
+/** At most `requests` in any `perSeconds` window. */
+export interface SourceRateLimit {
+  readonly requests: number;
+  readonly perSeconds: number;
+}
+
 /** How the runner adds the Source's API key to a request, without the adapter seeing it. */
 export interface SourceKeyPlacement {
   /** The request header that carries the key, e.g. "apiKey" or "Authorization". */
@@ -48,6 +55,11 @@ export interface SourceSyncInput {
   readonly cursor: SyncCursor | null;
   /** What the Catalog wants. Bulk Sources ignore it. */
   readonly identifiers: readonly Identifier[];
+  /**
+   * Identifier kinds some Catalog Category watches in full (ADR-0027): keep
+   * every item of that kind, not only the listed ones. Missing means none.
+   */
+  readonly watchAll?: readonly WatchAllKind[];
   /** The shared, guarded fetch: rate limits, retries, ETag/Last-Modified, the key. */
   readonly request: ConditionalFetch;
   /** True when the runner has a key for this Source (an optional key may be missing). */
@@ -64,10 +76,26 @@ export interface Source {
   /** Where the key goes on each request; needed when `key` is not "none". */
   readonly keyPlacement?: SourceKeyPlacement;
   /** The most requests allowed in a window; the runner waits rather than exceed it. */
-  readonly rateLimit: { readonly requests: number; readonly perSeconds: number };
+  readonly rateLimit: SourceRateLimit;
+  /**
+   * The limit when the runner has this Source's key, for an optional key that
+   * raises it (NVD, GitHub; ADR-0025). Without it, `rateLimit` applies always.
+   */
+  readonly rateLimitWithKey?: SourceRateLimit;
   /** The only hosts this Source may fetch from, redirects included (ADR-0022). */
   readonly allowedHosts: readonly string[];
   readonly attribution: SourceAttribution;
+  /**
+   * The largest response this Source accepts, in bytes. Defaults to the
+   * runner's limit (20 MiB). A Source that needs more says so here, and a
+   * smaller one can ask for less (ADR-0022).
+   */
+  readonly maxResponseBytes?: number;
+  /**
+   * How long one request may take, body included, in milliseconds. Defaults
+   * to the runner's 30 s. A Source with a large download says so here.
+   */
+  readonly timeoutMs?: number;
   /** How often the schedule runs this Source. Defaults to the server's setting. */
   readonly syncIntervalMinutes?: number;
   /**
@@ -77,6 +105,12 @@ export interface Source {
    */
   sync(input: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void>;
 }
+
+/** The most any Source may ask for: one response is held in memory whole. */
+export const MAX_SOURCE_RESPONSE_BYTES = 512 * 1024 * 1024;
+
+/** The longest any one request may take: inside the 15-minute Sync lease. */
+export const MAX_SOURCE_TIMEOUT_MS = 10 * 60_000;
 
 /** One week. Timers longer than about 24.8 days overflow and fire at once. */
 export const MAX_SYNC_INTERVAL_MINUTES = 10_080;
@@ -97,15 +131,29 @@ export function checkSourceDefinition(source: Source): void {
   if (source.key !== "none" && source.keyPlacement === undefined) {
     fail("takes a key but does not say which header carries it");
   }
-  const { requests, perSeconds } = source.rateLimit;
-  if (!(Number.isInteger(requests) && requests > 0 && perSeconds > 0)) {
-    fail("needs a positive rate limit");
+  const isPositive = ({ requests, perSeconds }: SourceRateLimit) =>
+    Number.isInteger(requests) && requests > 0 && perSeconds > 0;
+  if (!isPositive(source.rateLimit)) fail("needs a positive rate limit");
+  if (source.rateLimitWithKey !== undefined) {
+    if (source.key === "none") fail("has a rate limit for a key it does not take");
+    if (!isPositive(source.rateLimitWithKey)) fail("needs a positive rate limit with its key");
   }
   if (source.allowedHosts.length === 0) fail("must list the hosts it may fetch from");
   for (const host of source.allowedHosts) {
     if (host !== host.toLowerCase() || host.includes("/") || !host.includes(".")) {
       fail(`lists "${host}", which is not a lower-case host name`);
     }
+  }
+  const maxBytes = source.maxResponseBytes;
+  if (
+    maxBytes !== undefined &&
+    !(Number.isInteger(maxBytes) && maxBytes > 0 && maxBytes <= MAX_SOURCE_RESPONSE_BYTES)
+  ) {
+    fail(`needs a response size limit between 1 byte and ${MAX_SOURCE_RESPONSE_BYTES} bytes`);
+  }
+  const timeout = source.timeoutMs;
+  if (timeout !== undefined && !(timeout >= 1_000 && timeout <= MAX_SOURCE_TIMEOUT_MS)) {
+    fail(`needs a request timeout between 1 s and ${MAX_SOURCE_TIMEOUT_MS / 60_000} minutes`);
   }
   const interval = source.syncIntervalMinutes;
   if (interval !== undefined && !(interval >= 1 && interval <= MAX_SYNC_INTERVAL_MINUTES)) {

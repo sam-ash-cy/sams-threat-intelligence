@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Hostile</title>
+<item>
+  <title><![CDATA[<script>alert('t')</script>Patch <b>now</b> <img src=x onerror=alert(1)>]]></title>
+  <link>javascript:alert(document.cookie)</link>
+  <guid>hostile-1</guid>
+  <description>&lt;iframe src="https://evil.example"&gt;&lt;/iframe&gt;&lt;p onclick="x()"&gt;Read &amp;lt;this&amp;gt;&lt;/p&gt;&lt;script&gt;steal()&lt;/script&gt;</description>
+  <pubDate>not a date</pubDate>
+</item>
+<item>
+  <title>&lt;scr&lt;script&gt;ipt&gt;alert(2)&lt;/script&gt; Nested</title>
+  <link>https://user:pass@example.org/x</link>
+  <description>Bell&#7;&#0;&#xD800; and text</description>
+</item>
+<item>
+  <link>data:text/html,hi</link>
+</item>
+</channel></rss>

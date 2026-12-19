@@ -1,0 +1,70 @@
+[
+  {
+    "ghsa_id": "GHSA-m9rw-5fq3-x8gv",
+    "cve_id": "CVE-2026-10003",
+    "url": "https://api.github.com/advisories/GHSA-m9rw-5fq3-x8gv",
+    "html_url": "https://github.com/advisories/GHSA-m9rw-5fq3-x8gv",
+    "summary": "Path traversal in example-uploads",
+    "description": "### Impact\n\nPath traversal in example-uploads.\n\n### Patches\n\nFixed in 3.0.0.",
+    "type": "reviewed",
+    "severity": "high",
+    "repository_advisory_url": null,
+    "source_code_location": "https://github.com/example/example-uploads",
+    "identifiers": [
+      {
+        "value": "GHSA-m9rw-5fq3-x8gv",
+        "type": "GHSA"
+      },
+      {
+        "value": "CVE-2026-10003",
+        "type": "CVE"
+      }
+    ],
+    "references": [
+      "https://github.com/advisories/GHSA-m9rw-5fq3-x8gv",
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-10003"
+    ],
+    "published_at": "2026-12-05T10:30:00Z",
+    "updated_at": "2026-12-05T16:50:12Z",
+    "github_reviewed_at": "2026-12-05T10:30:00Z",
+    "nvd_published_at": null,
+    "withdrawn_at": null,
+    "vulnerabilities": [
+      {
+        "package": {
+          "ecosystem": "pip",
+          "name": "example-uploads"
+        },
+        "vulnerable_version_range": "< 3.0.0",
+        "first_patched_version": "3.0.0",
+        "vulnerable_functions": []
+      }
+    ],
+    "cvss_severities": {
+      "cvss_v3": {
+        "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "score": 8.1
+      },
+      "cvss_v4": {
+        "vector_string": null,
+        "score": 0.0
+      }
+    },
+    "cwes": [
+      {
+        "cwe_id": "CWE-22",
+        "name": "Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      }
+    ],
+    "credits": [],
+    "comments": 0,
+    "cvss": {
+      "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 8.1
+    },
+    "epss": {
+      "percentage": 0.00158,
+      "percentile": 0.05256
+    }
+  }
+]

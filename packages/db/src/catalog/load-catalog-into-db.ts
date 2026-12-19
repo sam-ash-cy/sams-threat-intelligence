@@ -105,11 +105,11 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     const categoryRows = await inSlices(catalog.categories, ROWS_PER_STATEMENT, (slice) =>
       tx
         .insert(categories)
-        .values(slice.map((c) => ({ slug: c.slug, name: c.name })))
+        .values(slice.map((c) => ({ slug: c.slug, name: c.name, watchAll: [...c.watchAll] })))
         .onConflictDoUpdate({
           target: categories.slug,
-          set: { name: sql`excluded.name`, updatedAt: now },
-          setWhere: sql`${categories.name} IS DISTINCT FROM excluded.name`,
+          set: { name: sql`excluded.name`, watchAll: sql`excluded.watch_all`, updatedAt: now },
+          setWhere: sql`${categories.name} IS DISTINCT FROM excluded.name OR ${categories.watchAll} IS DISTINCT FROM excluded.watch_all`,
         })
         .returning({ inserted: insertedFlag }),
     );

@@ -1,6 +1,6 @@
 # @sti/core
 
-The domain, with no web framework and no runtime-specific APIs inside (ADR-0003, ADR-0019): the server, scripts, tests, the website and a future native app can all import it. Its only dependency is `zod`.
+The domain, with no web framework and no runtime-specific APIs inside (ADR-0003, ADR-0019): the server, scripts, tests, the website and a future native app can all import it. Its dependencies are `zod` and `fast-xml-parser` (for feeds, with entities off; ADR-0022, ADR-0027).
 
 ```
 src/
@@ -9,7 +9,7 @@ src/
   config/     loadEnv (zod-validated environment) and Secret (never prints its value)
   security/   checkPublicHttpsUrl (static SSRF checks for URLs we will fetch), isPublicIpAddress (checks resolved addresses)
   sources/    the Source interface (ADR-0013, ADR-0023) and the runtime-neutral fetch layer:
-              fetchWithSsrfGuard, createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
+              fetchWithSsrfGuard (a buffered or streamed body), createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
               createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft,
               summarizeSyncError, systemClock
   merge/      the Advisory draft and its check (ADR-0026), groupDraftsByAlias (flags two CVEs instead
@@ -17,6 +17,11 @@ src/
               cveIdsInLatestKevCatalog (Exploited only while in the latest KEV catalog)
   matching/   matchAdvisoryToProducts (exact, name, possible: ADR-0005), cpePrefixCovers,
               wordpressSlugsFromReferences
+  sources/adapters/  one folder per Source, each with its recorded fixtures: nvd/, github-advisories/,
+              cisa-kev/; readResponseShape checks a response against a zod schema
+  sources/adapters/   one folder per Source adapter, with its recorded fixtures:
+    product-feeds/      RSS/Atom feeds from the Catalog, as Bulletins (ADR-0012, ADR-0027)
+    wordfence/          Wordfence Intelligence v3, keyed, read as a stream (ADR-0010, ADR-0027)
 ```
 
 `fetch`, DNS and the clock are always passed in, so nothing here depends on Bun; the DNS resolver and the runner live in `@sti/sync`.

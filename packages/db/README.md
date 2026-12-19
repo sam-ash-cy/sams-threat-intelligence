@@ -20,6 +20,9 @@ src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list: the onl
 src/advisories/save-merged-advisories.ts    Advisories, Aliases, record links and merge conflicts
 src/advisories/save-matches.ts              Matches (advisory_products), keeping when each was first matched
 src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
+src/sync/read-catalog-watch-all.ts   readCatalogWatchAll(db): the kinds any Category watches in full (ADR-0027)
+src/sync/read-catalog-feeds.ts       readCatalogFeeds(db): every Catalog feed and its Product
+src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed Source's Bulletins from its records
 src/test-database.ts                 createTestDb(): a fresh migrated PGlite for a DB test file
 src/cli/                             `bun run db:migrate`, `bun run catalog:load`
 ```

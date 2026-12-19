@@ -15,3 +15,19 @@ The Categories and Products to watch. There is one shared Catalog, curated by th
 - `keywords`: last resort, shown only as possible matches.
 
 `feeds` lists the RSS/Atom feeds owned by a Product; their posts become Bulletins (ADR-0012).
+
+## Categories
+
+Each Category has a `name`, and optionally a `slug` (made from the name if left out) and `watch-all`.
+
+`watch-all` lists Identifier kinds the Category watches in full (ADR-0027). Only `wordpress-plugin` and `wordpress-theme` are allowed. With it, Wordfence keeps every plugin (or theme) it knows about, not only the slugs listed under Products:
+
+```yaml
+categories:
+  - name: WordPress plugins
+    watch-all: [wordpress-plugin]
+  - name: WordPress themes
+    watch-all: [wordpress-theme]
+```
+
+It is off by default and in `starter.yaml`: every plugin is tens of thousands of records. Changing it makes the next Wordfence Sync read the whole feed. To turn it off, remove the field and load the file again (a Category removed from the file keeps its old setting).
