@@ -47,6 +47,30 @@ function counts(total: number, rows: readonly { inserted: boolean }[]): LoadCoun
 
 const keyOf = (kind: string, value: string) => `${kind}\u0000${value}`;
 
+/**
+ * Postgres allows at most 65,535 bind parameters per statement, so large
+ * Catalogs are written and looked up in slices (at most 7 parameters per row).
+ */
+const ROWS_PER_STATEMENT = 1_000;
+const KEYS_PER_LOOKUP = 10_000;
+
+export function chunk<T>(items: readonly T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
+/** Runs `query` once per slice of `keys` and concatenates the results. */
+async function inSlices<K, R>(
+  keys: readonly K[],
+  size: number,
+  query: (slice: K[]) => Promise<R[]>,
+): Promise<R[]> {
+  const results: R[] = [];
+  for (const slice of chunk(keys, size)) results.push(...(await query(slice)));
+  return results;
+}
+
 function identifierData(identifier: Identifier): Record<string, string> {
   const { kind: _kind, ...data } = identifier;
   return data;
@@ -56,33 +80,52 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
   return db.transaction(async (tx) => {
     const now = new Date();
 
+    // Category names are unique too. A name already held under another slug
+    // (a changed slug, or two names swapped) cannot be upserted by slug.
+    const sameName = await inSlices(
+      catalog.categories.map((c) => c.name),
+      KEYS_PER_LOOKUP,
+      (names) =>
+        tx
+          .select({ slug: categories.slug, name: categories.name })
+          .from(categories)
+          .where(inArray(categories.name, names)),
+    );
+    for (const existing of sameName) {
+      const wanted = catalog.categories.find((c) => c.name === existing.name);
+      if (wanted !== undefined && wanted.slug !== existing.slug) {
+        throw new CatalogConflictError(
+          `Category "${existing.name}" already exists with slug "${existing.slug}", ` +
+            `but the file gives it slug "${wanted.slug}". Keep the slug, or rename it in a separate load first`,
+        );
+      }
+    }
+
     // Categories, by slug. Only rows whose name changed are touched.
-    const categoryRows =
-      catalog.categories.length === 0
-        ? []
-        : await tx
-            .insert(categories)
-            .values(catalog.categories.map((c) => ({ slug: c.slug, name: c.name })))
-            .onConflictDoUpdate({
-              target: categories.slug,
-              set: { name: sql`excluded.name`, updatedAt: now },
-              setWhere: sql`${categories.name} IS DISTINCT FROM excluded.name`,
-            })
-            .returning({ inserted: insertedFlag });
+    const categoryRows = await inSlices(catalog.categories, ROWS_PER_STATEMENT, (slice) =>
+      tx
+        .insert(categories)
+        .values(slice.map((c) => ({ slug: c.slug, name: c.name })))
+        .onConflictDoUpdate({
+          target: categories.slug,
+          set: { name: sql`excluded.name`, updatedAt: now },
+          setWhere: sql`${categories.name} IS DISTINCT FROM excluded.name`,
+        })
+        .returning({ inserted: insertedFlag }),
+    );
 
     // Products, by slug.
-    const productRows =
-      catalog.products.length === 0
-        ? []
-        : await tx
-            .insert(products)
-            .values(catalog.products.map((p) => ({ slug: p.slug, name: p.name })))
-            .onConflictDoUpdate({
-              target: products.slug,
-              set: { name: sql`excluded.name`, updatedAt: now },
-              setWhere: sql`${products.name} IS DISTINCT FROM excluded.name`,
-            })
-            .returning({ inserted: insertedFlag });
+    const productRows = await inSlices(catalog.products, ROWS_PER_STATEMENT, (slice) =>
+      tx
+        .insert(products)
+        .values(slice.map((p) => ({ slug: p.slug, name: p.name })))
+        .onConflictDoUpdate({
+          target: products.slug,
+          set: { name: sql`excluded.name`, updatedAt: now },
+          setWhere: sql`${products.name} IS DISTINCT FROM excluded.name`,
+        })
+        .returning({ inserted: insertedFlag }),
+    );
 
     const summary = {
       categories: counts(catalog.categories.length, categoryRows),
@@ -95,15 +138,15 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
 
     const productIds = new Map(
       (
-        await tx
-          .select({ id: products.id, slug: products.slug })
-          .from(products)
-          .where(
-            inArray(
-              products.slug,
-              catalog.products.map((p) => p.slug),
-            ),
-          )
+        await inSlices(
+          catalog.products.map((p) => p.slug),
+          KEYS_PER_LOOKUP,
+          (slugs) =>
+            tx
+              .select({ id: products.id, slug: products.slug })
+              .from(products)
+              .where(inArray(products.slug, slugs)),
+        )
       ).map((r) => [r.slug, r.id]),
     );
     const idOf = (slug: string): number => {
@@ -115,14 +158,14 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
 
     const wantedCategorySlugs = [...new Set(catalog.products.flatMap((p) => p.categories))];
     const categoryIds = new Map(
-      wantedCategorySlugs.length === 0
-        ? []
-        : (
-            await tx
-              .select({ id: categories.id, slug: categories.slug })
-              .from(categories)
-              .where(inArray(categories.slug, wantedCategorySlugs))
-          ).map((r) => [r.slug, r.id]),
+      (
+        await inSlices(wantedCategorySlugs, KEYS_PER_LOOKUP, (slugs) =>
+          tx
+            .select({ id: categories.id, slug: categories.slug })
+            .from(categories)
+            .where(inArray(categories.slug, slugs)),
+        )
+      ).map((r) => [r.slug, r.id]),
     );
 
     // ---- Category links
@@ -139,10 +182,9 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
         wantedLinks.set(`${productId}:${categoryId}`, { productId, categoryId });
       }
     }
-    const existingLinks = await tx
-      .select()
-      .from(productCategories)
-      .where(inArray(productCategories.productId, ids));
+    const existingLinks = await inSlices(ids, KEYS_PER_LOOKUP, (slice) =>
+      tx.select().from(productCategories).where(inArray(productCategories.productId, slice)),
+    );
     const staleLinks = existingLinks.filter(
       (l) => !wantedLinks.has(`${l.productId}:${l.categoryId}`),
     );
@@ -160,7 +202,9 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     const newLinks = [...wantedLinks.entries()]
       .filter(([key]) => !existingLinkKeys.has(key))
       .map(([, link]) => link);
-    if (newLinks.length > 0) await tx.insert(productCategories).values(newLinks);
+    for (const slice of chunk(newLinks, ROWS_PER_STATEMENT)) {
+      await tx.insert(productCategories).values(slice);
+    }
     summary.links = { added: newLinks.length, removed: staleLinks.length };
 
     // ---- Identifiers
@@ -181,49 +225,47 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
         });
       }
     }
-    const existingIdentifiers = await tx
-      .select({
-        id: identifiers.id,
-        productId: identifiers.productId,
-        kind: identifiers.kind,
-        value: identifiers.value,
-      })
-      .from(identifiers)
-      .where(inArray(identifiers.productId, ids));
+    const existingIdentifiers = await inSlices(ids, KEYS_PER_LOOKUP, (slice) =>
+      tx
+        .select({
+          id: identifiers.id,
+          productId: identifiers.productId,
+          kind: identifiers.kind,
+          value: identifiers.value,
+        })
+        .from(identifiers)
+        .where(inArray(identifiers.productId, slice)),
+    );
     const staleIdentifierIds = existingIdentifiers
       .filter((i) => !wantedIdentifiers.has(`${i.productId}:${keyOf(i.kind, i.value)}`))
       .map((i) => i.id);
-    if (staleIdentifierIds.length > 0) {
-      await tx.delete(identifiers).where(inArray(identifiers.id, staleIdentifierIds));
+    for (const slice of chunk(staleIdentifierIds, KEYS_PER_LOOKUP)) {
+      await tx.delete(identifiers).where(inArray(identifiers.id, slice));
     }
 
     // An exact or name Identifier can belong to one Product only (ADR-0005).
     const wanted = [...wantedIdentifiers.values()];
     const exclusive = wanted.filter((i) => i.kind !== "keyword");
     if (exclusive.length > 0) {
-      const owned = await tx
-        .select({
-          kind: identifiers.kind,
-          value: identifiers.value,
-          productId: identifiers.productId,
-          product: products.name,
-        })
-        .from(identifiers)
-        .innerJoin(products, eq(products.id, identifiers.productId))
-        .where(
-          and(
-            ne(identifiers.kind, "keyword"),
-            inArray(
-              identifiers.value,
-              exclusive.map((i) => i.value),
-            ),
-          ),
-        );
+      const owned = await inSlices(
+        [...new Set(exclusive.map((i) => i.value))],
+        KEYS_PER_LOOKUP,
+        (values) =>
+          tx
+            .select({
+              kind: identifiers.kind,
+              value: identifiers.value,
+              productId: identifiers.productId,
+              product: products.name,
+            })
+            .from(identifiers)
+            .innerJoin(products, eq(products.id, identifiers.productId))
+            .where(and(ne(identifiers.kind, "keyword"), inArray(identifiers.value, values))),
+      );
+      const owners = new Map(owned.map((o) => [keyOf(o.kind, o.value), o]));
       for (const want of exclusive) {
-        const clash = owned.find(
-          (o) => o.kind === want.kind && o.value === want.value && o.productId !== want.productId,
-        );
-        if (clash !== undefined) {
+        const clash = owners.get(keyOf(want.kind, want.value));
+        if (clash !== undefined && clash.productId !== want.productId) {
           throw new CatalogConflictError(
             `${want.label}: already belongs to Product "${clash.product}" in the database`,
           );
@@ -234,11 +276,11 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     const existingIdentifierKeys = new Set(
       existingIdentifiers.map((i) => `${i.productId}:${keyOf(i.kind, i.value)}`),
     );
-    if (wanted.length > 0) {
-      // Upsert so a change in how an Identifier is written (its `data`) is kept.
+    // Upsert so a change in how an Identifier is written (its `data`) is kept.
+    for (const slice of chunk(wanted, ROWS_PER_STATEMENT)) {
       await tx
         .insert(identifiers)
-        .values(wanted.map(({ label: _label, ...row }) => row))
+        .values(slice.map(({ label: _label, ...row }) => row))
         .onConflictDoUpdate({
           target: [identifiers.productId, identifiers.kind, identifiers.value],
           set: { data: sql`excluded.data` },
@@ -257,40 +299,45 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
         wantedFeeds.set(url, { productId: idOf(product.slug), url, product: product.name });
       }
     }
-    const existingFeeds = await tx
-      .select({ id: productFeeds.id, productId: productFeeds.productId, url: productFeeds.url })
-      .from(productFeeds)
-      .where(inArray(productFeeds.productId, ids));
+    const existingFeeds = await inSlices(ids, KEYS_PER_LOOKUP, (slice) =>
+      tx
+        .select({ id: productFeeds.id, productId: productFeeds.productId, url: productFeeds.url })
+        .from(productFeeds)
+        .where(inArray(productFeeds.productId, slice)),
+    );
     const staleFeedIds = existingFeeds
       .filter((f) => wantedFeeds.get(f.url)?.productId !== f.productId)
       .map((f) => f.id);
-    if (staleFeedIds.length > 0) {
-      await tx.delete(productFeeds).where(inArray(productFeeds.id, staleFeedIds));
+    for (const slice of chunk(staleFeedIds, KEYS_PER_LOOKUP)) {
+      await tx.delete(productFeeds).where(inArray(productFeeds.id, slice));
     }
+    const staleFeedIdSet = new Set(staleFeedIds);
     const keptFeedUrls = new Set(
-      existingFeeds.filter((f) => !staleFeedIds.includes(f.id)).map((f) => f.url),
+      existingFeeds.filter((f) => !staleFeedIdSet.has(f.id)).map((f) => f.url),
     );
     const newFeeds = [...wantedFeeds.values()].filter((f) => !keptFeedUrls.has(f.url));
     if (newFeeds.length > 0) {
-      const owned = await tx
-        .select({ url: productFeeds.url, product: products.name })
-        .from(productFeeds)
-        .innerJoin(products, eq(products.id, productFeeds.productId))
-        .where(
-          inArray(
-            productFeeds.url,
-            newFeeds.map((f) => f.url),
-          ),
-        );
+      const owned = await inSlices(
+        newFeeds.map((f) => f.url),
+        KEYS_PER_LOOKUP,
+        (urls) =>
+          tx
+            .select({ url: productFeeds.url, product: products.name })
+            .from(productFeeds)
+            .innerJoin(products, eq(products.id, productFeeds.productId))
+            .where(inArray(productFeeds.url, urls)),
+      );
       const [clash] = owned;
       if (clash !== undefined) {
         throw new CatalogConflictError(
           `feed ${clash.url}: already belongs to Product "${clash.product}" in the database`,
         );
       }
-      await tx
-        .insert(productFeeds)
-        .values(newFeeds.map(({ productId, url }) => ({ productId, url })));
+      for (const slice of chunk(newFeeds, ROWS_PER_STATEMENT)) {
+        await tx
+          .insert(productFeeds)
+          .values(slice.map(({ productId, url }) => ({ productId, url })));
+      }
     }
     summary.feeds = { added: newFeeds.length, removed: staleFeedIds.length };
 

@@ -185,6 +185,52 @@ describe("loading an edited catalog", () => {
     expect((await snapshot()).identifiers).toHaveLength(2);
   });
 
+  test("refuses a Category whose name is already held under another slug", async () => {
+    await loadCatalog(db, { categories: [{ slug: "a", name: "A" }], products: [] });
+    await expect(
+      loadCatalog(db, { categories: [{ slug: "b", name: "A" }], products: [] }),
+    ).rejects.toThrow('Category "A" already exists with slug "a", but the file gives it slug "b"');
+  });
+
+  test("refuses two Categories swapping names, and changes nothing", async () => {
+    await loadCatalog(db, {
+      categories: [
+        { slug: "c", name: "C" },
+        { slug: "d", name: "D" },
+      ],
+      products: [],
+    });
+    const before = await snapshot();
+    await expect(
+      loadCatalog(db, {
+        categories: [
+          { slug: "c", name: "D" },
+          { slug: "d", name: "C" },
+        ],
+        products: [],
+      }),
+    ).rejects.toBeInstanceOf(CatalogConflictError);
+    expect(await snapshot()).toEqual(before);
+  });
+
+  test("loads a Catalog larger than one statement's 65,535 parameters", async () => {
+    const big: Catalog = {
+      categories: [{ slug: "bulk", name: "Bulk" }],
+      products: Array.from({ length: 3_000 }, (_, i) => ({
+        slug: `p-${i}`,
+        name: `P ${i}`,
+        categories: ["bulk"],
+        identifiers: Array.from({ length: 6 }, (_, j) => cpe(`cpe:2.3:a:v${i}:p${j}`)),
+        feeds: [`https://feeds.example.org/${i}.xml`],
+      })),
+    };
+    const first = await loadCatalog(db, big);
+    expect(first.identifiers.added).toBe(18_000);
+    const second = await loadCatalog(db, big);
+    expect(second.products.unchanged).toBe(3_000);
+    expect(second.identifiers).toEqual({ added: 0, removed: 0 });
+  }, 60_000);
+
   test("loads an empty Catalog", async () => {
     const summary = await loadCatalog(db, { categories: [], products: [] });
     expect(summary.products).toEqual({ created: 0, updated: 0, unchanged: 0 });
