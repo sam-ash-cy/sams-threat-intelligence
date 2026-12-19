@@ -34,7 +34,18 @@ ADR-0010 makes the NVD and GitHub keys optional, and each key raises the Source'
 - One conditional GET of the catalog JSON from `www.cisa.gov`. A 304 changes nothing. A changed catalog is yielded whole, one draft per CVE, and storing skips unchanged payloads.
 - `modifiedAt` is null: KEV records have no modified date, and `dateAdded` stays in the payload. The cursor records the catalog version and release date for the Admin to see. The ETag does the real work.
 - These records are what will make an Advisory Exploited (CONTEXT.md). Setting that flag belongs to merging and matching (ADR-0005, ADR-0007), not to this adapter.
-- **Open: removals.** CISA has occasionally removed a CVE added in error. Storing only upserts, so the old record stays, and an Advisory built from it would still look Exploited. The Source interface has no way to say "this record is gone". Whoever builds the Exploited flag must decide how to handle this. One option is to let a bulk Source mark the records it did not yield as removed after a full, changed read. Another is to count only KEV records refreshed by the latest changed catalog.
+- **Removals: only the latest catalog counts.** CISA has occasionally removed a CVE added in error. After the CVE records, each changed catalog yields one more record, `kev-catalog-cve-list` (`CISA_KEV_CATALOG_LIST_ID`), which lists every CVE in that catalog. A CVE counts as Exploited only while that list holds it. `isInLatestKevCatalog(cveId, catalogList)` checks this, and merging and matching (ADR-0026) must use it and must not treat the list record as a CVE. Nothing is deleted, and the Source interface stays the same.
+  - The list is one row, yielded last. A Sync that stops part way therefore leaves the previous list whole, and nothing depends on when the runner saves the cursor.
+  - The list itself changes when a CVE is removed, so a removal counts even when CISA keeps the same `catalogVersion` for a second release in one day.
+  - A catalog that is empty, or whose `vulnerabilities` do not match its own `count`, fails the Sync. A broken or cut-short download can never clear the list.
+  - The other option was a tombstone, where bulk Sources mark records they did not yield as removed. It was rejected because it changes the shared interface for one Source.
+
+## Decisions confirmed by the user (2026-12-19)
+
+- KEV removals: only the latest catalog counts (above).
+- GitHub Advisories: reviewed advisories only.
+- GitHub without a token: keep the cautious limits, 50 requests an hour and 40 pages per hourly Sync.
+- A Sync that is rate-limited after making progress ends as a success, with the progress saved. It fails only if it made no progress.
 
 ## Attribution (ADR-0014)
 

@@ -13,6 +13,13 @@ import { readResponseShape } from "../read-response-shape.ts";
  * Each Sync makes one conditional request (ADR-0008): an unchanged catalog
  * costs a 304 and changes nothing. A changed one is yielded whole, one draft
  * per CVE; storing skips the ones whose payload did not change. No key.
+ *
+ * Removals (ADR-0025): after the CVE records, one more record lists every CVE
+ * in this catalog. A CVE counts as Exploited only while that list holds it,
+ * which `isInLatestKevCatalog` checks. It is one row, stored last, so a Sync
+ * that stops part way leaves the previous list whole. A catalog that is empty
+ * or does not match its own `count` fails the Sync, so a broken download can
+ * never clear the list.
  */
 
 export const CISA_KEV_SOURCE_ID = "cisa-kev";
@@ -24,11 +31,41 @@ const vulnerabilitySchema = z.looseObject({
   dateAdded: z.iso.date(),
 });
 
-const catalogSchema = z.looseObject({
-  catalogVersion: z.string().max(64),
-  dateReleased: z.string().max(64),
-  vulnerabilities: z.array(vulnerabilitySchema),
+const catalogSchema = z
+  .looseObject({
+    catalogVersion: z.string().max(64),
+    dateReleased: z.string().max(64),
+    count: z.number().int().positive(),
+    vulnerabilities: z.array(vulnerabilitySchema).min(1),
+  })
+  // A cut-short download must not shrink the list of Exploited CVEs.
+  .refine((catalog) => catalog.vulnerabilities.length === catalog.count);
+
+/** The external ID of the record that lists the latest catalog's CVEs. */
+export const CISA_KEV_CATALOG_LIST_ID = "kev-catalog-cve-list";
+
+/** The payload of that record. */
+export type CisaKevCatalogList = {
+  catalogVersion: string;
+  dateReleased: string;
+  cveIds: string[];
+};
+
+const catalogListSchema = z.object({
+  catalogVersion: z.string(),
+  dateReleased: z.string(),
+  cveIds: z.array(z.string()),
 });
+
+/**
+ * Whether a CVE is in the latest KEV catalog, so it counts as Exploited.
+ * `catalogList` is the stored payload of the `CISA_KEV_CATALOG_LIST_ID`
+ * record; before the first Sync there is none, and nothing counts.
+ */
+export function isInLatestKevCatalog(cveId: string, catalogList: unknown): boolean {
+  const parsed = catalogListSchema.safeParse(catalogList);
+  return parsed.success && parsed.data.cveIds.includes(cveId);
+}
 
 export const cisaKevSource: Source = {
   id: CISA_KEV_SOURCE_ID,
@@ -57,6 +94,18 @@ export const cisaKevSource: Source = {
         modifiedAt: null,
       };
     }
+    // Last, so it is only replaced once every CVE record above is stored.
+    const catalogList: CisaKevCatalogList = {
+      catalogVersion: catalog.catalogVersion,
+      dateReleased: catalog.dateReleased,
+      cveIds: catalog.vulnerabilities.map((v) => v.cveID),
+    };
+    yield {
+      sourceId: CISA_KEV_SOURCE_ID,
+      externalId: CISA_KEV_CATALOG_LIST_ID,
+      payload: catalogList,
+      modifiedAt: null,
+    };
     // Kept for the Admin to see which catalog was last read; the ETag does the work.
     const next: SyncCursor = {
       catalogVersion: catalog.catalogVersion,
