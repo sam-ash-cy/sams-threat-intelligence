@@ -366,6 +366,23 @@ describe("keys (ADR-0010)", () => {
     expect(await runner.runSource(exampleSource)).toMatchObject({ result: "succeeded" });
     expect(calls[0]?.headers.get("x-api-key")).toBeNull();
   });
+
+  test("a key that raises the limit gives the faster limit, and none the slower (ADR-0025)", async () => {
+    const throttled: Source = {
+      ...exampleSource,
+      rateLimit: { requests: 1, perSeconds: 60 },
+      rateLimitWithKey: { requests: 10, perSeconds: 1 },
+    };
+    const elapsed = async (keys: Map<string, Secret>) => {
+      await db.execute(sql`TRUNCATE sources RESTART IDENTITY CASCADE`);
+      const clock = clockAt(NOW);
+      const { runner } = runnerFor(await firstSyncRoutes(), { keys, clock });
+      expect(await runner.runSource(throttled)).toMatchObject({ result: "succeeded" });
+      return clock.now().getTime() - NOW.getTime();
+    };
+    expect(await elapsed(new Map())).toBe(60_000);
+    expect(await elapsed(new Map([["example", new Secret("k")]]))).toBe(0);
+  });
 });
 
 describe("overlapping runs", () => {

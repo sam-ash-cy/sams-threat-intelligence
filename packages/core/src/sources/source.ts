@@ -35,6 +35,12 @@ export interface SourceAttribution {
   readonly licence?: string;
 }
 
+/** At most `requests` in any `perSeconds` window. */
+export interface SourceRateLimit {
+  readonly requests: number;
+  readonly perSeconds: number;
+}
+
 /** How the runner adds the Source's API key to a request, without the adapter seeing it. */
 export interface SourceKeyPlacement {
   /** The request header that carries the key, e.g. "apiKey" or "Authorization". */
@@ -64,7 +70,12 @@ export interface Source {
   /** Where the key goes on each request; needed when `key` is not "none". */
   readonly keyPlacement?: SourceKeyPlacement;
   /** The most requests allowed in a window; the runner waits rather than exceed it. */
-  readonly rateLimit: { readonly requests: number; readonly perSeconds: number };
+  readonly rateLimit: SourceRateLimit;
+  /**
+   * The limit when the runner has this Source's key, for an optional key that
+   * raises it (NVD, GitHub; ADR-0025). Without it, `rateLimit` applies always.
+   */
+  readonly rateLimitWithKey?: SourceRateLimit;
   /** The only hosts this Source may fetch from, redirects included (ADR-0022). */
   readonly allowedHosts: readonly string[];
   readonly attribution: SourceAttribution;
@@ -97,9 +108,12 @@ export function checkSourceDefinition(source: Source): void {
   if (source.key !== "none" && source.keyPlacement === undefined) {
     fail("takes a key but does not say which header carries it");
   }
-  const { requests, perSeconds } = source.rateLimit;
-  if (!(Number.isInteger(requests) && requests > 0 && perSeconds > 0)) {
-    fail("needs a positive rate limit");
+  const isPositive = ({ requests, perSeconds }: SourceRateLimit) =>
+    Number.isInteger(requests) && requests > 0 && perSeconds > 0;
+  if (!isPositive(source.rateLimit)) fail("needs a positive rate limit");
+  if (source.rateLimitWithKey !== undefined) {
+    if (source.key === "none") fail("has a rate limit for a key it does not take");
+    if (!isPositive(source.rateLimitWithKey)) fail("needs a positive rate limit with its key");
   }
   if (source.allowedHosts.length === 0) fail("must list the hosts it may fetch from");
   for (const host of source.allowedHosts) {

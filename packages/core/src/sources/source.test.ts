@@ -26,6 +26,14 @@ test("accepts a well-formed Source", () => {
   expect(() =>
     checkSourceDefinition({ ...base, id: "feed:https://php.net/feed.atom" }),
   ).not.toThrow();
+  expect(() =>
+    checkSourceDefinition({
+      ...base,
+      key: "optional",
+      keyPlacement: { header: "apiKey" },
+      rateLimitWithKey: { requests: 50, perSeconds: 30 },
+    }),
+  ).not.toThrow();
 });
 
 test.each([
@@ -33,6 +41,20 @@ test.each([
   ["a key with nowhere to put it", { key: "required" }, /header/],
   ["a zero rate limit", { rateLimit: { requests: 0, perSeconds: 1 } }, /rate limit/],
   ["a fractional rate limit", { rateLimit: { requests: 1.5, perSeconds: 1 } }, /rate limit/],
+  [
+    "a with-key limit for a Source with no key",
+    { rateLimitWithKey: { requests: 50, perSeconds: 30 } },
+    /does not take/,
+  ],
+  [
+    "a zero with-key limit",
+    {
+      key: "optional",
+      keyPlacement: { header: "apiKey" },
+      rateLimitWithKey: { requests: 0, perSeconds: 30 },
+    },
+    /with its key/,
+  ],
   ["no hosts", { allowedHosts: [] }, /hosts/],
   ["a URL as a host", { allowedHosts: ["https://api.example.test/"] }, /host name/],
   ["an upper-case host", { allowedHosts: ["API.example.test"] }, /host name/],
