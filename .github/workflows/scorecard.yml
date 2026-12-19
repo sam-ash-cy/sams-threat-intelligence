@@ -1,5 +1,7 @@
 # OpenSSF Scorecard: supply-chain security checks (ADR-0022). Scorecard results
 # can only be published for public repositories, so this is skipped until then.
+# Visibility is read from the API, because scheduled runs have no
+# `github.event.repository` in their payload.
 name: Scorecard
 
 on:
@@ -14,9 +16,23 @@ permissions:
   contents: read
 
 jobs:
+  visibility:
+    name: Check repository visibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      private: ${{ steps.check.outputs.private }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: echo "private=$(gh api "repos/$REPO" --jq .private)" >> "$GITHUB_OUTPUT"
+
   analysis:
     name: Scorecard analysis
-    if: ${{ !github.event.repository.private }}
+    needs: visibility
+    if: needs.visibility.outputs.private == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

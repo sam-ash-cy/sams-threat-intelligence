@@ -1,6 +1,8 @@
 # Static analysis with CodeQL (ADR-0022). While the repository is private and
 # has no code scanning, results are not uploaded: the job fails instead if
 # CodeQL finds anything, and the SARIF file is kept as an artifact.
+# Visibility is read from the API, because scheduled runs have no
+# `github.event.repository` in their payload.
 name: CodeQL
 
 on:
@@ -27,9 +29,16 @@ jobs:
       contents: read
       actions: read
       security-events: write
-    env:
-      UPLOAD: ${{ github.event.repository.private && 'never' || 'always' }}
     steps:
+      - name: Decide whether to upload results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          private=$(gh api "repos/$REPO" --jq .private)
+          echo "Repository private: $private"
+          if [ "$private" = "false" ]; then upload=always; else upload=never; fi
+          echo "UPLOAD=$upload" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
