@@ -10,7 +10,7 @@ src/
   security/   checkPublicHttpsUrl (static SSRF checks for URLs we will fetch), isPublicIpAddress (checks resolved addresses)
   sources/    the Source interface (ADR-0013, ADR-0023) and the runtime-neutral fetch layer:
               fetchWithSsrfGuard (a buffered or streamed body), createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
-              createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft,
+              createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft, isValidSourceSkip,
               summarizeSyncError, systemClock
   merge/      the Advisory draft and its check (ADR-0026), groupDraftsByAlias (flags two CVEs instead
               of merging), mergeAdvisoryDrafts (severity, title, dates, Exploited: ADR-0007),
@@ -18,7 +18,8 @@ src/
   matching/   matchAdvisoryToProducts (exact, name, possible: ADR-0005), cpePrefixCovers,
               wordpressSlugsFromReferences
   sources/adapters/  one folder per Source, each with its recorded fixtures: nvd/, github-advisories/,
-              cisa-kev/; readResponseShape checks a response against a zod schema
+              cisa-kev/, cve-list/ (and readZipEntries for its delta zips), osv/;
+              readResponseShape checks a response against a zod schema
   sources/adapters/   one folder per Source adapter, with its recorded fixtures:
     product-feeds/      RSS/Atom feeds from the Catalog, as Bulletins (ADR-0012, ADR-0027)
     wordfence/          Wordfence Intelligence v3, keyed, read as a stream (ADR-0010, ADR-0027)

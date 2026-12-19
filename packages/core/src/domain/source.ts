@@ -12,6 +12,23 @@ export interface SourceRecordDraft {
   readonly modifiedAt: Date | null;
 }
 
+/**
+ * Something a Sync left out, stored so it can be found and reloaded later:
+ * a whole or partial day not read (`gap`), or one record not stored
+ * (`skipped-record`). Only an ID and a short reason the adapter chose, never
+ * record text (ADR-0022).
+ */
+export const SOURCE_SKIP_KINDS = ["gap", "skipped-record"] as const;
+export type SourceSkipKind = (typeof SOURCE_SKIP_KINDS)[number];
+
+export interface SourceSkip {
+  readonly kind: SourceSkipKind;
+  /** What was left out: a day (`2026-12-18`) for a gap, the Source's ID for a record. */
+  readonly key: string;
+  /** Why, in a few words, such as `too-large` or `not-published`. */
+  readonly reason: string;
+}
+
 /** Which Sources can currently report on a Product (CONTEXT.md). */
 export const COVERAGE_STATUSES = ["working", "failing", "needs-key"] as const;
 export type CoverageStatus = (typeof COVERAGE_STATUSES)[number];

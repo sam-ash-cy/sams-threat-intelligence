@@ -3,6 +3,7 @@ import type { SourceRecordDraft } from "../domain/source.ts";
 import {
   checkSourceRecordDraft,
   InvalidSourceRecordError,
+  isStorableSourceRecord,
   MAX_EXTERNAL_ID_LENGTH,
   MAX_PAYLOAD_BYTES,
 } from "./check-source-record-draft.ts";
@@ -59,4 +60,12 @@ test("refuses a payload that cannot be JSON", () => {
   cyclic["self"] = cyclic;
   expect(() => checkSourceRecordDraft(draft({ payload: cyclic }), "example")).toThrow(/not JSON/);
   expect(() => checkSourceRecordDraft(draft({ payload: 10n }), "example")).toThrow(/not JSON/);
+});
+
+test("isStorableSourceRecord says whether the runner would store a draft", () => {
+  expect(isStorableSourceRecord(draft(), "example")).toBe(true);
+  expect(isStorableSourceRecord(draft({ payload: { text: "a\u0000b" } }), "example")).toBe(false);
+  expect(
+    isStorableSourceRecord(draft({ payload: { text: "x".repeat(MAX_PAYLOAD_BYTES) } }), "example"),
+  ).toBe(false);
 });

@@ -106,6 +106,7 @@ packages/
       parse-retry-after.ts            reads a Retry-After header (seconds or a date)
       source-fetch-error.ts           why a Source request failed, with a safe message
       check-source-record-draft.ts    checks a record a Source yielded before it is stored
+      check-source-skip.ts            checks a skip (a day or record ID left out) before it is stored
       summarize-sync-error.ts         the short, secret-free error text stored for a failed Sync
       sync-clock.ts                   the clock and sleep the runner uses, so tests control time
       adapters/read-response-shape.ts      checks a Source's JSON against a zod schema; spots rate-limit failures
@@ -123,6 +124,13 @@ packages/
         wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027)
           wordfence-source.ts           streams the production feed and keeps the Catalog's plugins and themes
           read-json-object-entries.ts   reads one large JSON object record by record, in flat memory
+        cve-list/                     the CVE List, every changed CVE (ADR-0024)
+          cve-list-source.ts            reads cvelistV5 delta zips and the CVE Services API; records gaps
+          cve-record-schema.ts          the shape of a CVE record and of cvelistV5's delta.json
+          read-zip-entries.ts           reads a downloaded zip safely, refusing zip bombs
+          build-zip-for-tests.ts        makes small, sometimes broken, zips for tests
+        osv/                          OSV, queried for each Catalog package (ADR-0024)
+          osv-source.ts                 lists each package's vulnerabilities, fetches what changed
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
@@ -133,6 +141,7 @@ packages/
     src/catalog/load-catalog-into-db.ts   saves a Catalog into the database (safe to repeat)
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
+    src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes

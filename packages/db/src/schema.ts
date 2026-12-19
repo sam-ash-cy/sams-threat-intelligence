@@ -16,6 +16,7 @@ import {
   MATCH_TIERS,
   ROUTES,
   SEVERITIES,
+  SOURCE_SKIP_KINDS,
   WATCH_ALL_KINDS,
 } from "@sti/core";
 import { sql } from "drizzle-orm";
@@ -232,6 +233,31 @@ export const sourceRecords = pgTable(
   (t) => [
     uniqueIndex("source_records_source_external_uq").on(t.sourceId, t.externalId),
     index("source_records_advisory_idx").on(t.advisoryId),
+  ],
+);
+
+/**
+ * What a Sync left out (ADR-0024): a day not read (`gap`) or a record not
+ * stored (`skipped-record`), kept so it can be queried and reloaded later.
+ * Only the key (a day or the Source's record ID) and a short reason, never
+ * record text (ADR-0022). Seen again, a row only moves `last_seen_at`.
+ */
+export const sourceSkips = pgTable(
+  "source_skips",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: SOURCE_SKIP_KINDS }).notNull(),
+    key: text("key").notNull(),
+    reason: text("reason").notNull(),
+    firstSeenAt: tsz("first_seen_at").notNull().defaultNow(),
+    lastSeenAt: tsz("last_seen_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("source_skips_source_kind_key_uq").on(t.sourceId, t.kind, t.key),
+    check("source_skips_kind_check", oneOf("kind", SOURCE_SKIP_KINDS)),
   ],
 );
 

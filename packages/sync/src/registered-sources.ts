@@ -1,7 +1,9 @@
 import {
   cisaKevSource,
+  cveListSource,
   githubAdvisoriesSource,
   nvdSource,
+  osvSource,
   type Source,
   wordfenceSource,
 } from "@sti/core";
@@ -14,5 +16,12 @@ import {
  * made-up `exampleSource` from `@sti/testing`.
  */
 export function registeredSources(): readonly Source[] {
-  return [nvdSource, githubAdvisoriesSource, cisaKevSource, wordfenceSource];
+  return [
+    nvdSource,
+    githubAdvisoriesSource,
+    cisaKevSource,
+    wordfenceSource,
+    cveListSource,
+    osvSource,
+  ];
 }

@@ -1,6 +1,6 @@
 import type { WatchAllKind } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
-import type { KeyRequirement, Route, SourceRecordDraft } from "../domain/source.ts";
+import type { KeyRequirement, Route, SourceRecordDraft, SourceSkip } from "../domain/source.ts";
 import type { ConditionalFetch } from "./conditional-fetch.ts";
 
 /**
@@ -66,6 +66,19 @@ export interface SourceSyncInput {
   readonly hasKey: boolean;
   /** The current time, from the runner's clock, so tests control it. */
   readonly now: Date;
+  /**
+   * Tells the operator about something the Sync left out, such as a day too
+   * large to download. The runner logs it under the Source's ID; it is not
+   * stored or shown publicly. Write it in the adapter's own words with values
+   * the adapter checked, never upstream text (ADR-0022).
+   */
+  readonly note?: (message: string) => void;
+  /**
+   * Records something the Sync left out (a day not read, a record not
+   * stored). The runner stores it in `source_skips`, so it can be queried and
+   * reloaded later. Checked with `checkSourceSkip`.
+   */
+  readonly recordSkip?: (skip: SourceSkip) => void;
 }
 
 export interface Source {

@@ -6,6 +6,7 @@ import {
   Secret,
   type Source,
   type SourceRecordDraft,
+  type SourceSkip,
   type SyncClock,
   type SyncCursor,
 } from "@sti/core";
@@ -32,6 +33,8 @@ export interface SyncWithFakesOptions {
   readonly identifiers?: readonly Identifier[];
   readonly validators?: { readonly etag: string | null; readonly lastModified: string | null };
   readonly retry?: RetryPolicy;
+  /** The fetch layer's body size limit (20 MiB, as in production); tests of oversized downloads shrink it. */
+  readonly maxBodyBytes?: number;
 }
 
 export interface SyncWithFakesResult {
@@ -46,6 +49,10 @@ export interface SyncWithFakesResult {
   /** When each request was sent, in ms since `now`. */
   readonly sentAtMs: number[];
   readonly validators: { readonly etag: string | null; readonly lastModified: string | null };
+  /** What the Source noted it left out, in order (`note` in its sync input). */
+  readonly notes: string[];
+  /** What the Source recorded as skipped (`recordSkip` in its sync input). */
+  readonly skips: SourceSkip[];
 }
 
 /** A clock that only moves when something sleeps. */
@@ -84,7 +91,7 @@ export async function syncSourceWithFakes(
       resolveHostAddresses: fakeResolveHostAddresses(),
       userAgent: "sti-test",
       timeoutMs: 5_000,
-      maxBodyBytes: 20 * 1024 * 1024,
+      maxBodyBytes: options.maxBodyBytes ?? 20 * 1024 * 1024,
       maxRedirects: 3,
     },
     limiter: createSourceRateLimiter(limit, clock),
@@ -96,6 +103,8 @@ export async function syncSourceWithFakes(
   });
 
   const drafts: SourceRecordDraft[] = [];
+  const notes: string[] = [];
+  const skips: SourceSkip[] = [];
   let cursor: SyncCursor | undefined;
   let error: unknown;
   try {
@@ -105,6 +114,8 @@ export async function syncSourceWithFakes(
       request: session.request,
       hasKey: key !== null,
       now: options.now,
+      note: (message) => notes.push(message),
+      recordSkip: (skip) => skips.push(skip),
     });
     for (;;) {
       const next = await generator.next();
@@ -125,5 +136,7 @@ export async function syncSourceWithFakes(
     elapsedMs: clock.now().getTime() - start,
     sentAtMs,
     validators: session.validators(),
+    notes,
+    skips,
   };
 }
