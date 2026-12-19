@@ -1,7 +1,7 @@
 import type { Catalog, Identifier } from "@sti/core";
 import { describeIdentifier, identifierKey } from "@sti/core";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
-import type { Database } from "../client.ts";
+import type { Database } from "../open-db.ts";
 import { categories, identifiers, productCategories, productFeeds, products } from "../schema.ts";
 
 /**
@@ -54,7 +54,7 @@ const keyOf = (kind: string, value: string) => `${kind}\u0000${value}`;
 const ROWS_PER_STATEMENT = 1_000;
 const KEYS_PER_LOOKUP = 10_000;
 
-export function chunk<T>(items: readonly T[], size: number): T[][] {
+export function splitIntoBatches<T>(items: readonly T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
   return out;
@@ -67,7 +67,7 @@ async function inSlices<K, R>(
   query: (slice: K[]) => Promise<R[]>,
 ): Promise<R[]> {
   const results: R[] = [];
-  for (const slice of chunk(keys, size)) results.push(...(await query(slice)));
+  for (const slice of splitIntoBatches(keys, size)) results.push(...(await query(slice)));
   return results;
 }
 
@@ -202,7 +202,7 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     const newLinks = [...wantedLinks.entries()]
       .filter(([key]) => !existingLinkKeys.has(key))
       .map(([, link]) => link);
-    for (const slice of chunk(newLinks, ROWS_PER_STATEMENT)) {
+    for (const slice of splitIntoBatches(newLinks, ROWS_PER_STATEMENT)) {
       await tx.insert(productCategories).values(slice);
     }
     summary.links = { added: newLinks.length, removed: staleLinks.length };
@@ -239,7 +239,7 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     const staleIdentifierIds = existingIdentifiers
       .filter((i) => !wantedIdentifiers.has(`${i.productId}:${keyOf(i.kind, i.value)}`))
       .map((i) => i.id);
-    for (const slice of chunk(staleIdentifierIds, KEYS_PER_LOOKUP)) {
+    for (const slice of splitIntoBatches(staleIdentifierIds, KEYS_PER_LOOKUP)) {
       await tx.delete(identifiers).where(inArray(identifiers.id, slice));
     }
 
@@ -277,7 +277,7 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
       existingIdentifiers.map((i) => `${i.productId}:${keyOf(i.kind, i.value)}`),
     );
     // Upsert so a change in how an Identifier is written (its `data`) is kept.
-    for (const slice of chunk(wanted, ROWS_PER_STATEMENT)) {
+    for (const slice of splitIntoBatches(wanted, ROWS_PER_STATEMENT)) {
       await tx
         .insert(identifiers)
         .values(slice.map(({ label: _label, ...row }) => row))
@@ -308,7 +308,7 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     const staleFeedIds = existingFeeds
       .filter((f) => wantedFeeds.get(f.url)?.productId !== f.productId)
       .map((f) => f.id);
-    for (const slice of chunk(staleFeedIds, KEYS_PER_LOOKUP)) {
+    for (const slice of splitIntoBatches(staleFeedIds, KEYS_PER_LOOKUP)) {
       await tx.delete(productFeeds).where(inArray(productFeeds.id, slice));
     }
     const staleFeedIdSet = new Set(staleFeedIds);
@@ -333,7 +333,7 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
           `feed ${clash.url}: already belongs to Product "${clash.product}" in the database`,
         );
       }
-      for (const slice of chunk(newFeeds, ROWS_PER_STATEMENT)) {
+      for (const slice of splitIntoBatches(newFeeds, ROWS_PER_STATEMENT)) {
         await tx
           .insert(productFeeds)
           .values(slice.map(({ productId, url }) => ({ productId, url })));

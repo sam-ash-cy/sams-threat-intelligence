@@ -4,11 +4,11 @@ import {
   describeIdentifier,
   IDENTIFIER_KINDS,
   identifierKey,
+  matchTierFor,
   normaliseName,
-  tierOf,
 } from "./identifier.ts";
 
-describe("tierOf", () => {
+describe("matchTierFor", () => {
   test.each([
     ["package", "exact"],
     ["cpe", "exact"],
@@ -18,11 +18,11 @@ describe("tierOf", () => {
     ["cve-name", "name"],
     ["keyword", "possible"],
   ] as const)("%s is %s", (kind, tier) => {
-    expect(tierOf(kind)).toBe(tier);
+    expect(matchTierFor(kind)).toBe(tier);
   });
 
   test("every kind has a tier", () => {
-    for (const kind of IDENTIFIER_KINDS) expect(tierOf(kind)).toBeString();
+    for (const kind of IDENTIFIER_KINDS) expect(matchTierFor(kind)).toBeString();
   });
 });
 

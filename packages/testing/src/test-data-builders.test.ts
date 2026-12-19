@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { aCatalog, aCategory, aProduct, cpe, keyword } from "./builders.ts";
+import { aCatalog, aCategory, aProduct, cpe, keyword } from "./test-data-builders.ts";
 
 test("builders give valid, unique defaults", () => {
   const a = aProduct().build();

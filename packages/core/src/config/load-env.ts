@@ -21,6 +21,10 @@ const secret = (schema: z.ZodString = z.string()) =>
 export const envSchema = z.object({
   NODE_ENV: optional(z.enum(["development", "test", "production"])).default("development"),
   LOG_LEVEL: optional(z.enum(["debug", "info", "warn", "error"])).default("info"),
+  /** Address the web server listens on. Loopback by default so it is not reachable from the network (ADR-0022). */
+  HOST: optional(z.string()).default("127.0.0.1"),
+  /** Port the web server listens on. */
+  PORT: optional(z.coerce.number().int().min(1).max(65535)).default(3000),
   /** When set, the hosted Postgres server is used through Bun.sql; otherwise PGlite (ADR-0020). */
   DATABASE_URL: secret(
     z.string().regex(/^postgres(ql)?:\/\//, "must be a postgres:// or postgresql:// URL"),

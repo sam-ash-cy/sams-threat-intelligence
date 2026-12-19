@@ -28,7 +28,7 @@ export type Identifier =
   | { readonly kind: "cve-name"; readonly vendor: string; readonly product: string }
   | { readonly kind: "keyword"; readonly keyword: string };
 
-export function tierOf(kind: IdentifierKind): MatchTier {
+export function matchTierFor(kind: IdentifierKind): MatchTier {
   switch (kind) {
     case "package":
     case "cpe":

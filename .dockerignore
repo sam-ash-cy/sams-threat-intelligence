@@ -1,0 +1,13 @@
+# Keep the Docker build small and free of secrets and local data (ADR-0022).
+.git
+.github
+.claude
+**/node_modules
+data
+coverage
+docs
+.env
+.env.*
+*.pem
+*.key
+**/*.test.ts

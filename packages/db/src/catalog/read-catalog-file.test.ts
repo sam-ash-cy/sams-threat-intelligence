@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { CatalogError } from "@sti/core";
-import { MAX_CATALOG_BYTES, parseCatalogYaml, readCatalogFile } from "./read.ts";
+import { MAX_CATALOG_BYTES, parseCatalogYaml, readCatalogFile } from "./read-catalog-file.ts";
 
 const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
 

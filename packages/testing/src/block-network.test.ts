@@ -2,7 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
-import { isLoopback, NetworkBlockedError } from "./network.ts";
+import { isLoopback, NetworkBlockedError } from "./block-network.ts";
 
 // The guard is installed by the bunfig.toml preload, as for every test file.
 describe("network guard (ADR-0021)", () => {

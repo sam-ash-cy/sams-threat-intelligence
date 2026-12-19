@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { EnvError, loadEnv } from "./env.ts";
+import { EnvError, loadEnv } from "./load-env.ts";
 import { Secret } from "./secret.ts";
 
 const HASH = "$argon2id$v=19$m=65536,t=2,p=1$c2FsdA$aGFzaA";
@@ -11,6 +11,16 @@ describe("loadEnv", () => {
     expect(env.PGLITE_DATA_DIR).toBe("./data/pglite");
     expect(env.DATABASE_URL).toBeUndefined();
     expect(env.NVD_API_KEY).toBeUndefined();
+    expect(env.HOST).toBe("127.0.0.1");
+    expect(env.PORT).toBe(3000);
+  });
+
+  test("reads the web server address and rejects a bad port", () => {
+    const env = loadEnv({ HOST: "0.0.0.0", PORT: "8080" });
+    expect(env.HOST).toBe("0.0.0.0");
+    expect(env.PORT).toBe(8080);
+    expect(() => loadEnv({ PORT: "99999" })).toThrow(EnvError);
+    expect(() => loadEnv({ PORT: "abc" })).toThrow(EnvError);
   });
 
   test("treats empty values, as in .env.example, as unset", () => {

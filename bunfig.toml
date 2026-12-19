@@ -8,9 +8,9 @@ exact = true
 
 [test]
 # Blocks real network access in every test file (ADR-0021).
-preload = ["./packages/testing/src/preload.ts"]
+preload = ["./packages/testing/src/test-preload.ts"]
 # Per-test timeout. DB tests get a fresh PGlite per file (ADR-0020).
 timeout = 10000
-# Coverage thresholds live in scripts/coverage.ts, which also merges CI shards.
+# Coverage thresholds live in scripts/merge-coverage.ts, which also merges CI shards.
 coverageSkipTestFiles = true
 coveragePathIgnorePatterns = ["**/cli/**", "**/node_modules/**"]

@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import { sql } from "drizzle-orm";
-import type { Database } from "./client.ts";
+import type { Database } from "./open-db.ts";
 import * as schema from "./schema.ts";
-import { createTestDb } from "./testing.ts";
+import { createTestDb } from "./test-database.ts";
 
 const handle = await createTestDb();
 const db: Database = handle.db;

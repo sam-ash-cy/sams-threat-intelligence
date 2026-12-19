@@ -1,7 +1,7 @@
 /**
  * Merges lcov files from test shards and enforces coverage thresholds (ADR-0021).
  *
- *   bun scripts/coverage.ts [--out merged.lcov] <lcov.info>...
+ *   bun scripts/merge-coverage.ts [--out merged.lcov] <lcov.info>...
  *
  * Lines are merged exactly (a line is covered if any shard ran it). Bun's lcov
  * has per-file function totals but no per-function records, so the merged
@@ -49,7 +49,7 @@ export function mergeLcov(sources: readonly string[]): Map<string, FileCoverage>
   return files;
 }
 
-export function totals(files: Map<string, FileCoverage>) {
+export function coverageTotals(files: Map<string, FileCoverage>) {
   let linesFound = 0;
   let linesHit = 0;
   let functionsFound = 0;
@@ -66,7 +66,7 @@ export function totals(files: Map<string, FileCoverage>) {
   };
 }
 
-export function toLcov(files: Map<string, FileCoverage>): string {
+export function formatLcov(files: Map<string, FileCoverage>): string {
   const out: string[] = [];
   for (const [path, file] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
     out.push("TN:", `SF:${path}`, `FNF:${file.functionsFound}`, `FNH:${file.functionsHit}`);
@@ -86,13 +86,13 @@ if (import.meta.main) {
   const inputs =
     outIndex === -1 ? args : args.filter((_, i) => i !== outIndex && i !== outIndex + 1);
   if (inputs.length === 0) {
-    console.error("usage: bun scripts/coverage.ts [--out merged.lcov] <lcov.info>...");
+    console.error("usage: bun scripts/merge-coverage.ts [--out merged.lcov] <lcov.info>...");
     process.exit(2);
   }
   const files = mergeLcov(await Promise.all(inputs.map((p) => Bun.file(p).text())));
-  if (outPath !== undefined) await Bun.write(outPath, toLcov(files));
+  if (outPath !== undefined) await Bun.write(outPath, formatLcov(files));
 
-  const result = totals(files);
+  const result = coverageTotals(files);
   const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
   const rows = (["lines", "functions"] as const).map((metric) => ({
     metric,

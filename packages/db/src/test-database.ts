@@ -1,6 +1,6 @@
 import { mkdir, readdir, rename } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
-import { type DbHandle, MIGRATIONS_DIR, openDb } from "./client.ts";
+import { type DbHandle, MIGRATIONS_DIR, openDb } from "./open-db.ts";
 
 /**
  * A throwaway, fully migrated PGlite database for DB tests (ADR-0021).

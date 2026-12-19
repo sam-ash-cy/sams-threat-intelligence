@@ -1,20 +1,31 @@
 {
   "version": 1,
   "files": {
+    "packages/db/src/catalog/load-catalog-into-db.db.test.ts": 10783,
+    "packages/db/src/open-db.db.test.ts": 10414,
     "packages/db/src/catalog/load.db.test.ts": 9536,
     "packages/db/src/client.db.test.ts": 9097,
-    "packages/db/src/schema.db.test.ts": 3764,
+    "packages/db/src/schema.db.test.ts": 5555,
+    "apps/server/src/create-app.db.test.ts": 4540,
     "packages/db/src/client.test.ts": 551,
+    "packages/db/src/open-db.test.ts": 327,
+    "packages/core/src/catalog/validate-catalog.test.ts": 184,
     "packages/core/src/config/env.test.ts": 164,
     "packages/core/src/catalog/parse.test.ts": 146,
-    "packages/core/src/domain/identifier.test.ts": 99,
+    "packages/core/src/config/load-env.test.ts": 120,
+    "packages/testing/src/test-data-builders.test.ts": 112,
+    "packages/testing/src/block-network.test.ts": 107,
+    "scripts/merge-coverage.test.ts": 94,
     "packages/testing/src/builders.test.ts": 86,
     "packages/db/src/catalog/read.test.ts": 67,
-    "packages/core/src/domain/source.test.ts": 42,
+    "packages/db/src/catalog/read-catalog-file.test.ts": 64,
+    "packages/core/src/domain/identifier.test.ts": 44,
     "scripts/coverage.test.ts": 22,
     "packages/core/src/security/url.test.ts": 20,
-    "packages/core/src/domain/advisory.test.ts": 17,
     "packages/testing/src/network.test.ts": 15,
-    "packages/core/src/domain/slug.test.ts": 5
+    "packages/core/src/domain/advisory.test.ts": 10,
+    "packages/core/src/domain/slug.test.ts": 10,
+    "packages/core/src/security/check-public-url.test.ts": 8,
+    "packages/core/src/domain/source.test.ts": 5
   }
 }

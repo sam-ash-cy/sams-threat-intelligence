@@ -2,11 +2,11 @@ import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import type { Catalog } from "@sti/core";
 import { aCatalog, aProduct, cpe, githubRepo, keyword, pkg } from "@sti/testing";
 import { asc, sql } from "drizzle-orm";
-import type { Database } from "../client.ts";
 import { schema } from "../index.ts";
-import { createTestDb } from "../testing.ts";
-import { CatalogConflictError, loadCatalog } from "./load.ts";
-import { readCatalogFile } from "./read.ts";
+import type { Database } from "../open-db.ts";
+import { createTestDb } from "../test-database.ts";
+import { CatalogConflictError, loadCatalog } from "./load-catalog-into-db.ts";
+import { readCatalogFile } from "./read-catalog-file.ts";
 
 const handle = await createTestDb();
 const db: Database = handle.db;

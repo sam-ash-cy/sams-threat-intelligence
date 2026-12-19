@@ -3,5 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Placeholder, see README.md"
+  "description": "The web server: website pages and API (ADR-0001, ADR-0019)",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@sti/core": "workspace:*",
+    "@sti/db": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.3"
+  },
+  "devDependencies": {
+    "@sti/testing": "workspace:*"
+  }
 }

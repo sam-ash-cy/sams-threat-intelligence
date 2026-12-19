@@ -19,13 +19,13 @@ The suite should stay fast and trustworthy when it holds thousands of tests. All
 
 ## No real network
 
-A preload script (`bunfig.toml` → `packages/testing/src/preload.ts`) replaces `fetch`, `WebSocket`, `Bun.connect`, `node:net` and `node:http(s)` with guards that throw `NetworkBlockedError` for anything but loopback. A test that would reach the internet fails at once instead of being slow, flaky or leaking data. Code under test takes its fetch function as a parameter, so tests pass a fake.
+A preload script (`bunfig.toml` → `packages/testing/src/test-preload.ts`) replaces `fetch`, `WebSocket`, `Bun.connect`, `node:net` and `node:http(s)` with guards that throw `NetworkBlockedError` for anything but loopback. A test that would reach the internet fails at once instead of being slow, flaky or leaking data. Code under test takes its fetch function as a parameter, so tests pass a fake.
 
 ## Commands and CI
 
 - `bun test` runs everything; `bun run test:unit` and `bun run test:db` run one layer; `bun run test:parallel` uses every core.
 - In CI, unit tests run as a matrix of shards (`--shard=i/n`) balanced by a committed timings file (`test-timings.json`, refreshed with `bun run test:timings`); DB tests run in their own job, plus once against a real Postgres server through `Bun.sql`.
-- Each job writes lcov; `scripts/coverage.ts` merges them and fails below the thresholds it defines (lines 90%, functions 80%). Coverage is a floor, not a goal: tests are written for behaviour, not for numbers.
+- Each job writes lcov; `scripts/merge-coverage.ts` merges them and fails below the thresholds it defines (lines 90%, functions 80%). Coverage is a floor, not a goal: tests are written for behaviour, not for numbers.
 - `test.only` fails the run in CI (Bun refuses it when `CI=true`), and Biome's `noFocusedTests` catches it before that.
 
 ## Considered options

@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { Secret } from "@sti/core";
 import { SQL } from "bun";
 import { count } from "drizzle-orm";
-import { loadCatalog } from "./catalog/load.ts";
-import { readCatalogFile } from "./catalog/read.ts";
-import { openDb } from "./client.ts";
+import { loadCatalog } from "./catalog/load-catalog-into-db.ts";
+import { readCatalogFile } from "./catalog/read-catalog-file.ts";
+import { openDb } from "./open-db.ts";
 import { products } from "./schema.ts";
 
 const STARTER = `${import.meta.dir}/../../../catalog/starter.yaml`;

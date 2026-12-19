@@ -5,7 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./preload": "./src/preload.ts"
+    "./preload": "./src/test-preload.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p ."

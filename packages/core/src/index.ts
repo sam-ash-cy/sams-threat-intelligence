@@ -3,13 +3,14 @@
  * Nothing exported from here may use Bun-, Node- or browser-only APIs, so the
  * website and a future native app can import it too.
  */
-export * from "./catalog/parse.ts";
-export * from "./catalog/schema.ts";
-export * from "./config/env.ts";
+
+export * from "./catalog/catalog-file-schema.ts";
+export * from "./catalog/validate-catalog.ts";
+export * from "./config/load-env.ts";
 export * from "./config/secret.ts";
 export * from "./domain/advisory.ts";
 export * from "./domain/catalog.ts";
 export * from "./domain/identifier.ts";
 export * from "./domain/slug.ts";
 export * from "./domain/source.ts";
-export * from "./security/url.ts";
+export * from "./security/check-public-url.ts";
