@@ -107,6 +107,11 @@ packages/
       check-source-record-draft.ts    checks a record a Source yielded before it is stored
       summarize-sync-error.ts         the short, secret-free error text stored for a failed Sync
       sync-clock.ts                   the clock and sleep the runner uses, so tests control time
+      adapters/read-response-shape.ts      checks a Source's JSON against a zod schema; spots rate-limit failures
+      adapters/nvd/nvd-source.ts           NVD CVE API 2.0, in last-modified windows of at most 120 days
+      adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
+      adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
+      adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
@@ -127,7 +132,7 @@ packages/
     src/start-server-sync-schedule.ts  the hook apps/server calls at start-up
     src/run-sync-command.ts         what `bun run sync [sourceId]` does and prints
     src/cli/sync.ts                 the `bun run sync` command
-    src/registered-sources.ts       the Sources that run (empty until Wave 3)
+    src/registered-sources.ts       the Sources that run
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)
     src/sync-settings.ts            timeouts, size limits, lease length and the User-Agent
@@ -136,6 +141,7 @@ packages/
     src/block-network.ts            makes any real internet request in a test fail at once
     src/test-preload.ts             turns the network block on before every test file
     src/fake-source-network.ts      a fake fetch answering from recorded responses, and fake DNS
+    src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
     src/example-source/             a made-up Source and its fixtures, to test the whole Sync pipeline
 
 catalog/starter.yaml              the starting Categories and Products

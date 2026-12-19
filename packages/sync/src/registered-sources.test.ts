@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { checkSourceDefinition } from "@sti/core";
 import { registeredSources } from "./registered-sources.ts";
+import { SOURCE_KEY_VARIABLES } from "./source-keys-from-env.ts";
 
 test("every registered Source is well formed, with a unique ID and attribution", () => {
   const sources = registeredSources();
@@ -9,4 +10,13 @@ test("every registered Source is well formed, with a unique ID and attribution",
     expect(source.attribution.termsUrl).toStartWith("https://");
   }
   expect(new Set(sources.map((s) => s.id)).size).toBe(sources.length);
+});
+
+test("registers NVD, GitHub Advisories and CISA KEV, each with a key variable if it takes one", () => {
+  const ids = registeredSources().map((s) => s.id);
+  expect(ids).toEqual(expect.arrayContaining(["nvd", "github-advisories", "cisa-kev"]));
+  for (const source of registeredSources()) {
+    if (source.key === "none") continue;
+    expect(Object.keys(SOURCE_KEY_VARIABLES)).toContain(source.id);
+  }
 });

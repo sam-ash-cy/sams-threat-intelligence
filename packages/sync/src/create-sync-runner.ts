@@ -129,10 +129,12 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
   // One limiter per Source for the life of the process, so back-to-back Syncs
   // share the Source's rate limit (ADR-0008).
   const limiters = new Map<string, SourceRateLimiter>();
-  const limiterFor = (source: Source) => {
+  const limiterFor = (source: Source, hasKey: boolean) => {
     let limiter = limiters.get(source.id);
     if (limiter === undefined) {
-      limiter = createSourceRateLimiter(source.rateLimit, deps.clock);
+      // A key that raises the limit (ADR-0025). Keys are fixed for the life of the process.
+      const limit = hasKey ? (source.rateLimitWithKey ?? source.rateLimit) : source.rateLimit;
+      limiter = createSourceRateLimiter(limit, deps.clock);
       limiters.set(source.id, limiter);
     }
     return limiter;
@@ -172,7 +174,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
         maxBodyBytes: settings.maxBodyBytes,
         maxRedirects: settings.maxRedirects,
       },
-      limiter: limiterFor(source),
+      limiter: limiterFor(source, key !== null),
       clock,
       key,
       keyPlacement: source.keyPlacement,

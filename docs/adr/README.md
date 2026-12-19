@@ -23,6 +23,7 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 - [0021](0021-testing-strategy.md) Testing strategy: many fast unit tests, isolated DB tests, no network
 - [0022](0022-security.md) Security: threat model and the rules every part follows
 - [0023](0023-sync-runner-and-safe-fetch.md) The Sync runner: a guarded fetch, a lease per Source, and plain timers (refines 0013, partly supersedes 0008)
+- [0025](0025-nvd-github-advisories-cisa-kev-adapters.md) NVD, GitHub Advisories and CISA KEV adapters: windows, page budgets and a faster limit with a key (refines 0013, 0023)
 
 ## Public MVP
 

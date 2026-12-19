@@ -8,10 +8,10 @@ src/start-sync-schedule.ts           startSyncSchedule(...): each Source on its 
 src/start-server-sync-schedule.ts    startServerSyncSchedule(db, env): the hook apps/server calls
 src/run-sync-command.ts              runSyncCommand(...): what `bun run sync [sourceId]` does
 src/cli/sync.ts                      the `bun run sync` command
-src/registered-sources.ts            registeredSources(): empty until Wave 3 adds adapters
+src/registered-sources.ts            registeredSources(): every Source that runs (NVD, GitHub Advisories, CISA KEV...)
 src/source-keys-from-env.ts          sourceKeysFromEnv(env): API keys by Source ID (ADR-0010)
 src/resolve-host-addresses.ts        DNS lookup of every address, for the SSRF check
 src/sync-settings.ts                 timeouts, size limits, lease length, the generic User-Agent
 ```
 
-To add a Source in Wave 3, write it in `@sti/core` (`src/sources/`), test it against recorded responses with `createFakeFetch`, and add it to `registeredSources()`.
+To add a Source, write it in its own folder under `@sti/core` `src/sources/adapters/<source-id>/`, test it against recorded responses in `fixtures/` with `syncSourceWithFakes` from `@sti/testing`, and add it to `registeredSources()`. If it takes a key, add its variable to `SOURCE_KEY_VARIABLES`.
