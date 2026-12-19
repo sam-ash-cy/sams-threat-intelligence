@@ -1,0 +1,231 @@
+import { z } from "zod";
+import type { Identifier } from "../domain/identifier.ts";
+import type { JsonValue } from "../sources/source.ts";
+
+/**
+ * The Advisory draft: what one stored Source Record says about one
+ * vulnerability, in a shape every Source shares (ADR-0007, ADR-0026).
+ *
+ * Each Source adapter registers an `AdvisoryDraftReader` that turns its raw,
+ * stored payload into a draft. The merge reads only drafts, never raw
+ * payloads, so adding a Source never changes the merge. Readers are pure and
+ * run again on every rebuild, so a fixed reader fixes every stored record
+ * without fetching anything again.
+ */
+
+/**
+ * Which kind of Source a draft came from. It ranks the draft when Sources
+ * disagree (ADR-0007). Set in our own code when a reader is registered, never
+ * taken from Source data, so no Source can promote itself (ADR-0022).
+ *
+ * - `cve-record`: the official CVE record, as filed by the vendor or researcher (CVE List).
+ * - `nvd`: NVD's analysis of a CVE.
+ * - `github`: the GitHub Advisory Database.
+ * - `wordfence`: Wordfence Intelligence.
+ * - `osv`: OSV and the databases it gathers.
+ * - `kev`: CISA's Known Exploited Vulnerabilities catalog. The only origin that can mark an Advisory Exploited.
+ * - `other`: anything else, ranked last.
+ */
+export const ADVISORY_ORIGINS = [
+  "cve-record",
+  "nvd",
+  "github",
+  "wordfence",
+  "osv",
+  "kev",
+  "other",
+] as const;
+export type AdvisoryOrigin = (typeof ADVISORY_ORIGINS)[number];
+
+export const CVSS_VERSIONS = ["2.0", "3.0", "3.1", "4.0"] as const;
+export type CvssVersion = (typeof CVSS_VERSIONS)[number];
+
+/** One CVSS score a Source published. */
+export interface CvssScore {
+  readonly version: CvssVersion;
+  /** The base score, 0 to 10. */
+  readonly score: number;
+  readonly vector: string | null;
+  /**
+   * True when this score was filed in the CVE record itself (by the vendor or
+   * researcher), even if another Source relayed it, such as NVD's "Secondary"
+   * metrics. Such scores rank first (ADR-0007).
+   */
+  readonly fromCveRecord?: boolean;
+}
+
+/** A Product the draft says is affected, named by an Identifier, with its versions as published. */
+export interface AffectedProduct {
+  /** Any Identifier kind except `keyword`: package, CPE, WordPress slug, GitHub repository or CVE vendor/product names. */
+  readonly identifier: Exclude<Identifier, { kind: "keyword" }>;
+  /** The affected version ranges exactly as published; stored, never evaluated (ADR-0011). */
+  readonly versions: JsonValue | null;
+}
+
+export interface AdvisoryDraft {
+  /**
+   * Every ID that names this same vulnerability, the record's own ID
+   * included: OSV `id` and `aliases`, GitHub `ghsa_id` and `cve_id`, the CVE
+   * ID, Wordfence's UUID and `cve`. Never OSV `related`, which names other
+   * vulnerabilities (ADR-0007). At least one.
+   */
+  readonly aliases: readonly string[];
+  /** A short title or summary, if the Source has one. */
+  readonly title: string | null;
+  /** The full description as plain text. */
+  readonly description: string | null;
+  readonly scores: readonly CvssScore[];
+  readonly publishedAt: Date | null;
+  readonly modifiedAt: Date | null;
+  /** When CISA added it to KEV. Read only from `kev` readers; ignored from any other origin. */
+  readonly exploitedAt: Date | null;
+  readonly affected: readonly AffectedProduct[];
+  /** Reference links. WordPress plugin and theme slugs are read from these (ADR-0005). */
+  readonly references: readonly string[];
+}
+
+/** A stored Source Record, as a reader receives it. */
+export interface StoredSourceRecord {
+  readonly sourceId: string;
+  readonly externalId: string;
+  /** The raw payload, untrusted: validate it before reading (ADR-0022). */
+  readonly payload: unknown;
+  readonly modifiedAt: Date | null;
+}
+
+/**
+ * Turns one Source's stored records into drafts. Returns null for a record
+ * that is not a live vulnerability: withdrawn, rejected or not an Advisory at
+ * all. Throwing marks the record unreadable; the rebuild carries on.
+ */
+export interface AdvisoryDraftReader {
+  readonly sourceId: string;
+  readonly origin: AdvisoryOrigin;
+  read(record: StoredSourceRecord): AdvisoryDraft | null;
+}
+
+/** A checked draft with where it came from, as the merge consumes it. */
+export interface SourcedAdvisoryDraft {
+  /** `source_records.id`. */
+  readonly sourceRecordId: number;
+  readonly sourceId: string;
+  readonly origin: AdvisoryOrigin;
+  /** When the record was fetched; the earliest becomes the Advisory's first-seen time. */
+  readonly fetchedAt: Date;
+  readonly draft: AdvisoryDraft;
+}
+
+// ---------------------------------------------------------------- checking
+
+/** Limits keep one hostile or broken record from swamping the database or the page. */
+export const ADVISORY_DRAFT_LIMITS = {
+  aliases: 200,
+  aliasLength: 200,
+  titleLength: 2_000,
+  descriptionLength: 100_000,
+  scores: 20,
+  affected: 2_000,
+  references: 1_000,
+  referenceLength: 2_000,
+} as const;
+
+const L = ADVISORY_DRAFT_LIMITS;
+
+const shortText = (max: number) => z.string().trim().min(1).max(max);
+
+const affectedIdentifierSchema = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("package"),
+    ecosystem: shortText(50),
+    name: shortText(300),
+  }),
+  z.strictObject({ kind: z.literal("cpe"), cpe: shortText(500) }),
+  z.strictObject({ kind: z.literal("wordpress-plugin"), slug: shortText(200) }),
+  z.strictObject({ kind: z.literal("wordpress-theme"), slug: shortText(200) }),
+  z.strictObject({ kind: z.literal("github-repo"), repo: shortText(200) }),
+  z.strictObject({ kind: z.literal("cve-name"), vendor: shortText(300), product: shortText(300) }),
+]);
+
+const validDate = z.date().refine((d) => !Number.isNaN(d.getTime()), "must be a valid date");
+
+const jsonValueSchema: z.ZodType<JsonValue> = z.lazy(() =>
+  z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonValueSchema),
+    z.record(z.string(), jsonValueSchema),
+  ]),
+);
+
+const advisoryDraftSchema = z.strictObject({
+  aliases: z.array(shortText(L.aliasLength)).min(1).max(L.aliases),
+  title: z.string().max(L.titleLength).nullable(),
+  description: z.string().max(L.descriptionLength).nullable(),
+  scores: z
+    .array(
+      z.strictObject({
+        version: z.enum(CVSS_VERSIONS),
+        score: z.number().min(0).max(10),
+        vector: z.string().max(300).nullable(),
+        fromCveRecord: z.boolean().optional(),
+      }),
+    )
+    .max(L.scores),
+  publishedAt: validDate.nullable(),
+  modifiedAt: validDate.nullable(),
+  exploitedAt: validDate.nullable(),
+  affected: z
+    .array(
+      z.strictObject({
+        identifier: affectedIdentifierSchema,
+        versions: jsonValueSchema.nullable(),
+      }),
+    )
+    .max(L.affected),
+  references: z.array(z.string().max(L.referenceLength)).max(L.references),
+});
+
+export class InvalidAdvisoryDraftError extends Error {
+  constructor(sourceId: string, problem: string) {
+    super(`A reader for Source "${sourceId}" produced an Advisory draft that ${problem}`);
+    this.name = "InvalidAdvisoryDraftError";
+  }
+}
+
+/** Postgres text refuses NUL characters and lone UTF-16 surrogates. */
+function hasUnstorableText(value: unknown): boolean {
+  if (typeof value === "string") return value.includes("\u0000") || !value.isWellFormed();
+  if (Array.isArray(value)) return value.some(hasUnstorableText);
+  if (value !== null && typeof value === "object" && !(value instanceof Date)) {
+    return Object.entries(value).some(([k, v]) => hasUnstorableText(k) || hasUnstorableText(v));
+  }
+  return false;
+}
+
+/**
+ * Checks a reader's output before the merge trusts it (ADR-0022): the right
+ * shape, sane sizes, scores in range, real dates, storable text. The message
+ * names the problem's field path only, never the record's content.
+ */
+export function checkAdvisoryDraft(draft: unknown, sourceId: string): AdvisoryDraft {
+  const parsed = advisoryDraftSchema.safeParse(draft);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const path = issue?.path.join(".") ?? "";
+    const where = path === "" ? "" : ` in "${path}"`;
+    throw new InvalidAdvisoryDraftError(
+      sourceId,
+      issue?.code === "unrecognized_keys"
+        ? `has unexpected fields${where}`
+        : path === ""
+          ? "has the wrong shape"
+          : `has an invalid "${path}"`,
+    );
+  }
+  if (hasUnstorableText(parsed.data)) {
+    throw new InvalidAdvisoryDraftError(sourceId, "has text the database cannot store");
+  }
+  return parsed.data as AdvisoryDraft;
+}

@@ -12,8 +12,13 @@ src/
               fetchWithSsrfGuard, createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
               createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft,
               summarizeSyncError, systemClock
+  merge/      the Advisory draft and its check (ADR-0026), groupDraftsByAlias (flags two CVEs instead
+              of merging), mergeAdvisoryDrafts (severity, title, dates, Exploited: ADR-0007),
+              cveIdsInLatestKevCatalog (Exploited only while in the latest KEV catalog)
+  matching/   matchAdvisoryToProducts (exact, name, possible: ADR-0005), cpePrefixCovers,
+              wordpressSlugsFromReferences
 ```
 
 `fetch`, DNS and the clock are always passed in, so nothing here depends on Bun; the DNS resolver and the runner live in `@sti/sync`.
 
-Planned for later waves: Source adapters in `sources/` (Wave 3), `merge/` (ADR-0007), `matching/` (ADR-0005). Storage lives in `@sti/db`, so core stays free of database drivers.
+Source adapters live in `sources/adapters/`. Storage lives in `@sti/db`, so core stays free of database drivers.
