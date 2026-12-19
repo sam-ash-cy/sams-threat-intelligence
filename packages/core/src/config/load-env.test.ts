@@ -23,6 +23,13 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ PORT: "abc" })).toThrow(EnvError);
   });
 
+  test("reads the Sync schedule interval; 0 turns it off", () => {
+    expect(loadEnv({}).SYNC_INTERVAL_MINUTES).toBe(60);
+    expect(loadEnv({ SYNC_INTERVAL_MINUTES: "0" }).SYNC_INTERVAL_MINUTES).toBe(0);
+    expect(() => loadEnv({ SYNC_INTERVAL_MINUTES: "-1" })).toThrow(EnvError);
+    expect(() => loadEnv({ SYNC_INTERVAL_MINUTES: "1.5" })).toThrow(EnvError);
+  });
+
   test("treats empty values, as in .env.example, as unset", () => {
     const env = loadEnv({ NVD_API_KEY: "", GITHUB_TOKEN: "  ", LOG_LEVEL: "" });
     expect(env.NVD_API_KEY).toBeUndefined();

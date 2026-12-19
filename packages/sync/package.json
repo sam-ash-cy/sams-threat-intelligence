@@ -1,0 +1,21 @@
+{
+  "name": "@sti/sync",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs Syncs: fetches each Source safely and stores its Source Records (ADR-0008, ADR-0013)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@sti/core": "workspace:*",
+    "@sti/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@sti/testing": "workspace:*",
+    "drizzle-orm": "0.45.4"
+  }
+}

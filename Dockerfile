@@ -13,6 +13,7 @@ COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/core/package.json packages/core/
 COPY packages/db/package.json packages/db/
+COPY packages/sync/package.json packages/sync/
 COPY packages/testing/package.json packages/testing/
 RUN bun install --frozen-lockfile --production
 

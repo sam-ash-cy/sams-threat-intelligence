@@ -1,0 +1,322 @@
+import {
+  type ConditionalFetch,
+  type ConditionalFetchSession,
+  checkSourceDefinition,
+  checkSourceRecordDraft,
+  createConditionalFetch,
+  createSourceRateLimiter,
+  type FetchFunction,
+  type ResolveHostAddresses,
+  type Secret,
+  type Source,
+  type SourceRateLimiter,
+  type SourceRecordDraft,
+  type SyncClock,
+  type SyncCursor,
+  summarizeSyncError,
+} from "@sti/core";
+import {
+  acquireSyncLease,
+  type CheckedSourceRecord,
+  type Database,
+  extendSyncLease,
+  readCatalogIdentifiers,
+  readSyncState,
+  recordSyncFailure,
+  recordSyncNeedsKey,
+  recordSyncSuccess,
+  registerSource,
+  type StoredRecordCounts,
+  storeSourceRecords,
+} from "@sti/db";
+import { DEFAULT_SYNC_SETTINGS, type SyncSettings } from "./sync-settings.ts";
+
+/**
+ * The shared Sync runner (ADR-0008, ADR-0013, ADR-0023). For one Source it:
+ *
+ *   1. registers it and, if it needs a key that is not set, marks it
+ *      "needs-key" and stops (ADR-0010);
+ *   2. takes the Source's lease, or reports "already-running";
+ *   3. reads the cursor and ETag / Last-Modified of the last successful Sync;
+ *   4. runs the adapter with the guarded, rate-limited fetch;
+ *   5. checks each draft and stores it idempotently, in batches;
+ *   6. on success saves the new cursor and marks the Source "working";
+ *      on any failure marks it "failing" and leaves the cursor alone, so the
+ *      next Sync asks again from the same place. Records fetched before the
+ *      failure are kept: storing is idempotent, so fetching them twice is
+ *      harmless.
+ *
+ * The lease is renewed around every request and batch. Aborting `signal`
+ * (the schedule does on shutdown) stops the Sync at the next request or
+ * record and records it as failed, releasing the lease.
+ *
+ * `runSources` runs several Sources one after another; one Source failing
+ * never stops the others.
+ */
+
+export interface SyncRunnerDeps {
+  readonly db: Database;
+  readonly fetch: FetchFunction;
+  readonly resolveHostAddresses: ResolveHostAddresses;
+  readonly clock: SyncClock;
+  /** API keys by Source ID (see `sourceKeysFromEnv`). */
+  readonly keys: ReadonlyMap<string, Secret>;
+  readonly settings?: Partial<SyncSettings>;
+  /** Where progress lines go. Never given keys or raw upstream text. */
+  readonly log?: (line: string) => void;
+}
+
+export type SyncOutcome =
+  | {
+      readonly sourceId: string;
+      readonly result: "succeeded";
+      readonly records: StoredRecordCounts;
+      readonly requests: number;
+    }
+  | {
+      readonly sourceId: string;
+      readonly result: "failed";
+      readonly error: string;
+      readonly records: StoredRecordCounts;
+      readonly requests: number;
+    }
+  | { readonly sourceId: string; readonly result: "needs-key" | "already-running" };
+
+export interface RunSourceOptions {
+  /** Aborting stops the Sync before its next request or record, as a failure. */
+  readonly signal?: AbortSignal;
+}
+
+export interface SyncRunner {
+  runSource(source: Source, options?: RunSourceOptions): Promise<SyncOutcome>;
+  runSources(sources: readonly Source[], options?: RunSourceOptions): Promise<SyncOutcome[]>;
+}
+
+/** The runner's own reasons to stop a Sync; their messages are safe to store. */
+export class SyncStoppedError extends Error {
+  override name = "SyncStoppedError";
+}
+
+export class SyncLeaseLostError extends SyncStoppedError {
+  constructor(sourceId: string) {
+    super(
+      `Source "${sourceId}": another run took over the Sync lease, so its results were not saved`,
+    );
+    this.name = "SyncLeaseLostError";
+  }
+}
+
+export class SyncCancelledError extends SyncStoppedError {
+  constructor(sourceId: string) {
+    super(`Source "${sourceId}": the Sync was stopped because the server is shutting down`);
+    this.name = "SyncCancelledError";
+  }
+}
+
+const NO_RECORDS: StoredRecordCounts = { inserted: 0, updated: 0, unchanged: 0 };
+
+function addCounts(a: StoredRecordCounts, b: StoredRecordCounts): StoredRecordCounts {
+  return {
+    inserted: a.inserted + b.inserted,
+    updated: a.updated + b.updated,
+    unchanged: a.unchanged + b.unchanged,
+  };
+}
+
+export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
+  const settings: SyncSettings = { ...DEFAULT_SYNC_SETTINGS, ...deps.settings };
+  const log = deps.log ?? (() => {});
+  // One limiter per Source for the life of the process, so back-to-back Syncs
+  // share the Source's rate limit (ADR-0008).
+  const limiters = new Map<string, SourceRateLimiter>();
+  const limiterFor = (source: Source) => {
+    let limiter = limiters.get(source.id);
+    if (limiter === undefined) {
+      limiter = createSourceRateLimiter(source.rateLimit, deps.clock);
+      limiters.set(source.id, limiter);
+    }
+    return limiter;
+  };
+
+  async function syncWithLease(
+    source: Source,
+    key: Secret | null,
+    token: string,
+    progress: { records: StoredRecordCounts; session?: ConditionalFetchSession },
+    signal: AbortSignal | undefined,
+  ): Promise<void> {
+    const { db, clock } = deps;
+
+    // The lease is renewed as the Sync goes, around every request and batch,
+    // so a slow, rate-limited Sync that stores few records never loses it.
+    let leaseRenewedAt = clock.now().getTime();
+    const keepLease = async (force: boolean) => {
+      if (signal?.aborted === true) throw new SyncCancelledError(source.id);
+      const now = clock.now();
+      if (!force && now.getTime() - leaseRenewedAt < settings.leaseMs / 3) return;
+      if (!(await extendSyncLease(db, source.id, token, now, settings.leaseMs))) {
+        throw new SyncLeaseLostError(source.id);
+      }
+      leaseRenewedAt = now.getTime();
+    };
+
+    const state = await readSyncState(db, source.id);
+    const identifiers = await readCatalogIdentifiers(db);
+    const session = createConditionalFetch({
+      allowedHosts: source.allowedHosts,
+      guard: {
+        fetch: deps.fetch,
+        resolveHostAddresses: deps.resolveHostAddresses,
+        userAgent: settings.userAgent,
+        timeoutMs: settings.timeoutMs,
+        maxBodyBytes: settings.maxBodyBytes,
+        maxRedirects: settings.maxRedirects,
+      },
+      limiter: limiterFor(source),
+      clock,
+      key,
+      keyPlacement: source.keyPlacement,
+      validators: state.validators,
+      retry: settings.retry,
+    });
+    progress.session = session;
+    const request: ConditionalFetch = {
+      fetch: async (url, options) => {
+        await keepLease(false);
+        const response = await session.request.fetch(url, options);
+        await keepLease(false);
+        return response;
+      },
+    };
+
+    let batch: CheckedSourceRecord[] = [];
+    const flush = async () => {
+      if (batch.length === 0) return;
+      const stored = await storeSourceRecords(db, source.id, batch, clock.now());
+      progress.records = addCounts(progress.records, stored);
+      batch = [];
+      await keepLease(true);
+    };
+
+    const generator = source.sync({
+      cursor: state.cursor,
+      identifiers,
+      request,
+      hasKey: key !== null,
+      now: clock.now(),
+    });
+    let newCursor: SyncCursor | undefined;
+    try {
+      for (;;) {
+        const next: IteratorResult<SourceRecordDraft, SyncCursor | undefined> =
+          await generator.next();
+        if (next.done === true) {
+          newCursor = next.value;
+          break;
+        }
+        if (signal?.aborted === true) throw new SyncCancelledError(source.id);
+        const payloadJson = checkSourceRecordDraft(next.value, source.id);
+        batch.push({
+          externalId: next.value.externalId,
+          payload: next.value.payload,
+          payloadJson,
+          modifiedAt: next.value.modifiedAt,
+        });
+        if (batch.length >= settings.batchSize) await flush();
+      }
+    } catch (error) {
+      // Let the adapter run its own cleanup; its error is not the one that matters.
+      await generator.return(undefined).catch(() => {});
+      // Keep the records that were fetched and checked before the failure.
+      await flush().catch(() => {});
+      throw error;
+    }
+    await flush();
+
+    const saved = await recordSyncSuccess(db, {
+      sourceId: source.id,
+      token,
+      cursor: newCursor === undefined ? state.cursor : newCursor,
+      validators: session.validators(),
+      now: clock.now(),
+    });
+    if (!saved) throw new SyncLeaseLostError(source.id);
+  }
+
+  async function runSource(source: Source, options: RunSourceOptions = {}): Promise<SyncOutcome> {
+    const { db, clock } = deps;
+    checkSourceDefinition(source);
+    await registerSource(db, source);
+    const key = deps.keys.get(source.id) ?? null;
+    if (source.key === "required" && key === null) {
+      await recordSyncNeedsKey(db, source.id, clock.now());
+      log(`${source.id}: skipped, needs an API key`);
+      return { sourceId: source.id, result: "needs-key" };
+    }
+
+    const token = crypto.randomUUID();
+    if (!(await acquireSyncLease(db, source.id, token, clock.now(), settings.leaseMs))) {
+      log(`${source.id}: skipped, another Sync of this Source is running`);
+      return { sourceId: source.id, result: "already-running" };
+    }
+
+    const progress: { records: StoredRecordCounts; session?: ConditionalFetchSession } = {
+      records: NO_RECORDS,
+    };
+    try {
+      await syncWithLease(source, key, token, progress, options.signal);
+      const requests = progress.session?.requestCount() ?? 0;
+      const r = progress.records;
+      log(
+        `${source.id}: ok, ${r.inserted} new, ${r.updated} changed, ${r.unchanged} unchanged ` +
+          `(${requests} requests)`,
+      );
+      return { sourceId: source.id, result: "succeeded", records: progress.records, requests };
+    } catch (error) {
+      const message =
+        error instanceof SyncStoppedError ? error.message : summarizeSyncError(error, [key]);
+      try {
+        await recordSyncFailure(db, {
+          sourceId: source.id,
+          token,
+          error: message,
+          now: clock.now(),
+        });
+      } catch (recordError) {
+        log(`${source.id}: could not record the failure (${(recordError as Error).name})`);
+      }
+      log(`${source.id}: failed, ${message}`);
+      return {
+        sourceId: source.id,
+        result: "failed",
+        error: message,
+        records: progress.records,
+        requests: progress.session?.requestCount() ?? 0,
+      };
+    }
+  }
+
+  return {
+    runSource,
+    async runSources(sources, options = {}) {
+      const outcomes: SyncOutcome[] = [];
+      for (const source of sources) {
+        try {
+          outcomes.push(await runSource(source, options));
+        } catch (error) {
+          // A broken definition or a database fault before the Sync started.
+          const message = summarizeSyncError(error, [deps.keys.get(source.id) ?? null]);
+          log(`${source.id}: failed, ${message}`);
+          outcomes.push({
+            sourceId: source.id,
+            result: "failed",
+            error: message,
+            records: NO_RECORDS,
+            requests: 0,
+          });
+        }
+      }
+      return outcomes;
+    },
+  };
+}

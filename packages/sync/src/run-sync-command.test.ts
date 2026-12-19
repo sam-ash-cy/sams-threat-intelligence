@@ -1,0 +1,97 @@
+import { expect, test } from "bun:test";
+import type { Source } from "@sti/core";
+import { exampleSource } from "@sti/testing";
+import type { SyncOutcome, SyncRunner } from "./create-sync-runner.ts";
+import { describeSyncOutcome, runSyncCommand } from "./run-sync-command.ts";
+
+const other: Source = { ...exampleSource, id: "other" };
+
+function fakeRunner(result: (s: Source) => SyncOutcome): SyncRunner & { ran: string[] } {
+  const ran: string[] = [];
+  const runSource = async (s: Source) => {
+    ran.push(s.id);
+    return result(s);
+  };
+  return {
+    ran,
+    runSource,
+    runSources: async (sources) => Promise.all(sources.map(runSource)),
+  };
+}
+
+const ok = (s: Source): SyncOutcome => ({
+  sourceId: s.id,
+  result: "succeeded",
+  records: { inserted: 2, updated: 1, unchanged: 0 },
+  requests: 1,
+});
+
+test("runs every Source and exits 0 when all succeed", async () => {
+  const runner = fakeRunner(ok);
+  const lines: string[] = [];
+  const code = await runSyncCommand({
+    args: [],
+    sources: [exampleSource, other],
+    runner,
+    print: (l) => lines.push(l),
+  });
+  expect(code).toBe(0);
+  expect(runner.ran).toEqual(["example", "other"]);
+  expect(lines).toEqual([
+    "example: ok, 2 new, 1 changed, 0 unchanged",
+    "other: ok, 2 new, 1 changed, 0 unchanged",
+  ]);
+});
+
+test("runs only the named Source", async () => {
+  const runner = fakeRunner(ok);
+  await runSyncCommand({
+    args: ["other"],
+    sources: [exampleSource, other],
+    runner,
+    print: () => {},
+  });
+  expect(runner.ran).toEqual(["other"]);
+});
+
+test("exits 1 when a Sync fails and 2 for an unknown Source", async () => {
+  const failing = fakeRunner((s) => ({
+    sourceId: s.id,
+    result: "failed",
+    error: "x answered 500",
+    records: { inserted: 0, updated: 0, unchanged: 0 },
+    requests: 1,
+  }));
+  const lines: string[] = [];
+  const print = (l: string) => lines.push(l);
+  expect(await runSyncCommand({ args: [], sources: [other], runner: failing, print })).toBe(1);
+  expect(await runSyncCommand({ args: ["nvd"], sources: [other], runner: failing, print })).toBe(2);
+  expect(lines).toEqual([
+    "other: FAILED, x answered 500",
+    'Unknown Source "nvd". Known Sources: other',
+  ]);
+});
+
+test("says so when no Sources are registered", async () => {
+  const lines: string[] = [];
+  const code = await runSyncCommand({
+    args: [],
+    sources: [],
+    runner: fakeRunner(ok),
+    print: (l) => lines.push(l),
+  });
+  expect(code).toBe(0);
+  expect(lines[0]).toContain("No Sources are registered yet");
+  expect(
+    await runSyncCommand({ args: ["osv"], sources: [], runner: fakeRunner(ok), print: () => {} }),
+  ).toBe(2);
+});
+
+test("describes skipped Syncs", () => {
+  expect(describeSyncOutcome({ sourceId: "w", result: "needs-key" })).toBe(
+    "w: skipped, needs an API key",
+  );
+  expect(describeSyncOutcome({ sourceId: "w", result: "already-running" })).toBe(
+    "w: skipped, already being synced",
+  );
+});

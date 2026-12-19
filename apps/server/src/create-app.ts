@@ -1,4 +1,5 @@
 import type { Database } from "@sti/db";
+import { readSourceHealth } from "@sti/db";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { renderCatalogOverviewPage } from "./pages/catalog-overview-page.ts";
@@ -10,6 +11,7 @@ import { readCatalogOverview } from "./read-catalog-overview.ts";
  *
  *   GET /             catalog overview page (placeholder until apps/web exists)
  *   GET /api/catalog  the same data as JSON
+ *   GET /api/sources  each Source's health and last Sync (ADR-0008)
  *   GET /health       "ok" when the server and database respond
  */
 export function createApp(db: Database) {
@@ -36,6 +38,8 @@ export function createApp(db: Database) {
   });
 
   app.get("/api/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
+
+  app.get("/api/sources", async (c) => c.json({ sources: await readSourceHealth(db) }));
 
   app.get("/", async (c) => c.html(renderCatalogOverviewPage(await readCatalogOverview(db))));
 

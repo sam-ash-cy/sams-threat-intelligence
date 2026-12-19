@@ -27,6 +27,7 @@
     "db:migrate": "bun packages/db/src/cli/migrate.ts",
     "db:reset": "rm -rf data/pglite && bun run catalog:load",
     "catalog:load": "bun packages/db/src/cli/load-catalog.ts",
+    "sync": "bun packages/sync/src/cli/sync.ts",
     "site:up": "docker compose up -d --build --wait && echo 'Site running on http://localhost:3000'",
     "site:down": "docker compose down",
     "site:logs": "docker compose logs -f site",

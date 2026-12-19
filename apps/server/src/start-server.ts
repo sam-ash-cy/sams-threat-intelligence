@@ -1,7 +1,9 @@
 // Starts the web server: `bun run dev` locally, or the `site` service in Docker.
-// Reads settings from the environment, applies migrations, then listens.
+// Reads settings from the environment, applies migrations, listens, then starts
+// the Sync schedule.
 import { loadEnv } from "@sti/core";
 import { dbConfigFromEnv, openDb } from "@sti/db";
+import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
 
 const env = loadEnv(process.env);
@@ -16,8 +18,12 @@ const server = Bun.serve({
 
 console.log(`Server running on ${server.url} (database: ${handle.kind})`);
 
+// Sources sync on a timer inside the server, never when a page loads (ADR-0008).
+const schedule = startServerSyncSchedule(handle.db, env);
+
 const shutDown = async () => {
   await server.stop();
+  await schedule?.stop();
   await handle.close();
   process.exit(0);
 };
