@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseAlias } from "../domain/advisory.ts";
+import type { CisaKevCatalogList } from "../sources/adapters/cisa-kev/cisa-kev-source.ts";
 
 /**
  * A CVE counts as Exploited only while it is in the latest CISA KEV catalog
@@ -9,14 +10,11 @@ import { parseAlias } from "../domain/advisory.ts";
  * `{ catalogVersion, dateReleased, cveIds }`. That record is never read as
  * an Advisory; the rebuild reads it with this module instead.
  *
- * These names mirror the adapter's own (`CISA_KEV_CATALOG_LIST_ID` and
- * `isInLatestKevCatalog`), which own the contract.
+ * The adapter owns the names: `CISA_KEV_SOURCE_ID`, `CISA_KEV_CATALOG_LIST_ID`
+ * and the payload type `CisaKevCatalogList`.
  */
 
-export const KEV_SOURCE_ID = "cisa-kev";
-export const KEV_CATALOG_LIST_EXTERNAL_ID = "kev-catalog-cve-list";
-
-const catalogListSchema = z.object({
+const catalogListSchema: z.ZodType<CisaKevCatalogList> = z.object({
   catalogVersion: z.string(),
   dateReleased: z.string(),
   cveIds: z.array(z.string()),

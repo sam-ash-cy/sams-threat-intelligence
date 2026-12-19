@@ -43,6 +43,13 @@
       "when": 1797721852220,
       "tag": "0005_source_skips",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797723570987,
+      "tag": "0006_incremental_rebuild",
+      "breakpoints": true
     }
   ]
 }

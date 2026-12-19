@@ -1,7 +1,10 @@
 // `bun run sync [sourceId]`: runs a Sync of every registered Source, or one, now (ADR-0008).
 import { loadEnv, systemClock } from "@sti/core";
 import { dbConfigFromEnv, describeRebuild, openDb } from "@sti/db";
-import { createAdvisoryRebuilder, syncChangedRecords } from "../create-advisory-rebuilder.ts";
+import {
+  createAdvisoryRebuilder,
+  syncChangedAdvisoryRecords,
+} from "../create-advisory-rebuilder.ts";
 import { createSyncRunner } from "../create-sync-runner.ts";
 import { readSourcesToRun } from "../read-sources-to-run.ts";
 import { registeredAdvisoryDraftReaders } from "../registered-advisory-draft-readers.ts";
@@ -20,9 +23,10 @@ try {
     clock: systemClock,
     keys: sourceKeysFromEnv(env),
   });
+  const readers = registeredAdvisoryDraftReaders();
   const rebuilder = createAdvisoryRebuilder({
     db: handle.db,
-    readers: registeredAdvisoryDraftReaders(),
+    readers,
     clock: systemClock,
   });
   process.exitCode = await runSyncCommand({
@@ -31,7 +35,9 @@ try {
     runner,
     print: (line) => console.log(line),
     rebuildAdvisories: async (outcomes) =>
-      outcomes.some(syncChangedRecords) ? describeRebuild(await rebuilder.rebuild()) : undefined,
+      outcomes.some((o) => syncChangedAdvisoryRecords(o, readers))
+        ? describeRebuild(await rebuilder.rebuild({ onlyChanged: true }))
+        : undefined,
   });
 } finally {
   await handle.close();

@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { aDraft, pkg } from "@sti/testing";
-import { checkAdvisoryDraft, InvalidAdvisoryDraftError } from "./advisory-draft.ts";
+import {
+  ADVISORY_DRAFT_LIMITS,
+  checkAdvisoryDraft,
+  fitAdvisoryDraftToLimits,
+  InvalidAdvisoryDraftError,
+} from "./advisory-draft.ts";
 
 const valid = () =>
   aDraft("osv")
@@ -73,5 +78,56 @@ describe("checkAdvisoryDraft", () => {
     } catch (error) {
       expect((error as Error).message).not.toContain("script");
     }
+  });
+});
+
+describe("fitAdvisoryDraftToLimits", () => {
+  test("a draft over every limit is trimmed, not lost, and then passes the check", () => {
+    const L = ADVISORY_DRAFT_LIMITS;
+    const many = <T>(n: number, f: (i: number) => T): T[] =>
+      Array.from({ length: n }, (_, i) => f(i));
+    const cpe = (i: number) => ({
+      identifier: { kind: "cpe" as const, cpe: `cpe:2.3:o:linux:linux_kernel:5.${i}` },
+      versions: null,
+    });
+    const big = {
+      ...valid(),
+      aliases: [
+        "CVE-2024-0001",
+        "CVE-2024-0001",
+        "x".repeat(L.aliasLength + 1),
+        ...many(L.aliases, (i) => `A-${i}`),
+      ],
+      title: "t".repeat(L.titleLength + 5),
+      description: "d".repeat(L.descriptionLength + 5),
+      scores: many(L.scores + 3, () => ({ version: "3.1" as const, score: 5, vector: null })),
+      // NVD repeats the same match across configurations.
+      affected: [
+        cpe(0),
+        cpe(0),
+        { identifier: { kind: "cpe" as const, cpe: "" }, versions: null },
+        ...many(L.affected, (i) => String(i)).map((_, i) => cpe(i + 1)),
+      ],
+      references: [
+        "https://e.x/1",
+        "https://e.x/1",
+        `https://e.x/${"r".repeat(L.referenceLength)}`,
+        ...many(L.references, (i) => `https://e.x/${i}`),
+      ],
+    };
+    const fitted = checkAdvisoryDraft(fitAdvisoryDraftToLimits(big), "nvd");
+    expect(fitted.aliases).toHaveLength(L.aliases);
+    expect(fitted.aliases.slice(0, 2)).toEqual(["CVE-2024-0001", "A-0"]);
+    expect(fitted.title).toHaveLength(L.titleLength);
+    expect(fitted.description).toHaveLength(L.descriptionLength);
+    expect(fitted.scores).toHaveLength(L.scores);
+    expect(fitted.affected).toHaveLength(L.affected);
+    expect(fitted.affected[1]).toEqual(cpe(1));
+    expect(fitted.references).toHaveLength(L.references);
+    expect(fitted.references.slice(0, 2)).toEqual(["https://e.x/1", "https://e.x/0"]);
+  });
+
+  test("leaves a draft within the limits as it is", () => {
+    expect(fitAdvisoryDraftToLimits(valid())).toEqual(valid());
   });
 });

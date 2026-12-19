@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/migrations/meta", "!test-timings.json"]
+    "includes": ["**", "!**/migrations/meta", "!test-timings.json", "!.claude"]
   },
   "formatter": {
     "enabled": true,

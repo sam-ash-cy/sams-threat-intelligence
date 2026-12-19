@@ -1,4 +1,12 @@
-import type { AdvisoryDraftReader } from "@sti/core";
+import {
+  type AdvisoryDraftReader,
+  cisaKevAdvisoryDraftReader,
+  cveListAdvisoryDraftReader,
+  githubAdvisoriesAdvisoryDraftReader,
+  nvdAdvisoryDraftReader,
+  osvAdvisoryDraftReader,
+  wordfenceAdvisoryDraftReader,
+} from "@sti/core";
 
 /**
  * The Advisory draft reader of every Source whose records are Advisories
@@ -7,10 +15,17 @@ import type { AdvisoryDraftReader } from "@sti/core";
  * to `registeredSources`. A Source with no reader (a feed of Bulletins, say)
  * never contributes to an Advisory.
  *
- * The `origin` is set here, in our own code, never from Source data: it ranks
- * the Source when Sources disagree, and only `kev` may mark an Advisory
- * Exploited (ADR-0007).
+ * The `origin` is set in each reader, in our own code, never from Source
+ * data: it ranks the Source when Sources disagree, and only `kev` may mark an
+ * Advisory Exploited (ADR-0007).
  */
 export function registeredAdvisoryDraftReaders(): readonly AdvisoryDraftReader[] {
-  return [];
+  return [
+    cveListAdvisoryDraftReader,
+    nvdAdvisoryDraftReader,
+    githubAdvisoriesAdvisoryDraftReader,
+    wordfenceAdvisoryDraftReader,
+    osvAdvisoryDraftReader,
+    cisaKevAdvisoryDraftReader,
+  ];
 }

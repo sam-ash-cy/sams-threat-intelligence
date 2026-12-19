@@ -5,10 +5,13 @@ import type { Database } from "../open-db.ts";
 import { advisories, aliases, mergeConflicts, sourceRecords } from "../schema.ts";
 
 /**
- * Makes the stored Advisories, Aliases, record links and merge conflicts equal
- * the merge's result (ADR-0007, ADR-0026). It reads what is stored, compares,
- * and writes only the differences, so running it again with the same result
- * changes nothing: no row, ID or timestamp.
+ * Makes the stored Advisories, Aliases, record links and merge conflicts in
+ * scope equal the merge's result (ADR-0007, ADR-0026, ADR-0028). The scope is
+ * one batch of the rebuild: the Advisories linked to its records or holding
+ * one of their Aliases, and the conflicts naming one of its records; nothing
+ * outside it is read or written. It compares and writes only the differences,
+ * so running it again with the same result changes nothing: no row, ID or
+ * timestamp.
  *
  * An Advisory keeps its database ID across rebuilds: a merged Advisory takes
  * the row already shown under its display ID, or else the row that already
@@ -121,13 +124,24 @@ export async function saveMergedAdvisories(
     readonly currentAdvisoryIds: ReadonlyMap<number, number | null>;
     /** Advisories to keep as they are, with their Aliases. */
     readonly frozenAdvisoryIds: ReadonlySet<number>;
+    /** Every stored Advisory the batch may change (see `readRecordsToMerge`). */
+    readonly scopeAdvisoryIds: ReadonlySet<number>;
+    /** Every record of the batch: conflicts naming one are recomputed. */
+    readonly scopeRecordIds: ReadonlySet<number>;
     readonly now: Date;
   },
 ): Promise<SaveAdvisoriesResult> {
   const { now } = input;
-  const rows = await db.select().from(advisories);
+  const scope = [...input.scopeAdvisoryIds];
+  const rows: AdvisoryRow[] = [];
+  const storedAliases: (typeof aliases.$inferSelect)[] = [];
+  for (const slice of splitIntoBatches(scope, IDS_PER_STATEMENT)) {
+    rows.push(...(await db.select().from(advisories).where(inArray(advisories.id, slice))));
+    storedAliases.push(
+      ...(await db.select().from(aliases).where(inArray(aliases.advisoryId, slice))),
+    );
+  }
   const rowsById = new Map(rows.map((r) => [r.id, r]));
-  const storedAliases = await db.select().from(aliases);
   const aliasOwners = new Map(storedAliases.map((a) => [a.alias, a.advisoryId]));
 
   const assigned = assignRows(input.advisories, rows, aliasOwners);
@@ -178,7 +192,7 @@ export async function saveMergedAdvisories(
 
   await saveAliases(db, input.advisories, idByDisplayId, storedAliases, input.frozenAdvisoryIds);
   await linkSourceRecords(db, input.advisories, idByDisplayId, input.currentAdvisoryIds);
-  await saveMergeConflicts(db, input.conflicts, now);
+  await saveMergeConflicts(db, input.conflicts, now, input.scopeRecordIds);
 
   return {
     counts: { created, updated, deleted: stale.length, unchanged },
@@ -239,7 +253,9 @@ async function linkSourceRecords(
   const byTarget = new Map<number | null, number[]>();
   for (const [recordId, advisoryId] of wanted) {
     if (current.get(recordId) === advisoryId) continue;
-    byTarget.set(advisoryId, [...(byTarget.get(advisoryId) ?? []), recordId]);
+    const list = byTarget.get(advisoryId);
+    if (list === undefined) byTarget.set(advisoryId, [recordId]);
+    else list.push(recordId);
   }
   for (const [advisoryId, recordIds] of byTarget) {
     for (const slice of splitIntoBatches(recordIds, IDS_PER_STATEMENT)) {
@@ -252,8 +268,12 @@ async function saveMergeConflicts(
   db: Database,
   conflicts: readonly MergeConflict[],
   now: Date,
+  scopeRecordIds: ReadonlySet<number>,
 ): Promise<void> {
-  const stored = await db.select().from(mergeConflicts);
+  // The conflicts table stays small: read it whole, keep those naming a record in scope.
+  const stored = (await db.select().from(mergeConflicts)).filter((c) =>
+    (c.sourceRecordIds as number[]).some((id) => scopeRecordIds.has(id)),
+  );
   const wanted = new Map(conflicts.map((c) => [c.key, c]));
   const removed = stored.filter((c) => !wanted.has(c.key)).map((c) => c.id);
   for (const slice of splitIntoBatches(removed, IDS_PER_STATEMENT)) {
@@ -271,7 +291,8 @@ async function saveMergeConflicts(
     if (existing === undefined) {
       await db
         .insert(mergeConflicts)
-        .values({ key: conflict.key, ...values, firstDetectedAt: now, updatedAt: now });
+        .values({ key: conflict.key, ...values, firstDetectedAt: now, updatedAt: now })
+        .onConflictDoUpdate({ target: mergeConflicts.key, set: { ...values, updatedAt: now } });
     } else if (
       !Bun.deepEquals(
         [

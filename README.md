@@ -110,6 +110,8 @@ packages/
       summarize-sync-error.ts         the short, secret-free error text stored for a failed Sync
       sync-clock.ts                   the clock and sleep the runner uses, so tests control time
       adapters/read-response-shape.ts      checks a Source's JSON against a zod schema; spots rate-limit failures
+      adapters/read-source-fields.ts       reads Source dates (zone-less ones as UTC), English text and CVE IDs
+      adapters/*/*-advisory-draft-reader.ts  each Advisory Source's reader: a stored record to an Advisory draft (ADR-0026)
       adapters/nvd/nvd-source.ts           NVD CVE API 2.0, in last-modified windows of at most 120 days
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
@@ -145,7 +147,7 @@ packages/
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes
-    src/advisories/read-advisory-drafts.ts      runs each Source's reader over its stored records
+    src/advisories/read-records-to-merge.ts     picks changed records and every related one, and reads them
     src/advisories/save-merged-advisories.ts    saves Advisories, Aliases, record links and merge conflicts
     src/advisories/save-matches.ts              saves Matches (advisory_products)
     src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
@@ -176,7 +178,7 @@ packages/
     src/fake-source-network.ts      a fake fetch answering from recorded responses, and fake DNS
     src/example-source/             a made-up Source, its draft reader and fixtures, to test the whole pipeline
     src/advisory-draft-builder.ts   aDraft("nvd")... to make Advisory drafts quickly
-    src/advisory-fixtures/          trimmed CVE List, NVD, GitHub, OSV and KEV records, with test-only readers
+    src/advisory-fixtures/          trimmed CVE List, NVD, GitHub, OSV and KEV records, read by the real readers
     src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
     src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
 
@@ -189,7 +191,7 @@ Dockerfile, compose.yaml          run the site and Postgres locally in Docker
 
 ## Merging and matching: what an adapter provides
 
-The merge never reads raw payloads. A Source whose records are vulnerabilities also exports an `AdvisoryDraftReader` (`packages/core/src/merge/advisory-draft.ts`): `{ sourceId, origin, read(record) }`, where `read` turns one stored payload into an `AdvisoryDraft` (aliases, title, description, CVSS scores, dates, KEV date, affected Identifiers with versions as published, reference links), or `null` for a withdrawn or rejected record. Add it to `registeredAdvisoryDraftReaders()` in `@sti/sync`. The KEV adapter's catalog list record (`kev-catalog-cve-list`) is not an Advisory record: the rebuild reads it separately, and a CVE is Exploited only while that list names it. ADR-0026 lists every field and the merge and match rules; `packages/testing/src/advisory-fixtures/` shows the mapping for each kind of Source.
+The merge never reads raw payloads. A Source whose records are vulnerabilities also exports an `AdvisoryDraftReader` (`packages/core/src/merge/advisory-draft.ts`): `{ sourceId, origin, read(record) }`, where `read` turns one stored payload into an `AdvisoryDraft` (aliases, title, description, CVSS scores, dates, KEV date, affected Identifiers with versions as published, reference links), or `null` for a withdrawn or rejected record. Add it to `registeredAdvisoryDraftReaders()` in `@sti/sync`. The KEV adapter's catalog list record (`kev-catalog-cve-list`) is not an Advisory record: the rebuild reads it separately, and a CVE is Exploited only while that list names it. ADR-0026 lists every field and the merge and match rules; each adapter's reader sits beside it as `<adapter>-advisory-draft-reader.ts`.
 
 ## Where to start reading
 

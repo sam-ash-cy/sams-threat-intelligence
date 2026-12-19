@@ -5,8 +5,8 @@ import type { Database } from "../open-db.ts";
 import { advisoryProducts } from "../schema.ts";
 
 /**
- * Makes the stored Matches (`advisory_products`) equal the matcher's result
- * (ADR-0005): new Matches are added, gone ones removed, and a Match whose tier
+ * Makes the stored Matches (`advisory_products`) of the Advisories in scope
+ * equal the matcher's result (ADR-0005, ADR-0028): new Matches are added, gone ones removed, and a Match whose tier
  * or Identifier changed is updated. Unchanged Matches, and their `matched_at`,
  * are left alone, so running it again writes nothing.
  */
@@ -33,21 +33,27 @@ export async function saveMatches(
   wanted: readonly WantedMatch[],
   now: Date,
   /** Advisories whose Matches are left exactly as they are. */
-  frozenAdvisoryIds: ReadonlySet<number> = new Set(),
+  frozenAdvisoryIds: ReadonlySet<number>,
+  /** The Advisories whose Matches are compared; every wanted Match's Advisory must be in it. */
+  scopeAdvisoryIds: ReadonlySet<number>,
 ): Promise<SavedMatchCounts> {
-  const stored = (await db.select().from(advisoryProducts)).filter(
-    (m) => !frozenAdvisoryIds.has(m.advisoryId),
-  );
+  const stored: (typeof advisoryProducts.$inferSelect)[] = [];
+  for (const slice of splitIntoBatches([...scopeAdvisoryIds], ROWS_PER_STATEMENT)) {
+    const rows = await db
+      .select()
+      .from(advisoryProducts)
+      .where(inArray(advisoryProducts.advisoryId, slice));
+    stored.push(...rows.filter((m) => !frozenAdvisoryIds.has(m.advisoryId)));
+  }
   const storedByKey = new Map(stored.map((m) => [keyOf(m.advisoryId, m.productId), m]));
   const wantedByKey = new Map(wanted.map((m) => [keyOf(m.advisoryId, m.productId), m]));
 
   const removedByAdvisory = new Map<number, number[]>();
   for (const m of stored) {
     if (wantedByKey.has(keyOf(m.advisoryId, m.productId))) continue;
-    removedByAdvisory.set(m.advisoryId, [
-      ...(removedByAdvisory.get(m.advisoryId) ?? []),
-      m.productId,
-    ]);
+    const list = removedByAdvisory.get(m.advisoryId);
+    if (list === undefined) removedByAdvisory.set(m.advisoryId, [m.productId]);
+    else list.push(m.productId);
   }
   let removed = 0;
   for (const [advisoryId, productIds] of removedByAdvisory) {

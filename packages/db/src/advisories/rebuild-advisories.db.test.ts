@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import { type AdvisoryDraftReader, KEV_CATALOG_LIST_EXTERNAL_ID, type Route } from "@sti/core";
+import { type AdvisoryDraftReader, CISA_KEV_CATALOG_LIST_ID, type Route } from "@sti/core";
 import {
   aCatalog,
   aProduct,
@@ -18,6 +18,7 @@ import type { Database } from "../open-db.ts";
 import { storeSourceRecords } from "../sync/store-source-records.ts";
 import { registerSource } from "../sync/sync-state-store.ts";
 import { createTestDb } from "../test-database.ts";
+import { markRecordsMerged } from "./read-records-to-merge.ts";
 import { describeRebuild, rebuildAdvisories } from "./rebuild-advisories.ts";
 
 const handle = await createTestDb();
@@ -71,7 +72,7 @@ async function storeKevList(
 ) {
   await store(
     "cisa-kev",
-    KEV_CATALOG_LIST_EXTERNAL_ID,
+    CISA_KEV_CATALOG_LIST_ID,
     { catalogVersion, dateReleased: fetchedAt.toISOString(), cveIds },
     fetchedAt,
   );
@@ -288,7 +289,7 @@ describe("Exploited follows the latest KEV catalog only (ADR-0026)", () => {
       origin: "kev",
       read: (record) => {
         calls += 1;
-        expect(record.externalId).not.toBe(KEV_CATALOG_LIST_EXTERNAL_ID);
+        expect(record.externalId).not.toBe(CISA_KEV_CATALOG_LIST_ID);
         return null;
       },
     };
@@ -300,7 +301,7 @@ describe("Exploited follows the latest KEV catalog only (ADR-0026)", () => {
     const [list] = await db
       .select({ advisoryId: schema.sourceRecords.advisoryId })
       .from(schema.sourceRecords)
-      .where(eq(schema.sourceRecords.externalId, KEV_CATALOG_LIST_EXTERNAL_ID));
+      .where(eq(schema.sourceRecords.externalId, CISA_KEV_CATALOG_LIST_ID));
     expect(list?.advisoryId).toBeNull();
   });
 });
@@ -557,5 +558,91 @@ describe("a reader that breaks never deletes Advisories", () => {
       before.advisories.map((a) => [a.id, a.displayId, a.title, a.severity]),
     );
     expect(after.matches).toEqual(before.matches);
+  });
+});
+
+describe("merging only what changed (ADR-0028)", () => {
+  const changedOnly = (now = LATER) =>
+    rebuildAdvisories(db, { readers: fixtureAdvisoryDraftReaders, now, onlyChanged: true });
+
+  const storeAll = async (fetchedAt: Date) => {
+    for (const [sourceId, externalId] of [
+      ["cve-list", "CVE-2024-4577"],
+      ["github-advisories", "GHSA-x7p5-p2c9-phvg"],
+      ["cve-list", "CVE-2026-10002"],
+    ] as const) {
+      await storeFixture(sourceId, externalId, fetchedAt);
+    }
+    await storeFixture("cisa-kev", "CVE-2024-4577", fetchedAt);
+    await storeKevList(["CVE-2024-4577"], fetchedAt);
+  };
+
+  test("with nothing changed it reads nothing", async () => {
+    await storeFixture("nvd", "CVE-2024-4577");
+    await rebuild();
+    expect(await changedOnly()).toMatchObject({ records: 0, drafts: 0 });
+  });
+
+  test("reads only the changed record and those sharing an Alias with it", async () => {
+    await storeFixture("nvd", "CVE-2024-4577");
+    await storeFixture("github-advisories", "GHSA-2222-3333-4444");
+    await rebuild();
+    await storeFixture("cve-list", "CVE-2024-4577", LATER);
+    const summary = await changedOnly();
+    // The new CVE List record and the NVD record of the same CVE; never the unrelated GHSA.
+    expect(summary).toMatchObject({ records: 2, drafts: 2 });
+    expect(summary.advisories).toMatchObject({ created: 0, updated: 1 });
+  });
+
+  test("merging step by step ends where a full rebuild does", async () => {
+    await storeFixture("nvd", "CVE-2024-4577");
+    await storeFixture("osv", "GHSA-x7p5-p2c9-phvg");
+    await changedOnly(NOW);
+    await storeAll(LATER);
+    await changedOnly();
+    const stepByStep = await snapshot();
+
+    const full = await rebuild(fixtureAdvisoryDraftReaders, LATER);
+    expect(full.advisories).toMatchObject({ created: 0, updated: 0, deleted: 0 });
+    expect(full.matches).toMatchObject({ added: 0, removed: 0, changed: 0 });
+    expect(await snapshot()).toEqual(stepByStep);
+  });
+
+  test("a new KEV catalog list changes Exploited without any CVE record changing", async () => {
+    await storeFixture("nvd", "CVE-2024-4577");
+    await storeFixture("cisa-kev", "CVE-2024-4577");
+    await storeKevList(["CVE-2024-4577"]);
+    await rebuild();
+    expect((await advisory("CVE-2024-4577"))?.exploitedAt).not.toBeNull();
+
+    await storeKevList([], LATER, "2026.12.20");
+    await changedOnly();
+    expect((await advisory("CVE-2024-4577"))?.exploitedAt).toBeNull();
+    await storeKevList(["CVE-2024-4577"], LATER, "2026.12.21");
+    await changedOnly();
+    expect((await advisory("CVE-2024-4577"))?.exploitedAt).not.toBeNull();
+  });
+
+  test("a withdrawn record removes its Advisory and Matches without a full rebuild", async () => {
+    await storeFixture("osv", "GHSA-x7p5-p2c9-phvg");
+    await rebuild();
+    expect(await matchesByAdvisory()).toHaveLength(1);
+    const osv = (await readAdvisoryFixture("osv-GHSA-x7p5-p2c9-phvg.json")) as object;
+    await store("osv", "GHSA-x7p5-p2c9-phvg", { ...osv, withdrawn: "2024-02-01T00:00:00Z" }, LATER);
+    expect(await changedOnly()).toMatchObject({ skipped: 1, advisories: { deleted: 1 } });
+    expect(await snapshot()).toMatchObject({ advisories: [], aliases: [], matches: [] });
+  });
+
+  test("a record a Sync changed while it was being merged stays pending", async () => {
+    await storeFixture("nvd", "CVE-2024-4577");
+    const [row] = await db.select().from(schema.sourceRecords);
+    await markRecordsMerged(db, [{ id: row?.id as number, hash: "an older hash", aliases: [] }]);
+    const [after] = await db.select().from(schema.sourceRecords);
+    expect(after?.mergePending).toBe(true);
+    await markRecordsMerged(db, [
+      { id: row?.id as number, hash: row?.contentHash as string, aliases: ["CVE-2024-4577"] },
+    ]);
+    const [merged] = await db.select().from(schema.sourceRecords);
+    expect(merged).toMatchObject({ mergePending: false, aliases: ["CVE-2024-4577"] });
   });
 });

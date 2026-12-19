@@ -205,6 +205,42 @@ function hasUnstorableText(value: unknown): boolean {
 }
 
 /**
+ * Trims a reader's draft to `ADVISORY_DRAFT_LIMITS` instead of losing it: a
+ * big upstream record (an NVD CVE with thousands of CPE matches, say) keeps
+ * its first entries. Duplicates go first; aliases, references and affected
+ * Identifiers too long to store are dropped. Runs before `checkAdvisoryDraft`,
+ * which still refuses anything of the wrong shape.
+ */
+export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
+  const unique = <T>(items: readonly T[], key: (item: T) => string) => {
+    const seen = new Map<string, T>();
+    for (const item of items) if (!seen.has(key(item))) seen.set(key(item), item);
+    return [...seen.values()];
+  };
+  const shortStrings = (items: readonly string[], max: number, count: number) =>
+    unique(
+      items.map((s) => s.trim()).filter((s) => s !== "" && s.length <= max),
+      (s) => s,
+    ).slice(0, count);
+  return {
+    ...draft,
+    aliases: shortStrings(draft.aliases, L.aliasLength, L.aliases),
+    // toWellFormed: a cut through an emoji would leave half of it, which Postgres refuses.
+    title: draft.title === null ? null : draft.title.slice(0, L.titleLength).toWellFormed(),
+    description:
+      draft.description === null
+        ? null
+        : draft.description.slice(0, L.descriptionLength).toWellFormed(),
+    scores: draft.scores.slice(0, L.scores),
+    affected: unique(
+      draft.affected.filter((a) => affectedIdentifierSchema.safeParse(a.identifier).success),
+      (a) => JSON.stringify(a),
+    ).slice(0, L.affected),
+    references: shortStrings(draft.references, L.referenceLength, L.references),
+  };
+}
+
+/**
  * Checks a reader's output before the merge trusts it (ADR-0022): the right
  * shape, sane sizes, scores in range, real dates, storable text. The message
  * names the problem's field path only, never the record's content.

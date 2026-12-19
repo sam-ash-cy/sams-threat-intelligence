@@ -1,6 +1,6 @@
-export * from "./advisories/read-advisory-drafts.ts";
 export * from "./advisories/read-catalog-match-index.ts";
 export * from "./advisories/read-latest-kev-catalog.ts";
+export * from "./advisories/read-records-to-merge.ts";
 export * from "./advisories/rebuild-advisories.ts";
 export * from "./advisories/save-matches.ts";
 export * from "./advisories/save-merged-advisories.ts";
