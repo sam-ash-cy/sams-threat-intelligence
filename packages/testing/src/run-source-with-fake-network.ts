@@ -8,6 +8,7 @@ import {
   type SourceRecordDraft,
   type SyncClock,
   type SyncCursor,
+  type WatchAllKind,
 } from "@sti/core";
 import {
   createFakeFetch,
@@ -40,6 +41,7 @@ export interface FakeNetworkOptions {
   readonly validators?: ConditionalValidators;
   readonly cursor?: SyncCursor | null;
   readonly identifiers?: readonly Identifier[];
+  readonly watchAll?: readonly WatchAllKind[];
   readonly now?: Date;
   /** Defaults to the Source's own limit, else 20 MiB like the runner. */
   readonly maxBodyBytes?: number;
@@ -79,6 +81,7 @@ export async function runSourceWithFakeNetwork(
   const generator = source.sync({
     cursor: options.cursor ?? null,
     identifiers: options.identifiers ?? [],
+    watchAll: options.watchAll ?? [],
     request: session.request,
     hasKey: key !== null,
     now,

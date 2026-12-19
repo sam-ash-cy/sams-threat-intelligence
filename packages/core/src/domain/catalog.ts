@@ -1,11 +1,21 @@
 import type { Identifier } from "./identifier.ts";
 
 /**
+ * Identifier kinds a Category may ask to watch in full (ADR-0027): a Source
+ * that lists every item of that kind (Wordfence) then keeps all of them, not
+ * only the slugs the Catalog names.
+ */
+export const WATCH_ALL_KINDS = ["wordpress-plugin", "wordpress-theme"] as const;
+export type WatchAllKind = (typeof WATCH_ALL_KINDS)[number];
+
+/**
  * A label that groups Products for browsing. Categories are flat (ADR-0004).
  */
 export interface Category {
   readonly slug: string;
   readonly name: string;
+  /** Kinds this Category watches in full; usually empty (ADR-0027). */
+  readonly watchAll: readonly WatchAllKind[];
 }
 
 /**

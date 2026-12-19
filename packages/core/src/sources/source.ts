@@ -1,3 +1,4 @@
+import type { WatchAllKind } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import type { KeyRequirement, Route, SourceRecordDraft } from "../domain/source.ts";
 import type { ConditionalFetch } from "./conditional-fetch.ts";
@@ -54,6 +55,11 @@ export interface SourceSyncInput {
   readonly cursor: SyncCursor | null;
   /** What the Catalog wants. Bulk Sources ignore it. */
   readonly identifiers: readonly Identifier[];
+  /**
+   * Identifier kinds some Catalog Category watches in full (ADR-0027): keep
+   * every item of that kind, not only the listed ones. Missing means none.
+   */
+  readonly watchAll?: readonly WatchAllKind[];
   /** The shared, guarded fetch: rate limits, retries, ETag/Last-Modified, the key. */
   readonly request: ConditionalFetch;
   /** True when the runner has a key for this Source (an optional key may be missing). */

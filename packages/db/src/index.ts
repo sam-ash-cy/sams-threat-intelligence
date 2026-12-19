@@ -5,6 +5,7 @@ export * from "./open-db.ts";
 export * as schema from "./schema.ts";
 export * from "./sync/read-catalog-feeds.ts";
 export * from "./sync/read-catalog-identifiers.ts";
+export * from "./sync/read-catalog-watch-all.ts";
 export * from "./sync/read-source-health.ts";
 export * from "./sync/store-bulletins-from-feed-records.ts";
 export * from "./sync/store-source-records.ts";

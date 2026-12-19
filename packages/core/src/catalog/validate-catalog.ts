@@ -75,7 +75,11 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
   const categoryByName = new Map<string, Category>();
   const categorySlugs = new Set<string>();
   parsed.data.categories.forEach((entry, index) => {
-    const category = { name: entry.name, slug: entry.slug ?? slugify(entry.name) };
+    const category: Category = {
+      name: entry.name,
+      slug: entry.slug ?? slugify(entry.name),
+      watchAll: entry["watch-all"],
+    };
     const where = `categories[${index}] "${entry.name}"`;
     if (category.slug === "") issues.push({ at: where, message: "needs a slug" });
     if (categoryByName.has(category.name)) {

@@ -81,7 +81,7 @@ describe("loading an edited catalog", () => {
 
     const edited = laravel().build();
     await loadCatalog(db, {
-      categories: [{ slug: "php-frameworks", name: "php-frameworks" }],
+      categories: [{ slug: "php-frameworks", name: "php-frameworks", watchAll: [] }],
       products: [
         {
           ...edited,
@@ -186,17 +186,17 @@ describe("loading an edited catalog", () => {
   });
 
   test("refuses a Category whose name is already held under another slug", async () => {
-    await loadCatalog(db, { categories: [{ slug: "a", name: "A" }], products: [] });
+    await loadCatalog(db, { categories: [{ slug: "a", name: "A", watchAll: [] }], products: [] });
     await expect(
-      loadCatalog(db, { categories: [{ slug: "b", name: "A" }], products: [] }),
+      loadCatalog(db, { categories: [{ slug: "b", name: "A", watchAll: [] }], products: [] }),
     ).rejects.toThrow('Category "A" already exists with slug "a", but the file gives it slug "b"');
   });
 
   test("refuses two Categories swapping names, and changes nothing", async () => {
     await loadCatalog(db, {
       categories: [
-        { slug: "c", name: "C" },
-        { slug: "d", name: "D" },
+        { slug: "c", name: "C", watchAll: [] },
+        { slug: "d", name: "D", watchAll: [] },
       ],
       products: [],
     });
@@ -204,8 +204,8 @@ describe("loading an edited catalog", () => {
     await expect(
       loadCatalog(db, {
         categories: [
-          { slug: "c", name: "D" },
-          { slug: "d", name: "C" },
+          { slug: "c", name: "D", watchAll: [] },
+          { slug: "d", name: "C", watchAll: [] },
         ],
         products: [],
       }),
@@ -215,7 +215,7 @@ describe("loading an edited catalog", () => {
 
   test("loads a Catalog larger than one statement's 65,535 parameters", async () => {
     const big: Catalog = {
-      categories: [{ slug: "bulk", name: "Bulk" }],
+      categories: [{ slug: "bulk", name: "Bulk", watchAll: [] }],
       products: Array.from({ length: 3_000 }, (_, i) => ({
         slug: `p-${i}`,
         name: `P ${i}`,
