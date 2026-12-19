@@ -12,6 +12,11 @@ src/
               fetchWithSsrfGuard (a buffered or streamed body), createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
               createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft,
               summarizeSyncError, systemClock
+  merge/      the Advisory draft and its check (ADR-0026), groupDraftsByAlias (flags two CVEs instead
+              of merging), mergeAdvisoryDrafts (severity, title, dates, Exploited: ADR-0007),
+              cveIdsInLatestKevCatalog (Exploited only while in the latest KEV catalog)
+  matching/   matchAdvisoryToProducts (exact, name, possible: ADR-0005), cpePrefixCovers,
+              wordpressSlugsFromReferences
   sources/adapters/  one folder per Source, each with its recorded fixtures: nvd/, github-advisories/,
               cisa-kev/; readResponseShape checks a response against a zod schema
   sources/adapters/   one folder per Source adapter, with its recorded fixtures:
@@ -21,4 +26,4 @@ src/
 
 `fetch`, DNS and the clock are always passed in, so nothing here depends on Bun; the DNS resolver and the runner live in `@sti/sync`.
 
-Planned for later waves: `merge/` (ADR-0007), `matching/` (ADR-0005). Storage lives in `@sti/db`, so core stays free of database drivers.
+Source adapters live in `sources/adapters/`. Storage lives in `@sti/db`, so core stays free of database drivers.

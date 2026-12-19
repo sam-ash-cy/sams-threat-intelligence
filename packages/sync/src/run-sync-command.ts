@@ -4,14 +4,18 @@ import type { SyncOutcome, SyncRunner } from "./create-sync-runner.ts";
 /**
  * `bun run sync [sourceId]`: runs every registered Source, or just one, once,
  * and prints how each went. An ID ending in `*` selects every Source it
- * starts, so `bun run sync 'feed:*'` runs every feed. Returns the process exit code: 0 when every Sync
- * succeeded or was skipped, 1 when any failed, 2 for an unknown Source ID.
+ * starts, so `bun run sync 'feed:*'` runs every feed. Then, if given
+ * `rebuildAdvisories`, merges and matches what was stored (ADR-0026).
+ * Returns the process exit code: 0 when every Sync succeeded or was skipped,
+ * 1 when any failed or the rebuild failed, 2 for an unknown Source ID.
  */
 export async function runSyncCommand(input: {
   readonly args: readonly string[];
   readonly sources: readonly Source[];
   readonly runner: SyncRunner;
   readonly print: (line: string) => void;
+  /** Runs after the Syncs; returns a line to print, or undefined when there was nothing to do. */
+  readonly rebuildAdvisories?: (outcomes: readonly SyncOutcome[]) => Promise<string | undefined>;
 }): Promise<number> {
   const { args, sources, runner, print } = input;
   const wanted = args[0];
@@ -28,7 +32,18 @@ export async function runSyncCommand(input: {
   }
   const outcomes = await runner.runSources(selected);
   for (const outcome of outcomes) print(describeSyncOutcome(outcome));
-  return outcomes.some((o) => o.result === "failed") ? 1 : 0;
+  let rebuildFailed = false;
+  if (input.rebuildAdvisories !== undefined) {
+    try {
+      const line = await input.rebuildAdvisories(outcomes);
+      if (line !== undefined) print(line);
+    } catch (error) {
+      // The error name only: a database error could quote record text (ADR-0022).
+      print(`Rebuilding Advisories FAILED (${(error as Error).name})`);
+      rebuildFailed = true;
+    }
+  }
+  return rebuildFailed || outcomes.some((o) => o.result === "failed") ? 1 : 0;
 }
 
 function sourceIdMatches(id: string, wanted: string): boolean {

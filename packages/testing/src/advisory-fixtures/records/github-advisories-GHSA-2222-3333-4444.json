@@ -1,0 +1,21 @@
+{
+  "ghsa_id": "GHSA-2222-3333-4444",
+  "cve_id": null,
+  "url": "https://api.github.com/advisories/GHSA-2222-3333-4444",
+  "html_url": "https://github.com/advisories/GHSA-2222-3333-4444",
+  "summary": "A made-up advisory whose identifiers name two different CVEs",
+  "description": "Fixture for the merge-conflict rule (ADR-0007): two CVE IDs must never be merged.",
+  "type": "reviewed",
+  "severity": "high",
+  "identifiers": [
+    { "type": "GHSA", "value": "GHSA-2222-3333-4444" },
+    { "type": "CVE", "value": "CVE-2026-10002" },
+    { "type": "CVE", "value": "CVE-2026-10003" }
+  ],
+  "references": [],
+  "published_at": "2026-12-04T00:00:00Z",
+  "updated_at": "2026-12-04T00:00:00Z",
+  "withdrawn_at": null,
+  "vulnerabilities": [],
+  "cvss_severities": { "cvss_v3": { "vector_string": null, "score": 7.5 } }
+}

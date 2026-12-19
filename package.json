@@ -28,6 +28,7 @@
     "db:reset": "rm -rf data/pglite && bun run catalog:load",
     "catalog:load": "bun packages/db/src/cli/load-catalog.ts",
     "sync": "bun packages/sync/src/cli/sync.ts",
+    "rebuild-advisories": "bun packages/sync/src/cli/rebuild-advisories.ts",
     "site:up": "docker compose up -d --build --wait && echo 'Site running on http://localhost:3000'",
     "site:down": "docker compose down",
     "site:logs": "docker compose logs -f site",

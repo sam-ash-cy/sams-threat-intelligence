@@ -109,3 +109,48 @@ test("describes skipped Syncs", () => {
     "w: skipped, already being synced",
   );
 });
+
+test("rebuilds Advisories after the Syncs and prints the result", async () => {
+  const lines: string[] = [];
+  let given: readonly SyncOutcome[] = [];
+  const code = await runSyncCommand({
+    args: [],
+    sources: [exampleSource],
+    runner: fakeRunner(ok),
+    print: (l) => lines.push(l),
+    rebuildAdvisories: async (outcomes) => {
+      given = outcomes;
+      return "Advisories: 2 new";
+    },
+  });
+  expect(code).toBe(0);
+  expect(given.map((o) => o.sourceId)).toEqual(["example"]);
+  expect(lines.at(-1)).toBe("Advisories: 2 new");
+});
+
+test("a failed rebuild prints only the error name and exits 1", async () => {
+  const lines: string[] = [];
+  const code = await runSyncCommand({
+    args: [],
+    sources: [exampleSource],
+    runner: fakeRunner(ok),
+    print: (l) => lines.push(l),
+    rebuildAdvisories: async () => {
+      throw new RangeError("record text");
+    },
+  });
+  expect(code).toBe(1);
+  expect(lines.at(-1)).toBe("Rebuilding Advisories FAILED (RangeError)");
+});
+
+test("prints nothing more when there was nothing to rebuild", async () => {
+  const lines: string[] = [];
+  await runSyncCommand({
+    args: [],
+    sources: [exampleSource],
+    runner: fakeRunner(ok),
+    print: (l) => lines.push(l),
+    rebuildAdvisories: async () => undefined,
+  });
+  expect(lines).toHaveLength(1);
+});

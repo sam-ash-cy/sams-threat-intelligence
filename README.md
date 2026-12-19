@@ -49,6 +49,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                              |
 | `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                 |
 | `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first    |
+| `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)  |
 | `bun run db:migrate`            | Apply migrations to the configured database                                        |
 | `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration               |
 | `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                        |
@@ -134,6 +135,12 @@ packages/
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
+    src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes
+    src/advisories/read-advisory-drafts.ts      runs each Source's reader over its stored records
+    src/advisories/save-merged-advisories.ts    saves Advisories, Aliases, record links and merge conflicts
+    src/advisories/save-matches.ts              saves Matches (advisory_products)
+    src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
+    src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
@@ -145,6 +152,9 @@ packages/
     src/start-server-sync-schedule.ts  the hook apps/server calls at start-up
     src/run-sync-command.ts         what `bun run sync [sourceId]` does and prints
     src/cli/sync.ts                 the `bun run sync` command
+    src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
+    src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
+    src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
     src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
@@ -155,9 +165,11 @@ packages/
     src/block-network.ts            makes any real internet request in a test fail at once
     src/test-preload.ts             turns the network block on before every test file
     src/fake-source-network.ts      a fake fetch answering from recorded responses, and fake DNS
+    src/example-source/             a made-up Source, its draft reader and fixtures, to test the whole pipeline
+    src/advisory-draft-builder.ts   aDraft("nvd")... to make Advisory drafts quickly
+    src/advisory-fixtures/          trimmed CVE List, NVD, GitHub, OSV and KEV records, with test-only readers
     src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
     src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
-    src/example-source/             a made-up Source and its fixtures, to test the whole Sync pipeline
 
 catalog/starter.yaml              the starting Categories and Products
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
@@ -165,6 +177,10 @@ docs/adr/                         architecture decisions and why they were made
 Dockerfile, compose.yaml          run the site and Postgres locally in Docker
 .github/workflows/                CI (tests, Docker site), CodeQL, secret and dependency scans
 ```
+
+## Merging and matching: what an adapter provides
+
+The merge never reads raw payloads. A Source whose records are vulnerabilities also exports an `AdvisoryDraftReader` (`packages/core/src/merge/advisory-draft.ts`): `{ sourceId, origin, read(record) }`, where `read` turns one stored payload into an `AdvisoryDraft` (aliases, title, description, CVSS scores, dates, KEV date, affected Identifiers with versions as published, reference links), or `null` for a withdrawn or rejected record. Add it to `registeredAdvisoryDraftReaders()` in `@sti/sync`. The KEV adapter's catalog list record (`kev-catalog-cve-list`) is not an Advisory record: the rebuild reads it separately, and a CVE is Exploited only while that list names it. ADR-0026 lists every field and the merge and match rules; `packages/testing/src/advisory-fixtures/` shows the mapping for each kind of Source.
 
 ## Where to start reading
 

@@ -8,6 +8,9 @@ src/start-sync-schedule.ts           startSyncSchedule(...): each Source on its 
 src/start-server-sync-schedule.ts    startServerSyncSchedule(db, env): the hook apps/server calls
 src/run-sync-command.ts              runSyncCommand(...): what `bun run sync [sourceId]` does
 src/cli/sync.ts                      the `bun run sync` command
+src/create-advisory-rebuilder.ts     createAdvisoryRebuilder(...): rebuilds Advisories after a Sync; retries after a failure
+src/registered-advisory-draft-readers.ts  registeredAdvisoryDraftReaders(): each Source's AdvisoryDraftReader (ADR-0026)
+src/cli/rebuild-advisories.ts        the `bun run rebuild-advisories` command
 src/registered-sources.ts            registeredSources(): the fixed Sources (NVD, GitHub Advisories, CISA KEV, Wordfence)
 src/read-sources-to-run.ts           readSourcesToRun(db): registered Sources plus one feed Source per Catalog feed
 src/source-keys-from-env.ts          sourceKeysFromEnv(env): API keys by Source ID (ADR-0010)
