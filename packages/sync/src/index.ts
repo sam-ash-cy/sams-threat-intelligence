@@ -4,6 +4,7 @@
  * This package joins them with Bun's DNS, the schedule and the CLI.
  */
 export * from "./create-sync-runner.ts";
+export * from "./read-sources-to-run.ts";
 export * from "./registered-sources.ts";
 export * from "./resolve-host-addresses.ts";
 export * from "./run-sync-command.ts";

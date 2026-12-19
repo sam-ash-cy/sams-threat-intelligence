@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	>
+<channel>
+	<title>Wordfence</title>
+	<atom:link href="https://www.wordfence.com/blog/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.wordfence.com/blog/</link>
+	<description>Securing your WordPress website</description>
+	<lastBuildDate>Thu, 17 Dec 2026 15:02:44 +0000</lastBuildDate>
+	<item>
+		<title>Wordfence Intelligence Weekly WordPress Vulnerability Report (December 7, 2026 to December 13, 2026)</title>
+		<link>https://www.wordfence.com/blog/2026/12/wordfence-intelligence-weekly-wordpress-vulnerability-report-december-7-2026-to-december-13-2026/</link>
+		<dc:creator><![CDATA[Threat Intelligence Team]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 15:00:00 +0000</pubDate>
+		<category><![CDATA[Vulnerabilities]]></category>
+		<guid isPermaLink="false">https://www.wordfence.com/?p=190211</guid>
+		<description><![CDATA[<p>Last week, there were 212 vulnerabilities disclosed in 180 WordPress Plugins and Themes.</p>
+<p>The post <a href="https://www.wordfence.com/blog/2026/12/weekly-report/">Wordfence Intelligence Weekly WordPress Vulnerability Report</a> appeared first on <a href="https://www.wordfence.com">Wordfence</a>.</p>
+]]></description>
+		<content:encoded><![CDATA[<p>Last week, there were <strong>212</strong> vulnerabilities disclosed.</p><style>.wf{color:red}</style><p>Elementor: CVE-2026-50110.</p>]]></content:encoded>
+	</item>
+	<item>
+		<title>100,000 WordPress Sites Affected by Privilege Escalation Vulnerability in Example Forms Plugin</title>
+		<link>https://www.wordfence.com/blog/2026/12/privilege-escalation-example-forms/</link>
+		<pubDate>Mon, 14 Dec 2026 16:00:00 +0000</pubDate>
+		<guid isPermaLink="false">https://www.wordfence.com/?p=190150</guid>
+		<content:encoded><![CDATA[<p>On November 30th, 2026, we received a submission (CVE-2026-49876)&#8230;</p>]]></content:encoded>
+	</item>
+</channel>
+</rss>

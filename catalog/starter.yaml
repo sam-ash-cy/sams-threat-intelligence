@@ -33,6 +33,8 @@ products:
     identifiers:
       - package: { ecosystem: Packagist, name: laravel/framework }
       - github-repo: laravel/framework
+    feeds:
+      - https://github.com/laravel/framework/releases.atom
 
   - name: Drupal
     categories: [CMS]

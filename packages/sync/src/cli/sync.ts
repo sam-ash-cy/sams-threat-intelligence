@@ -2,7 +2,7 @@
 import { loadEnv, systemClock } from "@sti/core";
 import { dbConfigFromEnv, openDb } from "@sti/db";
 import { createSyncRunner } from "../create-sync-runner.ts";
-import { registeredSources } from "../registered-sources.ts";
+import { readSourcesToRun } from "../read-sources-to-run.ts";
 import { resolveHostAddresses } from "../resolve-host-addresses.ts";
 import { runSyncCommand } from "../run-sync-command.ts";
 import { sourceKeysFromEnv } from "../source-keys-from-env.ts";
@@ -20,7 +20,7 @@ try {
   });
   process.exitCode = await runSyncCommand({
     args: process.argv.slice(2),
-    sources: registeredSources(),
+    sources: await readSourcesToRun(handle.db, (line) => console.log(line)),
     runner,
     print: (line) => console.log(line),
   });

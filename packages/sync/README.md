@@ -8,10 +8,11 @@ src/start-sync-schedule.ts           startSyncSchedule(...): each Source on its 
 src/start-server-sync-schedule.ts    startServerSyncSchedule(db, env): the hook apps/server calls
 src/run-sync-command.ts              runSyncCommand(...): what `bun run sync [sourceId]` does
 src/cli/sync.ts                      the `bun run sync` command
-src/registered-sources.ts            registeredSources(): every Source that runs (NVD, GitHub Advisories, CISA KEV...)
+src/registered-sources.ts            registeredSources(): the fixed Sources (NVD, GitHub Advisories, CISA KEV, Wordfence)
+src/read-sources-to-run.ts           readSourcesToRun(db): registered Sources plus one feed Source per Catalog feed
 src/source-keys-from-env.ts          sourceKeysFromEnv(env): API keys by Source ID (ADR-0010)
 src/resolve-host-addresses.ts        DNS lookup of every address, for the SSRF check
 src/sync-settings.ts                 timeouts, size limits, lease length, the generic User-Agent
 ```
 
-To add a Source, write it in its own folder under `@sti/core` `src/sources/adapters/<source-id>/`, test it against recorded responses in `fixtures/` with `syncSourceWithFakes` from `@sti/testing`, and add it to `registeredSources()`. If it takes a key, add its variable to `SOURCE_KEY_VARIABLES`.
+To add a Source, write it in `@sti/core` (`src/sources/adapters/<source-id>/`), test it against recorded responses in `fixtures/` with `syncSourceWithFakes` or `runSourceWithFakeNetwork` from `@sti/testing`, and add it to `registeredSources()`. Feed Sources need no registration: each feed in the Catalog is one (ADR-0027). After a feed Source's Sync, the runner rebuilds its Bulletins (ADR-0012).
