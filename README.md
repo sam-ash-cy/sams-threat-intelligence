@@ -120,7 +120,8 @@ packages/
           find-aliases-in-text.ts       the CVE, GHSA and PKSA IDs written in a post
           feed-bulletin-payload.ts      the shape of a feed item's Source Record
         wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027)
-          wordfence-source.ts           downloads the production feed and keeps the Catalog's plugins and themes
+          wordfence-source.ts           streams the production feed and keeps the Catalog's plugins and themes
+          read-json-object-entries.ts   reads one large JSON object record by record, in flat memory
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
@@ -134,6 +135,7 @@ packages/
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
+    src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
     src/cli/                        the `db:migrate` and `catalog:load` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file

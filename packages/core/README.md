@@ -9,14 +9,14 @@ src/
   config/     loadEnv (zod-validated environment) and Secret (never prints its value)
   security/   checkPublicHttpsUrl (static SSRF checks for URLs we will fetch), isPublicIpAddress (checks resolved addresses)
   sources/    the Source interface (ADR-0013, ADR-0023) and the runtime-neutral fetch layer:
-              fetchWithSsrfGuard, createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
+              fetchWithSsrfGuard (a buffered or streamed body), createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
               createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft,
               summarizeSyncError, systemClock
   sources/adapters/  one folder per Source, each with its recorded fixtures: nvd/, github-advisories/,
               cisa-kev/; readResponseShape checks a response against a zod schema
   sources/adapters/   one folder per Source adapter, with its recorded fixtures:
     product-feeds/      RSS/Atom feeds from the Catalog, as Bulletins (ADR-0012, ADR-0027)
-    wordfence/          Wordfence Intelligence v3, keyed (ADR-0010, ADR-0027)
+    wordfence/          Wordfence Intelligence v3, keyed, read as a stream (ADR-0010, ADR-0027)
 ```
 
 `fetch`, DNS and the clock are always passed in, so nothing here depends on Bun; the DNS resolver and the runner live in `@sti/sync`.
