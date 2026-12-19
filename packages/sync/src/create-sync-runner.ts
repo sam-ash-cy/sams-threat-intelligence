@@ -217,6 +217,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       request,
       hasKey: key !== null,
       now: clock.now(),
+      note: (message) => log(`${source.id}: ${message}`),
     });
     let newCursor: SyncCursor | undefined;
     try {

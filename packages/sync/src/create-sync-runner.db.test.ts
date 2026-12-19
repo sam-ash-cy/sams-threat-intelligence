@@ -174,6 +174,21 @@ describe("a Sync of the example Source, end to end", () => {
     await runnerFor({}).runner.runSource(spy);
     expect(seen).toEqual([{ kind: "package", ecosystem: "Packagist", name: "example/widgets" }]);
   });
+
+  test("logs what a Source notes it left out, under the Source's ID", async () => {
+    const noting: Source = {
+      ...exampleSource,
+      id: "noting",
+      async *sync({ note }) {
+        note?.("skipped 2026-12-18, too large to download");
+        yield* [];
+        return undefined;
+      },
+    };
+    const { runner, lines } = runnerFor({});
+    expect(await runner.runSource(noting)).toMatchObject({ result: "succeeded" });
+    expect(lines).toContain("noting: skipped 2026-12-18, too large to download");
+  });
 });
 
 describe("failures", () => {

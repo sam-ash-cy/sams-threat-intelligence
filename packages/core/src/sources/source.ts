@@ -66,6 +66,13 @@ export interface SourceSyncInput {
   readonly hasKey: boolean;
   /** The current time, from the runner's clock, so tests control it. */
   readonly now: Date;
+  /**
+   * Tells the operator about something the Sync left out, such as a day too
+   * large to download. The runner logs it under the Source's ID; it is not
+   * stored or shown publicly. Write it in the adapter's own words with values
+   * the adapter checked, never upstream text (ADR-0022).
+   */
+  readonly note?: (message: string) => void;
 }
 
 export interface Source {
