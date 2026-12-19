@@ -49,6 +49,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                              |
 | `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                 |
 | `bun run sync [sourceId]`       | Sync every registered Source now, or one. With PGlite, stop `bun run dev` first    |
+| `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)  |
 | `bun run db:migrate`            | Apply migrations to the configured database                                        |
 | `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration               |
 | `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                        |
@@ -107,6 +108,15 @@ packages/
       check-source-record-draft.ts    checks a record a Source yielded before it is stored
       summarize-sync-error.ts         the short, secret-free error text stored for a failed Sync
       sync-clock.ts                   the clock and sleep the runner uses, so tests control time
+    src/merge/                      turns Source Records into Advisories (ADR-0007, ADR-0026)
+      advisory-draft.ts               the Advisory draft every Source's reader produces, and its check
+      group-drafts-by-alias.ts        groups drafts that share an Alias; flags two CVEs instead of merging
+      merge-advisory-drafts.ts        picks severity, title, dates and Exploited for each Advisory
+      latest-kev-catalog.ts           the CVEs of the latest KEV catalog: only these are Exploited
+    src/matching/                   links Advisories to Products (ADR-0005)
+      match-advisory-to-products.ts   exact, name and possible Matches against the Catalog's Identifiers
+      cpe-prefix-covers.ts            version-agnostic CPE comparison
+      wordpress-slugs-from-references.ts  plugin and theme slugs from wordpress.org reference links
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
@@ -119,6 +129,12 @@ packages/
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
+    src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes
+    src/advisories/read-advisory-drafts.ts      runs each Source's reader over its stored records
+    src/advisories/save-merged-advisories.ts    saves Advisories, Aliases, record links and merge conflicts
+    src/advisories/save-matches.ts              saves Matches (advisory_products)
+    src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
+    src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
     src/cli/                        the `db:migrate` and `catalog:load` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)
@@ -128,6 +144,9 @@ packages/
     src/run-sync-command.ts         what `bun run sync [sourceId]` does and prints
     src/cli/sync.ts                 the `bun run sync` command
     src/registered-sources.ts       the Sources that run (empty until Wave 3)
+    src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
+    src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
+    src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)
     src/sync-settings.ts            timeouts, size limits, lease length and the User-Agent
@@ -136,7 +155,9 @@ packages/
     src/block-network.ts            makes any real internet request in a test fail at once
     src/test-preload.ts             turns the network block on before every test file
     src/fake-source-network.ts      a fake fetch answering from recorded responses, and fake DNS
-    src/example-source/             a made-up Source and its fixtures, to test the whole Sync pipeline
+    src/example-source/             a made-up Source, its draft reader and fixtures, to test the whole pipeline
+    src/advisory-draft-builder.ts   aDraft("nvd")... to make Advisory drafts quickly
+    src/advisory-fixtures/          trimmed CVE List, NVD, GitHub, OSV and KEV records, with test-only readers
 
 catalog/starter.yaml              the starting Categories and Products
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
@@ -144,6 +165,10 @@ docs/adr/                         architecture decisions and why they were made
 Dockerfile, compose.yaml          run the site and Postgres locally in Docker
 .github/workflows/                CI (tests, Docker site), CodeQL, secret and dependency scans
 ```
+
+## Merging and matching: what an adapter provides
+
+The merge never reads raw payloads. A Source whose records are vulnerabilities also exports an `AdvisoryDraftReader` (`packages/core/src/merge/advisory-draft.ts`): `{ sourceId, origin, read(record) }`, where `read` turns one stored payload into an `AdvisoryDraft` (aliases, title, description, CVSS scores, dates, KEV date, affected Identifiers with versions as published, reference links), or `null` for a withdrawn or rejected record. Add it to `registeredAdvisoryDraftReaders()` in `@sti/sync`. The KEV adapter's catalog list record (`kev-catalog-cve-list`) is not an Advisory record: the rebuild reads it separately, and a CVE is Exploited only while that list names it. ADR-0026 lists every field and the merge and match rules; `packages/testing/src/advisory-fixtures/` shows the mapping for each kind of Source.
 
 ## Where to start reading
 

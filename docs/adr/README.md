@@ -23,6 +23,7 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 - [0021](0021-testing-strategy.md) Testing strategy: many fast unit tests, isolated DB tests, no network
 - [0022](0022-security.md) Security: threat model and the rules every part follows
 - [0023](0023-sync-runner-and-safe-fetch.md) The Sync runner: a guarded fetch, a lease per Source, and plain timers (refines 0013, partly supersedes 0008)
+- [0026](0026-rebuild-advisories-from-drafts.md) Rebuild Advisories and Matches from stored records, through one Advisory draft (refines 0005 and 0007)
 
 ## Public MVP
 
