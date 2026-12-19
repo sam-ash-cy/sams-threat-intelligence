@@ -45,4 +45,4 @@ products:
       - cve-name: { vendor: "Drupal", product: "Drupal core" }
       - cpe: "cpe:2.3:a:drupal:drupal"
     feeds:
-      - https://www.drupal.org/security/rss.xml
+      - https://classic.drupal.org/security/rss.xml

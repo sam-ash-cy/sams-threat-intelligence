@@ -15,7 +15,11 @@ import {
   readExampleFixture,
 } from "@sti/testing";
 import { asc, eq, sql } from "drizzle-orm";
-import { createAdvisoryRebuilder, syncChangedRecords } from "./create-advisory-rebuilder.ts";
+import {
+  createAdvisoryRebuilder,
+  syncChangedAdvisoryRecords,
+  syncChangedRecords,
+} from "./create-advisory-rebuilder.ts";
 import { createSyncRunner, type SyncOutcome } from "./create-sync-runner.ts";
 
 const NOW = new Date("2026-12-19T12:00:00Z");
@@ -108,7 +112,7 @@ test("a failed rebuild is logged by name and never throws", async () => {
   } as unknown as Database;
   const rebuilder = createAdvisoryRebuilder({
     db: broken,
-    readers: [],
+    readers: [exampleAdvisoryDraftReader],
     clock,
     log: (l) => lines.push(l),
   });
@@ -183,4 +187,49 @@ test("pendingAtStart and markPending rebuild at the next Sync whatever it stored
   expect(await atStart.afterSync(nothingNew)).toBeUndefined();
   atStart.markPending();
   expect(await atStart.afterSync(nothingNew)).toBeDefined();
+});
+
+const changed = (sourceId: string): SyncOutcome => ({
+  sourceId,
+  result: "succeeded",
+  records: { inserted: 1, updated: 0, unchanged: 0 },
+  requests: 1,
+});
+
+test("only Syncs of a Source with a reader rebuild; a feed's never do", async () => {
+  expect(syncChangedAdvisoryRecords(changed("example"), [exampleAdvisoryDraftReader])).toBe(true);
+  expect(syncChangedAdvisoryRecords(changed("feed:x"), [exampleAdvisoryDraftReader])).toBe(false);
+  const rebuilder = createAdvisoryRebuilder({ db, readers: [exampleAdvisoryDraftReader], clock });
+  expect(await rebuilder.afterSync(changed("feed:https://example.com/rss"))).toBeUndefined();
+  expect(await rebuilder.afterSync(changed("example"))).toBeDefined();
+});
+
+test("rebuilds are rationed: changes inside the gap wait for one later rebuild", async () => {
+  let now = NOW.getTime();
+  const rebuilder = createAdvisoryRebuilder({
+    db,
+    readers: [exampleAdvisoryDraftReader],
+    clock: { now: () => new Date(now), sleep: async () => {} },
+    minRebuildGapMs: 15 * 60_000,
+  });
+  expect(await rebuilder.afterSync(changed("example"))).toBeDefined();
+  now += 5 * 60_000;
+  expect(await rebuilder.afterSync(changed("example"))).toBeUndefined();
+  const quiet: SyncOutcome = { sourceId: "example", result: "already-running" };
+  now += 10 * 60_000;
+  // The change held back earlier is still pending, so a quiet Sync now rebuilds.
+  expect(await rebuilder.afterSync(quiet)).toBeDefined();
+  expect(await rebuilder.afterSync(quiet)).toBeUndefined();
+});
+
+test("Syncs that finish during a rebuild share the next one", async () => {
+  const rebuilder = createAdvisoryRebuilder({ db, readers: [exampleAdvisoryDraftReader], clock });
+  const [first, second] = await Promise.all([
+    rebuilder.afterSync(changed("example")),
+    rebuilder.afterSync(changed("example")),
+  ]);
+  expect(first).toBeDefined();
+  expect(second).toBeUndefined();
+  const quiet: SyncOutcome = { sourceId: "example", result: "already-running" };
+  expect(await rebuilder.afterSync(quiet)).toBeDefined();
 });

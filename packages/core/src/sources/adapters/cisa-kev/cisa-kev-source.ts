@@ -16,7 +16,7 @@ import { readResponseShape } from "../read-response-shape.ts";
  *
  * Removals (ADR-0025): after the CVE records, one more record lists every CVE
  * in this catalog. A CVE counts as Exploited only while that list holds it,
- * which `isInLatestKevCatalog` checks. It is one row, stored last, so a Sync
+ * which `cveIdsInLatestKevCatalog` reads. It is one row, stored last, so a Sync
  * that stops part way leaves the previous list whole. A catalog that is empty
  * or does not match its own `count` fails the Sync, so a broken download can
  * never clear the list.
@@ -50,22 +50,6 @@ export type CisaKevCatalogList = {
   dateReleased: string;
   cveIds: string[];
 };
-
-const catalogListSchema = z.object({
-  catalogVersion: z.string(),
-  dateReleased: z.string(),
-  cveIds: z.array(z.string()),
-});
-
-/**
- * Whether a CVE is in the latest KEV catalog, so it counts as Exploited.
- * `catalogList` is the stored payload of the `CISA_KEV_CATALOG_LIST_ID`
- * record; before the first Sync there is none, and nothing counts.
- */
-export function isInLatestKevCatalog(cveId: string, catalogList: unknown): boolean {
-  const parsed = catalogListSchema.safeParse(catalogList);
-  return parsed.success && parsed.data.cveIds.includes(cveId);
-}
 
 export const cisaKevSource: Source = {
   id: CISA_KEV_SOURCE_ID,

@@ -22,6 +22,7 @@ import {
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   check,
   index,
   integer,
@@ -229,10 +230,20 @@ export const sourceRecords = pgTable(
     advisoryId: integer("advisory_id").references(() => advisories.id, { onDelete: "set null" }),
     modifiedAt: tsz("modified_at"),
     fetchedAt: tsz("fetched_at").notNull().defaultNow(),
+    /**
+     * The record's own Aliases, in canonical form, as its reader last read
+     * them, so a rebuild finds the records that share one without reading
+     * every payload (ADR-0028). Null until a rebuild has read it.
+     */
+    aliases: jsonb("aliases"),
+    /** Stored or changed since a rebuild last merged it (ADR-0028). */
+    mergePending: boolean("merge_pending").notNull().default(true),
   },
   (t) => [
     uniqueIndex("source_records_source_external_uq").on(t.sourceId, t.externalId),
     index("source_records_advisory_idx").on(t.advisoryId),
+    index("source_records_aliases_idx").using("gin", t.aliases),
+    index("source_records_merge_pending_idx").on(t.id).where(sql`merge_pending`),
   ],
 );
 

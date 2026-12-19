@@ -27,6 +27,7 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 - [0025](0025-nvd-github-advisories-cisa-kev-adapters.md) NVD, GitHub Advisories and CISA KEV adapters: windows, page budgets and a faster limit with a key (refines 0013, 0023)
 - [0026](0026-rebuild-advisories-from-drafts.md) Rebuild Advisories and Matches from stored records, through one Advisory draft (refines 0005 and 0007)
 - [0027](0027-feed-sources-and-wordfence.md) Feed Sources and Wordfence: one Source per feed, safe XML, a large keyed download (refines 0006, 0012 and 0023)
+- [0028](0028-incremental-advisory-rebuild.md) Rebuild Advisories in batches, from the records that changed (refines 0026)
 
 ## Public MVP
 

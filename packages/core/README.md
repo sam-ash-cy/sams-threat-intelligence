@@ -20,6 +20,8 @@ src/
   sources/adapters/  one folder per Source, each with its recorded fixtures: nvd/, github-advisories/,
               cisa-kev/, cve-list/ (and readZipEntries for its delta zips), osv/;
               readResponseShape checks a response against a zod schema
+              Each Advisory Source also has `<adapter>-advisory-draft-reader.ts` (ADR-0026);
+              read-source-fields.ts reads shared dates, English text and CVE IDs
   sources/adapters/   one folder per Source adapter, with its recorded fixtures:
     product-feeds/      RSS/Atom feeds from the Catalog, as Bulletins (ADR-0012, ADR-0027)
     wordfence/          Wordfence Intelligence v3, keyed, read as a stream (ADR-0010, ADR-0027)

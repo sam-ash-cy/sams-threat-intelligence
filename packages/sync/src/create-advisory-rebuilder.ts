@@ -3,11 +3,19 @@ import { type Database, describeRebuild, type RebuildSummary, rebuildAdvisories 
 import type { SyncOutcome } from "./create-sync-runner.ts";
 
 /**
- * Merges and matches after Syncs (ADR-0007, ADR-0026). The schedule and
- * `bun run sync` call `afterSync` with each outcome; when a Sync stored new
+ * Merges and matches after Syncs (ADR-0007, ADR-0026). The schedule calls
+ * `afterSync` with each outcome; when a Source that has a reader stored new
  * or changed Source Records, every Advisory and Match is rebuilt from the
- * database. Rebuilds in one process run one at a time, and the database lock
- * in `rebuildAdvisories` stops two processes overlapping.
+ * database. A feed of Bulletins has no reader, so its Syncs never rebuild.
+ * Rebuilds in one process run one at a time, and the database lock in
+ * `rebuildAdvisories` stops two processes overlapping.
+ *
+ * After a Sync, only the records it changed, and those related to them, are
+ * merged again (ADR-0028); `rebuild()` and the first rebuild of a rebuilder
+ * made with `pendingAtStart` merge and match everything, which also picks up
+ * Catalog changes. Changes that arrive while one runs, or within
+ * `minRebuildGapMs` of the last start, wait as "pending" and are all taken by
+ * one rebuild after the next Sync.
  *
  * A failed rebuild is logged by error name only and never fails the Sync: the
  * records are stored, and the rebuilder stays "pending", so the next
@@ -23,11 +31,13 @@ export interface AdvisoryRebuilderDeps {
   readonly log?: (line: string) => void;
   /** Rebuild after the first Sync even if it stored nothing new. */
   readonly pendingAtStart?: boolean;
+  /** The least time from the start of one `afterSync` rebuild to the next, failed ones included. */
+  readonly minRebuildGapMs?: number;
 }
 
 export interface AdvisoryRebuilder {
-  /** Rebuilds now. Throws if the rebuild fails. */
-  rebuild(): Promise<RebuildSummary>;
+  /** Rebuilds now: everything, or with `onlyChanged` the records changed since the last one. Throws if it fails. */
+  rebuild(options?: { onlyChanged?: boolean }): Promise<RebuildSummary>;
   /** Rebuilds if the Sync stored anything new or changed, or a rebuild is pending. Never throws. */
   afterSync(outcome: SyncOutcome): Promise<RebuildSummary | undefined>;
   /** Asks for a rebuild at the next `afterSync`, e.g. when shutdown skipped one. */
@@ -40,35 +50,55 @@ export function syncChangedRecords(outcome: SyncOutcome): boolean {
   return outcome.records.inserted + outcome.records.updated > 0;
 }
 
+/** True when a Sync changed records that some reader turns into Advisories. */
+export function syncChangedAdvisoryRecords(
+  outcome: SyncOutcome,
+  readers: readonly AdvisoryDraftReader[],
+): boolean {
+  return syncChangedRecords(outcome) && readers.some((r) => r.sourceId === outcome.sourceId);
+}
+
 export function createAdvisoryRebuilder(deps: AdvisoryRebuilderDeps): AdvisoryRebuilder {
   const log = deps.log ?? (() => {});
   let queue: Promise<unknown> = Promise.resolve();
   let pending = deps.pendingAtStart === true;
+  // The first rebuild after start merges everything, catching up on Catalog changes.
+  let fullNext = deps.pendingAtStart === true;
+  let rebuilding = false;
+  let lastStartedAt = Number.NEGATIVE_INFINITY;
+  const minGapMs = deps.minRebuildGapMs ?? 0;
 
-  const rebuild = (): Promise<RebuildSummary> => {
+  const rebuild = (onlyChanged = false): Promise<RebuildSummary> => {
     const run = queue.then(() =>
-      rebuildAdvisories(deps.db, { readers: deps.readers, now: deps.clock.now() }),
+      rebuildAdvisories(deps.db, { readers: deps.readers, now: deps.clock.now(), onlyChanged }),
     );
     queue = run.catch(() => {});
     return run;
   };
 
   return {
-    rebuild,
+    rebuild: (options) => rebuild(options?.onlyChanged === true),
     markPending() {
       pending = true;
     },
     async afterSync(outcome) {
-      if (!syncChangedRecords(outcome) && !pending) return undefined;
+      if (syncChangedAdvisoryRecords(outcome, deps.readers)) pending = true;
+      const startedAt = deps.clock.now().getTime();
+      if (!pending || rebuilding || startedAt - lastStartedAt < minGapMs) return undefined;
       pending = false;
+      rebuilding = true;
+      lastStartedAt = startedAt;
       try {
-        const summary = await rebuild();
+        const summary = await rebuild(!fullNext);
+        fullNext = false;
         log(describeRebuild(summary));
         return summary;
       } catch (error) {
         pending = true;
         log(`Rebuilding Advisories failed (${(error as Error).name}); the next Sync tries again`);
         return undefined;
+      } finally {
+        rebuilding = false;
       }
     },
   };

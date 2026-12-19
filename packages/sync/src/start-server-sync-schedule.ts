@@ -11,8 +11,8 @@ import { type SyncSchedule, startSyncSchedule } from "./start-sync-schedule.ts";
 /**
  * The hook `apps/server` calls at start-up (ADR-0008): every registered Source,
  * and one feed Source per Catalog feed, each on its timer, with the real fetch,
- * DNS and clock, and Advisories rebuilt after every Sync that stored something
- * new (ADR-0026). `SYNC_INTERVAL_MINUTES=0`
+ * DNS and clock, and Advisories rebuilt after Syncs that stored new Advisory
+ * records, at most once every 5 minutes (ADR-0026, ADR-0028). `SYNC_INTERVAL_MINUTES=0`
  * turns the schedule off; `bun run sync` still works by hand.
  */
 export async function startServerSyncSchedule(
@@ -36,6 +36,7 @@ export async function startServerSyncSchedule(
     log,
     // Catch up on records a restart left unmerged, and on Catalog changes.
     pendingAtStart: true,
+    minRebuildGapMs: 5 * 60_000,
   });
   return startSyncSchedule({
     sources: await readSourcesToRun(db, log),

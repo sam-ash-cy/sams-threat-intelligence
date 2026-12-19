@@ -48,6 +48,7 @@ export async function storeSourceRecords(
         contentHash: hashPayload(r.payloadJson),
         modifiedAt: r.modifiedAt,
         fetchedAt: now,
+        mergePending: true,
       })),
     )
     .onConflictDoUpdate({
@@ -57,6 +58,8 @@ export async function storeSourceRecords(
         contentHash: sql`excluded.content_hash`,
         modifiedAt: sql`excluded.modified_at`,
         fetchedAt: sql`excluded.fetched_at`,
+        // A changed record is merged again at the next rebuild (ADR-0028).
+        mergePending: true,
       },
       setWhere: sql`${sourceRecords.contentHash} IS DISTINCT FROM excluded.content_hash`,
     })

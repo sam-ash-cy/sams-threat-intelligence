@@ -1,6 +1,6 @@
 # Rebuild Advisories and Matches from stored records, through one Advisory draft
 
-Status: Accepted. Refines ADR-0007 (merging) and ADR-0005 (matching) as built in Wave 3.
+Status: Accepted. Refines ADR-0007 (merging) and ADR-0005 (matching) as built in Wave 3. How it reads and writes in batches is refined by ADR-0028.
 
 ADR-0007 keeps every raw Source Record so Advisories can be rebuilt from the database. Building the merge and the matcher needed these decisions.
 
@@ -21,7 +21,7 @@ A draft holds:
 | `affected`                  | `{ identifier, versions }`: an Identifier of any kind but `keyword` (package with OSV ecosystem names such as `Packagist`, `PyPI`, `npm`; CPE 2.3; WordPress slug; GitHub repo; CVE vendor and product), and its versions as published. |
 | `references`                | Reference URLs. WordPress plugin and theme slugs are read from these.                                                                                                                                                                   |
 
-Every draft is checked with zod (`checkAdvisoryDraft`) before the merge sees it: strict shape, size limits, scores 0 to 10, real dates, text Postgres can store. A reader that throws, or a draft that fails the check, marks that one record unreadable; the rebuild counts it per Source and carries on. The Advisory that record is linked to is **frozen**: kept exactly as it is, with its Aliases and Matches, until every record of it reads again. A broken reader release or an upstream format change therefore never deletes or degrades stored Advisories; it shows up as an unreadable count.
+Every draft is first trimmed to the size limits (`fitAdvisoryDraftToLimits`: duplicates removed, then the first entries kept), so a very large upstream record still counts, then checked with zod (`checkAdvisoryDraft`) before the merge sees it: strict shape, size limits, scores 0 to 10, real dates, text Postgres can store. A reader that throws, or a draft that fails the check, marks that one record unreadable; the rebuild counts it per Source and carries on. The Advisory that record is linked to is **frozen**: kept exactly as it is, with its Aliases and Matches, until every record of it reads again. A broken reader release or an upstream format change therefore never deletes or degrades stored Advisories; it shows up as an unreadable count.
 
 The reader's **origin** (`cve-record`, `nvd`, `github`, `wordfence`, `osv`, `kev`, `other`) ranks the Source when Sources disagree. It is set where the reader is registered, in our code, never from Source data, so no Source can promote itself or mark an Advisory Exploited.
 
@@ -54,8 +54,8 @@ CISA sometimes removes a CVE from KEV. A CVE counts as Exploited only while it i
 
 The KEV adapter (ADR-0025, PR #5) downloads the whole catalog with a conditional request. Besides one record per CVE (external ID the CVE ID, payload CISA's entry as it is), each changed catalog yields one more `cisa-kev` record, external ID `kev-catalog-cve-list`, payload `{ catalogVersion, dateReleased, cveIds }`. A 304 changes nothing. The rebuild:
 
-- never reads the list record as an Advisory record: `readAdvisoryDrafts` leaves it out, and it is never linked to an Advisory;
-- reads it with `readLatestKevCatalog` (`cveIdsInLatestKevCatalog` in `@sti/core`, which mirrors the adapter's `isInLatestKevCatalog`) and passes the set to the merge;
+- never reads the list record as an Advisory record: `readRecordsToMerge` leaves it out, and it is never linked to an Advisory;
+- reads it with `readLatestKevCatalog` (`cveIdsInLatestKevCatalog` in `@sti/core`, using the adapter's own record ID and payload type) and passes the set to the merge;
 - sets Exploited only for an Advisory whose CVE is in that set. A per-CVE KEV record of a removed CVE stays stored but no longer counts. With no list stored, or one of the wrong shape, nothing is Exploited.
 
 Nothing is tombstoned, no stored record is deleted, and the Source interface is unchanged. A CVE CISA adds back is Exploited again, with its KEV date.

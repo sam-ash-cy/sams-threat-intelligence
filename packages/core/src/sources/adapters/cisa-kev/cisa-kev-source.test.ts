@@ -1,13 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { jsonResponse, syncSourceWithFakes } from "@sti/testing";
+import { cveIdsInLatestKevCatalog } from "../../../merge/latest-kev-catalog.ts";
 import { checkSourceDefinition } from "../../source.ts";
 import { SourceFetchError } from "../../source-fetch-error.ts";
-import {
-  CISA_KEV_CATALOG_LIST_ID,
-  CISA_KEV_URL,
-  cisaKevSource,
-  isInLatestKevCatalog,
-} from "./cisa-kev-source.ts";
+import { CISA_KEV_CATALOG_LIST_ID, CISA_KEV_URL, cisaKevSource } from "./cisa-kev-source.ts";
 import catalog from "./fixtures/known-exploited-vulnerabilities.json" with { type: "json" };
 
 const NOW = new Date("2026-12-19T12:00:00Z");
@@ -70,9 +66,9 @@ describe("a CVE that CISA removes stops counting as Exploited (ADR-0025)", () =>
     expect(second.error).toBeUndefined();
     const firstList = listFrom(first.drafts);
     const latestList = listFrom(second.drafts);
-    expect(isInLatestKevCatalog("CVE-2004-0001", firstList)).toBeTrue();
-    expect(isInLatestKevCatalog("CVE-2004-0001", latestList)).toBeFalse();
-    expect(CVE_IDS.filter((id) => isInLatestKevCatalog(id, latestList))).toEqual([
+    expect(cveIdsInLatestKevCatalog(firstList).has("CVE-2004-0001")).toBeTrue();
+    expect(cveIdsInLatestKevCatalog(latestList).has("CVE-2004-0001")).toBeFalse();
+    expect(CVE_IDS.filter((id) => cveIdsInLatestKevCatalog(latestList).has(id))).toEqual([
       "CVE-2026-10001",
       "CVE-2021-44228",
     ]);
@@ -93,7 +89,7 @@ describe("a CVE that CISA removes stops counting as Exploited (ADR-0025)", () =>
     ["a list of the wrong shape", { cveIds: "CVE-2026-10001" }],
     ["a CVE record instead of the list", catalog.vulnerabilities[0]],
   ])("%s counts as not Exploited", (_, list) => {
-    expect(isInLatestKevCatalog("CVE-2026-10001", list)).toBeFalse();
+    expect(cveIdsInLatestKevCatalog(list).has("CVE-2026-10001")).toBeFalse();
   });
 });
 

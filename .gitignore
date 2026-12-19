@@ -19,3 +19,7 @@ data/
 
 # Test artefacts
 junit*.xml
+
+# Claude Code: agent worktrees and personal settings
+.claude/worktrees/
+.claude/settings.local.json

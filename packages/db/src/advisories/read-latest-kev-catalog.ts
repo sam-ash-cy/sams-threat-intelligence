@@ -1,4 +1,4 @@
-import { cveIdsInLatestKevCatalog, KEV_CATALOG_LIST_EXTERNAL_ID, KEV_SOURCE_ID } from "@sti/core";
+import { CISA_KEV_CATALOG_LIST_ID, CISA_KEV_SOURCE_ID, cveIdsInLatestKevCatalog } from "@sti/core";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { sourceRecords } from "../schema.ts";
@@ -13,8 +13,8 @@ export async function readLatestKevCatalog(db: Database): Promise<ReadonlySet<st
     .from(sourceRecords)
     .where(
       and(
-        eq(sourceRecords.sourceId, KEV_SOURCE_ID),
-        eq(sourceRecords.externalId, KEV_CATALOG_LIST_EXTERNAL_ID),
+        eq(sourceRecords.sourceId, CISA_KEV_SOURCE_ID),
+        eq(sourceRecords.externalId, CISA_KEV_CATALOG_LIST_ID),
       ),
     );
   return cveIdsInLatestKevCatalog(row?.payload);
