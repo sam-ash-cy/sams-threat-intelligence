@@ -66,6 +66,17 @@ Nothing is tombstoned, no stored record is deleted, and the Source interface is 
 
 It runs after every Sync that stored new or changed records, both on the server's schedule and in `bun run sync`, and by hand with `bun run rebuild-advisories` (after fixing a reader, or after `bun run catalog:load` changes Identifiers). It runs in one transaction under `pg_advisory_xact_lock`, so a failure leaves the previous Advisories and two processes never rebuild at once; one process also queues its own rebuilds. A failed rebuild never fails the Sync; the rebuilder stays pending and rebuilds after the next Sync even if that one stored nothing. The server's rebuilder also starts pending, so its first Sync rebuilds whatever it stored, catching up on records a restart left unmerged and on Catalog changes. No rebuild is started during shutdown.
 
+## Decisions confirmed by the user (2026-12-19)
+
+- Severity is chosen by Source rank, then CVSS version, with the CVE record's own score first. It is not the highest score across Sources.
+- Title order: GitHub, then Wordfence, then the first sentence of the description.
+- Drafts that name two CVEs are held back and listed in `merge_conflicts`, not merged.
+- A full rebuild, written as differences, runs after every change. Revisit this in the bulk phase (ADR-0018).
+- GitHub repos in reference links do not create Matches. Only explicit `affected` entries count.
+- WordPress slugs are read only from the references of the CVE record (CVE List and NVD).
+- Only the chosen score is stored on the Advisory. Every Source's score stays in its Source Record.
+- Exploited follows the latest CISA KEV catalog only (above).
+
 ## Considered options
 
 - **Merge inside the Sync runner, record by record.** Rejected: order-dependent, and a reader fix would need a refetch.
