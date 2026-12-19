@@ -32,6 +32,13 @@ export interface SourceRequestOptions {
    * Source: the runner stores a single pair per Source (`sync_cursors`).
    */
   readonly conditional?: boolean;
+  /**
+   * With `conditional`, do not send the stored validators this time, so the
+   * full body comes back, but still keep the new ones it carries. For a Source
+   * whose last answer no longer covers what it needs (Wordfence after a
+   * Catalog change).
+   */
+  readonly skipStoredValidators?: boolean;
   /** Statuses returned instead of failing. Default: any 2xx, and 304 when conditional. */
   readonly acceptStatuses?: readonly number[];
 }
@@ -129,7 +136,7 @@ export function createConditionalFetch(options: ConditionalFetchOptions): Condit
       headers["content-type"] = "application/json";
       body = JSON.stringify(request.json);
     }
-    if (request.conditional === true) {
+    if (request.conditional === true && request.skipStoredValidators !== true) {
       if (validators.etag !== null) headers["if-none-match"] = validators.etag;
       if (validators.lastModified !== null) headers["if-modified-since"] = validators.lastModified;
     }

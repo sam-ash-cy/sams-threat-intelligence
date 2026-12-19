@@ -79,6 +79,17 @@ export interface Source {
   /** The only hosts this Source may fetch from, redirects included (ADR-0022). */
   readonly allowedHosts: readonly string[];
   readonly attribution: SourceAttribution;
+  /**
+   * The largest response this Source accepts, in bytes. Defaults to the
+   * runner's limit (20 MiB). A Source that needs more says so here, and a
+   * smaller one can ask for less (ADR-0022).
+   */
+  readonly maxResponseBytes?: number;
+  /**
+   * How long one request may take, body included, in milliseconds. Defaults
+   * to the runner's 30 s. A Source with a large download says so here.
+   */
+  readonly timeoutMs?: number;
   /** How often the schedule runs this Source. Defaults to the server's setting. */
   readonly syncIntervalMinutes?: number;
   /**
@@ -88,6 +99,12 @@ export interface Source {
    */
   sync(input: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void>;
 }
+
+/** The most any Source may ask for: one response is held in memory whole. */
+export const MAX_SOURCE_RESPONSE_BYTES = 512 * 1024 * 1024;
+
+/** The longest any one request may take: inside the 15-minute Sync lease. */
+export const MAX_SOURCE_TIMEOUT_MS = 10 * 60_000;
 
 /** One week. Timers longer than about 24.8 days overflow and fire at once. */
 export const MAX_SYNC_INTERVAL_MINUTES = 10_080;
@@ -120,6 +137,17 @@ export function checkSourceDefinition(source: Source): void {
     if (host !== host.toLowerCase() || host.includes("/") || !host.includes(".")) {
       fail(`lists "${host}", which is not a lower-case host name`);
     }
+  }
+  const maxBytes = source.maxResponseBytes;
+  if (
+    maxBytes !== undefined &&
+    !(Number.isInteger(maxBytes) && maxBytes > 0 && maxBytes <= MAX_SOURCE_RESPONSE_BYTES)
+  ) {
+    fail(`needs a response size limit between 1 byte and ${MAX_SOURCE_RESPONSE_BYTES} bytes`);
+  }
+  const timeout = source.timeoutMs;
+  if (timeout !== undefined && !(timeout >= 1_000 && timeout <= MAX_SOURCE_TIMEOUT_MS)) {
+    fail(`needs a request timeout between 1 s and ${MAX_SOURCE_TIMEOUT_MS / 60_000} minutes`);
   }
   const interval = source.syncIntervalMinutes;
   if (interval !== undefined && !(interval >= 1 && interval <= MAX_SYNC_INTERVAL_MINUTES)) {

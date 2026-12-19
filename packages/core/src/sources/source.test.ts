@@ -34,6 +34,8 @@ test("accepts a well-formed Source", () => {
       rateLimitWithKey: { requests: 50, perSeconds: 30 },
     }),
   ).not.toThrow();
+  expect(() => checkSourceDefinition({ ...base, maxResponseBytes: 1024 })).not.toThrow();
+  expect(() => checkSourceDefinition({ ...base, timeoutMs: 120_000 })).not.toThrow();
 });
 
 test.each([
@@ -61,6 +63,10 @@ test.each([
   ["a bare word host", { allowedHosts: ["localhost"] }, /host name/],
   ["a too-frequent schedule", { syncIntervalMinutes: 0.5 }, /once a minute/],
   ["a schedule longer than a week", { syncIntervalMinutes: 43_200 }, /once a week/],
+  ["a zero response limit", { maxResponseBytes: 0 }, /response size limit/],
+  ["a sub-second timeout", { timeoutMs: 10 }, /request timeout/],
+  ["a timeout over 10 minutes", { timeoutMs: 3_600_000 }, /request timeout/],
+  ["a response limit over 512 MiB", { maxResponseBytes: 2 ** 30 }, /response size limit/],
 ] as const)("refuses %s", (_, overrides, message) => {
   const source = { ...base, ...overrides } as Source;
   expect(() => checkSourceDefinition(source)).toThrow(SourceDefinitionError);

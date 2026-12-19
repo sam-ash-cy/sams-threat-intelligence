@@ -181,6 +181,17 @@ describe("createConditionalFetch", () => {
       expect(session.validators()).toEqual({ etag: '"v2"', lastModified: "Sat" });
     });
 
+    test("skipStoredValidators asks for the full body but keeps its new validators", async () => {
+      const { session, calls } = setUp(
+        { [URL_]: jsonResponse([], { headers: { etag: '"v2"' } }) },
+        { validators: { etag: '"v1"', lastModified: "Fri" } },
+      );
+      await session.request.fetch(URL_, { conditional: true, skipStoredValidators: true });
+      expect(calls[0]?.headers.get("if-none-match")).toBeNull();
+      expect(calls[0]?.headers.get("if-modified-since")).toBeNull();
+      expect(session.validators()).toEqual({ etag: '"v2"', lastModified: null });
+    });
+
     test("an ordinary request neither sends nor changes validators", async () => {
       const { session, calls } = setUp(
         { [URL_]: jsonResponse([], { headers: { etag: '"other"' } }) },
