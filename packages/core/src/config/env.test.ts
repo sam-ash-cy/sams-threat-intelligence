@@ -41,6 +41,13 @@ describe("loadEnv", () => {
     expect(message).not.toContain(leaked);
   });
 
+  test("explains the .env $ escaping when a hash arrives mangled", () => {
+    // What Bun's .env loader makes of an unescaped "$argon2id$v=19$m=65536,...".
+    expect(() => loadEnv({ ADMIN_PASSWORD_HASH: "=19=65536,t=2,p=1" })).toThrow(
+      "write each $ as \\$",
+    );
+  });
+
   test("requires a Postgres server in production", () => {
     expect(() => loadEnv({ NODE_ENV: "production" })).toThrow(/DATABASE_URL/);
     const env = loadEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://h/db" });

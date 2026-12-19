@@ -34,11 +34,11 @@ The site will be public (ADR-0015) and republishes data fetched from many outsid
 - **Limits.** Each request has a timeout and a maximum response size, enforced while streaming; the shared runner (ADR-0013) owns these, so no adapter forgets.
 - **XML.** `fast-xml-parser` with entity processing off (`processEntities: false`, no DOCTYPE entity expansion), which rules out XXE and entity-expansion attacks.
 - **HTML from feeds and scraping** is reduced to plain text (or sanitised with an allow-list sanitiser) before it is stored. Raw HTML from a Source is never rendered.
-- Catalog files are validated the same way: strict schemas, unknown keys rejected, a size limit.
+- Catalog files are validated the same way: strict schemas, unknown keys rejected, a size limit, and entries that normalise to the same key reported rather than silently dropped.
 
 ### SSRF
 
-- Sources fetch only from a fixed allow-list of hosts per Source, over https. Feed URLs in the Catalog must be public https URLs with a host name (`checkPublicHttpsUrl`): no IP literals, credentials, custom ports, `localhost` or internal suffixes.
+- Sources fetch only from a fixed allow-list of hosts per Source, over https. Feed URLs in the Catalog must be public https URLs with a host name (`checkPublicHttpsUrl`): no IP literals, credentials, custom ports, `localhost` or internal suffixes, with a trailing root dot (`localhost.`) treated as the same host.
 - The fetch layer also resolves each host and refuses private, loopback, link-local and metadata addresses, and re-checks every redirect.
 - Visitor input (Suggestions, search) never becomes a URL the server fetches. Identifier lookups call fixed endpoints with the input as an encoded parameter.
 
@@ -50,7 +50,7 @@ The site will be public (ADR-0015) and republishes data fetched from many outsid
 
 ### Admin authentication (ADR-0015)
 
-- One Admin. The password's argon2id hash (`Bun.password.hash`) is in `ADMIN_PASSWORD_HASH`; the password itself is never stored.
+- One Admin. The password's argon2id hash (`Bun.password.hash`) is in `ADMIN_PASSWORD_HASH`; the password itself is never stored. Bun expands `$NAME` in `.env` files, so there every `$` of the hash is written `\$`; `.env.example` has a command that prints the escaped line.
 - Session in an `httpOnly`, `Secure`, `SameSite=Strict` cookie with a random ID, expiring after inactivity and absolutely after a fixed time; logout destroys it server-side.
 - CSRF protection on every admin mutation (SameSite plus an origin check or token).
 - Login is rate-limited per IP with a lockout after repeated failures; failures are logged without the submitted password.

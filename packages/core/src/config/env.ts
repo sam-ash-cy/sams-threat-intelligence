@@ -32,7 +32,12 @@ export const envSchema = z.object({
   WORDFENCE_API_KEY: secret(),
   /** argon2id hash of the Admin password, made with Bun.password.hash (ADR-0015, ADR-0022). */
   ADMIN_PASSWORD_HASH: secret(
-    z.string().startsWith("$argon2id$", "must be an argon2id hash from Bun.password.hash"),
+    z
+      .string()
+      .startsWith(
+        "$argon2id$",
+        "must be an argon2id hash from Bun.password.hash; in a .env file write each $ as \\$, because Bun expands $NAME there",
+      ),
   ),
 });
 
