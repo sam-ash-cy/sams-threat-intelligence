@@ -26,6 +26,10 @@ describe("checkPublicHttpsUrl (SSRF, ADR-0022)", () => {
     ["https://api.localhost/", "must not point at a local or internal host"],
     ["https://printer.local/", "must not point at a local or internal host"],
     ["https://metadata.google.internal/", "must not point at a local or internal host"],
+    ["https://localhost./x", "must use a fully qualified public host name"],
+    ["https://foo.internal./x", "must not point at a local or internal host"],
+    ["https://metadata.google.internal./", "must not point at a local or internal host"],
+    ["https://127.0.0.1./", "must use a host name, not an IP address"],
   ])("rejects %s", (url, reason) => {
     expect(checkPublicHttpsUrl(url)).toEqual({ ok: false, reason });
   });

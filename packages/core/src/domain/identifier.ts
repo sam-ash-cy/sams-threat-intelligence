@@ -86,6 +86,8 @@ export function describeIdentifier(identifier: Identifier): string {
       return `package ${identifier.ecosystem}/${identifier.name}`;
     case "cve-name":
       return `cve-name ${identifier.vendor} / ${identifier.product}`;
+    case "keyword":
+      return `keyword "${identifier.keyword}"`;
     default:
       return `${identifier.kind} ${identifierKey(identifier)}`;
   }

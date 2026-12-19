@@ -157,6 +157,33 @@ describe("parseCatalog: errors point at the bad entry", () => {
     ]);
   });
 
+  test("keywords need letters or digits", () => {
+    expect(
+      problems({ products: [{ name: "P", identifiers: [{ keywords: ["ok", "+++"] }] }] }),
+    ).toEqual(['products[0] "P" > identifiers[0] > keywords[1]: must contain letters or digits']);
+  });
+
+  test("two different entries that normalise to one key are an error, not a silent drop", () => {
+    expect(
+      problems({ products: [{ name: "P", identifiers: [{ keywords: ["C++", "C#"] }] }] }),
+    ).toEqual([
+      'products[0] "P" > identifiers: keyword "C#" is the same as keyword "C++" after normalising; keep one',
+    ]);
+    expect(
+      problems({
+        products: [
+          {
+            name: "P",
+            identifiers: [
+              { "cve-name": { vendor: "PHP Group", product: "PHP" } },
+              { "cve-name": { vendor: "php group", product: "php" } },
+            ],
+          },
+        ],
+      }),
+    ).toHaveLength(1);
+  });
+
   test("an Identifier can belong to only one Product", () => {
     const catalog = aCatalog()
       .withProduct(aProduct().named("A").withIdentifier(cpe("cpe:2.3:a:x:x")))

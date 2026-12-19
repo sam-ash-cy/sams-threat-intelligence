@@ -55,7 +55,11 @@ const identifierValueSchemas = {
     .strictObject({ vendor: nameForCve, product: nameForCve })
     .transform((v): Identifier[] => [{ kind: "cve-name", vendor: v.vendor, product: v.product }]),
   keywords: z
-    .array(text(100))
+    .array(
+      text(100).refine((v) => normaliseName(v) !== "", {
+        message: "must contain letters or digits",
+      }),
+    )
     .min(1, "must list at least one keyword")
     .transform((list): Identifier[] => list.map((keyword) => ({ kind: "keyword", keyword }))),
 } as const;

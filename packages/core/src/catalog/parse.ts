@@ -1,4 +1,5 @@
 import type { Catalog, Category, Product } from "../domain/catalog.ts";
+import type { Identifier } from "../domain/identifier.ts";
 import { describeIdentifier, identifierKey } from "../domain/identifier.ts";
 import { slugify } from "../domain/slug.ts";
 import { catalogFileSchema } from "./schema.ts";
@@ -125,11 +126,22 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       });
     }
 
-    const seen = new Set<string>();
+    const seen = new Map<string, Identifier>();
     const identifiers = entry.identifiers.filter((identifier) => {
       const key = `${identifier.kind}\u0000${identifierKey(identifier)}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
+      const earlier = seen.get(key);
+      if (earlier !== undefined) {
+        // The same entry twice is harmless; two different entries that normalise
+        // to one key would silently lose one, so that is an error.
+        if (JSON.stringify(earlier) !== JSON.stringify(identifier)) {
+          issues.push({
+            at: at(index, entry.name, "identifiers"),
+            message: `${describeIdentifier(identifier)} is the same as ${describeIdentifier(earlier)} after normalising; keep one`,
+          });
+        }
+        return false;
+      }
+      seen.set(key, identifier);
       if (identifier.kind !== "keyword") {
         const owner = identifierOwners.get(key);
         if (owner !== undefined) {

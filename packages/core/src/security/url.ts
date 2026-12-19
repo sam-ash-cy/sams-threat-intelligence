@@ -29,10 +29,12 @@ export function checkPublicHttpsUrl(raw: string): UrlCheck {
     return { ok: false, reason: "must not contain credentials" };
   }
   if (url.port !== "") return { ok: false, reason: "must use the default https port" };
-  const host = url.hostname.toLowerCase();
+  // "localhost." and "foo.internal." are the same hosts as without the root dot.
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
   if (isIpLiteral(host)) return { ok: false, reason: "must use a host name, not an IP address" };
-  if (!host.includes("."))
+  if (!host.includes(".") || host.split(".").some((label) => label === "")) {
     return { ok: false, reason: "must use a fully qualified public host name" };
+  }
   if (host === "localhost" || BLOCKED_HOST_SUFFIXES.some((s) => host.endsWith(s))) {
     return { ok: false, reason: "must not point at a local or internal host" };
   }
