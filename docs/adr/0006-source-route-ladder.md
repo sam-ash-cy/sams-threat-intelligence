@@ -18,3 +18,7 @@ The Routes are not alternatives to one another. For a Product, every available S
 
 - **WPScan API.** Rejected: 25 calls a day, and only for non-commercial use.
 - **Scraping as a general approach.** Rejected: pages change without notice and break silently, while every major source tested offers JSON or a feed.
+
+## Security
+
+Scraping and feeds fetch only allow-listed hosts over https, with redirects re-checked against private addresses. Scraped HTML is reduced to text and never rendered. See ADR-0022.

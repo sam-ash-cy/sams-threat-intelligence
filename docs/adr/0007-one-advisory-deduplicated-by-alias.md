@@ -4,7 +4,7 @@ The same vulnerability arrives from several Sources under different IDs (a CVE f
 
 ## Merge rules
 
-- Merge only on fields that mean "same vulnerability": OSV `aliases`, GitHub `identifiers` and `cve_id`, Packagist `cve` and `remoteId`, Wordfence `cve`. Never merge on OSV `related`, which points to *different* vulnerabilities.
+- Merge only on fields that mean "same vulnerability": OSV `aliases`, GitHub `identifiers` and `cve_id`, Packagist `cve` and `remoteId`, Wordfence `cve`. Never merge on OSV `related`, which points to _different_ vulnerabilities.
 - If a merge would join two different CVE IDs, do not merge. Flag it on the Admin page instead, because two CVEs are almost never one vulnerability.
 
 ## When Sources disagree
@@ -14,3 +14,7 @@ The same vulnerability arrives from several Sources under different IDs (a CVE f
 - **Exploited:** only from CISA KEV.
 
 Keeping the raw Source Records means a bug in merging or matching can be fixed by rebuilding Advisories from the database, without fetching everything again. That matters because NVD allows only 5 requests per 30 seconds without a key.
+
+## Security
+
+Raw Source Records are stored as data (JSONB) and only ever shown as escaped text. A suspicious merge is flagged for the Admin rather than trusted, which also limits what one compromised Source can change. See ADR-0022.

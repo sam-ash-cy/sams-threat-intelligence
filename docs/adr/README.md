@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history.
+One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019).
 
 ## Foundations and testing phase (just the Admin, a handful of Products)
 
@@ -12,12 +12,16 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 - [0006](0006-source-route-ladder.md) Prefer structured Sources; scrape only when nothing else exists
 - [0007](0007-one-advisory-deduplicated-by-alias.md) One Advisory per vulnerability, merged by Alias, with raw records kept
 - [0008](0008-sync-on-a-schedule-not-on-page-load.md) Sources are fetched on a schedule, never when a page loads
-- [0009](0009-postgres-everywhere-pglite-locally.md) Postgres everywhere: PGlite on your machine, a Postgres server when hosted
+- [0009](0009-postgres-everywhere-pglite-locally.md) (superseded by 0020) Postgres everywhere: PGlite on your machine, a Postgres server when hosted
 - [0010](0010-keys-stay-on-the-server.md) API keys stay on the server, and the app runs without any
 - [0011](0011-track-products-not-installed-versions.md) Track Products, not the versions you have installed
 - [0012](0012-feed-items-are-bulletins.md) Feed items are Bulletins, not Advisories
 - [0013](0013-one-source-interface.md) One Source interface for per-Product queries and bulk Syncs
 - [0014](0014-attribute-every-source.md) Show where every piece of data came from, and follow each Source's terms
+- [0019](0019-bun-runtime-package-manager-test-runner.md) Bun as runtime, package manager and test runner (supersedes the tooling parts of 0002 and 0003)
+- [0020](0020-postgres-drizzle-pglite-bun-sql.md) Postgres with Drizzle: PGlite locally and in tests, Bun.sql when hosted (supersedes 0009)
+- [0021](0021-testing-strategy.md) Testing strategy: many fast unit tests, isolated DB tests, no network
+- [0022](0022-security.md) Security: threat model and the rules every part follows
 
 ## Public MVP
 

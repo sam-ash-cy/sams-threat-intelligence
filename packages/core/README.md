@@ -1,16 +1,13 @@
 # @sti/core
 
-The domain and the fetching engine, with no web framework inside (ADR-0003). The server, the website and any future app depend on this package; it depends on none of them.
-
-Planned layout:
+The domain, with no web framework and no runtime-specific APIs inside (ADR-0003, ADR-0019): the server, scripts, tests, the website and a future native app can all import it. Its only dependency is `zod`.
 
 ```
 src/
-  domain/        Category, Product, Identifier, Advisory, Alias, Bulletin, Match
-  sources/       The Source interface (ADR-0013) and one adapter per Source: CVE List, OSV, NVD, GitHub, KEV, Feed, Wordfence, Scrape
-  ingest/        The shared runner: Syncs, cursors, rate limits, conditional requests (ADR-0008)
-  merge/         Source Records into Advisories by Alias (ADR-0007)
-  matching/      Advisories to Products in three tiers (ADR-0005)
-  catalog/       Loading and validating catalog seed files
-  store/         Drizzle schema and repositories for PGlite and Postgres (ADR-0009)
+  domain/     Product, Category, Identifier (kinds, tiers, keys), Advisory, Alias, Severity, Match, Bulletin, Source Record, Coverage
+  catalog/    zod schema and parser for catalog seed files, with errors that name the bad entry
+  config/     loadEnv (zod-validated environment) and Secret (never prints its value)
+  security/   checkPublicHttpsUrl (static SSRF checks for URLs we will fetch)
 ```
+
+Planned for later waves: `sources/` (the Source interface, ADR-0013, and adapters), `merge/` (ADR-0007), `matching/` (ADR-0005). Storage lives in `@sti/db`, so core stays free of database drivers.

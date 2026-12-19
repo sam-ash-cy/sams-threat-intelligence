@@ -14,3 +14,7 @@ Each Source keeps a cursor recording how far its last successful Sync got, and a
 
 - Data is as fresh as the schedule, minutes to hours, not real time. The Admin can start a Sync by hand (ADR-0015).
 - Timers run in-process with `croner`. Move to a job queue only when the server runs as several instances.
+
+## Security
+
+The shared runner enforces a timeout and a maximum response size on every request, so a slow or hostile Source cannot stall or exhaust the worker. Because pages never trigger fetches, Visitors cannot use the site to flood a Source. See ADR-0022.

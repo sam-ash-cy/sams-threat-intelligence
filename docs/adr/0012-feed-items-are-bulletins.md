@@ -8,3 +8,7 @@ Any CVE, GHSA or other Alias found in a Bulletin's text links it to the matching
 
 - **Turn every feed item into an Advisory.** Rejected: most releases and news posts are not vulnerabilities, and an Advisory with no ID, severity or affected versions would weaken every list it appears in.
 - **Leave feeds out.** Rejected: vendor posts are often the first and clearest word on a release, and reading them was the original reason for this project.
+
+## Security
+
+Feed items are untrusted: HTML is stripped to plain text before storing, links are shown only if they are http(s), and feed XML is parsed with entities off. See ADR-0022.

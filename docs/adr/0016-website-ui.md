@@ -154,27 +154,27 @@ Every filter lives in the URL, so any view can be bookmarked or shared.
 
 All values are CSS variables. Light and dark modes are both designed, not one inverted from the other. The default follows the operating system, and a toggle remembers the visitor's choice.
 
-| Token | Light | Dark |
-|---|---|---|
-| Page background | `#f9f9f9` | `#0b0b0b` |
-| Surface (cards, rows) | `#ffffff` | `#191919` |
-| Hairline / divider | `#e7e7e7` | `#303030` |
-| Border | `#c2c2c2` | `#474747` |
-| Primary text | `#191919` | `#efefef` |
-| Secondary text | `#666666` | `#9c9c9c` |
+| Token                                  | Light     | Dark      |
+| -------------------------------------- | --------- | --------- |
+| Page background                        | `#f9f9f9` | `#0b0b0b` |
+| Surface (cards, rows)                  | `#ffffff` | `#191919` |
+| Hairline / divider                     | `#e7e7e7` | `#303030` |
+| Border                                 | `#c2c2c2` | `#474747` |
+| Primary text                           | `#191919` | `#efefef` |
+| Secondary text                         | `#666666` | `#9c9c9c` |
 | Accent (links, focus ring, sparklines) | `#257de0` | `#338ced` |
 
 ### Severity
 
 Severity uses a fixed set of status colours. Each colour is shown only as a small shape, followed by the label in normal text colour. Writing white text on a fill would fail contrast for High and Medium, and a shape plus a word means colour is never the only signal.
 
-| Severity | Shape | Colour |
-|---|---|---|
-| Critical | ◆ | `#dc3c3d` |
-| High | ▲ | `#f18a59` |
-| Medium | ● | `#fbb315` |
-| Low | ○ | secondary text grey |
-| Unscored | – | outline only |
+| Severity | Shape | Colour              |
+| -------- | ----- | ------------------- |
+| Critical | ◆     | `#dc3c3d`           |
+| High     | ▲     | `#f18a59`           |
+| Medium   | ●     | `#fbb315`           |
+| Low      | ○     | secondary text grey |
+| Unscored | –     | outline only        |
 
 ### Other elements
 
@@ -226,3 +226,7 @@ Components live in `apps/web/src/ui`, named after the domain: `AdvisoryRow`, `Bu
 
 - **Search engines and link previews:** the site renders in the browser, so they see little. Before or soon after the public launch, the server should fill in the page title and description for Product and Advisory pages, so shared links preview properly.
 - **Changing style later:** a different style means new tokens and a few components, not a new page structure.
+
+## Security
+
+No `dangerouslySetInnerHTML` without a reviewed sanitiser (enforced by lint), a strict Content-Security-Policy, and raw Source Records rendered as escaped text. See ADR-0022.

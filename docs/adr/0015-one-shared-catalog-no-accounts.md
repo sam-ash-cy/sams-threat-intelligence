@@ -16,3 +16,7 @@ The site is first tested by its owner alone, on their own machine, with no login
 ## Consequences
 
 The server stores no personal data about visitors, which keeps the privacy notice short.
+
+## Security
+
+The Admin login (argon2id hash, session cookie flags, CSRF, lockout), API rate limits and the Suggestion moderation queue are specified in ADR-0022.

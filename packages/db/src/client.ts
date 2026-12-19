@@ -1,0 +1,68 @@
+import { mkdir } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import type { Env } from "@sti/core";
+import { Secret } from "@sti/core";
+import { SQL } from "bun";
+import { drizzle as drizzleBunSql } from "drizzle-orm/bun-sql";
+import { migrate as migrateBunSql } from "drizzle-orm/bun-sql/migrator";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
+import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
+import * as schema from "./schema.ts";
+
+/**
+ * Database access for both targets (ADR-0020): PGlite in-process for local runs
+ * and tests, a Postgres server through Bun's built-in `Bun.sql` when hosted.
+ * Callers only see `Database`, so code never branches on the target.
+ */
+
+export type Schema = typeof schema;
+export type Database = PgDatabase<PgQueryResultHKT, Schema>;
+
+export const MIGRATIONS_DIR = `${import.meta.dir}/../migrations`;
+
+export type DbConfig =
+  | { readonly kind: "pglite"; readonly dataDir?: string; readonly client?: PGlite }
+  | { readonly kind: "postgres"; readonly url: Secret; readonly maxConnections?: number };
+
+export interface DbHandle {
+  readonly kind: DbConfig["kind"];
+  readonly db: Database;
+  /** Applies committed SQL migrations; safe to run repeatedly. */
+  migrate(): Promise<void>;
+  close(): Promise<void>;
+}
+
+export function dbConfigFromEnv(env: Env): DbConfig {
+  return env.DATABASE_URL === undefined
+    ? { kind: "pglite", dataDir: env.PGLITE_DATA_DIR }
+    : { kind: "postgres", url: env.DATABASE_URL };
+}
+
+export async function openDb(config: DbConfig): Promise<DbHandle> {
+  if (config.kind === "pglite") {
+    if (config.client === undefined && config.dataDir !== undefined) {
+      await mkdir(config.dataDir, { recursive: true });
+    }
+    const client = config.client ?? new PGlite(config.dataDir);
+    await client.waitReady;
+    const db = drizzlePglite({ client, schema });
+    return {
+      kind: "pglite",
+      db: db as unknown as Database,
+      migrate: () => migratePglite(db, { migrationsFolder: MIGRATIONS_DIR }),
+      close: () => client.close(),
+    };
+  }
+  // The URL is revealed only here, never logged (ADR-0022).
+  const client = new SQL(config.url.reveal(), { max: config.maxConnections ?? 10 });
+  const db = drizzleBunSql({ client, schema });
+  return {
+    kind: "postgres",
+    db: db as unknown as Database,
+    migrate: () => migrateBunSql(db, { migrationsFolder: MIGRATIONS_DIR }),
+    close: () => client.close(),
+  };
+}
+
+export { Secret };
