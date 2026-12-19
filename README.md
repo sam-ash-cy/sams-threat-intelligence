@@ -112,6 +112,11 @@ packages/
       adapters/nvd/nvd-source.ts           NVD CVE API 2.0, in last-modified windows of at most 120 days
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
+      adapters/cve-list/cve-list-source.ts  every changed CVE, from cvelistV5 delta zips and the CVE Services API (ADR-0024)
+      adapters/cve-list/cve-record-schema.ts  the shape of a CVE record and of cvelistV5's delta.json
+      adapters/cve-list/read-zip-entries.ts  reads a downloaded zip safely, refusing zip bombs
+      adapters/cve-list/build-zip-for-tests.ts  makes small, sometimes broken, zips for tests
+      adapters/osv/osv-source.ts           OSV, queried for each Catalog package; fetches what changed (ADR-0024)
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/
         product-feeds/                RSS/Atom feeds from the Catalog, stored as Bulletins (ADR-0012, ADR-0027)
