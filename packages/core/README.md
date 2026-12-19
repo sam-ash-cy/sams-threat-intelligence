@@ -12,8 +12,10 @@ src/
               fetchWithSsrfGuard, createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
               createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft,
               summarizeSyncError, systemClock
+  sources/adapters/  one folder per Source, each with its recorded fixtures: nvd/, github-advisories/,
+              cisa-kev/; readResponseShape checks a response against a zod schema
 ```
 
 `fetch`, DNS and the clock are always passed in, so nothing here depends on Bun; the DNS resolver and the runner live in `@sti/sync`.
 
-Planned for later waves: Source adapters in `sources/` (Wave 3), `merge/` (ADR-0007), `matching/` (ADR-0005). Storage lives in `@sti/db`, so core stays free of database drivers.
+Planned for later waves: `merge/` (ADR-0007), `matching/` (ADR-0005). Storage lives in `@sti/db`, so core stays free of database drivers.
