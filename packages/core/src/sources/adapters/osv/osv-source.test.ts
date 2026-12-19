@@ -1,15 +1,21 @@
 import { describe, expect, test } from "bun:test";
-import { type FakeFetchCall, type FakeRoute, jsonResponse } from "@sti/testing";
+import {
+  type FakeFetchCall,
+  type FakeRoute,
+  jsonResponse,
+  type SyncWithFakesOptions,
+  syncSourceWithFakes,
+} from "@sti/testing";
 import type { Identifier } from "../../../domain/identifier.ts";
 import { checkSourceDefinition } from "../../source.ts";
 import { SourceFetchError } from "../../source-fetch-error.ts";
-import { runSourceSyncForTests } from "../run-source-sync-for-tests.ts";
 import querybatchFixture from "./fixtures/querybatch-drupal-core-and-unknown-package.json";
 import drupalCore2018002 from "./fixtures/vuln-DRUPAL-CORE-2018-002.json";
 import vulnNotFound from "./fixtures/vuln-not-found.json";
 import {
   MAX_PAGE_ROUNDS,
   MAX_QUERIES_PER_BATCH,
+  MAX_RETRIED_IDS,
   OSV_QUERYBATCH_URL,
   osvEcosystemName,
   osvSource,
@@ -39,6 +45,13 @@ const bodyOf = (call: FakeFetchCall) =>
     queries: { package: { ecosystem: string; name: string }; page_token?: string }[];
   };
 
+/** Runs a Sync against fakes; a Sync that fails rejects, as it does in the runner. */
+async function runSync(options: SyncWithFakesOptions) {
+  const run = await syncSourceWithFakes(osvSource, options);
+  if (run.error !== undefined) throw run.error;
+  return run;
+}
+
 async function failureOf(promise: Promise<unknown>): Promise<SourceFetchError> {
   try {
     await promise;
@@ -67,7 +80,7 @@ test("spells ecosystems the way OSV does, and builds safe vulnerability URLs", (
 
 describe("a first Sync", () => {
   test("queries every package Identifier and fetches every vulnerability listed", async () => {
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       identifiers: [
         drupalCore,
@@ -103,10 +116,11 @@ describe("a first Sync", () => {
       packages: ["Packagist:drupal/core", "Packagist:nonexistent/zzz-nothing"],
       retry: ["DRUPAL-CORE-2018-001"], // answered 404: asked for again next Sync
     });
+    expect(run.notes).toEqual(["1 listed record(s) answered 404; asking again next Sync"]);
   });
 
   test("with no package Identifiers OSV can answer, sends nothing", async () => {
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       identifiers: [
         { kind: "wordpress-plugin", slug: "elementor" },
@@ -117,10 +131,32 @@ describe("a first Sync", () => {
     });
     expect(run.calls).toEqual([]);
     expect(run.cursor).toEqual({ since: "2026-12-19T13:50:00.000Z", packages: [], retry: [] });
+    expect(run.notes).toEqual([
+      'left out 1 package(s) in "Composer", an ecosystem OSV does not know',
+    ]);
+  });
+
+  test("an unknown ecosystem is left out of the batch, and the rest are still sent", async () => {
+    const run = await runSync({
+      now: NOW,
+      identifiers: [
+        { kind: "package", ecosystem: "Composer", name: "foo/bar" },
+        drupalCore,
+        { kind: "package", ecosystem: "Composer", name: "foo/baz" },
+      ],
+      routes: { [QUERYBATCH]: jsonResponse({ results: [{}] }) },
+    });
+    expect(bodyOf(run.calls[0] as FakeFetchCall).queries).toEqual([
+      { package: { ecosystem: "Packagist", name: "drupal/core" } },
+    ]);
+    expect(run.notes).toEqual([
+      'left out 2 package(s) in "Composer", an ecosystem OSV does not know',
+    ]);
+    expect(run.cursor).toMatchObject({ packages: ["Packagist:drupal/core"] });
   });
 
   test("a package OSV knows nothing about yields nothing", async () => {
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       identifiers: [unknownPackage],
       routes: { [QUERYBATCH]: jsonResponse({ results: [{}] }) },
@@ -132,7 +168,7 @@ describe("a first Sync", () => {
 
 describe("a later Sync", () => {
   test("fetches only what changed since the last Sync, and everything for a new package", async () => {
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       cursor: { since: "2026-12-19T12:00:00.000Z", packages: ["Packagist:drupal/core"] },
       identifiers: [drupalCore, laravel],
@@ -174,7 +210,7 @@ describe("a later Sync", () => {
   });
 
   test("asks again for a record that answered 404 last time, however old", async () => {
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       cursor: {
         since: "2026-12-19T12:00:00.000Z",
@@ -193,8 +229,50 @@ describe("a later Sync", () => {
     expect(run.cursor).toMatchObject({ retry: [] });
   });
 
+  test("a record that keeps answering 404 stays in the retry list until it is served", async () => {
+    const cursor = {
+      since: "2026-12-19T12:00:00.000Z",
+      packages: ["Packagist:drupal/core"],
+      retry: ["DRUPAL-CORE-2018-002"],
+    };
+    const listed = jsonResponse({
+      results: [{ vulns: [{ id: "DRUPAL-CORE-2018-002", modified: "2025-12-10T23:41:01Z" }] }],
+    });
+    const run = await runSync({
+      now: NOW,
+      cursor,
+      identifiers: [drupalCore],
+      routes: {
+        [QUERYBATCH]: listed,
+        [osvVulnerabilityUrl("DRUPAL-CORE-2018-002")]: jsonResponse(vulnNotFound, { status: 404 }),
+      },
+    });
+    expect(run.cursor).toMatchObject({ retry: ["DRUPAL-CORE-2018-002"] });
+  });
+
+  test("keeps at most MAX_RETRIED_IDS records to ask for again", async () => {
+    const ids = Array.from({ length: MAX_RETRIED_IDS + 5 }, (_, i) => `PYSEC-2026-${i}`);
+    const routes: Record<string, FakeRoute> = {
+      [QUERYBATCH]: jsonResponse({
+        results: [{ vulns: ids.map((id) => ({ id, modified: "2026-12-19T00:00:00Z" })) }],
+      }),
+    };
+    for (const id of ids)
+      routes[osvVulnerabilityUrl(id)] = jsonResponse(vulnNotFound, { status: 404 });
+    const run = await runSync({
+      now: NOW,
+      identifiers: [{ kind: "package", ecosystem: "PyPI", name: "example" }],
+      routes,
+    });
+    const retry = (run.cursor as { retry: string[] }).retry;
+    expect(retry).toHaveLength(MAX_RETRIED_IDS);
+    expect(run.notes).toEqual([
+      `${MAX_RETRIED_IDS + 5} listed record(s) answered 404; asking again next Sync (5 over the limit of ${MAX_RETRIED_IDS} dropped)`,
+    ]);
+  });
+
   test("an unreadable cursor is treated as a first Sync", async () => {
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       cursor: "garbage",
       identifiers: [drupalCore],
@@ -236,7 +314,7 @@ describe("paging", () => {
       const id = `GHSA-page-0000-000${n}`;
       routes[osvVulnerabilityUrl(id)] = jsonResponse(recordWithId(id));
     }
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       identifiers: [drupalCore, laravel],
       routes,
@@ -255,7 +333,7 @@ describe("paging", () => {
       ecosystem: "npm",
       name: `package-${String(i).padStart(4, "0")}`,
     }));
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       identifiers: many,
       routes: {
@@ -267,7 +345,7 @@ describe("paging", () => {
 
   test("fails rather than page forever", async () => {
     const error = await failureOf(
-      runSourceSyncForTests(osvSource, {
+      runSync({
         now: NOW,
         identifiers: [drupalCore],
         routes: { [QUERYBATCH]: jsonResponse({ results: [{ next_page_token: "again" }] }) },
@@ -280,9 +358,7 @@ describe("paging", () => {
 
 describe("malformed responses fail the Sync with a safe message", () => {
   async function failingWith(routes: Record<string, FakeRoute>) {
-    return failureOf(
-      runSourceSyncForTests(osvSource, { now: NOW, identifiers: [drupalCore], routes }),
-    );
+    return failureOf(runSync({ now: NOW, identifiers: [drupalCore], routes }));
   }
   const listsOne = jsonResponse({
     results: [{ vulns: [{ id: "DRUPAL-CORE-2018-002", modified: "2026-01-01T00:00:00Z" }] }],
@@ -329,7 +405,7 @@ describe("malformed responses fail the Sync with a safe message", () => {
 
 describe("rate limits", () => {
   test("waits as long as Retry-After asks on a 429, then carries on", async () => {
-    const run = await runSourceSyncForTests(osvSource, {
+    const run = await runSync({
       now: NOW,
       identifiers: [unknownPackage],
       routes: {
@@ -340,13 +416,13 @@ describe("rate limits", () => {
       },
     });
     expect(run.calls).toHaveLength(2);
-    expect(run.sleeps).toEqual([5_000]);
+    expect(run.elapsedMs).toBe(5_000);
     expect(run.drafts).toEqual([]);
   });
 
   test("fails the Sync when asked to wait too long", async () => {
     const error = await failureOf(
-      runSourceSyncForTests(osvSource, {
+      runSync({
         now: NOW,
         identifiers: [unknownPackage],
         routes: {

@@ -126,13 +126,23 @@ function invalidResponse(url: string, problem: string): SourceFetchError {
   return new SourceFetchError("invalid-response", `${describeUrlForErrors(url)} ${problem}`);
 }
 
-/** One query per distinct package Identifier; other Identifier kinds mean nothing to OSV. */
-function packageQueries(identifiers: readonly Identifier[]): PackageQuery[] {
+/**
+ * One query per distinct package Identifier; other Identifier kinds mean
+ * nothing to OSV. A package in an ecosystem OSV does not know is left out
+ * and its ecosystem passed to `unsupported`.
+ */
+function packageQueries(
+  identifiers: readonly Identifier[],
+  unsupported: (ecosystem: string) => void,
+): PackageQuery[] {
   const queries = new Map<string, PackageQuery>();
   for (const identifier of identifiers) {
     if (identifier.kind !== "package") continue;
     const ecosystem = osvEcosystemName(identifier.ecosystem);
-    if (ecosystem === undefined) continue;
+    if (ecosystem === undefined) {
+      unsupported(identifier.ecosystem);
+      continue;
+    }
     const key = `${ecosystem}:${identifier.name}`;
     if (!queries.has(key)) queries.set(key, { key, package: { ecosystem, name: identifier.name } });
   }
@@ -217,8 +227,15 @@ export const osvSource: Source = {
       "OSV gathers records from many vulnerability databases, each under its own licence; " +
       "each record links to its original source.",
   },
-  async *sync({ cursor, identifiers, request, now }) {
-    const queries = packageQueries(identifiers);
+  async *sync({ cursor, identifiers, request, now, note = () => {} }) {
+    // Catalog text, not upstream text, so it is safe to name in a note.
+    const unsupported = new Map<string, number>();
+    const queries = packageQueries(identifiers, (ecosystem) => {
+      unsupported.set(ecosystem, (unsupported.get(ecosystem) ?? 0) + 1);
+    });
+    for (const [ecosystem, count] of unsupported) {
+      note(`left out ${count} package(s) in "${ecosystem}", an ecosystem OSV does not know`);
+    }
     const previous = cursorSchema.safeParse(cursor);
     const known = new Set(previous.success ? previous.data.packages : []);
     const retry = new Set(previous.success ? previous.data.retry : []);
@@ -243,6 +260,13 @@ export const osvSource: Source = {
       else yield draft;
     }
 
+    if (notServed.length > 0) {
+      const dropped = Math.max(0, notServed.length - MAX_RETRIED_IDS);
+      note(
+        `${notServed.length} listed record(s) answered 404; asking again next Sync` +
+          (dropped > 0 ? ` (${dropped} over the limit of ${MAX_RETRIED_IDS} dropped)` : ""),
+      );
+    }
     const next: SyncCursor = {
       since: now.toISOString(),
       packages: queries.map((q) => q.key),
