@@ -10,14 +10,13 @@
  * Conventions: identity primary keys, timestamptz everywhere, a unique
  * constraint on every natural key so that every write can be an idempotent upsert.
  */
-import { IDENTIFIER_KINDS, MATCH_TIERS, ROUTES, SEVERITIES } from "@sti/core";
+import { COVERAGE_STATUSES, IDENTIFIER_KINDS, MATCH_TIERS, ROUTES, SEVERITIES } from "@sti/core";
 import { sql } from "drizzle-orm";
 import {
   bigint,
   check,
   index,
   integer,
-  jsonb,
   numeric,
   pgTable,
   primaryKey,
@@ -25,6 +24,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { jsonb } from "./jsonb-column.ts";
 
 const createdAt = () =>
   timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow();
@@ -121,19 +121,35 @@ export const sources = pgTable(
   () => [check("sources_route_check", oneOf("route", ROUTES))],
 );
 
-/** Where each Source's last successful Sync stopped, plus health (ADR-0008). */
-export const syncCursors = pgTable("sync_cursors", {
-  sourceId: text("source_id")
-    .primaryKey()
-    .references(() => sources.id, { onDelete: "cascade" }),
-  cursor: jsonb("cursor"),
-  etag: text("etag"),
-  lastModified: text("last_modified"),
-  lastAttemptAt: tsz("last_attempt_at"),
-  lastSuccessAt: tsz("last_success_at"),
-  lastError: text("last_error"),
-  updatedAt: updatedAt(),
-});
+/** Where each Source's last successful Sync stopped, plus health (ADR-0008, ADR-0023). */
+export const syncCursors = pgTable(
+  "sync_cursors",
+  {
+    sourceId: text("source_id")
+      .primaryKey()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    cursor: jsonb("cursor"),
+    etag: text("etag"),
+    lastModified: text("last_modified"),
+    /** Health after the last attempt; null until the first Sync (Coverage, CONTEXT.md). */
+    status: text("status", { enum: COVERAGE_STATUSES }),
+    lastAttemptAt: tsz("last_attempt_at"),
+    lastSuccessAt: tsz("last_success_at"),
+    /** A short summary written by the runner, never a raw upstream message (ADR-0022). */
+    lastError: text("last_error"),
+    /** Sync lease: a run holds it until this time, so overlapping runs never double-sync. */
+    lockedUntil: tsz("locked_until"),
+    /** Random token of the run holding the lease, so only that run releases it. */
+    lockToken: text("lock_token"),
+    updatedAt: updatedAt(),
+  },
+  () => [
+    check(
+      "sync_cursors_status_check",
+      sql`status IS NULL OR ${oneOf("status", COVERAGE_STATUSES)}`,
+    ),
+  ],
+);
 
 // ---------------------------------------------------------------- Intelligence
 
