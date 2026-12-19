@@ -8,6 +8,7 @@ import {
   isWantedByCatalog,
   parseWordfenceDate,
   WORDFENCE_PRODUCTION_FEED_URL,
+  wordfenceCatalogKey,
   wordfenceFilterFor,
   wordfenceSource,
 } from "./wordfence-source.ts";
@@ -21,6 +22,27 @@ const KEY = new Secret("wf-test-key");
 const ELEMENTOR_ID = "0b1c2d3e-4f50-4a61-8b72-93a4b5c6d7e8";
 const CORE_ID = "2d3e4f50-6172-4c83-ad94-b5c6d7e8f90a";
 const ASTRA_ID = "3e4f5061-7283-4d94-bea5-c6d7e8f90a1b";
+const CONTACT_FORMS_ID = "1c2d3e4f-5061-4b72-9c83-a4b5c6d7e8f9";
+
+/** A response whose body arrives in the given pieces, as a slow network sends it. */
+function chunkedResponse(pieces: readonly string[]): Response {
+  const encoder = new TextEncoder();
+  return new Response(
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const piece of pieces) controller.enqueue(encoder.encode(piece));
+        controller.close();
+      },
+    }),
+    { headers: { "content-type": "application/json" } },
+  );
+}
+
+function piecesOf(text: string, size: number): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < text.length; i += size) out.push(text.slice(i, i + size));
+  return out;
+}
 
 const catalog: Identifier[] = [
   { kind: "wordpress-plugin", slug: "Elementor" },
@@ -193,6 +215,151 @@ describe("a Sync with a key", () => {
       }),
     );
     expect(error.failure).toBe("too-large");
+  });
+});
+
+describe("reading the feed as a stream", () => {
+  test("records split across chunk boundaries are read whole", async () => {
+    const text = JSON.stringify(await productionFeed(), null, 2);
+    for (const size of [1, 7, 64, 333]) {
+      const run = await runSourceWithFakeNetwork(wordfenceSource, {
+        key: KEY,
+        identifiers: catalog,
+        routes: { [WORDFENCE_PRODUCTION_FEED_URL]: () => chunkedResponse(piecesOf(text, size)) },
+      });
+      expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CORE_ID]);
+      expect(run.drafts[0]?.payload).toEqual((await productionFeed())[ELEMENTOR_ID]);
+    }
+  });
+
+  test("a malformed record mid-stream is skipped, and the ones after it kept", async () => {
+    const feed = await productionFeed();
+    const [first, ...rest] = Object.entries(feed);
+    const text =
+      `{${JSON.stringify(first?.[0])}: ${JSON.stringify(first?.[1])}, ` +
+      `"broken-1": {"id": "broken-1", "title": tru, "software": [,]}, ` +
+      `${rest.map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(", ")}}`;
+    const run = await runSourceWithFakeNetwork(wordfenceSource, {
+      key: KEY,
+      identifiers: catalog,
+      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: () => chunkedResponse(piecesOf(text, 50)) },
+    });
+    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CORE_ID]);
+  });
+
+  test("a truncated stream fails the Sync as an invalid response", async () => {
+    const text = JSON.stringify(await productionFeed());
+    const error = await failureOf(
+      runSourceWithFakeNetwork(wordfenceSource, {
+        key: KEY,
+        identifiers: catalog,
+        routes: {
+          [WORDFENCE_PRODUCTION_FEED_URL]: () =>
+            chunkedResponse(piecesOf(text.slice(0, text.length - 40), 100)),
+        },
+      }),
+    );
+    expect(error.failure).toBe("invalid-response");
+    expect(error.message).toBe("Wordfence feed: The feed ended before its closing '}'");
+  });
+
+  test("the size limit stops the stream part way, with no Content-Length", async () => {
+    const text = JSON.stringify(await productionFeed());
+    const error = await failureOf(
+      runSourceWithFakeNetwork(wordfenceSource, {
+        key: KEY,
+        identifiers: catalog,
+        maxBodyBytes: 1_500,
+        routes: { [WORDFENCE_PRODUCTION_FEED_URL]: () => chunkedResponse(piecesOf(text, 200)) },
+      }),
+    );
+    expect(error.failure).toBe("too-large");
+  });
+
+  test("asks the fetch layer to stream, not to buffer", async () => {
+    let asked: unknown;
+    const generator = wordfenceSource.sync({
+      cursor: null,
+      identifiers: catalog,
+      hasKey: true,
+      now: new Date(),
+      request: {
+        fetch: async (_url, options) => {
+          asked = options?.stream;
+          return {
+            status: 200,
+            url: WORDFENCE_PRODUCTION_FEED_URL,
+            headers: new Headers(),
+            notModified: false,
+            text: () => {
+              throw new Error("not buffered");
+            },
+            json: () => {
+              throw new Error("not buffered");
+            },
+            bodyChunks: async function* () {
+              yield new TextEncoder().encode("{}");
+            },
+            discardBody: async () => {},
+          };
+        },
+      },
+    });
+    while ((await generator.next()).done !== true) {}
+    expect(asked).toBeTrue();
+  });
+});
+
+describe("a Category that watches every plugin or theme (watch-all)", () => {
+  test("unmarked: only the listed plugin is kept", async () => {
+    const run = await runSourceWithFakeNetwork(wordfenceSource, {
+      key: KEY,
+      identifiers: [{ kind: "wordpress-plugin", slug: "elementor" }],
+      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
+    });
+    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID]);
+  });
+
+  test("marked for plugins: a plugin outside the Catalog is kept too, themes are not", async () => {
+    const run = await runSourceWithFakeNetwork(wordfenceSource, {
+      key: KEY,
+      identifiers: [{ kind: "wordpress-plugin", slug: "elementor" }],
+      watchAll: ["wordpress-plugin"],
+      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
+    });
+    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CONTACT_FORMS_ID]);
+  });
+
+  test("marked for themes, with nothing else in the Catalog: every theme, nothing else", async () => {
+    const run = await runSourceWithFakeNetwork(wordfenceSource, {
+      key: KEY,
+      watchAll: ["wordpress-theme"],
+      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
+    });
+    expect(run.drafts.map((d) => d.externalId)).toEqual([ASTRA_ID]);
+  });
+
+  test("marking or unmarking changes the catalogKey, so the next Sync reads the whole feed", async () => {
+    const plain = wordfenceCatalogKey(wordfenceFilterFor(catalog));
+    const plugins = wordfenceCatalogKey(wordfenceFilterFor(catalog, ["wordpress-plugin"]));
+    const themes = wordfenceCatalogKey(wordfenceFilterFor(catalog, ["wordpress-theme"]));
+    const both = wordfenceCatalogKey(
+      wordfenceFilterFor(catalog, ["wordpress-plugin", "wordpress-theme"]),
+    );
+    expect(new Set([plain, plugins, themes, both]).size).toBe(4);
+    // Unmarked, the key is what it was before watch-all existed.
+    expect(wordfenceCatalogKey(wordfenceFilterFor(catalog, []))).toBe(plain);
+
+    const run = await runSourceWithFakeNetwork(wordfenceSource, {
+      key: KEY,
+      identifiers: catalog,
+      watchAll: ["wordpress-plugin"],
+      cursor: { catalogKey: plain },
+      validators: { etag: '"v1"', lastModified: null },
+      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
+    });
+    expect(run.calls[0]?.headers.get("if-none-match")).toBeNull();
+    expect(run.cursor).toEqual({ catalogKey: plugins });
   });
 });
 

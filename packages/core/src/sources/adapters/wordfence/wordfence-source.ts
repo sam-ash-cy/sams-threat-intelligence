@@ -1,9 +1,11 @@
 import { z } from "zod";
+import type { WatchAllKind } from "../../../domain/catalog.ts";
 import type { Identifier } from "../../../domain/identifier.ts";
 import type { SourceRecordDraft } from "../../../domain/source.ts";
 import type { Source, SourceSyncInput, SyncCursor } from "../../source.ts";
 import { SourceFetchError } from "../../source-fetch-error.ts";
 import { stableHash } from "../product-feeds/parse-feed-xml.ts";
+import { JsonStreamError, readJsonObjectEntries } from "./read-json-object-entries.ts";
 
 /**
  * Wordfence Intelligence v3, the keyed Route (ADR-0006, ADR-0010): the best
@@ -15,14 +17,16 @@ import { stableHash } from "../product-feeds/parse-feed-xml.ts";
  *
  * The production feed is one JSON object of every vulnerability, keyed by its
  * UUID, and it is large (over 100 MB in late 2025), so this Source runs once a
- * day, may receive up to `WORDFENCE_MAX_RESPONSE_BYTES`, and asks with
- * ETag / Last-Modified so an unchanged feed costs one small 304.
+ * day, reads the feed as a stream one record at a time (memory stays flat),
+ * stops past `WORDFENCE_MAX_RESPONSE_BYTES`, and asks with ETag /
+ * Last-Modified so an unchanged feed costs one small 304.
  *
  * Testing phase (ADR-0013): it keeps only records for the WordPress plugins
  * and themes the Catalog lists by slug, plus WordPress core when the Catalog
- * has its CPE. It does not decide which Product a record belongs to; matching
+ * has its CPE. A Category marked `watch-all: [wordpress-plugin]` (or
+ * `wordpress-theme`) keeps every plugin (or theme) instead. It does not decide which Product a record belongs to; matching
  * does that later from the stored records (ADR-0005). The scale phase
- * (ADR-0018) can drop the filter. When the Catalog's slugs change, the next
+ * (ADR-0018) can drop the filter. When the Catalog's filter changes, the next
  * Sync asks without ETag so a newly added plugin gets its history at once.
  * A record that does not have the expected shape is skipped, so one odd
  * entry never blocks every WordPress Product.
@@ -31,7 +35,14 @@ import { stableHash } from "../product-feeds/parse-feed-xml.ts";
 export const WORDFENCE_SOURCE_ID = "wordfence";
 export const WORDFENCE_HOST = "www.wordfence.com";
 export const WORDFENCE_PRODUCTION_FEED_URL = `https://${WORDFENCE_HOST}/api/intelligence/v3/vulnerabilities/production`;
+/**
+ * Not a memory limit any more (the feed is streamed): it only stops a runaway
+ * download. About twice the feed's size in late 2025.
+ */
 export const WORDFENCE_MAX_RESPONSE_BYTES = 256 * 1024 * 1024;
+
+/** One record is a few KB; anything this long is not a record. */
+const MAX_RECORD_CHARACTERS = 4 * 1024 * 1024;
 
 const WORDPRESS_CORE_CPE = "cpe:2.3:a:wordpress:wordpress";
 
@@ -56,18 +67,24 @@ const wordfenceVulnerabilitySchema = z.looseObject({
 
 export type WordfenceVulnerability = z.infer<typeof wordfenceVulnerabilitySchema>;
 
-const feedSchema = z.record(z.string(), z.unknown());
-
 const cursorSchema = z.object({ catalogKey: z.string() });
 
-/** What the Catalog wants from Wordfence: plugin and theme slugs, and core or not. */
+/**
+ * What the Catalog wants from Wordfence: plugin and theme slugs, core or not,
+ * and whether some Category asks for every plugin or every theme.
+ */
 export interface WordfenceCatalogFilter {
   readonly plugins: ReadonlySet<string>;
   readonly themes: ReadonlySet<string>;
   readonly core: boolean;
+  readonly allPlugins: boolean;
+  readonly allThemes: boolean;
 }
 
-export function wordfenceFilterFor(identifiers: readonly Identifier[]): WordfenceCatalogFilter {
+export function wordfenceFilterFor(
+  identifiers: readonly Identifier[],
+  watchAll: readonly WatchAllKind[] = [],
+): WordfenceCatalogFilter {
   const plugins = new Set<string>();
   const themes = new Set<string>();
   let core = false;
@@ -78,14 +95,31 @@ export function wordfenceFilterFor(identifiers: readonly Identifier[]): Wordfenc
       core = true;
     }
   }
-  return { plugins, themes, core };
+  return {
+    plugins,
+    themes,
+    core,
+    allPlugins: watchAll.includes("wordpress-plugin"),
+    allThemes: watchAll.includes("wordpress-theme"),
+  };
+}
+
+function isEmptyFilter(filter: WordfenceCatalogFilter): boolean {
+  return (
+    filter.plugins.size === 0 &&
+    filter.themes.size === 0 &&
+    !filter.core &&
+    !filter.allPlugins &&
+    !filter.allThemes
+  );
 }
 
 /** A short key that changes whenever the filter does. */
-function catalogKeyOf(filter: WordfenceCatalogFilter): string {
-  return stableHash(
-    JSON.stringify([[...filter.plugins].sort(), [...filter.themes].sort(), filter.core]),
-  );
+export function wordfenceCatalogKey(filter: WordfenceCatalogFilter): string {
+  const parts: unknown[] = [[...filter.plugins].sort(), [...filter.themes].sort(), filter.core];
+  // Added only when set, so keys saved before `watch-all` existed stay valid.
+  if (filter.allPlugins || filter.allThemes) parts.push(filter.allPlugins, filter.allThemes);
+  return stableHash(JSON.stringify(parts));
 }
 
 export function isWantedByCatalog(
@@ -96,9 +130,9 @@ export function isWantedByCatalog(
     const slug = (software.slug ?? "").toLowerCase();
     switch (software.type) {
       case "plugin":
-        return filter.plugins.has(slug);
+        return filter.allPlugins || filter.plugins.has(slug);
       case "theme":
-        return filter.themes.has(slug);
+        return filter.allThemes || filter.themes.has(slug);
       case "core":
         return filter.core;
       default:
@@ -141,12 +175,13 @@ export const wordfenceSource: Source = {
 async function* syncWordfence({
   cursor,
   identifiers,
+  watchAll,
   request,
 }: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void> {
-  const filter = wordfenceFilterFor(identifiers);
-  const catalogKey = catalogKeyOf(filter);
+  const filter = wordfenceFilterFor(identifiers, watchAll);
+  const catalogKey = wordfenceCatalogKey(filter);
   const next: SyncCursor = { catalogKey };
-  if (filter.plugins.size === 0 && filter.themes.size === 0 && !filter.core) {
+  if (isEmptyFilter(filter)) {
     // Nothing in the Catalog for Wordfence to report on: don't download the feed.
     return next;
   }
@@ -158,6 +193,7 @@ async function* syncWordfence({
     // After a Catalog change, ask for the whole feed, but keep its new ETag.
     skipStoredValidators: !catalogUnchanged,
     headers: { accept: "application/json" },
+    stream: true,
     acceptStatuses: [200, ...(catalogUnchanged ? [304] : []), 401, 403],
   });
   if (response.status === 401 || response.status === 403) {
@@ -169,27 +205,45 @@ async function* syncWordfence({
   }
   if (response.status === 304) return next;
 
-  const feed = feedSchema.parse(response.json());
-  const entries = Object.entries(feed);
+  let entries = 0;
   let unreadable = 0;
-  for (const [uuid, raw] of entries) {
-    // One odd record must not stop every other one: skip it, and fail only
-    // when nothing at all has the expected shape (the API itself changed).
-    const parsed = wordfenceVulnerabilitySchema.safeParse(raw);
-    if (!parsed.success || parsed.data.id !== uuid) {
-      unreadable += 1;
-      continue;
+  try {
+    for await (const entry of readJsonObjectEntries(response.bodyChunks(), {
+      maxEntryCharacters: MAX_RECORD_CHARACTERS,
+    })) {
+      entries += 1;
+      // One odd record must not stop every other one: skip it, and fail only
+      // when nothing at all has the expected shape (the API itself changed).
+      if (entry.malformed) {
+        unreadable += 1;
+        continue;
+      }
+      const parsed = wordfenceVulnerabilitySchema.safeParse(entry.value);
+      if (!parsed.success || parsed.data.id !== entry.key) {
+        unreadable += 1;
+        continue;
+      }
+      const vulnerability = parsed.data;
+      if (!isWantedByCatalog(vulnerability, filter)) continue;
+      yield {
+        sourceId: WORDFENCE_SOURCE_ID,
+        externalId: vulnerability.id,
+        payload: entry.value,
+        modifiedAt: parseWordfenceDate(vulnerability.updated ?? vulnerability.published),
+      };
     }
-    const vulnerability = parsed.data;
-    if (!isWantedByCatalog(vulnerability, filter)) continue;
-    yield {
-      sourceId: WORDFENCE_SOURCE_ID,
-      externalId: vulnerability.id,
-      payload: raw,
-      modifiedAt: parseWordfenceDate(vulnerability.updated ?? vulnerability.published),
-    };
+  } catch (error) {
+    if (error instanceof JsonStreamError) {
+      throw new SourceFetchError("invalid-response", `Wordfence feed: ${error.message}`, {
+        cause: error,
+      });
+    }
+    throw error;
+  } finally {
+    // Stopped early (an error, or the runner stopped asking): end the download.
+    await response.discardBody();
   }
-  if (entries.length > 0 && unreadable === entries.length) {
+  if (entries > 0 && unreadable === entries) {
     throw new SourceFetchError(
       "invalid-response",
       "No record in the Wordfence feed had the shape this Source expects",

@@ -10,6 +10,7 @@ import { loadCatalog, schema } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import {
   aCatalog,
+  aCategory,
   aProduct,
   createFakeFetch,
   type FakeRoute,
@@ -149,6 +150,43 @@ describe("the Wordfence Source", () => {
     });
     expect(calls[0]?.headers.get("authorization")).toBe("Bearer wf-key");
     expect(await health("wordfence")).toMatchObject({ status: "working" });
+  });
+
+  test("a Category marked watch-all keeps every plugin, read from the database", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(aCategory().named("WordPress plugins").watchingAll("wordpress-plugin"))
+        .build(),
+    );
+    const feed = await Bun.file(`${WORDFENCE_DIR}/production-feed.json`).json();
+    const { runner } = runnerFor(
+      { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(feed) },
+      new Map([["wordfence", new Secret("wf-key")]]),
+    );
+    // Elementor, listed, and example-contact-forms, which no Product lists.
+    expect(await runner.runSource(wordfenceSource)).toMatchObject({
+      result: "succeeded",
+      records: { inserted: 2 },
+    });
+  });
+
+  test("a feed cut off mid-stream fails, and keeps the old ETag and cursor", async () => {
+    const text = await Bun.file(`${WORDFENCE_DIR}/production-feed.json`).text();
+    const { runner } = runnerFor(
+      {
+        [WORDFENCE_PRODUCTION_FEED_URL]: () =>
+          new Response(text.slice(0, text.length - 30), { headers: { etag: '"wf-2"' } }),
+      },
+      new Map([["wordfence", new Secret("wf-key")]]),
+    );
+    expect(await runner.runSource(wordfenceSource)).toMatchObject({ result: "failed" });
+    expect(await health("wordfence")).toMatchObject({
+      status: "failing",
+      etag: null,
+      cursor: null,
+      lastError: "Wordfence feed: The feed ended before its closing '}'",
+    });
   });
 
   test("a bad key (401) marks it failing, and the stored error never holds the key", async () => {
