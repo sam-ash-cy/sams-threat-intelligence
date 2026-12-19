@@ -241,6 +241,26 @@ export const advisoryProducts = pgTable(
   ],
 );
 
+/**
+ * Source Records that would have merged two different CVE IDs into one
+ * Advisory, flagged for the Admin instead (ADR-0007, ADR-0026). Rebuilt with
+ * the Advisories: a row disappears once the Sources stop disagreeing.
+ */
+export const mergeConflicts = pgTable("merge_conflicts", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  /** The CVE IDs, sorted, joined by spaces. */
+  key: text("key").notNull().unique(),
+  cveIds: jsonb("cve_ids").notNull(),
+  /** Non-CVE Aliases that joined the CVEs; given to no Advisory. */
+  sharedAliases: jsonb("shared_aliases").notNull(),
+  /** `source_records.id` of every record involved. */
+  sourceRecordIds: jsonb("source_record_ids").notNull(),
+  /** Records kept out of every Advisory until the conflict is resolved. */
+  heldBackSourceRecordIds: jsonb("held_back_source_record_ids").notNull(),
+  firstDetectedAt: tsz("first_detected_at").notNull().defaultNow(),
+  updatedAt: updatedAt(),
+});
+
 /** A post from a Product's feed. Never has a severity (ADR-0012). */
 export const bulletins = pgTable(
   "bulletins",

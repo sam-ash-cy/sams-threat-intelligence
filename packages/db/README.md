@@ -14,6 +14,12 @@ src/sync/sync-state-store.ts         registerSource, the Sync lease, readSyncSta
 src/sync/store-source-records.ts     storeSourceRecords(db, sourceId, records): idempotent upsert by external ID
 src/sync/read-source-health.ts       readSourceHealth(db): each Source's status and last Sync
 src/sync/read-catalog-identifiers.ts readCatalogIdentifiers(db): every Identifier, once
+src/advisories/rebuild-advisories.ts rebuildAdvisories(db, { readers, now }): merge and match every stored record, writing only changes (ADR-0026)
+src/advisories/read-advisory-drafts.ts      each Source's reader over its stored records; unreadable ones freeze their Advisory
+src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list: the only CVEs that are Exploited
+src/advisories/save-merged-advisories.ts    Advisories, Aliases, record links and merge conflicts
+src/advisories/save-matches.ts              Matches (advisory_products), keeping when each was first matched
+src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
 src/test-database.ts                 createTestDb(): a fresh migrated PGlite for a DB test file
 src/cli/                             `bun run db:migrate`, `bun run catalog:load`
 ```
