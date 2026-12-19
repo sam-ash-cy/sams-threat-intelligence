@@ -46,6 +46,10 @@
     "packages/core/src/domain/advisory.test.ts": 8,
     "packages/core/src/domain/source.test.ts": 8,
     "packages/core/src/sources/source-rate-limiter.test.ts": 8,
-    "packages/core/src/sources/source.test.ts": 8
+    "packages/core/src/sources/source.test.ts": 8,
+    "packages/core/src/sources/adapters/nvd/nvd-source.test.ts": 455,
+    "packages/core/src/sources/adapters/cisa-kev/cisa-kev-source.test.ts": 366,
+    "packages/core/src/sources/adapters/github-advisories/github-advisories-source.test.ts": 164,
+    "packages/core/src/sources/adapters/read-response-shape.test.ts": 82
   }
 }
