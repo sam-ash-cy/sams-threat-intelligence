@@ -29,6 +29,10 @@ test("translates every page into drafts and returns the newest modified date as 
           notModified: false,
           text: () => text,
           json: () => JSON.parse(text),
+          bodyChunks: async function* () {
+            yield new TextEncoder().encode(text);
+          },
+          discardBody: async () => {},
         };
       },
     },

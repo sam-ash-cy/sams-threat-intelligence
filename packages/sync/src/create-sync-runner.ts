@@ -21,6 +21,7 @@ import {
   type Database,
   extendSyncLease,
   readCatalogIdentifiers,
+  readCatalogWatchAll,
   readSyncState,
   recordSyncFailure,
   recordSyncNeedsKey,
@@ -166,6 +167,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
 
     const state = await readSyncState(db, source.id);
     const identifiers = await readCatalogIdentifiers(db);
+    const watchAll = await readCatalogWatchAll(db);
     const session = createConditionalFetch({
       allowedHosts: source.allowedHosts,
       guard: {
@@ -188,7 +190,13 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       fetch: async (url, options) => {
         await keepLease(false);
         const response = await session.request.fetch(url, options);
-        await keepLease(false);
+        try {
+          await keepLease(false);
+        } catch (error) {
+          // Cancelled or lease lost: end a streamed body now, not at its timeout.
+          await response.discardBody();
+          throw error;
+        }
         return response;
       },
     };
@@ -205,6 +213,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     const generator = source.sync({
       cursor: state.cursor,
       identifiers,
+      watchAll,
       request,
       hasKey: key !== null,
       now: clock.now(),

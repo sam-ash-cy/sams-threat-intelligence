@@ -259,3 +259,50 @@ describe("createConditionalFetch", () => {
     expect(sleeps).toEqual([6_000]);
   });
 });
+
+describe("createConditionalFetch with stream", () => {
+  const read = async (chunks: AsyncIterable<Uint8Array>) => {
+    let text = "";
+    const decoder = new TextDecoder();
+    for await (const chunk of chunks) text += decoder.decode(chunk, { stream: true });
+    return text;
+  };
+
+  test("a streamed body is read with bodyChunks(), not text() or json()", async () => {
+    const { session } = setUp({
+      [URL_]: () => new Response('{"a":1}', { headers: { etag: '"v1"' } }),
+    });
+    const response = await session.request.fetch(URL_, { stream: true, conditional: true });
+    expect(() => response.text()).toThrow("bodyChunks");
+    expect(() => response.json()).toThrow("bodyChunks");
+    expect(await read(response.bodyChunks())).toBe('{"a":1}');
+    // The validators are kept as soon as the answer is accepted.
+    expect(session.validators().etag).toBe('"v1"');
+    await response.discardBody();
+  });
+
+  test("an ordinary body is one chunk, and discardBody() is harmless", async () => {
+    const { session } = setUp({ [URL_]: new Response("hello") });
+    const response = await session.request.fetch(URL_);
+    await response.discardBody();
+    expect(await read(response.bodyChunks())).toBe("hello");
+  });
+
+  test("a 2xx that is not accepted is cancelled before failing", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(1));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const { session } = setUp({ [URL_]: () => new Response(body, { status: 200 }) });
+    const error = await failureOf(
+      session.request.fetch(URL_, { stream: true, acceptStatuses: [304] }),
+    );
+    expect(error.failure).toBe("http-status");
+    expect(cancelled).toBeTrue();
+  });
+});

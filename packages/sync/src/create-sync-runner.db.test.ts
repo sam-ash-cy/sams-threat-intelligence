@@ -509,6 +509,44 @@ describe("keeping the lease during a long Sync", () => {
   });
 });
 
+describe("a streamed response when the Sync is stopped", () => {
+  test("a stop that arrives with the headers cancels the body at once", async () => {
+    const controller = new AbortController();
+    const FILE = `https://${EXAMPLE_SOURCE_HOST}/big.json`;
+    let bodyCancelled = false;
+    let sourceGotResponse = false;
+    const streaming: Source = {
+      ...exampleSource,
+      id: "streaming",
+      async *sync({ request }) {
+        await request.fetch(FILE, { stream: true });
+        sourceGotResponse = true;
+        yield* [];
+        return { never: true };
+      },
+    };
+    const { runner } = runnerFor({
+      [FILE]: () => {
+        controller.abort(); // The server shuts down as the headers arrive.
+        return new Response(
+          new ReadableStream<Uint8Array>({
+            pull(c) {
+              c.enqueue(new Uint8Array(1));
+            },
+            cancel() {
+              bodyCancelled = true;
+            },
+          }),
+        );
+      },
+    });
+    const outcome = await runner.runSource(streaming, { signal: controller.signal });
+    expect(outcome).toMatchObject({ result: "failed" });
+    expect(sourceGotResponse).toBeFalse();
+    expect(bodyCancelled).toBeTrue();
+  });
+});
+
 describe("conditional requests (ADR-0008)", () => {
   const FILE = `https://${EXAMPLE_SOURCE_HOST}/catalog.json`;
   const bulkFile: Source = {

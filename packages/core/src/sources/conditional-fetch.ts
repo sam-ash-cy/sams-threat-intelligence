@@ -41,6 +41,12 @@ export interface SourceRequestOptions {
   readonly skipStoredValidators?: boolean;
   /** Statuses returned instead of failing. Default: any 2xx, and 304 when conditional. */
   readonly acceptStatuses?: readonly number[];
+  /**
+   * Read a 2xx body with `bodyChunks()` as it arrives, instead of buffering it
+   * for `text()` / `json()`. For a response too large to hold whole. The size
+   * limit and timeout still apply; a failure while reading is not retried.
+   */
+  readonly stream?: boolean;
 }
 
 export interface SourceResponse {
@@ -52,6 +58,13 @@ export interface SourceResponse {
   text(): string;
   /** Parses the body as JSON; a body that is not JSON fails as "invalid-response". */
   json(): unknown;
+  /**
+   * The body's bytes in order: as they arrive for a `stream` request, else
+   * the buffered body as one chunk. Read it once.
+   */
+  bodyChunks(): AsyncIterable<Uint8Array>;
+  /** Stops reading a streamed body that is not wanted. Harmless otherwise. */
+  discardBody(): Promise<void>;
 }
 
 export interface ConditionalFetch {
@@ -101,15 +114,32 @@ export interface ConditionalFetchSession {
 const decoder = new TextDecoder();
 
 function toSourceResponse(response: GuardedResponse, notModified: boolean): SourceResponse {
+  const { stream } = response;
+  const buffered = () => {
+    if (stream !== undefined) {
+      throw new Error("This response is streamed: read it with bodyChunks()");
+    }
+    return response.body;
+  };
   return {
     status: response.status,
     url: response.url,
     headers: response.headers,
     notModified,
-    text: () => decoder.decode(response.body),
+    bodyChunks:
+      stream === undefined
+        ? async function* () {
+            yield response.body;
+          }
+        : () => stream.chunks(),
+    discardBody: async () => {
+      await stream?.cancel();
+    },
+    text: () => decoder.decode(buffered()),
     json: () => {
+      const body = buffered();
       try {
-        return JSON.parse(decoder.decode(response.body)) as unknown;
+        return JSON.parse(decoder.decode(body)) as unknown;
       } catch (cause) {
         throw new SourceFetchError(
           "invalid-response",
@@ -156,6 +186,7 @@ export function createConditionalFetch(options: ConditionalFetchOptions): Condit
         method: request.method ?? (body === undefined ? "GET" : "POST"),
         headers,
         sensitiveHeaders,
+        ...(request.stream === true ? { streamBody: true } : {}),
         ...(body === undefined ? {} : { body }),
       },
       { ...options.guard, allowedHosts: options.allowedHosts },
@@ -193,6 +224,8 @@ export function createConditionalFetch(options: ConditionalFetchOptions): Condit
         }
         return toSourceResponse(response, notModified);
       }
+      // Not wanted: stop a streamed body so its connection and timer end now.
+      await response.stream?.cancel();
 
       const where = describeUrlForErrors(response.url);
       if (response.status === 429 || response.status === 503) {

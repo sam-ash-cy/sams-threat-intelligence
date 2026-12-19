@@ -268,3 +268,153 @@ describe("fetchWithSsrfGuard", () => {
     expect((await fetchWithSsrfGuard(URL_, {}, options)).body.byteLength).toBe(0);
   });
 });
+
+describe("fetchWithSsrfGuard with streamBody", () => {
+  const decoder = new TextDecoder();
+  const parts = (...texts: string[]) =>
+    new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const text of texts) controller.enqueue(new TextEncoder().encode(text));
+        controller.close();
+      },
+    });
+  async function readStream(stream: AsyncIterable<Uint8Array> | undefined): Promise<string[]> {
+    const out: string[] = [];
+    for await (const chunk of stream ?? []) out.push(decoder.decode(chunk));
+    return out;
+  }
+
+  test("hands a 2xx body over chunk by chunk, without buffering it", async () => {
+    const { options } = guard({ [URL_]: () => new Response(parts("ab", "cd", "ef")) });
+    const response = await fetchWithSsrfGuard(URL_, { streamBody: true }, options);
+    expect(response.body.byteLength).toBe(0);
+    expect(await readStream(response.stream?.chunks())).toEqual(["ab", "cd", "ef"]);
+  });
+
+  test("still checks every redirect before streaming", async () => {
+    const { options } = guard(
+      { [URL_]: redirectTo("https://cdn.example-source.test/blob") },
+      {
+        resolveHostAddresses: fakeResolveHostAddresses({ "cdn.example-source.test": ["10.0.0.7"] }),
+      },
+    );
+    const error = await failureOf(fetchWithSsrfGuard(URL_, { streamBody: true }, options));
+    expect(error.failure).toBe("blocked-address");
+  });
+
+  test("buffers other statuses as usual", async () => {
+    const { options } = guard({ [URL_]: new Response("nope", { status: 401 }) });
+    const response = await fetchWithSsrfGuard(URL_, { streamBody: true }, options);
+    expect(response.stream).toBeUndefined();
+    expect(decoder.decode(response.body)).toBe("nope");
+  });
+
+  test("refuses a body that says it is too large before streaming it", async () => {
+    const { options } = guard({
+      [URL_]: () => new Response(parts("x"), { headers: { "content-length": "999999" } }),
+    });
+    const error = await failureOf(fetchWithSsrfGuard(URL_, { streamBody: true }, options));
+    expect(error.failure).toBe("too-large");
+  });
+
+  test("the size limit stops the stream as soon as it is passed", async () => {
+    let pulled = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(new Uint8Array(512));
+      },
+    });
+    const { options } = guard({ [URL_]: () => new Response(endless) });
+    const response = await fetchWithSsrfGuard(URL_, { streamBody: true }, options);
+    const seen: number[] = [];
+    const error = await failureOf(
+      (async () => {
+        for await (const chunk of response.stream?.chunks() ?? []) seen.push(chunk.byteLength);
+      })(),
+    );
+    expect(error.failure).toBe("too-large");
+    // The chunks within the limit arrive; the one that passes it does not.
+    expect(seen).toEqual([512, 512]);
+    expect(pulled).toBeLessThan(10);
+  });
+
+  test("the request's timeout still covers the streamed body", async () => {
+    const slow = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        await Bun.sleep(5);
+        controller.enqueue(new Uint8Array(1));
+      },
+    });
+    const { options } = guard({ [URL_]: () => new Response(slow) }, { timeoutMs: 30 });
+    const response = await fetchWithSsrfGuard(URL_, { streamBody: true }, options);
+    const error = await failureOf(readStream(response.stream?.chunks()));
+    expect(error.failure).toBe("timeout");
+  });
+
+  test("time the caller spends between chunks does not count against the timeout", async () => {
+    const { options } = guard(
+      { [URL_]: () => new Response(parts("a", "b", "c")) },
+      { timeoutMs: 30 },
+    );
+    const response = await fetchWithSsrfGuard(URL_, { streamBody: true }, options);
+    const seen: string[] = [];
+    for await (const chunk of response.stream?.chunks() ?? []) {
+      seen.push(decoder.decode(chunk));
+      await Bun.sleep(25); // 75 ms in all: storing records, not waiting on the network
+    }
+    expect(seen).toEqual(["a", "b", "c"]);
+  });
+
+  test("a connection that drops mid-stream fails as a network error", async () => {
+    const dropping = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(10));
+        controller.error(new TypeError("socket hang up"));
+      },
+    });
+    const { options } = guard({ [URL_]: () => new Response(dropping) });
+    const response = await fetchWithSsrfGuard(URL_, { streamBody: true }, options);
+    expect((await failureOf(readStream(response.stream?.chunks()))).failure).toBe("network");
+  });
+
+  test("cancel() ends an unread stream, and a stream reads only once", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(1));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const { options } = guard({ [URL_]: () => new Response(body) });
+    const response = await fetchWithSsrfGuard(URL_, { streamBody: true }, options);
+    await response.stream?.cancel();
+    expect(cancelled).toBeTrue();
+
+    const again = await fetchWithSsrfGuard(
+      URL_,
+      { streamBody: true },
+      guard({ [URL_]: () => new Response(parts("a")) }).options,
+    );
+    await readStream(again.stream?.chunks());
+    await expect(readStream(again.stream?.chunks())).rejects.toThrow("only once");
+  });
+
+  test("stopping early cancels the body", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(1));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const { options } = guard({ [URL_]: () => new Response(body) });
+    const response = await fetchWithSsrfGuard(URL_, { streamBody: true }, options);
+    for await (const _ of response.stream?.chunks() ?? []) break;
+    expect(cancelled).toBeTrue();
+  });
+});
