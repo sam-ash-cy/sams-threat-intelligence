@@ -112,11 +112,6 @@ packages/
       adapters/nvd/nvd-source.ts           NVD CVE API 2.0, in last-modified windows of at most 120 days
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
-      adapters/cve-list/cve-list-source.ts  every changed CVE, from cvelistV5 delta zips and the CVE Services API (ADR-0024)
-      adapters/cve-list/cve-record-schema.ts  the shape of a CVE record and of cvelistV5's delta.json
-      adapters/cve-list/read-zip-entries.ts  reads a downloaded zip safely, refusing zip bombs
-      adapters/cve-list/build-zip-for-tests.ts  makes small, sometimes broken, zips for tests
-      adapters/osv/osv-source.ts           OSV, queried for each Catalog package; fetches what changed (ADR-0024)
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/
         product-feeds/                RSS/Atom feeds from the Catalog, stored as Bulletins (ADR-0012, ADR-0027)
@@ -128,6 +123,13 @@ packages/
         wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027)
           wordfence-source.ts           streams the production feed and keeps the Catalog's plugins and themes
           read-json-object-entries.ts   reads one large JSON object record by record, in flat memory
+        cve-list/                     the CVE List, every changed CVE (ADR-0024)
+          cve-list-source.ts            reads cvelistV5 delta zips and the CVE Services API; records gaps
+          cve-record-schema.ts          the shape of a CVE record and of cvelistV5's delta.json
+          read-zip-entries.ts           reads a downloaded zip safely, refusing zip bombs
+          build-zip-for-tests.ts        makes small, sometimes broken, zips for tests
+        osv/                          OSV, queried for each Catalog package (ADR-0024)
+          osv-source.ts                 lists each package's vulnerabilities, fetches what changed
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
