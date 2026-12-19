@@ -1,14 +1,21 @@
-import { open, readFile, rm } from "node:fs/promises";
+import { open, readdir, rm } from "node:fs/promises";
 
 /**
  * PGlite is one process's private Postgres: two processes opening the same
  * data folder (`bun run dev` and `bun run sync` side by side) can corrupt it.
- * So the first process writes its PID to a lock file in the folder, and any
- * other process refuses to open it while that PID is alive. A lock left by a
- * process that died (a crash, `bun --watch` restarting) is taken over.
+ *
+ * Each process that opens the folder creates its own lock file named after its
+ * PID, then looks for other processes' lock files. If another one belongs to a
+ * live process, it removes its own and refuses. Files of processes that are
+ * gone (a crash, `bun --watch` restarting) are removed. A process only ever
+ * creates and removes files with its own PID in the name, or files of dead
+ * processes, so no lock is ever checked by one process and replaced by
+ * another in between. If two processes start at the same instant, both refuse,
+ * which is safe.
  */
 
-const LOCK_FILE = "sti-process.lock";
+const LOCK_PATTERN = /^sti-process\.(\d+)\.lock$/;
+const lockName = (pid: number) => `sti-process.${pid}.lock`;
 
 export class PgliteDataDirInUseError extends Error {
   constructor(dataDir: string, pid: number) {
@@ -32,29 +39,27 @@ function isRunning(pid: number): boolean {
 
 /** Claims `dataDir` for this process. Call the returned function to release it. */
 export async function claimPgliteDataDir(dataDir: string): Promise<() => Promise<void>> {
-  const path = `${dataDir}/${LOCK_FILE}`;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const file = await open(path, "wx");
-      await file.writeFile(String(process.pid));
-      await file.close();
-      return async () => {
-        // Only remove our own lock.
-        const owner = await readFile(path, "utf8").catch(() => "");
-        if (owner === String(process.pid)) await rm(path, { force: true });
-      };
-    } catch (error) {
-      if ((error as { code?: string }).code !== "EEXIST") throw error;
+  const ownPath = `${dataDir}/${lockName(process.pid)}`;
+  // "wx" fails if this process already holds the folder.
+  try {
+    const file = await open(ownPath, "wx");
+    await file.close();
+  } catch (error) {
+    if ((error as { code?: string }).code === "EEXIST") {
+      throw new PgliteDataDirInUseError(dataDir, process.pid);
     }
-    const pid = Number(await readFile(path, "utf8").catch(() => ""));
-    if (Number.isInteger(pid) && pid > 0 && pid !== process.pid && isRunning(pid)) {
-      throw new PgliteDataDirInUseError(dataDir, pid);
-    }
-    if (pid === process.pid) {
-      throw new PgliteDataDirInUseError(dataDir, pid);
-    }
-    // A stale lock from a process that is gone.
-    await rm(path, { force: true });
+    throw error;
   }
-  throw new Error(`Could not claim the PGlite database in ${dataDir}`);
+  const release = () => rm(ownPath, { force: true });
+
+  for (const name of await readdir(dataDir)) {
+    const pid = Number(LOCK_PATTERN.exec(name)?.[1]);
+    if (!Number.isInteger(pid) || pid === process.pid) continue;
+    if (isRunning(pid)) {
+      await release();
+      throw new PgliteDataDirInUseError(dataDir, pid);
+    }
+    await rm(`${dataDir}/${name}`, { force: true });
+  }
+  return release;
 }

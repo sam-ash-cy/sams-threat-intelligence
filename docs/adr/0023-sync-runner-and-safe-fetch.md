@@ -46,7 +46,7 @@ Records fetched before a failure are kept. Storing is an upsert by (Source, exte
 
 **The lease is a row update, not a database lock.** `sync_cursors.locked_until` and `lock_token` are set with `UPDATE … WHERE locked_until IS NULL OR locked_until <= now`. One run wins; the other reports `already-running`. The lease is renewed around every request (at most every third of its length) and after every batch, so a slow, rate-limited Sync that stores few records keeps it. It expires after 15 minutes, so a crashed run never blocks a Source for good. Saving success requires the token, so a run that lost its lease saves nothing.
 
-**Running beside the server needs Postgres.** A PGlite folder is one process's private database. Two processes opening it can corrupt it. So `openDb` writes a lock file with its PID into the folder and refuses a second live process (`claimPgliteDataDir`). With PGlite, run `bun run sync` while the server is stopped; with Postgres, run it any time.
+**Running beside the server needs Postgres.** A PGlite folder is one process's private database. Two processes opening it can corrupt it. So `openDb` adds a lock file named after its PID to the folder and refuses to open if another live process has one (`claimPgliteDataDir`). Each process only creates and deletes its own lock file, or ones left by dead processes, so no lock is checked and then replaced in between. With PGlite, run `bun run sync` while the server is stopped; with Postgres, run it any time.
 
 Considered options:
 

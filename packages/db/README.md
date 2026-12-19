@@ -6,7 +6,7 @@ Storage (ADR-0020): the Drizzle schema, committed SQL migrations, a client for P
 src/schema.ts                        every table; edit this, then `bun run db:generate`
 migrations/                          generated SQL, committed, never edited once applied
 src/jsonb-column.ts                  the JSONB column type every table uses (works the same on both drivers)
-src/claim-pglite-data-dir.ts         one process per PGlite folder (a lock file holding its PID)
+src/claim-pglite-data-dir.ts         one process per PGlite folder (a lock file named after its PID)
 src/open-db.ts                       openDb({ kind: "pglite" | "postgres" }), dbConfigFromEnv(env)
 src/catalog/read-catalog-file.ts     read and validate a catalog YAML file
 src/catalog/load-catalog-into-db.ts  loadCatalog(db, catalog): idempotent upsert
