@@ -11,6 +11,10 @@ const responseWith = (body: unknown): SourceResponse => ({
   notModified: false,
   text: () => JSON.stringify(body),
   json: () => body,
+  bodyChunks: async function* () {
+    yield new TextEncoder().encode(JSON.stringify(body));
+  },
+  discardBody: async () => {},
 });
 
 const schema = z.object({ id: z.string() });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WATCH_ALL_KINDS } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { normaliseName } from "../domain/identifier.ts";
 import { checkPublicHttpsUrl } from "../security/check-public-url.ts";
@@ -107,9 +108,24 @@ const feedUrl = z.string().superRefine((value, ctx) => {
   if (!check.ok) ctx.addIssue({ code: "custom", message: `feed URL ${check.reason}` });
 });
 
+/**
+ * `watch-all: [wordpress-plugin]` keeps every plugin Wordfence knows about,
+ * not only the Catalog's slugs (ADR-0027). Only these kinds can be watched in
+ * full: a Source must list every item of the kind for it to mean anything.
+ */
+const watchAll = z
+  .array(
+    z.enum(WATCH_ALL_KINDS, {
+      error: `must be one of ${WATCH_ALL_KINDS.join(", ")}: only these kinds can be watched in full`,
+    }),
+  )
+  .default([])
+  .transform((kinds) => [...new Set(kinds)].sort());
+
 export const categoryEntrySchema = z.strictObject({
   name: text(100),
   slug: slug.optional(),
+  "watch-all": watchAll,
 });
 
 export const productEntrySchema = z.strictObject({

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Security &#8211; WordPress News</title>
+	<atom:link href="https://wordpress.org/news/category/security/feed/" rel="self" type="application/rss+xml" />
+	<link>https://wordpress.org/news</link>
+	<description>The latest news about WordPress and the WordPress community</description>
+	<lastBuildDate>Tue, 08 Dec 2026 19:02:11 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>hourly</sy:updatePeriod>
+	<sy:updateFrequency>1</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1-alpha-60123</generator>
+	<item>
+		<title>WordPress 7.0.2 Security Release</title>
+		<link>https://wordpress.org/news/2026/12/wordpress-7-0-2-security-release/</link>
+		<dc:creator><![CDATA[Release Lead]]></dc:creator>
+		<pubDate>Tue, 08 Dec 2026 18:00:00 +0000</pubDate>
+		<category><![CDATA[Releases]]></category>
+		<category><![CDATA[Security]]></category>
+		<guid isPermaLink="false">https://wordpress.org/news/?p=19001</guid>
+
+		<description><![CDATA[WordPress 7.0.2 is now available! This security release features 3 fixes, including CVE-2026-41001 and CVE-2026-41002. Because this is a security release, it is recommended that you update your sites immediately. [&#8230;]]]></description>
+		<content:encoded><![CDATA[<p><strong>WordPress 7.0.2 is now available!</strong></p><p>This security release features 3 fixes.</p>]]></content:encoded>
+	</item>
+	<item>
+		<title>WordPress 6.9.4 Maintenance and Security Release</title>
+		<link>https://wordpress.org/news/2026/09/wordpress-6-9-4/</link>
+		<dc:creator><![CDATA[Release Lead]]></dc:creator>
+		<pubDate>Wed, 16 Sep 2026 17:30:00 +0000</pubDate>
+		<category><![CDATA[Security]]></category>
+		<guid isPermaLink="false">https://wordpress.org/news/?p=18877</guid>
+
+		<description><![CDATA[WordPress 6.9.4 is now available. This maintenance and security release addresses a stored XSS issue &#38; two hardening changes. [&#8230;]]]></description>
+	</item>
+</channel>
+</rss>

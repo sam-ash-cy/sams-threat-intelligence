@@ -1,0 +1,118 @@
+import { checkPublicHttpsUrl } from "../../../security/check-public-url.ts";
+import type { Source } from "../../source.ts";
+import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
+import { type FeedBulletinPayload, feedBulletinPayloadSchema } from "./feed-bulletin-payload.ts";
+import { findAliasesInText } from "./find-aliases-in-text.ts";
+import { FeedParseError, parseFeedXml, stableHash } from "./parse-feed-xml.ts";
+
+/**
+ * The feed Route (ADR-0006, ADR-0012): one generic adapter, and one Source per
+ * RSS or Atom feed listed in the Catalog (`product_feeds`). Each feed is its
+ * own Source so it has its own health, its own ETag / Last-Modified (one URL
+ * per Source, ADR-0023) and its own one-host allow-list: a feed may only
+ * redirect within its own host, and never to a private address.
+ *
+ * Each item becomes a Source Record whose payload is the Bulletin in plain
+ * text (`FeedBulletinPayload`); the runner turns those into Bulletins for the
+ * Product that lists the feed.
+ */
+
+export interface CatalogFeed {
+  /** The Product whose Catalog entry lists this feed. */
+  readonly productSlug: string;
+  readonly url: string;
+}
+
+/** Feeds are small; a bigger response is refused rather than parsed. */
+export const MAX_FEED_RESPONSE_BYTES = 5 * 1024 * 1024;
+
+/** Feed hosts are run by small projects: at most one request a minute each. */
+const FEED_RATE_LIMIT = { requests: 1, perSeconds: 60 } as const;
+
+const ID_CHARACTERS = /[^a-z0-9:._/-]/gi;
+
+/**
+ * "feed:" and the feed's host and path, e.g. `feed:www.php.net/releases/feed.php`.
+ * Characters a Source ID may not hold (a query string's `?`, `=`, `&`) become
+ * "-", and a short hash of the whole URL is added so two feeds never share an ID.
+ */
+export function feedSourceId(feedUrl: string): string {
+  const url = new URL(feedUrl);
+  const readable = `${url.host}${url.pathname}${url.search}`;
+  const safe = readable.replace(ID_CHARACTERS, "-");
+  return safe === readable ? `feed:${safe}` : `feed:${safe}-${stableHash(url.href).slice(0, 8)}`;
+}
+
+/** Fails early, with a clear message, for a feed URL the fetch layer would refuse anyway. */
+function checkFeedUrl(feed: CatalogFeed): URL {
+  const check = checkPublicHttpsUrl(feed.url);
+  if (!check.ok) {
+    throw new SourceFetchError(
+      "blocked-url",
+      `Refused feed ${describeUrlForErrors(feed.url)}: ${check.reason}`,
+    );
+  }
+  return check.url;
+}
+
+export function createProductFeedSource(feed: CatalogFeed): Source {
+  const url = checkFeedUrl(feed);
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  const id = feedSourceId(url.href);
+  return {
+    id,
+    route: "feed",
+    key: "none",
+    rateLimit: FEED_RATE_LIMIT,
+    allowedHosts: [host],
+    maxResponseBytes: MAX_FEED_RESPONSE_BYTES,
+    attribution: {
+      // Our own words, never the feed's title (ADR-0014).
+      name: `${host} feed`,
+      homepage: `https://${host}/`,
+      termsUrl: `https://${host}/`,
+    },
+    async *sync({ request }) {
+      const response = await request.fetch(url.href, {
+        conditional: true,
+        headers: {
+          accept:
+            "application/atom+xml, application/rss+xml, application/xml;q=0.9, text/xml;q=0.8",
+        },
+      });
+      if (response.notModified) return undefined;
+
+      let items: ReturnType<typeof parseFeedXml>;
+      try {
+        items = parseFeedXml(response.text(), response.url);
+      } catch (error) {
+        if (!(error instanceof FeedParseError)) throw error;
+        throw new SourceFetchError(
+          "invalid-response",
+          `Feed ${describeUrlForErrors(response.url)} ${error.message}`,
+          { cause: error },
+        );
+      }
+
+      const seen = new Set<string>();
+      for (const item of items) {
+        // A feed listing the same item twice would otherwise store it twice in one batch.
+        if (seen.has(item.externalId)) continue;
+        seen.add(item.externalId);
+        // Checked before it is stored, so a record can never break the Bulletin rebuild.
+        const payload: FeedBulletinPayload = feedBulletinPayloadSchema.parse({
+          productSlug: feed.productSlug,
+          feedUrl: url.href,
+          title: item.title || item.url || "Untitled post",
+          url: item.url,
+          summary: item.summary,
+          publishedAt: item.publishedAt?.toISOString() ?? null,
+          aliases: findAliasesInText(`${item.title}\n${item.summary}`),
+        });
+        yield { sourceId: id, externalId: item.externalId, payload, modifiedAt: item.publishedAt };
+      }
+      // Feeds have no cursor: the ETag / Last-Modified is the whole of "since last time".
+      return undefined;
+    },
+  };
+}

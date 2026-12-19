@@ -6,14 +6,14 @@ import { startServerSyncSchedule } from "./start-server-sync-schedule.ts";
 const handle = await createTestDb();
 afterAll(() => handle.close());
 
-test("SYNC_INTERVAL_MINUTES=0 turns the schedule off", () => {
+test("SYNC_INTERVAL_MINUTES=0 turns the schedule off", async () => {
   expect(
-    startServerSyncSchedule(handle.db, loadEnv({ SYNC_INTERVAL_MINUTES: "0" })),
+    await startServerSyncSchedule(handle.db, loadEnv({ SYNC_INTERVAL_MINUTES: "0" })),
   ).toBeUndefined();
 });
 
 test("otherwise starts a schedule that stops cleanly", async () => {
-  const schedule = startServerSyncSchedule(handle.db, loadEnv({}));
+  const schedule = await startServerSyncSchedule(handle.db, loadEnv({}));
   expect(schedule).toBeDefined();
   await schedule?.stop();
 });

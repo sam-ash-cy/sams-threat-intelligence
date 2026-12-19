@@ -10,7 +10,14 @@
  * Conventions: identity primary keys, timestamptz everywhere, a unique
  * constraint on every natural key so that every write can be an idempotent upsert.
  */
-import { COVERAGE_STATUSES, IDENTIFIER_KINDS, MATCH_TIERS, ROUTES, SEVERITIES } from "@sti/core";
+import {
+  COVERAGE_STATUSES,
+  IDENTIFIER_KINDS,
+  MATCH_TIERS,
+  ROUTES,
+  SEVERITIES,
+  WATCH_ALL_KINDS,
+} from "@sti/core";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -38,13 +45,24 @@ const oneOf = (column: string, values: readonly string[]) =>
 
 // ---------------------------------------------------------------- Catalog
 
-export const categories = pgTable("categories", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  slug: text("slug").notNull().unique(),
-  name: text("name").notNull().unique(),
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
-});
+export const categories = pgTable(
+  "categories",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull().unique(),
+    /** Identifier kinds this Category watches in full, sorted (ADR-0027). */
+    watchAll: text("watch_all").array().notNull().default(sql`'{}'::text[]`),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  () => [
+    check(
+      "categories_watch_all_check",
+      sql.raw(`watch_all <@ ARRAY[${WATCH_ALL_KINDS.map((k) => `'${k}'`).join(", ")}]::text[]`),
+    ),
+  ],
+);
 
 export const products = pgTable("products", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),

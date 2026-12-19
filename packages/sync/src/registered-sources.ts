@@ -1,10 +1,18 @@
-import { cisaKevSource, githubAdvisoriesSource, nvdSource, type Source } from "@sti/core";
+import {
+  cisaKevSource,
+  githubAdvisoriesSource,
+  nvdSource,
+  type Source,
+  wordfenceSource,
+} from "@sti/core";
 
 /**
- * Every Source the schedule and `bun run sync` run. The adapters live in
- * `@sti/core` (`src/sources/adapters/`); the test suite also runs the
- * pipeline with the made-up `exampleSource` from `@sti/testing`.
+ * Every fixed Source the schedule and `bun run sync` run. Feed Sources are
+ * not listed here: there is one per feed in the Catalog, added by
+ * `readSourcesToRun`. The adapters live in `@sti/core`
+ * (`src/sources/adapters/`); the test suite also runs the pipeline with the
+ * made-up `exampleSource` from `@sti/testing`.
  */
 export function registeredSources(): readonly Source[] {
-  return [nvdSource, githubAdvisoriesSource, cisaKevSource];
+  return [nvdSource, githubAdvisoriesSource, cisaKevSource, wordfenceSource];
 }

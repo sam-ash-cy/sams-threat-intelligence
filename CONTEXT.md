@@ -14,6 +14,10 @@ _Avoid_: Item, target, asset, software
 A label that groups Products for browsing. A Product can have several.
 _Avoid_: Topic, group, tag
 
+**Watch-all Category**:
+A Category marked to watch every WordPress plugin or theme, not only those its Products name. Wordfence then stores every record of that kind.
+_Avoid_: Wildcard, catch-all
+
 **Catalog**:
 The full set of Products and Categories being watched.
 _Avoid_: Watchlist, config

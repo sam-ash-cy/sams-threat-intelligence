@@ -1,0 +1,182 @@
+{
+  "0b1c2d3e-4f50-4a61-8b72-93a4b5c6d7e8": {
+    "id": "0b1c2d3e-4f50-4a61-8b72-93a4b5c6d7e8",
+    "title": "Elementor Website Builder <= 3.30.2 - Authenticated (Contributor+) Stored Cross-Site Scripting via Button Widget",
+    "software": [
+      {
+        "type": "plugin",
+        "name": "Elementor Website Builder – More Than Just a Page Builder",
+        "slug": "elementor",
+        "affected_versions": {
+          "* - 3.30.2": {
+            "from_version": "*",
+            "from_inclusive": true,
+            "to_version": "3.30.2",
+            "to_inclusive": true
+          }
+        },
+        "patched": true,
+        "patched_versions": ["3.30.3"],
+        "remediation": "Update to version 3.30.3, or a newer patched version"
+      }
+    ],
+    "informational": false,
+    "description": "The Elementor Website Builder plugin for WordPress is vulnerable to Stored Cross-Site Scripting via the button widget in all versions up to, and including, 3.30.2 due to insufficient input sanitization and output escaping.",
+    "references": [
+      "https://www.wordfence.com/threat-intel/vulnerabilities/id/0b1c2d3e-4f50-4a61-8b72-93a4b5c6d7e8?source=api-prod",
+      "https://plugins.trac.wordpress.org/changeset/3412345/elementor"
+    ],
+    "cwe": {
+      "id": 79,
+      "name": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+      "description": "The product does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users."
+    },
+    "cvss": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N",
+      "score": 6.4,
+      "rating": "Medium"
+    },
+    "cve": "CVE-2026-50110",
+    "cve_link": "https://www.cve.org/CVERecord?id=CVE-2026-50110",
+    "researchers": ["Example Researcher"],
+    "published": "2026-12-09 14:05:09",
+    "updated": "2026-12-10 02:31:44",
+    "copyrights": {
+      "message": "This record contains material that is subject to copyright",
+      "defiant": {
+        "notice": "Copyright 2012-2026 Defiant Inc.",
+        "license": "Defiant hereby grants you a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare derivative works of, publicly display, publicly perform, sublicense, and distribute this software vulnerability information. Any copy of the software vulnerability information you make for such purposes is authorized provided that you include a hyperlink to this vulnerability record and reproduce Defiant's copyright notice and this license in all such copies.",
+        "license_url": "https://www.wordfence.com/wordfence-intelligence-terms-and-conditions/"
+      },
+      "mitre": {
+        "notice": "Copyright 1999-2026 The MITRE Corporation",
+        "license": "CVE Usage: MITRE hereby grants you a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare derivative works of, publicly display, publicly perform, sublicense, and distribute Common Vulnerabilities and Exposures (CVE®). Any copy you make for such purposes is authorized provided that you reproduce MITRE's copyright designation and this license in any such copy.",
+        "license_url": "https://www.cve.org/Legal/TermsOfUse"
+      }
+    }
+  },
+  "1c2d3e4f-5061-4b72-9c83-a4b5c6d7e8f9": {
+    "id": "1c2d3e4f-5061-4b72-9c83-a4b5c6d7e8f9",
+    "title": "Example Contact Forms <= 2.1.0 - Unauthenticated SQL Injection",
+    "software": [
+      {
+        "type": "plugin",
+        "name": "Example Contact Forms",
+        "slug": "example-contact-forms",
+        "affected_versions": {
+          "* - 2.1.0": {
+            "from_version": "*",
+            "from_inclusive": true,
+            "to_version": "2.1.0",
+            "to_inclusive": true
+          }
+        },
+        "patched": false,
+        "patched_versions": [],
+        "remediation": "No known patch available. Please review the vulnerability's details in depth and employ mitigations based on your organization's risk tolerance."
+      }
+    ],
+    "informational": false,
+    "description": "The Example Contact Forms plugin for WordPress is vulnerable to SQL Injection via the 'id' parameter.",
+    "references": [
+      "https://www.wordfence.com/threat-intel/vulnerabilities/id/1c2d3e4f-5061-4b72-9c83-a4b5c6d7e8f9?source=api-prod"
+    ],
+    "cwe": {
+      "id": 89,
+      "name": "Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')",
+      "description": ""
+    },
+    "cvss": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "score": 7.5,
+      "rating": "High"
+    },
+    "cve": null,
+    "cve_link": null,
+    "researchers": [],
+    "published": "2026-12-11 09:00:00",
+    "updated": "2026-12-11 09:00:00",
+    "copyrights": {
+      "message": "This record contains material that is subject to copyright",
+      "defiant": {
+        "notice": "Copyright 2012-2026 Defiant Inc.",
+        "license": "Defiant hereby grants you a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license.",
+        "license_url": "https://www.wordfence.com/wordfence-intelligence-terms-and-conditions/"
+      }
+    }
+  },
+  "2d3e4f50-6172-4c83-ad94-b5c6d7e8f90a": {
+    "id": "2d3e4f50-6172-4c83-ad94-b5c6d7e8f90a",
+    "title": "WordPress Core 6.9 - 7.0.1 - Authenticated (Author+) Stored Cross-Site Scripting",
+    "software": [
+      {
+        "type": "core",
+        "name": "WordPress",
+        "slug": "wordpress",
+        "affected_versions": {
+          "6.9 - 7.0.1": {
+            "from_version": "6.9",
+            "from_inclusive": true,
+            "to_version": "7.0.1",
+            "to_inclusive": true
+          }
+        },
+        "patched": true,
+        "patched_versions": ["7.0.2"],
+        "remediation": "Update to version 7.0.2, or a newer patched version"
+      }
+    ],
+    "informational": false,
+    "description": "WordPress Core is vulnerable to Stored Cross-Site Scripting via block attributes.",
+    "references": ["https://wordpress.org/news/2026/12/wordpress-7-0-2-security-release/"],
+    "cwe": null,
+    "cvss": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N",
+      "score": 6.4,
+      "rating": "Medium"
+    },
+    "cve": "CVE-2026-41001",
+    "cve_link": "https://www.cve.org/CVERecord?id=CVE-2026-41001",
+    "researchers": [],
+    "published": "2026-12-08 18:00:00",
+    "updated": "2026-12-08 19:12:00",
+    "copyrights": { "message": "This record contains material that is subject to copyright" }
+  },
+  "3e4f5061-7283-4d94-bea5-c6d7e8f90a1b": {
+    "id": "3e4f5061-7283-4d94-bea5-c6d7e8f90a1b",
+    "title": "Astra <= 4.11.0 - Missing Authorization",
+    "software": [
+      {
+        "type": "theme",
+        "name": "Astra",
+        "slug": "astra",
+        "affected_versions": {
+          "* - 4.11.0": {
+            "from_version": "*",
+            "from_inclusive": true,
+            "to_version": "4.11.0",
+            "to_inclusive": true
+          }
+        },
+        "patched": true,
+        "patched_versions": ["4.11.1"],
+        "remediation": "Update to version 4.11.1, or a newer patched version"
+      }
+    ],
+    "informational": false,
+    "description": "The Astra theme for WordPress is vulnerable to unauthorized modification of data.",
+    "references": [],
+    "cwe": { "id": 862, "name": "Missing Authorization", "description": "" },
+    "cvss": {
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+      "score": 4.3,
+      "rating": "Medium"
+    },
+    "cve": "CVE-2026-50777",
+    "cve_link": "https://www.cve.org/CVERecord?id=CVE-2026-50777",
+    "researchers": [],
+    "published": "2026-12-12 10:00:00",
+    "updated": null,
+    "copyrights": { "message": "This record contains material that is subject to copyright" }
+  }
+}

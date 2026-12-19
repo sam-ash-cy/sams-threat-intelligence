@@ -1,0 +1,2 @@
+ALTER TABLE "categories" ADD COLUMN "watch_all" text[] DEFAULT '{}'::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "categories" ADD CONSTRAINT "categories_watch_all_check" CHECK (watch_all <@ ARRAY['wordpress-plugin', 'wordpress-theme']::text[]);

@@ -43,6 +43,20 @@ test("runs every Source and exits 0 when all succeed", async () => {
   ]);
 });
 
+test("an ID ending in * runs every Source it starts", async () => {
+  const runner = fakeRunner(ok);
+  const feedA: Source = { ...exampleSource, id: "feed:a.example.org/rss" };
+  const feedB: Source = { ...exampleSource, id: "feed:b.example.org/atom" };
+  const code = await runSyncCommand({
+    args: ["feed:*"],
+    sources: [exampleSource, feedA, feedB],
+    runner,
+    print: () => {},
+  });
+  expect(code).toBe(0);
+  expect(runner.ran).toEqual([feedA.id, feedB.id]);
+});
+
 test("runs only the named Source", async () => {
   const runner = fakeRunner(ok);
   await runSyncCommand({
