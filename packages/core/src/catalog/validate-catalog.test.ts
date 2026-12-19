@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { aCatalog, aCategory, aProduct, cpe, cveName, keyword, pkg } from "@sti/testing";
-import { CatalogError, parseCatalog } from "./parse.ts";
+import { CatalogError, parseCatalog } from "./validate-catalog.ts";
 
 /** Runs the parser and returns its issues as "at: message" lines. */
 function problems(raw: unknown): string[] {

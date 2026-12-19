@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Identifier } from "../domain/identifier.ts";
 import { normaliseName } from "../domain/identifier.ts";
-import { checkPublicHttpsUrl } from "../security/url.ts";
+import { checkPublicHttpsUrl } from "../security/check-public-url.ts";
 
 /**
  * Zod schemas for catalog seed files (catalog/README.md). The file is

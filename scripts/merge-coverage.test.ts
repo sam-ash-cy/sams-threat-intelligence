@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mergeLcov, toLcov, totals } from "./coverage.ts";
+import { coverageTotals, formatLcov, mergeLcov } from "./merge-coverage.ts";
 
 const shardA = "TN:\nSF:a.ts\nFNF:2\nFNH:1\nDA:1,1\nDA:2,0\nLF:2\nLH:1\nend_of_record\n";
 const shardB =
@@ -11,14 +11,14 @@ test("a line is covered if any shard ran it", () => {
     [1, 1],
     [2, 3],
   ]);
-  expect(totals(merged)).toEqual({ lines: 2 / 3, functions: 2 / 3 });
+  expect(coverageTotals(merged)).toEqual({ lines: 2 / 3, functions: 2 / 3 });
 });
 
 test("writes merged lcov", () => {
-  const out = toLcov(mergeLcov([shardA, shardB]));
+  const out = formatLcov(mergeLcov([shardA, shardB]));
   expect(out).toContain("SF:a.ts\nFNF:2\nFNH:2\nDA:1,1\nDA:2,3\nLF:2\nLH:2\nend_of_record");
 });
 
 test("no data counts as fully covered", () => {
-  expect(totals(mergeLcov([""]))).toEqual({ lines: 1, functions: 1 });
+  expect(coverageTotals(mergeLcov([""]))).toEqual({ lines: 1, functions: 1 });
 });

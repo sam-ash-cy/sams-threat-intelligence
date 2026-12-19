@@ -2,7 +2,7 @@ import type { Catalog, Category, Product } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { describeIdentifier, identifierKey } from "../domain/identifier.ts";
 import { slugify } from "../domain/slug.ts";
-import { catalogFileSchema } from "./schema.ts";
+import { catalogFileSchema } from "./catalog-file-schema.ts";
 
 export interface CatalogIssue {
   /** Where the problem is, e.g. `products[2] "Elementor" > identifiers[0] > cpe`. */

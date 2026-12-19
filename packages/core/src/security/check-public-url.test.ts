@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { checkPublicHttpsUrl } from "./url.ts";
+import { checkPublicHttpsUrl } from "./check-public-url.ts";
 
 describe("checkPublicHttpsUrl (SSRF, ADR-0022)", () => {
   test.each([

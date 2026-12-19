@@ -1,8 +1,8 @@
 // `bun run catalog:load [file]`: validates a catalog file and loads it (ADR-0004).
 import { CatalogError, loadEnv } from "@sti/core";
-import { CatalogConflictError, loadCatalog } from "../catalog/load.ts";
-import { readCatalogFile } from "../catalog/read.ts";
-import { dbConfigFromEnv, openDb } from "../client.ts";
+import { CatalogConflictError, loadCatalog } from "../catalog/load-catalog-into-db.ts";
+import { readCatalogFile } from "../catalog/read-catalog-file.ts";
+import { dbConfigFromEnv, openDb } from "../open-db.ts";
 
 const file = process.argv[2] ?? "catalog/starter.yaml";
 const env = loadEnv(process.env);
