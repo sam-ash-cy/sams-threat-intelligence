@@ -5,4 +5,7 @@ Test helpers (ADR-0021). Only test files import this package.
 - **Builders** with valid defaults: `aCatalog()`, `aProduct()`, `aCategory()`, and Identifier helpers `pkg()`, `cpe()`, `githubRepo()`, `cveName()`, `wordpressPlugin()`, `keyword()`.
 - **Network guard**: preloaded for every test file through `bunfig.toml`. Any `fetch`, socket, WebSocket or `node:http(s)` request to a non-loopback host throws `NetworkBlockedError`.
 
+- **Fake Source network**: `createFakeFetch(routes)` answers from recorded responses and records each request; `fakeResolveHostAddresses(table)` is a DNS table; `jsonResponse()` and `neverRespond` build responses.
+- **Example Source**: `exampleSource`, a made-up paged API with fixtures in `src/example-source/fixtures/`, used to test the whole Sync pipeline. It is not a real provider.
+
 The per-file test database is `createTestDb()` from `@sti/db/testing`.

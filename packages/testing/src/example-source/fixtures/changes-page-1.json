@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "id": "EXA-2026-0001",
+      "aliases": ["CVE-2026-10001"],
+      "summary": "Example SQL injection in the made-up widgets package",
+      "package": { "ecosystem": "Packagist", "name": "example/widgets" },
+      "published": "2026-12-01T09:00:00Z",
+      "modified": "2026-12-01T09:00:00Z"
+    },
+    {
+      "id": "EXA-2026-0002",
+      "aliases": [],
+      "summary": "Example cross-site scripting in the made-up gadgets plugin",
+      "package": { "ecosystem": "WordPress", "name": "example-gadgets" },
+      "published": "2026-12-02T10:30:00Z",
+      "modified": "2026-12-03T08:00:00Z"
+    }
+  ],
+  "next_page": 2
+}

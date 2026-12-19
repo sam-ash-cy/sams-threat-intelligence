@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "EXA-2026-0003",
+      "aliases": ["CVE-2026-10003", "GHSA-xxxx-yyyy-zzzz"],
+      "summary": "Example path traversal in the made-up uploads package",
+      "package": { "ecosystem": "npm", "name": "example-uploads" },
+      "published": "2026-12-04T12:00:00Z",
+      "modified": "2026-12-05T16:45:00Z"
+    }
+  ],
+  "next_page": null
+}
