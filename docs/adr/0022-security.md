@@ -39,7 +39,7 @@ The site will be public (ADR-0015) and republishes data fetched from many outsid
 ### SSRF
 
 - Sources fetch only from a fixed allow-list of hosts per Source, over https. Feed URLs in the Catalog must be public https URLs with a host name (`checkPublicHttpsUrl`): no IP literals, credentials, custom ports, `localhost` or internal suffixes, with a trailing root dot (`localhost.`) treated as the same host.
-- The fetch layer also resolves each host and refuses private, loopback, link-local and metadata addresses, and re-checks every redirect.
+- The fetch layer also resolves each host and refuses private, loopback, link-local and metadata addresses, and re-checks every redirect (`fetchWithSsrfGuard`, `isPublicIpAddress`; ADR-0023 records the DNS rebinding limit and why the host allow-list covers it).
 - Visitor input (Suggestions, search) never becomes a URL the server fetches. Identifier lookups call fixed endpoints with the input as an encoded parameter.
 
 ### Injection and XSS
@@ -87,4 +87,5 @@ The site will be public (ADR-0015) and republishes data fetched from many outsid
 ## Consequences
 
 - Each rule lands with the wave that needs it. Wave 1 implements: `loadEnv` and `Secret`, the catalog schema and size limit, `checkPublicHttpsUrl` for feed URLs, Drizzle-only queries, the test network guard, and the CI, dependency and secret-scanning workflows.
+- Wave 2 implements the Source fetch layer (ADR-0023): SSRF checks on every hop, timeouts, size limits, keys added only as headers, and error summaries that never carry upstream text or secrets.
 - A change that touches one of these areas says so in its pull request, and reviews check it against this ADR.
