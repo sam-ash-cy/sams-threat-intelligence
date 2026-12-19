@@ -276,6 +276,10 @@ describe("a later Sync", () => {
     expect(run.notes).toEqual([
       "left out 2 record(s) too large or not storable: GHSA-huge-0000-0000, GHSA-nul0-0000-0000",
     ]);
+    expect(run.skips).toEqual([
+      { kind: "skipped-record", key: "GHSA-huge-0000-0000", reason: "not-storable" },
+      { kind: "skipped-record", key: "GHSA-nul0-0000-0000", reason: "not-storable" },
+    ]);
   });
 
   test("keeps at most MAX_RETRIED_IDS records to ask for again", async () => {
@@ -294,6 +298,12 @@ describe("a later Sync", () => {
     });
     const retry = (run.cursor as { retry: string[] }).retry;
     expect(retry).toHaveLength(MAX_RETRIED_IDS);
+    // The ones over the limit are not asked for again, so they are recorded as left out.
+    expect(run.skips).toEqual(
+      ids
+        .slice(MAX_RETRIED_IDS)
+        .map((key) => ({ kind: "skipped-record", key, reason: "not-served" })),
+    );
     expect(run.notes).toEqual([
       `${MAX_RETRIED_IDS + 5} listed record(s) answered 404; asking again next Sync (5 over the limit of ${MAX_RETRIED_IDS} dropped)`,
     ]);

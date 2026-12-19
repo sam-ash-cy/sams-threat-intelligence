@@ -17,8 +17,10 @@ import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error
  *      one for a package first seen in this Sync, otherwise those modified
  *      since the last Sync (less an overlap for OSV's indexing delay).
  *
- * The cursor is `{ since, packages }`: when the last Sync started, and which
- * packages it queried. The adapter never decides which Product a record
+ * The cursor is `{ since, packages, retry }`: when the last Sync started,
+ * which packages it queried, and the IDs listed but not yet served (asked
+ * again next Sync). A record not stored (too large, a NUL), or a 404 over the
+ * retry limit, goes to the runner through `recordSkip` (`source_skips`). The adapter never decides which Product a record
  * belongs to; the matcher does that from the stored payload (ADR-0013).
  */
 
@@ -228,7 +230,7 @@ export const osvSource: Source = {
       "OSV gathers records from many vulnerability databases, each under its own licence; " +
       "each record links to its original source.",
   },
-  async *sync({ cursor, identifiers, request, now, note = () => {} }) {
+  async *sync({ cursor, identifiers, request, now, note = () => {}, recordSkip = () => {} }) {
     // Catalog text, not upstream text, so it is safe to name in a note.
     const unsupported = new Map<string, number>();
     const queries = packageQueries(identifiers, (ecosystem) => {
@@ -260,8 +262,10 @@ export const osvSource: Source = {
       const draft = await fetchVulnerability(request, id);
       if (draft === null) notServed.push(id);
       // One record the runner would refuse (too large, a NUL) must not fail every Sync.
-      else if (!isStorableSourceRecord(draft, OSV_SOURCE_ID)) unstorable.push(id);
-      else yield draft;
+      else if (!isStorableSourceRecord(draft, OSV_SOURCE_ID)) {
+        unstorable.push(id);
+        recordSkip({ kind: "skipped-record", key: id, reason: "not-storable" });
+      } else yield draft;
     }
     if (unstorable.length > 0) {
       note(
@@ -272,6 +276,10 @@ export const osvSource: Source = {
 
     if (notServed.length > 0) {
       const dropped = Math.max(0, notServed.length - MAX_RETRIED_IDS);
+      // Over the retry limit: not asked again, so recorded as left out.
+      for (const id of notServed.slice(MAX_RETRIED_IDS)) {
+        recordSkip({ kind: "skipped-record", key: id, reason: "not-served" });
+      }
       note(
         `${notServed.length} listed record(s) answered 404; asking again next Sync` +
           (dropped > 0 ? ` (${dropped} over the limit of ${MAX_RETRIED_IDS} dropped)` : ""),

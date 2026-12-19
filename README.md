@@ -106,6 +106,7 @@ packages/
       parse-retry-after.ts            reads a Retry-After header (seconds or a date)
       source-fetch-error.ts           why a Source request failed, with a safe message
       check-source-record-draft.ts    checks a record a Source yielded before it is stored
+      check-source-skip.ts            checks a skip (a day or record ID left out) before it is stored
       summarize-sync-error.ts         the short, secret-free error text stored for a failed Sync
       sync-clock.ts                   the clock and sleep the runner uses, so tests control time
       adapters/read-response-shape.ts      checks a Source's JSON against a zod schema; spots rate-limit failures
@@ -140,6 +141,7 @@ packages/
     src/catalog/load-catalog-into-db.ts   saves a Catalog into the database (safe to repeat)
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
+    src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes

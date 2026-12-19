@@ -10,7 +10,7 @@ src/
   security/   checkPublicHttpsUrl (static SSRF checks for URLs we will fetch), isPublicIpAddress (checks resolved addresses)
   sources/    the Source interface (ADR-0013, ADR-0023) and the runtime-neutral fetch layer:
               fetchWithSsrfGuard (a buffered or streamed body), createConditionalFetch (rate limit, retries, Retry-After, ETag, key),
-              createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft,
+              createSourceRateLimiter, parseRetryAfter, SourceFetchError, checkSourceRecordDraft, isValidSourceSkip,
               summarizeSyncError, systemClock
   merge/      the Advisory draft and its check (ADR-0026), groupDraftsByAlias (flags two CVEs instead
               of merging), mergeAdvisoryDrafts (severity, title, dates, Exploited: ADR-0007),

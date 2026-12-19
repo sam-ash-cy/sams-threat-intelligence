@@ -3,7 +3,7 @@
 Runs Syncs (ADR-0008, ADR-0013, ADR-0023). The Source interface and the runtime-neutral fetch layer are in `@sti/core`; storage is in `@sti/db`. This package joins them with Bun's DNS, the schedule and the CLI. Bun-only; never imported by the website.
 
 ```
-src/create-sync-runner.ts            createSyncRunner(deps).runSource(source) / .runSources(sources)
+src/create-sync-runner.ts            createSyncRunner(deps).runSource(source) / .runSources(sources); stores records and skips
 src/start-sync-schedule.ts           startSyncSchedule(...): each Source on its own timer
 src/start-server-sync-schedule.ts    startServerSyncSchedule(db, env): the hook apps/server calls
 src/run-sync-command.ts              runSyncCommand(...): what `bun run sync [sourceId]` does

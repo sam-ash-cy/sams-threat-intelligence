@@ -13,6 +13,7 @@ export * from "./sync/read-catalog-feeds.ts";
 export * from "./sync/read-catalog-identifiers.ts";
 export * from "./sync/read-catalog-watch-all.ts";
 export * from "./sync/read-source-health.ts";
+export * from "./sync/record-source-skips.ts";
 export * from "./sync/store-bulletins-from-feed-records.ts";
 export * from "./sync/store-source-records.ts";
 export * from "./sync/sync-state-store.ts";

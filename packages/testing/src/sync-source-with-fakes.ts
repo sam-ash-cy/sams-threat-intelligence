@@ -6,6 +6,7 @@ import {
   Secret,
   type Source,
   type SourceRecordDraft,
+  type SourceSkip,
   type SyncClock,
   type SyncCursor,
 } from "@sti/core";
@@ -50,6 +51,8 @@ export interface SyncWithFakesResult {
   readonly validators: { readonly etag: string | null; readonly lastModified: string | null };
   /** What the Source noted it left out, in order (`note` in its sync input). */
   readonly notes: string[];
+  /** What the Source recorded as skipped (`recordSkip` in its sync input). */
+  readonly skips: SourceSkip[];
 }
 
 /** A clock that only moves when something sleeps. */
@@ -101,6 +104,7 @@ export async function syncSourceWithFakes(
 
   const drafts: SourceRecordDraft[] = [];
   const notes: string[] = [];
+  const skips: SourceSkip[] = [];
   let cursor: SyncCursor | undefined;
   let error: unknown;
   try {
@@ -111,6 +115,7 @@ export async function syncSourceWithFakes(
       hasKey: key !== null,
       now: options.now,
       note: (message) => notes.push(message),
+      recordSkip: (skip) => skips.push(skip),
     });
     for (;;) {
       const next = await generator.next();
@@ -132,5 +137,6 @@ export async function syncSourceWithFakes(
     sentAtMs,
     validators: session.validators(),
     notes,
+    skips,
   };
 }

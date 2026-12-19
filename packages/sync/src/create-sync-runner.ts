@@ -6,11 +6,13 @@ import {
   createConditionalFetch,
   createSourceRateLimiter,
   type FetchFunction,
+  isValidSourceSkip,
   type ResolveHostAddresses,
   type Secret,
   type Source,
   type SourceRateLimiter,
   type SourceRecordDraft,
+  type SourceSkip,
   type SyncClock,
   type SyncCursor,
   summarizeSyncError,
@@ -23,6 +25,7 @@ import {
   readCatalogIdentifiers,
   readCatalogWatchAll,
   readSyncState,
+  recordSourceSkips,
   recordSyncFailure,
   recordSyncNeedsKey,
   recordSyncSuccess,
@@ -202,12 +205,24 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     };
 
     let batch: CheckedSourceRecord[] = [];
+    // What the Source left out, stored with each batch of records (ADR-0024).
+    let skips: SourceSkip[] = [];
     const flush = async () => {
-      if (batch.length === 0) return;
+      if (batch.length === 0 && skips.length === 0) return;
       const stored = await storeSourceRecords(db, source.id, batch, clock.now());
       progress.records = addCounts(progress.records, stored);
       batch = [];
+      await recordSourceSkips(db, source.id, skips, clock.now());
+      skips = [];
       await keepLease(true);
+    };
+    const recordSkip = (skip: SourceSkip) => {
+      // Checked like a record: only a short ID and reason, never upstream text (ADR-0022).
+      if (!isValidSourceSkip(skip)) {
+        log(`${source.id}: left out a skip it could not record`);
+        return;
+      }
+      skips.push(skip);
     };
 
     const generator = source.sync({
@@ -218,6 +233,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       hasKey: key !== null,
       now: clock.now(),
       note: (message) => log(`${source.id}: ${message}`),
+      recordSkip,
     });
     let newCursor: SyncCursor | undefined;
     try {
@@ -236,7 +252,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
           payloadJson,
           modifiedAt: next.value.modifiedAt,
         });
-        if (batch.length >= settings.batchSize) await flush();
+        if (batch.length + skips.length >= settings.batchSize) await flush();
       }
     } catch (error) {
       // Let the adapter run its own cleanup; its error is not the one that matters.

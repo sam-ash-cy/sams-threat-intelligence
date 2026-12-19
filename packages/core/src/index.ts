@@ -35,6 +35,7 @@ export * from "./sources/adapters/product-feeds/product-feed-source.ts";
 export * from "./sources/adapters/read-response-shape.ts";
 export * from "./sources/adapters/wordfence/wordfence-source.ts";
 export * from "./sources/check-source-record-draft.ts";
+export * from "./sources/check-source-skip.ts";
 export * from "./sources/conditional-fetch.ts";
 export * from "./sources/fetch-with-ssrf-guard.ts";
 export * from "./sources/parse-retry-after.ts";

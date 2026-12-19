@@ -12,6 +12,7 @@ src/catalog/read-catalog-file.ts     read and validate a catalog YAML file
 src/catalog/load-catalog-into-db.ts  loadCatalog(db, catalog): idempotent upsert
 src/sync/sync-state-store.ts         registerSource, the Sync lease, readSyncState, recordSyncSuccess/Failure/NeedsKey
 src/sync/store-source-records.ts     storeSourceRecords(db, sourceId, records): idempotent upsert by external ID
+src/sync/record-source-skips.ts      recordSourceSkips(db, sourceId, skips, now), readSourceSkips: what a Sync left out (ADR-0024)
 src/sync/read-source-health.ts       readSourceHealth(db): each Source's status and last Sync
 src/sync/read-catalog-identifiers.ts readCatalogIdentifiers(db): every Identifier, once
 src/advisories/rebuild-advisories.ts rebuildAdvisories(db, { readers, now }): merge and match every stored record, writing only changes (ADR-0026)

@@ -6,6 +6,7 @@ import {
   type DbHandle,
   loadCatalog,
   openDb,
+  readSourceSkips,
   schema,
 } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
@@ -188,6 +189,39 @@ describe("a Sync of the example Source, end to end", () => {
     const { runner, lines } = runnerFor({});
     expect(await runner.runSource(noting)).toMatchObject({ result: "succeeded" });
     expect(lines).toContain("noting: skipped 2026-12-18, too large to download");
+  });
+
+  test("stores what a Source records as skipped, and refuses a skip that is not plain text", async () => {
+    const skipping: Source = {
+      ...exampleSource,
+      id: "skipping",
+      async *sync({ recordSkip }) {
+        recordSkip?.({ kind: "gap", key: "2026-12-18", reason: "too-large" });
+        recordSkip?.({ kind: "skipped-record", key: "EXA-1", reason: "line\nbreak" });
+        yield* [];
+        return undefined;
+      },
+    };
+    const { runner, lines } = runnerFor({});
+    expect(await runner.runSource(skipping)).toMatchObject({ result: "succeeded" });
+    expect(await readSourceSkips(db, "skipping")).toEqual([
+      { kind: "gap", key: "2026-12-18", reason: "too-large", firstSeenAt: NOW, lastSeenAt: NOW },
+    ]);
+    expect(lines).toContain("skipping: left out a skip it could not record");
+  });
+
+  test("keeps skips recorded before a Sync fails", async () => {
+    const failing: Source = {
+      ...exampleSource,
+      id: "failing",
+      async *sync({ recordSkip }) {
+        recordSkip?.({ kind: "skipped-record", key: "EXA-2", reason: "unreadable" });
+        yield* [];
+        throw new Error("boom");
+      },
+    };
+    expect(await runnerFor({}).runner.runSource(failing)).toMatchObject({ result: "failed" });
+    expect((await readSourceSkips(db, "failing")).map((s) => s.key)).toEqual(["EXA-2"]);
   });
 });
 
