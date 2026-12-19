@@ -7,5 +7,6 @@ Test helpers (ADR-0021). Only test files import this package.
 
 - **Fake Source network**: `createFakeFetch(routes)` answers from recorded responses and records each request; `fakeResolveHostAddresses(table)` is a DNS table; `jsonResponse()` and `neverRespond` build responses.
 - **Example Source**: `exampleSource`, a made-up paged API with fixtures in `src/example-source/fixtures/`, used to test the whole Sync pipeline. It is not a real provider.
+- **Advisory drafts**: `aDraft(origin)` builds an Advisory draft for merge tests. `src/advisory-fixtures/` holds trimmed CVE List, NVD, GitHub, OSV and KEV records with test-only readers (`fixtureAdvisoryDraftReaders`) that show how each kind of Source maps to a draft (ADR-0026). `exampleAdvisoryDraftReader` reads the Example Source.
 
 The per-file test database is `createTestDb()` from `@sti/db/testing`.

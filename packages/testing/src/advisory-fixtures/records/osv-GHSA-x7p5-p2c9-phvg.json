@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.6.0",
+  "id": "GHSA-x7p5-p2c9-phvg",
+  "modified": "2024-01-31T22:02:41Z",
+  "published": "2021-01-19T19:41:37Z",
+  "aliases": ["CVE-2021-21263"],
+  "related": ["CVE-2021-21264"],
+  "summary": "Unexpected bindings in QueryBuilder",
+  "details": "Laravel is a web application framework. Versions of Laravel before 6.20.11, 7.30.2 and 8.22.1 contain a query binding exploitation.",
+  "severity": [{ "type": "CVSS_V3", "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N" }],
+  "affected": [
+    {
+      "package": { "ecosystem": "Packagist", "name": "laravel/framework" },
+      "ranges": [
+        { "type": "ECOSYSTEM", "events": [{ "introduced": "8.0.0" }, { "fixed": "8.22.1" }] }
+      ]
+    }
+  ],
+  "references": [
+    {
+      "type": "WEB",
+      "url": "https://github.com/laravel/framework/security/advisories/GHSA-x7p5-p2c9-phvg"
+    }
+  ]
+}
