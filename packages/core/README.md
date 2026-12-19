@@ -1,6 +1,6 @@
 # @sti/core
 
-The domain, with no web framework and no runtime-specific APIs inside (ADR-0003, ADR-0019): the server, scripts, tests, the website and a future native app can all import it. Its only dependency is `zod`.
+The domain, with no web framework and no runtime-specific APIs inside (ADR-0003, ADR-0019): the server, scripts, tests, the website and a future native app can all import it. Its dependencies are `zod` and `fast-xml-parser` (for feeds, with entities off; ADR-0022, ADR-0027).
 
 ```
 src/
@@ -14,6 +14,9 @@ src/
               summarizeSyncError, systemClock
   sources/adapters/  one folder per Source, each with its recorded fixtures: nvd/, github-advisories/,
               cisa-kev/; readResponseShape checks a response against a zod schema
+  sources/adapters/   one folder per Source adapter, with its recorded fixtures:
+    product-feeds/      RSS/Atom feeds from the Catalog, as Bulletins (ADR-0012, ADR-0027)
+    wordfence/          Wordfence Intelligence v3, keyed (ADR-0010, ADR-0027)
 ```
 
 `fetch`, DNS and the clock are always passed in, so nothing here depends on Bun; the DNS resolver and the runner live in `@sti/sync`.

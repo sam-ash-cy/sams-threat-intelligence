@@ -28,7 +28,7 @@ Run `bun run site:up` again after changing code: it rebuilds the image. The site
 
 **Without Docker (fastest while coding).** `bun run dev` loads the starter catalog into PGlite and serves on http://localhost:3000, restarting whenever you save a file.
 
-What you will see for now: every Category and its Products, `/api/catalog` (the same as JSON), `/api/sources` (each Source's health and last Sync; empty until Wave 3 registers Sources) and `/health`. The real website (ADR-0016) replaces this page in a later wave.
+What you will see for now: every Category and its Products, `/api/catalog` (the same as JSON), `/api/sources` (each Source's health and last Sync, once it has run) and `/health`. The real website (ADR-0016) replaces this page in a later wave.
 
 Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key is optional.
 
@@ -48,7 +48,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts` |
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                              |
 | `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                 |
-| `bun run sync [sourceId]`       | Sync every registered Source now, or one. With PGlite, stop `bun run dev` first    |
+| `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first    |
 | `bun run db:migrate`            | Apply migrations to the configured database                                        |
 | `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration               |
 | `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                        |
@@ -112,6 +112,15 @@ packages/
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
+      adapters/                     one folder per Source adapter, each with its recorded fixtures/
+        product-feeds/                RSS/Atom feeds from the Catalog, stored as Bulletins (ADR-0012, ADR-0027)
+          product-feed-source.ts        one Source per Catalog feed: fetch, parse, one record per item
+          parse-feed-xml.ts             RSS 2.0, RSS 1.0 and Atom to plain-text items; refuses DOCTYPEs, caps sizes
+          html-to-plain-text.ts         reduces feed HTML to plain text (no tags, scripts or styles)
+          find-aliases-in-text.ts       the CVE, GHSA and PKSA IDs written in a post
+          feed-bulletin-payload.ts      the shape of a feed item's Source Record
+        wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027)
+          wordfence-source.ts           downloads the production feed and keeps the Catalog's plugins and themes
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
@@ -124,6 +133,8 @@ packages/
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
+    src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
+    src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
     src/cli/                        the `db:migrate` and `catalog:load` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)
@@ -132,7 +143,8 @@ packages/
     src/start-server-sync-schedule.ts  the hook apps/server calls at start-up
     src/run-sync-command.ts         what `bun run sync [sourceId]` does and prints
     src/cli/sync.ts                 the `bun run sync` command
-    src/registered-sources.ts       the Sources that run
+    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence)
+    src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)
     src/sync-settings.ts            timeouts, size limits, lease length and the User-Agent
@@ -142,6 +154,7 @@ packages/
     src/test-preload.ts             turns the network block on before every test file
     src/fake-source-network.ts      a fake fetch answering from recorded responses, and fake DNS
     src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
+    src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
     src/example-source/             a made-up Source and its fixtures, to test the whole Sync pipeline
 
 catalog/starter.yaml              the starting Categories and Products
