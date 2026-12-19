@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Identifier } from "../../../domain/identifier.ts";
 import type { SourceRecordDraft } from "../../../domain/source.ts";
+import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { ConditionalFetch } from "../../conditional-fetch.ts";
 import type { Source, SyncCursor } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
@@ -254,10 +255,19 @@ export const osvSource: Source = {
       }
     }
     const notServed: string[] = [];
+    const unstorable: string[] = [];
     for (const id of wanted) {
       const draft = await fetchVulnerability(request, id);
       if (draft === null) notServed.push(id);
+      // One record the runner would refuse (too large, a NUL) must not fail every Sync.
+      else if (!isStorableSourceRecord(draft, OSV_SOURCE_ID)) unstorable.push(id);
       else yield draft;
+    }
+    if (unstorable.length > 0) {
+      note(
+        `left out ${unstorable.length} record(s) too large or not storable: ` +
+          `${unstorable.slice(0, 20).join(", ")}${unstorable.length > 20 ? ", ..." : ""}`,
+      );
     }
 
     if (notServed.length > 0) {

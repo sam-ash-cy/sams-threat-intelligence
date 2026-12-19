@@ -59,3 +59,18 @@ export function checkSourceRecordDraft(draft: SourceRecordDraft, sourceId: strin
   }
   return json;
 }
+
+/**
+ * Whether the runner would store this draft. An adapter uses it to skip a
+ * record the runner would refuse every time (too large, or with a NUL),
+ * since one such record would otherwise fail every Sync.
+ */
+export function isStorableSourceRecord(draft: SourceRecordDraft, sourceId: string): boolean {
+  try {
+    checkSourceRecordDraft(draft, sourceId);
+    return true;
+  } catch (error) {
+    if (error instanceof InvalidSourceRecordError) return false;
+    throw error;
+  }
+}

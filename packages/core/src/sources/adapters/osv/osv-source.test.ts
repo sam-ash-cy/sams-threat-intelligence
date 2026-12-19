@@ -250,6 +250,34 @@ describe("a later Sync", () => {
     expect(run.cursor).toMatchObject({ retry: ["DRUPAL-CORE-2018-002"] });
   });
 
+  test("a record the runner would refuse is left out and noted, and the rest are kept", async () => {
+    const huge = { ...recordWithId("GHSA-huge-0000-0000"), details: "x".repeat(3 * 1024 * 1024) };
+    const withNul = { ...recordWithId("GHSA-nul0-0000-0000"), details: "a \u0000 b" };
+    const run = await runSync({
+      now: NOW,
+      identifiers: [drupalCore],
+      routes: {
+        [QUERYBATCH]: jsonResponse({
+          results: [
+            {
+              vulns: ["GHSA-huge-0000-0000", "GHSA-nul0-0000-0000", "DRUPAL-CORE-2018-002"].map(
+                (id) => ({ id, modified: "2026-12-19T00:00:00Z" }),
+              ),
+            },
+          ],
+        }),
+        [osvVulnerabilityUrl("GHSA-huge-0000-0000")]: jsonResponse(huge),
+        [osvVulnerabilityUrl("GHSA-nul0-0000-0000")]: jsonResponse(withNul),
+        [osvVulnerabilityUrl("DRUPAL-CORE-2018-002")]: jsonResponse(drupalCore2018002),
+      },
+    });
+    expect(run.error).toBeUndefined();
+    expect(run.drafts.map((d) => d.externalId)).toEqual(["DRUPAL-CORE-2018-002"]);
+    expect(run.notes).toEqual([
+      "left out 2 record(s) too large or not storable: GHSA-huge-0000-0000, GHSA-nul0-0000-0000",
+    ]);
+  });
+
   test("keeps at most MAX_RETRIED_IDS records to ask for again", async () => {
     const ids = Array.from({ length: MAX_RETRIED_IDS + 5 }, (_, i) => `PYSEC-2026-${i}`);
     const routes: Record<string, FakeRoute> = {
