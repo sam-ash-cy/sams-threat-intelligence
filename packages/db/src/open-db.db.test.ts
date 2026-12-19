@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { Secret } from "@sti/core";
 import { SQL } from "bun";
-import { count } from "drizzle-orm";
+import { count, sql } from "drizzle-orm";
 import { loadCatalog } from "./catalog/load-catalog-into-db.ts";
 import { readCatalogFile } from "./catalog/read-catalog-file.ts";
 import { openDb } from "./open-db.ts";
@@ -70,6 +70,11 @@ describe.skipIf(serverUrl === undefined || serverUrl === "")("Postgres server vi
       expect(second.products).toEqual({ created: 0, updated: 0, unchanged: 5 });
       const [row] = await handle.db.select({ n: count() }).from(products);
       expect(row?.n).toBe(5);
+      // Bun.sql once stored JSONB as JSON text; jsonb-column.ts prevents it.
+      const types = await handle.db.execute(
+        sql`SELECT DISTINCT jsonb_typeof(data) AS t FROM identifiers`,
+      );
+      expect(types as unknown).toEqual([{ t: "object" }]);
     } finally {
       await handle.close();
     }

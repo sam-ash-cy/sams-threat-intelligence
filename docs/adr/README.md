@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019).
+One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023).
 
 ## Foundations and testing phase (just the Admin, a handful of Products)
 
@@ -22,6 +22,7 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 - [0020](0020-postgres-drizzle-pglite-bun-sql.md) Postgres with Drizzle: PGlite locally and in tests, Bun.sql when hosted (supersedes 0009)
 - [0021](0021-testing-strategy.md) Testing strategy: many fast unit tests, isolated DB tests, no network
 - [0022](0022-security.md) Security: threat model and the rules every part follows
+- [0023](0023-sync-runner-and-safe-fetch.md) The Sync runner: a guarded fetch, a lease per Source, and plain timers (refines 0013, partly supersedes 0008)
 
 ## Public MVP
 

@@ -8,6 +8,7 @@ import { migrate as migrateBunSql } from "drizzle-orm/bun-sql/migrator";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
+import { claimPgliteDataDir } from "./claim-pglite-data-dir.ts";
 import * as schema from "./schema.ts";
 
 /**
@@ -41,17 +42,29 @@ export function dbConfigFromEnv(env: Env): DbConfig {
 
 export async function openDb(config: DbConfig): Promise<DbHandle> {
   if (config.kind === "pglite") {
+    let release = async () => {};
     if (config.client === undefined && config.dataDir !== undefined) {
       await mkdir(config.dataDir, { recursive: true });
+      // One process per PGlite folder, or the data can be corrupted.
+      release = await claimPgliteDataDir(config.dataDir);
     }
-    const client = config.client ?? new PGlite(config.dataDir);
-    await client.waitReady;
+    let client: PGlite;
+    try {
+      client = config.client ?? new PGlite(config.dataDir);
+      await client.waitReady;
+    } catch (error) {
+      await release();
+      throw error;
+    }
     const db = drizzlePglite({ client, schema });
     return {
       kind: "pglite",
       db: db as unknown as Database,
       migrate: () => migratePglite(db, { migrationsFolder: MIGRATIONS_DIR }),
-      close: () => client.close(),
+      close: async () => {
+        await client.close();
+        await release();
+      },
     };
   }
   // The URL is revealed only here, never logged (ADR-0022).

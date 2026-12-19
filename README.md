@@ -2,7 +2,7 @@
 
 A lightweight, modular threat intelligence dashboard. It pulls the newest vulnerability information for the technologies you care about (PHP, WordPress and thousands more) from public APIs and feeds, and shows it grouped by category.
 
-Status: **Wave 1, foundations.** The domain model, database schema, catalog loader, tests and CI exist, plus a small local web server that lists the Catalog. No Sources or real website yet.
+Status: **Wave 2, the Source runner.** On top of the Wave 1 foundations (domain model, database schema, catalog loader, tests, CI and a small local web server), the Source interface, a safe fetch layer, the Sync runner, its schedule and `bun run sync` exist. They are tested end to end with a made-up example Source. No real Sources (OSV, NVD...) or real website yet.
 
 ## Quick start
 
@@ -28,7 +28,7 @@ Run `bun run site:up` again after changing code: it rebuilds the image. The site
 
 **Without Docker (fastest while coding).** `bun run dev` loads the starter catalog into PGlite and serves on http://localhost:3000, restarting whenever you save a file.
 
-What you will see for now: every Category and its Products, `/api/catalog` (the same as JSON) and `/health`. The real website (ADR-0016) replaces this page in a later wave.
+What you will see for now: every Category and its Products, `/api/catalog` (the same as JSON), `/api/sources` (each Source's health and last Sync; empty until Wave 3 registers Sources) and `/health`. The real website (ADR-0016) replaces this page in a later wave.
 
 Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key is optional.
 
@@ -48,6 +48,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts` |
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                              |
 | `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                 |
+| `bun run sync [sourceId]`       | Sync every registered Source now, or one. With PGlite, stop `bun run dev` first    |
 | `bun run db:migrate`            | Apply migrations to the configured database                                        |
 | `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration               |
 | `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                        |
@@ -73,8 +74,8 @@ Each file is named for what it does. Tests sit beside the code they test: `foo.t
 ```
 apps/
   server/                         the web server (Hono on Bun)
-    src/start-server.ts             entry point: reads settings, opens the database, listens
-    src/create-app.ts               every URL the server answers and the security headers
+    src/start-server.ts             entry point: reads settings, opens the database, listens, starts the Sync schedule
+    src/create-app.ts               every URL the server answers (/, /api/catalog, /api/sources, /health) and the security headers
     src/read-catalog-overview.ts    database query: each Category with its Products
     src/pages/catalog-overview-page.ts  the HTML page shown at /
   web/                            the real website, React + Vite (placeholder, ADR-0016)
@@ -95,18 +96,47 @@ packages/
       secret.ts                       wraps a password or key so it is never printed
     src/security/
       check-public-url.ts             rejects URLs that point at private or local machines
+      is-public-ip-address.ts         refuses private, loopback, link-local and metadata IP addresses
+    src/sources/                    the Source interface and the fetch layer every adapter uses (ADR-0013, ADR-0023)
+      source.ts                       Source, its cursor, attribution and key header; checkSourceDefinition
+      fetch-with-ssrf-guard.ts        fetches with SSRF checks on every redirect, a timeout and a size limit
+      conditional-fetch.ts            adds rate limits, retries, Retry-After, ETag/Last-Modified and the key
+      source-rate-limiter.ts          keeps one Source within its requests-per-window limit
+      parse-retry-after.ts            reads a Retry-After header (seconds or a date)
+      source-fetch-error.ts           why a Source request failed, with a safe message
+      check-source-record-draft.ts    checks a record a Source yielded before it is stored
+      summarize-sync-error.ts         the short, secret-free error text stored for a failed Sync
+      sync-clock.ts                   the clock and sleep the runner uses, so tests control time
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
     src/open-db.ts                  connects to PGlite or a Postgres server
+    src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
+    src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   saves a Catalog into the database (safe to repeat)
+    src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
+    src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
+    src/sync/read-source-health.ts        each Source's health, for /api/sources
+    src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/cli/                        the `db:migrate` and `catalog:load` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
+  sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)
+    src/create-sync-runner.ts       runs one Source's Sync, or many where one failing never stops the rest
+    src/start-sync-schedule.ts      each Source on its own timer
+    src/start-server-sync-schedule.ts  the hook apps/server calls at start-up
+    src/run-sync-command.ts         what `bun run sync [sourceId]` does and prints
+    src/cli/sync.ts                 the `bun run sync` command
+    src/registered-sources.ts       the Sources that run (empty until Wave 3)
+    src/source-keys-from-env.ts     which environment variable holds each Source's key
+    src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)
+    src/sync-settings.ts            timeouts, size limits, lease length and the User-Agent
   testing/                        @sti/testing: helpers used only by tests
     src/test-data-builders.ts       aCatalog(), aProduct()... to make test data quickly
     src/block-network.ts            makes any real internet request in a test fail at once
     src/test-preload.ts             turns the network block on before every test file
+    src/fake-source-network.ts      a fake fetch answering from recorded responses, and fake DNS
+    src/example-source/             a made-up Source and its fixtures, to test the whole Sync pipeline
 
 catalog/starter.yaml              the starting Categories and Products
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
@@ -125,6 +155,7 @@ Dockerfile, compose.yaml          run the site and Postgres locally in Docker
 
 1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. Sources are queried per Product, and the dashboard works end to end. ADRs 0001 to 0014 and 0019 to 0022.
    - **Wave 1 (done):** Bun workspaces, strict TypeScript, domain model, Postgres schema and migrations, catalog loader, test infrastructure, CI and security workflows.
-   - **Next:** the Source runner and first adapters (ADR-0013), merging and matching (ADR-0005, ADR-0007), then the server API and the website.
+   - **Wave 2 (done):** the Source interface, safe fetch layer, Sync runner, schedule and `bun run sync` (ADR-0013, ADR-0023).
+   - **Next:** the first real adapters (OSV, NVD, GitHub Advisories, CISA KEV, feeds), merging and matching (ADR-0005, ADR-0007), then the server API and the website.
 2. **Public MVP:** the website opens to everyone, with no accounts. The Admin curates one shared Catalog, and Visitors can Follow and Suggest Products. ADRs 0015 and 0016.
 3. **Scale phase, done last:** thousands of Products, with the Catalog moved into the database and Sources synced in bulk and matched locally. ADRs 0017 and 0018.

@@ -17,6 +17,7 @@
       "dependencies": {
         "@sti/core": "workspace:*",
         "@sti/db": "workspace:*",
+        "@sti/sync": "workspace:*",
         "drizzle-orm": "0.45.4",
         "hono": "5.0.3",
       },
@@ -50,11 +51,24 @@
         "@sti/testing": "workspace:*",
       },
     },
+    "packages/sync": {
+      "name": "@sti/sync",
+      "version": "0.0.0",
+      "dependencies": {
+        "@sti/core": "workspace:*",
+        "@sti/db": "workspace:*",
+      },
+      "devDependencies": {
+        "@sti/testing": "workspace:*",
+        "drizzle-orm": "0.45.4",
+      },
+    },
     "packages/testing": {
       "name": "@sti/testing",
       "version": "0.0.0",
       "dependencies": {
         "@sti/core": "workspace:*",
+        "zod": "4.6.7",
       },
     },
   },
@@ -147,6 +161,8 @@
     "@sti/db": ["@sti/db@workspace:packages/db"],
 
     "@sti/server": ["@sti/server@workspace:apps/server"],
+
+    "@sti/sync": ["@sti/sync@workspace:packages/sync"],
 
     "@sti/testing": ["@sti/testing@workspace:packages/testing"],
 

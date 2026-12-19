@@ -1,0 +1,114 @@
+import type { Identifier } from "../domain/identifier.ts";
+import type { KeyRequirement, Route, SourceRecordDraft } from "../domain/source.ts";
+import type { ConditionalFetch } from "./conditional-fetch.ts";
+
+/**
+ * The one interface every Source adapter implements (ADR-0013).
+ *
+ * A Source only fetches and translates. It never decides which Product a record
+ * belongs to, never talks to the database, and never sees its API key: the
+ * shared runner owns throttling, retries, conditional requests, SSRF checks,
+ * size limits, the key and saving the cursor. That keeps each adapter a small
+ * translation that is tested against recorded responses.
+ */
+
+/** Where a Source's last successful Sync stopped. Any JSON value the Source chooses. */
+export type SyncCursor = JsonValue;
+
+export type JsonValue =
+  string | number | boolean | null | readonly JsonValue[] | { readonly [key: string]: JsonValue };
+
+/**
+ * How to credit a Source and follow its terms (ADR-0014). Written in our own
+ * code, never taken from Source data.
+ */
+export interface SourceAttribution {
+  /** The name shown to Visitors, e.g. "OSV". */
+  readonly name: string;
+  /** The Source's home page. */
+  readonly homepage: string;
+  /** The Source's terms of use or licence page. */
+  readonly termsUrl: string;
+  /** Text the terms require us to show, such as NVD's "not endorsed" notice. */
+  readonly notice?: string;
+  /** The licence the data is published under, such as "CC BY 4.0". */
+  readonly licence?: string;
+}
+
+/** How the runner adds the Source's API key to a request, without the adapter seeing it. */
+export interface SourceKeyPlacement {
+  /** The request header that carries the key, e.g. "apiKey" or "Authorization". */
+  readonly header: string;
+  /** Written before the key, e.g. "Bearer" gives "Bearer <key>". */
+  readonly scheme?: string;
+}
+
+export interface SourceSyncInput {
+  /** Where the last successful Sync stopped; null on the first Sync. */
+  readonly cursor: SyncCursor | null;
+  /** What the Catalog wants. Bulk Sources ignore it. */
+  readonly identifiers: readonly Identifier[];
+  /** The shared, guarded fetch: rate limits, retries, ETag/Last-Modified, the key. */
+  readonly request: ConditionalFetch;
+  /** True when the runner has a key for this Source (an optional key may be missing). */
+  readonly hasKey: boolean;
+  /** The current time, from the runner's clock, so tests control it. */
+  readonly now: Date;
+}
+
+export interface Source {
+  /** Stable ID, e.g. "osv", "nvd" or "feed:<url>". Stored in `sources.id`. */
+  readonly id: string;
+  readonly route: Route;
+  readonly key: KeyRequirement;
+  /** Where the key goes on each request; needed when `key` is not "none". */
+  readonly keyPlacement?: SourceKeyPlacement;
+  /** The most requests allowed in a window; the runner waits rather than exceed it. */
+  readonly rateLimit: { readonly requests: number; readonly perSeconds: number };
+  /** The only hosts this Source may fetch from, redirects included (ADR-0022). */
+  readonly allowedHosts: readonly string[];
+  readonly attribution: SourceAttribution;
+  /** How often the schedule runs this Source. Defaults to the server's setting. */
+  readonly syncIntervalMinutes?: number;
+  /**
+   * Fetches what changed since `cursor` and yields each item as a draft. The
+   * generator's return value is the new cursor; return `undefined` to keep
+   * the old one. The runner saves it only when the whole Sync succeeds.
+   */
+  sync(input: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void>;
+}
+
+/** One week. Timers longer than about 24.8 days overflow and fire at once. */
+export const MAX_SYNC_INTERVAL_MINUTES = 10_080;
+
+export class SourceDefinitionError extends Error {
+  constructor(sourceId: string, problem: string) {
+    super(`Source "${sourceId}" ${problem}`);
+    this.name = "SourceDefinitionError";
+  }
+}
+
+/** Checks the parts of a Source the type system cannot, before the runner trusts it. */
+export function checkSourceDefinition(source: Source): void {
+  const fail = (problem: string): never => {
+    throw new SourceDefinitionError(source.id, problem);
+  };
+  if (!/^[a-z0-9][a-z0-9:._/-]*$/i.test(source.id)) fail("has an ID with unexpected characters");
+  if (source.key !== "none" && source.keyPlacement === undefined) {
+    fail("takes a key but does not say which header carries it");
+  }
+  const { requests, perSeconds } = source.rateLimit;
+  if (!(Number.isInteger(requests) && requests > 0 && perSeconds > 0)) {
+    fail("needs a positive rate limit");
+  }
+  if (source.allowedHosts.length === 0) fail("must list the hosts it may fetch from");
+  for (const host of source.allowedHosts) {
+    if (host !== host.toLowerCase() || host.includes("/") || !host.includes(".")) {
+      fail(`lists "${host}", which is not a lower-case host name`);
+    }
+  }
+  const interval = source.syncIntervalMinutes;
+  if (interval !== undefined && !(interval >= 1 && interval <= MAX_SYNC_INTERVAL_MINUTES)) {
+    fail(`must sync between once a minute and once a week (${MAX_SYNC_INTERVAL_MINUTES} minutes)`);
+  }
+}

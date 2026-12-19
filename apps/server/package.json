@@ -10,6 +10,7 @@
   "dependencies": {
     "@sti/core": "workspace:*",
     "@sti/db": "workspace:*",
+    "@sti/sync": "workspace:*",
     "drizzle-orm": "0.45.4",
     "hono": "5.0.3"
   },

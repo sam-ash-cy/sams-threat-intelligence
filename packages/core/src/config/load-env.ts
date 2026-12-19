@@ -31,6 +31,8 @@ export const envSchema = z.object({
   ),
   /** PGlite data folder for local runs. */
   PGLITE_DATA_DIR: optional(z.string()).default("./data/pglite"),
+  /** Default minutes between scheduled Syncs of each Source; 0 turns the schedule off (ADR-0008). */
+  SYNC_INTERVAL_MINUTES: optional(z.coerce.number().int().min(0).max(10_080)).default(60), // a week at most
   NVD_API_KEY: secret(),
   GITHUB_TOKEN: secret(),
   WORDFENCE_API_KEY: secret(),

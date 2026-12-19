@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { DbHandle } from "@sti/db";
-import { loadCatalog } from "@sti/db";
+import { loadCatalog, recordSyncNeedsKey, registerSource } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import { aCatalog, aCategory, aProduct, keyword } from "@sti/testing";
 import { createApp } from "./create-app.ts";
@@ -64,6 +64,25 @@ describe("with a loaded Catalog", () => {
     expect(page).toContain("No Products yet.");
     expect(page).toContain("&lt;script&gt;");
     expect(page).not.toContain("<script>alert(1)</script>");
+  });
+
+  test("GET /api/sources lists each Source's health", async () => {
+    const empty = (await (await app.request("/api/sources")).json()) as { sources: unknown[] };
+    expect(empty.sources).toEqual([]);
+    await registerSource(handle.db, { id: "example", route: "aggregator" });
+    await recordSyncNeedsKey(handle.db, "example", new Date("2026-12-19T12:00:00Z"));
+    const body = (await (await app.request("/api/sources")).json()) as { sources: unknown[] };
+    expect(body.sources).toEqual([
+      {
+        sourceId: "example",
+        route: "aggregator",
+        status: "needs-key",
+        lastAttemptAt: "2026-12-19T12:00:00.000Z",
+        lastSuccessAt: null,
+        lastError: "Skipped: this Source needs an API key, and none is set",
+        syncing: false,
+      },
+    ]);
   });
 
   test("every response carries strict security headers", async () => {

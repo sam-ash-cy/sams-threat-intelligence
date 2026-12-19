@@ -188,4 +188,46 @@ describe("schema constraints (ADR-0020)", () => {
     );
     expect(result.map((r) => r.data_type)).toEqual(["timestamp with time zone"]);
   });
+
+  test("a Sync status must be a Coverage status", async () => {
+    await db.insert(schema.sources).values({ id: "osv", route: "aggregator" });
+    expect(
+      await sqlState(
+        db.execute(sql`INSERT INTO sync_cursors (source_id, status) VALUES ('osv', 'broken')`),
+      ),
+    ).toBe(CHECK);
+  });
+});
+
+describe("JSONB values (jsonb-column.ts)", () => {
+  test("are stored as JSON objects, arrays and strings, not as JSON text", async () => {
+    const p = await aProductRow();
+    await db.insert(schema.identifiers).values([
+      { productId: p.id, kind: "cpe", value: "a", data: { cpe: "a" } },
+      { productId: p.id, kind: "keyword", value: "b", data: ["b"] },
+      { productId: p.id, kind: "keyword", value: "c", data: "c" },
+    ]);
+    const result = await rows<{ t: string }>(
+      sql`SELECT jsonb_typeof(data) AS t FROM identifiers ORDER BY value`,
+    );
+    expect(result.map((r) => r.t)).toEqual(["object", "array", "string"]);
+    const read = await db.select().from(schema.identifiers).orderBy(schema.identifiers.value);
+    expect(read.map((r) => r.data)).toEqual([{ cpe: "a" }, ["b"], "c"]);
+  });
+
+  test("migration 0002 repairs values double-encoded by the old column type", async () => {
+    const p = await aProductRow();
+    await db.execute(
+      sql`INSERT INTO identifiers (product_id, kind, value, data)
+          VALUES (${p.id}, 'cpe', 'x', to_jsonb('{"cpe":"x"}'::text))`,
+    );
+    const repair = await Bun.file(
+      `${import.meta.dir}/../migrations/0002_repair_double_encoded_jsonb.sql`,
+    ).text();
+    await db.execute(sql.raw(repair));
+    const result = await rows<{ t: string; cpe: string }>(
+      sql`SELECT jsonb_typeof(data) AS t, data->>'cpe' AS cpe FROM identifiers`,
+    );
+    expect(result).toEqual([{ t: "object", cpe: "x" }]);
+  });
 });

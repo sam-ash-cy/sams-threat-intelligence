@@ -1,0 +1,31 @@
+import { type Env, systemClock } from "@sti/core";
+import type { Database } from "@sti/db";
+import { createSyncRunner } from "./create-sync-runner.ts";
+import { registeredSources } from "./registered-sources.ts";
+import { resolveHostAddresses } from "./resolve-host-addresses.ts";
+import { sourceKeysFromEnv } from "./source-keys-from-env.ts";
+import { type SyncSchedule, startSyncSchedule } from "./start-sync-schedule.ts";
+
+/**
+ * The hook `apps/server` calls at start-up (ADR-0008): every registered Source
+ * on its timer, with the real fetch, DNS and clock. `SYNC_INTERVAL_MINUTES=0`
+ * turns the schedule off; `bun run sync` still works by hand.
+ */
+export function startServerSyncSchedule(db: Database, env: Env): SyncSchedule | undefined {
+  if (env.SYNC_INTERVAL_MINUTES === 0) return undefined;
+  const log = (line: string) => console.log(`[sync] ${line}`);
+  const runner = createSyncRunner({
+    db,
+    fetch: (url, init) => fetch(url, init),
+    resolveHostAddresses,
+    clock: systemClock,
+    keys: sourceKeysFromEnv(env),
+    log,
+  });
+  return startSyncSchedule({
+    sources: registeredSources(),
+    runSource: runner.runSource,
+    defaultIntervalMinutes: env.SYNC_INTERVAL_MINUTES,
+    log,
+  });
+}
