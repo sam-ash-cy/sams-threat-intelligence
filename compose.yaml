@@ -1,8 +1,13 @@
-# Optional local Postgres server, the same engine the hosted site uses (ADR-0020).
+# Run the whole site locally in Docker, the same way it will be hosted:
 #
-# You do not need this for everyday work: without DATABASE_URL the app and the
-# tests use PGlite, in-process, with nothing to install. Use it to try the
-# hosted driver (Bun.sql) locally:
+#   bun run site:up                     # build and start the site and Postgres
+#                                       # then open http://localhost:3000
+#   bun run site:logs                   # follow the site's output
+#   bun run site:down                   # stop everything (data is kept in a volume)
+#
+# Or start only the database, to try the hosted driver (Bun.sql) from your machine.
+# Without DATABASE_URL the app and the tests use PGlite instead, in-process
+# (ADR-0020), so you do not need Docker for everyday work:
 #
 #   bun run pg:up                       # start Postgres on 127.0.0.1:5432
 #   bun run test:pg                     # run the Postgres-server tests against it
@@ -14,6 +19,22 @@
 name: sams-threat-intelligence
 
 services:
+  site:
+    build: .
+    environment:
+      # Talks to the postgres service below over Docker's private network.
+      DATABASE_URL: postgres://sti:sti@postgres:5432/sti
+    ports:
+      # Bound to loopback only, so the site is reachable from this machine but
+      # not from the rest of the network.
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
   postgres:
     # Pinned by digest so every machine and CI run the same image (ADR-0022).
     image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325

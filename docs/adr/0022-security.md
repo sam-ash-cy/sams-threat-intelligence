@@ -68,6 +68,13 @@ The site will be public (ADR-0015) and republishes data fetched from many outsid
 - GitHub Actions are pinned to full commit SHAs, workflows default to `permissions: contents: read`, and Docker images are pinned by digest.
 - CodeQL scans the code; OpenSSF Scorecard runs once the repository is public.
 
+### Containers
+
+- The site image runs as the unprivileged `bun` user, with a read-only filesystem, every Linux capability dropped and `no-new-privileges`.
+- Local ports (site 3000, Postgres 5432) are published on 127.0.0.1 only, so nothing is reachable from the network. The Postgres password in `compose.yaml` is for that local container only.
+- `.dockerignore` keeps `.env`, keys, local data and `.git` out of the image.
+- Responses carry a strict Content-Security-Policy and the other `secureHeaders` defaults; errors return a plain message, never a stack trace.
+
 ### Logging and privacy
 
 - No secrets, passwords, cookies or personal data in logs. IPs are used for rate limiting in memory, not stored.

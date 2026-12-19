@@ -128,17 +128,39 @@ jobs:
           pattern: coverage-*
           path: coverage
       - name: Merge and check thresholds
-        run: bun scripts/coverage.ts --out coverage/merged.lcov coverage/*/lcov.info
+        run: bun scripts/merge-coverage.ts --out coverage/merged.lcov coverage/*/lcov.info
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-merged
           path: coverage/merged.lcov
           retention-days: 14
 
+  site:
+    name: Docker site starts and serves
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and start the site with Postgres
+        run: docker compose up -d --build --wait
+      - name: Pages answer
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:3000/health
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/catalog | grep -q '"WordPress"'
+          curl --fail --silent --show-error http://127.0.0.1:3000/ | grep -q '<li>WordPress</li>'
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down -v
+
   required:
     name: Required checks
     if: always()
-    needs: [lint, typecheck, unit, db, coverage]
+    needs: [lint, typecheck, unit, db, coverage, site]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
