@@ -72,6 +72,13 @@ describe("createConditionalFetch", () => {
     expect(session.requestCount()).toBe(1);
   });
 
+  test("returns the raw body as bytes, for binary downloads", async () => {
+    const zipStart = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0xff]);
+    const { session } = setUp({ [URL_]: new Response(zipStart) });
+    const response = await session.request.fetch(URL_);
+    expect(response.bytes?.()).toEqual(zipStart);
+  });
+
   test("a body that is not JSON fails as an invalid response", async () => {
     const { session } = setUp({ [URL_]: new Response("<html>") });
     const response = await session.request.fetch(URL_);

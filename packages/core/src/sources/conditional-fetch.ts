@@ -56,6 +56,12 @@ export interface SourceResponse {
   /** True for a 304 to a conditional request: nothing changed since the last Sync. */
   readonly notModified: boolean;
   text(): string;
+  /**
+   * The raw body, for binary downloads such as zip files. Optional so that a
+   * test fake written as an object literal need not provide it; the real fetch
+   * layer always does.
+   */
+  bytes?(): Uint8Array;
   /** Parses the body as JSON; a body that is not JSON fails as "invalid-response". */
   json(): unknown;
   /**
@@ -136,6 +142,7 @@ function toSourceResponse(response: GuardedResponse, notModified: boolean): Sour
       await stream?.cancel();
     },
     text: () => decoder.decode(buffered()),
+    bytes: () => buffered().slice(),
     json: () => {
       const body = buffered();
       try {
