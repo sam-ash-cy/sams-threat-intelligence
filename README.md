@@ -89,6 +89,15 @@ packages/
       advisory.ts                     Advisory, Alias (CVE/GHSA ids), Severity, Match, Bulletin
       source.ts                       Source Routes, Source Records, Coverage
       slug.ts                         turns a name into a URL-safe slug
+    src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
+      api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
+      api-error.ts                    the one JSON error shape
+      page-cursor.ts                  the cursor of a newest-first list
+      advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
+      bulletin-api.ts                 the Bulletin list query and rows
+      catalog-api.ts                  the Category list and page, the Product page
+      search-api.ts                   the header search
+      source-api.ts                   every Source's attribution and health
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake

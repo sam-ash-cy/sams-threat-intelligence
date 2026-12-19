@@ -33,6 +33,7 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 
 - [0015](0015-one-shared-catalog-no-accounts.md) Just the Admin at first, then a public site with one shared Catalog and no accounts
 - [0016](0016-website-ui.md) Website UI: a calm, dense advisory reader
+- [0029](0029-public-read-api.md) The public read API: routes, filters, cursor pages and one error shape (refines 0001, 0015, 0016)
 
 ## Scale phase (thousands of Products, done last)
 
