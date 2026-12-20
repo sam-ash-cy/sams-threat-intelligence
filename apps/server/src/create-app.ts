@@ -51,8 +51,6 @@ export function createApp(
     return c.text("ok");
   });
 
-  app.get("/api/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
-
   app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit));
 
   serveWebsite(app, websiteDir);

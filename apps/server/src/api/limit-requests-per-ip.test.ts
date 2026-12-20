@@ -4,6 +4,7 @@ import {
   limitRequestsPerIp,
   MAX_TRACKED_IPS,
   type RateLimitSettings,
+  rateLimitKey,
 } from "./limit-requests-per-ip.ts";
 
 /** A clock tests move by hand. */
@@ -68,6 +69,17 @@ describe("limitRequestsPerIp", () => {
     expect((await get(app, { "X-Forwarded-For": "1.1.1.1, 203.0.113.2" })).status).toBe(200);
   });
 
+  test("counts IPv6 addresses in one /64 as one client", async () => {
+    const app = appWith({
+      requestsPerMinute: 1,
+      trustedProxyIpHeader: "CF-Connecting-IP",
+      now: testClock().now,
+    });
+    expect((await get(app, { "CF-Connecting-IP": "2001:db8:1:2::1" })).status).toBe(200);
+    expect((await get(app, { "CF-Connecting-IP": "2001:db8:1:2:ffff::9" })).status).toBe(429);
+    expect((await get(app, { "CF-Connecting-IP": "2001:db8:1:3::1" })).status).toBe(200);
+  });
+
   test("ignores X-Forwarded-For when no header is trusted", async () => {
     const app = appWith({ requestsPerMinute: 1, now: testClock().now });
     expect((await get(app, { "X-Forwarded-For": "203.0.113.1" })).status).toBe(200);
@@ -92,5 +104,17 @@ describe("limitRequestsPerIp", () => {
     // The evicted IP starts again with a fresh window.
     expect((await get(app, { "CF-Connecting-IP": "ip-0" })).status).toBe(200);
     expect(tracked.size).toBe(MAX_TRACKED_IPS);
+  });
+});
+
+describe("rateLimitKey", () => {
+  test("keeps IPv4 and keys IPv6 by its /64", () => {
+    expect(rateLimitKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(rateLimitKey("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(rateLimitKey("2001:0DB8:0001:0002:0003:0004:0005:0006")).toBe("2001:db8:1:2::/64");
+    expect(rateLimitKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(rateLimitKey("2001:db8:1:2::")).toBe("2001:db8:1:2::/64");
+    expect(rateLimitKey("::1")).toBe("0:0:0:0::/64");
+    expect(rateLimitKey("unknown")).toBe("unknown");
   });
 });

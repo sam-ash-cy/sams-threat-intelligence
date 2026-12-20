@@ -97,6 +97,13 @@ describe("with a loaded Catalog", () => {
       "WordPress",
     ]);
     expect(body.categories[1]?.products).toEqual([]);
+    expect(res.headers.get("Cache-Control")).toContain("max-age=60");
+  });
+
+  test("GET /api/catalog is rate limited like the rest of /api", async () => {
+    const limited = createApp(handle.db, { requestsPerMinute: 1 });
+    expect((await limited.request("/api/catalog")).status).toBe(200);
+    expect((await limited.request("/api/catalog")).status).toBe(429);
   });
 
   test("every response carries strict security headers", async () => {

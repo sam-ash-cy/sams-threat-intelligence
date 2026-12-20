@@ -244,7 +244,7 @@ export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
 }
 
 /** A date past year 9999 has no ISO 8601 form the API can send, so it counts as unknown. */
-function withinIsoYears(date: Date | null): Date | null {
+export function withinIsoYears(date: Date | null): Date | null {
   if (date === null) return null;
   const year = date.getUTCFullYear();
   return year >= 1 && year <= 9999 ? date : null;

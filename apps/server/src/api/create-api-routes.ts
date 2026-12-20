@@ -33,6 +33,7 @@ import {
 import { readSourcesToRun } from "@sti/sync";
 import { type Context, Hono } from "hono";
 import type { z } from "zod";
+import { readCatalogOverview } from "../read-catalog-overview.ts";
 import { apiErrorResponse, InvalidRequestError } from "./api-error-response.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per-ip.ts";
 
@@ -58,6 +59,8 @@ export function createApiRoutes(
     );
   });
   api.use(limitRequestsPerIp(rateLimit));
+
+  api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
   api.get("/advisories", async (c) => {
     const { items, next } = await readAdvisoryList(db, readQuery(c, advisoryListQuerySchema));
