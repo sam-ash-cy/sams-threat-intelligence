@@ -108,11 +108,9 @@ test("a Chip is static text, or a toggle button when it has an action", () => {
 
 test("a Card renders as the element asked for, and a Badge keeps its words", () => {
   const view = render(
-    <>
-      <Card as="section" variant="compact" aria-label="Box">
-        <Badge variant="inverse">Exploited</Badge>
-      </Card>
-    </>,
+    <Card as="section" variant="compact" aria-label="Box">
+      <Badge variant="inverse">Exploited</Badge>
+    </Card>,
   );
   expect(view.getByRole("region", { name: "Box" }).tagName).toBe("SECTION");
   expect(view.getByText("Exploited")).toBeTruthy();

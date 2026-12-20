@@ -53,8 +53,8 @@ export function FollowingPage() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2">
-        <PageHeader title="Following">
+      <section aria-labelledby="following-heading" className="space-y-2">
+        <PageHeader title="Following" titleId="following-heading">
           <p className="text-text-secondary">
             Kept only in this browser. Export it to keep a copy or move it to another browser.
           </p>

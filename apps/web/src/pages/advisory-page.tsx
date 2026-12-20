@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useAdvisory, useAdvisorySourceRecords } from "../api/api-queries.ts";
 import { isNotFound } from "../api/read-api.ts";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
-import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { ExploitedBadge } from "../ui/exploited-badge.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
@@ -209,14 +208,15 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <Button
-      variant="quiet"
+    <button
+      type="button"
       aria-label="Copy IDs"
       onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true))}
+      className="inline-flex min-h-target items-center gap-1 rounded-control px-1 hover:bg-hairline"
     >
       <Copy size={16} aria-hidden="true" />
       {copied && <span role="status">Copied</span>}
-    </Button>
+    </button>
   );
 }
 

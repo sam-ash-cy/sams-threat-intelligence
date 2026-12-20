@@ -8,7 +8,7 @@ export function SkeletonRows({ count = 8 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no identity
         <div key={i} className="h-10 border-hairline border-b bg-surface">
-          <div className="mx-3 mt-3.5 h-3 w-2/3 rounded bg-hairline motion-safe:animate-pulse" />
+          <div className="mx-3 mt-3.5 h-3 w-2/3 rounded-control bg-hairline motion-safe:animate-pulse" />
         </div>
       ))}
     </div>
