@@ -1,5 +1,7 @@
 # Website UI: a calm, dense advisory reader
 
+Status: Accepted. ADR-0049 (proposed) would replace its colour tokens and top-bar navigation; ADR-0050 details the server-rendered `<head>`; ADR-0051 widens `/admin`.
+
 Visitors come to do three things: see what is new, check one Product, and read one Advisory. The design is built for scanning many rows quickly, for trust (where did this come from, and how fresh is it?) and for calm. Security sites tend to shout; this one does not.
 
 ## Inspiration

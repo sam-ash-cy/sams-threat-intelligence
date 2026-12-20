@@ -1,5 +1,7 @@
 # Feed items are Bulletins, not Advisories
 
+Status: Accepted. Refined by ADR-0042: a feed can also belong to Categories, and such Bulletins have no Product.
+
 Posts from vendor and project feeds (a php.net release, a WordPress security release, a Drupal security announcement) often have no CVE ID and no Identifier, so they fit neither the merge rules (ADR-0007) nor matching (ADR-0005). They are stored as **Bulletins**: a title, link, date and text, attached to the Product whose feed they came from. A feed belongs to one Product, listed with it in the Catalog.
 
 Any CVE, GHSA or other Alias found in a Bulletin's text links it to the matching Advisory, so the php.net post about a release and the CVEs that release fixes point to each other. Bulletins appear beside Advisories in lists, clearly labelled, and never get a severity.

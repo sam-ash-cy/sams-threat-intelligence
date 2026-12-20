@@ -229,14 +229,14 @@ Effort: **S** is days, **M** is one to two weeks, **L** is several weeks. Phases
 
 ## Testing the candidate differentiators
 
-| Candidate | Already done by | Verdict |
-|---|---|---|
-| **Product-first page**: every Source merged, KEV, fixed-in version, EOL, latest releases, related news | Pieces exist apart: OpenCVE (CVE-only per product), Snyk (packages, fix versions), CVE Details (product stats), endoflife.date (EOL only). No one found combines them for all software. | **Unique as a combination.** No single feature is new, but the merged page is. |
-| **"Fix this first"** ranking from KEV + EPSS + exploit available, not CVSS alone | Enterprise tools (Recorded Future risk scores, VulnCheck paid timelines) and many small free tools that combine KEV and EPSS | **Not unique on its own.** What's distinctive is applying it **per followed Product**, with the reasons shown, for free. |
-| **Coverage transparency** per Product (ADR-0034) | None found that says "we cannot see X for this product, and why" | **Genuinely unique.** Cheap, and builds trust. |
-| **Plain English for admins, developers and small businesses**, with labelled AI summaries that never invent facts | Feedly and OpenCVE use AI, but in paid tiers and aimed at analysts | **Partly unique**: the audience and free access are; the AI itself isn't. |
-| **Free, no-signup Following** (built), accounts optional | Every alerting competitor needs an account | **Unique for Following.** Alerts will still need an email, so accounts stay optional. |
-| **Security + tech together**: releases, patches, EOL, news | News sites have stories; CVE databases have CVEs; endoflife.date has EOL. No one found joins them per Product. | **Unique as a combination**, and the natural home for the 300+ categories. |
+| Candidate                                                                                                         | Already done by                                                                                                                                                                         | Verdict                                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Product-first page**: every Source merged, KEV, fixed-in version, EOL, latest releases, related news            | Pieces exist apart: OpenCVE (CVE-only per product), Snyk (packages, fix versions), CVE Details (product stats), endoflife.date (EOL only). No one found combines them for all software. | **Unique as a combination.** No single feature is new, but the merged page is.                                           |
+| **"Fix this first"** ranking from KEV + EPSS + exploit available, not CVSS alone                                  | Enterprise tools (Recorded Future risk scores, VulnCheck paid timelines) and many small free tools that combine KEV and EPSS                                                            | **Not unique on its own.** What's distinctive is applying it **per followed Product**, with the reasons shown, for free. |
+| **Coverage transparency** per Product (ADR-0034)                                                                  | None found that says "we cannot see X for this product, and why"                                                                                                                        | **Genuinely unique.** Cheap, and builds trust.                                                                           |
+| **Plain English for admins, developers and small businesses**, with labelled AI summaries that never invent facts | Feedly and OpenCVE use AI, but in paid tiers and aimed at analysts                                                                                                                      | **Partly unique**: the audience and free access are; the AI itself isn't.                                                |
+| **Free, no-signup Following** (built), accounts optional                                                          | Every alerting competitor needs an account                                                                                                                                              | **Unique for Following.** Alerts will still need an email, so accounts stay optional.                                    |
+| **Security + tech together**: releases, patches, EOL, news                                                        | News sites have stories; CVE databases have CVEs; endoflife.date has EOL. No one found joins them per Product.                                                                          | **Unique as a combination**, and the natural home for the 300+ categories.                                               |
 
 ## Recommended positioning
 
@@ -251,43 +251,43 @@ Why not lead with threat intelligence? The enterprise players have first-hand da
 
 ## Borrow / Fill / Skip
 
-| # | Idea | From | Call | Phase | Why |
-|---|---|---|---|---|---|
-| 1 | Product page merging every Source + KEV + fixed-in + EOL + releases + news | Snyk, OpenCVE, endoflife.date | **Fill** | 5 | Our core; no one combines it |
-| 2 | "Fix this first" ranking with reasons (KEV, EPSS, exploit available, CVSS) | Recorded Future, VulnCheck | **Borrow** | 5 | High value, small: KEV is in, EPSS is one Source |
-| 3 | Coverage transparency per Product | — | **Fill** | built (ADR-0034) | Unique; keep it prominent |
-| 4 | "Fixed in version …" shown prominently | Snyk | **Borrow** | 5 | Ranges already stored |
-| 5 | Per-Product statistics (per year, severity, % Exploited) | CVE Details | **Borrow** | 5 | One query over existing data |
-| 6 | Second "exploited" signal (VulnCheck KEV) + "exploit available" badge | VulnCheck | **Borrow** | 5 | Typed Exploit refs exist (ADR-0033); VulnCheck needs attribution |
-| 7 | Malicious-package Category (OSV `MAL-`) | Socket | **Borrow** | 5 | Already in OSV data |
-| 8 | Documented field-priority rules for merging | OpenCVE | **Borrow** | 5 | Extends ADR-0007; transparency |
-| 9 | Dashboard tiles with 24-hour/7-day deltas | OpenCTI | **Borrow** | 4 | Stat tiles exist (ADR-0030) |
-| 10 | "Trending" list with stated reasons | Vulmon | **Borrow** | 6 | Cheap once EPSS and news exist |
-| 11 | "Breaking" strip limited to official alerts | news sites | **Borrow** | 6 | Official sources only, so no rumours |
-| 12 | One card per CVE or actor gathering every article that mentions it | Feedly | **Borrow** | 6 | Alias extraction already links Bulletins (ADR-0012) |
-| 13 | Source-confidence / verification chip | MISP (TLP idea) | **Borrow** | 6 | The brief requires confirmed vs assessed |
-| 14 | Field-filter search (`kev:true`, `epss>0.5`) | Vulners | **Borrow** | 7 | An advanced mode over Postgres full-text search |
-| 15 | Threat-actor profile layout (aliases, motivation, sectors, techniques, confirmed vs assessed) | Mandiant | **Borrow** | 8 | ATT&CK + MISP galaxy give the data |
-| 16 | Relationship panel (list first, graph later) | OpenCTI | **Borrow** | 8 | A list is S; a graph view is L and can wait |
-| 17 | MISP taxonomies and galaxies as reference data | MISP | **Borrow** | 8 | CC0/BSD |
-| 18 | AI entity extraction from news (CVEs, vendors, actors) with review | Feedly | **Borrow** | 9 | Regex covers CVE IDs; AI for the rest, labelled |
-| 19 | AI-built topic feeds | Feedly | **Borrow** | 9 | Fills kind-C Categories without hand-tagging |
-| 20 | Vendor-level Follow | OpenCVE | **Borrow** | 10 | Small once Products have vendors |
-| 21 | "What changed" alerts (gained KEV, fix or score) | OpenCVE | **Borrow** | 10 | Less noise than "new CVE" alerts |
-| 22 | Email digest of followed Products | cvefeed.io | **Borrow** | 10 | Needs email, so optional accounts |
-| 23 | Webhook and Slack alert targets | OpenCVE | **Borrow** | 10 | Cheap after email |
-| 24 | Saved searches | Vulners | **Borrow** | 10 | URL-encoded filters already exist (ADR-0016) |
-| 25 | "Is version X affected?" checker | OSV | **Borrow** | 10 | Needs a new ADR superseding ADR-0011; per-ecosystem range logic is L |
-| 26 | STIX 2.1 export | OpenCTI | **Borrow** | 11 | Lets analysts pull our data into their tools |
-| 27 | Free, no-signup Following | — | **Fill** | built | Competitors require accounts |
-| 28 | Plain-English pages for non-experts | — | **Fill** | 5–9 | Audience gap across the board |
-| 29 | Full threat-actor attribution analysis | Mandiant, Recorded Future | **Skip** | — | Needs first-hand incident data we don't have |
-| 30 | Dark-web monitoring and leaked credentials | Recorded Future, Flare-type tools | **Skip** | — | No lawful free source; legal risk |
-| 31 | Live IoC feeds (raw indicators) | OTX, abuse.ch | **Skip** for now | — | Non-commercial or paid licences; analysts already have MISP and OpenCTI |
-| 32 | Malware sample hosting or sandboxing | MalwareBazaar | **Skip** | — | Safety and hosting risk; link out instead |
-| 33 | Self-hosted multi-tenant analyst platform | OpenCTI, MISP | **Skip** | — | Different product; we are a public reader |
-| 34 | Full-text news republishing | news sites | **Skip** | — | Copyright; headline + link only |
-| 35 | Interactive relationship graph (canvas) | OpenCTI | **Skip** for now | — | The list in #16 gives most of the value |
+| #   | Idea                                                                                          | From                              | Call             | Phase            | Why                                                                     |
+| --- | --------------------------------------------------------------------------------------------- | --------------------------------- | ---------------- | ---------------- | ----------------------------------------------------------------------- |
+| 1   | Product page merging every Source + KEV + fixed-in + EOL + releases + news                    | Snyk, OpenCVE, endoflife.date     | **Fill**         | 5                | Our core; no one combines it                                            |
+| 2   | "Fix this first" ranking with reasons (KEV, EPSS, exploit available, CVSS)                    | Recorded Future, VulnCheck        | **Borrow**       | 5                | High value, small: KEV is in, EPSS is one Source                        |
+| 3   | Coverage transparency per Product                                                             | —                                 | **Fill**         | built (ADR-0034) | Unique; keep it prominent                                               |
+| 4   | "Fixed in version …" shown prominently                                                        | Snyk                              | **Borrow**       | 5                | Ranges already stored                                                   |
+| 5   | Per-Product statistics (per year, severity, % Exploited)                                      | CVE Details                       | **Borrow**       | 5                | One query over existing data                                            |
+| 6   | Second "exploited" signal (VulnCheck KEV) + "exploit available" badge                         | VulnCheck                         | **Borrow**       | 5                | Typed Exploit refs exist (ADR-0033); VulnCheck needs attribution        |
+| 7   | Malicious-package Category (OSV `MAL-`)                                                       | Socket                            | **Borrow**       | 5                | Already in OSV data                                                     |
+| 8   | Documented field-priority rules for merging                                                   | OpenCVE                           | **Borrow**       | 5                | Extends ADR-0007; transparency                                          |
+| 9   | Dashboard tiles with 24-hour/7-day deltas                                                     | OpenCTI                           | **Borrow**       | 4                | Stat tiles exist (ADR-0030)                                             |
+| 10  | "Trending" list with stated reasons                                                           | Vulmon                            | **Borrow**       | 6                | Cheap once EPSS and news exist                                          |
+| 11  | "Breaking" strip limited to official alerts                                                   | news sites                        | **Borrow**       | 6                | Official sources only, so no rumours                                    |
+| 12  | One card per CVE or actor gathering every article that mentions it                            | Feedly                            | **Borrow**       | 6                | Alias extraction already links Bulletins (ADR-0012)                     |
+| 13  | Source-confidence / verification chip                                                         | MISP (TLP idea)                   | **Borrow**       | 6                | The brief requires confirmed vs assessed                                |
+| 14  | Field-filter search (`kev:true`, `epss>0.5`)                                                  | Vulners                           | **Borrow**       | 7                | An advanced mode over Postgres full-text search                         |
+| 15  | Threat-actor profile layout (aliases, motivation, sectors, techniques, confirmed vs assessed) | Mandiant                          | **Borrow**       | 8                | ATT&CK + MISP galaxy give the data                                      |
+| 16  | Relationship panel (list first, graph later)                                                  | OpenCTI                           | **Borrow**       | 8                | A list is S; a graph view is L and can wait                             |
+| 17  | MISP taxonomies and galaxies as reference data                                                | MISP                              | **Borrow**       | 8                | CC0/BSD                                                                 |
+| 18  | AI entity extraction from news (CVEs, vendors, actors) with review                            | Feedly                            | **Borrow**       | 9                | Regex covers CVE IDs; AI for the rest, labelled                         |
+| 19  | AI-built topic feeds                                                                          | Feedly                            | **Borrow**       | 9                | Fills kind-C Categories without hand-tagging                            |
+| 20  | Vendor-level Follow                                                                           | OpenCVE                           | **Borrow**       | 10               | Small once Products have vendors                                        |
+| 21  | "What changed" alerts (gained KEV, fix or score)                                              | OpenCVE                           | **Borrow**       | 10               | Less noise than "new CVE" alerts                                        |
+| 22  | Email digest of followed Products                                                             | cvefeed.io                        | **Borrow**       | 10               | Needs email, so optional accounts                                       |
+| 23  | Webhook and Slack alert targets                                                               | OpenCVE                           | **Borrow**       | 10               | Cheap after email                                                       |
+| 24  | Saved searches                                                                                | Vulners                           | **Borrow**       | 10               | URL-encoded filters already exist (ADR-0016)                            |
+| 25  | "Is version X affected?" checker                                                              | OSV                               | **Borrow**       | 10               | Needs a new ADR superseding ADR-0011; per-ecosystem range logic is L    |
+| 26  | STIX 2.1 export                                                                               | OpenCTI                           | **Borrow**       | 11               | Lets analysts pull our data into their tools                            |
+| 27  | Free, no-signup Following                                                                     | —                                 | **Fill**         | built            | Competitors require accounts                                            |
+| 28  | Plain-English pages for non-experts                                                           | —                                 | **Fill**         | 5–9              | Audience gap across the board                                           |
+| 29  | Full threat-actor attribution analysis                                                        | Mandiant, Recorded Future         | **Skip**         | —                | Needs first-hand incident data we don't have                            |
+| 30  | Dark-web monitoring and leaked credentials                                                    | Recorded Future, Flare-type tools | **Skip**         | —                | No lawful free source; legal risk                                       |
+| 31  | Live IoC feeds (raw indicators)                                                               | OTX, abuse.ch                     | **Skip** for now | —                | Non-commercial or paid licences; analysts already have MISP and OpenCTI |
+| 32  | Malware sample hosting or sandboxing                                                          | MalwareBazaar                     | **Skip**         | —                | Safety and hosting risk; link out instead                               |
+| 33  | Self-hosted multi-tenant analyst platform                                                     | OpenCTI, MISP                     | **Skip**         | —                | Different product; we are a public reader                               |
+| 34  | Full-text news republishing                                                                   | news sites                        | **Skip**         | —                | Copyright; headline + link only                                         |
+| 35  | Interactive relationship graph (canvas)                                                       | OpenCTI                           | **Skip** for now | —                | The list in #16 gives most of the value                                 |
 
 ## Decisions this adds
 

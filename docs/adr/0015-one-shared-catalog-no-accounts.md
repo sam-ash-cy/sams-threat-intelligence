@@ -1,6 +1,6 @@
 # Just the Admin at first, then a public site with one shared Catalog and no accounts
 
-Status: Accepted. When the site opens to the public is superseded by ADR-0031: last, after every other decision is built, scale phase included. Accounts come after the public MVP, not merely after the scale phase.
+Status: Accepted. When the site opens to the public is superseded by ADR-0031: last, after every other decision is built, scale phase included. Accounts come after the public MVP, not merely after the scale phase. The Admin area's scope is refined by ADR-0051. ADR-0054 proposes optional accounts before launch; until it is accepted, this ADR stands.
 
 The site is first tested by its owner alone, on their own machine, with no login. It then opens to everyone as a public MVP. For that MVP:
 

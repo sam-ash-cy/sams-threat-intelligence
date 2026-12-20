@@ -7,7 +7,7 @@ It draws on:
 - [category-source-coverage.md](category-source-coverage.md): which data exists for each area.
 - [competitors-and-positioning.md](competitors-and-positioning.md): what to borrow, what gap to fill, and the positioning.
 
-**Nothing here is decided:** each change of direction needs its own ADR.
+**Nothing here is decided:** each change of direction needs its own ADR. Those ADRs are now 0038 to 0055, and the roadmap below is superseded by [`docs/roadmap.md`](../roadmap.md).
 
 ## Summary
 
@@ -18,33 +18,33 @@ It draws on:
   - ADR-0015: no accounts until after launch.
   - ADR-0016: a calm grey style that rejects the "SOC" look.
   - ADR-0011: no version checking.
-  The rest of the brief extends existing decisions.
-- **Keep the stack.** The brief only *suggests* Next.js. The repo already uses React and Tailwind CSS. The one real gap, search engines seeing content in a browser-rendered app, can be closed on the current server.
+    The rest of the brief extends existing decisions.
+- **Keep the stack.** The brief only _suggests_ Next.js. The repo already uses React and Tailwind CSS. The one real gap, search engines seeing content in a browser-rendered app, can be closed on the current server.
 
 ## Section by section
 
-| Brief § | What exists | Fits as an extension | Conflicts |
-|---|---|---|---|
-| 1 Objective | A vulnerability dashboard by Product and Category | News, research and threat profiles as new kinds of Category content | Scope: positioning keeps the Product page central |
-| 2 Visual design | ADR-0016: Geist, grey, light and dark, colour only for severity | Navy tokens map onto the existing CSS variables | **ADR-0016 rejected the dark "security operations centre" look** → a new ADR |
-| 3 Navigation (30 sections) | Top bar with a Categories menu | Sidebar of 30 sections and mega-menus over the Category tree | Top bar vs sidebar: the new design ADR decides |
-| 4 Category database | Flat Categories in YAML; **S9a moves them to the DB** | Parent and child, ordering, icon, SEO fields, active flag, related, featured, Category-owned feeds | **ADR-0004: "Categories are flat"** → supersede |
-| 5 Homepage | Stat tiles (ADR-0030), list, filters | Headline strip, more tiles, 16 sections | "Tracked threat actors" and "Malware reports" need phase 8 data first. Never invent counts (the brief says so too) |
-| 6 Articles | Bulletins (ADR-0012): title, link, date, text, per Product | A news item owned by a Category, with tags, related CVEs and Products, and verification status | **"Full content"** can't be republished from outlets (copyright): store headline, link and excerpt. Full text is only for our own written reports |
-| 7 Vulnerability DB | Advisories with CVSS, KEV, references (typed, ADR-0033), ranges, Sources, pages per Advisory | CWE, CAPEC, EPSS, ATT&CK techniques, "fixed in", mitigations from typed references | — |
-| 8 Software DB | Products with Identifiers, Coverage (ADR-0034), feeds | Vendor, latest version, EOL (endoflife.date), supported OS, related Products | — |
-| 9 Threat intel DB | none | Actors, malware, campaigns from ATT&CK and MISP galaxy; confirmed vs assessed | Raw IoCs: licence-limited (see coverage doc) |
-| 10 Live sources | 6 Sources plus Product feeds; retries, cursors, errors, attribution | EPSS, endoflife.date, MSRC, CSAF, Category feeds, ATT&CK | OTX, Malpedia and ransomware.live: non-commercial or permission needed |
-| 11 AI engine | none | Classification, entity extraction, summaries, duplicate detection, daily digest; labelled, sourced, reviewed | — |
-| 12 Search | ⌘K palette over Products, Categories and IDs (ADR-0016) | Postgres full-text search across everything, autocomplete, field filters | "Search history": keep it in the browser unless accounts exist |
-| 13 Admin panel | Planned: Catalog editor, Suggestions, Source health (ADR-0015, ADR-0016) | Categories, feeds, review queue, AI settings, audit log, scheduled tasks | **Roles and user management** vs one Admin (ADR-0015) |
-| 14 User features | Following in the browser (ADR-0015) | Optional accounts: saved items, alerts, follow vendors, CVEs and actors | **ADR-0015: accounts come after the public MVP** → supersede if wanted before |
-| 15 Alerts | none | Email, digest and "what changed" alerts | Needs accounts or at least an email address |
-| 16 Architecture | Bun, Hono API, React + Vite + TanStack, **Tailwind**, Postgres/Drizzle, Docker | Queues: the Sync runner is the job system; add a scheduler only if needed | Next.js: suggested only (below) |
-| 17 SEO | Browser-rendered app; ADR-0016 says the server should fill in titles and descriptions | Server-rendered `<head>`, sitemap, canonical URLs, JSON-LD | Indexing empty pages: noindex Categories with no content |
-| 18 Responsive | ADR-0016: phone layout | Same | — |
-| 19 Phases | ADR-0031 order | Merged below | Brief: design first; ADR-0031: scale first |
-| 20 Honest status | Coverage (ADR-0034), "not covered" states | A status label per feature: implemented, partial, awaiting key, demo | — |
+| Brief §                    | What exists                                                                                  | Fits as an extension                                                                                         | Conflicts                                                                                                                                         |
+| -------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Objective                | A vulnerability dashboard by Product and Category                                            | News, research and threat profiles as new kinds of Category content                                          | Scope: positioning keeps the Product page central                                                                                                 |
+| 2 Visual design            | ADR-0016: Geist, grey, light and dark, colour only for severity                              | Navy tokens map onto the existing CSS variables                                                              | **ADR-0016 rejected the dark "security operations centre" look** → a new ADR                                                                      |
+| 3 Navigation (30 sections) | Top bar with a Categories menu                                                               | Sidebar of 30 sections and mega-menus over the Category tree                                                 | Top bar vs sidebar: the new design ADR decides                                                                                                    |
+| 4 Category database        | Flat Categories in YAML; **S9a moves them to the DB**                                        | Parent and child, ordering, icon, SEO fields, active flag, related, featured, Category-owned feeds           | **ADR-0004: "Categories are flat"** → supersede                                                                                                   |
+| 5 Homepage                 | Stat tiles (ADR-0030), list, filters                                                         | Headline strip, more tiles, 16 sections                                                                      | "Tracked threat actors" and "Malware reports" need phase 8 data first. Never invent counts (the brief says so too)                                |
+| 6 Articles                 | Bulletins (ADR-0012): title, link, date, text, per Product                                   | A news item owned by a Category, with tags, related CVEs and Products, and verification status               | **"Full content"** can't be republished from outlets (copyright): store headline, link and excerpt. Full text is only for our own written reports |
+| 7 Vulnerability DB         | Advisories with CVSS, KEV, references (typed, ADR-0033), ranges, Sources, pages per Advisory | CWE, CAPEC, EPSS, ATT&CK techniques, "fixed in", mitigations from typed references                           | —                                                                                                                                                 |
+| 8 Software DB              | Products with Identifiers, Coverage (ADR-0034), feeds                                        | Vendor, latest version, EOL (endoflife.date), supported OS, related Products                                 | —                                                                                                                                                 |
+| 9 Threat intel DB          | none                                                                                         | Actors, malware, campaigns from ATT&CK and MISP galaxy; confirmed vs assessed                                | Raw IoCs: licence-limited (see coverage doc)                                                                                                      |
+| 10 Live sources            | 6 Sources plus Product feeds; retries, cursors, errors, attribution                          | EPSS, endoflife.date, MSRC, CSAF, Category feeds, ATT&CK                                                     | OTX, Malpedia and ransomware.live: non-commercial or permission needed                                                                            |
+| 11 AI engine               | none                                                                                         | Classification, entity extraction, summaries, duplicate detection, daily digest; labelled, sourced, reviewed | —                                                                                                                                                 |
+| 12 Search                  | ⌘K palette over Products, Categories and IDs (ADR-0016)                                      | Postgres full-text search across everything, autocomplete, field filters                                     | "Search history": keep it in the browser unless accounts exist                                                                                    |
+| 13 Admin panel             | Planned: Catalog editor, Suggestions, Source health (ADR-0015, ADR-0016)                     | Categories, feeds, review queue, AI settings, audit log, scheduled tasks                                     | **Roles and user management** vs one Admin (ADR-0015)                                                                                             |
+| 14 User features           | Following in the browser (ADR-0015)                                                          | Optional accounts: saved items, alerts, follow vendors, CVEs and actors                                      | **ADR-0015: accounts come after the public MVP** → supersede if wanted before                                                                     |
+| 15 Alerts                  | none                                                                                         | Email, digest and "what changed" alerts                                                                      | Needs accounts or at least an email address                                                                                                       |
+| 16 Architecture            | Bun, Hono API, React + Vite + TanStack, **Tailwind**, Postgres/Drizzle, Docker               | Queues: the Sync runner is the job system; add a scheduler only if needed                                    | Next.js: suggested only (below)                                                                                                                   |
+| 17 SEO                     | Browser-rendered app; ADR-0016 says the server should fill in titles and descriptions        | Server-rendered `<head>`, sitemap, canonical URLs, JSON-LD                                                   | Indexing empty pages: noindex Categories with no content                                                                                          |
+| 18 Responsive              | ADR-0016: phone layout                                                                       | Same                                                                                                         | —                                                                                                                                                 |
+| 19 Phases                  | ADR-0031 order                                                                               | Merged below                                                                                                 | Brief: design first; ADR-0031: scale first                                                                                                        |
+| 20 Honest status           | Coverage (ADR-0034), "not covered" states                                                    | A status label per feature: implemented, partial, awaiting key, demo                                         | —                                                                                                                                                 |
 
 ## Key points
 
@@ -178,15 +178,15 @@ Phases 5–9 can run partly in parallel once phase 2 lands, because they touch d
 
 WCAG 2.x contrast ratios, computed 2026-12-20. The thresholds are 4.5:1 for body text, 3:1 for large text and interface parts.
 
-| Foreground | on #07111F (page) | on #101D2D (panel) | on #16263A (card) |
-|---|---|---|---|
-| White #FFFFFF | 18.94 ✅ | 16.99 ✅ | 15.30 ✅ |
-| Off-white #E6EDF5 (suggested body text, less glare) | 16.05 ✅ | 14.40 ✅ | 12.97 ✅ |
-| Blue-grey #8FA3BF (suggested secondary text) | 7.36 ✅ | 6.60 ✅ | 5.94 ✅ |
-| Blue-grey #7D8FA9 | 5.75 ✅ | 5.16 ✅ | 4.64 ✅ |
-| Blue-grey #6B7C93 | 4.45 ❌ | 3.99 ❌ | 3.59 ❌ (large text only) |
-| Electric blue #268CFF (links, accent) | 5.66 ✅ | 5.08 ✅ | 4.57 ✅ (just) |
-| Cyan #36D5F2 (highlights) | 10.78 ✅ | 9.68 ✅ | 8.71 ✅ |
+| Foreground                                          | on #07111F (page) | on #101D2D (panel) | on #16263A (card)         |
+| --------------------------------------------------- | ----------------- | ------------------ | ------------------------- |
+| White #FFFFFF                                       | 18.94 ✅          | 16.99 ✅           | 15.30 ✅                  |
+| Off-white #E6EDF5 (suggested body text, less glare) | 16.05 ✅          | 14.40 ✅           | 12.97 ✅                  |
+| Blue-grey #8FA3BF (suggested secondary text)        | 7.36 ✅           | 6.60 ✅            | 5.94 ✅                   |
+| Blue-grey #7D8FA9                                   | 5.75 ✅           | 5.16 ✅            | 4.64 ✅                   |
+| Blue-grey #6B7C93                                   | 4.45 ❌           | 3.99 ❌            | 3.59 ❌ (large text only) |
+| Electric blue #268CFF (links, accent)               | 5.66 ✅           | 5.08 ✅            | 4.57 ✅ (just)            |
+| Cyan #36D5F2 (highlights)                           | 10.78 ✅          | 9.68 ✅            | 8.71 ✅                   |
 
 - **Buttons:** white text on an electric-blue button is **3.35, which fails** for normal text. Use navy #07111F text on blue (5.66) or on cyan (10.78), or a darker blue fill.
 - **Secondary text:** "Muted blue-grey" must be #7D8FA9 or lighter. #8FA3BF is recommended.
