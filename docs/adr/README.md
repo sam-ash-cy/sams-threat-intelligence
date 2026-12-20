@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023), the OSV part of 0024 and the Wordfence filter of 0027 (by 0037); the build order in 0015, 0017 and 0018 (by 0031); 0004's flat Categories (by 0039). Proposed, not yet decided: 0040, 0049, 0053, 0054, and parts of 0043 and 0047. The order of the work is in [`../roadmap.md`](../roadmap.md).
+One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023), the OSV part of 0024 and the Wordfence filter of 0027 (by 0037); the build order in 0015, 0017 and 0018 (by 0031); 0004's flat Categories (by 0039). Rejected by the owner: 0049's navy look and sidebar (its page order stands) and 0054 (accounts stay after launch). The order of the work is in [`../roadmap.md`](../roadmap.md).
 
 ## Foundations and testing phase (just the Admin, a handful of Products)
 
@@ -56,19 +56,19 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 
 - [0038](0038-product-first-intelligence-platform.md) A product-first intelligence platform, on the stack we have (widens 0001 and 0004)
 - [0039](0039-category-tree-with-four-kinds.md) Categories form a shallow tree, and each has one of four kinds (supersedes 0004's flat Categories)
-- [0040](0040-navigation-taxonomy.md) (proposed) The navigation taxonomy: the brief's sections on top, the requested groups mapped into them
+- [0040](0040-navigation-taxonomy.md) The navigation taxonomy: the brief's sections on top, the requested groups mapped into them
 - [0041](0041-advisory-filter-categories.md) Advisory-filter Categories use a closed, typed filter, compiled by our own query builder (refines 0039)
 - [0042](0042-category-feeds-and-news.md) Categories own feeds too; news stays a Bulletin with a headline, link and short excerpt (refines 0012, 0027)
-- [0043](0043-source-terms-and-permitted-use.md) Each Source records its terms: what may be stored, shown and reused (refines 0014; commercial default proposed)
+- [0043](0043-source-terms-and-permitted-use.md) Each Source records its terms: what may be stored, shown and reused (refines 0014; the site is treated as possibly commercial)
 - [0044](0044-cwe-capec-epss-enrichment.md) Advisories gain weaknesses (CWE), attack patterns (CAPEC), EPSS and CISA's enrichment (extends 0007, 0026)
 - [0045](0045-product-releases-lifecycle-and-fixes.md) Products gain releases and support lifecycle; fixes come from Advisory data, not guesses (extends 0011)
 - [0046](0046-vendor-advisories-csaf-and-msrc.md) Vendor advisories through one CSAF adapter and an MSRC adapter (follows 0006)
-- [0047](0047-fix-this-first.md) "Fix this first": ranked tiers with the reasons shown, no hidden score (zero-day label proposed)
+- [0047](0047-fix-this-first.md) "Fix this first": ranked tiers with the reasons shown, no hidden score; zero-day only as an Admin label with proof
 - [0048](0048-search-across-everything.md) One search across Products, Advisories, Categories and Bulletins, in Postgres (extends 0016, 0029)
-- [0049](0049-navy-design-and-sidebar-navigation.md) (proposed) A navy look, a section sidebar and a product-first home page (would supersede 0016's tokens and top bar)
+- [0049](0049-navy-design-and-sidebar-navigation.md) (partly rejected: 0016's look and top bar stay) A navy look, a section sidebar and a product-first home page
 - [0050](0050-server-rendered-head-and-sitemap.md) Search engines get a server-rendered `<head>` and a sitemap; the body stays a browser app (refines 0016)
 - [0051](0051-admin-area-scope.md) The Admin area: one Admin, every editor, a review queue and an audit log (refines 0015, 0016)
 - [0052](0052-threat-intelligence-reference-profiles.md) Threat actors, malware, campaigns and techniques are reference profiles with their sources (later phase)
-- [0053](0053-ai-enrichment-guardrails.md) (proposed, deferred) AI may suggest, never decide: labelled, traceable and reviewed
-- [0054](0054-optional-accounts-and-alerts.md) (proposed) Optional accounts for alerts, with no-signup Following kept as the default
+- [0053](0053-ai-enrichment-guardrails.md) (deferred) AI may suggest, never decide: labelled, traceable and reviewed
+- [0054](0054-optional-accounts-and-alerts.md) (rejected for now: accounts after launch) Optional accounts for alerts, with no-signup Following kept as the default
 - [0055](0055-launch-readiness-operations.md) Before launch: backups, monitoring, shared rate limits and a launch checklist (details 0031)

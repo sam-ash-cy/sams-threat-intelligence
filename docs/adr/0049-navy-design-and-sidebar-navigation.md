@@ -1,6 +1,6 @@
 # A navy look, a section sidebar and a product-first home page
 
-Status: Proposed. Would supersede ADR-0016's colour tokens and top-bar navigation; everything else in ADR-0016 stays (calm density, Geist, the severity shapes, states, accessibility, building blocks). Becomes Accepted when the owner approves a prototype of the home and Product pages.
+Status: Partly rejected by the owner on 2026-12-20. **The navy tokens and the sidebar are rejected:** the site keeps ADR-0016's grey palette, light and dark modes and its top bar, whose Categories menu lists the 29 sections (ADR-0040). **The order of the home page and the Product page (below) is accepted**, built in ADR-0016's look. The token table is kept as a record of what was considered.
 
 ## Context
 

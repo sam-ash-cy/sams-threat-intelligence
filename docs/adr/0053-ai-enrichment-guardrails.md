@@ -1,6 +1,6 @@
 # AI may suggest, never decide: labelled, traceable and reviewed
 
-Status: Proposed, and deferred. Nothing is built until the Category tree, enrichment, news and the Admin review queue exist (roadmap), and a later ADR picks a provider after checking cost, privacy, data retention and terms.
+Status: Accepted by the owner on 2026-12-20, and deferred. Nothing is built until the Category tree, enrichment, news and the Admin review queue exist (roadmap), and a later ADR picks a provider after checking cost, privacy, data retention and terms.
 
 ## Context
 

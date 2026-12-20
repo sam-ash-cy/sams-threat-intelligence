@@ -1,6 +1,6 @@
 # Optional accounts for alerts, with no-signup Following kept as the default
 
-Status: Proposed, not approved. ADR-0015 and ADR-0031 put accounts and alerts after the public MVP, and nothing here is built unless the owner approves it. If approved, it supersedes that timing in both.
+Status: Rejected for now by the owner on 2026-12-20: accounts and alerts come after the public launch, as ADR-0015 and ADR-0031 say. The design under option 2 is kept as the starting point for that later ADR.
 
 ## Context
 

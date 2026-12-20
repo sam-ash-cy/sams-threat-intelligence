@@ -12,7 +12,7 @@ ADR-0031 lists hosting, rate-limit counts shared between server instances and th
 - **Trusted proxy header:** the client address is read from one configured header, set only by the host's proxy; without that configuration the socket address is used (ADR-0029).
 - **Backups:** a daily `pg_dump` kept for 30 days off the host, and a restore tested before launch and then each quarter.
 - **Monitoring:** `/healthz` (process and database), the Admin's Sources page (ADR-0051), and an alert to the Admin when a Source has been failing for more than a day or the newest Sync is twice its interval old (ADR-0016's stale banner). Logs keep no personal data (ADR-0022).
-- **One launch checklist** in `docs/launch-checklist.md`, built from the ADRs: every Source's terms reviewed (ADR-0043), attribution and notices on the About page (ADR-0014), indexing switched on (ADR-0050), security testing done (ADR-0022), backups restored once, accessibility checked in both modes (ADR-0049), and the shared rate limit and proxy header configured.
+- **One launch checklist** in `docs/launch-checklist.md`, built from the ADRs: every Source's terms reviewed (ADR-0043), attribution and notices on the About page (ADR-0014), indexing switched on (ADR-0050), security testing done (ADR-0022), backups restored once, accessibility checked in light and dark modes (ADR-0016), and the shared rate limit and proxy header configured.
 
 ## Considered options
 

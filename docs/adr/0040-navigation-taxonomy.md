@@ -1,6 +1,6 @@
 # The navigation taxonomy: the brief's sections on top, the requested groups mapped into them
 
-Status: Proposed. The structure is decided by ADR-0039; this ADR decides what goes in it. The exact mapping lands as one reviewable catalog file, and becomes Accepted when the owner has reviewed it.
+Status: Accepted by the owner on 2026-12-20. The structure is decided by ADR-0039; this ADR decides what goes in it. The exact mapping lands as one reviewable catalog file.
 
 ## Context
 
@@ -53,6 +53,6 @@ The brief lists 30 navigation sections; the requested taxonomy has 27 groups, ab
 
 ## Consequences
 
-- The sidebar (ADR-0049) shows the 29 sections and expands to level 2; level 3 lives on section pages.
+- The top bar's Categories menu (ADR-0016) lists the 29 sections from the tree and opens to level 2; level 3 lives on section pages. ADR-0049's sidebar was rejected.
 - Renaming a Category keeps its slug; links and the sitemap stay stable.
 - The mapping file is the place to argue about where a topic belongs, in review, not in code.

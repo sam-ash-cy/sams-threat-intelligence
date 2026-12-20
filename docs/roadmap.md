@@ -2,7 +2,7 @@
 
 From a working vulnerability reader to the product-first intelligence platform of ADR-0038, opened to the public last (ADR-0031). Written 2026-12-20 from `docs/research/` and ADRs 0038 to 0055. Each step is one or more PRs; the ADRs it builds are in brackets. Migrations take the next free number (0010 at the time of writing).
 
-**Status words:** done, next, planned, proposed (waits for an owner decision), deferred.
+**Status words:** done, next, planned, deferred.
 
 ## Done
 
@@ -47,21 +47,19 @@ Steps 9 and 10 can run beside 8.
 
 16. **Admin login** [0015, 0022], then **editors, review queue, `match_decisions`, `failing_since`, audit log** [0051], then **`/suggest`** [0015, 0016].
 
-## Phase 7: Design and navigation
+## Phase 7: Navigation and home page
 
-17. **Prototype** of the navy home and Product pages for owner approval, then tokens, sidebar and home page [0049, proposed]. Can start any time after step 1; doing it before most of phases 3 and 4's pages saves restyling.
+17. **The 29 sections in the top bar's Categories menu, and the product-first home and Product page order**, in ADR-0016's grey look [0040, 0049's page order, 0016]. The navy look and sidebar were rejected. Can start any time after step 1.
 
 ## Phase 8: Threat intelligence reference
 
 18. **ATT&CK and MISP galaxy Sources**, the `dataset` Route, profiles and relations, profile pages, links reviewed in the Admin queue [0052].
 
-## Deferred until the owner decides
+## Deferred
 
-- **AI enrichment** [0053, proposed]: after phases 4 and 6, and a provider ADR.
-- **Optional accounts and alerts** [0054, proposed].
+- **AI enrichment** [0053]: after phases 4 and 6, and a provider ADR.
+- **Accounts and alerts**: after the public launch [0015, 0031]; ADR-0054 is the starting design.
 - **"Is version X affected?"**: needs an ADR superseding ADR-0011, with per-ecosystem range rules.
-- **Zero-day label** [0047, proposed rule].
-- **Commercial use**, which decides some Sources [0043, proposed default].
 - **Later Sources** each with its own ADR: GitHub Releases, package registries, VulnCheck KEV, and only with permission, ransomware.live and abuse.ch aggregates.
 - **STIX export** for analysts.
 
@@ -71,13 +69,11 @@ Steps 9 and 10 can run beside 8.
 20. **Operations** [0055]: shared rate limits in Postgres, trusted proxy header, backups and a restore test, monitoring, the launch checklist.
 21. **Public launch** [0031]: flip indexing on, tick the checklist.
 
-## Decisions waiting for the owner
+## Decisions the owner made (2026-12-20)
 
-Each has a recommended option first.
-
-1. **Commercial use** (ADR-0043): treat the site as possibly commercial and leave out non-commercial Sources, or declare it non-commercial.
-2. **Navigation mapping** (ADR-0040): accept the 29 sections with the groups mapped as in the table, or the 27 groups on top.
-3. **Design** (ADR-0049): approve a navy prototype with dark default and light kept, or stay with ADR-0016.
-4. **Zero-day** (ADR-0047): an Admin label with a vendor or CISA link, or no label.
-5. **Accounts** (ADR-0054): optional accounts before launch, or after it as ADR-0015 says.
-6. **AI** (ADR-0053): after news and the Admin queue, through a provider ADR, or not before launch.
+1. **Commercial use** (ADR-0043): the site is treated as possibly commercial; non-commercial Sources stay out unless their owners agree.
+2. **Navigation** (ADR-0040): the 29 brief sections on top, the 27 groups mapped under them.
+3. **Design** (ADR-0049): keep ADR-0016's grey look and top bar; the navy look and sidebar are rejected.
+4. **Zero-day** (ADR-0047): only an Admin label with a vendor or CISA link.
+5. **Accounts** (ADR-0054): after the public launch.
+6. **AI** (ADR-0053): after news and the Admin queue, through a provider ADR.

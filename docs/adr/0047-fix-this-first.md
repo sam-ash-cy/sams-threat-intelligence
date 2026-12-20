@@ -1,6 +1,6 @@
 # "Fix this first": ranked tiers with the reasons shown, no hidden score
 
-Status: Accepted, except the zero-day label, which is Proposed until the owner agrees the rule. Uses ADR-0044's enrichment, ADR-0033's references, ADR-0045's fixes and ADR-0005's Match tiers.
+Status: Accepted; the owner chose the zero-day rule on 2026-12-20. Uses ADR-0044's enrichment, ADR-0033's references, ADR-0045's fixes and ADR-0005's Match tiers.
 
 ## Context
 
@@ -36,9 +36,9 @@ Within a tier: EPSS (highest first, missing last), then CVSS, then newest. The 0
 
 Severity is not likelihood; EPSS is not exploitation; an Exploit link is not exploitation in the wild; KEV is not every exploited flaw; the latest release is not the fix. The page's "How this is ranked" note says so.
 
-### Zero-day (Proposed)
+### Zero-day
 
-No Source has a zero-day field. Recommended: "Zero-day" is a label the Admin sets on an Advisory, only with a link to a vendor or CISA statement that it was exploited before a fix existed, and shown as "Exploited before a fix (vendor, date)". Nothing sets it automatically. Alternative: no zero-day label at all; the Zero-Day section shows only news.
+No Source has a zero-day field. "Zero-day" is a label the Admin sets on an Advisory, only with a link to a vendor or CISA statement that it was exploited before a fix existed, and shown as "Exploited before a fix (vendor, date)". Nothing sets it automatically, and AI never suggests it as fact (ADR-0053). Having no zero-day label at all was rejected: the Zero-Day section would hold only news.
 
 ## Considered options
 

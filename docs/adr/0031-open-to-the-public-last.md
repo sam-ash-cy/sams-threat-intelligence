@@ -1,6 +1,6 @@
 # Open the site to the public last, after every other decision is built
 
-Status: Accepted. Supersedes the build order in ADR-0015, ADR-0017 and ADR-0018: what they decide stays, only when it is built changes. The work between the scale phase and the launch is ordered in `docs/roadmap.md`; step 4 is detailed by ADR-0055. ADR-0054 proposes moving accounts and alerts before the launch; until it is accepted, the line below stands.
+Status: Accepted. Supersedes the build order in ADR-0015, ADR-0017 and ADR-0018: what they decide stays, only when it is built changes. The work between the scale phase and the launch is ordered in `docs/roadmap.md`; step 4 is detailed by ADR-0055. ADR-0054's proposal to move accounts and alerts before the launch was rejected, so the line below stands.
 
 ADR-0017 and ADR-0018 said the scale phase comes "last, after the public MVP works with a handful of Products". Two things argue against that. The Admin's Catalog editor and approved Suggestions (ADR-0015) need the Catalog in the database (ADR-0017) to have somewhere to write; built on the YAML files first, that work would be thrown away. And the site's purpose is thousands of Products; opening it with a handful would show visitors something it is not.
 

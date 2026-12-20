@@ -1,6 +1,6 @@
 # Each Source records its terms: what may be stored, shown and reused
 
-Status: Accepted, except the commercial-use default, which is Proposed until the owner decides whether the site may ever carry ads or a paid tier. Refines ADR-0014.
+Status: Accepted. Refines ADR-0014. The owner chose the commercial-use rule on 2026-12-20.
 
 ## Context
 
@@ -33,9 +33,9 @@ A Source whose terms are `unknown` or `needs-review` gets the conservative handl
 
 OSV's licence differs per upstream. A table in code maps an OSV ID prefix to its upstream and licence (GHSA, DSA and DLA, USN, RHSA, SUSE, CGA and so on). The Advisory page credits the upstream, and records from an upstream whose `commercial` value the site cannot meet are not stored.
 
-### Commercial use (Proposed)
+### Commercial use
 
-Recommended default: **treat the site as possibly commercial** and leave out `non-commercial` and `permission-required` Sources (Chainguard's OSV records, Malpedia, OTX, ransomware.live, parts of abuse.ch) unless their owners agree. Alternative: declare the site non-commercial for good and use them with attribution.
+**The site is treated as possibly commercial** (it may one day carry ads or a paid tier), so `non-commercial` and `permission-required` Sources (Chainguard's OSV records, Malpedia, OTX, ransomware.live, parts of abuse.ch) are left out unless their owners agree in writing. Declaring the site non-commercial for good was rejected: it would rule out ads or a paid tier later.
 
 ### The About page is generated
 
