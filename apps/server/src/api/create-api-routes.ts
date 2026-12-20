@@ -16,6 +16,8 @@ import {
   searchResponseSchema,
   slugSchema,
   sourceListResponseSchema,
+  statsQuerySchema,
+  statsResponseSchema,
 } from "@sti/core";
 import {
   attributionResponse,
@@ -28,6 +30,7 @@ import {
   readCategoryPage,
   readProductPage,
   readSourceHealth,
+  readWeeklyStats,
   searchCatalogAndAdvisories,
 } from "@sti/db";
 import { readSourcesToRun } from "@sti/sync";
@@ -120,6 +123,14 @@ export function createApiRoutes(
     const { q } = readQuery(c, searchQuerySchema);
     return c.json(searchResponseSchema.encode(await searchCatalogAndAdvisories(db, q)));
   });
+
+  api.get("/stats", async (c) =>
+    c.json(
+      statsResponseSchema.encode(
+        await readWeeklyStats(db, readQuery(c, statsQuerySchema), new Date()),
+      ),
+    ),
+  );
 
   api.get("/sources", async (c) => {
     const [health, attributionFor] = await Promise.all([

@@ -14,6 +14,7 @@ export * from "./catalog/search-catalog-and-advisories.ts";
 export * from "./claim-pglite-data-dir.ts";
 export * from "./open-db.ts";
 export * as schema from "./schema.ts";
+export * from "./stats/read-weekly-stats.ts";
 export * from "./sync/read-catalog-feeds.ts";
 export * from "./sync/read-catalog-identifiers.ts";
 export * from "./sync/read-catalog-watch-all.ts";

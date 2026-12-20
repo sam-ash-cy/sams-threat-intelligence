@@ -12,6 +12,7 @@ export * from "./api/catalog-api.ts";
 export * from "./api/page-cursor.ts";
 export * from "./api/search-api.ts";
 export * from "./api/source-api.ts";
+export * from "./api/stats-api.ts";
 export * from "./catalog/catalog-file-schema.ts";
 export * from "./catalog/validate-catalog.ts";
 export * from "./config/load-env.ts";

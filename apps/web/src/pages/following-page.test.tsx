@@ -28,6 +28,7 @@ describe("Following", () => {
     const app = renderAppAt("/following", api);
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/advisories?product=php,wordpress");
+    expect(app.requests).toContain("/api/stats?product=php,wordpress");
     act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow php" })));
     expect(app.queryByRole("button", { name: "Unfollow php" })).toBeNull();
   });

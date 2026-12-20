@@ -7,6 +7,7 @@ import {
   CISA_KEV_CATALOG_LIST_ID,
   feedSourceId,
   type Route,
+  statsResponseSchema,
 } from "@sti/core";
 import {
   loadCatalog,
@@ -490,6 +491,24 @@ describe("GET /api/search", () => {
   test("needs a short q", async () => {
     await expectInvalid("/api/search", ["q"]);
     await expectInvalid("/api/search?q=%20", ["q"]);
+  });
+});
+
+describe("GET /api/stats", () => {
+  test("returns 12 weekly counts per tile, ending now", async () => {
+    const before = Date.now();
+    const { status, headers, body } = await get("/api/stats?product=php,wordpress");
+    expect(status).toBe(200);
+    expect(headers.get("Cache-Control")).toContain("max-age=60");
+    const stats = statsResponseSchema.parse(body);
+    expect(stats.to.getTime()).toBeGreaterThanOrEqual(before);
+    for (const tile of [stats.newAdvisories, stats.critical, stats.exploited, stats.bulletins]) {
+      expect(tile).toHaveLength(12);
+    }
+  });
+
+  test("refuses invalid queries", async () => {
+    expect((await get("/api/stats?product=Not%20A%20Slug")).status).toBe(400);
   });
 });
 

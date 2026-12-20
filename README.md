@@ -113,6 +113,7 @@ apps/
     src/ui/severity-badge.tsx       severity as a shape and a word, never colour alone; the Bulletin label
     src/ui/exploited-badge.tsx      the Exploited pill
     src/ui/source-status.tsx        a Source's health as a shape and a word
+    src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
     src/ui/follow-button.tsx        Follow / Unfollow, also on the `f` key
     src/ui/page-tabs.tsx            tabs kept in the URL's `tab` field
@@ -139,6 +140,7 @@ packages/
       catalog-api.ts                  the Category list and page, the Product page
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
+      stats-api.ts                    the stat tiles' 12 weekly counts
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake
@@ -205,6 +207,7 @@ packages/
     src/advisories/read-advisory-list.ts        the latest matched Advisories, filtered, by cursor page (/api/advisories)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
+    src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
     src/catalog/read-catalog-pages.ts           the Category list and page, the Product page
     src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
