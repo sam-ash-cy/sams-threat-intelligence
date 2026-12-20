@@ -1,11 +1,16 @@
+export * from "./advisories/read-advisory-list.ts";
+export * from "./advisories/read-advisory-page.ts";
 export * from "./advisories/read-catalog-match-index.ts";
 export * from "./advisories/read-latest-kev-catalog.ts";
 export * from "./advisories/read-records-to-merge.ts";
 export * from "./advisories/rebuild-advisories.ts";
 export * from "./advisories/save-matches.ts";
 export * from "./advisories/save-merged-advisories.ts";
+export * from "./bulletins/read-bulletin-list.ts";
 export * from "./catalog/load-catalog-into-db.ts";
 export * from "./catalog/read-catalog-file.ts";
+export * from "./catalog/read-catalog-pages.ts";
+export * from "./catalog/search-catalog-and-advisories.ts";
 export * from "./claim-pglite-data-dir.ts";
 export * from "./open-db.ts";
 export * as schema from "./schema.ts";

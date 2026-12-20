@@ -145,6 +145,7 @@ export const githubAdvisoriesSource: Source = {
     homepage: "https://github.com/advisories",
     termsUrl: "https://github.com/github/advisory-database/blob/main/LICENSE.md",
     licence: "CC BY 4.0",
+    recordUrl: (id) => `https://github.com/advisories/${encodeURIComponent(id)}`,
   },
   async *sync({ cursor, request, hasKey, now }) {
     const saved = cursorSchema.safeParse(cursor);

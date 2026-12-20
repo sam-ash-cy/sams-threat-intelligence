@@ -14,7 +14,7 @@ describe("advisoryListQuerySchema", () => {
       exploited: "true",
       product: "php,wordpress",
       publishedFrom: "2026-12-01",
-      publishedTo: "2026-12-19T12:00:00Z",
+      publishedTo: "2026-12-19",
       cursor,
       limit: "10",
     });
@@ -23,7 +23,7 @@ describe("advisoryListQuerySchema", () => {
       exploited: true,
       product: ["php", "wordpress"],
       publishedFrom: new Date("2026-12-01T00:00:00Z"),
-      publishedTo: new Date("2026-12-19T12:00:00Z"),
+      publishedTo: new Date("2026-12-19T23:59:59.999Z"),
       cursor: { publishedAt: new Date("2026-12-01T00:00:00Z"), id: 7 },
       limit: 10,
     });

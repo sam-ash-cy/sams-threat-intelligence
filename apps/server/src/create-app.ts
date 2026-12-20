@@ -1,7 +1,8 @@
 import type { Database } from "@sti/db";
-import { readSourceHealth } from "@sti/db";
+import { registeredAdvisoryDraftReaders } from "@sti/sync";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
+import { apiErrorResponse, createApiRoutes, InvalidRequestError } from "./api/create-api-routes.ts";
 import { renderCatalogOverviewPage } from "./pages/catalog-overview-page.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
 
@@ -11,7 +12,7 @@ import { readCatalogOverview } from "./read-catalog-overview.ts";
  *
  *   GET /             catalog overview page (placeholder until apps/web exists)
  *   GET /api/catalog  the same data as JSON
- *   GET /api/sources  each Source's health and last Sync (ADR-0008)
+ *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
  */
 export function createApp(db: Database) {
@@ -39,14 +40,25 @@ export function createApp(db: Database) {
 
   app.get("/api/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
-  app.get("/api/sources", async (c) => c.json({ sources: await readSourceHealth(db) }));
+  app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders()));
 
   app.get("/", async (c) => c.html(renderCatalogOverviewPage(await readCatalogOverview(db))));
 
+  const isApi = (path: string) => path === "/api" || path.startsWith("/api/");
+
+  app.notFound((c) =>
+    isApi(c.req.path) ? apiErrorResponse(c, 404, "not-found") : c.text("Not found", 404),
+  );
+
   // Never send stack traces or internals to the browser (ADR-0022).
   app.onError((error, c) => {
+    if (error instanceof InvalidRequestError) {
+      return apiErrorResponse(c, 400, "invalid-request", error.fields);
+    }
     console.error(error);
-    return c.text("Internal server error", 500);
+    return isApi(c.req.path)
+      ? apiErrorResponse(c, 500, "internal-error")
+      : c.text("Internal server error", 500);
   });
 
   return app;
