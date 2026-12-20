@@ -415,7 +415,28 @@ describe("dates, affected Products and references", () => {
       },
       { sourceId: "cve-list", identifier: cveName("Laravel", "Framework"), versions: null },
     ] as typeof advisory.affected);
-    expect(advisory.references).toEqual(["https://example.com/a"]);
+    expect(advisory.references).toEqual([{ url: "https://example.com/a", type: "other" }]);
+  });
+
+  test("a reference in several Sources is listed once, with the strongest type any gives it", () => {
+    const merged = only([
+      aDraft("cve-record")
+        .withAliases("CVE-1999-0001")
+        .withReferences({ url: "https://a.test/fix", type: "advisory" }, "https://a.test/poc")
+        .build(),
+      aDraft("osv")
+        .withAliases("CVE-1999-0001")
+        .withReferences(
+          "https://a.test/fix",
+          { url: "https://a.test/fix", type: "patch" },
+          { url: "https://a.test/poc", type: "exploit" },
+        )
+        .build(),
+    ]);
+    expect(merged.references).toEqual([
+      { url: "https://a.test/fix", type: "patch" },
+      { url: "https://a.test/poc", type: "exploit" },
+    ]);
   });
 });
 

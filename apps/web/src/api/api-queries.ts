@@ -5,6 +5,7 @@ import {
   bulletinListResponseSchema,
   categoryListResponseSchema,
   categoryPageResponseSchema,
+  productListResponseSchema,
   productPageResponseSchema,
   searchResponseSchema,
   sourceListResponseSchema,
@@ -34,6 +35,19 @@ export const useProduct = (slug: string) =>
   useQuery({
     queryKey: ["product", slug],
     queryFn: () => readApi(`/api/products/${seg(slug)}`, productPageResponseSchema),
+  });
+
+/** Some Products' names by slug; a slug not in the Catalog is left out of the answer. */
+export const useProductList = (slugs: readonly string[]) =>
+  useQuery({
+    queryKey: ["products", slugs.join(",")],
+    queryFn: () =>
+      readApi(
+        "/api/products",
+        productListResponseSchema,
+        new URLSearchParams({ slug: slugs.join(",") }),
+      ),
+    enabled: slugs.length > 0,
   });
 
 export const useAdvisory = (id: string) =>

@@ -3,9 +3,10 @@ import {
   type CategoryPageResponse,
   describeIdentifier,
   type Identifier,
+  type ProductListResponse,
   type ProductPageResponse,
 } from "@sti/core";
-import { asc, count, eq } from "drizzle-orm";
+import { asc, count, eq, inArray } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { categories, identifiers, productCategories, productFeeds, products } from "../schema.ts";
 
@@ -41,6 +42,19 @@ export async function readCategoryPage(
     .where(eq(productCategories.categoryId, category.id))
     .orderBy(asc(products.name));
   return { slug: category.slug, name: category.name, products: items };
+}
+
+/** The Products with these slugs, by name. Slugs not in the Catalog are left out. */
+export async function readProductList(
+  db: Database,
+  slugs: readonly string[],
+): Promise<ProductListResponse> {
+  const items = await db
+    .select({ slug: products.slug, name: products.name })
+    .from(products)
+    .where(inArray(products.slug, [...slugs]))
+    .orderBy(asc(products.name));
+  return { items };
 }
 
 /** One Product with its Categories, Identifiers and feeds, or null when there is none. */

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AdvisoryDraftReader, AffectedProduct } from "../../../merge/advisory-draft.ts";
+import { referenceTypeFromTags } from "../../../merge/advisory-reference.ts";
 import type { JsonValue } from "../../source.ts";
 import { parseSourceDate } from "../read-source-fields.ts";
 import { OSV_SOURCE_ID } from "./osv-source.ts";
@@ -27,7 +28,9 @@ const osvSchema = z.looseObject({
       }),
     )
     .nullish(),
-  references: z.array(z.looseObject({ url: z.string() })).nullish(),
+  references: z
+    .array(z.looseObject({ url: z.string(), type: z.string().optional().catch(undefined) }))
+    .nullish(),
 });
 
 export const osvAdvisoryDraftReader: AdvisoryDraftReader = {
@@ -60,7 +63,10 @@ export const osvAdvisoryDraftReader: AdvisoryDraftReader = {
               },
             ],
       ),
-      references: (osv.references ?? []).map((r) => r.url),
+      references: (osv.references ?? []).map((r) => ({
+        url: r.url,
+        type: referenceTypeFromTags(r.type === undefined ? [] : [r.type]),
+      })),
     };
   },
 };

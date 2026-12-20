@@ -1,6 +1,7 @@
 import {
   type AdvisoryDraftReader,
   type AdvisoryPageResponse,
+  type AdvisoryReference,
   type AdvisorySourceRecordsResponse,
   type AliasKind,
   type CvssVersion,
@@ -8,6 +9,7 @@ import {
   describeIdentifier,
   fitAdvisoryDraftToLimits,
   type Identifier,
+  mergeReferences,
   parseAlias,
   type SourceAttribution,
 } from "@sti/core";
@@ -64,7 +66,7 @@ export async function readAdvisoryPage(
 
   const readers = new Map(sources.readers.map((r) => [r.sourceId, r]));
   const scores: AdvisoryPageResponse["scores"] = [];
-  const references = new Set<string>();
+  const referenceLists: AdvisoryReference[][] = [];
   for (const record of recordRows) {
     const draft = readDraft(readers.get(record.sourceId), record);
     if (draft === null) continue;
@@ -72,7 +74,7 @@ export async function readAdvisoryPage(
       scores.push({ sourceId: record.sourceId, ...s, fromCveRecord: s.fromCveRecord === true });
     }
     // Shown as links, so only http(s): never `javascript:` or `data:` (ADR-0022).
-    for (const url of draft.references) if (/^https?:\/\//i.test(url)) references.add(url);
+    referenceLists.push(draft.references.filter((r) => /^https?:\/\//i.test(r.url)));
   }
 
   return {
@@ -95,7 +97,8 @@ export async function readAdvisoryPage(
       ...identifierLabel(a.identifier),
       versions: a.versions,
     })),
-    references: [...references],
+    // Typed as the merge types them: the strongest type any Source gives (ADR-0033).
+    references: mergeReferences(...referenceLists),
     products: productRows.map((p) => ({
       slug: p.slug,
       name: p.name,

@@ -47,8 +47,13 @@ describe("checkAdvisoryDraft", () => {
     ],
     ["an unknown field", (d) => ({ ...d, exploited: true }), "has unexpected fields"],
     [
+      "an unknown reference type",
+      (d) => ({ ...d, references: [{ url: "https://x.test", type: "fix" }] }),
+      `invalid "references.0.type"`,
+    ],
+    [
       "too many references",
-      (d) => ({ ...d, references: Array(1_001).fill("https://x.test") }),
+      (d) => ({ ...d, references: Array(1_001).fill({ url: "https://x.test", type: "other" }) }),
       `invalid "references"`,
     ],
     ["an overlong title", (d) => ({ ...d, title: "x".repeat(2_001) }), `invalid "title"`],
@@ -120,10 +125,10 @@ describe("fitAdvisoryDraftToLimits", () => {
         ...many(L.affected, (i) => String(i)).map((_, i) => cpe(i + 1)),
       ],
       references: [
-        "https://e.x/1",
-        "https://e.x/1",
-        `https://e.x/${"r".repeat(L.referenceLength)}`,
-        ...many(L.references, (i) => `https://e.x/${i}`),
+        { url: "https://e.x/1", type: "other" as const },
+        { url: " https://e.x/1", type: "patch" as const },
+        { url: `https://e.x/${"r".repeat(L.referenceLength)}`, type: "other" as const },
+        ...many(L.references, (i) => ({ url: `https://e.x/${i}`, type: "other" as const })),
       ],
     };
     const fitted = checkAdvisoryDraft(fitAdvisoryDraftToLimits(big), "nvd");
@@ -135,7 +140,11 @@ describe("fitAdvisoryDraftToLimits", () => {
     expect(fitted.affected).toHaveLength(L.affected);
     expect(fitted.affected[1]).toEqual(cpe(1));
     expect(fitted.references).toHaveLength(L.references);
-    expect(fitted.references.slice(0, 2)).toEqual(["https://e.x/1", "https://e.x/0"]);
+    // A URL listed twice keeps its strongest type.
+    expect(fitted.references.slice(0, 2)).toEqual([
+      { url: "https://e.x/1", type: "patch" },
+      { url: "https://e.x/0", type: "other" },
+    ]);
   });
 
   test("leaves a draft within the limits as it is", () => {

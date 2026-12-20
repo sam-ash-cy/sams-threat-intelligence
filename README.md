@@ -87,7 +87,7 @@ apps/
   web/                            the website, React + Vite (ADR-0016); reads only our own /api
     index.html, vite.config.ts      the page shell and the build (`bun run web:dev`, `bun run web:build`)
     src/main.tsx                    starts the app: theme, TanStack Query cache, router
-    src/app-router.tsx              every page and its URL filters (TanStack Router), the layout and j/k keys
+    src/app-router.tsx              every page and its URL filters (TanStack Router), each page's code loaded on first visit, the layout and j/k keys
     src/styles.css                  the visual system: colour tokens for light and dark, fonts, focus ring
     src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
@@ -95,7 +95,7 @@ apps/
     src/following/following-store.ts  the Products a Visitor Follows, in localStorage; export and import
     src/pages/latest-page.tsx       / : the latest Advisories with filters
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
-    src/pages/following-page.tsx    /following: the followed Products, export/import, and their Advisories
+    src/pages/following-page.tsx    /following: the followed Products by name, export/import, and their Advisories
     src/pages/categories-page.tsx   /categories: every Category as a card
     src/pages/category-page.tsx     /categories/:slug: Product chips, Advisories and Bulletins tabs
     src/pages/product-page.tsx      /products/:slug: header, Follow, Advisories, Bulletins and Coverage tabs
@@ -131,13 +131,14 @@ packages/
       advisory.ts                     Advisory, Alias (CVE/GHSA ids), Severity, Match, Bulletin
       source.ts                       Source Routes, Source Records, Coverage
       slug.ts                         turns a name into a URL-safe slug
+    src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
-      catalog-api.ts                  the Category list and page, the Product page
+      catalog-api.ts                  the Category list and page, Products by slug, the Product page
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
@@ -209,7 +210,7 @@ packages/
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
-    src/catalog/read-catalog-pages.ts           the Category list and page, the Product page
+    src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page
     src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
@@ -251,7 +252,7 @@ Dockerfile, compose.yaml          run the site and Postgres locally in Docker
 
 ## Merging and matching: what an adapter provides
 
-The merge never reads raw payloads. A Source whose records are vulnerabilities also exports an `AdvisoryDraftReader` (`packages/core/src/merge/advisory-draft.ts`): `{ sourceId, origin, read(record) }`, where `read` turns one stored payload into an `AdvisoryDraft` (aliases, title, description, CVSS scores, dates, KEV date, affected Identifiers with versions as published, reference links), or `null` for a withdrawn or rejected record. Add it to `registeredAdvisoryDraftReaders()` in `@sti/sync`. The KEV adapter's catalog list record (`kev-catalog-cve-list`) is not an Advisory record: the rebuild reads it separately, and a CVE is Exploited only while that list names it. ADR-0026 lists every field and the merge and match rules; each adapter's reader sits beside it as `<adapter>-advisory-draft-reader.ts`.
+The merge never reads raw payloads. A Source whose records are vulnerabilities also exports an `AdvisoryDraftReader` (`packages/core/src/merge/advisory-draft.ts`): `{ sourceId, origin, read(record) }`, where `read` turns one stored payload into an `AdvisoryDraft` (aliases, title, description, CVSS scores, dates, KEV date, affected Identifiers with versions as published, reference links typed with `referenceTypeFromTags`), or `null` for a withdrawn or rejected record. Add it to `registeredAdvisoryDraftReaders()` in `@sti/sync`. The KEV adapter's catalog list record (`kev-catalog-cve-list`) is not an Advisory record: the rebuild reads it separately, and a CVE is Exploited only while that list names it. ADR-0026 lists every field and the merge and match rules; each adapter's reader sits beside it as `<adapter>-advisory-draft-reader.ts`.
 
 ## Where to start reading
 
@@ -263,9 +264,9 @@ The merge never reads raw payloads. A Source whose records are vulnerabilities a
 
 The site opens to the public last, once every other decision is built (ADR-0031).
 
-1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. ADRs 0001 to 0014 and 0019 to 0030.
+1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. ADRs 0001 to 0014, 0019 to 0030 and 0033.
    - **Waves 1 to 4 (done):** foundations, the Sync runner, the real Sources, merging and matching, the public read API, the website and its stat tiles.
-   - **Next:** each Product's Source coverage, typed references (Advisory, Patch, Exploit, Other), Product names on Following, the website split per page, and known bugs.
+   - **Next:** each Product's Source coverage, Product names on Following, the website split per page, and known bugs.
 2. **Scale phase:** thousands of Products. The Catalog moves into the database (ADR-0017), then Sources sync in bulk and match locally (ADR-0018).
 3. **Admin and Suggestions:** the Admin login, `/admin` and `/suggest` (ADRs 0015, 0016, 0022), writing to the Catalog in the database.
 4. **Public MVP, last:** hosting, shared rate-limit counts, the trusted proxy header, and the site opens to everyone with no accounts (ADR-0015).

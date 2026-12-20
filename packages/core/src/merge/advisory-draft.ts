@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Identifier } from "../domain/identifier.ts";
 import type { JsonValue } from "../sources/source.ts";
+import { type AdvisoryReference, mergeReferences, REFERENCE_TYPES } from "./advisory-reference.ts";
 
 /**
  * The Advisory draft: what one stored Source Record says about one
@@ -80,8 +81,11 @@ export interface AdvisoryDraft {
   /** When CISA added it to KEV. Read only from `kev` readers; ignored from any other origin. */
   readonly exploitedAt: Date | null;
   readonly affected: readonly AffectedProduct[];
-  /** Reference links. WordPress plugin and theme slugs are read from these (ADR-0005). */
-  readonly references: readonly string[];
+  /**
+   * Reference links, each typed from the Source's own tags, else Other
+   * (ADR-0033). WordPress plugin and theme slugs are read from these (ADR-0005).
+   */
+  readonly references: readonly AdvisoryReference[];
 }
 
 /** A stored Source Record, as a reader receives it. */
@@ -184,7 +188,11 @@ const advisoryDraftSchema = z.strictObject({
       }),
     )
     .max(L.affected),
-  references: z.array(z.string().max(L.referenceLength)).max(L.references),
+  references: z
+    .array(
+      z.strictObject({ url: z.string().max(L.referenceLength), type: z.enum(REFERENCE_TYPES) }),
+    )
+    .max(L.references),
 });
 
 export class InvalidAdvisoryDraftError extends Error {
@@ -239,7 +247,12 @@ export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
       draft.affected.filter((a) => affectedIdentifierSchema.safeParse(a.identifier).success),
       (a) => JSON.stringify(a),
     ).slice(0, L.affected),
-    references: shortStrings(draft.references, L.referenceLength, L.references),
+    // A URL listed twice keeps its strongest type (ADR-0033).
+    references: mergeReferences(
+      draft.references
+        .map((r) => ({ ...r, url: r.url.trim() }))
+        .filter((r) => r.url !== "" && r.url.length <= L.referenceLength),
+    ).slice(0, L.references),
   };
 }
 
