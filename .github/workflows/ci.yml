@@ -150,7 +150,9 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:3000/health
           curl --fail --silent --show-error http://127.0.0.1:3000/api/catalog | grep -q '"WordPress"'
           curl --fail --silent --show-error http://127.0.0.1:3000/ | grep -q '<li>WordPress</li>'
-          curl --fail --silent --show-error http://127.0.0.1:3000/api/sources | grep -q '"sources"'
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/sources | grep -q '"items"'
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/categories | grep -q '"productCount"'
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/advisories | grep -q '"nextCursor"'
       - name: Show logs on failure
         if: failure()
         run: docker compose logs
