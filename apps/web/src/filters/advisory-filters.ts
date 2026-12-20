@@ -48,8 +48,12 @@ export function advisoryListParams(
   if (filters.exploited) params.set("exploited", "true");
   if (filters.published) {
     const days = PUBLISHED_WINDOWS[filters.published];
-    // Rounded to the minute, so re-renders keep the same query (and cache key).
-    const from = Math.floor(now / 60_000) * 60_000 - days * 24 * 3600 * 1000;
+    // Rounded down to the hour, so re-renders keep the same query (and cache key)
+    // and a list grown with "Show more" is not reset.
+    // shortcut: the key still changes once an hour, resetting a long-open list; keep the
+    // window's start in the URL if that bites.
+    const hour = 3_600_000;
+    const from = Math.floor(now / hour) * hour - days * 24 * hour;
     params.set("publishedFrom", new Date(from).toISOString());
   }
   if (filters.category) params.set("category", filters.category);

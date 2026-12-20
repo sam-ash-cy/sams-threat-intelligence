@@ -40,6 +40,27 @@ describe("Product page", () => {
     await waitFor(() => expect(button.getAttribute("aria-pressed")).toBe("false"));
   });
 
+  test("Follow says why when the browser blocks site storage, instead of doing nothing", async () => {
+    const app = renderAppAt("/products/php", api);
+    const button = await app.findByRole("button", { name: "Follow PHP" });
+    const original = window.localStorage;
+    const blocked = () => {
+      throw new Error("SecurityError");
+    };
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: { getItem: blocked, setItem: blocked, clear: () => {} },
+    });
+    try {
+      fireEvent.click(button);
+      expect(await app.findByText(/does not let the site save/)).toBeTruthy();
+      fireEvent.keyDown(document.body, { key: "f" });
+      expect(app.getByRole("status").textContent).toContain("does not let the site save");
+    } finally {
+      Object.defineProperty(window, "localStorage", { configurable: true, value: original });
+    }
+  });
+
   test("the Coverage tab lists each Source's health in a table with headers", async () => {
     const app = renderAppAt("/products/php?tab=coverage", api);
     expect(await app.findByRole("columnheader", { name: "Status" })).toBeTruthy();

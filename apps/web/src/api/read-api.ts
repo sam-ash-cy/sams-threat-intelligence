@@ -53,8 +53,10 @@ export const RATE_LIMITED_MESSAGE = "Too many requests, try again in a moment.";
 
 /**
  * TanStack Query's retry rule: up to 3 retries, as by default, but none after
- * a 429, since retrying at once only makes the limit last longer.
+ * a 4xx. Asking again cannot fix a missing page or a bad request, and after a
+ * 429 it only makes the limit last longer.
  */
 export function shouldRetry(failureCount: number, error: unknown): boolean {
-  return failureCount < 3 && !isRateLimited(error);
+  const refused = error instanceof ApiRequestError && error.status >= 400 && error.status < 500;
+  return failureCount < 3 && !refused;
 }

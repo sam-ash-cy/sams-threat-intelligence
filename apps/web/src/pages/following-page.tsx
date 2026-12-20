@@ -62,7 +62,13 @@ export function FollowingPage() {
                 <button
                   type="button"
                   aria-label={`Unfollow ${slug}`}
-                  onClick={() => unfollowProduct(slug)}
+                  onClick={() => {
+                    try {
+                      unfollowProduct(slug);
+                    } catch (error) {
+                      setMessage(error instanceof Error ? error.message : "Could not unfollow.");
+                    }
+                  }}
                   className="grid size-6 place-items-center text-text-secondary"
                 >
                   ×
