@@ -22,6 +22,10 @@ _Avoid_: Wildcard, catch-all
 The full set of Products and Categories being watched. It lives in the database; catalog YAML files are only for import and export.
 _Avoid_: Watchlist, config
 
+**Vendor**:
+The company or project that makes a Product, such as Microsoft, Cisco or the PHP Group. Curated by the Admin; not used for matching (ADR-0060). Planned.
+_Avoid_: Manufacturer, publisher (a publisher is who wrote a Bulletin or feed)
+
 **Identifier**:
 A precise name for a Product in an outside system: a package (ecosystem plus name), a CPE, a WordPress plugin or theme slug, a GitHub repository, or a vendor and product name pair as written in CVE records.
 _Avoid_: Key, ID on its own
@@ -71,7 +75,7 @@ What fills a Category's main list: its Products, a saved Advisory filter, its ow
 _Avoid_: Type, template
 
 **Section**:
-A top-level Category shown in the navigation sidebar (ADR-0040). Planned.
+A top-level Category, marked as a section, shown in the top bar's Categories menu and on `/categories` (ADR-0039, ADR-0040). Planned.
 _Avoid_: Division, menu
 
 **Release**:

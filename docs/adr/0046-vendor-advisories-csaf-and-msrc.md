@@ -16,7 +16,7 @@ The brief asks for vendor patches and advisories. OSV already carries Debian, Ub
   - CVSS scores are kept on the Source Record and shown; they do not change severity precedence (ADR-0007) unless a later ADR says so.
 - **Start with providers OSV lacks:** Cisco, Siemens and CISA ICS. Red Hat and SUSE CSAF only if they add something OSV does not (remediations, product names).
 - **MSRC** gets its own adapter for the CVRF API's monthly documents: one request for the update list, then only new or changed months.
-- **Matches on** (ADR-0034): `cpe` and `package` for CSAF; `cpe` for MSRC, through the CPEs it lists.
+- **Matches on** (ADR-0034): `cpe` and `package` for CSAF; for MSRC, a new `msrc-product` Identifier: MSRC's CVRF names products by `FullProductName` only, with no CPEs, so the Catalog gives each Microsoft Product the exact MSRC names that mean it, compared after the same normalising as the name tier (ADR-0005). Check the CVRF format when building; until a Product has such an Identifier, Coverage does not list MSRC for it.
 
 ## Considered options
 

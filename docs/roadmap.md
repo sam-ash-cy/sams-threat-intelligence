@@ -1,6 +1,6 @@
 # Roadmap
 
-From a working vulnerability reader to the product-first intelligence platform of ADR-0038, opened to the public last (ADR-0031). Written 2026-12-20 from `docs/research/` and ADRs 0038 to 0059. Each step is one or more PRs; the ADRs it builds are in brackets. Migrations take the next free number (0010 at the time of writing).
+From a working vulnerability reader to the product-first intelligence platform of ADR-0038, opened to the public last (ADR-0031). Written 2026-12-20 from `docs/research/` and ADRs 0038 to 0061. Each step is one or more PRs; the ADRs it builds are in brackets. Migrations take the next free number (0010 at the time of writing).
 
 **Status words:** done, next, planned, deferred.
 
@@ -9,11 +9,30 @@ From a working vulnerability reader to the product-first intelligence platform o
 - Foundations, Sources, merging and matching, the read API and website, stats, typed references, Coverage (ADR-0001 to 0035).
 - **Scale phase:** the Catalog in the database (ADR-0036, PR #17) and bulk Syncs (ADR-0037, PR #18).
 
+## Waves
+
+The phases below say what is built; the waves say when. Sessions in a wave run in parallel, one PR each, and the owner merges. Migration numbers are claimed in merge order, so the ones shown can shift.
+
+| Wave             | Sessions                                                                                                                                                                                                                                                                                                                                                                                         | Needs                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| **A** (running)  | A1 Category tree [0039, migration 0010] · A2 Source terms [0043] · A3 UI tokens and primitives [0056]                                                                                                                                                                                                                                                                                            | —                                      |
+| **B**            | B1 taxonomy file [0040] · B2 CWE, CVSS vector, SSVC, KEV ransomware use [0044, 0011] · B3 EPSS [0044, 0012] · B4 header, footer freshness, filters [0057] · B5 page states and responsive rules [0058] · **B6 Vendors and `catalog:gaps` [0060]**                                                                                                                                                | A1 for B1; A2 for B3; A3 for B4 and B5 |
+| **C**            | C1 CWE and CAPEC catalogues and the filter compiler [0041, 0044] · C2 Fix this first [0047] · C3 endoflife.date [0045] · C4 CSAF and MSRC [0046] · **C5 Catalog growth 1: vendors, languages, operating systems, databases, web servers, browsers and desktop [0061]** · **C6 Catalog growth 2: cloud and containers, network and infrastructure, security products, IoT and industrial [0061]** | B1, B2, B3; B6 for C5 and C6           |
+| **D**            | D1 Product page [0059] · D2 Advisory page [0059] · **D3 Catalog growth 3: frameworks and libraries, packages by ecosystem, CMS and web apps [0061]** · D4 Vendor page [0060, 0059]                                                                                                                                                                                                               | C                                      |
+| **E**            | E1 Category feeds, official first [0042] · E2 Breaking strip, publisher labels, news per CVE [0042] · E3 search [0048] · E4 Latest, Categories and Category pages [0059] · E5 Following (with Vendors) and About pages [0059, 0060]                                                                                                                                                              | D; E1 before E2 and E3                 |
+| **F**            | F1 Admin login → F2 editors, review queue, audit log [0051] → F3 `/suggest`                                                                                                                                                                                                                                                                                                                      | E                                      |
+| **G**            | G1 ATT&CK and MISP profiles [0052] → G2 profile pages and reviewed links                                                                                                                                                                                                                                                                                                                         | F2 for G2                              |
+| **H** (optional) | H0 AI provider ADR → H1 AI suggestions [0053]                                                                                                                                                                                                                                                                                                                                                    | E, F                                   |
+| **I**            | I1 SEO [0050] · I2 operations [0055] · I3 launch checklist [0055, 0043]                                                                                                                                                                                                                                                                                                                          | everything above                       |
+| **Launch**       | Switch indexing on, tick the checklist [0031]                                                                                                                                                                                                                                                                                                                                                    | I                                      |
+
+The longest chain is A1 → B1 and B2 → C1 and C2 → D1 → E → F → I → launch. Catalog growth (C5, C6, D3) is what turns the site from 9 Products into about 2,000, so it starts as soon as Vendors exist.
+
 ## Phase 1: Categories as a tree (next)
 
 1. **Category tree and kinds** [0039]: migration for kind, SEO fields, icon, active and featured, `category_parents`, `category_related`; depth and cycle checks in core; catalog file keys; API fields; section and Category pages per kind. Existing Categories stay as `products`.
 2. **Source terms** [0043]: `terms` on every Source, the OSV upstream table, the generated About page. Small, and every later Source needs it.
-3. **Taxonomy file** [0040]: `catalog/taxonomy.yaml` with the 29 sections and the mapped groups, seeded inactive until filled. Owner reviews the mapping.
+3. **Taxonomy file** [0040]: `catalog/taxonomy.yaml` with the 29 sections and the mapped groups, seeded inactive until filled, with slug, name, kind, section and parents only; filters are added in step 7 and feeds in step 12, once their schemas exist. Owner reviews the mapping.
 
 ## Phase 1b: Shared UI foundation (beside phase 1)
 
@@ -23,9 +42,14 @@ UI-3. **States** [0058]: the full state set, no silent `null`s, the Bulletins ta
 
 Only the web app changes, so this runs in parallel with phase 1.
 
+## Phase 1c: Vendors and Catalog growth
+
+- **Vendors** [0060]: `vendors`, `vendor_names`, `products.vendor_id`, catalog keys, `catalog:gaps`, the Vendor API and page, Following a Vendor.
+- **Catalog growth** [0061]: about 2,000 Products and 300 Vendors in domain files, each Product with a verified exact or name Identifier, imported with `catalog:load`, in three batches (C5, C6, D3).
+
 ## Phase 2: Advisory enrichment and filter Categories
 
-4. **CWE, CVSS vector, Vulnrichment SSVC, KEV ransomware use** from records already stored, via rebuild [0044].
+4. **CWE, CVSS vector, Vulnrichment SSVC, KEV ransomware use, and `has_exploit_reference`,** from records already stored, via rebuild [0044, 0047].
 5. **CWE and CAPEC catalogues** as a reference Source [0044].
 6. **EPSS daily file** as a new Source [0044].
 7. **Advisory-filter compiler** and the weakness, exploitation and severity Categories switched on [0041].
@@ -34,7 +58,7 @@ Steps 4 to 6 can run in parallel.
 
 ## Phase 3: Product intelligence and Fix this first
 
-8. **Fix this first** per Product, per Category and over the Following list, with `has_exploit_reference` [0047].
+8. **Fix this first** per Product, per Category and over the Following list [0047].
 9. **endoflife.date** lifecycle and the `endoflife-date` Identifier kind [0045].
 10. **Generic CSAF adapter** (Cisco, Siemens, CISA ICS) and **MSRC** [0046].
 11. **Product page rework:** status, fixes, lifecycle, per-Product stats (per year, severity, share Exploited).
