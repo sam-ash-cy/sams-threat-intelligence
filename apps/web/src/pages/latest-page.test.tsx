@@ -8,6 +8,7 @@ import {
   bulletinListWire,
   categoriesWire,
   sourcesWire,
+  statsWire,
 } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
@@ -34,9 +35,27 @@ const api = {
   "/api/bulletins": bulletinListWire([aBulletin()]),
   "/api/categories": categoriesWire([{ slug: "cms", name: "CMS", productCount: 2 }]),
   "/api/sources": sourcesWire(),
+  "/api/stats": statsWire(),
 };
 
 describe("Latest", () => {
+  test("stat tiles show the last 7 days, the change and a 12-week sparkline", async () => {
+    const app = renderAppAt("/", api);
+    const tiles = await app.findByRole("region", { name: "Last 7 days" });
+    await within(tiles).findByText("+3 vs the 7 days before");
+    expect(within(tiles).getAllByText("Same as the 7 days before")).toHaveLength(2);
+    const spark = within(tiles).getByRole("img", { name: /^New Advisories per week/ });
+    expect(spark.getAttribute("aria-label")).toEndWith("0, 0, 2, 5");
+    expect(spark.querySelector("rect:last-of-type title")?.textContent).toBe("Dec 13 – Dec 19: 5");
+    expect(app.requests).toContain("/api/stats");
+  });
+
+  test("stat tiles hide when /api/stats fails, and the list still shows", async () => {
+    const app = renderAppAt("/", { ...api, "/api/stats": new Response("", { status: 500 }) });
+    await app.findByText("CVE-2026-00001");
+    await waitFor(() => expect(app.queryByRole("region", { name: "Last 7 days" })).toBeNull());
+  });
+
   test("shows each Advisory as one row link, in the fixed order", async () => {
     const app = renderAppAt("/", api);
     const row = (await app.findByText("CVE-2026-00002")).closest("a");

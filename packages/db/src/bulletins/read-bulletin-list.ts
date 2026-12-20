@@ -1,8 +1,9 @@
 import type { BulletinListQuery, BulletinSummary, PageCursor } from "@sti/core";
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
+import { productIdsInCategory } from "../advisories/read-advisory-list.ts";
 import { afterPageCursor } from "../after-page-cursor.ts";
 import type { Database } from "../open-db.ts";
-import { bulletins, categories, productCategories, products } from "../schema.ts";
+import { bulletins, products } from "../schema.ts";
 
 /**
  * The latest Bulletins, newest published first, for a Category or some
@@ -17,16 +18,7 @@ export async function readBulletinList(
   const conditions: (SQL | undefined)[] = [];
   if (query.product !== undefined) conditions.push(inArray(products.slug, query.product));
   if (query.category !== undefined) {
-    conditions.push(
-      inArray(
-        bulletins.productId,
-        db
-          .select({ id: productCategories.productId })
-          .from(productCategories)
-          .innerJoin(categories, eq(categories.id, productCategories.categoryId))
-          .where(eq(categories.slug, query.category)),
-      ),
-    );
+    conditions.push(inArray(bulletins.productId, productIdsInCategory(db, query.category)));
   }
   if (query.cursor !== undefined) {
     conditions.push(afterPageCursor(query.cursor, bulletins.publishedAt, bulletins.id));

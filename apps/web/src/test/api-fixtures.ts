@@ -9,6 +9,7 @@ import {
   categoryListResponseSchema,
   type SourceListResponse,
   sourceListResponseSchema,
+  statsResponseSchema,
 } from "@sti/core";
 
 /**
@@ -115,3 +116,15 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
     ...overrides,
   });
 }
+
+const quiet = () => new Array<number>(12).fill(0);
+
+/** Stat tile counts: 5 new Advisories this week against 2 the week before, the rest quiet. */
+export const statsWire = () =>
+  statsResponseSchema.encode({
+    to: new Date("2026-12-19T12:00:00Z"),
+    newAdvisories: [...quiet().slice(2), 2, 5],
+    critical: [...quiet().slice(1), 1],
+    exploited: quiet(),
+    bulletins: [...quiet().slice(2), 3, 3],
+  });

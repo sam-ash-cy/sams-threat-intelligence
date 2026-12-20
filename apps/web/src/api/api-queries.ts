@@ -8,6 +8,7 @@ import {
   productPageResponseSchema,
   searchResponseSchema,
   sourceListResponseSchema,
+  statsResponseSchema,
 } from "@sti/core";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { z } from "zod";
@@ -53,6 +54,18 @@ export const useSources = () =>
   useQuery({
     queryKey: ["sources"],
     queryFn: () => readApi("/api/sources", sourceListResponseSchema),
+  });
+
+/** The stat tiles' weekly counts, for the whole Catalog or some Products. */
+export const useStats = (products?: readonly string[]) =>
+  useQuery({
+    queryKey: ["stats", products?.join(",") ?? ""],
+    queryFn: () =>
+      readApi(
+        "/api/stats",
+        statsResponseSchema,
+        products ? new URLSearchParams({ product: products.join(",") }) : undefined,
+      ),
   });
 
 export const useSearch = (q: string) =>

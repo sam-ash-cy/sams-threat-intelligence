@@ -2,12 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
+import { StatTiles } from "../ui/stat-tiles.tsx";
 
 const switchClass = "min-h-8 rounded-[6px] px-3 py-1";
 const switchActive = { className: "bg-surface font-medium shadow-sm" };
 
 /**
- * The Latest view: the "Everything | Following" switch, the filter sidebar, the
+ * The Latest view: the stat tiles, the "Everything | Following" switch, the filter sidebar, the
  * Advisory list and, on wide screens, the newest Bulletins (ADR-0016). With
  * `products` it is limited to those (the Following page).
  */
@@ -23,9 +24,9 @@ export function AdvisoryFeedView({
   const params = advisoryListParams(filters, products ? { products } : {});
   const bulletinParams = new URLSearchParams({ limit: "10" });
   if (products) bulletinParams.set("product", products.join(","));
-  // shortcut: no stat tiles or sparklines yet; add them when the API returns weekly counts (ADR-0029).
   return (
     <div className="space-y-4">
+      <StatTiles products={products} />
       <div className="flex flex-wrap items-center gap-3">
         <nav
           aria-label="Everything or Following"

@@ -30,37 +30,8 @@ export async function readAdvisoryList(
 ): Promise<{ items: AdvisorySummary[]; next: PageCursor | null }> {
   const tiers: MatchTier[] =
     query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
-  const matchConditions: SQL[] = [
-    eq(advisoryProducts.advisoryId, advisories.id),
-    inArray(advisoryProducts.tier, tiers),
-  ];
-  if (query.product !== undefined) {
-    matchConditions.push(
-      inArray(
-        advisoryProducts.productId,
-        db.select({ id: products.id }).from(products).where(inArray(products.slug, query.product)),
-      ),
-    );
-  }
-  if (query.category !== undefined) {
-    matchConditions.push(
-      inArray(
-        advisoryProducts.productId,
-        db
-          .select({ id: productCategories.productId })
-          .from(productCategories)
-          .innerJoin(categories, eq(categories.id, productCategories.categoryId))
-          .where(eq(categories.slug, query.category)),
-      ),
-    );
-  }
   const conditions: (SQL | undefined)[] = [
-    exists(
-      db
-        .select({ one: sql`1` })
-        .from(advisoryProducts)
-        .where(and(...matchConditions)),
-    ),
+    matchedToCatalog(db, { tiers, product: query.product, category: query.category }),
   ];
   if (query.severity !== undefined) conditions.push(inArray(advisories.severity, query.severity));
   if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
@@ -144,6 +115,47 @@ export async function readAdvisoryList(
         : null,
   };
 }
+
+/**
+ * An Advisory has a Match at one of `tiers`, for one of `product` or in
+ * `category` when given; both apply to the same Match (ADR-0029).
+ */
+export function matchedToCatalog(
+  db: Database,
+  filter: { tiers: MatchTier[]; product?: string[] | undefined; category?: string | undefined },
+): SQL {
+  const matchConditions: SQL[] = [
+    eq(advisoryProducts.advisoryId, advisories.id),
+    inArray(advisoryProducts.tier, filter.tiers),
+  ];
+  if (filter.product !== undefined) {
+    matchConditions.push(
+      inArray(
+        advisoryProducts.productId,
+        db.select({ id: products.id }).from(products).where(inArray(products.slug, filter.product)),
+      ),
+    );
+  }
+  if (filter.category !== undefined) {
+    matchConditions.push(
+      inArray(advisoryProducts.productId, productIdsInCategory(db, filter.category)),
+    );
+  }
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(advisoryProducts)
+      .where(and(...matchConditions)),
+  );
+}
+
+/** The IDs of the Products in a Category, as a subquery. */
+export const productIdsInCategory = (db: Database, slug: string) =>
+  db
+    .select({ id: productCategories.productId })
+    .from(productCategories)
+    .innerJoin(categories, eq(categories.id, productCategories.categoryId))
+    .where(eq(categories.slug, slug));
 
 const TIER_ORDER: Record<MatchTier, number> = { exact: 0, name: 1, possible: 2 };
 

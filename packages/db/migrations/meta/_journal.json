@@ -64,6 +64,13 @@
       "when": 1797766046189,
       "tag": "0008_repair_out_of_range_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797767636455,
+      "tag": "0009_advisories_exploited_at_index",
+      "breakpoints": true
     }
   ]
 }

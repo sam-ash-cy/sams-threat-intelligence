@@ -2,7 +2,7 @@
 
 A lightweight, modular threat intelligence dashboard. It pulls the newest vulnerability information for the technologies you care about (PHP, WordPress and thousands more) from public APIs and feeds, and shows it grouped by category.
 
-Status: **Wave 2, the Source runner.** On top of the Wave 1 foundations (domain model, database schema, catalog loader, tests, CI and a small local web server), the Source interface, a safe fetch layer, the Sync runner, its schedule and `bun run sync` exist. They are tested end to end with a made-up example Source. No real Sources (OSV, NVD...) or real website yet.
+Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub Advisories, CISA KEV, Wordfence, feeds) sync on a schedule, Advisories are merged and matched, and the website reads them through the public read API. It runs locally for the Admin only; the site opens to the public last (ADR-0031).
 
 ## Quick start
 
@@ -113,6 +113,7 @@ apps/
     src/ui/severity-badge.tsx       severity as a shape and a word, never colour alone; the Bulletin label
     src/ui/exploited-badge.tsx      the Exploited pill
     src/ui/source-status.tsx        a Source's health as a shape and a word
+    src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
     src/ui/follow-button.tsx        Follow / Unfollow, also on the `f` key
     src/ui/page-tabs.tsx            tabs kept in the URL's `tab` field
@@ -139,6 +140,7 @@ packages/
       catalog-api.ts                  the Category list and page, the Product page
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
+      stats-api.ts                    the stat tiles' 12 weekly counts
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake
@@ -205,6 +207,7 @@ packages/
     src/advisories/read-advisory-list.ts        the latest matched Advisories, filtered, by cursor page (/api/advisories)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
+    src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
     src/catalog/read-catalog-pages.ts           the Category list and page, the Product page
     src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
@@ -257,9 +260,11 @@ The merge never reads raw payloads. A Source whose records are vulnerabilities a
 
 ## Roadmap
 
-1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. Sources are queried per Product, and the dashboard works end to end. ADRs 0001 to 0014 and 0019 to 0022.
-   - **Wave 1 (done):** Bun workspaces, strict TypeScript, domain model, Postgres schema and migrations, catalog loader, test infrastructure, CI and security workflows.
-   - **Wave 2 (done):** the Source interface, safe fetch layer, Sync runner, schedule and `bun run sync` (ADR-0013, ADR-0023).
-   - **Next:** the first real adapters (OSV, NVD, GitHub Advisories, CISA KEV, feeds), merging and matching (ADR-0005, ADR-0007), then the server API and the website.
-2. **Public MVP:** the website opens to everyone, with no accounts. The Admin curates one shared Catalog, and Visitors can Follow and Suggest Products. ADRs 0015 and 0016.
-3. **Scale phase, done last:** thousands of Products, with the Catalog moved into the database and Sources synced in bulk and matched locally. ADRs 0017 and 0018.
+The site opens to the public last, once every other decision is built (ADR-0031).
+
+1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. ADRs 0001 to 0014 and 0019 to 0030.
+   - **Waves 1 to 4 (done):** foundations, the Sync runner, the real Sources, merging and matching, the public read API, the website and its stat tiles.
+   - **Next:** each Product's Source coverage, typed references (Advisory, Patch, Exploit, Other), Product names on Following, the website split per page, and known bugs.
+2. **Scale phase:** thousands of Products. The Catalog moves into the database (ADR-0017), then Sources sync in bulk and match locally (ADR-0018).
+3. **Admin and Suggestions:** the Admin login, `/admin` and `/suggest` (ADRs 0015, 0016, 0022), writing to the Catalog in the database.
+4. **Public MVP, last:** hosting, shared rate-limit counts, the trusted proxy header, and the site opens to everyone with no accounts (ADR-0015).
