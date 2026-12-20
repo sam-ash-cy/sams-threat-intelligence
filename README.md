@@ -80,6 +80,8 @@ apps/
     src/start-server.ts             entry point: reads settings, opens the database, listens, starts the Sync schedule
     src/create-app.ts               every URL the server answers (/api/..., /health, the website), the security headers and error answers
     src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
+    src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
+    src/api/limit-requests-per-ip.ts  per-IP rate limit on /api: a one-minute window per client IP, in memory
     src/read-catalog-overview.ts    database query: each Category with its Products
     src/serve-website.ts            serves the built website: its files, and index.html for every page path
   web/                            the website, React + Vite (ADR-0016); reads only our own /api

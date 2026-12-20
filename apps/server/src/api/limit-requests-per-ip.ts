@@ -7,7 +7,8 @@ import { apiErrorResponse } from "./api-error-response.ts";
  *
  * The client IP is the socket address, unless `trustedProxyIpHeader` names
  * the header the site's own proxy or CDN sets (such as `CF-Connecting-IP`).
- * `X-Forwarded-For` is never trusted on its own: any client can send it.
+ * `X-Forwarded-For` is never trusted on its own: any client can send it. When
+ * the header holds a list, the right-most entry (the one the proxy added) is used.
  * IPs are kept in memory only, never stored or logged.
  *
  * shortcut: counts live in this process's memory, so each instance limits on
@@ -24,12 +25,16 @@ export interface RateLimitSettings {
   readonly trustedProxyIpHeader?: string | undefined;
   /** The clock; tests pass their own. */
   readonly now?: () => number;
+  /** Where counts are kept, per IP; tests pass their own to inspect it. */
+  readonly windows?: Map<string, unknown>;
 }
 
 export function limitRequestsPerIp(settings: RateLimitSettings): MiddlewareHandler {
   const now = settings.now ?? Date.now;
   // Map order is insertion order: re-inserting on each new window keeps the oldest first.
-  const windows = new Map<string, { startedAt: number; count: number }>();
+  const windows =
+    (settings.windows as Map<string, { startedAt: number; count: number }> | undefined) ??
+    new Map<string, { startedAt: number; count: number }>();
 
   return async (c, next) => {
     const ip = clientIp(c, settings.trustedProxyIpHeader);
@@ -60,9 +65,13 @@ function evictOldest(windows: Map<string, { startedAt: number }>, time: number) 
 }
 
 function clientIp(c: Context, trustedProxyIpHeader: string | undefined): string {
+  // In a list such as X-Forwarded-For, only the right-most entry was added by
+  // the trusted proxy; entries to its left come from the client and can be faked.
   const fromProxy =
-    trustedProxyIpHeader === undefined ? undefined : c.req.header(trustedProxyIpHeader);
-  if (fromProxy !== undefined && fromProxy.trim() !== "") return fromProxy.trim().slice(0, 100);
+    trustedProxyIpHeader === undefined
+      ? undefined
+      : c.req.header(trustedProxyIpHeader)?.split(",").at(-1)?.trim();
+  if (fromProxy !== undefined && fromProxy !== "") return fromProxy.slice(0, 100);
   // Bun.serve passes its server as Hono's env; app.request() in tests passes none.
   const server = c.env as
     | { requestIP?: (request: Request) => { address: string } | null }

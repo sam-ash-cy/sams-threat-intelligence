@@ -30,6 +30,18 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ SYNC_INTERVAL_MINUTES: "1.5" })).toThrow(EnvError);
   });
 
+  test("reads the API rate limit and the trusted proxy IP header", () => {
+    expect(loadEnv({}).API_REQUESTS_PER_MINUTE).toBe(300);
+    expect(loadEnv({ API_REQUESTS_PER_MINUTE: "60" }).API_REQUESTS_PER_MINUTE).toBe(60);
+    expect(() => loadEnv({ API_REQUESTS_PER_MINUTE: "0" })).toThrow(EnvError);
+    expect(() => loadEnv({ API_REQUESTS_PER_MINUTE: "1.5" })).toThrow(EnvError);
+    expect(loadEnv({ TRUSTED_PROXY_IP_HEADER: "" }).TRUSTED_PROXY_IP_HEADER).toBeUndefined();
+    expect(loadEnv({ TRUSTED_PROXY_IP_HEADER: "CF-Connecting-IP" }).TRUSTED_PROXY_IP_HEADER).toBe(
+      "CF-Connecting-IP",
+    );
+    expect(() => loadEnv({ TRUSTED_PROXY_IP_HEADER: "X Bad: header" })).toThrow(EnvError);
+  });
+
   test("treats empty values, as in .env.example, as unset", () => {
     const env = loadEnv({ NVD_API_KEY: "", GITHUB_TOKEN: "  ", LOG_LEVEL: "" });
     expect(env.NVD_API_KEY).toBeUndefined();
