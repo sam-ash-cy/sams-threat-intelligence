@@ -96,6 +96,18 @@ export const wordfenceSource: Source = {
     notice:
       "Vulnerability data from Wordfence Intelligence, copyright Defiant Inc., used under its licence.",
   },
+  terms: {
+    credit: "Vulnerability data from Wordfence Intelligence.",
+    store: "full",
+    display: "excerpt",
+    redistribute: "unknown",
+    commercial: "unknown",
+    logos: "not-allowed",
+    reviewedAt: "2026-12-20",
+    review: "needs-review",
+    caveats:
+      "Terms not yet confirmed: they must be re-read for display and attribution requirements before launch (ADR-0014). The key stays private (ADR-0010).",
+  },
   sync: syncWordfence,
 };
 

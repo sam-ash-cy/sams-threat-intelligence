@@ -189,6 +189,18 @@ export const nvdSource: Source = {
     recordUrl: (id) => `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}`,
     notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
   },
+  terms: {
+    credit: "Vulnerability data from the National Vulnerability Database (NVD).",
+    store: "full",
+    display: "full",
+    redistribute: "unknown",
+    commercial: "unknown",
+    logos: "not-allowed",
+    reviewedAt: "2026-12-20",
+    review: "needs-review",
+    caveats:
+      "The terms ask for the not-endorsed notice (ADR-0014). Whether the data may be redistributed or used commercially is not confirmed; the NVD name must not imply endorsement.",
+  },
   async *sync({ cursor, request, now }) {
     const saved = cursorSchema.safeParse(cursor);
     const from = saved.success

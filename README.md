@@ -172,6 +172,7 @@ packages/
       is-public-ip-address.ts         refuses private, loopback, link-local and metadata IP addresses
     src/sources/                    the Source interface and the fetch layer every adapter uses (ADR-0013, ADR-0023)
       source.ts                       Source, its cursor, attribution and key header; checkSourceDefinition
+      source-terms.ts                 SourceTerms: what each Source lets us store, show and reuse (ADR-0043); the feed default
       sources-covering-product.ts     which Sources can report on a Product, from each Source's `matchesOn` (ADR-0034)
       fetch-with-ssrf-guard.ts        fetches with SSRF checks on every redirect, a timeout and a size limit
       conditional-fetch.ts            adds rate limits, retries, Retry-After, ETag/Last-Modified and the key
@@ -187,6 +188,7 @@ packages/
       adapters/*/*-advisory-draft-reader.ts  each Advisory Source's reader: a stored record to an Advisory draft (ADR-0026)
       adapters/nvd/nvd-source.ts           NVD CVE API 2.0, in last-modified windows of at most 120 days
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
+      adapters/osv/osv-upstreams.ts        OSV ID prefix to upstream database and licence; blocks non-commercial upstreams (ADR-0043)
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/

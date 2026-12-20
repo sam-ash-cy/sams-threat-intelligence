@@ -6,6 +6,7 @@ import type { ConditionalFetch } from "../../conditional-fetch.ts";
 import type { Source, SourceSyncInput, SyncCursor } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
 import { readZipEntries, ZipFormatError, type ZipLimits } from "../cve-list/read-zip-entries.ts";
+import { isFromBlockedUpstream } from "./osv-upstreams.ts";
 import { readTextLines, TextLineError } from "./read-text-lines.ts";
 
 /**
@@ -228,7 +229,13 @@ async function changedRows(
   return { newest, rows: rows.reverse(), unreadableRows };
 }
 
-type SkipReason = "not-served" | "not-storable" | "too-large" | "unreadable" | "fetch-failed";
+type SkipReason =
+  | "non-commercial-upstream"
+  | "not-served"
+  | "not-storable"
+  | "too-large"
+  | "unreadable"
+  | "fetch-failed";
 
 interface EcosystemContext {
   readonly request: ConditionalFetch;
@@ -244,6 +251,8 @@ function draftFromRecord(value: unknown, expectedId: string): SourceRecordDraft 
   const parsed = vulnerabilitySchema.safeParse(value);
   // Its ID must be the one asked for, so one record cannot overwrite another.
   if (!parsed.success || parsed.data.id !== expectedId) return "unreadable";
+  // Not stored while the site may be commercial (ADR-0043).
+  if (isFromBlockedUpstream(parsed.data.id)) return "non-commercial-upstream";
   const draft: SourceRecordDraft = {
     sourceId: OSV_SOURCE_ID,
     externalId: parsed.data.id,
@@ -299,6 +308,11 @@ async function* recordsOneByOne(
   let failedInARow: CsvRow[] = [];
   let answered = 0;
   for (const row of rows) {
+    // Not downloaded, and not counted against the budget or the failure run.
+    if (isFromBlockedUpstream(row.id)) {
+      skip(row.id, "non-commercial-upstream");
+      continue;
+    }
     if (budget.left <= 0) {
       retryFrom(row);
       break;
@@ -492,6 +506,18 @@ export const osvSource: Source = {
     notice:
       "OSV gathers records from many vulnerability databases, each under its own licence; " +
       "each record links to its original source.",
+  },
+  terms: {
+    credit: "OSV records, each credited to its original database.",
+    store: "full",
+    display: "full",
+    redistribute: "share-alike",
+    commercial: "allowed",
+    logos: "not-allowed",
+    reviewedAt: "2026-12-20",
+    review: "reviewed",
+    caveats:
+      "The licence differs per upstream (osv-upstreams.ts). Some are share-alike (Ubuntu, Alpine). Records from a non-commercial upstream (Chainguard) are not stored. A record whose ID prefix is not in the table has an unknown upstream.",
   },
   sync: syncOsv,
 };

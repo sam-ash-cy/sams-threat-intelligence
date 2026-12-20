@@ -61,12 +61,24 @@ const nvdAttribution = {
   licence: null,
 };
 
+const nvdTerms = {
+  credit: "Vulnerability data from the National Vulnerability Database (NVD).",
+  store: "full" as const,
+  display: "full" as const,
+  redistribute: "unknown" as const,
+  commercial: "unknown" as const,
+  reviewedAt: "2026-12-20",
+  review: "needs-review" as const,
+  caveats: "Commercial use is not confirmed.",
+};
+
 export function sourcesWire(items: Partial<SourceListResponse["items"][number]>[] = [{}]) {
   return sourceListResponseSchema.encode({
     items: items.map((s) => ({
       id: "nvd",
       route: "keyed" as const,
       attribution: nvdAttribution,
+      terms: nvdTerms,
       status: "working" as const,
       lastAttemptAt: new Date("2026-12-19T11:00:00Z"),
       lastSuccessAt: new Date("2026-12-19T11:00:00Z"),
