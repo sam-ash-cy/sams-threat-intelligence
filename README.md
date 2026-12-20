@@ -267,7 +267,8 @@ The site opens to the public last, once every other decision is built (ADR-0031)
 
 1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. ADRs 0001 to 0014, 0019 to 0030 and 0033.
    - **Waves 1 to 4 (done):** foundations, the Sync runner, the real Sources, merging and matching, the public read API, the website and its stat tiles.
-   - **Next:** each Product's Source coverage, Product names on Following, the website split per page, and known bugs.
+   - **Done:** each Product's Source coverage, Product names on Following, the website split per page, and known bugs.
+   - **Next:** S9a, the Catalog in the database (ADR-0017); then S9b, Sources sync in bulk (ADR-0018); then the Admin login, `/admin` and `/suggest`; the public MVP last (ADR-0031).
 2. **Scale phase:** thousands of Products. The Catalog moves into the database (ADR-0017), then Sources sync in bulk and match locally (ADR-0018).
 3. **Admin and Suggestions:** the Admin login, `/admin` and `/suggest` (ADRs 0015, 0016, 0022), writing to the Catalog in the database.
 4. **Public MVP, last:** hosting, shared rate-limit counts, the trusted proxy header, and the site opens to everyone with no accounts (ADR-0015).
