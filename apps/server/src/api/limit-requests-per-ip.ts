@@ -37,7 +37,7 @@ export function limitRequestsPerIp(settings: RateLimitSettings): MiddlewareHandl
     new Map<string, { startedAt: number; count: number }>();
 
   return async (c, next) => {
-    const ip = clientIp(c, settings.trustedProxyIpHeader);
+    const ip = rateLimitKey(clientIp(c, settings.trustedProxyIpHeader));
     const time = now();
     let window = windows.get(ip);
     if (window === undefined || time - window.startedAt >= WINDOW_MS) {
@@ -77,4 +77,20 @@ function clientIp(c: Context, trustedProxyIpHeader: string | undefined): string 
     | { requestIP?: (request: Request) => { address: string } | null }
     | undefined;
   return server?.requestIP?.(c.req.raw)?.address ?? "unknown";
+}
+
+/**
+ * One connection usually gets a whole IPv6 /64, so an IPv6 client is counted by
+ * its /64; an IPv4-mapped address counts as its IPv4 address.
+ */
+export function rateLimitKey(ip: string): string {
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped?.[1] !== undefined) return mapped[1];
+  if (!ip.includes(":")) return ip;
+  const [head = "", tail] = ip.split("::");
+  const left = head === "" ? [] : head.split(":");
+  const right = tail === undefined || tail === "" ? [] : tail.split(":");
+  const zeros = Array<string>(Math.max(0, 8 - left.length - right.length)).fill("0");
+  const groups = [...left, ...zeros, ...right].slice(0, 4);
+  return `${groups.map((g) => g.toLowerCase().replace(/^0+(?=.)/, "")).join(":")}::/64`;
 }

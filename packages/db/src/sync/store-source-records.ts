@@ -1,3 +1,4 @@
+import { withinIsoYears } from "@sti/core";
 import { sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { sourceRecords } from "../schema.ts";
@@ -46,7 +47,7 @@ export async function storeSourceRecords(
         externalId: r.externalId,
         payload: r.payload,
         contentHash: hashPayload(r.payloadJson),
-        modifiedAt: r.modifiedAt,
+        modifiedAt: withinIsoYears(r.modifiedAt),
         fetchedAt: now,
         mergePending: true,
       })),

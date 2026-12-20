@@ -42,8 +42,6 @@ export function createApp(db: Database, rateLimit: RateLimitSettings = { request
     return c.text("ok");
   });
 
-  app.get("/api/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
-
   app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit));
 
   app.get("/", async (c) => c.html(renderCatalogOverviewPage(await readCatalogOverview(db))));
