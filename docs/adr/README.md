@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023).
+One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023); the build order in 0015, 0017 and 0018 (by 0031).
 
 ## Foundations and testing phase (just the Admin, a handful of Products)
 
@@ -28,15 +28,18 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 - [0026](0026-rebuild-advisories-from-drafts.md) Rebuild Advisories and Matches from stored records, through one Advisory draft (refines 0005 and 0007)
 - [0027](0027-feed-sources-and-wordfence.md) Feed Sources and Wordfence: one Source per feed, safe XML, a large keyed download (refines 0006, 0012 and 0023)
 - [0028](0028-incremental-advisory-rebuild.md) Rebuild Advisories in batches, from the records that changed (refines 0026)
-
-## Public MVP
-
-- [0015](0015-one-shared-catalog-no-accounts.md) Just the Admin at first, then a public site with one shared Catalog and no accounts
-- [0016](0016-website-ui.md) Website UI: a calm, dense advisory reader
 - [0029](0029-public-read-api.md) The public read API: routes, filters, cursor pages and one error shape (refines 0001, 0015, 0016)
 - [0030](0030-weekly-stats-route.md) Stat tiles read 12 weekly counts from one route (refines 0016, 0029)
 
-## Scale phase (thousands of Products, done last)
+## Scale phase (thousands of Products, before the public MVP)
 
 - [0017](0017-scale-catalog-lives-in-the-database.md) The Catalog lives in the database, YAML becomes an import format
 - [0018](0018-scale-pull-in-bulk-and-match-locally.md) Sync everything that changed and match locally, not per Product
+
+## Admin, Suggestions and the public MVP (last)
+
+The website pages of 0016 are built; its `/admin` and `/suggest` pages, and 0015's Admin login and Suggestions, come after the scale phase. The site opens to everyone last (0031).
+
+- [0015](0015-one-shared-catalog-no-accounts.md) Just the Admin at first, then a public site with one shared Catalog and no accounts
+- [0016](0016-website-ui.md) Website UI: a calm, dense advisory reader
+- [0031](0031-open-to-the-public-last.md) Open the site to the public last, after every other decision is built (supersedes the order in 0015, 0017, 0018)

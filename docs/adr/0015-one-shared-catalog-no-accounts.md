@@ -1,5 +1,7 @@
 # Just the Admin at first, then a public site with one shared Catalog and no accounts
 
+Status: Accepted. When the site opens to the public is superseded by ADR-0031: last, after every other decision is built, scale phase included. Accounts come after the public MVP, not merely after the scale phase.
+
 The site is first tested by its owner alone, on their own machine, with no login. It then opens to everyone as a public MVP. For that MVP:
 
 - **Anyone can browse everything without an account.** There is one shared Catalog, so a single Sync serves every visitor, however many there are.

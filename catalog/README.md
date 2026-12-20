@@ -2,8 +2,8 @@
 
 The Categories and Products to watch. There is one shared Catalog, curated by the Admin (ADR-0015).
 
-- **Testing phase and public MVP:** these YAML files are the source of truth, and are loaded into the database when the server starts (ADR-0004). `starter.yaml` is the small set used for testing.
-- **Scale phase, done last:** the database becomes the source of truth, and these files become a format for bulk import and export (ADR-0017). Importing a file again is safe, because Products are keyed by their Identifiers.
+- **Testing phase:** these YAML files are the source of truth, and are loaded into the database when the server starts (ADR-0004). `starter.yaml` is the small set used for testing.
+- **Scale phase, before the public MVP (ADR-0031):** the database becomes the source of truth, and these files become a format for bulk import and export (ADR-0017). Importing a file again is safe, because Products are keyed by their Identifiers.
 
 ## Identifier kinds (ADR-0005)
 
