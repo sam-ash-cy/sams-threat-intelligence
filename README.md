@@ -9,7 +9,7 @@ Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub
 You need [Bun](https://bun.com) 1.5 (the exact version is in `package.json` → `packageManager`). Nothing else: the database is PGlite, Postgres running inside Bun.
 
 ```sh
-bun run setup     # install dependencies, create ./data/pglite, load catalog/starter.yaml
+bun run setup     # install dependencies, create ./data/pglite, seed catalog/starter.yaml
 bun run check     # lint, typecheck and every test: run this before pushing
 ```
 
@@ -36,7 +36,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 
 | Command                         | What it does                                                                                                 |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `bun run setup`                 | Install with the frozen lockfile and load the starter catalog                                                |
+| `bun run setup`                 | Install with the frozen lockfile and seed the starter catalog once                                           |
 | `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save                                  |
 | `bun run web:dev`               | Run the website with live reload on http://localhost:5173, using `bun run dev`'s API                         |
 | `bun run web:build`             | Build the website into apps/web/dist, which `bun run dev` then serves                                        |

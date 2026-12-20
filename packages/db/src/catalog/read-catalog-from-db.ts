@@ -15,6 +15,14 @@ export async function catalogIsEmpty(db: Database): Promise<boolean> {
  * for export. Categories and Products are sorted by name, the rest by ID.
  */
 export async function readCatalogFromDb(db: Database): Promise<Catalog> {
+  // One snapshot for every read, so a load committing meanwhile is in or out whole.
+  return db.transaction((tx) => readCatalogRows(tx), {
+    isolationLevel: "repeatable read",
+    accessMode: "read only",
+  });
+}
+
+async function readCatalogRows(db: Database): Promise<Catalog> {
   const categoryRows = await db.select().from(categories).orderBy(asc(categories.name));
   const productRows = await db.select().from(products).orderBy(asc(products.name));
   const slugOfCategory = new Map(categoryRows.map((c) => [c.id, c.slug]));

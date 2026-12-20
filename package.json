@@ -9,7 +9,7 @@
   ],
   "trustedDependencies": [],
   "scripts": {
-    "setup": "bun install --frozen-lockfile && bun run catalog:load",
+    "setup": "bun install --frozen-lockfile && bun run catalog:load --if-empty",
     "dev": "bun run catalog:load --if-empty && bun --watch apps/server/src/start-server.ts",
     "web:dev": "bun run --cwd apps/web dev",
     "web:build": "bun run --cwd apps/web build",
