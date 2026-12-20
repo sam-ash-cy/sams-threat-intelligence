@@ -101,7 +101,7 @@ describe("with a loaded Catalog", () => {
   });
 
   test("GET /api/catalog is rate limited like the rest of /api", async () => {
-    const limited = createApp(handle.db, { requestsPerMinute: 1 });
+    const limited = createApp(handle.db, { rateLimit: { requestsPerMinute: 1 } });
     expect((await limited.request("/api/catalog")).status).toBe(200);
     expect((await limited.request("/api/catalog")).status).toBe(429);
   });
