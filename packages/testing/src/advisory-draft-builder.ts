@@ -1,6 +1,7 @@
 import type {
   AdvisoryDraft,
   AdvisoryOrigin,
+  AdvisoryReference,
   AffectedProduct,
   CvssScore,
   CvssVersion,
@@ -114,8 +115,12 @@ export class AdvisoryDraftBuilder {
     return this;
   }
 
-  withReferences(...urls: string[]): this {
-    this.#draft.references = [...this.#draft.references, ...urls];
+  /** A bare URL is an Other reference. */
+  withReferences(...references: (string | AdvisoryReference)[]): this {
+    const typed = references.map((r) =>
+      typeof r === "string" ? { url: r, type: "other" as const } : r,
+    );
+    this.#draft.references = [...this.#draft.references, ...typed];
     return this;
   }
 

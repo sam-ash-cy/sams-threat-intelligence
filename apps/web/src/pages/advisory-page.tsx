@@ -1,4 +1,4 @@
-import type { AdvisoryPageResponse } from "@sti/core";
+import type { AdvisoryPageResponse, ReferenceType } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -36,6 +36,14 @@ export function AdvisoryPage() {
 }
 
 const card = "rounded-[6px] border border-hairline bg-surface p-4";
+
+/** The order references are grouped in on the page (ADR-0016, ADR-0033). */
+const REFERENCE_GROUPS: readonly { type: ReferenceType; label: string }[] = [
+  { type: "advisory", label: "Advisory" },
+  { type: "patch", label: "Patch" },
+  { type: "exploit", label: "Exploit" },
+  { type: "other", label: "Other" },
+];
 
 function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
   const first = a.products[0];
@@ -112,14 +120,22 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           </section>
           <section className={card}>
             <h2 className="mb-2 font-medium">References</h2>
-            {/* shortcut: one flat list; group as Advisory, Patch, Exploit and Other once the API tags each link. */}
-            <ul className="space-y-1">
-              {a.references.map((url) => (
-                <li key={url}>
-                  <ExternalLink href={url} />
-                </li>
-              ))}
-            </ul>
+            {REFERENCE_GROUPS.map(({ type, label }) => {
+              const links = a.references.filter((r) => r.type === type);
+              if (links.length === 0) return null;
+              return (
+                <div key={type} className="mb-3 last:mb-0">
+                  <h3 className="mb-1 text-text-secondary text-xs">{label}</h3>
+                  <ul className="space-y-1">
+                    {links.map((r) => (
+                      <li key={r.url}>
+                        <ExternalLink href={r.url} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </section>
           <RawSourceRecords id={a.id} count={a.sources.length} />
         </div>

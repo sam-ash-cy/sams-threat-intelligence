@@ -8,6 +8,7 @@ import type {
   CvssVersion,
   SourcedAdvisoryDraft,
 } from "./advisory-draft.ts";
+import { type AdvisoryReference, mergeReferences } from "./advisory-reference.ts";
 import {
   type DraftGroup,
   groupDraftsByAlias,
@@ -34,6 +35,8 @@ import {
  * - **Published:** the earliest date any Source gives, CISA KEV aside (its
  *   date is when it was listed, not published). **Modified:** the latest.
  * - **First seen:** when the earliest of its Source Records was fetched.
+ * - **References:** each URL once, typed Exploit, then Patch, then Advisory,
+ *   then Other: the first of these any Source gives it (ADR-0033).
  */
 
 export interface AffectedEntry {
@@ -57,8 +60,8 @@ export interface MergedAdvisory {
   readonly exploitedAt: Date | null;
   /** Every affected Product and version range, per Source, exactly as published (ADR-0011). */
   readonly affected: readonly AffectedEntry[];
-  /** Every reference link from every Source, each once. */
-  readonly references: readonly string[];
+  /** Every reference link from every Source, each once, with its merged type. */
+  readonly references: readonly AdvisoryReference[];
   /**
    * The reference links of the CVE record itself: from the CVE List and from
    * NVD, which republishes them. Only these name WordPress slugs for matching
@@ -251,12 +254,12 @@ export function mergeDraftGroup(group: DraftGroup, options: MergeOptions = {}): 
     // its date falls back to when we fetched it.
     exploitedAt: earliest(kev.map((d) => d.draft.exploitedAt ?? d.fetchedAt)),
     affected: collectAffected(drafts),
-    references: [...new Set(drafts.flatMap((d) => d.draft.references))],
+    references: mergeReferences(...drafts.map((d) => d.draft.references)),
     cveRecordReferences: [
       ...new Set(
         drafts
           .filter((d) => d.origin === "cve-record" || d.origin === "nvd")
-          .flatMap((d) => d.draft.references),
+          .flatMap((d) => d.draft.references.map((r) => r.url)),
       ),
     ],
     sourceRecordIds: drafts.map((d) => d.sourceRecordId),

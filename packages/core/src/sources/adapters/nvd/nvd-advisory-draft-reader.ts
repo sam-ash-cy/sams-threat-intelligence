@@ -5,6 +5,7 @@ import type {
   CvssScore,
   CvssVersion,
 } from "../../../merge/advisory-draft.ts";
+import { referenceTypeFromTags } from "../../../merge/advisory-reference.ts";
 import type { JsonValue } from "../../source.ts";
 import { CVE_ID_PATTERN, englishText, parseSourceDate } from "../read-source-fields.ts";
 import { NVD_SOURCE_ID } from "./nvd-source.ts";
@@ -43,7 +44,11 @@ const nvdSchema = z.looseObject({
         }),
       )
       .optional(),
-    references: z.array(z.looseObject({ url: z.string() })).optional(),
+    references: z
+      .array(
+        z.looseObject({ url: z.string(), tags: z.array(z.string()).optional().catch(undefined) }),
+      )
+      .optional(),
   }),
 });
 
@@ -100,7 +105,10 @@ export const nvdAdvisoryDraftReader: AdvisoryDraftReader = {
       modifiedAt: parseSourceDate(cve.lastModified),
       exploitedAt: null,
       affected,
-      references: (cve.references ?? []).map((r) => r.url),
+      references: (cve.references ?? []).map((r) => ({
+        url: r.url,
+        type: referenceTypeFromTags(r.tags ?? []),
+      })),
     };
   },
 };
