@@ -21,6 +21,6 @@ test("toFile writes keywords in file form", () => {
     .withProduct(aProduct().named("X").withIdentifier(keyword("x"), cpe("cpe:2.3:a:x:x")))
     .toFile();
   expect(file["products"]).toEqual([
-    expect.objectContaining({ identifiers: [{ keywords: ["x"] }, { cpe: "cpe:2.3:a:x:x" }] }),
+    expect.objectContaining({ identifiers: [{ cpe: "cpe:2.3:a:x:x" }, { keywords: ["x"] }] }),
   ]);
 });

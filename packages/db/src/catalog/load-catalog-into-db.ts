@@ -1,9 +1,23 @@
 import type { Catalog, Identifier } from "@sti/core";
-import { describeIdentifier, identifierKey } from "@sti/core";
+import {
+  categoryHasContent,
+  describeIdentifier,
+  findCategoryTreeProblems,
+  identifierKey,
+} from "@sti/core";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { lockRebuild, markRecordsPending } from "../advisories/mark-records-pending.ts";
 import type { Database } from "../open-db.ts";
-import { categories, identifiers, productCategories, productFeeds, products } from "../schema.ts";
+import {
+  categories,
+  categoryParents,
+  categoryRelated,
+  identifiers,
+  productCategories,
+  productFeeds,
+  products,
+} from "../schema.ts";
 
 /**
  * Writes a Catalog into the database (ADR-0004). Idempotent: loading the same
@@ -149,6 +163,185 @@ async function findProductsByIdentifiers(
   return { catalog: { ...catalog, products: resolved }, found };
 }
 
+/** The SQL names of the Category columns a catalog file sets. */
+const CATEGORY_COLUMNS = (
+  [
+    "name",
+    "watchAll",
+    "kind",
+    "description",
+    "icon",
+    "seoTitle",
+    "seoDescription",
+    "active",
+    "featured",
+    "section",
+    "filter",
+    "links",
+  ] as const
+).map((key) => [key, categories[key].name] as const);
+
+/**
+ * Refuses a load that would make the tree deeper than three or cyclic
+ * (ADR-0039), before anything is written: the file's Categories get the
+ * file's parents, every other Category keeps the parents it has.
+ */
+async function refuseBadCategoryTree(tx: Database, catalog: Catalog): Promise<void> {
+  const parentsOf = new Map(catalog.categories.map((c) => [c.slug, c.parents.map((p) => p.slug)]));
+  const inFile = new Set(parentsOf.keys());
+  const child = alias(categories, "child");
+  const edges = await tx
+    .select({ child: child.slug, parent: categories.slug })
+    .from(categoryParents)
+    .innerJoin(child, eq(child.id, categoryParents.childId))
+    .innerJoin(categories, eq(categories.id, categoryParents.parentId));
+  for (const edge of edges) {
+    if (inFile.has(edge.child)) continue;
+    parentsOf.set(edge.child, [...(parentsOf.get(edge.child) ?? []), edge.parent]);
+  }
+  const [problem] = findCategoryTreeProblems(parentsOf);
+  if (problem !== undefined) {
+    throw new CatalogConflictError(`Category "${problem.slug}" ${problem.message}`);
+  }
+}
+
+/**
+ * Whether each file Category is active once loaded (ADR-0039). Content counts
+ * the file's Products and those already in the database that the file leaves
+ * alone. A left-out `active` follows the content; `true` with none is refused.
+ */
+async function settleCategoryActive(tx: Database, catalog: Catalog): Promise<Map<string, boolean>> {
+  const fileProducts = new Set(catalog.products.map((p) => p.slug));
+  const productCount = new Map<string, number>();
+  const countOne = (slug: string) => productCount.set(slug, (productCount.get(slug) ?? 0) + 1);
+  for (const product of catalog.products) product.categories.forEach(countOne);
+  const held = await inSlices(
+    catalog.categories.map((c) => c.slug),
+    KEYS_PER_LOOKUP,
+    (slugs) =>
+      tx
+        .select({ category: categories.slug, product: products.slug })
+        .from(productCategories)
+        .innerJoin(categories, eq(categories.id, productCategories.categoryId))
+        .innerJoin(products, eq(products.id, productCategories.productId))
+        .where(inArray(categories.slug, slugs)),
+  );
+  for (const row of held) if (!fileProducts.has(row.product)) countOne(row.category);
+
+  // Once there are sections, every other active Category sits under one (ADR-0040).
+  // Before then (Catalogs from before the taxonomy), parentless Categories are the top level.
+  const fileSlugs = new Set(catalog.categories.map((c) => c.slug));
+  const sectionsInDb = await tx
+    .select({ slug: categories.slug })
+    .from(categories)
+    .where(eq(categories.section, true));
+  const sectionsExist =
+    catalog.categories.some((c) => c.section) || sectionsInDb.some((s) => !fileSlugs.has(s.slug));
+
+  const active = new Map<string, boolean>();
+  for (const category of catalog.categories) {
+    const hasContent = categoryHasContent(category, productCount.get(category.slug) ?? 0);
+    if (category.active === true && !hasContent) {
+      throw new CatalogConflictError(
+        `Category "${category.name}" cannot be active with nothing to show: add a Product, a filter, or a description with a link`,
+      );
+    }
+    const isActive = category.active ?? hasContent;
+    if (isActive && sectionsExist && !category.section && category.parents.length === 0) {
+      throw new CatalogConflictError(
+        `Category "${category.name}" is active but has no parent; put it under a section, or make it a section`,
+      );
+    }
+    active.set(category.slug, isActive);
+  }
+  return active;
+}
+
+/** Makes each file Category's parents and related Categories equal the file's. */
+async function writeCategoryTree(tx: Database, catalog: Catalog): Promise<void> {
+  if (catalog.categories.length === 0) return;
+  const idOf = new Map(
+    (
+      await inSlices(
+        [
+          ...new Set(
+            catalog.categories.flatMap((c) => [
+              c.slug,
+              ...c.parents.map((p) => p.slug),
+              ...c.related,
+            ]),
+          ),
+        ],
+        KEYS_PER_LOOKUP,
+        (slugs) =>
+          tx
+            .select({ id: categories.id, slug: categories.slug })
+            .from(categories)
+            .where(inArray(categories.slug, slugs)),
+      )
+    ).map((r) => [r.slug, r.id]),
+  );
+  const id = (slug: string): number => {
+    const found = idOf.get(slug);
+    if (found === undefined) throw new CatalogConflictError(`Category "${slug}" does not exist`);
+    return found;
+  };
+  const childIds = catalog.categories.map((c) => id(c.slug));
+  const parents = catalog.categories.flatMap((c) =>
+    c.parents.map((p) => ({ childId: id(c.slug), parentId: id(p.slug), position: p.position })),
+  );
+  const related = catalog.categories.flatMap((c) =>
+    c.related.map((slug) => ({ categoryId: id(c.slug), relatedId: id(slug) })),
+  );
+
+  const existingParents = await inSlices(childIds, KEYS_PER_LOOKUP, (slice) =>
+    tx.select().from(categoryParents).where(inArray(categoryParents.childId, slice)),
+  );
+  const wantedParents = new Set(parents.map((p) => `${p.childId}:${p.parentId}`));
+  for (const stale of existingParents.filter(
+    (p) => !wantedParents.has(`${p.childId}:${p.parentId}`),
+  )) {
+    await tx
+      .delete(categoryParents)
+      .where(
+        and(
+          eq(categoryParents.childId, stale.childId),
+          eq(categoryParents.parentId, stale.parentId),
+        ),
+      );
+  }
+  for (const slice of splitIntoBatches(parents, ROWS_PER_STATEMENT)) {
+    await tx
+      .insert(categoryParents)
+      .values(slice)
+      .onConflictDoUpdate({
+        target: [categoryParents.childId, categoryParents.parentId],
+        set: { position: sql`excluded.position` },
+        setWhere: sql`${categoryParents.position} IS DISTINCT FROM excluded.position`,
+      });
+  }
+
+  const existingRelated = await inSlices(childIds, KEYS_PER_LOOKUP, (slice) =>
+    tx.select().from(categoryRelated).where(inArray(categoryRelated.categoryId, slice)),
+  );
+  const wantedRelated = new Set(related.map((r) => `${r.categoryId}:${r.relatedId}`));
+  for (const stale of existingRelated.filter(
+    (r) => !wantedRelated.has(`${r.categoryId}:${r.relatedId}`),
+  )) {
+    await tx
+      .delete(categoryRelated)
+      .where(
+        and(
+          eq(categoryRelated.categoryId, stale.categoryId),
+          eq(categoryRelated.relatedId, stale.relatedId),
+        ),
+      );
+  }
+  for (const slice of splitIntoBatches(related, ROWS_PER_STATEMENT)) {
+    await tx.insert(categoryRelated).values(slice).onConflictDoNothing();
+  }
+}
+
 export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
   return db.transaction(async (tx) => {
     // First, before any row lock: a rebuild batch running now finishes, and
@@ -178,18 +371,45 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
       }
     }
 
-    // Categories, by slug. Only rows whose name changed are touched.
+    await refuseBadCategoryTree(tx, catalog);
+    const active = await settleCategoryActive(tx, catalog);
+
+    // Categories, by slug. Only rows that changed are touched.
     const categoryRows = await inSlices(catalog.categories, ROWS_PER_STATEMENT, (slice) =>
       tx
         .insert(categories)
-        .values(slice.map((c) => ({ slug: c.slug, name: c.name, watchAll: [...c.watchAll] })))
+        .values(
+          slice.map((c) => ({
+            slug: c.slug,
+            name: c.name,
+            watchAll: [...c.watchAll],
+            kind: c.kind,
+            description: c.description,
+            icon: c.icon,
+            seoTitle: c.seoTitle,
+            seoDescription: c.seoDescription,
+            active: active.get(c.slug) ?? false,
+            featured: c.featured,
+            section: c.section,
+            filter: c.filter,
+            links: c.links.map((l) => ({ label: l.label, url: l.url })),
+          })),
+        )
         .onConflictDoUpdate({
           target: categories.slug,
-          set: { name: sql`excluded.name`, watchAll: sql`excluded.watch_all`, updatedAt: now },
-          setWhere: sql`${categories.name} IS DISTINCT FROM excluded.name OR ${categories.watchAll} IS DISTINCT FROM excluded.watch_all`,
+          set: {
+            ...Object.fromEntries(
+              CATEGORY_COLUMNS.map(([key, column]) => [key, sql.raw(`excluded.${column}`)]),
+            ),
+            updatedAt: now,
+          },
+          setWhere: sql.raw(
+            `(${CATEGORY_COLUMNS.map(([, c]) => `categories.${c}`).join(", ")}) IS DISTINCT FROM (${CATEGORY_COLUMNS.map(([, c]) => `excluded.${c}`).join(", ")})`,
+          ),
         })
         .returning({ inserted: insertedFlag }),
     );
+    await writeCategoryTree(tx, catalog);
 
     // Products, by slug.
     const productRows = await inSlices(catalog.products, ROWS_PER_STATEMENT, (slice) =>

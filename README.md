@@ -92,19 +92,22 @@ apps/
     src/styles.css                  the visual system: colour tokens for light and dark, fonts, focus ring
     src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
+    src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products a Visitor Follows, in localStorage; export and import
     src/pages/latest-page.tsx       / : the latest Advisories with filters
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
     src/pages/following-page.tsx    /following: the followed Products by name, export/import, and their Advisories
-    src/pages/categories-page.tsx   /categories: every Category as a card
-    src/pages/category-page.tsx     /categories/:slug: Product chips, Advisories and Bulletins tabs
+    src/pages/categories-page.tsx   /categories: the top-level Categories as cards, with their children
+    src/pages/category-page.tsx     /categories/:slug: text, how it is filled, by kind (Product chips, Advisories and Bulletins tabs), links, children, related
+    src/pages/category-icon.tsx     the Lucide icons a Category may name, and only those bundled
+    src/pages/describe-category-fill.ts  what a Category card and page say the Category holds, by kind
     src/pages/product-page.tsx      /products/:slug: header, Follow, Advisories, Bulletins and Coverage (its Sources and their health) tabs
     src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory
     src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme
-    src/ui/categories-menu.tsx      "Categories ▾": every Category with a filter box and Product counts
+    src/ui/categories-menu.tsx      "Categories ▾": the top-level Categories with a filter box and Product counts
     src/ui/search-palette.tsx       ⌘K or / search over Products, Categories and Advisory IDs (cmdk)
     src/ui/site-footer.tsx          last synced time and the NVD notice
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
@@ -146,6 +149,8 @@ packages/
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake
+      check-category-rules.ts         the Category tree's depth and cycle check, and what counts as content for `active`
+      catalog-to-file.ts              a Catalog in catalog-file shape, for export and tests
     src/config/
       load-env.ts                     reads and checks settings from environment variables
       secret.ts                       wraps a password or key so it is never printed
@@ -199,6 +204,7 @@ packages/
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
     src/catalog/read-catalog-from-db.ts   reads the whole Catalog back from the database, and whether it is empty
     src/catalog/format-catalog-yaml.ts    writes a Catalog as catalog YAML, for `catalog:export`
+    src/category-tree-migration.db.test.ts  migration 0010 from an empty database and from 0009
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)

@@ -40,7 +40,10 @@ describe("exporting the Catalog from the database", () => {
     const byName = <T extends { name: string }>(list: readonly T[]) =>
       [...list].sort((a, b) => a.name.localeCompare(b.name));
     expect(byName(fromDb.products)).toEqual(byName(starter.products));
-    expect(byName(fromDb.categories)).toEqual(byName(starter.categories));
+    // Every starter Category has Products, so the import made each active.
+    expect(byName(fromDb.categories)).toEqual(
+      byName(starter.categories).map((c) => ({ ...c, active: true })),
+    );
 
     const exported = parseCatalogYaml(formatCatalogYaml(fromDb));
     expect(exported).toEqual(fromDb);
@@ -64,5 +67,36 @@ describe("exporting the Catalog from the database", () => {
     const fromDb = await readCatalogFromDb(db);
     expect(parseCatalogYaml(formatCatalogYaml(fromDb))).toEqual(fromDb);
     expect(fromDb.categories[0]?.watchAll).toEqual(["wordpress-plugin"]);
+  });
+
+  test("keeps the Category tree, kinds, text and links", async () => {
+    const catalog = parseCatalogYaml(`
+categories:
+  - name: Standards
+    kind: directory
+    icon: scale
+    featured: true
+    active: false
+  - name: NIST CSF
+    kind: directory
+    parents: [{ name: Standards, position: 3 }]
+    related: [SQL Injection]
+    description: The NIST Cybersecurity Framework.
+    seo-title: NIST CSF
+    seo-description: What it is.
+    links: [{ label: NIST, url: "https://www.nist.gov/cyberframework" }]
+  - name: SQL Injection
+    kind: advisory-filter
+    filter: { cwe: [89] }
+`);
+    await loadCatalog(db, catalog);
+    const fromDb = await readCatalogFromDb(db);
+    const byName = <T extends { name: string }>(list: readonly T[]) =>
+      [...list].sort((a, b) => a.name.localeCompare(b.name));
+    // Standards is left inactive; the other two have content, so are made active.
+    expect(byName(fromDb.categories)).toEqual(
+      byName(catalog.categories).map((c) => ({ ...c, active: c.active ?? true })),
+    );
+    expect(parseCatalogYaml(formatCatalogYaml(fromDb))).toEqual(fromDb);
   });
 });

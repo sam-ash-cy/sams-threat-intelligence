@@ -6,7 +6,9 @@ import {
   type BulletinSummary,
   bulletinListResponseSchema,
   type CategoryListResponse,
+  type CategoryPageResponse,
   categoryListResponseSchema,
+  categoryPageResponseSchema,
   type SourceListResponse,
   sourceListResponseSchema,
   statsResponseSchema,
@@ -50,8 +52,41 @@ export function aBulletin(overrides: Partial<BulletinSummary> = {}): BulletinSum
 export const bulletinListWire = (items: BulletinSummary[]) =>
   bulletinListResponseSchema.encode({ items, nextCursor: null });
 
-export const categoriesWire = (items: CategoryListResponse["items"]) =>
-  categoryListResponseSchema.encode({ items });
+type CategoryListItem = CategoryListResponse["items"][number];
+
+/** `GET /api/categories`; each Category is a top-level products Category unless given otherwise. */
+export const categoriesWire = (
+  items: (Pick<CategoryListItem, "slug" | "name" | "productCount"> & Partial<CategoryListItem>)[],
+) =>
+  categoryListResponseSchema.encode({
+    items: items.map((c) => ({
+      kind: "products",
+      parents: [],
+      icon: null,
+      featured: false,
+      section: false,
+      ...c,
+    })),
+  });
+
+/** `GET /api/categories/:slug`; a products Category with no text, links or children unless given. */
+export const categoryWire = (
+  category: Pick<CategoryPageResponse, "slug" | "name"> & Partial<CategoryPageResponse>,
+) =>
+  categoryPageResponseSchema.encode({
+    kind: "products",
+    description: null,
+    icon: null,
+    seoTitle: null,
+    seoDescription: null,
+    featured: false,
+    parents: [],
+    children: [],
+    related: [],
+    links: [],
+    products: [],
+    ...category,
+  });
 
 const nvdAttribution = {
   name: "NVD",

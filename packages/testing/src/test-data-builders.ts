@@ -1,5 +1,14 @@
-import type { Catalog, Category, Identifier, Product, WatchAllKind } from "@sti/core";
-import { slugify } from "@sti/core";
+import type {
+  Catalog,
+  Category,
+  CategoryKind,
+  CategoryLink,
+  CategoryParent,
+  Identifier,
+  Product,
+  WatchAllKind,
+} from "@sti/core";
+import { catalogToFile, slugify } from "@sti/core";
 
 /**
  * Test-data builders (ADR-0021). Every builder starts from a valid default, so a
@@ -33,6 +42,12 @@ export class CategoryBuilder {
   #name = `Category ${nextId()}`;
   #slug: string | undefined;
   #watchAll: WatchAllKind[] = [];
+  #kind: CategoryKind = "products";
+  #parents: CategoryParent[] = [];
+  #description: string | null = null;
+  #links: CategoryLink[] = [];
+  #active: boolean | null = null;
+  #section = false;
 
   named(name: string): this {
     this.#name = name;
@@ -41,6 +56,36 @@ export class CategoryBuilder {
 
   withSlug(slug: string): this {
     this.#slug = slug;
+    return this;
+  }
+
+  ofKind(kind: CategoryKind): this {
+    this.#kind = kind;
+    return this;
+  }
+
+  /** Puts the Category under a parent (a slug or a Category), at a position among its children. */
+  under(parent: string | Category, position = 0): this {
+    this.#parents.push({ slug: typeof parent === "string" ? parent : parent.slug, position });
+    return this;
+  }
+
+  /** Directory text and links (ADR-0039). */
+  describedAs(description: string, ...links: CategoryLink[]): this {
+    this.#description = description;
+    this.#links = links;
+    return this;
+  }
+
+  /** A top-level section of the navigation (ADR-0040). */
+  asSection(): this {
+    this.#section = true;
+    return this;
+  }
+
+  /** Left unset, the import makes the Category active once it has content (ADR-0039). */
+  active(active = true): this {
+    this.#active = active;
     return this;
   }
 
@@ -55,6 +100,18 @@ export class CategoryBuilder {
       name: this.#name,
       slug: this.#slug ?? slugify(this.#name),
       watchAll: this.#watchAll,
+      kind: this.#kind,
+      description: this.#description,
+      icon: null,
+      seoTitle: null,
+      seoDescription: null,
+      active: this.#active,
+      featured: false,
+      section: this.#section,
+      filter: null,
+      links: this.#links,
+      parents: this.#parents,
+      related: [],
     };
   }
 }
@@ -119,7 +176,7 @@ export class CatalogBuilder {
       const product = p instanceof ProductBuilder ? p.build() : p;
       for (const slug of product.categories) {
         if (!this.#categories.some((c) => c.slug === slug)) {
-          this.#categories.push({ slug, name: slug, watchAll: [] });
+          this.#categories.push(new CategoryBuilder().named(slug).withSlug(slug).build());
         }
       }
       this.#products.push(product);
@@ -133,40 +190,7 @@ export class CatalogBuilder {
 
   /** The same Catalog in catalog-file shape, for parser and loader tests. */
   toFile(): Record<string, unknown> {
-    const catalog = this.build();
-    const nameOf = (slug: string) => catalog.categories.find((c) => c.slug === slug)?.name ?? slug;
-    return {
-      categories: catalog.categories.map((c) => ({
-        name: c.name,
-        slug: c.slug,
-        ...(c.watchAll.length > 0 ? { "watch-all": c.watchAll } : {}),
-      })),
-      products: catalog.products.map((p) => ({
-        name: p.name,
-        slug: p.slug,
-        categories: p.categories.map(nameOf),
-        identifiers: p.identifiers.map(identifierToEntry),
-        feeds: p.feeds,
-      })),
-    };
-  }
-}
-
-function identifierToEntry(identifier: Identifier): Record<string, unknown> {
-  switch (identifier.kind) {
-    case "package":
-      return { package: { ecosystem: identifier.ecosystem, name: identifier.name } };
-    case "cpe":
-      return { cpe: identifier.cpe };
-    case "wordpress-plugin":
-    case "wordpress-theme":
-      return { [identifier.kind]: identifier.slug };
-    case "github-repo":
-      return { "github-repo": identifier.repo };
-    case "cve-name":
-      return { "cve-name": { vendor: identifier.vendor, product: identifier.product } };
-    case "keyword":
-      return { keywords: [identifier.keyword] };
+    return catalogToFile(this.build());
   }
 }
 

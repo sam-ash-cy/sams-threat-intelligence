@@ -8,14 +8,92 @@ import type { Identifier } from "./identifier.ts";
 export const WATCH_ALL_KINDS = ["wordpress-plugin", "wordpress-theme"] as const;
 export type WatchAllKind = (typeof WATCH_ALL_KINDS)[number];
 
+/** What fills a Category's main list (ADR-0039). */
+export const CATEGORY_KINDS = ["products", "advisory-filter", "feed", "directory"] as const;
+export type CategoryKind = (typeof CATEGORY_KINDS)[number];
+
+/** Lucide icon names the website bundles; a Category may use only these (ADR-0039). */
+export const CATEGORY_ICONS = [
+  "book-open",
+  "brain",
+  "bug",
+  "building-2",
+  "cloud",
+  "code",
+  "cpu",
+  "database",
+  "eye",
+  "factory",
+  "file-text",
+  "flame",
+  "folder",
+  "globe",
+  "graduation-cap",
+  "key-round",
+  "landmark",
+  "link",
+  "lock",
+  "mail",
+  "network",
+  "newspaper",
+  "package",
+  "radar",
+  "scale",
+  "search",
+  "server",
+  "shield",
+  "skull",
+  "smartphone",
+  "triangle-alert",
+  "wrench",
+  "zap",
+] as const;
+export type CategoryIcon = (typeof CATEGORY_ICONS)[number];
+
+/** Categories nest at most this deep: section, group, leaf (ADR-0039). */
+export const MAX_CATEGORY_DEPTH = 3;
+
+/** An official link on a Category page; always https (ADR-0039, ADR-0022). */
+export interface CategoryLink {
+  readonly label: string;
+  readonly url: string;
+}
+
+/** A parent Category, and this Category's place among that parent's children. */
+export interface CategoryParent {
+  readonly slug: string;
+  readonly position: number;
+}
+
 /**
- * A label that groups Products for browsing. Categories are flat (ADR-0004).
+ * A label that groups Products for browsing. Categories form a shallow tree
+ * (several parents allowed), and each has a kind (ADR-0039).
  */
 export interface Category {
   readonly slug: string;
   readonly name: string;
-  /** Kinds this Category watches in full; usually empty (ADR-0027). */
+  /** Kinds this Category watches in full; usually empty, `products` kind only (ADR-0027). */
   readonly watchAll: readonly WatchAllKind[];
+  readonly kind: CategoryKind;
+  readonly description: string | null;
+  readonly icon: CategoryIcon | null;
+  readonly seoTitle: string | null;
+  readonly seoDescription: string | null;
+  /**
+   * Shown in navigation only once it has content (ADR-0039). Null when a
+   * catalog file leaves it out: the import makes it active once it has content.
+   */
+  readonly active: boolean | null;
+  readonly featured: boolean;
+  /** A top-level section of the navigation (ADR-0040). A section has no parent. */
+  readonly section: boolean;
+  /** The saved Advisory filter, `advisory-filter` kind only. Its closed schema is ADR-0041. */
+  readonly filter: Readonly<Record<string, unknown>> | null;
+  readonly links: readonly CategoryLink[];
+  /** Once sections exist, every active Category other than a section has at least one. */
+  readonly parents: readonly CategoryParent[];
+  /** Slugs of related Categories. */
+  readonly related: readonly string[];
 }
 
 /**

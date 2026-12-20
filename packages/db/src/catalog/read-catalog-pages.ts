@@ -6,42 +6,112 @@ import {
   type ProductListResponse,
   type ProductPageResponse,
 } from "@sti/core";
-import { asc, count, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Database } from "../open-db.ts";
-import { categories, identifiers, productCategories, productFeeds, products } from "../schema.ts";
+import {
+  categories,
+  categoryParents,
+  categoryRelated,
+  identifiers,
+  productCategories,
+  productFeeds,
+  products,
+} from "../schema.ts";
 
-/** Every Category with how many Products it holds, by name (ADR-0029). */
+/** The other end of a Category-to-Category link: a parent, child or related Category. */
+const other = alias(categories, "other");
+
+/** Every active Category with its kind, active parents and Product count, by name (ADR-0029, ADR-0039). */
 export async function readCategoryList(db: Database): Promise<CategoryListResponse> {
-  const items = await db
-    .select({
-      slug: categories.slug,
-      name: categories.name,
-      productCount: count(productCategories.productId),
-    })
-    .from(categories)
-    .leftJoin(productCategories, eq(productCategories.categoryId, categories.id))
-    .groupBy(categories.id)
-    .orderBy(asc(categories.name));
-  return { items };
+  const [rows, parentRows] = await Promise.all([
+    db
+      .select({
+        slug: categories.slug,
+        name: categories.name,
+        productCount: count(productCategories.productId),
+        kind: categories.kind,
+        icon: categories.icon,
+        featured: categories.featured,
+        section: categories.section,
+      })
+      .from(categories)
+      .leftJoin(productCategories, eq(productCategories.categoryId, categories.id))
+      .where(eq(categories.active, true))
+      .groupBy(categories.id)
+      .orderBy(asc(categories.name)),
+    db
+      .select({ child: categories.slug, slug: other.slug, position: categoryParents.position })
+      .from(categoryParents)
+      .innerJoin(categories, eq(categories.id, categoryParents.childId))
+      .innerJoin(other, eq(other.id, categoryParents.parentId))
+      .where(eq(other.active, true))
+      .orderBy(asc(other.slug)),
+  ]);
+  const parentsOf = Map.groupBy(parentRows, (p) => p.child);
+  return {
+    items: rows.map((row) => ({
+      ...row,
+      parents: (parentsOf.get(row.slug) ?? []).map(({ slug, position }) => ({ slug, position })),
+    })),
+  };
 }
 
-/** One Category and its Products by name, or null when there is none with that slug. */
+/**
+ * One active Category with what its kind needs: its Products by name, its
+ * children in order, its parents, related Categories, text and links. Null
+ * when there is no active Category with that slug.
+ */
 export async function readCategoryPage(
   db: Database,
   slug: string,
 ): Promise<CategoryPageResponse | null> {
   const [category] = await db
-    .select({ id: categories.id, slug: categories.slug, name: categories.name })
+    .select()
     .from(categories)
-    .where(eq(categories.slug, slug));
+    .where(and(eq(categories.slug, slug), eq(categories.active, true)));
   if (category === undefined) return null;
-  const items = await db
-    .select({ slug: products.slug, name: products.name })
-    .from(productCategories)
-    .innerJoin(products, eq(products.id, productCategories.productId))
-    .where(eq(productCategories.categoryId, category.id))
-    .orderBy(asc(products.name));
-  return { slug: category.slug, name: category.name, products: items };
+  const [items, parents, children, related] = await Promise.all([
+    db
+      .select({ slug: products.slug, name: products.name })
+      .from(productCategories)
+      .innerJoin(products, eq(products.id, productCategories.productId))
+      .where(eq(productCategories.categoryId, category.id))
+      .orderBy(asc(products.name)),
+    db
+      .select({ slug: other.slug, name: other.name })
+      .from(categoryParents)
+      .innerJoin(other, eq(other.id, categoryParents.parentId))
+      .where(and(eq(categoryParents.childId, category.id), eq(other.active, true)))
+      .orderBy(asc(other.name)),
+    db
+      .select({ slug: other.slug, name: other.name, kind: other.kind })
+      .from(categoryParents)
+      .innerJoin(other, eq(other.id, categoryParents.childId))
+      .where(and(eq(categoryParents.parentId, category.id), eq(other.active, true)))
+      .orderBy(asc(categoryParents.position), asc(other.name)),
+    db
+      .select({ slug: other.slug, name: other.name })
+      .from(categoryRelated)
+      .innerJoin(other, eq(other.id, categoryRelated.relatedId))
+      .where(and(eq(categoryRelated.categoryId, category.id), eq(other.active, true)))
+      .orderBy(asc(other.name)),
+  ]);
+  return {
+    slug: category.slug,
+    name: category.name,
+    kind: category.kind,
+    description: category.description,
+    icon: category.icon,
+    seoTitle: category.seoTitle,
+    seoDescription: category.seoDescription,
+    featured: category.featured,
+    parents,
+    children,
+    related,
+    links: category.links,
+    products: items,
+  };
 }
 
 /** The Products with these slugs, by name. Slugs not in the Catalog are left out. */

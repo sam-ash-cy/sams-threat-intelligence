@@ -4,9 +4,10 @@ import { Popover } from "radix-ui";
 import { useState } from "react";
 import { useCategories } from "../api/api-queries.ts";
 import { isRateLimited, RATE_LIMITED_MESSAGE } from "../api/read-api.ts";
+import { topLevelCategories } from "../api/top-level-categories.ts";
 
 /**
- * "Categories ▾": every Category with its Product count, and a filter box at the
+ * "Categories ▾": the top-level Categories (ADR-0040) with their Product counts, and a filter box at the
  * top (ADR-0016). A Popover rather than a menu, so typing in the box stays text.
  */
 export function CategoriesMenu() {
@@ -14,7 +15,9 @@ export function CategoriesMenu() {
   const [filter, setFilter] = useState("");
   const categories = useCategories();
   const needle = filter.trim().toLowerCase();
-  const shown = categories.data?.items.filter((c) => c.name.toLowerCase().includes(needle)) ?? [];
+  const shown = topLevelCategories(categories.data?.items ?? []).filter((c) =>
+    c.name.toLowerCase().includes(needle),
+  );
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -53,7 +56,9 @@ export function CategoriesMenu() {
                   className="flex min-h-8 items-center justify-between rounded-[6px] px-2 hover:bg-hairline"
                 >
                   <span>{c.name}</span>
-                  <span className="text-text-secondary tabular-nums">{c.productCount}</span>
+                  {c.kind === "products" && (
+                    <span className="text-text-secondary tabular-nums">{c.productCount}</span>
+                  )}
                 </Link>
               </li>
             ))}

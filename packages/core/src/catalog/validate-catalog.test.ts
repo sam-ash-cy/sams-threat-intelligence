@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { aCatalog, aCategory, aProduct, cpe, cveName, keyword, pkg } from "@sti/testing";
+import { catalogToFile } from "./catalog-to-file.ts";
 import { CatalogError, parseCatalog } from "./validate-catalog.ts";
 
 /** Runs the parser and returns its issues as "at: message" lines. */
@@ -34,8 +35,25 @@ describe("parseCatalog: valid files", () => {
       categories: [{ name: "Languages & runtimes" }],
       products: [{ name: "PHP" }],
     });
+    // An old-style entry: products kind, top-level, and active once it has content (settled at import).
     expect(catalog.categories).toEqual([
-      { name: "Languages & runtimes", slug: "languages-runtimes", watchAll: [] },
+      {
+        name: "Languages & runtimes",
+        slug: "languages-runtimes",
+        watchAll: [],
+        kind: "products",
+        description: null,
+        icon: null,
+        seoTitle: null,
+        seoDescription: null,
+        active: null,
+        featured: false,
+        section: false,
+        filter: null,
+        links: [],
+        parents: [],
+        related: [],
+      },
     ]);
     expect(catalog.products).toEqual([
       { name: "PHP", slug: "php", categories: [], identifiers: [], feeds: [] },
@@ -257,5 +275,101 @@ describe("parseCatalog: errors point at the bad entry", () => {
     expect(error).toBeInstanceOf(CatalogError);
     expect((error as CatalogError).message).toStartWith("bad.yaml: 1 problem in catalog");
     expect(problems({ products: [{ name: "" }, { name: 3 }] })).toHaveLength(2);
+  });
+});
+
+describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
+  const file = {
+    categories: [
+      { name: "Standards", kind: "directory", icon: "scale", featured: true, section: true },
+      {
+        name: "NIST CSF",
+        kind: "directory",
+        parents: [{ name: "Standards", position: 2 }],
+        related: ["SQL Injection"],
+        description: "The NIST Cybersecurity Framework.",
+        links: [{ label: "NIST CSF", url: "https://www.nist.gov/cyberframework" }],
+        "seo-title": "NIST CSF",
+        "seo-description": "What the NIST Cybersecurity Framework is.",
+      },
+      { name: "SQL Injection", kind: "advisory-filter", filter: { cwe: [89] } },
+    ],
+  };
+
+  test("reads kinds, parents with positions, related Categories, text and links", () => {
+    const [standards, csf, sqli] = parseCatalog(file).categories;
+    expect(standards).toMatchObject({
+      kind: "directory",
+      icon: "scale",
+      featured: true,
+      section: true,
+    });
+    // Left out, `active` is settled at import from the content.
+    expect(standards?.active).toBeNull();
+    expect(csf).toMatchObject({
+      parents: [{ slug: "standards", position: 2 }],
+      related: ["sql-injection"],
+      seoTitle: "NIST CSF",
+    });
+    expect(sqli).toMatchObject({ filter: { cwe: [89] }, parents: [] });
+  });
+
+  test("writes back to a file that reads the same", () => {
+    const catalog = parseCatalog(file);
+    expect(parseCatalog(catalogToFile(catalog))).toEqual(catalog);
+  });
+
+  test("parents and related Categories must be in the file", () => {
+    expect(
+      problems({ categories: [{ name: "A", parents: [{ name: "B" }], related: ["C"] }] }),
+    ).toEqual([
+      'categories[0] "A" > parents[0]: unknown Category "B"; add it under categories first',
+      'categories[0] "A" > related[0]: unknown Category "C"; add it under categories first',
+    ]);
+  });
+
+  test("refuses a fourth level and cycles", () => {
+    const under = (name: string, parent: string) => ({ name, parents: [{ name: parent }] });
+    expect(
+      problems({ categories: [{ name: "A" }, under("B", "A"), under("C", "B"), under("D", "C")] }),
+    ).toEqual(['categories[3] "D": is 4 levels deep; Categories nest at most 3 deep']);
+    expect(problems({ categories: [under("A", "B"), under("B", "A")] })).toEqual([
+      'categories[0] "A": parents form a cycle: a > b > a',
+    ]);
+  });
+
+  test("a section has no parent (ADR-0040)", () => {
+    expect(
+      problems({
+        categories: [{ name: "A" }, { name: "B", section: true, parents: [{ name: "A" }] }],
+      }),
+    ).toEqual(['categories[1] "B" > parents: a section has no parent (ADR-0040)']);
+  });
+
+  test("a filter only on advisory-filter, watch-all only on products", () => {
+    expect(
+      problems({
+        categories: [
+          { name: "A", filter: { cwe: [89] } },
+          { name: "B", kind: "feed", "watch-all": ["wordpress-plugin"] },
+        ],
+      }),
+    ).toEqual([
+      'categories[0] "A" > filter: only an advisory-filter Category has a filter',
+      'categories[1] "B" > watch-all: only a products Category can watch all',
+    ]);
+  });
+
+  test("links must be https and icons from the allow-list", () => {
+    expect(
+      problems({
+        categories: [
+          { name: "A", icon: "rocket", links: [{ label: "x", url: "http://example.org/" }] },
+        ],
+      }),
+    ).toEqual([
+      'categories[0] "A" > icon: must be one of the icons the site bundles (ADR-0039)',
+      'categories[0] "A" > links[0] > url: link URL must use https',
+    ]);
   });
 });

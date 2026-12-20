@@ -11,6 +11,9 @@
  * constraint on every natural key so that every write can be an idempotent upsert.
  */
 import {
+  CATEGORY_KINDS,
+  type CategoryIcon,
+  type CategoryLink,
   COVERAGE_STATUSES,
   IDENTIFIER_KINDS,
   MATCH_TIERS,
@@ -55,6 +58,22 @@ export const categories = pgTable(
     name: text("name").notNull().unique(),
     /** Identifier kinds this Category watches in full, sorted (ADR-0027). */
     watchAll: text("watch_all").array().notNull().default(sql`'{}'::text[]`),
+    /** What fills its main list (ADR-0039). */
+    kind: text("kind", { enum: CATEGORY_KINDS }).notNull().default("products"),
+    description: text("description"),
+    /** One of CATEGORY_ICONS, checked at import; no constraint so the list can grow without a migration. */
+    icon: text("icon").$type<CategoryIcon>(),
+    seoTitle: text("seo_title"),
+    seoDescription: text("seo_description"),
+    /** Shown in navigation only once it has content (ADR-0039). */
+    active: boolean("active").notNull().default(true),
+    featured: boolean("featured").notNull().default(false),
+    /** A top-level section of the navigation; it has no parent (ADR-0040). */
+    section: boolean("section").notNull().default(false),
+    /** The saved Advisory filter of an `advisory-filter` Category (ADR-0041). */
+    filter: jsonb("filter").$type<Record<string, unknown>>(),
+    /** Official https links, `{ label, url }`, for any kind. */
+    links: jsonb("links").$type<CategoryLink[]>().notNull().default(sql`'[]'::jsonb`),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -63,6 +82,46 @@ export const categories = pgTable(
       "categories_watch_all_check",
       sql.raw(`watch_all <@ ARRAY[${WATCH_ALL_KINDS.map((k) => `'${k}'`).join(", ")}]::text[]`),
     ),
+    check("categories_kind_check", oneOf("kind", CATEGORY_KINDS)),
+    // Watch-all is for products Categories, and a filter for advisory-filter ones (ADR-0039).
+    check("categories_watch_all_kind_check", sql`kind = 'products' OR watch_all = '{}'`),
+    check("categories_filter_kind_check", sql`kind = 'advisory-filter' OR filter IS NULL`),
+  ],
+);
+
+/** The Category tree: a child may have several parents, each with its place among siblings (ADR-0039). */
+export const categoryParents = pgTable(
+  "category_parents",
+  {
+    childId: integer("child_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+    parentId: integer("parent_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.childId, t.parentId] }),
+    index("category_parents_parent_idx").on(t.parentId),
+    check("category_parents_not_self_check", sql`child_id <> parent_id`),
+  ],
+);
+
+/** "See also" links between Categories (ADR-0039). */
+export const categoryRelated = pgTable(
+  "category_related",
+  {
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+    relatedId: integer("related_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.categoryId, t.relatedId] }),
+    check("category_related_not_self_check", sql`category_id <> related_id`),
   ],
 );
 
@@ -74,7 +133,7 @@ export const products = pgTable("products", {
   updatedAt: updatedAt(),
 });
 
-/** Many-to-many: a Product sits in any number of flat Categories (ADR-0004). */
+/** Many-to-many: a Product sits in any number of Categories (ADR-0004). */
 export const productCategories = pgTable(
   "product_categories",
   {

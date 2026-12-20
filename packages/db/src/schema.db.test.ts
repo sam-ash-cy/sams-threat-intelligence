@@ -92,6 +92,31 @@ describe("schema constraints (ADR-0020)", () => {
     ).toBe(CHECK);
   });
 
+  test("Category kind rules: watch-all on products only, a filter on advisory-filter only, no self-parent (ADR-0039)", async () => {
+    expect(
+      await sqlState(
+        db.execute(sql`INSERT INTO categories (slug, name, kind) VALUES ('a', 'A', 'topic')`),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await sqlState(
+        db
+          .insert(schema.categories)
+          .values({ slug: "b", name: "B", kind: "feed", watchAll: ["wordpress-plugin"] }),
+      ),
+    ).toBe(CHECK);
+    expect(
+      await sqlState(
+        db.insert(schema.categories).values({ slug: "c", name: "C", filter: { cwe: [89] } }),
+      ),
+    ).toBe(CHECK);
+    const [d] = await db.insert(schema.categories).values({ slug: "d", name: "D" }).returning();
+    const id = d?.id as number;
+    expect(
+      await sqlState(db.insert(schema.categoryParents).values({ childId: id, parentId: id })),
+    ).toBe(CHECK);
+  });
+
   test("deleting a Product removes its links, Identifiers, feeds, Matches and Bulletins", async () => {
     const p = await aProductRow();
     const [category] = await db

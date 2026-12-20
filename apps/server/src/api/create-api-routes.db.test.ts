@@ -4,6 +4,8 @@ import {
   type AdvisoryPageResponse,
   type ApiError,
   type BulletinListResponse,
+  type CategoryListResponse,
+  type CategoryPageResponse,
   CISA_KEV_CATALOG_LIST_ID,
   feedSourceId,
   type Route,
@@ -12,6 +14,7 @@ import {
 import {
   acquireSyncLease,
   loadCatalog,
+  parseCatalogYaml,
   readCatalogFile,
   rebuildAdvisories,
   recordSyncFailure,
@@ -22,7 +25,7 @@ import {
 } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import { fixtureAdvisoryDraftReaders, readAdvisoryFixture } from "@sti/testing";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { createApp } from "../create-app.ts";
 
 const handle = await createTestDb();
@@ -427,14 +430,85 @@ describe("Catalog routes", () => {
         { slug: "languages-runtimes", name: "Languages & runtimes", productCount: 1 },
         { slug: "php-frameworks", name: "PHP frameworks", productCount: 1 },
         { slug: "wordpress-plugins", name: "WordPress plugins", productCount: 1 },
-      ],
+      ].map((c) => ({
+        ...c,
+        kind: "products",
+        parents: [],
+        icon: null,
+        featured: false,
+        section: false,
+      })),
     } as never);
+  });
+
+  test("Categories form a tree with kinds; inactive ones are left out (ADR-0039)", async () => {
+    const tree = parseCatalogYaml(`
+categories:
+  - { name: Standards, kind: directory, icon: scale, featured: true, active: false }
+  - name: NIST CSF
+    kind: directory
+    parents: [{ name: Standards, position: 2 }, { name: CMS, position: 1 }]
+    related: [Languages & runtimes, Seeded later]
+    description: The NIST Cybersecurity Framework.
+    links: [{ label: NIST, url: "https://www.nist.gov/cyberframework" }]
+  - { name: Seeded later, kind: feed, parents: [{ name: CMS }] }
+  - name: CMS
+  - name: Languages & runtimes
+`);
+    await loadCatalog(db, tree);
+    try {
+      const list = (await get("/api/categories")).body as CategoryListResponse;
+      expect(list.items.map((c) => c.slug)).not.toContain("standards");
+      expect(list.items.find((c) => c.slug === "nist-csf")).toEqual({
+        slug: "nist-csf",
+        name: "NIST CSF",
+        productCount: 0,
+        kind: "directory",
+        // Standards is inactive, so only CMS is listed.
+        parents: [{ slug: "cms", position: 1 }],
+        icon: null,
+        featured: false,
+        section: false,
+      });
+      expect((await get("/api/categories/nist-csf")).body).toEqual({
+        slug: "nist-csf",
+        name: "NIST CSF",
+        kind: "directory",
+        description: "The NIST Cybersecurity Framework.",
+        icon: null,
+        seoTitle: null,
+        seoDescription: null,
+        featured: false,
+        parents: [{ slug: "cms", name: "CMS" }],
+        children: [],
+        related: [{ slug: "languages-runtimes", name: "Languages & runtimes" }],
+        links: [{ label: "NIST", url: "https://www.nist.gov/cyberframework" }],
+        products: [],
+      } as never);
+      const cms = (await get("/api/categories/cms")).body as CategoryPageResponse;
+      expect(cms.children).toEqual([{ slug: "nist-csf", name: "NIST CSF", kind: "directory" }]);
+      await expectNotFound("/api/categories/standards");
+    } finally {
+      await db
+        .delete(schema.categories)
+        .where(inArray(schema.categories.slug, ["standards", "nist-csf", "seeded-later"]));
+    }
   });
 
   test("GET /api/categories/:slug lists its Products", async () => {
     expect((await get("/api/categories/cms")).body).toEqual({
       slug: "cms",
       name: "CMS",
+      kind: "products",
+      description: null,
+      icon: null,
+      seoTitle: null,
+      seoDescription: null,
+      featured: false,
+      parents: [],
+      children: [],
+      related: [],
+      links: [],
       products: [
         { slug: "drupal", name: "Drupal" },
         { slug: "wordpress", name: "WordPress" },

@@ -71,7 +71,7 @@ A post from a vendor or project feed, such as a release announcement, attached t
 _Avoid_: News, post, article
 
 **Category kind**:
-What fills a Category's main list: its Products, a saved Advisory filter, its own feeds, or curated directory text and links (ADR-0039). Planned.
+What fills a Category's main list: its Products, a saved Advisory filter, its own feeds, or curated directory text and links (ADR-0039).
 _Avoid_: Type, template
 
 **Section**:
