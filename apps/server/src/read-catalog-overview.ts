@@ -10,8 +10,8 @@ export interface CategoryWithProducts {
 }
 
 /**
- * Reads every Category with its Products, both sorted by name. Categories with
- * no Products are included, so a new empty Category still shows up.
+ * Reads every active Category (ADR-0039) with its Products, both sorted by name. Categories with
+ * no Products (a directory, say) are included.
  */
 export async function readCatalogOverview(db: Database): Promise<CategoryWithProducts[]> {
   const { categories, productCategories, products } = schema;
@@ -25,6 +25,7 @@ export async function readCatalogOverview(db: Database): Promise<CategoryWithPro
     .from(categories)
     .leftJoin(productCategories, eq(productCategories.categoryId, categories.id))
     .leftJoin(products, eq(products.id, productCategories.productId))
+    .where(eq(categories.active, true))
     .orderBy(asc(categories.name), asc(products.name));
 
   const byCategory = new Map<

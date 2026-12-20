@@ -145,7 +145,7 @@ export async function readProductPage(
       .select({ slug: categories.slug, name: categories.name })
       .from(productCategories)
       .innerJoin(categories, eq(categories.id, productCategories.categoryId))
-      .where(eq(productCategories.productId, product.id))
+      .where(and(eq(productCategories.productId, product.id), eq(categories.active, true)))
       .orderBy(asc(categories.name)),
     db
       .select({ kind: identifiers.kind, data: identifiers.data })

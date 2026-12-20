@@ -1,5 +1,5 @@
 import { parseAlias, type SearchResponse } from "@sti/core";
-import { asc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, eq, ilike, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { advisories, aliases, categories, products } from "../schema.ts";
 
@@ -32,7 +32,12 @@ export async function searchCatalogAndAdvisories(
     db
       .select({ slug: categories.slug, name: categories.name })
       .from(categories)
-      .where(or(ilike(categories.name, pattern), ilike(categories.slug, pattern)))
+      .where(
+        and(
+          eq(categories.active, true),
+          or(ilike(categories.name, pattern), ilike(categories.slug, pattern)),
+        ),
+      )
       .orderBy(asc(categories.name))
       .limit(MATCHES_PER_KIND),
   ]);
