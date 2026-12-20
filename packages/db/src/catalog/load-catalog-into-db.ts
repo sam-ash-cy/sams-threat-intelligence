@@ -1,7 +1,7 @@
 import type { Catalog, Identifier } from "@sti/core";
 import { describeIdentifier, identifierKey } from "@sti/core";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
-import { markRecordsPending } from "../advisories/mark-records-pending.ts";
+import { lockRebuild, markRecordsPending } from "../advisories/mark-records-pending.ts";
 import type { Database } from "../open-db.ts";
 import { categories, identifiers, productCategories, productFeeds, products } from "../schema.ts";
 
@@ -79,6 +79,9 @@ function identifierData(identifier: Identifier): Record<string, string> {
 
 export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadSummary> {
   return db.transaction(async (tx) => {
+    // First, before any row lock: a rebuild batch running now finishes, and
+    // none starts until this Catalog is committed (ADR-0032).
+    await lockRebuild(tx);
     const now = new Date();
 
     // Category names are unique too. A name already held under another slug
@@ -292,8 +295,6 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
       added: [...wantedIdentifiers.keys()].filter((k) => !existingIdentifierKeys.has(k)).length,
       removed: staleIdentifierIds.length,
     };
-    // Matches come from Identifiers only: re-match every Advisory at the next rebuild.
-    if (summary.identifiers.added + summary.identifiers.removed > 0) await markRecordsPending(tx);
 
     // ---- Feeds
     const wantedFeeds = new Map<string, { productId: number; url: string; product: string }>();
@@ -344,6 +345,9 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     }
     summary.feeds = { added: newFeeds.length, removed: staleFeedIds.length };
 
+    // Matches come from Identifiers only: re-match every Advisory at the next
+    // rebuild (ADR-0032). Last, so its row locks are held only until commit.
+    if (summary.identifiers.added + summary.identifiers.removed > 0) await markRecordsPending(tx);
     return summary;
   });
 }
