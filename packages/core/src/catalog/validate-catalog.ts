@@ -4,6 +4,7 @@ import { describeIdentifier, identifierKey } from "../domain/identifier.ts";
 import { slugify } from "../domain/slug.ts";
 import { feedSourceId } from "../sources/adapters/product-feeds/product-feed-source.ts";
 import { catalogFileSchema } from "./catalog-file-schema.ts";
+import { findCategoryTreeProblems } from "./check-category-rules.ts";
 
 export interface CatalogIssue {
   /** Where the problem is, e.g. `products[2] "Elementor" > identifiers[0] > cpe`. */
@@ -75,23 +76,94 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
   const categories: Category[] = [];
   const categoryByName = new Map<string, Category>();
   const categorySlugs = new Set<string>();
+  const whereCategory = (index: number, name: string) => `categories[${index}] "${name}"`;
   parsed.data.categories.forEach((entry, index) => {
+    const slug = entry.slug ?? slugify(entry.name);
+    const where = whereCategory(index, entry.name);
+    if (slug === "") issues.push({ at: where, message: "needs a slug" });
+    if (categoryByName.has(entry.name)) {
+      issues.push({ at: where, message: "duplicate Category name" });
+    } else if (categorySlugs.has(slug)) {
+      issues.push({ at: where, message: `duplicate Category slug "${slug}"` });
+    }
+    // Watch-all and filters belong to one kind each (ADR-0027, ADR-0039).
+    if (entry.kind !== "products" && entry["watch-all"].length > 0) {
+      issues.push({
+        at: `${where} > watch-all`,
+        message: "only a products Category can watch all",
+      });
+    }
+    if (entry.kind !== "advisory-filter" && entry.filter !== undefined) {
+      issues.push({
+        at: `${where} > filter`,
+        message: "only an advisory-filter Category has a filter",
+      });
+    }
     const category: Category = {
       name: entry.name,
-      slug: entry.slug ?? slugify(entry.name),
+      slug,
       watchAll: entry["watch-all"],
+      kind: entry.kind,
+      description: entry.description ?? null,
+      icon: entry.icon ?? null,
+      seoTitle: entry["seo-title"] ?? null,
+      seoDescription: entry["seo-description"] ?? null,
+      // The import settles a left-out `active`, counting Products already in the database too.
+      active: entry.active ?? null,
+      featured: entry.featured,
+      section: entry.section,
+      filter: entry.filter ?? null,
+      links: entry.links,
+      parents: [],
+      related: [],
     };
-    const where = `categories[${index}] "${entry.name}"`;
-    if (category.slug === "") issues.push({ at: where, message: "needs a slug" });
-    if (categoryByName.has(category.name)) {
-      issues.push({ at: where, message: "duplicate Category name" });
-    } else if (categorySlugs.has(category.slug)) {
-      issues.push({ at: where, message: `duplicate Category slug "${category.slug}"` });
-    }
     categoryByName.set(category.name, category);
     categorySlugs.add(category.slug);
     categories.push(category);
   });
+
+  // Parents and related Categories are named, and must be in the same file.
+  const slugOfCategory = (name: string, at: string): string | undefined => {
+    const found = categoryByName.get(name);
+    if (found === undefined) {
+      issues.push({ at, message: `unknown Category "${name}"; add it under categories first` });
+    }
+    return found?.slug;
+  };
+  const linked = parsed.data.categories.map((entry, index) => {
+    const where = whereCategory(index, entry.name);
+    const parents = new Map<string, number>();
+    entry.parents.forEach((parent, i) => {
+      const slug = slugOfCategory(parent.name, `${where} > parents[${i}]`);
+      if (slug !== undefined && !parents.has(slug)) parents.set(slug, parent.position);
+    });
+    if (entry.section && entry.parents.length > 0) {
+      issues.push({ at: `${where} > parents`, message: "a section has no parent (ADR-0040)" });
+    }
+    const related = new Set<string>();
+    entry.related.forEach((name, i) => {
+      const slug = slugOfCategory(name, `${where} > related[${i}]`);
+      if (slug === categories[index]?.slug) {
+        issues.push({
+          at: `${where} > related[${i}]`,
+          message: "a Category is not related to itself",
+        });
+      } else if (slug !== undefined) related.add(slug);
+    });
+    return {
+      parents: [...parents].map(([slug, position]) => ({ slug, position })),
+      related: [...related],
+    };
+  });
+  for (const problem of findCategoryTreeProblems(
+    new Map(categories.map((c, i) => [c.slug, linked[i]?.parents.map((p) => p.slug) ?? []])),
+  )) {
+    const index = categories.findIndex((c) => c.slug === problem.slug);
+    issues.push({
+      at: whereCategory(index, categories[index]?.name ?? ""),
+      message: problem.message,
+    });
+  }
 
   const products: Product[] = [];
   const productSlugs = new Map<string, string>();
@@ -184,5 +256,5 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
   });
 
   if (issues.length > 0) throw new CatalogError(file, issues);
-  return { categories, products };
+  return { categories: categories.map((c, i) => ({ ...c, ...linked[i] })), products };
 }

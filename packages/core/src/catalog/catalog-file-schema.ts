@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { WATCH_ALL_KINDS } from "../domain/catalog.ts";
+import { CATEGORY_ICONS, CATEGORY_KINDS, WATCH_ALL_KINDS } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { normaliseName } from "../domain/identifier.ts";
 import { checkPublicHttpsUrl } from "../security/check-public-url.ts";
@@ -103,10 +103,11 @@ const identifierEntry = z
     return result.data;
   });
 
-const feedUrl = z.string().superRefine((value, ctx) => {
-  const check = checkPublicHttpsUrl(value);
-  if (!check.ok) ctx.addIssue({ code: "custom", message: `feed URL ${check.reason}` });
-});
+const httpsUrl = (what: string) =>
+  z.string().superRefine((value, ctx) => {
+    const check = checkPublicHttpsUrl(value);
+    if (!check.ok) ctx.addIssue({ code: "custom", message: `${what} ${check.reason}` });
+  });
 
 /**
  * `watch-all: [wordpress-plugin]` keeps every plugin Wordfence knows about,
@@ -122,10 +123,35 @@ const watchAll = z
   .default([])
   .transform((kinds) => [...new Set(kinds)].sort());
 
+/** A parent Category by name, and the place among its children (ADR-0039). */
+const parentEntry = z.strictObject({
+  name: text(100),
+  position: z.number().int().min(0).max(10_000).default(0),
+});
+
 export const categoryEntrySchema = z.strictObject({
   name: text(100),
   slug: slug.optional(),
   "watch-all": watchAll,
+  kind: z.enum(CATEGORY_KINDS).default("products"),
+  parents: z.array(parentEntry).max(10).default([]),
+  related: z.array(text(100)).max(50).default([]),
+  description: text(5_000).optional(),
+  icon: z
+    .enum(CATEGORY_ICONS, { error: "must be one of the icons the site bundles (ADR-0039)" })
+    .optional(),
+  "seo-title": text(100).optional(),
+  "seo-description": text(300).optional(),
+  /** Left out: active once it has content. True on an empty Category is refused at import. */
+  active: z.boolean().optional(),
+  featured: z.boolean().default(false),
+  section: z.boolean().default(false),
+  // shortcut: any object for now; ADR-0041 gives it a closed schema and a compiler.
+  filter: z.record(z.string(), z.unknown()).optional(),
+  links: z
+    .array(z.strictObject({ label: text(200), url: httpsUrl("link URL") }))
+    .max(100)
+    .default([]),
 });
 
 export const productEntrySchema = z.strictObject({
@@ -136,7 +162,7 @@ export const productEntrySchema = z.strictObject({
     .array(identifierEntry)
     .default([])
     .transform((lists) => lists.flat()),
-  feeds: z.array(feedUrl).default([]),
+  feeds: z.array(httpsUrl("feed URL")).default([]),
 });
 
 export const catalogFileSchema = z.strictObject({

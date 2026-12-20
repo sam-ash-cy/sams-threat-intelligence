@@ -21,9 +21,31 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 
 ## Categories
 
-Each Category has a `name`, and optionally a `slug` (made from the name if left out) and `watch-all`.
+Each Category has a `name`, and optionally a `slug` (made from the name if left out) and `watch-all`. Since ADR-0039 these keys are optional too; a file without them loads as before:
 
-`watch-all` lists Identifier kinds the Category watches in full (ADR-0027). Only `wordpress-plugin` and `wordpress-theme` are allowed:
+- `kind`: `products` (the default), `advisory-filter`, `feed` or `directory`: what fills its main list.
+- `section: true`: a top-level section of the navigation (ADR-0040). A section has no parent. Once any section exists, every other active Category needs a parent.
+- `parents`: `[{ name: Software, position: 2 }]`. Several are allowed; `position` (default 0) orders it among that parent's children. At most 3 levels deep, no cycles. Parents must be in the same file.
+- `related`: names of related Categories, in the same file.
+- `description`, `icon` (one of `CATEGORY_ICONS` in `packages/core/src/domain/catalog.ts`), `seo-title`, `seo-description`, `featured: true`.
+- `links`: `[{ label: NIST CSF, url: "https://..." }]`, https only.
+- `filter`: an object, for `advisory-filter` only. Its closed schema comes with ADR-0041.
+- `active`: left out, the Category is active once it has something to show: a Product (in the file or already in the database), a filter, a description with at least one link, or an active child Category. `active: true` on an empty Category is refused; `active: false` keeps it hidden.
+
+```yaml
+categories:
+  - name: Standards & Compliance
+    kind: directory
+    section: true
+    icon: scale
+  - name: NIST CSF
+    kind: directory
+    parents: [{ name: Standards & Compliance, position: 1 }]
+    description: The NIST Cybersecurity Framework.
+    links: [{ label: NIST CSF, url: "https://www.nist.gov/cyberframework" }]
+```
+
+`watch-all` lists Identifier kinds the Category watches in full (ADR-0027), on `products` Categories only. Only `wordpress-plugin` and `wordpress-theme` are allowed:
 
 ```yaml
 categories:

@@ -1,26 +1,29 @@
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { useCategory } from "../api/api-queries.ts";
 import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { Chip } from "../ui/chip.tsx";
+import { ExternalLink } from "../ui/external-link.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
+import { CategoryIcon } from "./category-icon.tsx";
+import { describeCategoryFill } from "./describe-category-fill.ts";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/categories/$slug");
 
 /**
- * `/categories/:slug`: the Category's Products as chips (one click filters the
- * list to it) and everything for those Products (ADR-0016).
+ * `/categories/:slug`: what the Category is and how it is filled, then by kind
+ * (ADR-0039): a products Category shows its Products as chips (one click
+ * filters the list to it) and everything for those Products (ADR-0016). Links,
+ * child and related Categories follow, for any kind.
  */
 export function CategoryPage() {
   const { slug } = route.useParams();
-  const { tab = "advisories", ...filters } = route.useSearch();
-  const navigate = route.useNavigate();
   const category = useCategory(slug);
 
   if (category.isPending) return <SkeletonRows count={4} />;
@@ -30,21 +33,96 @@ export function CategoryPage() {
       <ErrorState what="this Category" error={category.error} onRetry={() => category.refetch()} />
     );
 
-  const scoped = { ...filters, category: slug };
-  const bulletinParams = new URLSearchParams(
-    filters.product ? { product: filters.product } : { category: slug },
-  );
+  const c = category.data;
+  const [parent] = c.parents;
   return (
     <div className="space-y-4">
       <Breadcrumbs
         items={[
           { label: "Categories", link: { to: "/categories" } },
-          { label: category.data.name },
+          parent !== undefined && {
+            label: parent.name,
+            link: { to: "/categories/$slug", params: { slug: parent.slug } },
+          },
+          { label: c.name },
         ]}
       />
-      <PageHeader title={category.data.name} />
+      <h1 className="flex items-center gap-2 font-semibold text-2xl">
+        <CategoryIcon name={c.icon} size={22} />
+        {c.name}
+      </h1>
+      {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them (ADR-0039). */}
+      {c.description !== null && <p className="max-w-prose">{c.description}</p>}
+      <p className="text-text-secondary">{describeCategoryFill(c)}</p>
+      {(c.kind === "products" || c.products.length > 0) && (
+        <ProductsOfCategory slug={slug} name={c.name} products={c.products} />
+      )}
+      {c.links.length > 0 && (
+        <section className="space-y-2">
+          <h2 className="font-medium">Official links</h2>
+          <ul className="space-y-1">
+            {c.links.map((link) => (
+              <li key={link.url}>
+                <ExternalLink href={link.url}>{link.label}</ExternalLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <CategoryLinks title="In this Category" categories={c.children} />
+      <CategoryLinks title="Related" categories={c.related} />
+    </div>
+  );
+}
+
+function CategoryLinks({
+  title,
+  categories,
+}: {
+  title: string;
+  categories: readonly { slug: string; name: string }[];
+}) {
+  if (categories.length === 0) return null;
+  return (
+    <section className="space-y-2">
+      <h2 className="font-medium">{title}</h2>
+      <ul className="flex flex-wrap gap-2">
+        {categories.map((c) => (
+          <li key={c.slug}>
+            <Link
+              to="/categories/$slug"
+              params={{ slug: c.slug }}
+              className="inline-flex min-h-6 items-center rounded-control border border-hairline px-2 text-xs hover:border-border"
+            >
+              {c.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** A products Category's Products as chips, then their Advisories and Bulletins in tabs. */
+function ProductsOfCategory({
+  slug,
+  name,
+  products,
+}: {
+  slug: string;
+  name: string;
+  products: readonly { slug: string; name: string }[];
+}) {
+  const { tab = "advisories", ...filters } = route.useSearch();
+  const navigate = route.useNavigate();
+  const scoped = { ...filters, category: slug };
+  const bulletinParams = new URLSearchParams(
+    filters.product ? { product: filters.product } : { category: slug },
+  );
+  return (
+    <>
       <ul aria-label="Products" className="flex flex-wrap gap-2">
-        {category.data.products.map((p) => {
+        {products.map((p) => {
           const selected = filters.product === p.slug;
           return (
             <li key={p.slug}>
@@ -77,16 +155,13 @@ export function CategoryPage() {
           <div className="min-w-0 flex-1">
             <AdvisoryList
               params={advisoryListParams(scoped)}
-              empty={`No Advisories for ${category.data.name} match these filters.`}
+              empty={`No Advisories for ${name} match these filters.`}
             />
           </div>
         </div>
       ) : (
-        <BulletinList
-          params={bulletinParams}
-          empty={`No Bulletins for ${category.data.name} yet.`}
-        />
+        <BulletinList params={bulletinParams} empty={`No Bulletins for ${name} yet.`} />
       )}
-    </div>
+    </>
   );
 }

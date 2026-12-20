@@ -1,7 +1,16 @@
 import type { Catalog, Category, Identifier, Product } from "@sti/core";
+import { knownCategoryIcon } from "@sti/core";
 import { asc } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
-import { categories, identifiers, productCategories, productFeeds, products } from "../schema.ts";
+import {
+  categories,
+  categoryParents,
+  categoryRelated,
+  identifiers,
+  productCategories,
+  productFeeds,
+  products,
+} from "../schema.ts";
 
 /** True when the database holds no Category and no Product yet, so it can be seeded. */
 export async function catalogIsEmpty(db: Database): Promise<boolean> {
@@ -26,6 +35,28 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
   const categoryRows = await db.select().from(categories).orderBy(asc(categories.name));
   const productRows = await db.select().from(products).orderBy(asc(products.name));
   const slugOfCategory = new Map(categoryRows.map((c) => [c.id, c.slug]));
+  const tree = new Map(
+    categoryRows.map((c) => [
+      c.id,
+      { parents: [] as Category["parents"][number][], related: [] as string[] },
+    ]),
+  );
+  const parentRows = await db
+    .select()
+    .from(categoryParents)
+    .orderBy(asc(categoryParents.childId), asc(categoryParents.parentId));
+  for (const row of parentRows) {
+    const slug = slugOfCategory.get(row.parentId);
+    if (slug !== undefined) tree.get(row.childId)?.parents.push({ slug, position: row.position });
+  }
+  const relatedRows = await db
+    .select()
+    .from(categoryRelated)
+    .orderBy(asc(categoryRelated.categoryId), asc(categoryRelated.relatedId));
+  for (const row of relatedRows) {
+    const slug = slugOfCategory.get(row.relatedId);
+    if (slug !== undefined) tree.get(row.categoryId)?.related.push(slug);
+  }
 
   const byProduct = new Map(
     productRows.map((p) => [
@@ -56,6 +87,18 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
         slug: c.slug,
         name: c.name,
         watchAll: c.watchAll as Category["watchAll"],
+        kind: c.kind,
+        description: c.description,
+        icon: knownCategoryIcon(c.icon),
+        seoTitle: c.seoTitle,
+        seoDescription: c.seoDescription,
+        active: c.active,
+        featured: c.featured,
+        section: c.section,
+        filter: c.filter,
+        links: c.links,
+        parents: tree.get(c.id)?.parents ?? [],
+        related: tree.get(c.id)?.related ?? [],
       }),
     ),
     products: productRows.map(

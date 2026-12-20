@@ -1,6 +1,5 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
-import { categoryPageResponseSchema } from "@sti/core";
 import { fireEvent, waitFor } from "@testing-library/react";
 import {
   aBulletin,
@@ -8,6 +7,7 @@ import {
   anAdvisorySummary,
   bulletinListWire,
   categoriesWire,
+  categoryWire,
   sourcesWire,
 } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
@@ -21,7 +21,7 @@ const api = {
     { slug: "cms", name: "CMS", productCount: 2 },
     { slug: "languages", name: "Languages", productCount: 1 },
   ]),
-  "/api/categories/cms": categoryPageResponseSchema.encode({
+  "/api/categories/cms": categoryWire({
     slug: "cms",
     name: "CMS",
     products: [
@@ -72,5 +72,54 @@ describe("Categories", () => {
     typeInto(filter, "cm");
     await waitFor(() => expect(app.queryByRole("link", { name: /Languages/ })).toBeNull());
     expect(app.getByRole("link", { name: /CMS/ }).getAttribute("href")).toBe("/categories/cms");
+  });
+
+  const tree = {
+    ...api,
+    "/api/categories": categoriesWire([
+      { slug: "cms", name: "CMS", productCount: 2 },
+      { slug: "standards", name: "Standards", productCount: 0, kind: "directory", section: true },
+      {
+        slug: "nist-csf",
+        name: "NIST CSF",
+        productCount: 0,
+        kind: "directory",
+        parents: [{ slug: "standards", position: 1 }],
+      },
+    ]),
+    "/api/categories/nist-csf": categoryWire({
+      slug: "nist-csf",
+      name: "NIST CSF",
+      kind: "directory",
+      description: "The NIST Cybersecurity Framework.",
+      parents: [{ slug: "standards", name: "Standards" }],
+      related: [{ slug: "cms", name: "CMS" }],
+      links: [{ label: "NIST CSF", url: "https://www.nist.gov/cyberframework" }],
+    }),
+  };
+
+  test("with sections, the index and menu show only sections, each with its children (ADR-0040)", async () => {
+    const app = renderAppAt("/categories", tree);
+    const card = (await app.findByRole("heading", { name: "Standards" })).closest("li");
+    expect(card?.textContent).toContain("Directory");
+    expect(app.getByRole("link", { name: "NIST CSF" }).getAttribute("href")).toBe(
+      "/categories/nist-csf",
+    );
+    expect(app.queryByRole("heading", { name: "CMS" })).toBeNull();
+  });
+
+  test("a directory Category shows its text, how it is filled, links and related Categories", async () => {
+    const app = renderAppAt("/categories/nist-csf", tree);
+    await app.findByText("The NIST Cybersecurity Framework.");
+    expect(app.getByText("Curated text and 1 official link.")).toBeTruthy();
+    expect(
+      app.getByRole("link", { name: /NIST CSF.*opens in a new tab/ }).getAttribute("href"),
+    ).toBe("https://www.nist.gov/cyberframework");
+    expect(app.getByRole("link", { name: "Standards" }).getAttribute("href")).toBe(
+      "/categories/standards",
+    );
+    expect(app.getByRole("link", { name: "CMS" }).getAttribute("href")).toBe("/categories/cms");
+    // Not a products Category: no Advisory list for Products.
+    expect(app.requests.some((r) => r.startsWith("/api/advisories"))).toBe(false);
   });
 });
