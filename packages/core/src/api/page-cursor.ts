@@ -12,7 +12,8 @@ export interface PageCursor {
 
 const cursorJsonSchema = z.strictObject({
   p: z.iso.datetime({ offset: true }).nullable(),
-  i: z.number().int().positive(),
+  // Database IDs are Postgres integers.
+  i: z.number().int().positive().max(2_147_483_647),
 });
 
 export function encodePageCursor(cursor: PageCursor): string {
