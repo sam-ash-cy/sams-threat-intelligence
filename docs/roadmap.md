@@ -17,9 +17,9 @@ From a working vulnerability reader to the product-first intelligence platform o
 
 ## Phase 1b: Shared UI foundation (beside phase 1)
 
-4a. **Tokens and primitives** [0056]: the token layer, `Card`, `Button` and the other primitives, `docs/ui/component-catalog.md`.
-4b. **Shell** [0057]: header with the phone drawer, footer with server freshness (`/api/sources` gains intervals and `freshness`), shared filters with the phone sheet.
-4c. **States** [0058]: the full state set, no silent `null`s, the Bulletins tab on phones.
+UI-1. **Tokens and primitives** [0056]: the token layer, `Card`, `Button` and the other primitives, `docs/ui/component-catalog.md`.
+UI-2. **Shell** [0057]: header with the phone drawer, footer with server freshness (`/api/sources` gains intervals and `freshness`), shared filters with the phone sheet.
+UI-3. **States** [0058]: the full state set, no silent `null`s, the Bulletins tab on phones.
 
 Only the web app changes, so this runs in parallel with phase 1.
 
