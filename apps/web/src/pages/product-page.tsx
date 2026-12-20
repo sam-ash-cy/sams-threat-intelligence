@@ -1,5 +1,6 @@
+import type { ProductPageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useProduct, useSources } from "../api/api-queries.ts";
+import { useProduct } from "../api/api-queries.ts";
 import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
@@ -108,56 +109,68 @@ export function ProductPage() {
           }
         />
       )}
-      {tab === "coverage" && <CoverageTab feeds={p.feeds} name={p.name} />}
+      {tab === "coverage" && <CoverageTab product={p} />}
     </div>
   );
 }
 
-function CoverageTab({ feeds, name }: { feeds: readonly string[]; name: string }) {
-  const sources = useSources();
-  if (sources.isPending) return <SkeletonRows count={4} />;
-  if (sources.isError)
-    return (
-      <ErrorState what="Source health" error={sources.error} onRetry={() => sources.refetch()} />
-    );
-  const anyWorking = sources.data.items.some((s) => s.status === "working");
-  // shortcut: lists every Source's health, not which ones match this Product; narrow it when the API reports Coverage per Product.
+function CoverageTab({ product }: { product: ProductPageResponse }) {
+  const { coverage, feeds, name } = product;
+  const why =
+    coverage.length === 0
+      ? "no Source can match its Identifiers."
+      : coverage.every((s) => s.status !== "working")
+        ? "none of its Sources is working."
+        : null;
   return (
     <div className="space-y-4">
-      {!anyWorking && (
+      {why !== null && (
         <p role="status" className="rounded-[6px] border border-border p-3">
-          {name} is not covered: no Source has synced successfully yet.
+          {name} is not covered: {why}
         </p>
       )}
-      <table className="w-full border-collapse text-left text-[13px]">
-        <caption className="sr-only">Sources and their health</caption>
-        <thead className="text-text-secondary">
-          <tr>
-            <th scope="col" className="py-1 font-normal">
-              Source
-            </th>
-            <th scope="col" className="py-1 font-normal">
-              Status
-            </th>
-            <th scope="col" className="py-1 font-normal">
-              Last synced
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {sources.data.items.map((s) => (
-            <tr key={s.id} className="border-hairline border-t">
-              <td className="py-2">{s.attribution?.name ?? s.id}</td>
-              <td className="py-2">
-                <SourceStatus status={s.status} />
-              </td>
-              <td className="py-2">
-                <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />
-              </td>
+      {coverage.length > 0 && (
+        <table className="w-full border-collapse text-left text-[13px]">
+          <caption className="sr-only">Sources that cover {name}, and their health</caption>
+          <thead className="text-text-secondary">
+            <tr>
+              <th scope="col" className="py-1 font-normal">
+                Source
+              </th>
+              <th scope="col" className="py-1 font-normal">
+                Matches on
+              </th>
+              <th scope="col" className="py-1 font-normal">
+                Status
+              </th>
+              <th scope="col" className="py-1 font-normal">
+                Last synced
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {coverage.map((s) => (
+              <tr key={s.sourceId} className="border-hairline border-t align-top">
+                <td className="py-2">{s.name}</td>
+                <td className="py-2 font-mono text-xs">
+                  {s.matchesOn.map((m) => (
+                    <div key={m}>{m}</div>
+                  ))}
+                </td>
+                <td className="py-2">
+                  <SourceStatus status={s.status} />
+                  {s.status === "failing" && s.lastError !== null && (
+                    <div className="text-text-secondary">{s.lastError}</div>
+                  )}
+                </td>
+                <td className="py-2">
+                  <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       {feeds.length > 0 && (
         <section>
           <h2 className="font-medium">Feeds</h2>

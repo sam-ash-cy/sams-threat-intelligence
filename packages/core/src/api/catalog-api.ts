@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { COVERAGE_STATUSES } from "../domain/source.ts";
 import {
   categoryLinkSchema,
   commaList,
   identifierLabelSchema,
+  isoDateTime,
   productLinkSchema,
   slugSchema,
 } from "./api-fields.ts";
@@ -13,7 +15,7 @@ import {
  *   GET /api/categories          every Category with its Product count
  *   GET /api/categories/:slug    one Category with its Products
  *   GET /api/products?slug=      some Products by slug, with their names (ADR-0032)
- *   GET /api/products/:slug      one Product: its Categories, Identifiers and feeds
+ *   GET /api/products/:slug      one Product: its Categories, Identifiers, feeds and Coverage
  *
  * A Category's or Product's Advisories come from
  * `GET /api/advisories?category=` or `?product=`, and Bulletins from
@@ -35,6 +37,26 @@ export const productPageResponseSchema = productLinkSchema.extend({
   identifiers: z.array(identifierLabelSchema),
   /** RSS or Atom feeds whose posts become this Product's Bulletins. */
   feeds: z.array(z.string()),
+  /**
+   * Coverage (ADR-0034): each Source that can report on this Product, from
+   * our own Source definitions, with its health. Empty or none working means
+   * the Product is not covered.
+   */
+  coverage: z.array(
+    z.object({
+      sourceId: z.string(),
+      /** The Source's name from our own attribution (ADR-0014). */
+      name: z.string(),
+      /** The Product's Identifiers this Source matches on, or the feed's URL. */
+      matchesOn: z.array(z.string()),
+      /** Null until its first Sync. */
+      status: z.enum(COVERAGE_STATUSES).nullable(),
+      lastAttemptAt: isoDateTime.nullable(),
+      lastSuccessAt: isoDateTime.nullable(),
+      /** Our own short summary of the last failure, never upstream text (ADR-0022). */
+      lastError: z.string().nullable(),
+    }),
+  ),
 });
 export type ProductPageResponse = z.output<typeof productPageResponseSchema>;
 

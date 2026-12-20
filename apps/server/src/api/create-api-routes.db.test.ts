@@ -10,9 +10,11 @@ import {
   statsResponseSchema,
 } from "@sti/core";
 import {
+  acquireSyncLease,
   loadCatalog,
   readCatalogFile,
   rebuildAdvisories,
+  recordSyncFailure,
   recordSyncNeedsKey,
   registerSource,
   schema,
@@ -442,7 +444,16 @@ describe("Catalog routes", () => {
     await expectInvalid("/api/categories/Not_A_Slug", ["slug"]);
   });
 
-  test("GET /api/products/:slug shows its Categories, Identifiers and feeds", async () => {
+  test("GET /api/products/:slug shows its Categories, Identifiers, feeds and Coverage", async () => {
+    await registerSource(db, { id: "github-advisories", route: "keyed" });
+    await acquireSyncLease(db, "github-advisories", "t", NOW, 60_000);
+    await recordSyncFailure(db, {
+      sourceId: "github-advisories",
+      token: "t",
+      error: "HTTP 503",
+      now: NOW,
+    });
+    const never = { status: null, lastAttemptAt: null, lastSuccessAt: null, lastError: null };
     expect((await get("/api/products/php")).body).toEqual({
       slug: "php",
       name: "PHP",
@@ -453,6 +464,31 @@ describe("Catalog routes", () => {
         { kind: "cpe", label: "cpe cpe:2.3:a:php:php" },
       ],
       feeds: ["https://www.php.net/releases/feed.php"],
+      // From our Source definitions: OSV, Wordfence and CISA KEV match none of PHP's Identifiers.
+      coverage: [
+        { sourceId: "nvd", name: "NVD", matchesOn: ["cpe cpe:2.3:a:php:php"], ...never },
+        {
+          sourceId: "github-advisories",
+          name: "GitHub Advisory Database",
+          matchesOn: ["github-repo php/php-src"],
+          status: "failing",
+          lastAttemptAt: NOW.toISOString(),
+          lastSuccessAt: null,
+          lastError: "HTTP 503",
+        },
+        {
+          sourceId: "cve-list",
+          name: "CVE List (CVE Program)",
+          matchesOn: ["cve-name PHP Group / PHP", "cpe cpe:2.3:a:php:php"],
+          ...never,
+        },
+        {
+          sourceId: PHP_FEED,
+          name: "www.php.net feed",
+          matchesOn: ["https://www.php.net/releases/feed.php"],
+          ...never,
+        },
+      ],
     } as never);
     await expectNotFound("/api/products/nothing-here");
     await expectInvalid("/api/products/%3Cscript%3E", ["slug"]);

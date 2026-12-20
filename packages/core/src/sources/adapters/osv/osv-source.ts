@@ -222,6 +222,8 @@ export const osvSource: Source = {
   // OSV publishes no rate limit; stay polite.
   rateLimit: { requests: 10, perSeconds: 1 },
   allowedHosts: ["api.osv.dev"],
+  // shortcut: a package in an ecosystem OSV does not know still shows OSV; check `osvEcosystemName` if that misleads.
+  matchesOn: ["package"],
   attribution: {
     name: "OSV",
     homepage: "https://osv.dev/",

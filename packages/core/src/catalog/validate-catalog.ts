@@ -2,6 +2,7 @@ import type { Catalog, Category, Product } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { describeIdentifier, identifierKey } from "../domain/identifier.ts";
 import { slugify } from "../domain/slug.ts";
+import { feedSourceId } from "../sources/adapters/product-feeds/product-feed-source.ts";
 import { catalogFileSchema } from "./catalog-file-schema.ts";
 
 export interface CatalogIssue {
@@ -161,14 +162,16 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
 
     const feeds = [...new Set(entry.feeds)];
     for (const feed of feeds) {
-      const owner = feedOwners.get(feed);
+      // Two spellings of one URL (`PHP.net`, `php.net`) are one feed Source, which serves one Product.
+      const id = feedSourceId(feed);
+      const owner = feedOwners.get(id);
       if (owner !== undefined) {
         issues.push({
           at: at(index, entry.name, "feeds"),
           message: `feed ${feed} already belongs to Product "${owner}"; a feed has one owner (ADR-0012)`,
         });
       }
-      feedOwners.set(feed, entry.name);
+      feedOwners.set(id, entry.name);
     }
 
     products.push({

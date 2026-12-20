@@ -1,5 +1,5 @@
 import type { WatchAllKind } from "../domain/catalog.ts";
-import type { Identifier } from "../domain/identifier.ts";
+import type { Identifier, IdentifierKind } from "../domain/identifier.ts";
 import type { KeyRequirement, Route, SourceRecordDraft, SourceSkip } from "../domain/source.ts";
 import type { ConditionalFetch } from "./conditional-fetch.ts";
 
@@ -100,6 +100,13 @@ export interface Source {
   /** The only hosts this Source may fetch from, redirects included (ADR-0022). */
   readonly allowedHosts: readonly string[];
   readonly attribution: SourceAttribution;
+  /**
+   * The Identifier kinds this Source's records can match a Product by
+   * (ADR-0005), for each Product's Coverage (ADR-0034). Missing means none:
+   * a feed covers only its own Product, and CISA KEV only marks Advisories
+   * Exploited.
+   */
+  readonly matchesOn?: readonly IdentifierKind[];
   /**
    * The largest response this Source accepts, in bytes. Defaults to the
    * runner's limit (20 MiB). A Source that needs more says so here, and a

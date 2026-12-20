@@ -180,6 +180,8 @@ export const nvdSource: Source = {
   rateLimit: { requests: 1, perSeconds: 6 },
   rateLimitWithKey: { requests: 50, perSeconds: 30 },
   allowedHosts: [NVD_HOST],
+  // Its CPEs; the keyword tier reads the text of every CVE it stores.
+  matchesOn: ["cpe", "keyword"],
   attribution: {
     name: "NVD",
     homepage: "https://nvd.nist.gov/",

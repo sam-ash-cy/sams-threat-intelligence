@@ -15,6 +15,17 @@ const api = {
     categories: [{ slug: "languages", name: "Languages" }],
     identifiers: [{ kind: "cpe", label: "cpe:2.3:a:php:php" }],
     feeds: ["https://www.php.net/feed.atom"],
+    coverage: [
+      {
+        sourceId: "nvd",
+        name: "NVD",
+        matchesOn: ["cpe:2.3:a:php:php"],
+        status: "failing",
+        lastAttemptAt: new Date("2026-12-19T14:02:00Z"),
+        lastSuccessAt: new Date("2026-12-18T14:02:00Z"),
+        lastError: "NVD answered 503",
+      },
+    ],
   }),
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
   "/api/sources": sourcesWire([{}, { id: "osv", attribution: null, status: "failing" }]),
@@ -61,11 +72,31 @@ describe("Product page", () => {
     }
   });
 
-  test("the Coverage tab lists each Source's health in a table with headers", async () => {
+  test("the Coverage tab lists the Sources that cover this Product, with their health", async () => {
     const app = renderAppAt("/products/php?tab=coverage", api);
-    expect(await app.findByRole("columnheader", { name: "Status" })).toBeTruthy();
+    expect(await app.findByRole("columnheader", { name: "Matches on" })).toBeTruthy();
+    expect(app.getByRole("cell", { name: "NVD" })).toBeTruthy();
     expect(app.getByText("Failing")).toBeTruthy();
-    expect(app.getByText("osv")).toBeTruthy();
+    expect(app.getByText("NVD answered 503")).toBeTruthy();
+    expect(app.getByText("PHP is not covered: none of its Sources is working.")).toBeTruthy();
+  });
+
+  test("the Coverage tab says when no Source can match the Product at all", async () => {
+    const app = renderAppAt("/products/php?tab=coverage", {
+      ...api,
+      "/api/products/php": productPageResponseSchema.encode({
+        slug: "php",
+        name: "PHP",
+        categories: [],
+        identifiers: [],
+        feeds: [],
+        coverage: [],
+      }),
+    });
+    expect(
+      await app.findByText("PHP is not covered: no Source can match its Identifiers."),
+    ).toBeTruthy();
+    expect(app.queryByRole("table")).toBeNull();
   });
 
   test("a slug the API refuses as invalid also shows Not found, not a retry", async () => {
