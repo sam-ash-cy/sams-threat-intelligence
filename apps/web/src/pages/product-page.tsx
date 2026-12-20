@@ -23,7 +23,10 @@ export function ProductPage() {
 
   if (product.isPending) return <SkeletonRows count={4} />;
   if (isNotFound(product.error)) return <NotFoundPage what="Product" />;
-  if (product.isError) return <ErrorState what="this Product" onRetry={() => product.refetch()} />;
+  if (product.isError)
+    return (
+      <ErrorState what="this Product" error={product.error} onRetry={() => product.refetch()} />
+    );
 
   const p = product.data;
   const firstCategory = p.categories[0];
@@ -113,7 +116,10 @@ export function ProductPage() {
 function CoverageTab({ feeds, name }: { feeds: readonly string[]; name: string }) {
   const sources = useSources();
   if (sources.isPending) return <SkeletonRows count={4} />;
-  if (sources.isError) return <ErrorState what="Source health" onRetry={() => sources.refetch()} />;
+  if (sources.isError)
+    return (
+      <ErrorState what="Source health" error={sources.error} onRetry={() => sources.refetch()} />
+    );
   const anyWorking = sources.data.items.some((s) => s.status === "working");
   // shortcut: lists every Source's health, not which ones match this Product; narrow it when the API reports Coverage per Product.
   return (

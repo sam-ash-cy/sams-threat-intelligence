@@ -42,3 +42,19 @@ export function isNotFound(error: unknown): boolean {
     (error.status === 404 || (error.status === 400 && error.code === "invalid-request"))
   );
 }
+
+/** True when the API refused the request for going over the per-IP limit (a 429). */
+export function isRateLimited(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.status === 429;
+}
+
+/** The text shown when the API asks us to slow down. */
+export const RATE_LIMITED_MESSAGE = "Too many requests, try again in a moment.";
+
+/**
+ * TanStack Query's retry rule: up to 3 retries, as by default, but none after
+ * a 429, since retrying at once only makes the limit last longer.
+ */
+export function shouldRetry(failureCount: number, error: unknown): boolean {
+  return failureCount < 3 && !isRateLimited(error);
+}

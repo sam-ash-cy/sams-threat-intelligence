@@ -29,7 +29,9 @@ export function AdvisoryPage() {
   if (advisory.isPending) return <SkeletonRows count={6} />;
   if (isNotFound(advisory.error)) return <NotFoundPage what="Advisory" />;
   if (advisory.isError)
-    return <ErrorState what="this Advisory" onRetry={() => advisory.refetch()} />;
+    return (
+      <ErrorState what="this Advisory" error={advisory.error} onRetry={() => advisory.refetch()} />
+    );
   return <AdvisoryDetails advisory={advisory.data} />;
 }
 
@@ -210,7 +212,13 @@ function RawSourceRecords({ id, count }: { id: string; count: number }) {
     <details onToggle={(event) => setOpen(event.currentTarget.open)} className={card}>
       <summary className="cursor-pointer">Raw source records ({count})</summary>
       {records.isPending && open && <p className="mt-2 text-text-secondary">Loading…</p>}
-      {records.isError && <ErrorState what="the raw records" onRetry={() => records.refetch()} />}
+      {records.isError && (
+        <ErrorState
+          what="the raw records"
+          error={records.error}
+          onRetry={() => records.refetch()}
+        />
+      )}
       {records.data?.items.map((r) => (
         <section key={`${r.sourceId} ${r.externalId}`} className="mt-3">
           <h3 className="font-mono text-xs">

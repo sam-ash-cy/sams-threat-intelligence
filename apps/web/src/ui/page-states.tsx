@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isRateLimited, RATE_LIMITED_MESSAGE } from "../api/read-api.ts";
 
 /** Skeleton rows at the real row height, so nothing jumps when data arrives (ADR-0016). */
 export function SkeletonRows({ count = 8 }: { count?: number }) {
@@ -23,11 +24,22 @@ export function EmptyState({ children }: { children: ReactNode }) {
   );
 }
 
-/** A failed request: say so plainly and offer a retry. Never the error's internals. */
-export function ErrorState({ what, onRetry }: { what: string; onRetry?: () => void }) {
+/**
+ * A failed request: say so plainly and offer a retry. Never the error's
+ * internals; a 429 gets a calm "slow down" instead of "could not load".
+ */
+export function ErrorState({
+  what,
+  error,
+  onRetry,
+}: {
+  what: string;
+  error?: unknown;
+  onRetry?: () => void;
+}) {
   return (
     <div role="alert" className="rounded-[6px] border border-border p-6 text-center">
-      <p>Could not load {what}.</p>
+      <p>{isRateLimited(error) ? RATE_LIMITED_MESSAGE : `Could not load ${what}.`}</p>
       {onRetry && (
         <button
           type="button"

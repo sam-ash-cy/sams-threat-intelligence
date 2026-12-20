@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { Popover } from "radix-ui";
 import { useState } from "react";
 import { useCategories } from "../api/api-queries.ts";
+import { isRateLimited, RATE_LIMITED_MESSAGE } from "../api/read-api.ts";
 
 /**
  * "Categories ▾": every Category with its Product count, and a filter box at the
@@ -36,7 +37,11 @@ export function CategoriesMenu() {
           />
           {categories.isPending && <p className="px-2 text-text-secondary">Loading…</p>}
           {categories.isError && (
-            <p className="px-2 text-text-secondary">Could not load Categories.</p>
+            <p className="px-2 text-text-secondary">
+              {isRateLimited(categories.error)
+                ? RATE_LIMITED_MESSAGE
+                : "Could not load Categories."}
+            </p>
           )}
           <ul className="max-h-80 overflow-y-auto">
             {shown.map((c) => (

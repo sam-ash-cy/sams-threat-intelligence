@@ -23,7 +23,9 @@ export function CategoryPage() {
   if (category.isPending) return <SkeletonRows count={4} />;
   if (isNotFound(category.error)) return <NotFoundPage what="Category" />;
   if (category.isError)
-    return <ErrorState what="this Category" onRetry={() => category.refetch()} />;
+    return (
+      <ErrorState what="this Category" error={category.error} onRetry={() => category.refetch()} />
+    );
 
   const scoped = { ...filters, category: slug };
   const bulletinParams = new URLSearchParams(

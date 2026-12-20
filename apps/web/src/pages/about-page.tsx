@@ -31,7 +31,9 @@ export function AboutPage() {
       <section className="space-y-2">
         <h2 className="font-semibold text-xl">Sources and their terms</h2>
         {sources.isPending && <SkeletonRows count={4} />}
-        {sources.isError && <ErrorState what="the Sources" onRetry={() => sources.refetch()} />}
+        {sources.isError && (
+          <ErrorState what="the Sources" error={sources.error} onRetry={() => sources.refetch()} />
+        )}
         <ul className="space-y-3">
           {named.map((s) => (
             <li key={s.id} className="rounded-[6px] border border-hairline bg-surface p-3">

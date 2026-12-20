@@ -10,7 +10,13 @@ export function CategoriesPage() {
     <div className="space-y-4">
       <h1 className="font-semibold text-2xl">Categories</h1>
       {categories.isPending && <SkeletonRows count={4} />}
-      {categories.isError && <ErrorState what="Categories" onRetry={() => categories.refetch()} />}
+      {categories.isError && (
+        <ErrorState
+          what="Categories"
+          error={categories.error}
+          onRetry={() => categories.refetch()}
+        />
+      )}
       {categories.data?.items.length === 0 && (
         <EmptyState>No Categories yet. The Admin adds them to the Catalog.</EmptyState>
       )}

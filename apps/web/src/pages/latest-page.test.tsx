@@ -82,6 +82,17 @@ describe("Latest", () => {
     expect(app.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 
+  test("a 429 says to slow down, calmly, and leaves the retry to the reader", async () => {
+    const tooMany = Response.json(
+      { error: { code: "rate-limited", message: "Too many requests." } },
+      { status: 429, headers: { "retry-after": "30" } },
+    );
+    const app = renderAppAt("/", { ...api, "/api/advisories": tooMany });
+    expect(await app.findByText("Too many requests, try again in a moment.")).toBeTruthy();
+    expect(app.queryByText(/Could not load/)).toBeNull();
+    expect(app.getByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+
   test("loads the next page with the cursor", async () => {
     const app = renderAppAt("/", {
       ...api,

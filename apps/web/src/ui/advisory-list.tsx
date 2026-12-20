@@ -19,7 +19,7 @@ function PagedList({
 }) {
   if (query.isPending) return <SkeletonRows />;
   if (query.isError && !query.data)
-    return <ErrorState what={label} onRetry={() => query.refetch()} />;
+    return <ErrorState what={label} error={query.error} onRetry={() => query.refetch()} />;
   if (query.data?.pages[0]?.items.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <section aria-label={label}>

@@ -3,6 +3,7 @@ import { Command } from "cmdk";
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearch } from "../api/api-queries.ts";
+import { isRateLimited, RATE_LIMITED_MESSAGE } from "../api/read-api.ts";
 import { isTyping } from "./move-through-rows.ts";
 import { SeverityBadge } from "./severity-badge.tsx";
 
@@ -154,7 +155,9 @@ export function SearchPalette() {
           )}
           {results.isError && (
             <p role="alert" className="px-2 py-1 text-text-secondary">
-              Search is not answering right now.
+              {isRateLimited(results.error)
+                ? RATE_LIMITED_MESSAGE
+                : "Search is not answering right now."}
             </p>
           )}
         </Command.List>
