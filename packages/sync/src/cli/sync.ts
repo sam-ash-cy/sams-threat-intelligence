@@ -1,6 +1,6 @@
 // `bun run sync [sourceId]`: runs a Sync of every registered Source, or one, now (ADR-0008).
 import { loadEnv, systemClock } from "@sti/core";
-import { dbConfigFromEnv, describeRebuild, openDb } from "@sti/db";
+import { dbConfigFromEnv, describeRebuild, hasRecordsToMerge, openDb } from "@sti/db";
 import {
   createAdvisoryRebuilder,
   syncChangedAdvisoryRecords,
@@ -35,7 +35,8 @@ try {
     runner,
     print: (line) => console.log(line),
     rebuildAdvisories: async (outcomes) =>
-      outcomes.some((o) => syncChangedAdvisoryRecords(o, readers))
+      outcomes.some((o) => syncChangedAdvisoryRecords(o, readers)) ||
+      (await hasRecordsToMerge(handle.db, readers))
         ? describeRebuild(await rebuilder.rebuild({ onlyChanged: true }))
         : undefined,
   });

@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import type { PGlite } from "@electric-sql/pglite";
 import { type AdvisoryDraftReader, CISA_KEV_CATALOG_LIST_ID, type Route } from "@sti/core";
 import {
   aCatalog,
@@ -123,6 +124,42 @@ async function matchesByAdvisory() {
     .leftJoin(schema.identifiers, eq(schema.identifiers.id, schema.advisoryProducts.identifierId))
     .orderBy(asc(schema.advisories.displayId), asc(schema.products.slug));
   return rows.map((r) => [r.displayId, r.product, r.tier, r.identifierKind]);
+}
+
+/**
+ * Runs `query` inside the next rebuild transaction, just before it first marks
+ * a record merged, as a Sync committing at that moment would. PGlite has one
+ * connection, so the write has to go through the rebuild's own transaction.
+ * Returns a function that stops it.
+ */
+function storeBeforeFirstMergedMark(query: { sql: string; params: unknown[] }): () => void {
+  const client = (db as unknown as { $client: PGlite }).$client;
+  const original = client.transaction.bind(client);
+  let done = false;
+  client.transaction = (callback) =>
+    original((tx) =>
+      callback(
+        new Proxy(tx, {
+          get(target, key) {
+            const value = Reflect.get(target, key, target);
+            if (key !== "query") return typeof value === "function" ? value.bind(target) : value;
+            return async (text: string, params?: unknown[], options?: object) => {
+              const clearsPending =
+                /^\s*update/i.test(text) &&
+                (/merge_pending = false/.test(text) || (params ?? []).includes(false));
+              if (!done && clearsPending) {
+                done = true;
+                await target.query(query.sql, query.params);
+              }
+              return target.query(text, params, options);
+            };
+          },
+        }),
+      ),
+    );
+  return () => {
+    client.transaction = original;
+  };
 }
 
 async function storeAllFixtures() {
@@ -470,6 +507,39 @@ describe("matching follows the Catalog", () => {
   });
 });
 
+describe("a Catalog load re-matches existing Advisories (ADR-0028)", () => {
+  const royalAddons = () =>
+    aCatalog()
+      .withProduct(
+        aProduct()
+          .named("Royal Addons")
+          .withIdentifier(cveName("wpdevteam", "Royal Addons for Elementor")),
+      )
+      .build();
+  const changedOnly = () =>
+    rebuildAdvisories(db, { readers: fixtureAdvisoryDraftReaders, now: LATER, onlyChanged: true });
+
+  test("a new Identifier is matched by the next changed-only rebuild, with no record changing", async () => {
+    await storeFixture("cve-list", "CVE-2026-10003");
+    await rebuild();
+    expect(await matchesByAdvisory()).toEqual([]);
+
+    await loadCatalog(db, royalAddons());
+    await changedOnly();
+    expect(await matchesByAdvisory()).toEqual([
+      ["CVE-2026-10003", "royal-addons", "name", "cve-name"],
+    ]);
+  });
+
+  test("loading the same Catalog again merges nothing", async () => {
+    await storeFixture("cve-list", "CVE-2026-10003");
+    await loadCatalog(db, royalAddons());
+    await rebuild();
+    await loadCatalog(db, royalAddons());
+    expect(await changedOnly()).toMatchObject({ records: 0 });
+  });
+});
+
 describe("untrusted or unknown records", () => {
   test("a record its reader cannot read is counted and skipped; the rest still merge", async () => {
     await storeFixture("nvd", "CVE-2024-4577");
@@ -619,6 +689,36 @@ describe("merging only what changed (ADR-0028)", () => {
     await changedOnly();
     expect((await advisory("CVE-2024-4577"))?.exploitedAt).toBeNull();
     await storeKevList(["CVE-2024-4577"], LATER, "2026.12.21");
+    await changedOnly();
+    expect((await advisory("CVE-2024-4577"))?.exploitedAt).not.toBeNull();
+  });
+
+  test("a KEV list a Sync stores while the old one is being merged stays pending", async () => {
+    await storeFixture("nvd", "CVE-2024-4577");
+    await storeFixture("cisa-kev", "CVE-2024-4577");
+    await storeKevList([]);
+    await rebuild();
+    await storeKevList([], LATER, "2026.12.20");
+
+    // CISA adds the CVE, and the Sync stores that list just before the rebuild
+    // marks the previous one merged.
+    const racingList = {
+      catalogVersion: "2026.12.21",
+      dateReleased: LATER.toISOString(),
+      cveIds: ["CVE-2024-4577"],
+    };
+    const stopRacing = storeBeforeFirstMergedMark(
+      db
+        .update(schema.sourceRecords)
+        .set({ payload: racingList, contentHash: "racing list", mergePending: true })
+        .where(eq(schema.sourceRecords.externalId, CISA_KEV_CATALOG_LIST_ID))
+        .toSQL(),
+    );
+    try {
+      await changedOnly();
+    } finally {
+      stopRacing();
+    }
     await changedOnly();
     expect((await advisory("CVE-2024-4577"))?.exploitedAt).not.toBeNull();
   });

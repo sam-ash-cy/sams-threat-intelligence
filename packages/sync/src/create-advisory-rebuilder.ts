@@ -1,5 +1,11 @@
 import type { AdvisoryDraftReader, SyncClock } from "@sti/core";
-import { type Database, describeRebuild, type RebuildSummary, rebuildAdvisories } from "@sti/db";
+import {
+  type Database,
+  describeRebuild,
+  hasRecordsToMerge,
+  type RebuildSummary,
+  rebuildAdvisories,
+} from "@sti/db";
 import type { SyncOutcome } from "./create-sync-runner.ts";
 
 /**
@@ -16,6 +22,10 @@ import type { SyncOutcome } from "./create-sync-runner.ts";
  * Catalog changes. Changes that arrive while one runs, or within
  * `minRebuildGapMs` of the last start, wait as "pending" and are all taken by
  * one rebuild after the next Sync.
+ *
+ * A Sync that stored nothing also rebuilds when records of a Source with a
+ * reader are pending in the database, e.g. after a Catalog load changed
+ * Identifiers, so existing Advisories are matched again without a refetch.
  *
  * A failed rebuild is logged by error name only and never fails the Sync: the
  * records are stored, and the rebuilder stays "pending", so the next
@@ -83,6 +93,10 @@ export function createAdvisoryRebuilder(deps: AdvisoryRebuilderDeps): AdvisoryRe
     },
     async afterSync(outcome) {
       if (syncChangedAdvisoryRecords(outcome, deps.readers)) pending = true;
+      // A Catalog load, or another process, can leave records waiting (ADR-0028).
+      else if (!pending && !rebuilding) {
+        pending = await hasRecordsToMerge(deps.db, deps.readers).catch(() => false);
+      }
       const startedAt = deps.clock.now().getTime();
       if (!pending || rebuilding || startedAt - lastStartedAt < minGapMs) return undefined;
       pending = false;

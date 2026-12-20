@@ -103,6 +103,22 @@ test("a Sync that stored nothing new does not rebuild", async () => {
   expect(await rebuilder.afterSync({ sourceId: "example", result: "needs-key" })).toBeUndefined();
 });
 
+test("records a Catalog load left pending are merged after the next Sync, even one that stored nothing", async () => {
+  const rebuilder = createAdvisoryRebuilder({ db, readers: [exampleAdvisoryDraftReader], clock });
+  await rebuilder.afterSync(await syncExampleSource());
+  const unchanged: SyncOutcome = { sourceId: "example", result: "already-running" };
+  expect(await rebuilder.afterSync(unchanged)).toBeUndefined();
+
+  await loadCatalog(
+    db,
+    aCatalog()
+      .withProduct(aProduct().named("Widgets").withIdentifier(pkg("Packagist", "example/widgets")))
+      .build(),
+  );
+  expect((await rebuilder.afterSync(unchanged))?.matches.added).toBe(1);
+  expect(await rebuilder.afterSync(unchanged)).toBeUndefined();
+});
+
 test("a failed rebuild is logged by name and never throws", async () => {
   const lines: string[] = [];
   const broken = {

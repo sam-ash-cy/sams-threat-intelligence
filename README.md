@@ -204,6 +204,7 @@ packages/
     src/advisories/save-matches.ts              saves Matches (advisory_products)
     src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
+    src/advisories/mark-records-pending.ts      the rebuild lock, and marking records to merge again
     src/advisories/read-advisory-list.ts        the latest matched Advisories, filtered, by cursor page (/api/advisories)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page

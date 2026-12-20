@@ -212,3 +212,28 @@ export async function markRecordsMerged(
       WHERE r.id = v.id AND r.content_hash = v.hash`);
   }
 }
+
+/**
+ * True when a record of a Source with a reader waits to be merged: stored by
+ * another process, or marked pending by a Catalog load (ADR-0028).
+ */
+export async function hasRecordsToMerge(
+  db: Database,
+  readers: readonly AdvisoryDraftReader[],
+): Promise<boolean> {
+  if (readers.length === 0) return false;
+  const [row] = await db
+    .select({ id: sourceRecords.id })
+    .from(sourceRecords)
+    .where(
+      and(
+        eq(sourceRecords.mergePending, true),
+        inArray(
+          sourceRecords.sourceId,
+          readers.map((r) => r.sourceId),
+        ),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}

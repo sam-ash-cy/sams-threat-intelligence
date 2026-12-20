@@ -1,14 +1,9 @@
-import {
-  type AdvisoryDraftReader,
-  CISA_KEV_CATALOG_LIST_ID,
-  CISA_KEV_SOURCE_ID,
-  matchAdvisoryToProducts,
-  mergeAdvisoryDrafts,
-} from "@sti/core";
+import { type AdvisoryDraftReader, matchAdvisoryToProducts, mergeAdvisoryDrafts } from "@sti/core";
 import { and, eq, inArray, isNotNull, notExists, sql } from "drizzle-orm";
 import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { advisories, aliases, mergeConflicts, sourceRecords } from "../schema.ts";
+import { lockRebuild, markRecordsPending } from "./mark-records-pending.ts";
 import { readCatalogMatchIndex } from "./read-catalog-match-index.ts";
 import { readLatestKevCatalog } from "./read-latest-kev-catalog.ts";
 import { markRecordsMerged, readRecordsToMerge } from "./read-records-to-merge.ts";
@@ -51,9 +46,6 @@ export interface RebuildSummary {
   readonly matches: SavedMatchCounts;
   readonly conflicts: number;
 }
-
-/** An arbitrary constant naming this lock: "STIA" in ASCII. */
-const REBUILD_LOCK_KEY = 0x53544941;
 
 const EMPTY: RebuildSummary = {
   records: 0,
@@ -102,27 +94,19 @@ export async function rebuildAdvisories(
 ): Promise<RebuildSummary> {
   const sourceIds = [...new Set(input.readers.map((r) => r.sourceId))];
   if (input.onlyChanged !== true) {
-    await db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(${REBUILD_LOCK_KEY})`);
-      if (sourceIds.length > 0) {
-        await tx
-          .update(sourceRecords)
-          .set({ mergePending: true })
-          .where(inArray(sourceRecords.sourceId, sourceIds));
-      }
-    });
+    await db.transaction((tx) => markRecordsPending(tx, sourceIds));
   }
   let total = EMPTY;
   for (;;) {
     const batch = await db.transaction(async (tx) => {
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(${REBUILD_LOCK_KEY})`);
+      await lockRebuild(tx);
       return rebuildOneBatch(tx, input);
     });
     if (batch === null) break;
     total = addSummaries(total, batch);
   }
   const deleted = await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(${REBUILD_LOCK_KEY})`);
+    await lockRebuild(tx);
     return removeUnbackedAdvisories(tx, sourceIds);
   });
   return {
@@ -136,18 +120,13 @@ async function rebuildOneBatch(
   input: { readonly readers: readonly AdvisoryDraftReader[]; readonly now: Date },
 ): Promise<RebuildSummary | null> {
   // A new KEV catalog changes Exploited for the CVEs in it and the ones that left it.
-  const [kevList] = await db
-    .select({ pending: sourceRecords.mergePending })
-    .from(sourceRecords)
-    .where(
-      and(
-        eq(sourceRecords.sourceId, CISA_KEV_SOURCE_ID),
-        eq(sourceRecords.externalId, CISA_KEV_CATALOG_LIST_ID),
-      ),
-    );
-  const exploitedCveIds = await readLatestKevCatalog(db);
+  const kev = await readLatestKevCatalog(db);
+  const exploitedCveIds = kev.cveIds;
   const startAliases: string[] = [];
-  if (kevList?.pending === true) {
+  // Marked merged with the batch, and only if no Sync stored a newer list meanwhile.
+  const kevListMerged =
+    kev.record?.pending === true ? [{ id: kev.record.id, hash: kev.record.hash, aliases: [] }] : [];
+  if (kevListMerged.length > 0) {
     startAliases.push(...exploitedCveIds);
     const wereExploited = await db
       .select({ alias: aliases.alias })
@@ -155,19 +134,14 @@ async function rebuildOneBatch(
       .innerJoin(advisories, eq(aliases.advisoryId, advisories.id))
       .where(isNotNull(advisories.exploitedAt));
     startAliases.push(...wereExploited.map((a) => a.alias));
-    await db
-      .update(sourceRecords)
-      .set({ mergePending: false })
-      .where(
-        and(
-          eq(sourceRecords.sourceId, CISA_KEV_SOURCE_ID),
-          eq(sourceRecords.externalId, CISA_KEV_CATALOG_LIST_ID),
-        ),
-      );
   }
 
   const read = await readRecordsToMerge(db, input.readers, startAliases);
-  if (read === null) return null;
+  if (read === null) {
+    // A list naming no CVE, with nothing Exploited: nothing to change.
+    await markRecordsMerged(db, kevListMerged);
+    return null;
+  }
   const merged = mergeAdvisoryDrafts(read.drafts, { exploitedCveIds });
   const saved = await saveMergedAdvisories(db, {
     advisories: merged.advisories,
@@ -203,7 +177,7 @@ async function rebuildOneBatch(
     frozen,
     new Set([...read.scopeAdvisoryIds, ...saved.idByDisplayId.values()]),
   );
-  await markRecordsMerged(db, read.merged);
+  await markRecordsMerged(db, [...read.merged, ...kevListMerged]);
 
   return {
     records: read.counts.records,

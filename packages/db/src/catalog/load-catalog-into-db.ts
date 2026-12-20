@@ -1,6 +1,7 @@
 import type { Catalog, Identifier } from "@sti/core";
 import { describeIdentifier, identifierKey } from "@sti/core";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { markRecordsPending } from "../advisories/mark-records-pending.ts";
 import type { Database } from "../open-db.ts";
 import { categories, identifiers, productCategories, productFeeds, products } from "../schema.ts";
 
@@ -291,6 +292,8 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
       added: [...wantedIdentifiers.keys()].filter((k) => !existingIdentifierKeys.has(k)).length,
       removed: staleIdentifierIds.length,
     };
+    // Matches come from Identifiers only: re-match every Advisory at the next rebuild.
+    if (summary.identifiers.added + summary.identifiers.removed > 0) await markRecordsPending(tx);
 
     // ---- Feeds
     const wantedFeeds = new Map<string, { productId: number; url: string; product: string }>();
