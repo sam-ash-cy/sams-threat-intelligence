@@ -232,12 +232,22 @@ export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
         ? null
         : draft.description.slice(0, L.descriptionLength).toWellFormed(),
     scores: draft.scores.slice(0, L.scores),
+    publishedAt: withinIsoYears(draft.publishedAt),
+    modifiedAt: withinIsoYears(draft.modifiedAt),
+    exploitedAt: withinIsoYears(draft.exploitedAt),
     affected: unique(
       draft.affected.filter((a) => affectedIdentifierSchema.safeParse(a.identifier).success),
       (a) => JSON.stringify(a),
     ).slice(0, L.affected),
     references: shortStrings(draft.references, L.referenceLength, L.references),
   };
+}
+
+/** A date past year 9999 has no ISO 8601 form the API can send, so it counts as unknown. */
+export function withinIsoYears(date: Date | null): Date | null {
+  if (date === null) return null;
+  const year = date.getUTCFullYear();
+  return year >= 1 && year <= 9999 ? date : null;
 }
 
 /**

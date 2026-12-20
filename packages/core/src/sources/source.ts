@@ -34,6 +34,8 @@ export interface SourceAttribution {
   readonly notice?: string;
   /** The licence the data is published under, such as "CC BY 4.0". */
   readonly licence?: string;
+  /** The page for one record on the Source's own site, from its external ID, if it has one. */
+  readonly recordUrl?: (externalId: string) => string;
 }
 
 /** At most `requests` in any `perSeconds` window. */

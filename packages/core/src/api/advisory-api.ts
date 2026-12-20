@@ -1,0 +1,147 @@
+import { z } from "zod";
+import { SEVERITIES } from "../domain/advisory.ts";
+import { MATCH_TIERS } from "../domain/identifier.ts";
+import { CVSS_VERSIONS } from "../merge/advisory-draft.ts";
+import {
+  commaList,
+  identifierLabelSchema,
+  isoDateTime,
+  pageLimitSchema,
+  queryBoolean,
+  searchTextSchema,
+  slugSchema,
+  sourceAttributionSchema,
+  sourceIdSchema,
+} from "./api-fields.ts";
+import { pageCursorSchema } from "./page-cursor.ts";
+
+/**
+ * The Advisory routes (ADR-0029):
+ *
+ *   GET /api/advisories                       the latest Advisories, filtered, newest first
+ *   GET /api/advisories/:id                   one Advisory, by its display ID or any Alias
+ *   GET /api/advisories/:id/source-records    the raw Source Records it was built from
+ */
+
+/** A date (`2026-12-01`, UTC) or an ISO date-time; a date alone means its start, or with `endOfDay` its last millisecond. */
+const dateOrDateTime = (endOfDay: boolean) =>
+  z
+    .union([z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((text) =>
+      endOfDay && text.length === 10 ? new Date(`${text}T23:59:59.999Z`) : new Date(text),
+    );
+
+/** `GET /api/advisories` query. Every filter is optional; together they all apply. */
+export const advisoryListQuerySchema = z.object({
+  /** Severities to show, e.g. `critical,high`. */
+  severity: commaList(z.enum(SEVERITIES), SEVERITIES.length).optional(),
+  /** `true`: only Exploited Advisories (in CISA KEV). */
+  exploited: queryBoolean.optional(),
+  /** Only Advisories matching a Product in this Category. */
+  category: slugSchema.optional(),
+  /** Only Advisories matching one of these Products, e.g. a Visitor's Follows. */
+  product: commaList(slugSchema, 200).optional(),
+  /** Only Advisories built from a record of this Source. */
+  source: sourceIdSchema.optional(),
+  /** Published on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */
+  publishedFrom: dateOrDateTime(false).optional(),
+  /** Published on or before this date (`2026-12-01` includes that whole UTC day) or ISO date-time. */
+  publishedTo: dateOrDateTime(true).optional(),
+  /** Words in the title or description, or an exact Alias. */
+  q: searchTextSchema.optional(),
+  /** `true`: also count possible (keyword) Matches, hidden by default (ADR-0005). */
+  possible: queryBoolean.optional(),
+  /** `nextCursor` from the previous page. */
+  cursor: pageCursorSchema.optional(),
+  limit: pageLimitSchema,
+});
+export type AdvisoryListQuery = z.output<typeof advisoryListQuerySchema>;
+
+/** A Product an Advisory affects, and how sure the Match is (ADR-0005). */
+export const matchedProductSchema = z.object({
+  slug: z.string(),
+  name: z.string(),
+  tier: z.enum(MATCH_TIERS),
+});
+
+/** One row of an Advisory list (ADR-0016, "The Advisory row"). */
+export const advisorySummarySchema = z.object({
+  /** The display ID: the CVE when there is one (ADR-0007). */
+  id: z.string(),
+  title: z.string(),
+  severity: z.enum(SEVERITIES),
+  cvssScore: z.number().nullable(),
+  cvssVersion: z.enum(CVSS_VERSIONS).nullable(),
+  publishedAt: isoDateTime.nullable(),
+  /** When CISA added it to KEV; null when not Exploited. */
+  exploitedAt: isoDateTime.nullable(),
+  /** The Catalog Products it matches, exact first; possible ones only with `possible=true`. */
+  products: z.array(matchedProductSchema),
+});
+export type AdvisorySummary = z.output<typeof advisorySummarySchema>;
+
+export const advisoryListResponseSchema = z.object({
+  items: z.array(advisorySummarySchema),
+  /** Pass as `cursor` for the next page; null on the last page. */
+  nextCursor: z.string().nullable(),
+});
+export type AdvisoryListResponse = z.output<typeof advisoryListResponseSchema>;
+
+/** `GET /api/advisories/:id`: everything the Advisory page shows (ADR-0016). */
+export const advisoryPageResponseSchema = z.object({
+  id: z.string(),
+  aliases: z.array(z.object({ id: z.string(), kind: z.enum(["CVE", "GHSA", "PKSA", "OTHER"]) })),
+  title: z.string(),
+  description: z.string(),
+  severity: z.enum(SEVERITIES),
+  cvssScore: z.number().nullable(),
+  cvssVersion: z.enum(CVSS_VERSIONS).nullable(),
+  publishedAt: isoDateTime.nullable(),
+  modifiedAt: isoDateTime.nullable(),
+  firstSeenAt: isoDateTime,
+  exploitedAt: isoDateTime.nullable(),
+  /** Every Source's CVSS scores; `cvssScore` above is the one chosen (ADR-0026). */
+  scores: z.array(
+    z.object({
+      sourceId: z.string(),
+      version: z.enum(CVSS_VERSIONS),
+      score: z.number(),
+      vector: z.string().nullable(),
+      fromCveRecord: z.boolean(),
+    }),
+  ),
+  /** Affected Identifiers and their versions exactly as each Source published them (ADR-0011). */
+  affected: z.array(identifierLabelSchema.extend({ sourceId: z.string(), versions: z.unknown() })),
+  /** Reference links from every Source, each once. */
+  references: z.array(z.string()),
+  /** Every Matched Product, possible ones included; `identifier` is what matched, if still listed. */
+  products: z.array(matchedProductSchema.extend({ identifier: identifierLabelSchema.nullable() })),
+  /** Each Source Record it was built from, with a link to the original and its terms (ADR-0014). */
+  sources: z.array(
+    z.object({
+      sourceId: z.string(),
+      externalId: z.string(),
+      /** The record on the Source's own site, when it has a page per record. */
+      recordUrl: z.string().nullable(),
+      fetchedAt: isoDateTime,
+      /** Null for a Source no longer registered. */
+      attribution: sourceAttributionSchema.nullable(),
+    }),
+  ),
+});
+export type AdvisoryPageResponse = z.output<typeof advisoryPageResponseSchema>;
+
+/** `GET /api/advisories/:id/source-records`: the raw records, shown only as escaped text. */
+export const advisorySourceRecordsResponseSchema = z.object({
+  items: z.array(
+    z.object({
+      sourceId: z.string(),
+      externalId: z.string(),
+      fetchedAt: isoDateTime,
+      modifiedAt: isoDateTime.nullable(),
+      /** The payload exactly as the Source sent it: untrusted, render as text only. */
+      payload: z.unknown(),
+    }),
+  ),
+});
+export type AdvisorySourceRecordsResponse = z.output<typeof advisorySourceRecordsResponseSchema>;

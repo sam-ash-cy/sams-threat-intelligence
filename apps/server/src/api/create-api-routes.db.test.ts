@@ -1,0 +1,565 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import {
+  type AdvisoryListResponse,
+  type AdvisoryPageResponse,
+  type ApiError,
+  type BulletinListResponse,
+  CISA_KEV_CATALOG_LIST_ID,
+  feedSourceId,
+  type Route,
+} from "@sti/core";
+import {
+  loadCatalog,
+  readCatalogFile,
+  rebuildAdvisories,
+  recordSyncNeedsKey,
+  registerSource,
+  schema,
+  storeSourceRecords,
+} from "@sti/db";
+import { createTestDb } from "@sti/db/testing";
+import { fixtureAdvisoryDraftReaders, readAdvisoryFixture } from "@sti/testing";
+import { eq } from "drizzle-orm";
+import { createApp } from "../create-app.ts";
+
+const handle = await createTestDb();
+const db = handle.db;
+const app = createApp(db);
+afterAll(() => handle.close());
+
+const NOW = new Date("2026-12-19T12:00:00Z");
+const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
+const ROUTES: Record<string, Route> = {
+  nvd: "keyed",
+  "github-advisories": "keyed",
+  "cisa-kev": "feed",
+};
+
+async function store(sourceId: string, externalId: string, payload: unknown) {
+  await registerSource(db, { id: sourceId, route: ROUTES[sourceId] ?? "aggregator" });
+  await storeSourceRecords(
+    db,
+    sourceId,
+    [{ externalId, payload, payloadJson: JSON.stringify(payload), modifiedAt: null }],
+    NOW,
+  );
+}
+
+const storeFixture = async (sourceId: string, externalId: string) =>
+  store(sourceId, externalId, await readAdvisoryFixture(`${sourceId}-${externalId}.json`));
+
+/** Adds an Advisory row as a rebuild would, matched to Products by slug. */
+async function addAdvisory(a: {
+  id: string;
+  publishedAt: string | null;
+  severity?: "critical" | "high" | "medium" | "low" | "unscored";
+  title?: string;
+  matches: Record<string, "exact" | "name" | "possible">;
+}) {
+  const [row] = await db
+    .insert(schema.advisories)
+    .values({
+      displayId: a.id,
+      title: a.title ?? `Seeded ${a.id}`,
+      severity: a.severity ?? "unscored",
+      publishedAt: a.publishedAt === null ? null : new Date(a.publishedAt),
+    })
+    .returning({ id: schema.advisories.id });
+  const advisoryId = row?.id ?? 0;
+  await db.insert(schema.aliases).values({ alias: a.id, advisoryId, kind: "OTHER" });
+  const products = await db.select().from(schema.products);
+  for (const [slug, tier] of Object.entries(a.matches)) {
+    const productId = products.find((p) => p.slug === slug)?.id ?? 0;
+    await db.insert(schema.advisoryProducts).values({ advisoryId, productId, tier });
+  }
+}
+
+async function get(path: string) {
+  const res = await app.request(path);
+  return { status: res.status, headers: res.headers, body: (await res.json()) as never };
+}
+
+const listIds = async (query: string) =>
+  ((await get(`/api/advisories${query}`)).body as AdvisoryListResponse).items.map((i) => i.id);
+
+beforeAll(async () => {
+  await loadCatalog(db, await readCatalogFile(STARTER));
+  await storeFixture("cve-list", "CVE-2024-4577");
+  await storeFixture("nvd", "CVE-2024-4577");
+  await storeFixture("cisa-kev", "CVE-2024-4577");
+  await store("cisa-kev", CISA_KEV_CATALOG_LIST_ID, {
+    catalogVersion: "2026.12.19",
+    dateReleased: NOW.toISOString(),
+    cveIds: ["CVE-2024-4577"],
+  });
+  await storeFixture("github-advisories", "GHSA-x7p5-p2c9-phvg");
+  await storeFixture("osv", "GHSA-x7p5-p2c9-phvg");
+  await rebuildAdvisories(db, { readers: fixtureAdvisoryDraftReaders, now: NOW });
+
+  await addAdvisory({
+    id: "S-1",
+    publishedAt: "2026-12-10T00:00:00Z",
+    severity: "high",
+    title: "Stored XSS in the block editor",
+    matches: { wordpress: "exact" },
+  });
+  await addAdvisory({
+    id: "S-2",
+    publishedAt: "2026-12-10T00:00:00Z",
+    severity: "low",
+    matches: { wordpress: "name", elementor: "possible" },
+  });
+  await addAdvisory({
+    id: "S-3",
+    publishedAt: "2026-12-05T00:00:00Z",
+    severity: "medium",
+    matches: { elementor: "possible" },
+  });
+  await addAdvisory({ id: "S-4", publishedAt: null, matches: { drupal: "exact" } });
+  await addAdvisory({
+    id: "S-5",
+    publishedAt: "2026-11-01T00:00:00Z",
+    severity: "critical",
+    matches: {},
+  });
+
+  await registerSource(db, { id: PHP_FEED, route: "feed" });
+  const products = await db.select().from(schema.products);
+  const productId = (slug: string) => products.find((p) => p.slug === slug)?.id ?? 0;
+  await db.insert(schema.bulletins).values([
+    {
+      productId: productId("php"),
+      sourceId: PHP_FEED,
+      externalId: "a",
+      title: "PHP 8.4.1 released",
+      url: "https://www.php.net/a",
+      publishedAt: new Date("2026-12-01T00:00:00Z"),
+    },
+    {
+      productId: productId("php"),
+      sourceId: PHP_FEED,
+      externalId: "b",
+      title: "PHP 8.4.2 released",
+      url: "https://www.php.net/b",
+      publishedAt: new Date("2026-12-15T00:00:00Z"),
+    },
+    {
+      productId: productId("wordpress"),
+      sourceId: PHP_FEED,
+      externalId: "c",
+      title: "Undated",
+      url: "",
+      publishedAt: null,
+    },
+  ]);
+});
+
+const PHP_FEED = feedSourceId("https://www.php.net/releases/feed.php");
+
+async function expectInvalid(path: string, fields: string[]) {
+  const { status, headers, body } = await get(path);
+  expect(status).toBe(400);
+  expect(headers.get("cache-control")).toBe("no-store");
+  expect(body as ApiError).toEqual({
+    error: { code: "invalid-request", message: "The request is not valid.", fields },
+  });
+  expect(JSON.stringify(body)).not.toContain("<script>");
+}
+
+async function expectNotFound(path: string) {
+  const { status, headers, body } = await get(path);
+  expect(status).toBe(404);
+  expect(headers.get("cache-control")).toBe("no-store");
+  expect(body as ApiError).toEqual({ error: { code: "not-found", message: "Not found." } });
+}
+
+describe("GET /api/advisories", () => {
+  test("lists matched Advisories newest first, with Product chips and dates as ISO text", async () => {
+    const { status, headers, body } = await get("/api/advisories");
+    const list = body as AdvisoryListResponse;
+    expect(status).toBe(200);
+    expect(headers.get("cache-control")).toBe("public, max-age=60, stale-while-revalidate=300");
+    expect(list.nextCursor).toBeNull();
+    expect(list.items.map((i) => i.id)).toEqual([
+      "S-2",
+      "S-1",
+      "CVE-2024-4577",
+      "CVE-2021-21263",
+      "S-4",
+    ]);
+    expect(list.items.slice(2, 4)).toEqual([
+      {
+        id: "CVE-2024-4577",
+        title: expect.stringMatching(/^In PHP versions/) as unknown as string,
+        severity: "critical",
+        cvssScore: 9.8,
+        cvssVersion: "3.1",
+        publishedAt: "2024-06-09T19:52:00.000Z" as never,
+        exploitedAt: "2024-06-12T00:00:00.000Z" as never,
+        products: [{ slug: "php", name: "PHP", tier: "exact" }],
+      },
+      expect.objectContaining({ id: "CVE-2021-21263", exploitedAt: null }) as never,
+    ]);
+  });
+});
+
+describe("GET /api/advisories filters", () => {
+  test.each([
+    ["?severity=critical,low", ["S-2", "CVE-2024-4577"]],
+    ["?exploited=true", ["CVE-2024-4577"]],
+    ["?exploited=false", ["S-2", "S-1", "CVE-2021-21263", "S-4"]],
+    ["?category=cms", ["S-2", "S-1", "S-4"]],
+    ["?category=php-frameworks", ["CVE-2021-21263"]],
+    ["?category=no-such-category", []],
+    ["?product=php,drupal", ["CVE-2024-4577", "S-4"]],
+    ["?product=elementor", []],
+    ["?product=elementor&possible=true", ["S-2", "S-3"]],
+    ["?category=cms&product=php", []],
+    ["?source=nvd", ["CVE-2024-4577"]],
+    ["?publishedFrom=2026-12-06&publishedTo=2026-12-31", ["S-2", "S-1"]],
+    ["?publishedFrom=2026-12-10&publishedTo=2026-12-10", ["S-2", "S-1"]],
+    ["?publishedTo=2024-06-09T19:52:00Z", ["CVE-2024-4577", "CVE-2021-21263"]],
+    ["?q=block%20editors", ["S-1"]],
+    ["?q=cve-2024-4577", ["CVE-2024-4577"]],
+    ["?q=GHSA-x7p5-p2c9-phvg", ["CVE-2021-21263"]],
+    ["?q=%27%3B%20DROP%20TABLE%20advisories", []],
+  ])("%s", async (query, ids) => {
+    expect(await listIds(query)).toEqual(ids);
+  });
+
+  test("possible Matches widen the list and the chips only when asked for", async () => {
+    expect(await listIds("?possible=true")).toEqual([
+      "S-2",
+      "S-1",
+      "S-3",
+      "CVE-2024-4577",
+      "CVE-2021-21263",
+      "S-4",
+    ]);
+    const list = (await get("/api/advisories?possible=true&limit=1")).body as AdvisoryListResponse;
+    expect(list.items[0]?.products).toEqual([
+      { slug: "wordpress", name: "WordPress", tier: "name" },
+      { slug: "elementor", name: "Elementor", tier: "possible" },
+    ]);
+  });
+});
+
+describe("GET /api/advisories pages", () => {
+  test("walking every page with a cursor gives each Advisory once, undated last", async () => {
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    let pages = 0;
+    do {
+      const query: string = cursor === null ? "?limit=2" : `?limit=2&cursor=${cursor}`;
+      const page = (await get(`/api/advisories${query}`)).body as AdvisoryListResponse;
+      seen.push(...page.items.map((i) => i.id));
+      cursor = page.nextCursor;
+      pages += 1;
+    } while (cursor !== null);
+    expect(pages).toBe(3);
+    expect(seen).toEqual(["S-2", "S-1", "CVE-2024-4577", "CVE-2021-21263", "S-4"]);
+  });
+
+  test("a full last page has no next cursor", async () => {
+    const page = (await get("/api/advisories?limit=5")).body as AdvisoryListResponse;
+    expect(page.items).toHaveLength(5);
+    expect(page.nextCursor).toBeNull();
+  });
+});
+
+describe("GET /api/advisories refuses invalid queries without echoing them", () => {
+  test.each([
+    ["?severity=<script>", ["severity"]],
+    ["?exploited=maybe", ["exploited"]],
+    ["?product=<script>", ["product"]],
+    ["?category=Not%20a%20slug", ["category"]],
+    ["?source=%3Cscript%3E", ["source"]],
+    ["?publishedFrom=last-week", ["publishedFrom"]],
+    ["?cursor=<script>", ["cursor"]],
+    ["?limit=500", ["limit"]],
+    ["?limit=abc&severity=bad", ["severity", "limit"]],
+    [`?q=${"a".repeat(201)}`, ["q"]],
+  ])("%s", async (query, fields) => {
+    await expectInvalid(`/api/advisories${query}`, fields);
+  });
+
+  test("unknown query fields are ignored", async () => {
+    expect((await get("/api/advisories?utm_source=x")).status).toBe(200);
+  });
+});
+
+describe("GET /api/advisories/:id", () => {
+  test("shows everything the Advisory page needs, by any Alias", async () => {
+    const { status, body } = await get("/api/advisories/cve-2024-4577");
+    const page = body as AdvisoryPageResponse;
+    expect(status).toBe(200);
+    expect(page).toMatchObject({
+      id: "CVE-2024-4577",
+      severity: "critical",
+      cvssScore: 9.8,
+      cvssVersion: "3.1",
+      exploitedAt: "2024-06-12T00:00:00.000Z",
+      firstSeenAt: NOW.toISOString(),
+      aliases: [{ id: "CVE-2024-4577", kind: "CVE" }],
+      products: [
+        {
+          slug: "php",
+          name: "PHP",
+          tier: "exact",
+          identifier: { kind: "cpe", label: expect.stringContaining("cpe:2.3:a:php:php") },
+        },
+      ],
+    });
+    expect(page.scores).toContainEqual(
+      expect.objectContaining({ sourceId: "nvd", version: "3.1", score: 9.8 }) as never,
+    );
+    expect(page.references.length).toBeGreaterThan(0);
+    expect(page.affected.length).toBeGreaterThan(0);
+    expect(page.affected[0]).toEqual({
+      sourceId: expect.any(String),
+      kind: expect.any(String),
+      label: expect.any(String),
+      versions: expect.anything(),
+    } as never);
+    expect(page.sources.map((s) => [s.sourceId, s.recordUrl])).toEqual([
+      ["cisa-kev", null],
+      ["cve-list", "https://www.cve.org/CVERecord?id=CVE-2024-4577"],
+      ["nvd", "https://nvd.nist.gov/vuln/detail/CVE-2024-4577"],
+    ]);
+    expect(page.sources[2]?.attribution).toEqual({
+      name: "NVD",
+      homepage: "https://nvd.nist.gov/",
+      termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
+      notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
+      licence: null,
+    });
+    expect(page.sources[0]?.fetchedAt).toBe(NOW.toISOString() as never);
+  });
+
+  test("a GHSA Alias finds the CVE it was merged into, with GitHub's licence", async () => {
+    const page = (await get("/api/advisories/GHSA-x7p5-p2c9-phvg")).body as AdvisoryPageResponse;
+    expect(page.id).toBe("CVE-2021-21263");
+    const github = page.sources.find((s) => s.sourceId === "github-advisories");
+    expect(github?.recordUrl).toBe("https://github.com/advisories/GHSA-x7p5-p2c9-phvg");
+    expect(github?.attribution?.licence).toBe("CC BY 4.0");
+  });
+
+  test("an Advisory with no records has empty scores and sources", async () => {
+    const page = (await get("/api/advisories/S-1")).body as AdvisoryPageResponse;
+    expect(page).toMatchObject({
+      id: "S-1",
+      scores: [],
+      references: [],
+      sources: [],
+      affected: [],
+      publishedAt: "2026-12-10T00:00:00.000Z",
+    });
+  });
+
+  test("unknown IDs are 404 and malformed ones 400", async () => {
+    await expectNotFound("/api/advisories/CVE-1999-0001");
+    await expectInvalid("/api/advisories/%3Cscript%3E", ["id"]);
+  });
+});
+
+describe("GET /api/advisories/:id/source-records", () => {
+  test("returns each raw record it was built from", async () => {
+    const { status, body } = await get("/api/advisories/CVE-2024-4577/source-records");
+    const records = body as { items: { sourceId: string; externalId: string; payload: unknown }[] };
+    expect(status).toBe(200);
+    expect(records.items.map((r) => r.sourceId)).toEqual(["cisa-kev", "cve-list", "nvd"]);
+    expect(records.items[2]?.payload).toEqual(await readAdvisoryFixture("nvd-CVE-2024-4577.json"));
+  });
+
+  test("unknown IDs are 404 and malformed ones 400", async () => {
+    await expectNotFound("/api/advisories/CVE-1999-0001/source-records");
+    await expectInvalid("/api/advisories/a%20b/source-records", ["id"]);
+  });
+});
+
+describe("GET /api/bulletins", () => {
+  test("lists Bulletins newest first with their Product and feed name", async () => {
+    const list = (await get("/api/bulletins")).body as BulletinListResponse;
+    expect(list.nextCursor).toBeNull();
+    expect(list.items.map((b) => b.title)).toEqual([
+      "PHP 8.4.2 released",
+      "PHP 8.4.1 released",
+      "Undated",
+    ]);
+    expect(list.items[0]).toEqual({
+      title: "PHP 8.4.2 released",
+      url: "https://www.php.net/b",
+      summary: "",
+      publishedAt: "2026-12-15T00:00:00.000Z" as never,
+      product: { slug: "php", name: "PHP" },
+      source: { id: PHP_FEED, name: "www.php.net feed" },
+    });
+  });
+
+  test("filters by Product or Category and pages with a cursor", async () => {
+    const titles = async (q: string) =>
+      ((await get(`/api/bulletins${q}`)).body as BulletinListResponse).items.map((b) => b.title);
+    expect(await titles("?product=wordpress")).toEqual(["Undated"]);
+    expect(await titles("?category=languages-runtimes")).toEqual([
+      "PHP 8.4.2 released",
+      "PHP 8.4.1 released",
+    ]);
+    const first = (await get("/api/bulletins?limit=2")).body as BulletinListResponse;
+    expect(first.nextCursor).not.toBeNull();
+    expect(await titles(`?limit=2&cursor=${first.nextCursor}`)).toEqual(["Undated"]);
+  });
+
+  test("refuses invalid queries", async () => {
+    await expectInvalid("/api/bulletins?limit=0", ["limit"]);
+  });
+});
+
+describe("Catalog routes", () => {
+  test("GET /api/categories counts each Category's Products", async () => {
+    const { status, body } = await get("/api/categories");
+    expect(status).toBe(200);
+    expect(body).toEqual({
+      items: [
+        { slug: "cms", name: "CMS", productCount: 2 },
+        { slug: "languages-runtimes", name: "Languages & runtimes", productCount: 1 },
+        { slug: "php-frameworks", name: "PHP frameworks", productCount: 1 },
+        { slug: "wordpress-plugins", name: "WordPress plugins", productCount: 1 },
+      ],
+    } as never);
+  });
+
+  test("GET /api/categories/:slug lists its Products", async () => {
+    expect((await get("/api/categories/cms")).body).toEqual({
+      slug: "cms",
+      name: "CMS",
+      products: [
+        { slug: "drupal", name: "Drupal" },
+        { slug: "wordpress", name: "WordPress" },
+      ],
+    } as never);
+    await expectNotFound("/api/categories/nothing-here");
+    await expectInvalid("/api/categories/Not_A_Slug", ["slug"]);
+  });
+
+  test("GET /api/products/:slug shows its Categories, Identifiers and feeds", async () => {
+    expect((await get("/api/products/php")).body).toEqual({
+      slug: "php",
+      name: "PHP",
+      categories: [{ slug: "languages-runtimes", name: "Languages & runtimes" }],
+      identifiers: [
+        { kind: "github-repo", label: "github-repo php/php-src" },
+        { kind: "cve-name", label: "cve-name PHP Group / PHP" },
+        { kind: "cpe", label: "cpe cpe:2.3:a:php:php" },
+      ],
+      feeds: ["https://www.php.net/releases/feed.php"],
+    } as never);
+    await expectNotFound("/api/products/nothing-here");
+    await expectInvalid("/api/products/%3Cscript%3E", ["slug"]);
+  });
+});
+
+describe("GET /api/search", () => {
+  test("finds Products and Categories by name or slug, and Advisories by exact Alias", async () => {
+    expect((await get("/api/search?q=word")).body).toEqual({
+      advisories: [],
+      products: [{ slug: "wordpress", name: "WordPress" }],
+      categories: [{ slug: "wordpress-plugins", name: "WordPress plugins" }],
+    } as never);
+    expect((await get("/api/search?q=ghsa-x7p5-p2c9-phvg")).body).toEqual({
+      advisories: [
+        { id: "CVE-2021-21263", title: "Unexpected bindings in QueryBuilder", severity: "medium" },
+      ],
+      products: [],
+      categories: [],
+    } as never);
+  });
+
+  test("matches % and _ literally", async () => {
+    expect((await get("/api/search?q=%25")).body).toEqual({
+      advisories: [],
+      products: [],
+      categories: [],
+    } as never);
+    expect((await get("/api/search?q=_")).body).toEqual({
+      advisories: [],
+      products: [],
+      categories: [],
+    } as never);
+  });
+
+  test("needs a short q", async () => {
+    await expectInvalid("/api/search", ["q"]);
+    await expectInvalid("/api/search?q=%20", ["q"]);
+  });
+});
+
+describe("GET /api/sources", () => {
+  test("lists each Source's attribution and health", async () => {
+    await registerSource(db, { id: "retired-source", route: "aggregator" });
+    await recordSyncNeedsKey(db, "nvd", NOW);
+    const { status, body } = await get("/api/sources");
+    const items = (body as { items: { id: string }[] }).items;
+    expect(status).toBe(200);
+    expect(items.map((s) => s.id)).toEqual([
+      "cisa-kev",
+      "cve-list",
+      PHP_FEED,
+      "github-advisories",
+      "nvd",
+      "osv",
+      "retired-source",
+    ]);
+    expect(items.find((s) => s.id === "nvd")).toEqual({
+      id: "nvd",
+      route: "keyed",
+      attribution: {
+        name: "NVD",
+        homepage: "https://nvd.nist.gov/",
+        termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
+        notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
+        licence: null,
+      },
+      status: "needs-key",
+      lastAttemptAt: NOW.toISOString(),
+      lastSuccessAt: null,
+      lastError: "Skipped: this Source needs an API key, and none is set",
+      syncing: false,
+    } as never);
+    expect(items.find((s) => s.id === PHP_FEED)).toMatchObject({
+      attribution: { name: "www.php.net feed" },
+    });
+    expect(items.find((s) => s.id === "retired-source")).toMatchObject({
+      attribution: null,
+      status: null,
+    });
+  });
+});
+
+test("unknown /api paths answer with the JSON error", async () => {
+  await expectNotFound("/api/nothing");
+  await expectNotFound("/api");
+});
+
+test("only http(s) references reach the page", async () => {
+  const nvd = (await readAdvisoryFixture("nvd-CVE-2024-4577.json")) as {
+    cve: { references: { url: string }[] };
+  };
+  nvd.cve.references.push({ url: "javascript:alert(1)" }, { url: "data:text/html,x" });
+  await db
+    .update(schema.sourceRecords)
+    .set({ payload: nvd })
+    .where(eq(schema.sourceRecords.sourceId, "nvd"));
+  const page = (await get("/api/advisories/CVE-2024-4577")).body as AdvisoryPageResponse;
+  expect(page.references.length).toBeGreaterThan(0);
+  expect(page.references.every((url) => /^https?:\/\//.test(url))).toBe(true);
+});
+
+test("a record its reader cannot read is left out of scores and references", async () => {
+  await db
+    .update(schema.sourceRecords)
+    .set({ payload: { not: "an NVD record" } })
+    .where(eq(schema.sourceRecords.sourceId, "nvd"));
+  const page = (await get("/api/advisories/CVE-2024-4577")).body as AdvisoryPageResponse;
+  expect(page.scores.some((s) => s.sourceId === "nvd")).toBe(false);
+  expect(page.sources.map((s) => s.sourceId)).toContain("nvd");
+});

@@ -76,7 +76,10 @@ Each file is named for what it does. Tests sit beside the code they test: `foo.t
 apps/
   server/                         the web server (Hono on Bun)
     src/start-server.ts             entry point: reads settings, opens the database, listens, starts the Sync schedule
-    src/create-app.ts               every URL the server answers (/, /api/catalog, /api/sources, /health) and the security headers
+    src/create-app.ts               every URL the server answers (/, /api/..., /health), the security headers and error answers
+    src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
+    src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
+    src/api/limit-requests-per-ip.ts  per-IP rate limit on /api: a one-minute window per client IP, in memory
     src/read-catalog-overview.ts    database query: each Category with its Products
     src/pages/catalog-overview-page.ts  the HTML page shown at /
   web/                            the real website, React + Vite (placeholder, ADR-0016)
@@ -89,6 +92,15 @@ packages/
       advisory.ts                     Advisory, Alias (CVE/GHSA ids), Severity, Match, Bulletin
       source.ts                       Source Routes, Source Records, Coverage
       slug.ts                         turns a name into a URL-safe slug
+    src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
+      api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
+      api-error.ts                    the one JSON error shape
+      page-cursor.ts                  the cursor of a newest-first list
+      advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
+      bulletin-api.ts                 the Bulletin list query and rows
+      catalog-api.ts                  the Category list and page, the Product page
+      search-api.ts                   the header search
+      source-api.ts                   every Source's attribution and health
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake
@@ -152,6 +164,12 @@ packages/
     src/advisories/save-matches.ts              saves Matches (advisory_products)
     src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
+    src/advisories/read-advisory-list.ts        the latest matched Advisories, filtered, by cursor page (/api/advisories)
+    src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
+    src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
+    src/catalog/read-catalog-pages.ts           the Category list and page, the Product page
+    src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
+    src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records

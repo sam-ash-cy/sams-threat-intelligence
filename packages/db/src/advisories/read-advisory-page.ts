@@ -1,0 +1,185 @@
+import {
+  type AdvisoryDraftReader,
+  type AdvisoryPageResponse,
+  type AdvisorySourceRecordsResponse,
+  type AliasKind,
+  type CvssVersion,
+  checkAdvisoryDraft,
+  describeIdentifier,
+  fitAdvisoryDraftToLimits,
+  type Identifier,
+  parseAlias,
+  type SourceAttribution,
+} from "@sti/core";
+import { asc, eq, or } from "drizzle-orm";
+import type { Database } from "../open-db.ts";
+import {
+  advisories,
+  advisoryProducts,
+  aliases,
+  identifiers,
+  products,
+  sourceRecords,
+} from "../schema.ts";
+
+/**
+ * The Advisory page (ADR-0016, ADR-0029), by display ID or any Alias. Only
+ * the chosen score is stored on an Advisory (ADR-0026), so every Source's
+ * scores and references are read again from its linked records by the same
+ * readers the rebuild uses. A record its reader cannot read is left out of
+ * those two lists; nothing from it is logged (ADR-0022).
+ */
+export async function readAdvisoryPage(
+  db: Database,
+  idOrAlias: string,
+  sources: {
+    readonly readers: readonly AdvisoryDraftReader[];
+    readonly attributionFor: (sourceId: string) => SourceAttribution | undefined;
+  },
+): Promise<AdvisoryPageResponse | null> {
+  const advisory = await findAdvisory(db, idOrAlias);
+  if (advisory === null) return null;
+
+  const [aliasRows, productRows, recordRows] = await Promise.all([
+    db
+      .select({ id: aliases.alias, kind: aliases.kind })
+      .from(aliases)
+      .where(eq(aliases.advisoryId, advisory.id))
+      .orderBy(asc(aliases.alias)),
+    db
+      .select({
+        slug: products.slug,
+        name: products.name,
+        tier: advisoryProducts.tier,
+        kind: identifiers.kind,
+        data: identifiers.data,
+      })
+      .from(advisoryProducts)
+      .innerJoin(products, eq(products.id, advisoryProducts.productId))
+      .leftJoin(identifiers, eq(identifiers.id, advisoryProducts.identifierId))
+      .where(eq(advisoryProducts.advisoryId, advisory.id))
+      .orderBy(asc(advisoryProducts.tier), asc(products.name)),
+    readLinkedRecords(db, advisory.id),
+  ]);
+
+  const readers = new Map(sources.readers.map((r) => [r.sourceId, r]));
+  const scores: AdvisoryPageResponse["scores"] = [];
+  const references = new Set<string>();
+  for (const record of recordRows) {
+    const draft = readDraft(readers.get(record.sourceId), record);
+    if (draft === null) continue;
+    for (const s of draft.scores) {
+      scores.push({ sourceId: record.sourceId, ...s, fromCveRecord: s.fromCveRecord === true });
+    }
+    // Shown as links, so only http(s): never `javascript:` or `data:` (ADR-0022).
+    for (const url of draft.references) if (/^https?:\/\//i.test(url)) references.add(url);
+  }
+
+  return {
+    id: advisory.displayId,
+    aliases: aliasRows.map((a) => ({ id: a.id, kind: a.kind as AliasKind })),
+    title: advisory.title,
+    description: advisory.description,
+    severity: advisory.severity,
+    cvssScore: advisory.cvssScore === null ? null : Number(advisory.cvssScore),
+    cvssVersion: advisory.cvssVersion as CvssVersion | null,
+    publishedAt: advisory.publishedAt,
+    modifiedAt: advisory.modifiedAt,
+    firstSeenAt: advisory.firstSeenAt,
+    exploitedAt: advisory.exploitedAt,
+    scores,
+    affected: (
+      advisory.affected as { sourceId: string; identifier: Identifier; versions: unknown }[]
+    ).map((a) => ({
+      sourceId: a.sourceId,
+      ...identifierLabel(a.identifier),
+      versions: a.versions,
+    })),
+    references: [...references],
+    products: productRows.map((p) => ({
+      slug: p.slug,
+      name: p.name,
+      tier: p.tier,
+      identifier:
+        p.kind === null
+          ? null
+          : identifierLabel({ ...(p.data as object), kind: p.kind } as Identifier),
+    })),
+    sources: recordRows.map((r) => {
+      const attribution = sources.attributionFor(r.sourceId);
+      return {
+        sourceId: r.sourceId,
+        externalId: r.externalId,
+        recordUrl: attribution?.recordUrl?.(r.externalId) ?? null,
+        fetchedAt: r.fetchedAt,
+        attribution: attribution === undefined ? null : attributionResponse(attribution),
+      };
+    }),
+  };
+}
+
+/** The raw Source Records an Advisory was built from, or null when there is no such Advisory. */
+export async function readAdvisorySourceRecords(
+  db: Database,
+  idOrAlias: string,
+): Promise<AdvisorySourceRecordsResponse | null> {
+  const advisory = await findAdvisory(db, idOrAlias);
+  if (advisory === null) return null;
+  return { items: await readLinkedRecords(db, advisory.id) };
+}
+
+/** Attribution as the API sends it: our own text, with absent fields as null. */
+export function attributionResponse(a: SourceAttribution) {
+  return {
+    name: a.name,
+    homepage: a.homepage,
+    termsUrl: a.termsUrl,
+    notice: a.notice ?? null,
+    licence: a.licence ?? null,
+  };
+}
+
+function identifierLabel(identifier: Identifier) {
+  return { kind: identifier.kind, label: describeIdentifier(identifier) };
+}
+
+async function findAdvisory(db: Database, idOrAlias: string) {
+  const id = parseAlias(idOrAlias).id;
+  const [row] = await db
+    .select({ advisory: advisories })
+    .from(advisories)
+    .leftJoin(aliases, eq(aliases.advisoryId, advisories.id))
+    .where(or(eq(advisories.displayId, id), eq(aliases.alias, id)))
+    .limit(1);
+  return row?.advisory ?? null;
+}
+
+function readLinkedRecords(db: Database, advisoryId: number) {
+  return db
+    .select({
+      sourceId: sourceRecords.sourceId,
+      externalId: sourceRecords.externalId,
+      fetchedAt: sourceRecords.fetchedAt,
+      modifiedAt: sourceRecords.modifiedAt,
+      payload: sourceRecords.payload,
+    })
+    .from(sourceRecords)
+    .where(eq(sourceRecords.advisoryId, advisoryId))
+    .orderBy(asc(sourceRecords.sourceId), asc(sourceRecords.externalId));
+}
+
+function readDraft(
+  reader: AdvisoryDraftReader | undefined,
+  record: { sourceId: string; externalId: string; payload: unknown; modifiedAt: Date | null },
+) {
+  if (reader === undefined) return null;
+  try {
+    const draft = reader.read(record);
+    // The same fit and check as the rebuild, so a draft it refuses never reaches the page.
+    return draft === null
+      ? null
+      : checkAdvisoryDraft(fitAdvisoryDraftToLimits(draft), record.sourceId);
+  } catch {
+    return null;
+  }
+}

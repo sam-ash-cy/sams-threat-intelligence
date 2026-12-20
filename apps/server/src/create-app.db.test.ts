@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { DbHandle } from "@sti/db";
-import { loadCatalog, recordSyncNeedsKey, registerSource } from "@sti/db";
+import { loadCatalog } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import { aCatalog, aCategory, aProduct, keyword } from "@sti/testing";
 import { createApp } from "./create-app.ts";
@@ -56,6 +56,13 @@ describe("with a loaded Catalog", () => {
       "WordPress",
     ]);
     expect(body.categories[1]?.products).toEqual([]);
+    expect(res.headers.get("Cache-Control")).toContain("max-age=60");
+  });
+
+  test("GET /api/catalog is rate limited like the rest of /api", async () => {
+    const limited = createApp(handle.db, { requestsPerMinute: 1 });
+    expect((await limited.request("/api/catalog")).status).toBe(200);
+    expect((await limited.request("/api/catalog")).status).toBe(429);
   });
 
   test("GET / shows the Catalog and escapes catalog text", async () => {
@@ -66,29 +73,38 @@ describe("with a loaded Catalog", () => {
     expect(page).not.toContain("<script>alert(1)</script>");
   });
 
-  test("GET /api/sources lists each Source's health", async () => {
-    const empty = (await (await app.request("/api/sources")).json()) as { sources: unknown[] };
-    expect(empty.sources).toEqual([]);
-    await registerSource(handle.db, { id: "example", route: "aggregator" });
-    await recordSyncNeedsKey(handle.db, "example", new Date("2026-12-19T12:00:00Z"));
-    const body = (await (await app.request("/api/sources")).json()) as { sources: unknown[] };
-    expect(body.sources).toEqual([
-      {
-        sourceId: "example",
-        route: "aggregator",
-        status: "needs-key",
-        lastAttemptAt: "2026-12-19T12:00:00.000Z",
-        lastSuccessAt: null,
-        lastError: "Skipped: this Source needs an API key, and none is set",
-        syncing: false,
-      },
-    ]);
-  });
-
   test("every response carries strict security headers", async () => {
     const res = await app.request("/");
     expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+  });
+});
+
+describe("errors", () => {
+  test("an unknown page is a plain 404", async () => {
+    const res = await app.request("/no-such-page");
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("Not found");
+  });
+
+  test("a failing database gives a bare 500: JSON under /api, text elsewhere", async () => {
+    const broken = await createTestDb();
+    const brokenApp = createApp(broken.db);
+    await broken.close();
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      const api = await brokenApp.request("/api/categories");
+      expect(api.status).toBe(500);
+      expect(await api.json()).toEqual({
+        error: { code: "internal-error", message: "Internal server error." },
+      });
+      const page = await brokenApp.request("/");
+      expect(page.status).toBe(500);
+      expect(await page.text()).toBe("Internal server error");
+    } finally {
+      console.error = quiet;
+    }
   });
 });

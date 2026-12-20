@@ -68,3 +68,23 @@ test("an empty batch stores nothing", async () => {
     unchanged: 0,
   });
 });
+
+test("stores a modified date outside years 1 to 9999 as unknown", async () => {
+  const farFuture = new Date(Date.UTC(10_000, 0, 1));
+  await storeSourceRecords(db, "example", [{ ...record("a", {}), modifiedAt: farFuture }], NOW);
+  const [row] = await db.select().from(sourceRecords);
+  expect(row?.modifiedAt).toBeNull();
+});
+
+test("migration 0008 clears out-of-range dates stored before the clamp", async () => {
+  await storeSourceRecords(db, "example", [record("a", {})], NOW);
+  await db.execute(sql`UPDATE source_records SET modified_at = '10000-01-01 00:00:00+00'`);
+  const migration = await Bun.file(
+    `${import.meta.dir}/../../migrations/0008_repair_out_of_range_dates.sql`,
+  ).text();
+  for (const statement of migration.split("--> statement-breakpoint")) {
+    await db.execute(sql.raw(statement));
+  }
+  const [row] = await db.select().from(sourceRecords);
+  expect(row?.modifiedAt).toBeNull();
+});

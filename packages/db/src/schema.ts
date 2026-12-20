@@ -197,8 +197,13 @@ export const advisories = pgTable(
   (t) => [
     check("advisories_severity_check", oneOf("severity", SEVERITIES)),
     check("advisories_cvss_range_check", sql`cvss_score IS NULL OR cvss_score BETWEEN 0 AND 10`),
-    // "Newest" means published date (ADR-0008).
-    index("advisories_published_idx").on(t.publishedAt.desc().nullsLast()),
+    // "Newest" means published date (ADR-0008); the ID breaks ties for cursor pages (ADR-0029).
+    index("advisories_published_id_idx").on(t.publishedAt.desc().nullsLast(), t.id.desc()),
+    // Full-text search over the title and description (ADR-0029). Queries must repeat this expression.
+    index("advisories_text_search_idx").using(
+      "gin",
+      sql`to_tsvector('english', ${t.title} || ' ' || ${t.description})`,
+    ),
   ],
 );
 

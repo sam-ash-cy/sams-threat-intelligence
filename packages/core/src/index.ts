@@ -4,6 +4,14 @@
  * website and a future native app can import it too.
  */
 
+export * from "./api/advisory-api.ts";
+export * from "./api/api-error.ts";
+export * from "./api/api-fields.ts";
+export * from "./api/bulletin-api.ts";
+export * from "./api/catalog-api.ts";
+export * from "./api/page-cursor.ts";
+export * from "./api/search-api.ts";
+export * from "./api/source-api.ts";
 export * from "./catalog/catalog-file-schema.ts";
 export * from "./catalog/validate-catalog.ts";
 export * from "./config/load-env.ts";

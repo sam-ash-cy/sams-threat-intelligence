@@ -226,6 +226,7 @@ export const osvSource: Source = {
     name: "OSV",
     homepage: "https://osv.dev/",
     termsUrl: "https://google.github.io/osv.dev/data/#data-sources",
+    recordUrl: (id) => `https://osv.dev/vulnerability/${encodeURIComponent(id)}`,
     notice:
       "OSV gathers records from many vulnerability databases, each under its own licence; " +
       "each record links to its original source.",
