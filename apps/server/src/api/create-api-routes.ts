@@ -9,6 +9,7 @@ import {
   bulletinListResponseSchema,
   categoryListResponseSchema,
   categoryPageResponseSchema,
+  createProductFeedSource,
   encodePageCursor,
   productPageResponseSchema,
   type SourceAttribution,
@@ -34,7 +35,7 @@ import {
   readWeeklyStats,
   searchCatalogAndAdvisories,
 } from "@sti/db";
-import { readSourcesToRun } from "@sti/sync";
+import { readSourcesToRun, registeredSources } from "@sti/sync";
 import { type Context, Hono } from "hono";
 import type { z } from "zod";
 import { readCatalogOverview } from "../read-catalog-overview.ts";
@@ -118,7 +119,13 @@ export function createApiRoutes(
   api.get("/products/:slug", async (c) => {
     const page = await readProductPage(db, readParam(c, "slug", slugSchema));
     if (page === null) return notFound(c);
-    const [sources, health] = await Promise.all([readSourcesToRun(db), readSourceHealth(db)]);
+    // Only this Product's own feeds, not every feed in the Catalog. The Catalog
+    // loader already refused any feed URL that would throw here.
+    const sources = [
+      ...registeredSources(),
+      ...page.feeds.map((url) => createProductFeedSource({ productSlug: page.slug, url })),
+    ];
+    const health = await readSourceHealth(db);
     const healthById = new Map(health.map((h) => [h.sourceId, h]));
     const coverage = sourcesCoveringProduct(page, sources).map(({ source, matchesOn }) => {
       const h = healthById.get(source.id);

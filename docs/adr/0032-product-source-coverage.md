@@ -20,7 +20,8 @@ ADR-0016 gives every Product page a Coverage tab: each Source with its status, w
 
   `keyword` is listed only for the Sources that store every vulnerability (NVD, GitHub, the CVE List), since a keyword can only find text in what is stored. As in matching, a keyword counts only for a Product with no other Identifier, and gives possible Matches only.
 - **`sourcesCoveringProduct`** in `@sti/core` picks the Sources whose kinds meet the Product's Identifiers, plus the feed Sources of its own feeds.
-- **`GET /api/products/:slug` returns `coverage`:** for each covering Source its ID, name, the Identifier labels (or feed URL) it matches on, and its health from the Sync state: status, last attempt, last success and our own last-error summary. The Product page reads it in one request instead of `/api/sources`.
+- **A feed has one owner by its Source ID, not its exact text:** the Catalog check refuses two spellings of one feed URL (`PHP.net` and `php.net`) on two Products, as it already refused the same text (ADR-0012). Both would be one feed Source, whose Bulletins go to one Product only, so the other Product's Coverage would list a feed that never serves it.
+- **`GET /api/products/:slug` returns `coverage`:** for each covering Source its ID, name, the Identifier labels (or feed URL) it matches on, and its health from the Sync state: status, last attempt, last success and our own last-error summary. The route builds only the registered Sources and this Product's own feed Sources, never every feed in the Catalog. The Product page reads it in one request instead of `/api/sources`.
 - **The Coverage tab** lists only those Sources. A failing Source shows "Failing" with its error and when it last synced. A banner says the Product is not covered, and why: no Source can match its Identifiers, or none of its Sources is working.
 
 ## Considered options

@@ -231,6 +231,7 @@ describe("parseCatalog: errors point at the bad entry", () => {
         products: [
           { name: "PHP", feeds: ["https://php.example.org/feed"] },
           { name: "php", feeds: ["https://php.example.org/feed"] },
+          { name: "PHP 2", feeds: ["https://PHP.example.org/feed"] },
         ],
       }),
     ).toEqual([
@@ -238,6 +239,7 @@ describe("parseCatalog: errors point at the bad entry", () => {
       'categories[2] "C M S": duplicate Category slug "cms"',
       'products[1] "php": slug "php" is already used by Product "PHP"',
       'products[1] "php" > feeds: feed https://php.example.org/feed already belongs to Product "PHP"; a feed has one owner (ADR-0012)',
+      'products[2] "PHP 2" > feeds: feed https://PHP.example.org/feed already belongs to Product "php"; a feed has one owner (ADR-0012)',
     ]);
   });
 
