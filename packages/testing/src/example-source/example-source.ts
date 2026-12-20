@@ -1,4 +1,4 @@
-import type { Source, SourceRecordDraft, SyncCursor } from "@sti/core";
+import { defaultFeedTerms, type Source, type SourceRecordDraft, type SyncCursor } from "@sti/core";
 import { z } from "zod";
 
 /**
@@ -51,6 +51,11 @@ export const exampleSource: Source = {
     homepage: "https://example-advisories.test/",
     termsUrl: "https://example-advisories.test/terms",
     licence: "CC0-1.0",
+  },
+  terms: {
+    ...defaultFeedTerms("example-advisories.test"),
+    licence: "CC0-1.0",
+    review: "reviewed",
   },
   async *sync({ cursor, request, now }) {
     const parsedCursor = cursorSchema.safeParse(cursor);

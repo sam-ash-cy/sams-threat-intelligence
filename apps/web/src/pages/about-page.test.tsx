@@ -12,5 +12,6 @@ test("About lists every Source with its terms, and the NVD notice", async () => 
   expect(terms.getAttribute("href")).toBe("https://nvd.nist.gov/developers/terms-of-use");
   expect(terms.getAttribute("rel")).toBe("noopener noreferrer");
   expect(app.getByRole("heading", { name: "NVD notice" })).toBeTruthy();
+  expect(app.getByText(/Terms: needs review on 2026-12-20/)).toBeTruthy();
   expect(app.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("page");
 });

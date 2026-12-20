@@ -1,6 +1,7 @@
 import { checkPublicHttpsUrl } from "../../../security/check-public-url.ts";
 import type { Source } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
+import { defaultFeedTerms } from "../../source-terms.ts";
 import { type FeedBulletinPayload, feedBulletinPayloadSchema } from "./feed-bulletin-payload.ts";
 import { findAliasesInText } from "./find-aliases-in-text.ts";
 import { FeedParseError, parseFeedXml, stableHash } from "./parse-feed-xml.ts";
@@ -72,6 +73,7 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
       homepage: `https://${host}/`,
       termsUrl: `https://${host}/`,
     },
+    terms: defaultFeedTerms(host),
     async *sync({ request }) {
       const response = await request.fetch(url.href, {
         conditional: true,

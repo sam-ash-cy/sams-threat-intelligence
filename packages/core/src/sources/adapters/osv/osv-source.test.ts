@@ -327,3 +327,29 @@ test("only package Identifiers in known ecosystems are read; a suffix reads the 
   ]);
   expect(run.cursor).toEqual({ ecosystems: {} });
 });
+
+test("a record from a non-commercial upstream (Chainguard) is not stored, and is recorded (ADR-0043)", async () => {
+  const CGA = "CGA-abcd-1234-efgh";
+  const zip = await zipOf([recordWithId(GHSA_NEWEST, NEWEST_MODIFIED), recordWithId(CGA)]);
+  const fromZip = await runSync({
+    now: NOW,
+    routes: { [CSV]: textResponse(await recordedCsv()), [ZIP]: zipResponse(zip) },
+  });
+  expect(fromZip.drafts.map((d) => d.externalId)).toEqual([GHSA_NEWEST]);
+  expect(fromZip.skips).toEqual([
+    { kind: "skipped-record", key: CGA, reason: "non-commercial-upstream" },
+  ]);
+
+  // One by one, the record is not even downloaded.
+  const csv = `2026-12-17T22:30:03.619895625Z,${CGA}\n`;
+  const oneByOne = await runSync({
+    now: NOW,
+    cursor: { ecosystems: { Packagist: "2026-12-17T20:00:00Z" } },
+    routes: { [CSV]: textResponse(csv) },
+  });
+  expect(oneByOne.drafts).toEqual([]);
+  expect(oneByOne.skips).toEqual([
+    { kind: "skipped-record", key: CGA, reason: "non-commercial-upstream" },
+  ]);
+  expect(oneByOne.calls.map((c) => c.url)).toEqual([CSV]);
+});

@@ -148,6 +148,22 @@ export const githubAdvisoriesSource: Source = {
     licence: "CC BY 4.0",
     recordUrl: (id) => `https://github.com/advisories/${encodeURIComponent(id)}`,
   },
+  terms: {
+    publisher: "GitHub",
+    homeUrl: "https://github.com/advisories",
+    termsUrl: "https://github.com/github/advisory-database/blob/main/LICENSE.md",
+    licence: "CC-BY-4.0",
+    attribution: "GitHub Advisory Database, licensed CC BY 4.0.",
+    notices: ["Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/"],
+    store: "full",
+    display: "full",
+    redistribute: "allowed",
+    commercial: "allowed",
+    logos: "not-allowed",
+    reviewedAt: "2026-12-20",
+    review: "reviewed",
+    caveats: "Attribution and a link to the licence are required (ADR-0014).",
+  },
   async *sync({ cursor, request, hasKey, now }) {
     const saved = cursorSchema.safeParse(cursor);
     const since = toGithubTime(

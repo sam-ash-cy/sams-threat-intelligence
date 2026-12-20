@@ -65,6 +65,22 @@ export const cisaKevSource: Source = {
     notice: "Use of this data does not imply endorsement by CISA or DHS.",
     licence: "CC0 1.0",
   },
+  terms: {
+    publisher: "CISA",
+    homeUrl: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+    termsUrl: "https://github.com/cisagov/kev-data/blob/develop/LICENSE",
+    licence: "CC0-1.0",
+    attribution: "Known Exploited Vulnerabilities Catalog from CISA.",
+    notices: ["Use of this data does not imply endorsement by CISA or DHS."],
+    store: "full",
+    display: "full",
+    redistribute: "allowed",
+    commercial: "allowed",
+    logos: "not-allowed",
+    reviewedAt: "2026-12-20",
+    review: "reviewed",
+    caveats: "Published under CC0 1.0 (kev-data).",
+  },
   async *sync({ request }) {
     const response = await request.fetch(CISA_KEV_URL, { conditional: true });
     if (response.notModified) return undefined;

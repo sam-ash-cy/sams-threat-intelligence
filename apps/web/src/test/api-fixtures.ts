@@ -61,12 +61,29 @@ const nvdAttribution = {
   licence: null,
 };
 
+const nvdTerms = {
+  publisher: "NIST National Vulnerability Database",
+  homeUrl: "https://nvd.nist.gov/",
+  termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
+  licence: "custom",
+  attribution: "Vulnerability data from the National Vulnerability Database (NVD).",
+  notices: ["This product uses the NVD API but is not endorsed or certified by the NVD."],
+  store: "full" as const,
+  display: "full" as const,
+  redistribute: "unknown" as const,
+  commercial: "unknown" as const,
+  reviewedAt: "2026-12-20",
+  review: "needs-review" as const,
+  caveats: "Commercial use is not confirmed.",
+};
+
 export function sourcesWire(items: Partial<SourceListResponse["items"][number]>[] = [{}]) {
   return sourceListResponseSchema.encode({
     items: items.map((s) => ({
       id: "nvd",
       route: "keyed" as const,
       attribution: nvdAttribution,
+      terms: nvdTerms,
       status: "working" as const,
       lastAttemptAt: new Date("2026-12-19T11:00:00Z"),
       lastSuccessAt: new Date("2026-12-19T11:00:00Z"),

@@ -595,6 +595,7 @@ describe("GET /api/sources", () => {
         notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
         licence: null,
       },
+      terms: expect.objectContaining({ review: "needs-review", licence: "custom" }),
       status: "needs-key",
       lastAttemptAt: NOW.toISOString(),
       lastSuccessAt: null,
@@ -603,7 +604,11 @@ describe("GET /api/sources", () => {
     } as never);
     expect(items.find((s) => s.id === PHP_FEED)).toMatchObject({
       attribution: { name: "www.php.net feed" },
+      terms: { review: "needs-review", display: "link-only", commercial: "unknown" },
     });
+    expect((items.find((s) => s.id === "nvd") as { terms?: object })?.terms).not.toHaveProperty(
+      "logos",
+    );
     expect(items.find((s) => s.id === "retired-source")).toMatchObject({
       attribution: null,
       status: null,
