@@ -44,7 +44,7 @@ export function AboutPage() {
               <p>{s.terms?.attribution}</p>
               <p className="text-text-secondary">
                 <ExternalLink href={s.terms?.termsUrl ?? ""}>Terms of use</ExternalLink> · Licence:{" "}
-                {s.terms?.licence}
+                {s.terms?.licence === "custom" ? "see the terms" : s.terms?.licence}
               </p>
               <p className="text-xs text-text-secondary">
                 Terms: {s.terms?.review === "reviewed" ? "reviewed" : "needs review"} on{" "}

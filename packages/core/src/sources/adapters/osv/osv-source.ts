@@ -269,7 +269,6 @@ async function fetchRecord(
   ecosystem: string,
   row: CsvRow,
 ): Promise<SourceRecordDraft | SkipReason | "missing"> {
-  if (isFromBlockedUpstream(row.id)) return "non-commercial-upstream"; // no need to download it
   const response = await request.fetch(osvRecordUrl(ecosystem, row.id), {
     acceptStatuses: [200, 404],
   });
@@ -309,6 +308,11 @@ async function* recordsOneByOne(
   let failedInARow: CsvRow[] = [];
   let answered = 0;
   for (const row of rows) {
+    // Not downloaded, and not counted against the budget or the failure run.
+    if (isFromBlockedUpstream(row.id)) {
+      skip(row.id, "non-commercial-upstream");
+      continue;
+    }
     if (budget.left <= 0) {
       retryFrom(row);
       break;

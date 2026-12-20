@@ -164,11 +164,14 @@ export function createApiRoutes(
   );
 
   api.get("/sources", async (c) => {
-    const [health, attributionFor, termsFor] = await Promise.all([
-      readSourceHealth(db),
-      readAttributions(db),
-      readTerms(db),
-    ]);
+    const [health, toRun] = await Promise.all([readSourceHealth(db), readSourcesToRun(db)]);
+    const attributionFor = (id: string) => toRun.find((s) => s.id === id)?.attribution;
+    const termsFor = (id: string) => {
+      const terms = toRun.find((s) => s.id === id)?.terms;
+      if (terms === undefined) return undefined;
+      const { logos: _logos, ...shown } = terms;
+      return shown;
+    };
     return c.json(
       sourceListResponseSchema.encode({
         items: health.map(({ sourceId, ...h }) => {
@@ -209,17 +212,6 @@ const fieldsOf = (error: z.ZodError) => [
 async function readAttributions(db: Database) {
   const byId = new Map<string, SourceAttribution>(
     (await readSourcesToRun(db)).map((s) => [s.id, s.attribution]),
-  );
-  return (sourceId: string) => byId.get(sourceId);
-}
-
-/** Each Source's terms (ADR-0043), without the logo rule, which is not shown. */
-async function readTerms(db: Database) {
-  const byId = new Map(
-    (await readSourcesToRun(db)).map((s) => {
-      const { logos: _logos, ...shown } = s.terms;
-      return [s.id, shown] as const;
-    }),
   );
   return (sourceId: string) => byId.get(sourceId);
 }
