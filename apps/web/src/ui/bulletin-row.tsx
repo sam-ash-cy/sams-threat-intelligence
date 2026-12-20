@@ -1,0 +1,41 @@
+import type { BulletinSummary } from "@sti/core";
+import { isWebUrl } from "./external-link.tsx";
+import { RelativeTime } from "./relative-time.tsx";
+import { BulletinLabel } from "./severity-badge.tsx";
+
+/**
+ * A Bulletin in the Advisory row's layout: a neutral "Bulletin" label where the
+ * severity would be, and the feed's name where the ID would be (ADR-0016). The
+ * row links to the post itself, on the vendor's site.
+ */
+export function BulletinRow({ bulletin }: { bulletin: BulletinSummary }) {
+  const className =
+    "flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-hairline border-b bg-surface px-3 py-2 text-[13px] hover:bg-page md:flex-nowrap";
+  const cells = (
+    <>
+      <span className="w-36 shrink-0">
+        <BulletinLabel />
+      </span>
+      <span className="w-40 shrink-0 truncate text-text-secondary">{bulletin.source.name}</span>
+      <span className="min-w-0 flex-1 basis-full truncate md:basis-auto">{bulletin.title}</span>
+      <span className="shrink-0 rounded-[6px] border border-hairline px-2 text-text-secondary text-xs">
+        {bulletin.product.name}
+      </span>
+      <span className="ml-auto shrink-0 text-text-secondary">
+        <RelativeTime iso={bulletin.publishedAt?.toISOString() ?? null} />
+      </span>
+    </>
+  );
+  if (!isWebUrl(bulletin.url)) return <div className={className}>{cells}</div>;
+  return (
+    <a
+      href={bulletin.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-row=""
+      className={className}
+    >
+      {cells}
+    </a>
+  );
+}

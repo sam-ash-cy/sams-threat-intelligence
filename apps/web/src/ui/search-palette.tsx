@@ -1,0 +1,167 @@
+import { useNavigate } from "@tanstack/react-router";
+import { Command } from "cmdk";
+import { Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useSearch } from "../api/api-queries.ts";
+import { isRateLimited, RATE_LIMITED_MESSAGE } from "../api/read-api.ts";
+import { isTyping } from "./move-through-rows.ts";
+import { SeverityBadge } from "./severity-badge.tsx";
+
+const groupClass =
+  "px-1 py-1 text-sm [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-xs";
+const itemClass =
+  "flex min-h-8 cursor-pointer items-center gap-2 rounded-[6px] px-2 data-[selected=true]:bg-hairline";
+
+/**
+ * The header search: ⌘K or `/` opens a palette over Products, Categories and
+ * Advisory IDs (ADR-0016). A pasted CVE ID or any Alias finds its Advisory; the
+ * last item always runs a full-text search of Advisories on the Latest page.
+ */
+export function SearchPalette() {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [q, setQ] = useState("");
+  const navigate = useNavigate();
+  const results = useSearch(q);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setQ(text.trim()), 150);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const isCmdK = event.key === "k" && (event.metaKey || event.ctrlKey);
+      const isSlash = event.key === "/" && !isTyping(event.target);
+      if (isCmdK || isSlash) {
+        event.preventDefault();
+        setOpen(true);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  const go = (to: () => Promise<void>) => {
+    setOpen(false);
+    setText("");
+    void to();
+  };
+  const trimmed = text.trim();
+  // Only results for what is typed now: never the last query's while the next loads.
+  const data = q === trimmed && !results.isPlaceholderData ? results.data : undefined;
+
+  // When results arrive, highlight the best hit, so Enter on a pasted CVE ID opens it.
+  const [selected, setSelected] = useState("");
+  const firstHit = data?.advisories[0]
+    ? `advisory ${data.advisories[0].id}`
+    : data?.products[0]
+      ? `product ${data.products[0].slug}`
+      : data?.categories[0]
+        ? `category ${data.categories[0].slug}`
+        : "full search";
+  useEffect(() => setSelected(firstHit), [firstHit]);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex min-h-8 w-56 items-center gap-2 rounded-[6px] border border-border bg-surface px-2 text-text-secondary"
+      >
+        <Search size={16} aria-hidden="true" />
+        <span className="flex-1 text-left">Search…</span>
+        <kbd className="font-mono text-xs">⌘K</kbd>
+      </button>
+      <Command.Dialog
+        open={open}
+        onOpenChange={setOpen}
+        label="Search Products, Categories and Advisories"
+        shouldFilter={false}
+        value={selected}
+        onValueChange={setSelected}
+        overlayClassName="fixed inset-0 bg-black/30"
+        contentClassName="fixed top-24 left-1/2 w-[min(640px,92vw)] -translate-x-1/2 rounded-[6px] border border-border bg-surface shadow-lg"
+      >
+        <Command.Input
+          value={text}
+          onValueChange={setText}
+          placeholder="Product, Category or CVE ID…"
+          className="w-full border-hairline border-b bg-transparent px-3 py-3 outline-none"
+        />
+        <Command.List className="max-h-96 overflow-y-auto p-1">
+          {trimmed !== "" && data && (
+            <>
+              {data.advisories.length > 0 && (
+                <Command.Group heading="Advisories" className={groupClass}>
+                  {data.advisories.map((a) => (
+                    <Command.Item
+                      key={a.id}
+                      value={`advisory ${a.id}`}
+                      className={itemClass}
+                      onSelect={() =>
+                        go(() => navigate({ to: "/advisories/$id", params: { id: a.id } }))
+                      }
+                    >
+                      <SeverityBadge severity={a.severity} />
+                      <span className="font-mono">{a.id}</span>
+                      <span className="truncate text-text-secondary">{a.title}</span>
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+              {data.products.length > 0 && (
+                <Command.Group heading="Products" className={groupClass}>
+                  {data.products.map((p) => (
+                    <Command.Item
+                      key={p.slug}
+                      value={`product ${p.slug}`}
+                      className={itemClass}
+                      onSelect={() =>
+                        go(() => navigate({ to: "/products/$slug", params: { slug: p.slug } }))
+                      }
+                    >
+                      {p.name}
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+              {data.categories.length > 0 && (
+                <Command.Group heading="Categories" className={groupClass}>
+                  {data.categories.map((c) => (
+                    <Command.Item
+                      key={c.slug}
+                      value={`category ${c.slug}`}
+                      className={itemClass}
+                      onSelect={() =>
+                        go(() => navigate({ to: "/categories/$slug", params: { slug: c.slug } }))
+                      }
+                    >
+                      {c.name}
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
+            </>
+          )}
+          {trimmed !== "" && (
+            <Command.Item
+              value="full search"
+              className={itemClass}
+              onSelect={() => go(() => navigate({ to: "/", search: { q: trimmed.slice(0, 200) } }))}
+            >
+              Search Advisories for “{trimmed}”
+            </Command.Item>
+          )}
+          {results.isError && (
+            <p role="alert" className="px-2 py-1 text-text-secondary">
+              {isRateLimited(results.error)
+                ? RATE_LIMITED_MESSAGE
+                : "Search is not answering right now."}
+            </p>
+          )}
+        </Command.List>
+      </Command.Dialog>
+    </>
+  );
+}

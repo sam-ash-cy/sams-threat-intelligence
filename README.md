@@ -26,36 +26,38 @@ bun run site:down   # stop it; the data is kept for next time
 
 Run `bun run site:up` again after changing code: it rebuilds the image. The site is only reachable from your own machine.
 
-**Without Docker (fastest while coding).** `bun run dev` loads the starter catalog into PGlite and serves on http://localhost:3000, restarting whenever you save a file.
+**Without Docker (fastest while coding).** `bun run dev` loads the starter catalog into PGlite and serves on http://localhost:3000, restarting whenever you save a file. It serves the website from `apps/web/dist`, so run `bun run web:build` once first; or, while working on the website, run `bun run web:dev` beside it and open http://localhost:5173 for live reload.
 
-What you will see for now: every Category and its Products, `/api/catalog` (the same as JSON), `/api/sources` (each Source's health and last Sync, once it has run) and `/health`. The real website (ADR-0016) replaces this page in a later wave.
+What you will see: the website (ADR-0016) with Latest, Categories, Products, Advisories, Following and About, reading the public API under `/api` (ADR-0029), and `/health`. Advisories appear once Sources have synced.
 
 Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key is optional.
 
 ## Commands
 
-| Command                         | What it does                                                                       |
-| ------------------------------- | ---------------------------------------------------------------------------------- |
-| `bun run setup`                 | Install with the frozen lockfile and load the starter catalog                      |
-| `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save        |
-| `bun run site:up` / `site:down` | Start / stop the site and Postgres in Docker on http://localhost:3000              |
-| `bun run site:logs`             | Follow the Docker site's output                                                    |
-| `bun run check`                 | Lint + typecheck + all tests (what CI checks)                                      |
-| `bun run lint` / `lint:fix`     | Biome lint and format check / apply fixes                                          |
-| `bun run typecheck`             | `tsc --noEmit` for every package                                                   |
-| `bun test`                      | All tests. Add `--parallel` to use every core                                      |
-| `bun run test:unit` / `test:db` | Only unit tests / only `*.db.test.ts`                                              |
-| `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts` |
-| `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                              |
-| `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                 |
-| `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first    |
-| `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)  |
-| `bun run db:migrate`            | Apply migrations to the configured database                                        |
-| `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration               |
-| `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                        |
-| `bun run pg:up` / `pg:down`     | Start / stop an optional local Postgres server (Docker Compose)                    |
-| `bun run test:pg`               | Run the DB tests' Postgres-server checks against it                                |
-| `bun run pg:psql`               | Open `psql` in that server                                                         |
+| Command                         | What it does                                                                         |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `bun run setup`                 | Install with the frozen lockfile and load the starter catalog                        |
+| `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save          |
+| `bun run web:dev`               | Run the website with live reload on http://localhost:5173, using `bun run dev`'s API |
+| `bun run web:build`             | Build the website into apps/web/dist, which `bun run dev` then serves                |
+| `bun run site:up` / `site:down` | Start / stop the site and Postgres in Docker on http://localhost:3000                |
+| `bun run site:logs`             | Follow the Docker site's output                                                      |
+| `bun run check`                 | Lint + typecheck + all tests (what CI checks)                                        |
+| `bun run lint` / `lint:fix`     | Biome lint and format check / apply fixes                                            |
+| `bun run typecheck`             | `tsc --noEmit` for every package                                                     |
+| `bun test`                      | All tests. Add `--parallel` to use every core                                        |
+| `bun run test:unit` / `test:db` | Only unit tests / only `*.db.test.ts`                                                |
+| `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`   |
+| `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                |
+| `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                   |
+| `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first      |
+| `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)    |
+| `bun run db:migrate`            | Apply migrations to the configured database                                          |
+| `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration                 |
+| `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                          |
+| `bun run pg:up` / `pg:down`     | Start / stop an optional local Postgres server (Docker Compose)                      |
+| `bun run test:pg`               | Run the DB tests' Postgres-server checks against it                                  |
+| `bun run pg:psql`               | Open `psql` in that server                                                           |
 
 ### Using a real Postgres server locally
 
@@ -76,13 +78,49 @@ Each file is named for what it does. Tests sit beside the code they test: `foo.t
 apps/
   server/                         the web server (Hono on Bun)
     src/start-server.ts             entry point: reads settings, opens the database, listens, starts the Sync schedule
-    src/create-app.ts               every URL the server answers (/, /api/..., /health), the security headers and error answers
+    src/create-app.ts               every URL the server answers (/api/..., /health, the website), the security headers and error answers
     src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api: a one-minute window per client IP, in memory
     src/read-catalog-overview.ts    database query: each Category with its Products
-    src/pages/catalog-overview-page.ts  the HTML page shown at /
-  web/                            the real website, React + Vite (placeholder, ADR-0016)
+    src/serve-website.ts            serves the built website: its files, and index.html for every page path
+  web/                            the website, React + Vite (ADR-0016); reads only our own /api
+    index.html, vite.config.ts      the page shell and the build (`bun run web:dev`, `bun run web:build`)
+    src/main.tsx                    starts the app: theme, TanStack Query cache, router
+    src/app-router.tsx              every page and its URL filters (TanStack Router), the layout and j/k keys
+    src/styles.css                  the visual system: colour tokens for light and dark, fonts, focus ring
+    src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
+    src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
+    src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
+    src/following/following-store.ts  the Products a Visitor Follows, in localStorage; export and import
+    src/pages/latest-page.tsx       / : the latest Advisories with filters
+    src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
+    src/pages/following-page.tsx    /following: the followed Products, export/import, and their Advisories
+    src/pages/categories-page.tsx   /categories: every Category as a card
+    src/pages/category-page.tsx     /categories/:slug: Product chips, Advisories and Bulletins tabs
+    src/pages/product-page.tsx      /products/:slug: header, Follow, Advisories, Bulletins and Coverage tabs
+    src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
+    src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
+    src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory
+    src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme
+    src/ui/categories-menu.tsx      "Categories ▾": every Category with a filter box and Product counts
+    src/ui/search-palette.tsx       ⌘K or / search over Products, Categories and Advisory IDs (cmdk)
+    src/ui/site-footer.tsx          last synced time and the NVD notice
+    src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
+    src/ui/advisory-row.tsx         one Advisory as one link: severity, ID, title, chips, Exploited, time
+    src/ui/bulletin-row.tsx         one Bulletin in the same layout, linking to the post
+    src/ui/filter-sidebar.tsx       severity, Exploited, published, Category, Source and possible-match filters
+    src/ui/severity-badge.tsx       severity as a shape and a word, never colour alone; the Bulletin label
+    src/ui/exploited-badge.tsx      the Exploited pill
+    src/ui/source-status.tsx        a Source's health as a shape and a word
+    src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
+    src/ui/follow-button.tsx        Follow / Unfollow, also on the `f` key
+    src/ui/page-tabs.tsx            tabs kept in the URL's `tab` field
+    src/ui/page-states.tsx          skeleton rows, empty and error states
+    src/ui/relative-time.tsx        "2 hr. ago", with the exact date on hover
+    src/ui/theme-toggle.tsx         light/dark toggle; the default follows the operating system
+    src/ui/move-through-rows.ts     j/k row keys, and the check that a key press is typing
+    src/test/                       website test helpers: a DOM per test file, the app with a fake /api, contract-typed responses
 
 packages/
   core/                           @sti/core: the domain, no framework or database

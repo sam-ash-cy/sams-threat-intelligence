@@ -2,7 +2,7 @@
 
 The web server: Hono on `Bun.serve` (ADR-0001, ADR-0019).
 
-**Now:** the public read API under `/api` (ADR-0029) with a per-IP rate limit, a placeholder page at `/` listing the Catalog, the same data as JSON at `/api/catalog`, and `/health`. Run it with `bun run dev` (PGlite) or `bun run site:up` (Docker with Postgres); see the root README.
+**Now:** the public read API under `/api` (ADR-0029) with a per-IP rate limit, the built website (`apps/web/dist`) for every other path, each Category with its Products as JSON at `/api/catalog`, and `/health`. Run it with `bun run dev` (PGlite) or `bun run site:up` (Docker with Postgres); see the root README.
 
 ```
 src/start-server.ts                 entry point: reads settings, opens the database, listens
@@ -11,7 +11,7 @@ src/api/create-api-routes.ts        the public read API: validation, responses, 
 src/api/api-error-response.ts       the one JSON error answer, with no-store
 src/api/limit-requests-per-ip.ts    per-IP rate limit on /api (API_REQUESTS_PER_MINUTE, TRUSTED_PROXY_IP_HEADER)
 src/read-catalog-overview.ts        query: each Category with its Products
-src/pages/catalog-overview-page.ts  the HTML for /, with every value escaped
+src/serve-website.ts                the built website: its files, and index.html for every page path
 ```
 
 **Later waves add:**

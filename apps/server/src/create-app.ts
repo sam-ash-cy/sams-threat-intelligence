@@ -5,30 +5,39 @@ import { secureHeaders } from "hono/secure-headers";
 import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.ts";
 import { createApiRoutes } from "./api/create-api-routes.ts";
 import type { RateLimitSettings } from "./api/limit-requests-per-ip.ts";
-import { renderCatalogOverviewPage } from "./pages/catalog-overview-page.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
+import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
 
 /**
  * Builds the web app with all its routes. It takes the database as a parameter
  * and never opens one itself, so tests pass a throwaway test database.
  *
- *   GET /             catalog overview page (placeholder until apps/web exists)
- *   GET /api/catalog  the same data as JSON
+ *   GET /api/catalog  each Category with its Products, as JSON
  *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
+ *   GET anything else the built website (ADR-0016), from `websiteDir`
  *
  * `rateLimit` caps /api requests per client IP; tests pass their own.
  */
-export function createApp(db: Database, rateLimit: RateLimitSettings = { requestsPerMinute: 300 }) {
+export function createApp(
+  db: Database,
+  {
+    websiteDir = builtWebsiteDir,
+    rateLimit = { requestsPerMinute: 300 },
+  }: { websiteDir?: string; rateLimit?: RateLimitSettings } = {},
+) {
   const app = new Hono();
 
-  // Strict security headers on every response (ADR-0022). The placeholder page
-  // uses one inline <style> and no scripts.
+  // Strict security headers on every response (ADR-0022). The website loads
+  // only its own scripts; Radix sets a few inline styles, so styles allow them.
   app.use(
     secureHeaders({
       contentSecurityPolicy: {
         defaultSrc: ["'none'"],
-        styleSrc: ["'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        fontSrc: ["'self'"],
+        connectSrc: ["'self'"],
         imgSrc: ["'self'"],
         formAction: ["'self'"],
         frameAncestors: ["'none'"],
@@ -44,7 +53,7 @@ export function createApp(db: Database, rateLimit: RateLimitSettings = { request
 
   app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit));
 
-  app.get("/", async (c) => c.html(renderCatalogOverviewPage(await readCatalogOverview(db))));
+  serveWebsite(app, websiteDir);
 
   const isApi = (path: string) => path === "/api" || path.startsWith("/api/");
 

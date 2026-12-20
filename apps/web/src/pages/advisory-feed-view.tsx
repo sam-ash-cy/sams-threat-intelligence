@@ -1,0 +1,81 @@
+import { Link } from "@tanstack/react-router";
+import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
+import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
+import { FilterSidebar } from "../ui/filter-sidebar.tsx";
+
+const switchClass = "min-h-8 rounded-[6px] px-3 py-1";
+const switchActive = { className: "bg-surface font-medium shadow-sm" };
+
+/**
+ * The Latest view: the "Everything | Following" switch, the filter sidebar, the
+ * Advisory list and, on wide screens, the newest Bulletins (ADR-0016). With
+ * `products` it is limited to those (the Following page).
+ */
+export function AdvisoryFeedView({
+  filters,
+  onFiltersChange,
+  products,
+}: {
+  filters: AdvisoryFilters;
+  onFiltersChange: (next: AdvisoryFilters) => void;
+  products?: readonly string[];
+}) {
+  const params = advisoryListParams(filters, products ? { products } : {});
+  const bulletinParams = new URLSearchParams({ limit: "10" });
+  if (products) bulletinParams.set("product", products.join(","));
+  // shortcut: no stat tiles or sparklines yet; add them when the API returns weekly counts (ADR-0029).
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <nav
+          aria-label="Everything or Following"
+          className="flex rounded-[6px] border border-hairline bg-page p-0.5"
+        >
+          <Link
+            to="/"
+            search={filters}
+            activeOptions={{ includeSearch: false }}
+            className={switchClass}
+            activeProps={switchActive}
+          >
+            Everything
+          </Link>
+          <Link
+            to="/following"
+            search={filters}
+            activeOptions={{ includeSearch: false }}
+            className={switchClass}
+            activeProps={switchActive}
+          >
+            Following
+          </Link>
+        </nav>
+        {filters.q && (
+          <p>
+            Advisories matching “{filters.q}”{" "}
+            <button
+              type="button"
+              className="min-h-6 text-accent"
+              onClick={() => onFiltersChange({ ...filters, q: undefined })}
+            >
+              Clear search
+            </button>
+          </p>
+        )}
+      </div>
+      <div className="flex flex-col gap-6 md:flex-row">
+        <FilterSidebar filters={filters} onChange={onFiltersChange} />
+        <div className="min-w-0 flex-1">
+          <AdvisoryList
+            params={params}
+            empty="No Advisories match these filters. Try a wider date range or fewer filters."
+          />
+        </div>
+        <aside aria-label="Newest Bulletins" className="hidden w-80 shrink-0 xl:block">
+          <h2 className="mb-2 font-medium">Newest Bulletins</h2>
+          <BulletinList params={bulletinParams} empty="No Bulletins yet." />
+        </aside>
+      </div>
+    </div>
+  );
+}
