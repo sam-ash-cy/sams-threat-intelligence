@@ -184,6 +184,7 @@ export const nvdSource: Source = {
     name: "NVD",
     homepage: "https://nvd.nist.gov/",
     termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
+    recordUrl: (id) => `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}`,
     notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
   },
   async *sync({ cursor, request, now }) {

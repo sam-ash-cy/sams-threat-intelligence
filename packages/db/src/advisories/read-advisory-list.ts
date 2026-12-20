@@ -1,0 +1,175 @@
+import {
+  type AdvisoryListQuery,
+  type AdvisorySummary,
+  type CvssVersion,
+  type MatchTier,
+  type PageCursor,
+  parseAlias,
+} from "@sti/core";
+import { and, asc, eq, exists, gte, inArray, isNotNull, lte, or, type SQL, sql } from "drizzle-orm";
+import { afterPageCursor } from "../after-page-cursor.ts";
+import type { Database } from "../open-db.ts";
+import {
+  advisories,
+  advisoryProducts,
+  aliases,
+  categories,
+  productCategories,
+  products,
+  sourceRecords,
+} from "../schema.ts";
+
+/**
+ * The latest Advisories matched to the Catalog, newest published first,
+ * with the filters and cursor of ADR-0029. Possible Matches count only when
+ * asked for (ADR-0005). The order walks `advisories_published_id_idx`.
+ */
+export async function readAdvisoryList(
+  db: Database,
+  query: AdvisoryListQuery,
+): Promise<{ items: AdvisorySummary[]; next: PageCursor | null }> {
+  const tiers: MatchTier[] =
+    query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
+  const matchConditions: SQL[] = [
+    eq(advisoryProducts.advisoryId, advisories.id),
+    inArray(advisoryProducts.tier, tiers),
+  ];
+  if (query.product !== undefined) {
+    matchConditions.push(
+      inArray(
+        advisoryProducts.productId,
+        db.select({ id: products.id }).from(products).where(inArray(products.slug, query.product)),
+      ),
+    );
+  }
+  if (query.category !== undefined) {
+    matchConditions.push(
+      inArray(
+        advisoryProducts.productId,
+        db
+          .select({ id: productCategories.productId })
+          .from(productCategories)
+          .innerJoin(categories, eq(categories.id, productCategories.categoryId))
+          .where(eq(categories.slug, query.category)),
+      ),
+    );
+  }
+  const conditions: (SQL | undefined)[] = [
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(advisoryProducts)
+        .where(and(...matchConditions)),
+    ),
+  ];
+  if (query.severity !== undefined) conditions.push(inArray(advisories.severity, query.severity));
+  if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
+  if (query.exploited === false) conditions.push(sql`${advisories.exploitedAt} IS NULL`);
+  if (query.publishedFrom !== undefined)
+    conditions.push(gte(advisories.publishedAt, query.publishedFrom));
+  if (query.publishedTo !== undefined)
+    conditions.push(lte(advisories.publishedAt, query.publishedTo));
+  if (query.source !== undefined) {
+    conditions.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(sourceRecords)
+          .where(
+            and(
+              eq(sourceRecords.advisoryId, advisories.id),
+              eq(sourceRecords.sourceId, query.source),
+            ),
+          ),
+      ),
+    );
+  }
+  if (query.q !== undefined) {
+    // Must repeat the expression of `advisories_text_search_idx` to use it.
+    const words = sql`to_tsvector('english', ${advisories.title} || ' ' || ${advisories.description}) @@ websearch_to_tsquery('english', ${query.q})`;
+    conditions.push(
+      or(
+        words,
+        inArray(
+          advisories.id,
+          db
+            .select({ id: aliases.advisoryId })
+            .from(aliases)
+            .where(eq(aliases.alias, parseAlias(query.q).id)),
+        ),
+      ),
+    );
+  }
+  if (query.cursor !== undefined) {
+    conditions.push(afterPageCursor(query.cursor, advisories.publishedAt, advisories.id));
+  }
+
+  const rows = await db
+    .select({
+      id: advisories.id,
+      displayId: advisories.displayId,
+      title: advisories.title,
+      severity: advisories.severity,
+      cvssScore: advisories.cvssScore,
+      cvssVersion: advisories.cvssVersion,
+      publishedAt: advisories.publishedAt,
+      exploitedAt: advisories.exploitedAt,
+    })
+    .from(advisories)
+    .where(and(...conditions))
+    .orderBy(sql`${advisories.publishedAt} DESC NULLS LAST`, sql`${advisories.id} DESC NULLS LAST`)
+    .limit(query.limit + 1);
+
+  const page = rows.slice(0, query.limit);
+  const productsByAdvisory = await readMatchedProducts(
+    db,
+    page.map((r) => r.id),
+    tiers,
+  );
+  const last = page.at(-1);
+  return {
+    items: page.map((row) => ({
+      id: row.displayId,
+      title: row.title,
+      severity: row.severity,
+      cvssScore: row.cvssScore === null ? null : Number(row.cvssScore),
+      cvssVersion: row.cvssVersion as CvssVersion | null,
+      publishedAt: row.publishedAt,
+      exploitedAt: row.exploitedAt,
+      products: productsByAdvisory.get(row.id) ?? [],
+    })),
+    next:
+      rows.length > query.limit && last !== undefined
+        ? { publishedAt: last.publishedAt, id: last.id }
+        : null,
+  };
+}
+
+const TIER_ORDER: Record<MatchTier, number> = { exact: 0, name: 1, possible: 2 };
+
+/** Each Advisory's Matched Products at the given tiers, surest first, then by name. */
+async function readMatchedProducts(db: Database, advisoryIds: number[], tiers: MatchTier[]) {
+  const byAdvisory = new Map<number, AdvisorySummary["products"]>();
+  if (advisoryIds.length === 0) return byAdvisory;
+  const rows = await db
+    .select({
+      advisoryId: advisoryProducts.advisoryId,
+      slug: products.slug,
+      name: products.name,
+      tier: advisoryProducts.tier,
+    })
+    .from(advisoryProducts)
+    .innerJoin(products, eq(products.id, advisoryProducts.productId))
+    .where(
+      and(inArray(advisoryProducts.advisoryId, advisoryIds), inArray(advisoryProducts.tier, tiers)),
+    )
+    .orderBy(asc(products.name));
+  for (const { advisoryId, ...product } of rows) {
+    const list = byAdvisory.get(advisoryId) ?? [];
+    list.push(product);
+    byAdvisory.set(advisoryId, list);
+  }
+  for (const list of byAdvisory.values())
+    list.sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+  return byAdvisory;
+}

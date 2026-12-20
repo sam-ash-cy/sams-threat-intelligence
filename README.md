@@ -76,7 +76,8 @@ Each file is named for what it does. Tests sit beside the code they test: `foo.t
 apps/
   server/                         the web server (Hono on Bun)
     src/start-server.ts             entry point: reads settings, opens the database, listens, starts the Sync schedule
-    src/create-app.ts               every URL the server answers (/, /api/catalog, /api/sources, /health) and the security headers
+    src/create-app.ts               every URL the server answers (/, /api/..., /health), the security headers and error answers
+    src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
     src/read-catalog-overview.ts    database query: each Category with its Products
     src/pages/catalog-overview-page.ts  the HTML page shown at /
   web/                            the real website, React + Vite (placeholder, ADR-0016)
@@ -161,6 +162,12 @@ packages/
     src/advisories/save-matches.ts              saves Matches (advisory_products)
     src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
+    src/advisories/read-advisory-list.ts        the latest matched Advisories, filtered, by cursor page (/api/advisories)
+    src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
+    src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
+    src/catalog/read-catalog-pages.ts           the Category list and page, the Product page
+    src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
+    src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records

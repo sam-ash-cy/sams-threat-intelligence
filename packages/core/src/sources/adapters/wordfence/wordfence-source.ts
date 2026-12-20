@@ -164,6 +164,8 @@ export const wordfenceSource: Source = {
     name: "Wordfence Intelligence",
     homepage: "https://www.wordfence.com/threat-intel/",
     termsUrl: "https://www.wordfence.com/wordfence-intelligence-terms-and-conditions/",
+    recordUrl: (id) =>
+      `https://www.wordfence.com/threat-intel/vulnerabilities/id/${encodeURIComponent(id)}`,
     // Each record carries its own copyright notices (`copyrights`), kept in the
     // stored payload. Re-read the terms before the public launch (ADR-0014).
     notice:

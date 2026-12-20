@@ -50,6 +50,13 @@
       "when": 1797723570987,
       "tag": "0006_incremental_rebuild",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797724753677,
+      "tag": "0007_advisory_list_indexes",
+      "breakpoints": true
     }
   ]
 }

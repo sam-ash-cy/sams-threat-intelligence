@@ -20,3 +20,12 @@ test("registers NVD, GitHub Advisories and CISA KEV, each with a key variable if
     expect(Object.keys(SOURCE_KEY_VARIABLES)).toContain(source.id);
   }
 });
+
+test("each record link is on the Source's own site, with the ID encoded", () => {
+  for (const source of registeredSources()) {
+    const url = source.attribution.recordUrl?.("A B/C");
+    if (url === undefined) continue;
+    expect(new URL(url).host).toBe(new URL(source.attribution.homepage).host);
+    expect(url).toEndWith("A%20B%2FC");
+  }
+});
