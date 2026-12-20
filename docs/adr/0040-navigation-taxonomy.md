@@ -4,13 +4,13 @@ Status: Proposed. The structure is decided by ADR-0039; this ADR decides what go
 
 ## Context
 
-The brief lists 30 navigation sections; the requested taxonomy has 27 groups, about 800 items and an "Additional" list (`docs/research/requested-categories.md`, `docs/research/platform-brief.md`). They do not line up one to one, and about ten concepts appear twice (Authentication Bypass, Post-Quantum Cryptography, Business Email Compromise, Geopolitical Cyber Threats, Corporate Data Exposure, Security Auditing, Vendor Security Advisories, Mobile Device Forensics, Mobile Malware).
+The brief lists 30 navigation sections; the requested taxonomy has 27 groups, about 800 items and an "Additional" list (`docs/research/requested-categories.md`, `docs/research/platform-brief.md`). They do not line up one to one, and 17 names appear in two groups (Artificial Intelligence News, Authentication Bypass, Business Email Compromise, Cloud Vulnerabilities, Corporate Data Exposure, Domain Intelligence, GPU Security, Geopolitical Cyber Threats, Mobile Device Forensics, Mobile Malware, Post-Quantum Cryptography, Ransomware Groups, Security Auditing, Security Conferences, Threat Intelligence Platforms, Vendor Security Advisories, Vulnerability Scanners).
 
 ## Decision
 
 - **Top level: the brief's sections, less the dashboard.** "Intelligence Dashboard" is the home page, not a Category, so 29 sections are top-level Categories.
 - **Level 2: the requested groups**, placed under the sections below. **Level 3: the requested items.**
-- **One record per concept.** A concept asked for twice is one Category with two parents. Near-duplicates ("Remote Code Execution" and "RCE") become one name.
+- **One record per concept.** A concept asked for twice is one Category with two parents; a test on the taxonomy file fails if any name or slug is seeded twice. Near-duplicates ("Remote Code Execution" and "RCE") become one name.
 - **Seed everything, switch on what has content** (ADR-0039). Of the 300+ seeded subcategories, only those with Products, a filter, a feed or directory text are active.
 - **The file:** `catalog/taxonomy.yaml`, imported with `catalog:load` (ADR-0036). Each entry gives slug, name, kind, parents, and its filter, feeds or links.
 

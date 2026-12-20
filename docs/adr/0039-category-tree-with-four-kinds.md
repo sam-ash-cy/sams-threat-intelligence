@@ -39,7 +39,7 @@ A Category is `active`, and shown in navigation and the sitemap, only once it ha
 
 - **Keep Categories flat and Product-only.** Rejected: the topics would need fake Products or hard-coded pages.
 - **A separate page system per kind.** Rejected: four copies of navigation, SEO and Admin editing.
-- **One `parent_id`.** Simpler, but the research found about ten concepts asked for under two groups; one parent would mean duplicate records.
+- **One `parent_id`.** Simpler, but the research found 17 concepts asked for under two groups; one parent would mean duplicate records.
 - **Unlimited depth.** Rejected: deep trees are hard to browse on a phone, and three levels hold the requested taxonomy.
 
 ## Migration and compatibility

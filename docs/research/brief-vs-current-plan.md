@@ -18,6 +18,7 @@ It draws on:
   - ADR-0015: no accounts until after launch.
   - ADR-0016: a calm grey style that rejects the "SOC" look.
   - ADR-0011: no version checking.
+  - ADR-0031: accounts and alerts come after the public MVP (with ADR-0015).
     The rest of the brief extends existing decisions.
 - **Keep the stack.** The brief only _suggests_ Next.js. The repo already uses React and Tailwind CSS. The one real gap, search engines seeing content in a browser-rendered app, can be closed on the current server.
 
@@ -76,8 +77,8 @@ S9a puts Categories in Postgres. On top of that, the tree needs a new ADR supers
   - **C**, feed-backed news;
   - **D**, directory only.
 - **Category-owned feeds** for kind C. A Bulletin today belongs to one Product (ADR-0012), so a news item needs a Category owner too.
-- **Seeding:** load the owner's 27 groups as the top levels, and the requested items as children, through S9a's idempotent import.
-  - **De-duplicate on the way in.** "Authentication Bypass", "Post-Quantum Cryptography", "Business Email Compromise", "Geopolitical Cyber Threats", "Corporate Data Exposure", "Security Auditing" and "Vendor Security Advisories" each appear in two groups. "Mobile Device Forensics" and "Mobile Malware" appear twice too.
+- **Seeding:** use the brief's 30 sections as the top level, map the 27 requested groups under them, and put the requested items below those, through S9a's idempotent import.
+  - **De-duplicate on the way in.** 17 names appear in two groups: Artificial Intelligence News, Authentication Bypass, Business Email Compromise, Cloud Vulnerabilities, Corporate Data Exposure, Domain Intelligence, GPU Security, Geopolitical Cyber Threats, Mobile Device Forensics, Mobile Malware, Post-Quantum Cryptography, Ransomware Groups, Security Auditing, Security Conferences, Threat Intelligence Platforms, Vendor Security Advisories, Vulnerability Scanners. Rule: an exact-name duplicate becomes one Category under two parents; the seeding PR's test checks no name is seeded twice.
   - A child can sit under **two parents**, as a Product can sit in two Categories today. This avoids duplicates.
 - **The brief's 30 navigation sections and the 27 requested groups don't line up exactly.**
   - The brief splits out Zero-Day, Exploits, Ransomware, Threat Actors, Data Breaches, Vendors and IoT.
@@ -124,7 +125,7 @@ S9a puts Categories in Postgres. On top of that, the tree needs a new ADR supers
 - **Options:**
   1. Keep accounts **after** launch, as ADR-0015 says.
   2. Build **optional** accounts before launch, keeping no-signup Following as the default. This is the only route to email alerts.
-- **Recommendation:** option 2, because the owner wants everything built before launch (ADR-0031). It brings personal data, so it needs:
+- **Recommendation:** option 2, so that alerts exist when the site opens. It means superseding the accounts timing in both ADR-0015 and ADR-0031. It brings personal data, so it needs:
   - a privacy notice and data export and delete;
   - passkeys, or email magic links rather than passwords, to avoid storing password hashes for the public;
   - an ADR superseding the accounts part of ADR-0015.
@@ -166,7 +167,7 @@ Each phase is one or more PRs. The ADRs each phase needs are in brackets.
 10. **Optional accounts and alerts:**
     - saved items, follow vendors, CVEs and actors;
     - email digest, "what changed" alerts, webhooks;
-    - "is version X affected?" [new: supersedes 0015 accounts timing and 0011].
+    - "is version X affected?" [new: supersedes the accounts timing in 0015 and 0031, and 0011].
 11. **Launch readiness:** server-rendered `<head>`, sitemap, structured data, STIX export, security testing, performance, backups, monitoring, shared rate limits, trusted proxy header [0029, 0031, new: SEO].
 12. **Public launch, last** [0031].
 

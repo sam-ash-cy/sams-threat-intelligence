@@ -1,6 +1,6 @@
 # Optional accounts for alerts, with no-signup Following kept as the default
 
-Status: Proposed, not approved. ADR-0015 puts accounts after the public MVP, and nothing here is built unless the owner approves it. If approved, it supersedes that timing in ADR-0015.
+Status: Proposed, not approved. ADR-0015 and ADR-0031 put accounts and alerts after the public MVP, and nothing here is built unless the owner approves it. If approved, it supersedes that timing in both.
 
 ## Context
 
@@ -8,7 +8,7 @@ The brief asks for registration, saved items, follows of vendors, CVEs and actor
 
 ## Options
 
-1. **Keep ADR-0015:** accounts after the public launch.
+1. **Keep ADR-0015 and ADR-0031:** accounts after the public launch.
 2. **Recommended: optional accounts before launch.** Browser Following stays the default and needs nothing; an account adds email digests and "what changed" alerts (an Advisory gained KEV, a fix or a higher EPSS), follows of vendors and CVEs, and webhooks.
 
 ## If option 2 is approved
