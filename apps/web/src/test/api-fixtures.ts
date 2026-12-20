@@ -62,12 +62,7 @@ const nvdAttribution = {
 };
 
 const nvdTerms = {
-  publisher: "NIST National Vulnerability Database",
-  homeUrl: "https://nvd.nist.gov/",
-  termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
-  licence: "custom",
-  attribution: "Vulnerability data from the National Vulnerability Database (NVD).",
-  notices: ["This product uses the NVD API but is not endorsed or certified by the NVD."],
+  credit: "Vulnerability data from the National Vulnerability Database (NVD).",
   store: "full" as const,
   display: "full" as const,
   redistribute: "unknown" as const,

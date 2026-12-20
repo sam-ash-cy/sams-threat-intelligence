@@ -508,14 +508,7 @@ export const osvSource: Source = {
       "each record links to its original source.",
   },
   terms: {
-    publisher: "OSV (Google Open Source Security)",
-    homeUrl: "https://osv.dev/",
-    termsUrl: "https://google.github.io/osv.dev/data/",
-    licence: "custom",
-    attribution: "OSV records, each credited to its original database.",
-    notices: [
-      "OSV gathers records from many vulnerability databases, each under its own licence; each record links to its original source.",
-    ],
+    credit: "OSV records, each credited to its original database.",
     store: "full",
     display: "full",
     redistribute: "share-alike",

@@ -66,12 +66,7 @@ export const cisaKevSource: Source = {
     licence: "CC0 1.0",
   },
   terms: {
-    publisher: "CISA",
-    homeUrl: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-    termsUrl: "https://github.com/cisagov/kev-data/blob/develop/LICENSE",
-    licence: "CC0-1.0",
-    attribution: "Known Exploited Vulnerabilities Catalog from CISA.",
-    notices: ["Use of this data does not imply endorsement by CISA or DHS."],
+    credit: "Known Exploited Vulnerabilities Catalog from CISA.",
     store: "full",
     display: "full",
     redistribute: "allowed",

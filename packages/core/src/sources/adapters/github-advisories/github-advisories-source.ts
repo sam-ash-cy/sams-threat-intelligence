@@ -146,15 +146,12 @@ export const githubAdvisoriesSource: Source = {
     homepage: "https://github.com/advisories",
     termsUrl: "https://github.com/github/advisory-database/blob/main/LICENSE.md",
     licence: "CC BY 4.0",
+    // CC BY 4.0 asks for a link to the licence itself (section 3(a)(1)(C)).
+    notice: "Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/",
     recordUrl: (id) => `https://github.com/advisories/${encodeURIComponent(id)}`,
   },
   terms: {
-    publisher: "GitHub",
-    homeUrl: "https://github.com/advisories",
-    termsUrl: "https://github.com/github/advisory-database/blob/main/LICENSE.md",
-    licence: "CC-BY-4.0",
-    attribution: "GitHub Advisory Database, licensed CC BY 4.0.",
-    notices: ["Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/"],
+    credit: "GitHub Advisory Database, licensed CC BY 4.0.",
     store: "full",
     display: "full",
     redistribute: "allowed",

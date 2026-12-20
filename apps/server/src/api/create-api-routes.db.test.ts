@@ -595,7 +595,7 @@ describe("GET /api/sources", () => {
         notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
         licence: null,
       },
-      terms: expect.objectContaining({ review: "needs-review", licence: "custom" }),
+      terms: expect.objectContaining({ review: "needs-review", display: "full" }),
       status: "needs-key",
       lastAttemptAt: NOW.toISOString(),
       lastSuccessAt: null,

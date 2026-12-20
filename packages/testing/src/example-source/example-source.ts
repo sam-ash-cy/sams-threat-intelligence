@@ -54,7 +54,6 @@ export const exampleSource: Source = {
   },
   terms: {
     ...defaultFeedTerms("example-advisories.test"),
-    licence: "CC0-1.0",
     review: "reviewed",
   },
   async *sync({ cursor, request, now }) {

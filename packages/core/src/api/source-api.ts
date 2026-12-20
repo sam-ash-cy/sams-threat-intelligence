@@ -11,12 +11,7 @@ import { isoDateTime, sourceAttributionSchema } from "./api-fields.ts";
 
 /** A Source's terms, as shown on /about (ADR-0043). Our own text, never secrets. */
 export const sourceTermsSchema = z.object({
-  publisher: z.string(),
-  homeUrl: z.string(),
-  termsUrl: z.string(),
-  licence: z.string(),
-  attribution: z.string(),
-  notices: z.array(z.string()).readonly(),
+  credit: z.string(),
   store: z.enum(TERMS_STORE),
   display: z.enum(TERMS_DISPLAY),
   redistribute: z.enum(TERMS_REDISTRIBUTE),

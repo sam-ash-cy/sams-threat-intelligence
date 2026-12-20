@@ -18,16 +18,8 @@ export const TERMS_LOGOS = ["allowed", "not-allowed"] as const;
 export const TERMS_REVIEW = ["reviewed", "needs-review"] as const;
 
 export interface SourceTerms {
-  /** Who publishes the data, e.g. "GitHub". */
-  readonly publisher: string;
-  readonly homeUrl: string;
-  readonly termsUrl: string;
-  /** An SPDX ID (`CC0-1.0`, `CC-BY-4.0`) or `custom`. */
-  readonly licence: string;
-  /** Our own credit line, shown on the About page and where the data is shown. */
-  readonly attribution: string;
-  /** Notices the terms require us to show, such as NVD's "not endorsed" line. */
-  readonly notices: readonly string[];
+  /** Our own credit line, shown on the About page and where the data is shown. Links, licence and notices are in the Source's `attribution`. */
+  readonly credit: string;
   readonly store: (typeof TERMS_STORE)[number];
   readonly display: (typeof TERMS_DISPLAY)[number];
   readonly redistribute: (typeof TERMS_REDISTRIBUTE)[number];
@@ -49,12 +41,7 @@ export function blocksCommercialUse(terms: Pick<SourceTerms, "commercial">): boo
 /** What a feed gets until the Catalog says more: metadata and a link only (ADR-0043). */
 export function defaultFeedTerms(host: string): SourceTerms {
   return {
-    publisher: host,
-    homeUrl: `https://${host}/`,
-    termsUrl: `https://${host}/`,
-    licence: "custom",
-    attribution: `Headlines and links from ${host}.`,
-    notices: [],
+    credit: `Headlines and links from ${host}.`,
     store: "full",
     display: "link-only",
     redistribute: "unknown",

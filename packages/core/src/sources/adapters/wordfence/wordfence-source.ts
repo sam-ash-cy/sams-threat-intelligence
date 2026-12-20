@@ -97,14 +97,7 @@ export const wordfenceSource: Source = {
       "Vulnerability data from Wordfence Intelligence, copyright Defiant Inc., used under its licence.",
   },
   terms: {
-    publisher: "Wordfence (Defiant Inc.)",
-    homeUrl: "https://www.wordfence.com/threat-intel/",
-    termsUrl: "https://www.wordfence.com/wordfence-intelligence-terms-and-conditions/",
-    licence: "custom",
-    attribution: "Vulnerability data from Wordfence Intelligence.",
-    notices: [
-      "Vulnerability data from Wordfence Intelligence, copyright Defiant Inc., used under its licence.",
-    ],
+    credit: "Vulnerability data from Wordfence Intelligence.",
     store: "full",
     display: "excerpt",
     redistribute: "unknown",
