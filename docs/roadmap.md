@@ -1,6 +1,6 @@
 # Roadmap
 
-From a working vulnerability reader to the product-first intelligence platform of ADR-0038, opened to the public last (ADR-0031). Written 2026-12-20 from `docs/research/` and ADRs 0038 to 0055. Each step is one or more PRs; the ADRs it builds are in brackets. Migrations take the next free number (0010 at the time of writing).
+From a working vulnerability reader to the product-first intelligence platform of ADR-0038, opened to the public last (ADR-0031). Written 2026-12-20 from `docs/research/` and ADRs 0038 to 0059. Each step is one or more PRs; the ADRs it builds are in brackets. Migrations take the next free number (0010 at the time of writing).
 
 **Status words:** done, next, planned, deferred.
 
@@ -14,6 +14,14 @@ From a working vulnerability reader to the product-first intelligence platform o
 1. **Category tree and kinds** [0039]: migration for kind, SEO fields, icon, active and featured, `category_parents`, `category_related`; depth and cycle checks in core; catalog file keys; API fields; section and Category pages per kind. Existing Categories stay as `products`.
 2. **Source terms** [0043]: `terms` on every Source, the OSV upstream table, the generated About page. Small, and every later Source needs it.
 3. **Taxonomy file** [0040]: `catalog/taxonomy.yaml` with the 29 sections and the mapped groups, seeded inactive until filled. Owner reviews the mapping.
+
+## Phase 1b: Shared UI foundation (beside phase 1)
+
+4a. **Tokens and primitives** [0056]: the token layer, `Card`, `Button` and the other primitives, `docs/ui/component-catalog.md`.
+4b. **Shell** [0057]: header with the phone drawer, footer with server freshness (`/api/sources` gains intervals and `freshness`), shared filters with the phone sheet.
+4c. **States** [0058]: the full state set, no silent `null`s, the Bulletins tab on phones.
+
+Only the web app changes, so this runs in parallel with phase 1.
 
 ## Phase 2: Advisory enrichment and filter Categories
 
@@ -49,7 +57,7 @@ Steps 9 and 10 can run beside 8.
 
 ## Phase 7: Navigation and home page
 
-17. **The 29 sections in the top bar's Categories menu, and the product-first home and Product page order**, in ADR-0016's grey look [0040, 0049's page order, 0016]. The navy look and sidebar were rejected. Can start any time after step 1.
+17. **The 29 sections in the top bar's Categories menu, and the product-first home and Product page order**, in ADR-0016's grey look [0040, 0059]. The navy look and sidebar were rejected. Pages are reworked one PR each, in ADR-0059's order (Product, Advisory, Latest, Category and Categories, Following, About), after phase 1b.
 
 ## Phase 8: Threat intelligence reference
 

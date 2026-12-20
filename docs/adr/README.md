@@ -72,3 +72,10 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 - [0053](0053-ai-enrichment-guardrails.md) (deferred) AI may suggest, never decide: labelled, traceable and reviewed
 - [0054](0054-optional-accounts-and-alerts.md) (rejected for now: accounts after launch) Optional accounts for alerts, with no-signup Following kept as the default
 - [0055](0055-launch-readiness-operations.md) Before launch: backups, monitoring, shared rate limits and a launch checklist (details 0031)
+
+## Website UI architecture
+
+- [0056](0056-one-shared-ui-layer-and-tokens.md) One shared UI layer: tokens, primitives and domain components, each defined once (refines 0016)
+- [0057](0057-site-header-footer-search-and-filters.md) One header with a phone menu, one footer with real freshness, one search and filter model (refines 0016, 0040, 0048)
+- [0058](0058-page-states-responsive-and-accessibility-rules.md) Every page shares one set of states and one set of responsive and accessibility rules (refines 0016)
+- [0059](0059-page-layouts.md) What each page shows, in what order, built from the shared components (refines 0016, takes 0049's page order)
