@@ -459,6 +459,27 @@ describe("Catalog routes", () => {
   });
 });
 
+describe("GET /api/products", () => {
+  test("returns the named Products by name, leaving out slugs not in the Catalog", async () => {
+    const { status, headers, body } = await get("/api/products?slug=wordpress,php,gone-now");
+    expect(status).toBe(200);
+    expect(headers.get("Cache-Control")).toContain("max-age=60");
+    expect(body).toEqual({
+      items: [
+        { slug: "php", name: "PHP" },
+        { slug: "wordpress", name: "WordPress" },
+      ],
+    } as never);
+  });
+
+  test("needs 1 to 200 valid slugs", async () => {
+    await expectInvalid("/api/products", ["slug"]);
+    await expectInvalid("/api/products?slug=Not%20A%20Slug", ["slug"]);
+    const tooMany = Array.from({ length: 201 }, (_, i) => `p${i}`).join(",");
+    await expectInvalid(`/api/products?slug=${tooMany}`, ["slug"]);
+  });
+});
+
 describe("GET /api/search", () => {
   test("finds Products and Categories by name or slug, and Advisories by exact Alias", async () => {
     expect((await get("/api/search?q=word")).body).toEqual({

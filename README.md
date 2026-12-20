@@ -87,7 +87,7 @@ apps/
   web/                            the website, React + Vite (ADR-0016); reads only our own /api
     index.html, vite.config.ts      the page shell and the build (`bun run web:dev`, `bun run web:build`)
     src/main.tsx                    starts the app: theme, TanStack Query cache, router
-    src/app-router.tsx              every page and its URL filters (TanStack Router), the layout and j/k keys
+    src/app-router.tsx              every page and its URL filters (TanStack Router), each page's code loaded on first visit, the layout and j/k keys
     src/styles.css                  the visual system: colour tokens for light and dark, fonts, focus ring
     src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
@@ -95,7 +95,7 @@ apps/
     src/following/following-store.ts  the Products a Visitor Follows, in localStorage; export and import
     src/pages/latest-page.tsx       / : the latest Advisories with filters
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
-    src/pages/following-page.tsx    /following: the followed Products, export/import, and their Advisories
+    src/pages/following-page.tsx    /following: the followed Products by name, export/import, and their Advisories
     src/pages/categories-page.tsx   /categories: every Category as a card
     src/pages/category-page.tsx     /categories/:slug: Product chips, Advisories and Bulletins tabs
     src/pages/product-page.tsx      /products/:slug: header, Follow, Advisories, Bulletins and Coverage tabs
@@ -138,7 +138,7 @@ packages/
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
-      catalog-api.ts                  the Category list and page, the Product page
+      catalog-api.ts                  the Category list and page, Products by slug, the Product page
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
@@ -209,7 +209,7 @@ packages/
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
-    src/catalog/read-catalog-pages.ts           the Category list and page, the Product page
+    src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page
     src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
