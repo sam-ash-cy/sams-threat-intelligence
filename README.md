@@ -89,7 +89,8 @@ apps/
     index.html, vite.config.ts      the page shell and the build (`bun run web:dev`, `bun run web:build`)
     src/main.tsx                    starts the app: theme, TanStack Query cache, router
     src/app-router.tsx              every page and its URL filters (TanStack Router), each page's code loaded on first visit, the layout and j/k keys
-    src/styles.css                  the visual system: colour tokens for light and dark, fonts, focus ring
+    src/styles.css                  the visual system (ADR-0016, ADR-0056): colour, type, radius, width, breakpoint, layer and motion tokens for light and dark, fonts, focus ring
+    src/token-contrast.test.ts      checks the WCAG contrast of the token pairings in both themes
     src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
@@ -122,6 +123,23 @@ apps/
     src/ui/relative-time.tsx        "2 hr. ago", with the exact date on hover
     src/ui/theme-toggle.tsx         light/dark toggle; the default follows the operating system
     src/ui/move-through-rows.ts     j/k row keys, and the check that a key press is typing
+    src/ui/card.tsx                    Card (default, compact, interactive, subtle) and `cardClass` for a link that is the card
+    src/ui/button.tsx                  Button: an action, or a link when given `href`; pressed, loading, disabled
+    src/ui/icon-button.tsx             IconButton: icon only, the label is required
+    src/ui/text-input.tsx              TextInput, with an invalid state
+    src/ui/search-input.tsx            SearchInput: a search field with a magnifier
+    src/ui/select.tsx                  Select: a native select
+    src/ui/checkbox.tsx                Checkbox with its visible label
+    src/ui/switch.tsx                  Switch: an on/off setting
+    src/ui/control-style.ts            the look every form control shares
+    src/ui/badge.tsx                   Badge: the layout shared by severity, Bulletin and Exploited badges
+    src/ui/chip.tsx                    Chip: a small label, or a toggle button
+    src/ui/page-container.tsx          the page `<main>` and its width
+    src/ui/page-header.tsx             the page title, badges above it, actions beside it
+    src/ui/page-section.tsx            a titled block of a page
+    src/ui/section-heading.tsx         h2 and h3 headings inside a page
+    src/ui/breadcrumbs.tsx             "Categories / CMS / WordPress" with typed links
+    src/ui/shared-components.test.tsx  tests of the shared components: names, states, element used
     src/test/                       website test helpers: a DOM per test file, the app with a fake /api, contract-typed responses
 
 packages/
@@ -252,6 +270,7 @@ catalog/starter.yaml              the starting Categories and Products, seeded i
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds
+docs/ui/component-catalog.md        every shared UI component: purpose, variants, where used
 docs/research/                    research notes: the requested categories and brief, data sources, competitors, and the brief against the plan
 Dockerfile, compose.yaml          run the site and Postgres locally in Docker
 .github/workflows/                CI (tests, Docker site), CodeQL, secret and dependency scans

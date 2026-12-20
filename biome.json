@@ -26,6 +26,12 @@
         "noNonNullAssertion": "error",
         "useImportType": "error"
       },
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": { "inputComponents": ["Select", "TextInput", "Checkbox"] }
+        }
+      },
       "security": {
         "noDangerouslySetInnerHtml": "error"
       },

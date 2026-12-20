@@ -23,13 +23,13 @@ function PagedList({
   if (query.data?.pages[0]?.items.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <section aria-label={label}>
-      <div className="overflow-hidden rounded-[6px] border border-hairline">{children}</div>
+      <div className="overflow-hidden rounded-control border border-hairline">{children}</div>
       {query.hasNextPage && (
         <button
           type="button"
           onClick={() => query.fetchNextPage()}
           disabled={query.isFetchingNextPage}
-          className="mt-3 min-h-8 w-full rounded-[6px] border border-border bg-surface"
+          className="mt-3 min-h-control w-full rounded-control border border-border bg-surface"
         >
           {query.isFetchingNextPage ? "Loading…" : "Show more"}
         </button>

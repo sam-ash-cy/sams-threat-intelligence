@@ -4,9 +4,13 @@ import { useProduct } from "../api/api-queries.ts";
 import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
+import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
+import { PageHeader } from "../ui/page-header.tsx";
+import { PageSection } from "../ui/page-section.tsx";
 import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
@@ -33,47 +37,37 @@ export function ProductPage() {
   const firstCategory = p.categories[0];
   return (
     <div className="space-y-4">
-      <nav aria-label="Breadcrumbs" className="text-text-secondary">
-        <Link to="/categories">Categories</Link>
-        {firstCategory && (
-          <>
-            {" / "}
-            <Link to="/categories/$slug" params={{ slug: firstCategory.slug }}>
-              {firstCategory.name}
+      <Breadcrumbs
+        items={[
+          { label: "Categories", link: { to: "/categories" } },
+          firstCategory && {
+            label: firstCategory.name,
+            link: { to: "/categories/$slug", params: { slug: firstCategory.slug } },
+          },
+          { label: p.name },
+        ]}
+      />
+      <PageHeader title={p.name} actions={<FollowButton slug={p.slug} name={p.name} />}>
+        <p className="flex flex-wrap gap-2 text-text-secondary">
+          {p.categories.map((c) => (
+            <Link
+              key={c.slug}
+              to="/categories/$slug"
+              params={{ slug: c.slug }}
+              className="hover:underline"
+            >
+              {c.name}
             </Link>
-          </>
-        )}
-        {" / "}
-        <span aria-current="page">{p.name}</span>
-      </nav>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-2">
-          <h1 className="font-semibold text-2xl">{p.name}</h1>
-          <p className="flex flex-wrap gap-2 text-text-secondary">
-            {p.categories.map((c) => (
-              <Link
-                key={c.slug}
-                to="/categories/$slug"
-                params={{ slug: c.slug }}
-                className="hover:underline"
-              >
-                {c.name}
-              </Link>
-            ))}
-          </p>
-          <ul aria-label="Identifiers" className="flex flex-wrap gap-2">
-            {p.identifiers.map((i) => (
-              <li
-                key={i.label}
-                className="rounded-[6px] border border-hairline px-2 font-mono text-xs"
-              >
-                {i.label}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <FollowButton slug={p.slug} name={p.name} />
-      </header>
+          ))}
+        </p>
+        <ul aria-label="Identifiers" className="flex flex-wrap gap-2">
+          {p.identifiers.map((i) => (
+            <li key={i.label}>
+              <Chip mono>{i.label}</Chip>
+            </li>
+          ))}
+        </ul>
+      </PageHeader>
       <PageTabs
         tabs={[
           { id: "advisories", label: "Advisories" },
@@ -125,12 +119,12 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
   return (
     <div className="space-y-4">
       {why !== null && (
-        <p role="status" className="rounded-[6px] border border-border p-3">
+        <p role="status" className="rounded-control border border-border p-3">
           {name} is not covered: {why}
         </p>
       )}
       {coverage.length > 0 && (
-        <table className="w-full border-collapse text-left text-[13px]">
+        <table className="w-full border-collapse text-left text-dense">
           <caption className="sr-only">Sources that cover {name}, and their health</caption>
           <thead className="text-text-secondary">
             <tr>
@@ -172,8 +166,7 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
         </table>
       )}
       {feeds.length > 0 && (
-        <section>
-          <h2 className="font-medium">Feeds</h2>
+        <PageSection title="Feeds">
           <ul>
             {feeds.map((f) => (
               <li key={f}>
@@ -181,7 +174,7 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
               </li>
             ))}
           </ul>
-        </section>
+        </PageSection>
       )}
     </div>
   );

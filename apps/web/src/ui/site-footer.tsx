@@ -11,7 +11,7 @@ export function SiteFooter() {
     .sort((a, b) => b.getTime() - a.getTime())[0];
   // shortcut: no stale-data banner; add it once /api/sources returns each Source's Sync interval.
   return (
-    <footer className="mx-auto mt-12 max-w-screen-2xl space-y-1 border-hairline border-t px-4 py-6 text-text-secondary text-xs">
+    <footer className="mx-auto mt-12 max-w-page space-y-1 border-hairline border-t px-4 py-6 text-text-secondary text-xs">
       <p>
         {/* Say nothing while loading or after a failed request, not a false "Not synced yet". */}
         {sources.data &&

@@ -7,6 +7,10 @@ import {
   unfollowProduct,
   useFollowedProductSlugs,
 } from "../following/following-store.ts";
+import { Button } from "../ui/button.tsx";
+import { Chip } from "../ui/chip.tsx";
+import { IconButton } from "../ui/icon-button.tsx";
+import { PageHeader } from "../ui/page-header.tsx";
 import { EmptyState } from "../ui/page-states.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
@@ -49,66 +53,57 @@ export function FollowingPage() {
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="following-heading" className="space-y-2">
-        <h1 id="following-heading" className="font-semibold text-2xl">
-          Following
-        </h1>
-        <p className="text-text-secondary">
-          Kept only in this browser. Export it to keep a copy or move it to another browser.
-        </p>
+      <section className="space-y-2">
+        <PageHeader title="Following">
+          <p className="text-text-secondary">
+            Kept only in this browser. Export it to keep a copy or move it to another browser.
+          </p>
+        </PageHeader>
         {slugs.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {slugs.map((slug) => (
-              <li
-                key={slug}
-                className="flex items-center gap-1 rounded-[6px] border border-hairline bg-surface pl-2"
-              >
-                {untracked(slug) ? (
-                  <span className="text-text-secondary text-xs">
-                    <span className="font-mono">{slug}</span> (no longer tracked)
-                  </span>
-                ) : (
-                  <Link
-                    to="/products/$slug"
-                    params={{ slug }}
-                    className={nameOf.has(slug) ? "text-xs" : "font-mono text-xs"}
-                  >
-                    {nameOf.get(slug) ?? slug}
-                  </Link>
-                )}
-                <button
-                  type="button"
-                  aria-label={`Unfollow ${slug}`}
-                  onClick={() => {
-                    try {
-                      unfollowProduct(slug);
-                    } catch (error) {
-                      setMessage(error instanceof Error ? error.message : "Could not unfollow.");
-                    }
-                  }}
-                  className="grid size-6 place-items-center text-text-secondary"
+              <li key={slug}>
+                <Chip
+                  className="bg-surface"
+                  trailing={
+                    <IconButton
+                      label={`Unfollow ${slug}`}
+                      onClick={() => {
+                        try {
+                          unfollowProduct(slug);
+                        } catch (error) {
+                          setMessage(
+                            error instanceof Error ? error.message : "Could not unfollow.",
+                          );
+                        }
+                      }}
+                      className="size-target text-text-secondary"
+                    >
+                      ×
+                    </IconButton>
+                  }
                 >
-                  ×
-                </button>
+                  {untracked(slug) ? (
+                    <span className="text-text-secondary text-xs">
+                      <span className="font-mono">{slug}</span> (no longer tracked)
+                    </span>
+                  ) : (
+                    <Link
+                      to="/products/$slug"
+                      params={{ slug }}
+                      className={nameOf.has(slug) ? "text-xs" : "font-mono text-xs"}
+                    >
+                      {nameOf.get(slug) ?? slug}
+                    </Link>
+                  )}
+                </Chip>
               </li>
             ))}
           </ul>
         )}
         <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={download}
-            className="min-h-8 rounded-[6px] border border-border px-3"
-          >
-            Export
-          </button>
-          <button
-            type="button"
-            onClick={() => fileInput.current?.click()}
-            className="min-h-8 rounded-[6px] border border-border px-3"
-          >
-            Import
-          </button>
+          <Button onClick={download}>Export</Button>
+          <Button onClick={() => fileInput.current?.click()}>Import</Button>
           <input
             ref={fileInput}
             type="file"
