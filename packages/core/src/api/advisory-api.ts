@@ -113,7 +113,7 @@ export const advisoryPageResponseSchema = z.object({
   ),
   /** Affected Identifiers and their versions exactly as each Source published them (ADR-0011). */
   affected: z.array(identifierLabelSchema.extend({ sourceId: z.string(), versions: z.unknown() })),
-  /** Reference links from every Source, each once, typed as the merge types them (ADR-0032). */
+  /** Reference links from every Source, each once, typed as the merge types them (ADR-0033). */
   references: z.array(z.object({ url: z.string(), type: z.enum(REFERENCE_TYPES) })),
   /** Every Matched Product, possible ones included; `identifier` is what matched, if still listed. */
   products: z.array(matchedProductSchema.extend({ identifier: identifierLabelSchema.nullable() })),

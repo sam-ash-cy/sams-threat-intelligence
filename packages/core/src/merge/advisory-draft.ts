@@ -83,7 +83,7 @@ export interface AdvisoryDraft {
   readonly affected: readonly AffectedProduct[];
   /**
    * Reference links, each typed from the Source's own tags, else Other
-   * (ADR-0032). WordPress plugin and theme slugs are read from these (ADR-0005).
+   * (ADR-0033). WordPress plugin and theme slugs are read from these (ADR-0005).
    */
   readonly references: readonly AdvisoryReference[];
 }
@@ -247,7 +247,7 @@ export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
       draft.affected.filter((a) => affectedIdentifierSchema.safeParse(a.identifier).success),
       (a) => JSON.stringify(a),
     ).slice(0, L.affected),
-    // A URL listed twice keeps its strongest type (ADR-0032).
+    // A URL listed twice keeps its strongest type (ADR-0033).
     references: mergeReferences(
       draft.references
         .map((r) => ({ ...r, url: r.url.trim() }))

@@ -97,7 +97,7 @@ export async function readAdvisoryPage(
       ...identifierLabel(a.identifier),
       versions: a.versions,
     })),
-    // Typed as the merge types them: the strongest type any Source gives (ADR-0032).
+    // Typed as the merge types them: the strongest type any Source gives (ADR-0033).
     references: mergeReferences(...referenceLists),
     products: productRows.map((p) => ({
       slug: p.slug,

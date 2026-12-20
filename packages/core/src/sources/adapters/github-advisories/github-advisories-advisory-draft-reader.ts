@@ -115,7 +115,7 @@ export const githubAdvisoriesAdvisoryDraftReader: AdvisoryDraftReader = {
       modifiedAt: parseSourceDate(ghsa.updated_at),
       exploitedAt: null,
       affected,
-      // GitHub gives bare URLs, so every reference is Other (ADR-0032).
+      // GitHub gives bare URLs, so every reference is Other (ADR-0033).
       references: (ghsa.references ?? []).map((url) => ({ url, type: "other" })),
     };
   },

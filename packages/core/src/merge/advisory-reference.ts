@@ -1,5 +1,5 @@
 /**
- * Typed reference links (ADR-0032). Each reference is an Advisory, Patch,
+ * Typed reference links (ADR-0033). Each reference is an Advisory, Patch,
  * Exploit or Other link, read from the type its Source gives.
  */
 

@@ -79,7 +79,7 @@ export const wordfenceAdvisoryDraftReader: AdvisoryDraftReader = {
               },
             ];
       }),
-      // Wordfence gives bare URLs, so every reference is Other (ADR-0032).
+      // Wordfence gives bare URLs, so every reference is Other (ADR-0033).
       references: (record.references ?? []).map((url) => ({ url, type: "other" })),
     };
   },

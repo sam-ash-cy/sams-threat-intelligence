@@ -131,7 +131,7 @@ packages/
       advisory.ts                     Advisory, Alias (CVE/GHSA ids), Severity, Match, Bulletin
       source.ts                       Source Routes, Source Records, Coverage
       slug.ts                         turns a name into a URL-safe slug
-    src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0032)
+    src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
@@ -263,7 +263,7 @@ The merge never reads raw payloads. A Source whose records are vulnerabilities a
 
 The site opens to the public last, once every other decision is built (ADR-0031).
 
-1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. ADRs 0001 to 0014, 0019 to 0030 and 0032.
+1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. ADRs 0001 to 0014, 0019 to 0030 and 0033.
    - **Waves 1 to 4 (done):** foundations, the Sync runner, the real Sources, merging and matching, the public read API, the website and its stat tiles.
    - **Next:** each Product's Source coverage, Product names on Following, the website split per page, and known bugs.
 2. **Scale phase:** thousands of Products. The Catalog moves into the database (ADR-0017), then Sources sync in bulk and match locally (ADR-0018).

@@ -36,7 +36,7 @@ import {
  *   date is when it was listed, not published). **Modified:** the latest.
  * - **First seen:** when the earliest of its Source Records was fetched.
  * - **References:** each URL once, typed Exploit, then Patch, then Advisory,
- *   then Other: the first of these any Source gives it (ADR-0032).
+ *   then Other: the first of these any Source gives it (ADR-0033).
  */
 
 export interface AffectedEntry {

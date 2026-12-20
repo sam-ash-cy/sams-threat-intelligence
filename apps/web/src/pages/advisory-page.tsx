@@ -37,7 +37,7 @@ export function AdvisoryPage() {
 
 const card = "rounded-[6px] border border-hairline bg-surface p-4";
 
-/** The order references are grouped in on the page (ADR-0016, ADR-0032). */
+/** The order references are grouped in on the page (ADR-0016, ADR-0033). */
 const REFERENCE_GROUPS: readonly { type: ReferenceType; label: string }[] = [
   { type: "advisory", label: "Advisory" },
   { type: "patch", label: "Patch" },
