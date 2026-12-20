@@ -32,7 +32,7 @@ The longest chain is A1 → B1 and B2 → C1 and C2 → D1 → E → F → I →
 
 1. **Category tree and kinds** [0039]: migration for kind, SEO fields, icon, active and featured, `category_parents`, `category_related`; depth and cycle checks in core; catalog file keys; API fields; section and Category pages per kind. Existing Categories stay as `products`.
 2. **Source terms** [0043]: `terms` on every Source, the OSV upstream table, the generated About page. Small, and every later Source needs it.
-3. **Taxonomy file** [0040]: `catalog/taxonomy.yaml` with the 29 sections and the mapped groups, seeded inactive until filled. Owner reviews the mapping.
+3. **Taxonomy file** [0040]: `catalog/taxonomy.yaml` with the 29 sections and the mapped groups, seeded inactive until filled, with slug, name, kind, section and parents only; filters are added in step 7 and feeds in step 12, once their schemas exist. Owner reviews the mapping.
 
 ## Phase 1b: Shared UI foundation (beside phase 1)
 
@@ -49,7 +49,7 @@ Only the web app changes, so this runs in parallel with phase 1.
 
 ## Phase 2: Advisory enrichment and filter Categories
 
-4. **CWE, CVSS vector, Vulnrichment SSVC, KEV ransomware use** from records already stored, via rebuild [0044].
+4. **CWE, CVSS vector, Vulnrichment SSVC, KEV ransomware use, and `has_exploit_reference`,** from records already stored, via rebuild [0044, 0047].
 5. **CWE and CAPEC catalogues** as a reference Source [0044].
 6. **EPSS daily file** as a new Source [0044].
 7. **Advisory-filter compiler** and the weakness, exploitation and severity Categories switched on [0041].
@@ -58,7 +58,7 @@ Steps 4 to 6 can run in parallel.
 
 ## Phase 3: Product intelligence and Fix this first
 
-8. **Fix this first** per Product, per Category and over the Following list, with `has_exploit_reference` [0047].
+8. **Fix this first** per Product, per Category and over the Following list [0047].
 9. **endoflife.date** lifecycle and the `endoflife-date` Identifier kind [0045].
 10. **Generic CSAF adapter** (Cisco, Siemens, CISA ICS) and **MSRC** [0046].
 11. **Product page rework:** status, fixes, lifecycle, per-Product stats (per year, severity, share Exploited).

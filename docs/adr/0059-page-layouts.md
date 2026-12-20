@@ -1,6 +1,6 @@
 # What each page shows, in what order, built from the shared components
 
-Status: Accepted. Refines ADR-0016's "Pages" and takes over the home and Product page order of ADR-0049, in ADR-0016's look. Each page uses ADR-0056's components and ADR-0058's states, and shows a section only when its data exists.
+Status: Accepted. Refines ADR-0016's "Pages" and replaces the home and Product page order of ADR-0049 with the order below, in ADR-0016's look. Where the two differ, this ADR wins. Each page uses ADR-0056's components and ADR-0058's states, and shows a section only when its data exists.
 
 ## Latest (`/`)
 
@@ -9,7 +9,8 @@ A short overview, not a dashboard of every brief section:
 1. Stat cards from real weekly counts (ADR-0030).
 2. Search and Category entry points: the featured sections (ADR-0039).
 3. Fix this first, once ADR-0047 is built, for the Following list or else the Catalog.
-4. The latest Advisories with filters, and the newest Bulletins beside them (a tab on phones, ADR-0058).
+4. The Breaking strip of official and vendor items from the last 24 hours, once ADR-0042 is built.
+5. The latest Advisories with filters, and the newest Bulletins beside them (a tab on phones, ADR-0058).
 
 Following reuses the same feed composition, scoped to followed Products.
 
@@ -32,7 +33,7 @@ Child and related Categories follow.
 
 The most important page (ADR-0038):
 
-1. Identity: name, vendor, description, Categories, Identifiers, Follow.
+1. Identity: name, Vendor (ADR-0060), description and website from the Catalog (ADR-0061), Categories, Identifiers, Follow.
 2. Latest version and support status, when a Source gives them (ADR-0045).
 3. Fix this first for this Product, with reasons (ADR-0047).
 4. Advisories with affected versions.

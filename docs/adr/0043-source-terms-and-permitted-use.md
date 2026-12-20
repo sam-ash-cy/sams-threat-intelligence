@@ -10,7 +10,7 @@ ADR-0014 shows where data came from and lists known obligations in prose. New So
 
 ### Terms live beside the code, like Coverage
 
-Each Source adapter declares `terms`, next to its attribution and `matchesOn` (ADR-0034); a feed's terms are part of its Catalog entry (ADR-0042). A test fails if any registered Source lacks them.
+Each Source adapter declares `terms`, next to its attribution and `matchesOn` (ADR-0034); a feed's terms are part of its Catalog entry, for Product feeds and Category feeds alike (`product_feeds` and `category_feeds`, ADR-0042); until they are written, a feed gets the conservative default (`needs-review`, link only). A test fails if any registered Source lacks them.
 
 | Field                              | Values                                                            |
 | ---------------------------------- | ----------------------------------------------------------------- |

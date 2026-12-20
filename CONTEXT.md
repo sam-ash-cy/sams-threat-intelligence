@@ -75,7 +75,7 @@ What fills a Category's main list: its Products, a saved Advisory filter, its ow
 _Avoid_: Type, template
 
 **Section**:
-A top-level Category shown in the navigation sidebar (ADR-0040). Planned.
+A top-level Category, marked as a section, shown in the top bar's Categories menu and on `/categories` (ADR-0039, ADR-0040). Planned.
 _Avoid_: Division, menu
 
 **Release**:

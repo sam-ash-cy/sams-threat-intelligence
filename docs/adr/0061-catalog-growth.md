@@ -10,7 +10,7 @@ The site is designed for thousands of Products, with bulk Syncs (ADR-0037) that 
 
 ### One rule for every Product added
 
-A Product enters the Catalog only with **at least one exact or name Identifier** (ADR-0005): a package, CPE, WordPress slug, GitHub repository or CVE vendor and product pair, checked against real data (the CPE dictionary, the registry, a recent CVE record). **Keyword-only Products are not bulk-added**: they give only possible Matches and would flood lists with noise. Each Product also gets its Vendor (ADR-0060), its Categories in the taxonomy, and its feeds and `endoflife-date` Identifier where they exist (ADR-0045).
+A Product enters the Catalog only with **at least one exact or name Identifier** (ADR-0005): a package, CPE, WordPress slug, GitHub repository or CVE vendor and product pair, checked against real data (the CPE dictionary, the registry, a recent CVE record). **Keyword-only Products are not bulk-added**: they give only possible Matches and would flood lists with noise. Each Product also gets its Vendor (ADR-0060), a short `description` written by us and its official `website` (new `products` columns in the Vendors migration, Catalog-only text, never Source data), its Categories in the taxonomy, and its feeds and `endoflife-date` Identifier where they exist (ADR-0045).
 
 ### Domain files, imported by `catalog:load`
 

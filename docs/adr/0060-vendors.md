@@ -26,7 +26,7 @@ Visitors think in vendors as much as in Products: "everything Cisco", "Microsoft
 
 ## Migration and compatibility
 
-One migration (the next free number when it merges) adds `vendors`, `vendor_names` and `products.vendor_id`. Existing Products have no Vendor until a Catalog file gives one. `GET /api/products/:slug` adds `vendor`; new routes `GET /api/vendors` and `GET /api/vendors/:slug`; the names-by-slug route (ADR-0032) accepts vendor slugs.
+One migration (the next free number when it merges) adds `vendors`, `vendor_names`, `products.vendor_id`, and `products.description` and `products.website` (ADR-0061). Existing Products have no Vendor until a Catalog file gives one. `GET /api/products/:slug` adds `vendor`; new routes `GET /api/vendors` and `GET /api/vendors/:slug`; the names-by-slug route (ADR-0032) accepts vendor slugs.
 
 ## Security
 
