@@ -2,7 +2,9 @@ import type { Database } from "@sti/db";
 import { registeredAdvisoryDraftReaders } from "@sti/sync";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
-import { apiErrorResponse, createApiRoutes, InvalidRequestError } from "./api/create-api-routes.ts";
+import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.ts";
+import { createApiRoutes } from "./api/create-api-routes.ts";
+import type { RateLimitSettings } from "./api/limit-requests-per-ip.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
 import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
 
@@ -14,8 +16,16 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
  *   GET anything else the built website (ADR-0016), from `websiteDir`
+ *
+ * `rateLimit` caps /api requests per client IP; tests pass their own.
  */
-export function createApp(db: Database, { websiteDir = builtWebsiteDir } = {}) {
+export function createApp(
+  db: Database,
+  {
+    websiteDir = builtWebsiteDir,
+    rateLimit = { requestsPerMinute: 300 },
+  }: { websiteDir?: string; rateLimit?: RateLimitSettings } = {},
+) {
   const app = new Hono();
 
   // Strict security headers on every response (ADR-0022). The website loads
@@ -43,7 +53,7 @@ export function createApp(db: Database, { websiteDir = builtWebsiteDir } = {}) {
 
   app.get("/api/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
-  app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders()));
+  app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit));
 
   serveWebsite(app, websiteDir);
 

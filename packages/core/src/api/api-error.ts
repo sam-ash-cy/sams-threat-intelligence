@@ -5,7 +5,12 @@ import { z } from "zod";
  * message is our own fixed text; it never repeats what the request sent.
  * `fields` names the query or path fields that failed validation.
  */
-export const API_ERROR_CODES = ["invalid-request", "not-found", "internal-error"] as const;
+export const API_ERROR_CODES = [
+  "invalid-request",
+  "not-found",
+  "rate-limited",
+  "internal-error",
+] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 
 export const apiErrorSchema = z.object({

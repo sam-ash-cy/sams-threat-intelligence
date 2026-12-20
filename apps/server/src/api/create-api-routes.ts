@@ -1,6 +1,5 @@
 import {
   type AdvisoryDraftReader,
-  type ApiErrorCode,
   advisoryIdSchema,
   advisoryListQuerySchema,
   advisoryListResponseSchema,
@@ -33,8 +32,9 @@ import {
 } from "@sti/db";
 import { readSourcesToRun } from "@sti/sync";
 import { type Context, Hono } from "hono";
-import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { z } from "zod";
+import { apiErrorResponse, InvalidRequestError } from "./api-error-response.ts";
+import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per-ip.ts";
 
 /**
  * The public, read-only API the website calls (ADR-0029). Every query and
@@ -42,7 +42,11 @@ import type { z } from "zod";
  * reaches a query, and every response is encoded through its schema, so
  * only the fields the contract lists leave the server.
  */
-export function createApiRoutes(db: Database, readers: readonly AdvisoryDraftReader[]) {
+export function createApiRoutes(
+  db: Database,
+  readers: readonly AdvisoryDraftReader[],
+  rateLimit: RateLimitSettings,
+) {
   const api = new Hono();
 
   // Data changes only at a Sync, so a CDN may serve successes for a minute (ADR-0015).
@@ -53,6 +57,7 @@ export function createApiRoutes(db: Database, readers: readonly AdvisoryDraftRea
       c.res.status === 200 ? "public, max-age=60, stale-while-revalidate=300" : "no-store",
     );
   });
+  api.use(limitRequestsPerIp(rateLimit));
 
   api.get("/advisories", async (c) => {
     const { items, next } = await readAdvisoryList(db, readQuery(c, advisoryListQuerySchema));
@@ -133,30 +138,6 @@ export function createApiRoutes(db: Database, readers: readonly AdvisoryDraftRea
   });
 
   return api;
-}
-
-/** A query or path value that failed its schema; answered as a 400 by `apiErrorResponse`. */
-export class InvalidRequestError extends Error {
-  constructor(readonly fields: string[]) {
-    super("Invalid request");
-    this.name = "InvalidRequestError";
-  }
-}
-
-/** The one error body of ADR-0029. Messages are fixed text, never the request's input. */
-export function apiErrorResponse(
-  c: Context,
-  status: ContentfulStatusCode,
-  code: ApiErrorCode,
-  fields?: string[],
-) {
-  const message = {
-    "invalid-request": "The request is not valid.",
-    "not-found": "Not found.",
-    "internal-error": "Internal server error.",
-  }[code];
-  c.header("Cache-Control", "no-store");
-  return c.json({ error: { code, message, ...(fields === undefined ? {} : { fields }) } }, status);
 }
 
 const notFound = (c: Context) => apiErrorResponse(c, 404, "not-found");
