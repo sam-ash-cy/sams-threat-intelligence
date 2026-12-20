@@ -102,7 +102,11 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
         versions: [">=8.4.0 <8.4.9"],
       },
     ],
-    references: ["https://example.com/advisory", "javascript:alert(1)"],
+    references: [
+      { url: "https://example.com/advisory", type: "advisory" },
+      { url: "https://example.com/fix", type: "patch" },
+      { url: "javascript:alert(1)", type: "other" },
+    ],
     products: [{ slug: "php", name: "PHP", tier: "exact", identifier: null }],
     sources: [
       {

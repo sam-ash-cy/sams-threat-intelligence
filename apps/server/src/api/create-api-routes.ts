@@ -11,6 +11,8 @@ import {
   categoryPageResponseSchema,
   createProductFeedSource,
   encodePageCursor,
+  productListQuerySchema,
+  productListResponseSchema,
   productPageResponseSchema,
   type SourceAttribution,
   searchQuerySchema,
@@ -30,6 +32,7 @@ import {
   readBulletinList,
   readCategoryList,
   readCategoryPage,
+  readProductList,
   readProductPage,
   readSourceHealth,
   readWeeklyStats,
@@ -114,6 +117,11 @@ export function createApiRoutes(
   api.get("/categories/:slug", async (c) => {
     const page = await readCategoryPage(db, readParam(c, "slug", slugSchema));
     return page === null ? notFound(c) : c.json(categoryPageResponseSchema.encode(page));
+  });
+
+  api.get("/products", async (c) => {
+    const { slug } = readQuery(c, productListQuerySchema);
+    return c.json(productListResponseSchema.encode(await readProductList(db, slug)));
   });
 
   api.get("/products/:slug", async (c) => {

@@ -26,6 +26,7 @@ export * from "./matching/cpe-prefix-covers.ts";
 export * from "./matching/match-advisory-to-products.ts";
 export * from "./matching/wordpress-slugs-from-references.ts";
 export * from "./merge/advisory-draft.ts";
+export * from "./merge/advisory-reference.ts";
 export * from "./merge/group-drafts-by-alias.ts";
 export * from "./merge/latest-kev-catalog.ts";
 export * from "./merge/merge-advisory-drafts.ts";

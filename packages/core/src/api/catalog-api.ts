@@ -2,9 +2,11 @@ import { z } from "zod";
 import { COVERAGE_STATUSES } from "../domain/source.ts";
 import {
   categoryLinkSchema,
+  commaList,
   identifierLabelSchema,
   isoDateTime,
   productLinkSchema,
+  slugSchema,
 } from "./api-fields.ts";
 
 /**
@@ -12,6 +14,7 @@ import {
  *
  *   GET /api/categories          every Category with its Product count
  *   GET /api/categories/:slug    one Category with its Products
+ *   GET /api/products?slug=      some Products by slug, with their names (ADR-0032)
  *   GET /api/products/:slug      one Product: its Categories, Identifiers, feeds and Coverage
  *
  * A Category's or Product's Advisories come from
@@ -56,3 +59,11 @@ export const productPageResponseSchema = productLinkSchema.extend({
   ),
 });
 export type ProductPageResponse = z.output<typeof productPageResponseSchema>;
+
+/** `GET /api/products` query: up to 200 slugs, so the Following list is one request. */
+export const productListQuerySchema = z.object({ slug: commaList(slugSchema, 200) });
+export type ProductListQuery = z.output<typeof productListQuerySchema>;
+
+/** The Products found for those slugs, by name. A slug not in the Catalog is left out. */
+export const productListResponseSchema = z.object({ items: z.array(productLinkSchema) });
+export type ProductListResponse = z.output<typeof productListResponseSchema>;

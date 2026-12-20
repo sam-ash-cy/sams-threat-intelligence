@@ -27,6 +27,9 @@ describe("nvdAdvisoryDraftReader", () => {
     expect(draft?.scores.length).toBeGreaterThan(0);
     expect(draft?.affected.every((a) => a.identifier.kind === "cpe")).toBe(true);
     expect(draft?.publishedAt?.toISOString().endsWith("Z")).toBe(true);
+    expect(draft?.references).toEqual([
+      { url: "https://example-vendor.test/security/CVE-2026-10001", type: "advisory" },
+    ]);
   });
 
   test("marks the CNA's own score, relayed as Secondary, as from the CVE record", () => {

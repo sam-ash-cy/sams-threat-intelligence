@@ -495,6 +495,27 @@ describe("Catalog routes", () => {
   });
 });
 
+describe("GET /api/products", () => {
+  test("returns the named Products by name, leaving out slugs not in the Catalog", async () => {
+    const { status, headers, body } = await get("/api/products?slug=wordpress,php,gone-now");
+    expect(status).toBe(200);
+    expect(headers.get("Cache-Control")).toContain("max-age=60");
+    expect(body).toEqual({
+      items: [
+        { slug: "php", name: "PHP" },
+        { slug: "wordpress", name: "WordPress" },
+      ],
+    } as never);
+  });
+
+  test("needs 1 to 200 valid slugs", async () => {
+    await expectInvalid("/api/products", ["slug"]);
+    await expectInvalid("/api/products?slug=Not%20A%20Slug", ["slug"]);
+    const tooMany = Array.from({ length: 201 }, (_, i) => `p${i}`).join(",");
+    await expectInvalid(`/api/products?slug=${tooMany}`, ["slug"]);
+  });
+});
+
 describe("GET /api/search", () => {
   test("finds Products and Categories by name or slug, and Advisories by exact Alias", async () => {
     expect((await get("/api/search?q=word")).body).toEqual({
@@ -595,18 +616,29 @@ test("unknown /api paths answer with the JSON error", async () => {
   await expectNotFound("/api");
 });
 
-test("only http(s) references reach the page", async () => {
+test("only http(s) references reach the page, typed and merged across Sources", async () => {
   const nvd = (await readAdvisoryFixture("nvd-CVE-2024-4577.json")) as {
-    cve: { references: { url: string }[] };
+    cve: { references: { url: string; tags?: string[] }[] };
   };
-  nvd.cve.references.push({ url: "javascript:alert(1)" }, { url: "data:text/html,x" });
+  // The CVE List record lists the GHSA link untagged; NVD tags it.
+  for (const r of nvd.cve.references) r.tags = ["Vendor Advisory"];
+  nvd.cve.references.push(
+    { url: "javascript:alert(1)", tags: ["Exploit"] },
+    { url: "data:text/html,x" },
+    { url: "https://example.com/poc", tags: ["Exploit", "Third Party Advisory"] },
+  );
   await db
     .update(schema.sourceRecords)
     .set({ payload: nvd })
     .where(eq(schema.sourceRecords.sourceId, "nvd"));
   const page = (await get("/api/advisories/CVE-2024-4577")).body as AdvisoryPageResponse;
-  expect(page.references.length).toBeGreaterThan(0);
-  expect(page.references.every((url) => /^https?:\/\//.test(url))).toBe(true);
+  expect(page.references).toEqual([
+    {
+      url: "https://github.com/php/php-src/security/advisories/GHSA-3qgc-jrrr-25jv",
+      type: "advisory",
+    },
+    { url: "https://example.com/poc", type: "exploit" },
+  ]);
 });
 
 test("a record its reader cannot read is left out of scores and references", async () => {

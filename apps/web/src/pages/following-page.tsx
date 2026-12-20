@@ -1,5 +1,6 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { useProductList } from "../api/api-queries.ts";
 import {
   exportFollowing,
   importFollowing,
@@ -18,6 +19,12 @@ export function FollowingPage() {
   const filters = route.useSearch();
   const navigate = route.useNavigate();
   const slugs = useFollowedProductSlugs();
+  const firstSlugs = slugs.slice(0, MAX_PRODUCTS);
+  const names = useProductList(firstSlugs);
+  const nameOf = new Map(names.data?.items.map((p) => [p.slug, p.name]));
+  // Only a slug we asked about and did not get back is known to have left the Catalog.
+  const untracked = (slug: string) =>
+    names.data !== undefined && firstSlugs.includes(slug) && !nameOf.has(slug);
   const [message, setMessage] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -56,9 +63,19 @@ export function FollowingPage() {
                 key={slug}
                 className="flex items-center gap-1 rounded-[6px] border border-hairline bg-surface pl-2"
               >
-                <Link to="/products/$slug" params={{ slug }} className="font-mono text-xs">
-                  {slug}
-                </Link>
+                {untracked(slug) ? (
+                  <span className="text-text-secondary text-xs">
+                    <span className="font-mono">{slug}</span> (no longer tracked)
+                  </span>
+                ) : (
+                  <Link
+                    to="/products/$slug"
+                    params={{ slug }}
+                    className={nameOf.has(slug) ? "text-xs" : "font-mono text-xs"}
+                  >
+                    {nameOf.get(slug) ?? slug}
+                  </Link>
+                )}
                 <button
                   type="button"
                   aria-label={`Unfollow ${slug}`}
@@ -114,7 +131,7 @@ export function FollowingPage() {
         <AdvisoryFeedView
           filters={filters}
           onFiltersChange={(search) => navigate({ search })}
-          products={slugs.slice(0, MAX_PRODUCTS)}
+          products={firstSlugs}
         />
       )}
     </div>
