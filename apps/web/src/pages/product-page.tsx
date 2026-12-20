@@ -1,0 +1,147 @@
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { useProduct, useSources } from "../api/api-queries.ts";
+import { isNotFound } from "../api/read-api.ts";
+import { advisoryListParams } from "../filters/advisory-filters.ts";
+import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
+import { ExternalLink } from "../ui/external-link.tsx";
+import { FilterSidebar } from "../ui/filter-sidebar.tsx";
+import { FollowButton } from "../ui/follow-button.tsx";
+import { PageTabs } from "../ui/page-tabs.tsx";
+import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { RelativeTime } from "../ui/relative-time.tsx";
+import { SourceStatus } from "../ui/source-status.tsx";
+import { NotFoundPage } from "./not-found-page.tsx";
+
+const route = getRouteApi("/products/$slug");
+
+/** `/products/:slug`: one Product with Advisories, Bulletins and Coverage tabs (ADR-0016). */
+export function ProductPage() {
+  const { slug } = route.useParams();
+  const { tab = "advisories", ...filters } = route.useSearch();
+  const navigate = route.useNavigate();
+  const product = useProduct(slug);
+
+  if (product.isPending) return <SkeletonRows count={4} />;
+  if (isNotFound(product.error)) return <NotFoundPage what="Product" />;
+  if (product.isError) return <ErrorState what="this Product" onRetry={() => product.refetch()} />;
+
+  const p = product.data;
+  const firstCategory = p.categories[0];
+  return (
+    <div className="space-y-4">
+      <nav aria-label="Breadcrumbs" className="text-text-secondary">
+        <Link to="/categories">Categories</Link>
+        {firstCategory && (
+          <>
+            {" / "}
+            <Link to="/categories/$slug" params={{ slug: firstCategory.slug }}>
+              {firstCategory.name}
+            </Link>
+          </>
+        )}
+        {" / "}
+        <span aria-current="page">{p.name}</span>
+      </nav>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <h1 className="font-semibold text-2xl">{p.name}</h1>
+          <p className="flex flex-wrap gap-2 text-text-secondary">
+            {p.categories.map((c) => (
+              <Link key={c.slug} to="/categories/$slug" params={{ slug: c.slug }} className="hover:underline">
+                {c.name}
+              </Link>
+            ))}
+          </p>
+          <ul aria-label="Identifiers" className="flex flex-wrap gap-2">
+            {p.identifiers.map((i) => (
+              <li key={i.label} className="rounded-[6px] border border-hairline px-2 font-mono text-xs">
+                {i.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <FollowButton slug={p.slug} name={p.name} />
+      </header>
+      <PageTabs
+        tabs={[
+          { id: "advisories", label: "Advisories" },
+          { id: "bulletins", label: "Bulletins" },
+          { id: "coverage", label: "Coverage" },
+        ]}
+        current={tab}
+      />
+      {tab === "advisories" && (
+        <div className="flex flex-col gap-6 md:flex-row">
+          <FilterSidebar filters={filters} onChange={(next) => navigate({ search: { ...next, tab } })} />
+          <div className="min-w-0 flex-1">
+            <AdvisoryList
+              params={advisoryListParams({ ...filters, product: undefined }, { products: [p.slug] })}
+              empty={`No Advisories for ${p.name} match these filters.`}
+            />
+          </div>
+        </div>
+      )}
+      {tab === "bulletins" && (
+        <BulletinList
+          params={new URLSearchParams({ product: p.slug })}
+          empty={
+            p.feeds.length > 0 ? `No Bulletins from ${p.name}'s feeds yet.` : `${p.name} has no feeds in the Catalog.`
+          }
+        />
+      )}
+      {tab === "coverage" && <CoverageTab feeds={p.feeds} name={p.name} />}
+    </div>
+  );
+}
+
+function CoverageTab({ feeds, name }: { feeds: readonly string[]; name: string }) {
+  const sources = useSources();
+  if (sources.isPending) return <SkeletonRows count={4} />;
+  if (sources.isError) return <ErrorState what="Source health" onRetry={() => sources.refetch()} />;
+  const anyWorking = sources.data.items.some((s) => s.status === "working");
+  // shortcut: lists every Source's health, not which ones match this Product; narrow it when the API reports Coverage per Product.
+  return (
+    <div className="space-y-4">
+      {!anyWorking && (
+        <p role="status" className="rounded-[6px] border border-border p-3">
+          {name} is not covered: no Source has synced successfully yet.
+        </p>
+      )}
+      <table className="w-full border-collapse text-left text-[13px]">
+        <caption className="sr-only">Sources and their health</caption>
+        <thead className="text-text-secondary">
+          <tr>
+            <th scope="col" className="py-1 font-normal">Source</th>
+            <th scope="col" className="py-1 font-normal">Status</th>
+            <th scope="col" className="py-1 font-normal">Last synced</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sources.data.items.map((s) => (
+            <tr key={s.id} className="border-hairline border-t">
+              <td className="py-2">{s.attribution?.name ?? s.id}</td>
+              <td className="py-2">
+                <SourceStatus status={s.status} />
+              </td>
+              <td className="py-2">
+                <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {feeds.length > 0 && (
+        <section>
+          <h2 className="font-medium">Feeds</h2>
+          <ul>
+            {feeds.map((f) => (
+              <li key={f}>
+                <ExternalLink href={f} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

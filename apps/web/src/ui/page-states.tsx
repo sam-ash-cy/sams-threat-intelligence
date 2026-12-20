@@ -1,0 +1,42 @@
+import type { ReactNode } from "react";
+
+/** Skeleton rows at the real row height, so nothing jumps when data arrives (ADR-0016). */
+export function SkeletonRows({ count = 8 }: { count?: number }) {
+  return (
+    <div aria-busy="true" aria-label="Loading">
+      {Array.from({ length: count }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no identity
+        <div key={i} className="h-10 border-hairline border-b bg-surface">
+          <div className="mx-3 mt-3.5 h-3 w-2/3 rounded bg-hairline motion-safe:animate-pulse" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Says why there is nothing, and what is watching (ADR-0016). */
+export function EmptyState({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-[6px] border border-hairline border-dashed p-6 text-center text-text-secondary">
+      {children}
+    </p>
+  );
+}
+
+/** A failed request: say so plainly and offer a retry. Never the error's internals. */
+export function ErrorState({ what, onRetry }: { what: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="rounded-[6px] border border-border p-6 text-center">
+      <p>Could not load {what}.</p>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-2 min-h-6 rounded-[6px] border border-border px-3"
+        >
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}

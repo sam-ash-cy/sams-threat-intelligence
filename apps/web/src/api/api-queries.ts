@@ -1,0 +1,88 @@
+import {
+  advisoryListResponseSchema,
+  advisoryPageResponseSchema,
+  advisorySourceRecordsResponseSchema,
+  bulletinListResponseSchema,
+  categoryListResponseSchema,
+  categoryPageResponseSchema,
+  productPageResponseSchema,
+  searchResponseSchema,
+  sourceListResponseSchema,
+} from "@sti/core";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import type { z } from "zod";
+import { readApi } from "./read-api.ts";
+
+/** One TanStack Query hook per API route the website reads (ADR-0029). */
+
+const seg = encodeURIComponent;
+
+export const useCategories = () =>
+  useQuery({
+    queryKey: ["categories"],
+    queryFn: () => readApi("/api/categories", categoryListResponseSchema),
+  });
+
+export const useCategory = (slug: string) =>
+  useQuery({
+    queryKey: ["category", slug],
+    queryFn: () => readApi(`/api/categories/${seg(slug)}`, categoryPageResponseSchema),
+  });
+
+export const useProduct = (slug: string) =>
+  useQuery({
+    queryKey: ["product", slug],
+    queryFn: () => readApi(`/api/products/${seg(slug)}`, productPageResponseSchema),
+  });
+
+export const useAdvisory = (id: string) =>
+  useQuery({
+    queryKey: ["advisory", id],
+    queryFn: () => readApi(`/api/advisories/${seg(id)}`, advisoryPageResponseSchema),
+  });
+
+export const useAdvisorySourceRecords = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: ["advisory-source-records", id],
+    queryFn: () =>
+      readApi(`/api/advisories/${seg(id)}/source-records`, advisorySourceRecordsResponseSchema),
+    enabled,
+  });
+
+export const useSources = () =>
+  useQuery({
+    queryKey: ["sources"],
+    queryFn: () => readApi("/api/sources", sourceListResponseSchema),
+  });
+
+export const useSearch = (q: string) =>
+  useQuery({
+    queryKey: ["search", q],
+    queryFn: () => readApi("/api/search", searchResponseSchema, new URLSearchParams({ q })),
+    enabled: q.trim() !== "",
+    placeholderData: keepPreviousData,
+  });
+
+/** A list that pages by cursor: `fetchNextPage` loads the next `limit` items. */
+function useCursorList<T extends z.ZodType<{ nextCursor: string | null }>>(
+  path: string,
+  schema: T,
+  params: URLSearchParams,
+) {
+  return useInfiniteQuery({
+    queryKey: [path, params.toString()],
+    queryFn: ({ pageParam }) => {
+      const pageParams = new URLSearchParams(params);
+      if (pageParam) pageParams.set("cursor", pageParam);
+      return readApi(path, schema, pageParams);
+    },
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) => last.nextCursor,
+  });
+}
+
+export const useAdvisoryList = (params: URLSearchParams) =>
+  useCursorList("/api/advisories", advisoryListResponseSchema, params);
+
+export const useBulletinList = (params: URLSearchParams) =>
+  useCursorList("/api/bulletins", bulletinListResponseSchema, params);

@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/* The visual system of ADR-0016: every value is a CSS variable, light and dark
+   both designed. The OS setting is the default; the toggle sets data-theme. */
+
+@font-face {
+  font-family: "Geist";
+  src: url("../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --hairline: #e7e7e7;
+  --border: #c2c2c2;
+  --text: #191919;
+  --text-secondary: #666666;
+  --accent: #257de0;
+  --critical: #dc3c3d;
+  --high: #f18a59;
+  --medium: #fbb315;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #0b0b0b;
+    --surface: #191919;
+    --hairline: #303030;
+    --border: #474747;
+    --text: #efefef;
+    --text-secondary: #9c9c9c;
+    --accent: #338ced;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #0b0b0b;
+  --surface: #191919;
+  --hairline: #303030;
+  --border: #474747;
+  --text: #efefef;
+  --text-secondary: #9c9c9c;
+  --accent: #338ced;
+  color-scheme: dark;
+}
+
+@theme {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-hairline: var(--hairline);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-critical: var(--critical);
+  --color-high: var(--high);
+  --color-medium: var(--medium);
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --radius-DEFAULT: 6px;
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A visible 2 px focus ring in the accent colour (ADR-0016). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

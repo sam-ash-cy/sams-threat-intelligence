@@ -1,0 +1,48 @@
+import { describe, expect, test } from "bun:test";
+import { act, renderHook } from "@testing-library/react";
+import { useDomInThisFile } from "../test/use-dom-in-this-file.ts";
+import {
+  exportFollowing,
+  followProduct,
+  importFollowing,
+  unfollowProduct,
+  useFollowedProductSlugs,
+} from "./following-store.ts";
+
+useDomInThisFile();
+
+describe("the Following store", () => {
+  test("follows and unfollows, keeping a sorted list without repeats", () => {
+    const { result } = renderHook(() => useFollowedProductSlugs());
+    expect(result.current).toEqual([]);
+    act(() => {
+      followProduct("wordpress");
+      followProduct("php");
+      followProduct("php");
+    });
+    expect(result.current).toEqual(["php", "wordpress"]);
+    act(() => unfollowProduct("php"));
+    expect(result.current).toEqual(["wordpress"]);
+  });
+
+  test("exports a file that imports back", () => {
+    followProduct("php");
+    const file = exportFollowing();
+    localStorage.clear();
+    importFollowing(file);
+    followProduct("laravel");
+    expect(JSON.parse(exportFollowing()).productSlugs).toEqual(["laravel", "php"]);
+  });
+
+  test("refuses a file that is not an export, and keeps the list", () => {
+    followProduct("php");
+    expect(() => importFollowing("not json")).toThrow("not a Following export");
+    expect(() => importFollowing('{"version":1,"productSlugs":["<script>"]}')).toThrow();
+    expect(JSON.parse(exportFollowing()).productSlugs).toEqual(["php"]);
+  });
+
+  test("treats unreadable storage as an empty list", () => {
+    localStorage.setItem("sti.following", "{broken");
+    expect(JSON.parse(exportFollowing()).productSlugs).toEqual([]);
+  });
+});

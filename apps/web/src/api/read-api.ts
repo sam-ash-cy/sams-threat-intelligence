@@ -1,0 +1,37 @@
+import { apiErrorSchema } from "@sti/core";
+import type { z } from "zod";
+
+/** A non-2xx answer from our API, with the contract's error code when it sent one (ADR-0029). */
+export class ApiRequestError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string | null,
+  ) {
+    super(`API answered ${status}`);
+  }
+}
+
+/**
+ * Reads one route of our own API (ADR-0001) and checks the answer against the
+ * contract's zod schema, which also turns ISO date strings into Dates. A
+ * response that does not fit the contract throws, never half-renders (ADR-0022).
+ */
+export async function readApi<T extends z.ZodType>(
+  path: string,
+  schema: T,
+  params?: URLSearchParams,
+): Promise<z.output<T>> {
+  const query = params?.toString();
+  const response = await fetch(query ? `${path}?${query}` : path, {
+    headers: { accept: "application/json" },
+  });
+  if (!response.ok) {
+    const body = apiErrorSchema.safeParse(await response.json().catch(() => null));
+    throw new ApiRequestError(response.status, body.success ? body.data.error.code : null);
+  }
+  return schema.parse(await response.json());
+}
+
+export function isNotFound(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.status === 404;
+}
