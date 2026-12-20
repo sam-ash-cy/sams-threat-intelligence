@@ -82,6 +82,17 @@ describe("checkAdvisoryDraft", () => {
 });
 
 describe("fitAdvisoryDraftToLimits", () => {
+  test("a date past year 9999 becomes unknown", () => {
+    const far = new Date("+010000-01-01T00:00:00Z");
+    const fitted = fitAdvisoryDraftToLimits({
+      ...valid(),
+      publishedAt: far,
+      modifiedAt: far,
+      exploitedAt: far,
+    });
+    expect([fitted.publishedAt, fitted.modifiedAt, fitted.exploitedAt]).toEqual([null, null, null]);
+  });
+
   test("a draft over every limit is trimmed, not lost, and then passes the check", () => {
     const L = ADVISORY_DRAFT_LIMITS;
     const many = <T>(n: number, f: (i: number) => T): T[] =>

@@ -540,6 +540,20 @@ test("unknown /api paths answer with the JSON error", async () => {
   await expectNotFound("/api");
 });
 
+test("only http(s) references reach the page", async () => {
+  const nvd = (await readAdvisoryFixture("nvd-CVE-2024-4577.json")) as {
+    cve: { references: { url: string }[] };
+  };
+  nvd.cve.references.push({ url: "javascript:alert(1)" }, { url: "data:text/html,x" });
+  await db
+    .update(schema.sourceRecords)
+    .set({ payload: nvd })
+    .where(eq(schema.sourceRecords.sourceId, "nvd"));
+  const page = (await get("/api/advisories/CVE-2024-4577")).body as AdvisoryPageResponse;
+  expect(page.references.length).toBeGreaterThan(0);
+  expect(page.references.every((url) => /^https?:\/\//.test(url))).toBe(true);
+});
+
 test("a record its reader cannot read is left out of scores and references", async () => {
   await db
     .update(schema.sourceRecords)

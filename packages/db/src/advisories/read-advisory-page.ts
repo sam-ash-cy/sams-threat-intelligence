@@ -4,6 +4,7 @@ import {
   type AdvisorySourceRecordsResponse,
   type AliasKind,
   type CvssVersion,
+  checkAdvisoryDraft,
   describeIdentifier,
   fitAdvisoryDraftToLimits,
   type Identifier,
@@ -70,7 +71,8 @@ export async function readAdvisoryPage(
     for (const s of draft.scores) {
       scores.push({ sourceId: record.sourceId, ...s, fromCveRecord: s.fromCveRecord === true });
     }
-    for (const url of draft.references) references.add(url);
+    // Shown as links, so only http(s): never `javascript:` or `data:` (ADR-0022).
+    for (const url of draft.references) if (/^https?:\/\//i.test(url)) references.add(url);
   }
 
   return {
@@ -173,7 +175,10 @@ function readDraft(
   if (reader === undefined) return null;
   try {
     const draft = reader.read(record);
-    return draft === null ? null : fitAdvisoryDraftToLimits(draft);
+    // The same fit and check as the rebuild, so a draft it refuses never reaches the page.
+    return draft === null
+      ? null
+      : checkAdvisoryDraft(fitAdvisoryDraftToLimits(draft), record.sourceId);
   } catch {
     return null;
   }

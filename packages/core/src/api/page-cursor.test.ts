@@ -13,7 +13,14 @@ test("a cursor survives the round trip, with or without a published date", () =>
 });
 
 test("anything we did not make is refused", () => {
-  for (const text of ["", "%%%", btoa("not json"), btoa('{"p":null,"i":-1}'), btoa("[]")]) {
+  for (const text of [
+    "",
+    "%%%",
+    btoa("not json"),
+    btoa('{"p":null,"i":-1}'),
+    btoa('{"p":null,"i":3000000000}'),
+    btoa("[]"),
+  ]) {
     expect(decodePageCursor(text)).toBeNull();
   }
 });
