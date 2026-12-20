@@ -24,7 +24,7 @@ All are `GET`, public and read-only (ADR-0015).
 
 ## Advisory filters
 
-`severity` (comma list), `exploited=true`, `category` (slug), `product` (comma list of up to 200 slugs, so the Following view is one request), `source` (Source ID), `publishedFrom` and `publishedTo` (a date or ISO date-time, both inclusive), `q` (words in the title or description, Postgres full-text search, or an exact Alias) and `possible=true`. Filters combine with AND; within a list, any value matches.
+`severity` (comma list), `exploited=true`, `category` (slug), `product` (comma list of up to 200 slugs, so the Following view is one request), `source` (Source ID), `publishedFrom` and `publishedTo` (a UTC date or ISO date-time, both inclusive: `publishedTo=2026-12-10` includes that whole day), `q` (words in the title or description, Postgres full-text search, or an exact Alias) and `possible=true`. Filters combine with AND; within a list, any value matches.
 
 The list shows only Advisories with at least one Match: NVD, the CVE List and GitHub store every vulnerability, not only the Catalog's (ADR-0028). Possible (keyword) Matches neither qualify an Advisory nor appear in its Product chips unless `possible=true` (ADR-0005). `category` and `product` apply to the same Match.
 

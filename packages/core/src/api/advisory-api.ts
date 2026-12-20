@@ -23,9 +23,13 @@ import { pageCursorSchema } from "./page-cursor.ts";
  *   GET /api/advisories/:id/source-records    the raw Source Records it was built from
  */
 
-const dateOrDateTime = z
-  .union([z.iso.date(), z.iso.datetime({ offset: true })])
-  .transform((text) => new Date(text));
+/** A date (`2026-12-01`, UTC) or an ISO date-time; a date alone means its start, or with `endOfDay` its last millisecond. */
+const dateOrDateTime = (endOfDay: boolean) =>
+  z
+    .union([z.iso.date(), z.iso.datetime({ offset: true })])
+    .transform((text) =>
+      endOfDay && text.length === 10 ? new Date(`${text}T23:59:59.999Z`) : new Date(text),
+    );
 
 /** `GET /api/advisories` query. Every filter is optional; together they all apply. */
 export const advisoryListQuerySchema = z.object({
@@ -39,10 +43,10 @@ export const advisoryListQuerySchema = z.object({
   product: commaList(slugSchema, 200).optional(),
   /** Only Advisories built from a record of this Source. */
   source: sourceIdSchema.optional(),
-  /** Published on or after this date (`2026-12-01` or a full ISO date-time). */
-  publishedFrom: dateOrDateTime.optional(),
-  /** Published on or before this date (`2026-12-01` or a full ISO date-time). */
-  publishedTo: dateOrDateTime.optional(),
+  /** Published on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */
+  publishedFrom: dateOrDateTime(false).optional(),
+  /** Published on or before this date (`2026-12-01` includes that whole UTC day) or ISO date-time. */
+  publishedTo: dateOrDateTime(true).optional(),
   /** Words in the title or description, or an exact Alias. */
   q: searchTextSchema.optional(),
   /** `true`: also count possible (keyword) Matches, hidden by default (ADR-0005). */

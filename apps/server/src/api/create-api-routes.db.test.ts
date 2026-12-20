@@ -217,6 +217,7 @@ describe("GET /api/advisories filters", () => {
     ["?category=cms&product=php", []],
     ["?source=nvd", ["CVE-2024-4577"]],
     ["?publishedFrom=2026-12-06&publishedTo=2026-12-31", ["S-2", "S-1"]],
+    ["?publishedFrom=2026-12-10&publishedTo=2026-12-10", ["S-2", "S-1"]],
     ["?publishedTo=2024-06-09T19:52:00Z", ["CVE-2024-4577", "CVE-2021-21263"]],
     ["?q=block%20editors", ["S-1"]],
     ["?q=cve-2024-4577", ["CVE-2024-4577"]],
