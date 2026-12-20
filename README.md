@@ -251,6 +251,8 @@ packages/
 catalog/starter.yaml              the starting Categories and Products, seeded into a new database
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
+docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds
+docs/research/                    research notes: the requested categories and brief, data sources, competitors, and the brief against the plan
 Dockerfile, compose.yaml          run the site and Postgres locally in Docker
 .github/workflows/                CI (tests, Docker site), CodeQL, secret and dependency scans
 ```
@@ -263,6 +265,8 @@ The merge never reads raw payloads. A Source whose records are vulnerabilities a
 
 - [`CONTEXT.md`](CONTEXT.md): the words this project uses, and what each one means.
 - [`docs/adr/`](docs/adr/): the architecture decisions and the reasons for them. Start with 0019 to 0022 for the tooling, database, testing and security foundations.
+- [`docs/roadmap.md`](docs/roadmap.md): what is done, what comes next and what waits for a decision.
+- [`docs/research/`](docs/research/): research behind future decisions, including a code-level review of the website's UI (`ui-architecture-review.md`), such as which Sources can fill each requested Category and how the owner's brief fits the ADRs. Research only; ADRs decide.
 - [`SECURITY.md`](SECURITY.md): how to report a vulnerability.
 
 ## Roadmap

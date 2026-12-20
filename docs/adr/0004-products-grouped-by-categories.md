@@ -1,6 +1,6 @@
 # Watch Products; Categories only group them
 
-Status: Accepted. How the Catalog gets into the database is refined by ADR-0036: the YAML is seeded once, then imported on demand.
+Status: Accepted. How the Catalog gets into the database is refined by ADR-0036: the YAML is seeded once, then imported on demand. "Categories are flat" and "a Category's view is everything attached to its Products" are superseded by ADR-0039: Categories form a tree and have one of four kinds. Products are still what is watched.
 
 The thing being watched is a **Product** (PHP, WordPress, the Elementor plugin, `laravel/framework`), not a Category. A Category is a label that groups Products for browsing, and a Product can sit in several Categories (Laravel is in both "PHP frameworks" and "Web frameworks"). Advisories and Bulletins attach to Products; a Category's view is everything attached to its Products. Categories are flat, with no nesting.
 

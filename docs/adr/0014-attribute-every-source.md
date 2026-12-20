@@ -1,5 +1,7 @@
 # Show where every piece of data came from, and follow each Source's terms
 
+Status: Accepted. Refined by ADR-0043: each Source records its terms as data, and the About page is built from them.
+
 The site will be public (ADR-0015), so it republishes other organisations' data and must meet their terms. Every Advisory page lists the Sources it was built from, with a link to each original record. An About page lists every Source with its terms. The specific obligations known so far:
 
 - **NVD:** its Terms of Use ask apps using the API to show, prominently, that they use the NVD API but are not endorsed or certified by NVD. The notice goes in the site footer. The NVD name must not be used to imply endorsement.

@@ -66,6 +66,42 @@ _Avoid_: Hit, mapping
 A post from a vendor or project feed, such as a release announcement, attached to the Product whose feed it came from. It is not an Advisory and has no severity.
 _Avoid_: News, post, article
 
+**Category kind**:
+What fills a Category's main list: its Products, a saved Advisory filter, its own feeds, or curated directory text and links (ADR-0039). Planned.
+_Avoid_: Type, template
+
+**Section**:
+A top-level Category shown in the navigation sidebar (ADR-0040). Planned.
+_Avoid_: Division, menu
+
+**Release**:
+A published version of a Product, with its date and link, as a Source states it (ADR-0045). Planned.
+_Avoid_: Update, build
+
+**Lifecycle**:
+A Product's release cycles and their support and end-of-life dates, as a Source states them (ADR-0045). Planned.
+_Avoid_: Support status, EOL on its own
+
+**Fix**:
+The version or vendor instruction that a Source says resolves an Advisory. Never inferred from the latest Release (ADR-0045).
+_Avoid_: Patch (a Patch is a reference type, ADR-0033), solution
+
+**Weakness**:
+The CWE type an Advisory is classified under (ADR-0044). Planned.
+_Avoid_: Vulnerability type, category
+
+**Fix-first tier**:
+Where an Advisory ranks in "Fix this first", with the reasons shown (ADR-0047). Planned.
+_Avoid_: Risk score, priority score
+
+**Terms**:
+What a Source allows us to store, show and reuse, recorded with the Source (ADR-0043). Planned.
+_Avoid_: Licence on its own, compliance
+
+**Threat profile**:
+A reference page for a threat actor, malware family, tool, campaign or technique, built from sources such as ATT&CK (ADR-0052). Planned.
+_Avoid_: Threat, actor database
+
 **Exploited**:
 Describes an Advisory listed in CISA's Known Exploited Vulnerabilities catalog.
 _Avoid_: Active, critical, zero-day
