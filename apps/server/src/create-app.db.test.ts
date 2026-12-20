@@ -1,4 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { DbHandle } from "@sti/db";
 import { loadCatalog } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
@@ -7,18 +10,56 @@ import { createApp } from "./create-app.ts";
 
 let handle: DbHandle;
 let app: ReturnType<typeof createApp>;
+let websiteDir: string;
 
 beforeAll(async () => {
   handle = await createTestDb();
-  app = createApp(handle.db);
+  // A stand-in for apps/web/dist, so these tests do not need a website build.
+  websiteDir = await mkdtemp(join(tmpdir(), "sti-website-"));
+  await mkdir(join(websiteDir, "assets"));
+  await writeFile(join(websiteDir, "index.html"), "<!doctype html><title>Threat Intel</title>");
+  await writeFile(join(websiteDir, "assets", "app-abc123.js"), "console.log(1)");
+  app = createApp(handle.db, { websiteDir });
 });
-afterAll(() => handle.close());
+afterAll(async () => {
+  await handle.close();
+  await rm(websiteDir, { recursive: true });
+});
 
-describe("with an empty Catalog", () => {
-  test("the page says how to load one", async () => {
-    const res = await app.request("/");
-    expect(res.status).toBe(200);
-    expect(await res.text()).toContain("bun run catalog:load");
+describe("the website", () => {
+  test("every page path gets index.html, re-checked each time", async () => {
+    for (const path of ["/", "/products/php", "/advisories/CVE-2026-00001"]) {
+      const res = await app.request(path);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("cache-control")).toBe("no-cache");
+      expect(await res.text()).toContain("<title>Threat Intel</title>");
+    }
+  });
+
+  test("hashed assets are served and cached for a year; a missing one is a 404", async () => {
+    const asset = await app.request("/assets/app-abc123.js");
+    expect(asset.status).toBe(200);
+    expect(asset.headers.get("content-type")).toContain("javascript");
+    expect(asset.headers.get("cache-control")).toContain("immutable");
+    expect((await app.request("/assets/missing.js")).status).toBe(404);
+  });
+
+  test("never serves files outside its folder", async () => {
+    const res = await app.request("/../package.json");
+    expect(await res.text()).not.toContain('"name"');
+  });
+
+  test("an unknown /api path is the API's JSON 404, never the website", async () => {
+    const res = await app.request("/api/nothing-here");
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({ error: { code: "not-found" } });
+  });
+
+  test("says how to build it when it is not built", async () => {
+    const unbuilt = createApp(handle.db, { websiteDir: join(websiteDir, "missing") });
+    const res = await unbuilt.request("/");
+    expect(res.status).toBe(503);
+    expect(await res.text()).toContain("bun run web:build");
   });
 });
 
@@ -58,32 +99,21 @@ describe("with a loaded Catalog", () => {
     expect(body.categories[1]?.products).toEqual([]);
   });
 
-  test("GET / shows the Catalog and escapes catalog text", async () => {
-    const page = await (await app.request("/")).text();
-    expect(page).toContain("<li>WordPress</li>");
-    expect(page).toContain("No Products yet.");
-    expect(page).toContain("&lt;script&gt;");
-    expect(page).not.toContain("<script>alert(1)</script>");
-  });
-
   test("every response carries strict security headers", async () => {
     const res = await app.request("/");
-    expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
+    const csp = res.headers.get("content-security-policy");
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("script-src 'self'");
+    expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
   });
 });
 
 describe("errors", () => {
-  test("an unknown page is a plain 404", async () => {
-    const res = await app.request("/no-such-page");
-    expect(res.status).toBe(404);
-    expect(await res.text()).toBe("Not found");
-  });
-
   test("a failing database gives a bare 500: JSON under /api, text elsewhere", async () => {
     const broken = await createTestDb();
-    const brokenApp = createApp(broken.db);
+    const brokenApp = createApp(broken.db, { websiteDir });
     await broken.close();
     const quiet = console.error;
     console.error = () => {};
@@ -93,7 +123,7 @@ describe("errors", () => {
       expect(await api.json()).toEqual({
         error: { code: "internal-error", message: "Internal server error." },
       });
-      const page = await brokenApp.request("/");
+      const page = await brokenApp.request("/health");
       expect(page.status).toBe(500);
       expect(await page.text()).toBe("Internal server error");
     } finally {

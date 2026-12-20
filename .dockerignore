@@ -11,3 +11,5 @@ docs
 *.pem
 *.key
 **/*.test.ts
+**/*.test.tsx
+**/dist

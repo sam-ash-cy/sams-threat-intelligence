@@ -27,7 +27,8 @@ describe("the header search", () => {
     fireEvent.keyDown(document, { key: "k", metaKey: true });
     const box = await app.findByPlaceholderText("Product, Category or CVE ID…");
     typeInto(box, "CVE-2026-00001");
-    await app.findByText("Memory corruption");
+    const hit = (await app.findByText("Memory corruption")).closest("[cmdk-item]");
+    await waitFor(() => expect(hit?.getAttribute("aria-selected")).toBe("true"));
     expect(app.requests).toContain("/api/search?q=CVE-2026-00001");
     fireEvent.keyDown(box, { key: "Enter" });
     await waitFor(() =>
