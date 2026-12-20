@@ -1,0 +1,61 @@
+import type { Catalog, Category, Identifier, Product } from "@sti/core";
+import { asc } from "drizzle-orm";
+import type { Database } from "../open-db.ts";
+import { categories, identifiers, productCategories, productFeeds, products } from "../schema.ts";
+
+/** True when the database holds no Category and no Product yet, so it can be seeded. */
+export async function catalogIsEmpty(db: Database): Promise<boolean> {
+  const [category] = await db.select({ id: categories.id }).from(categories).limit(1);
+  const [product] = await db.select({ id: products.id }).from(products).limit(1);
+  return category === undefined && product === undefined;
+}
+
+/**
+ * Reads the whole Catalog from the database, its source of truth (ADR-0017),
+ * for export. Categories and Products are sorted by name, the rest by ID.
+ */
+export async function readCatalogFromDb(db: Database): Promise<Catalog> {
+  const categoryRows = await db.select().from(categories).orderBy(asc(categories.name));
+  const productRows = await db.select().from(products).orderBy(asc(products.name));
+  const slugOfCategory = new Map(categoryRows.map((c) => [c.id, c.slug]));
+
+  const byProduct = new Map(
+    productRows.map((p) => [
+      p.id,
+      { categories: [] as string[], identifiers: [] as Identifier[], feeds: [] as string[] },
+    ]),
+  );
+  const links = await db
+    .select()
+    .from(productCategories)
+    .orderBy(asc(productCategories.productId), asc(productCategories.categoryId));
+  for (const link of links) {
+    const slug = slugOfCategory.get(link.categoryId);
+    if (slug !== undefined) byProduct.get(link.productId)?.categories.push(slug);
+  }
+  for (const row of await db.select().from(identifiers).orderBy(asc(identifiers.id))) {
+    // `data` is the Identifier as written, without its kind (load-catalog-into-db.ts).
+    const identifier = { kind: row.kind, ...(row.data as object) } as Identifier;
+    byProduct.get(row.productId)?.identifiers.push(identifier);
+  }
+  for (const feed of await db.select().from(productFeeds).orderBy(asc(productFeeds.id))) {
+    byProduct.get(feed.productId)?.feeds.push(feed.url);
+  }
+
+  return {
+    categories: categoryRows.map(
+      (c): Category => ({
+        slug: c.slug,
+        name: c.name,
+        watchAll: c.watchAll as Category["watchAll"],
+      }),
+    ),
+    products: productRows.map(
+      (p): Product => ({
+        slug: p.slug,
+        name: p.name,
+        ...(byProduct.get(p.id) as Omit<Product, "slug" | "name">),
+      }),
+    ),
+  };
+}

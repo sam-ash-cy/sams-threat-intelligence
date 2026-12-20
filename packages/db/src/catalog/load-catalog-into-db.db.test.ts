@@ -60,6 +60,7 @@ describe("loading the starter catalog", () => {
     expect(summary).toEqual({
       categories: { created: 0, updated: 0, unchanged: 4 },
       products: { created: 0, updated: 0, unchanged: 5 },
+      productsFoundByIdentifiers: 0,
       identifiers: { added: 0, removed: 0 },
       feeds: { added: 0, removed: 0 },
       links: { added: 0, removed: 0 },
@@ -148,20 +149,68 @@ describe("loading an edited catalog", () => {
     expect(rows.feeds.map((f) => f.productId)).toEqual([b?.id as number]);
   });
 
-  test("refuses an Identifier owned by a Product that is not in the file", async () => {
+  test("finds a Product by its Identifiers when the file gives it a new slug", async () => {
     await loadCatalog(
       db,
       aCatalog()
         .withProduct(aProduct().named("A").withIdentifier(cpe("cpe:2.3:a:x:x")))
         .build(),
     );
-    const other: Catalog = aCatalog()
-      .withProduct(aProduct().named("B").withIdentifier(cpe("cpe:2.3:a:x:x")))
+    const before = await snapshot();
+    const again = aCatalog()
+      .withProduct(aProduct().named("B").withIdentifier(cpe("cpe:2.3:a:x:x"), githubRepo("x/x")))
       .build();
-    expect(loadCatalog(db, other)).rejects.toThrow(
-      'cpe cpe:2.3:a:x:x on Product "B": already belongs to Product "A" in the database',
+    const summary = await loadCatalog(db, again);
+    expect(summary.products).toEqual({ created: 0, updated: 1, unchanged: 0 });
+    expect(summary.productsFoundByIdentifiers).toBe(1);
+    const rows = await snapshot();
+    // Same row and slug, so links and Following keep working; the name is the file's.
+    expect(rows.products.map((p) => [p.id, p.slug, p.name])).toEqual([
+      [before.products[0]?.id as number, "a", "B"],
+    ]);
+    expect(rows.identifiers[0]).toEqual(before.identifiers[0] as never);
+    expect(rows.identifiers).toHaveLength(2);
+
+    // Imported again: nothing changes.
+    await loadCatalog(db, again);
+    expect(await snapshot()).toEqual(rows);
+  });
+
+  test("refuses a Product whose Identifiers belong to two Products, and changes nothing", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withProduct(aProduct().named("A").withIdentifier(cpe("cpe:2.3:a:x:x")))
+        .withProduct(aProduct().named("B").withIdentifier(cpe("cpe:2.3:a:y:y")))
+        .build(),
     );
-    expect(loadCatalog(db, other)).rejects.toBeInstanceOf(CatalogConflictError);
+    const before = await snapshot();
+    const both: Catalog = aCatalog()
+      .withProduct(aProduct().named("C").withIdentifier(cpe("cpe:2.3:a:x:x"), cpe("cpe:2.3:a:y:y")))
+      .build();
+    await expect(loadCatalog(db, both)).rejects.toBeInstanceOf(CatalogConflictError);
+    await expect(loadCatalog(db, both)).rejects.toThrow(/belong to 2 Products/);
+    expect(await snapshot()).toEqual(before);
+  });
+
+  test("refuses two file Products that both have Identifiers of one Product", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withProduct(
+          aProduct().named("A").withIdentifier(cpe("cpe:2.3:a:x:x"), cpe("cpe:2.3:a:y:y")),
+        )
+        .build(),
+    );
+    await expect(
+      loadCatalog(
+        db,
+        aCatalog()
+          .withProduct(aProduct().named("B").withIdentifier(cpe("cpe:2.3:a:x:x")))
+          .withProduct(aProduct().named("C").withIdentifier(cpe("cpe:2.3:a:y:y")))
+          .build(),
+      ),
+    ).rejects.toThrow('Products "B" and "C" both have Identifiers of Product "a"');
   });
 
   test("refuses a feed owned by a Product that is not in the file, and changes nothing", async () => {

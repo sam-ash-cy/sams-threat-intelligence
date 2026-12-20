@@ -19,7 +19,7 @@ A Category marked to watch every WordPress plugin or theme, not only those its P
 _Avoid_: Wildcard, catch-all
 
 **Catalog**:
-The full set of Products and Categories being watched.
+The full set of Products and Categories being watched. It lives in the database; catalog YAML files are only for import and export.
 _Avoid_: Watchlist, config
 
 **Identifier**:

@@ -26,7 +26,7 @@ bun run site:down   # stop it; the data is kept for next time
 
 Run `bun run site:up` again after changing code: it rebuilds the image. The site is only reachable from your own machine.
 
-**Without Docker (fastest while coding).** `bun run dev` loads the starter catalog into PGlite and serves on http://localhost:3000, restarting whenever you save a file. It serves the website from `apps/web/dist`, so run `bun run web:build` once first; or, while working on the website, run `bun run web:dev` beside it and open http://localhost:5173 for live reload.
+**Without Docker (fastest while coding).** `bun run dev` seeds the starter catalog into an empty PGlite database and serves on http://localhost:3000, restarting whenever you save a file. It serves the website from `apps/web/dist`, so run `bun run web:build` once first; or, while working on the website, run `bun run web:dev` beside it and open http://localhost:5173 for live reload.
 
 What you will see: the website (ADR-0016) with Latest, Categories, Products, Advisories, Following and About, reading the public API under `/api` (ADR-0029), and `/health`. Advisories appear once Sources have synced.
 
@@ -34,30 +34,31 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 
 ## Commands
 
-| Command                         | What it does                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| `bun run setup`                 | Install with the frozen lockfile and load the starter catalog                        |
-| `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save          |
-| `bun run web:dev`               | Run the website with live reload on http://localhost:5173, using `bun run dev`'s API |
-| `bun run web:build`             | Build the website into apps/web/dist, which `bun run dev` then serves                |
-| `bun run site:up` / `site:down` | Start / stop the site and Postgres in Docker on http://localhost:3000                |
-| `bun run site:logs`             | Follow the Docker site's output                                                      |
-| `bun run check`                 | Lint + typecheck + all tests (what CI checks)                                        |
-| `bun run lint` / `lint:fix`     | Biome lint and format check / apply fixes                                            |
-| `bun run typecheck`             | `tsc --noEmit` for every package                                                     |
-| `bun test`                      | All tests. Add `--parallel` to use every core                                        |
-| `bun run test:unit` / `test:db` | Only unit tests / only `*.db.test.ts`                                                |
-| `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`   |
-| `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                |
-| `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                   |
-| `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first      |
-| `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)    |
-| `bun run db:migrate`            | Apply migrations to the configured database                                          |
-| `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration                 |
-| `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                          |
-| `bun run pg:up` / `pg:down`     | Start / stop an optional local Postgres server (Docker Compose)                      |
-| `bun run test:pg`               | Run the DB tests' Postgres-server checks against it                                  |
-| `bun run pg:psql`               | Open `psql` in that server                                                           |
+| Command                         | What it does                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `bun run setup`                 | Install with the frozen lockfile and load the starter catalog                                                |
+| `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save                                  |
+| `bun run web:dev`               | Run the website with live reload on http://localhost:5173, using `bun run dev`'s API                         |
+| `bun run web:build`             | Build the website into apps/web/dist, which `bun run dev` then serves                                        |
+| `bun run site:up` / `site:down` | Start / stop the site and Postgres in Docker on http://localhost:3000                                        |
+| `bun run site:logs`             | Follow the Docker site's output                                                                              |
+| `bun run check`                 | Lint + typecheck + all tests (what CI checks)                                                                |
+| `bun run lint` / `lint:fix`     | Biome lint and format check / apply fixes                                                                    |
+| `bun run typecheck`             | `tsc --noEmit` for every package                                                                             |
+| `bun test`                      | All tests. Add `--parallel` to use every core                                                                |
+| `bun run test:unit` / `test:db` | Only unit tests / only `*.db.test.ts`                                                                        |
+| `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`                           |
+| `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                                        |
+| `bun run catalog:load [file]`   | Validate a catalog file and import it into the database (idempotent; `--if-empty` seeds a new database only) |
+| `bun run catalog:export [file]` | Write the Catalog in the database to a catalog YAML file (default `catalog/export.yaml`)                     |
+| `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first                              |
+| `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)                            |
+| `bun run db:migrate`            | Apply migrations to the configured database                                                                  |
+| `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration                                         |
+| `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                                                  |
+| `bun run pg:up` / `pg:down`     | Start / stop an optional local Postgres server (Docker Compose)                                              |
+| `bun run test:pg`               | Run the DB tests' Postgres-server checks against it                                                          |
+| `bun run pg:psql`               | Open `psql` in that server                                                                                   |
 
 ### Using a real Postgres server locally
 
@@ -194,7 +195,9 @@ packages/
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
-    src/catalog/load-catalog-into-db.ts   saves a Catalog into the database (safe to repeat)
+    src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
+    src/catalog/read-catalog-from-db.ts   reads the whole Catalog back from the database, and whether it is empty
+    src/catalog/format-catalog-yaml.ts    writes a Catalog as catalog YAML, for `catalog:export`
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
@@ -217,7 +220,7 @@ packages/
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
-    src/cli/                        the `db:migrate` and `catalog:load` commands
+    src/cli/                        the `db:migrate`, `catalog:load` and `catalog:export` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)
     src/create-sync-runner.ts       runs one Source's Sync, or many where one failing never stops the rest
@@ -244,7 +247,7 @@ packages/
     src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
     src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
 
-catalog/starter.yaml              the starting Categories and Products
+catalog/starter.yaml              the starting Categories and Products, seeded into a new database
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
 Dockerfile, compose.yaml          run the site and Postgres locally in Docker

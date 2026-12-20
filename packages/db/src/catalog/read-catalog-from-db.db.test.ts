@@ -1,0 +1,68 @@
+import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import {
+  aCatalog,
+  aCategory,
+  aProduct,
+  cveName,
+  keyword,
+  pkg,
+  wordpressPlugin,
+} from "@sti/testing";
+import { sql } from "drizzle-orm";
+import type { Database } from "../open-db.ts";
+import { createTestDb } from "../test-database.ts";
+import { formatCatalogYaml } from "./format-catalog-yaml.ts";
+import { loadCatalog } from "./load-catalog-into-db.ts";
+import { parseCatalogYaml, readCatalogFile } from "./read-catalog-file.ts";
+import { catalogIsEmpty, readCatalogFromDb } from "./read-catalog-from-db.ts";
+
+const handle = await createTestDb();
+const db: Database = handle.db;
+afterAll(() => handle.close());
+
+beforeEach(async () => {
+  await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
+});
+
+const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
+
+describe("exporting the Catalog from the database", () => {
+  test("is empty until something is loaded", async () => {
+    expect(await catalogIsEmpty(db)).toBe(true);
+    await loadCatalog(db, aCatalog().withCategory(aCategory().named("CMS")).build());
+    expect(await catalogIsEmpty(db)).toBe(false);
+  });
+
+  test("the starter catalog exports to YAML that reads back the same and loads unchanged", async () => {
+    const starter = await readCatalogFile(STARTER);
+    await loadCatalog(db, starter);
+    const fromDb = await readCatalogFromDb(db);
+    const byName = <T extends { name: string }>(list: readonly T[]) =>
+      [...list].sort((a, b) => a.name.localeCompare(b.name));
+    expect(byName(fromDb.products)).toEqual(byName(starter.products));
+    expect(byName(fromDb.categories)).toEqual(byName(starter.categories));
+
+    const exported = parseCatalogYaml(formatCatalogYaml(fromDb));
+    expect(exported).toEqual(fromDb);
+    const summary = await loadCatalog(db, exported);
+    expect(summary.products).toEqual({ created: 0, updated: 0, unchanged: 5 });
+    expect(summary.identifiers).toEqual({ added: 0, removed: 0 });
+  });
+
+  test("keeps keywords, watch-all and names YAML would misread", async () => {
+    const catalog = aCatalog()
+      .withCategory(
+        aCategory().named("Plugins: #1").withSlug("plugins").watchingAll("wordpress-plugin"),
+      )
+      .withProduct(
+        aProduct().named("yes").inCategories("plugins").withIdentifier(wordpressPlugin("yes")),
+        aProduct().named("Odd: 'name' #x").withIdentifier(keyword("null"), keyword("- dash")),
+        aProduct().named("123").withIdentifier(pkg("npm", "@a/b"), cveName("Ven: dor", "P#")),
+      )
+      .build();
+    await loadCatalog(db, catalog);
+    const fromDb = await readCatalogFromDb(db);
+    expect(parseCatalogYaml(formatCatalogYaml(fromDb))).toEqual(fromDb);
+    expect(fromDb.categories[0]?.watchAll).toEqual(["wordpress-plugin"]);
+  });
+});

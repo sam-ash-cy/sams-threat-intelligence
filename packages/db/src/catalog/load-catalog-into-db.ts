@@ -9,11 +9,14 @@ import { categories, identifiers, productCategories, productFeeds, products } fr
  * Writes a Catalog into the database (ADR-0004). Idempotent: loading the same
  * Catalog twice leaves every row, ID and timestamp as it was.
  *
- * Categories and Products are upserted by slug. Each loaded Product's
- * Categories, Identifiers and feeds are made to equal the file: new ones are
- * added, removed ones deleted, unchanged ones untouched (so the IDs that
- * Matches point at stay stable). Products and Categories missing from the file
- * are left alone; pruning is a deliberate Admin action for a later wave.
+ * Categories are upserted by slug. A Product is found by its slug, or else by
+ * its exact or name Identifiers (ADR-0017, ADR-0036): a file entry with a new
+ * slug whose Identifiers belong to a Product the file does not name updates
+ * that Product, which keeps its slug. Each loaded Product's Categories,
+ * Identifiers and feeds are made to equal the file: new ones are added,
+ * removed ones deleted, unchanged ones untouched (so the IDs that Matches point
+ * at stay stable). Products and Categories missing from the file are left
+ * alone; pruning is a deliberate Admin action for a later wave.
  */
 
 export interface LoadCounts {
@@ -25,6 +28,8 @@ export interface LoadCounts {
 export interface LoadSummary {
   readonly categories: LoadCounts;
   readonly products: LoadCounts;
+  /** Products found by their Identifiers rather than their slug. */
+  readonly productsFoundByIdentifiers: number;
   readonly identifiers: { readonly added: number; readonly removed: number };
   readonly feeds: { readonly added: number; readonly removed: number };
   readonly links: { readonly added: number; readonly removed: number };
@@ -77,12 +82,80 @@ function identifierData(identifier: Identifier): Record<string, string> {
   return data;
 }
 
-export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadSummary> {
+/**
+ * Gives each file Product whose slug is not in the database the slug of the
+ * Product that already owns its exact or name Identifiers, so importing a file
+ * again updates Products instead of duplicating them (ADR-0017). A Product the
+ * file also names by slug is not taken over: the file is moving Identifiers
+ * between its own Products.
+ */
+async function findProductsByIdentifiers(
+  tx: Database,
+  catalog: Catalog,
+): Promise<{ catalog: Catalog; found: number }> {
+  const fileSlugs = new Set(catalog.products.map((p) => p.slug));
+  const known = new Set(
+    (
+      await inSlices([...fileSlugs], KEYS_PER_LOOKUP, (slugs) =>
+        tx.select({ slug: products.slug }).from(products).where(inArray(products.slug, slugs)),
+      )
+    ).map((r) => r.slug),
+  );
+  const unknown = catalog.products.filter((p) => !known.has(p.slug));
+  const values = [
+    ...new Set(
+      unknown.flatMap((p) =>
+        p.identifiers.filter((i) => i.kind !== "keyword").map((i) => identifierKey(i)),
+      ),
+    ),
+  ];
+  if (values.length === 0) return { catalog, found: 0 };
+  const owned = await inSlices(values, KEYS_PER_LOOKUP, (slice) =>
+    tx
+      .select({ kind: identifiers.kind, value: identifiers.value, slug: products.slug })
+      .from(identifiers)
+      .innerJoin(products, eq(products.id, identifiers.productId))
+      .where(and(ne(identifiers.kind, "keyword"), inArray(identifiers.value, slice))),
+  );
+  const ownerSlug = new Map(owned.map((o) => [keyOf(o.kind, o.value), o.slug]));
+
+  const takenBy = new Map<string, string>();
+  let found = 0;
+  const resolved = catalog.products.map((product) => {
+    if (known.has(product.slug)) return product;
+    const owners = new Set<string>();
+    for (const identifier of product.identifiers) {
+      const owner = ownerSlug.get(keyOf(identifier.kind, identifierKey(identifier)));
+      if (owner !== undefined && !fileSlugs.has(owner)) owners.add(owner);
+    }
+    if (owners.size === 0) return product;
+    if (owners.size > 1) {
+      throw new CatalogConflictError(
+        `Product "${product.name}": its Identifiers belong to ${owners.size} Products in the database ` +
+          `(${[...owners].map((o) => `"${o}"`).join(", ")}); give it the slug of the one it is`,
+      );
+    }
+    const slug = [...owners][0] as string;
+    const earlier = takenBy.get(slug);
+    if (earlier !== undefined) {
+      throw new CatalogConflictError(
+        `Products "${earlier}" and "${product.name}" both have Identifiers of Product "${slug}" in the database`,
+      );
+    }
+    takenBy.set(slug, product.name);
+    found++;
+    return { ...product, slug };
+  });
+  return { catalog: { ...catalog, products: resolved }, found };
+}
+
+export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
   return db.transaction(async (tx) => {
     // First, before any row lock: a rebuild batch running now finishes, and
     // none starts until this Catalog is committed (ADR-0035).
     await lockRebuild(tx);
     const now = new Date();
+    const { catalog, found } = await findProductsByIdentifiers(tx, file);
 
     // Category names are unique too. A name already held under another slug
     // (a changed slug, or two names swapped) cannot be upserted by slug.
@@ -134,6 +207,7 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     const summary = {
       categories: counts(catalog.categories.length, categoryRows),
       products: counts(catalog.products.length, productRows),
+      productsFoundByIdentifiers: found,
       identifiers: { added: 0, removed: 0 },
       feeds: { added: 0, removed: 0 },
       links: { added: 0, removed: 0 },
