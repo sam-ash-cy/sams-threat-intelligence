@@ -16,6 +16,7 @@ import {
   searchResponseSchema,
   slugSchema,
   sourceListResponseSchema,
+  sourcesCoveringProduct,
   statsQuerySchema,
   statsResponseSchema,
 } from "@sti/core";
@@ -116,7 +117,22 @@ export function createApiRoutes(
 
   api.get("/products/:slug", async (c) => {
     const page = await readProductPage(db, readParam(c, "slug", slugSchema));
-    return page === null ? notFound(c) : c.json(productPageResponseSchema.encode(page));
+    if (page === null) return notFound(c);
+    const [sources, health] = await Promise.all([readSourcesToRun(db), readSourceHealth(db)]);
+    const healthById = new Map(health.map((h) => [h.sourceId, h]));
+    const coverage = sourcesCoveringProduct(page, sources).map(({ source, matchesOn }) => {
+      const h = healthById.get(source.id);
+      return {
+        sourceId: source.id,
+        name: source.attribution.name,
+        matchesOn,
+        status: h?.status ?? null,
+        lastAttemptAt: h?.lastAttemptAt ?? null,
+        lastSuccessAt: h?.lastSuccessAt ?? null,
+        lastError: h?.lastError ?? null,
+      };
+    });
+    return c.json(productPageResponseSchema.encode({ ...page, coverage }));
   });
 
   api.get("/search", async (c) => {

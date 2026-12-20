@@ -58,5 +58,6 @@ export * from "./sources/parse-retry-after.ts";
 export * from "./sources/source.ts";
 export * from "./sources/source-fetch-error.ts";
 export * from "./sources/source-rate-limiter.ts";
+export * from "./sources/sources-covering-product.ts";
 export * from "./sources/summarize-sync-error.ts";
 export * from "./sources/sync-clock.ts";

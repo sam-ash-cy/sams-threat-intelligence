@@ -140,6 +140,7 @@ export const githubAdvisoriesSource: Source = {
   allowedHosts: [GITHUB_API_HOST],
   // Hourly at most, so a keyless Sync always starts with a fresh hour of requests.
   syncIntervalMinutes: 60,
+  matchesOn: ["package", "github-repo", "keyword"],
   attribution: {
     name: "GitHub Advisory Database",
     homepage: "https://github.com/advisories",

@@ -43,11 +43,14 @@ export async function readCategoryPage(
   return { slug: category.slug, name: category.name, products: items };
 }
 
-/** One Product with its Categories, Identifiers and feeds, or null when there is none. */
+/**
+ * One Product with its Categories, Identifiers and feeds, or null when there
+ * is none. Its Coverage needs the Source definitions, so the caller adds it.
+ */
 export async function readProductPage(
   db: Database,
   slug: string,
-): Promise<ProductPageResponse | null> {
+): Promise<Omit<ProductPageResponse, "coverage"> | null> {
   const [product] = await db
     .select({ id: products.id, slug: products.slug, name: products.name })
     .from(products)

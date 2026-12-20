@@ -98,7 +98,7 @@ apps/
     src/pages/following-page.tsx    /following: the followed Products, export/import, and their Advisories
     src/pages/categories-page.tsx   /categories: every Category as a card
     src/pages/category-page.tsx     /categories/:slug: Product chips, Advisories and Bulletins tabs
-    src/pages/product-page.tsx      /products/:slug: header, Follow, Advisories, Bulletins and Coverage tabs
+    src/pages/product-page.tsx      /products/:slug: header, Follow, Advisories, Bulletins and Coverage (its Sources and their health) tabs
     src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory
@@ -137,7 +137,7 @@ packages/
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
-      catalog-api.ts                  the Category list and page, the Product page
+      catalog-api.ts                  the Category list and page, the Product page with its Coverage
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
@@ -152,6 +152,7 @@ packages/
       is-public-ip-address.ts         refuses private, loopback, link-local and metadata IP addresses
     src/sources/                    the Source interface and the fetch layer every adapter uses (ADR-0013, ADR-0023)
       source.ts                       Source, its cursor, attribution and key header; checkSourceDefinition
+      sources-covering-product.ts     which Sources can report on a Product, from each Source's `matchesOn` (ADR-0032)
       fetch-with-ssrf-guard.ts        fetches with SSRF checks on every redirect, a timeout and a size limit
       conditional-fetch.ts            adds rate limits, retries, Retry-After, ETag/Last-Modified and the key
       source-rate-limiter.ts          keeps one Source within its requests-per-window limit

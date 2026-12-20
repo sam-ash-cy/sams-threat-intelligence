@@ -160,6 +160,8 @@ export const wordfenceSource: Source = {
   // 100+ MB in one response: give it time on an ordinary connection.
   timeoutMs: 10 * 60_000,
   syncIntervalMinutes: 24 * 60,
+  // shortcut: leaves out the WordPress core CPE it also keeps; add a narrower rule if core needs it.
+  matchesOn: ["wordpress-plugin", "wordpress-theme"],
   attribution: {
     name: "Wordfence Intelligence",
     homepage: "https://www.wordfence.com/threat-intel/",
