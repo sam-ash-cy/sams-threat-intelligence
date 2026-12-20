@@ -23,3 +23,6 @@ junit*.xml
 # Claude Code: agent worktrees and personal settings
 .claude/worktrees/
 .claude/settings.local.json
+
+# `bun run catalog:export` writes here by default.
+catalog/export.yaml

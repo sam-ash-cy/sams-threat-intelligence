@@ -2,8 +2,11 @@
 
 The Categories and Products to watch. There is one shared Catalog, curated by the Admin (ADR-0015).
 
-- **Testing phase:** these YAML files are the source of truth, and are loaded into the database when the server starts (ADR-0004). `starter.yaml` is the small set used for testing.
-- **Scale phase, before the public MVP (ADR-0031):** the database becomes the source of truth, and these files become a format for bulk import and export (ADR-0017). Importing a file again is safe, because Products are keyed by their Identifiers.
+The database is the source of truth (ADR-0017, ADR-0036). These YAML files are the format for bulk import and export:
+
+- `bun run catalog:load [file]` imports a file. Importing it again is safe: a Product is found by its slug, or else by its exact or name Identifiers, and updated instead of duplicated. A Product found by its Identifiers keeps the slug it has in the database.
+- `bun run catalog:export [file]` writes the database's Catalog as one file.
+- `starter.yaml` is the small set used for testing. The server seeds it only into an empty database (`--if-empty`), so a restart never overwrites the Catalog.
 
 ## Identifier kinds (ADR-0005)
 

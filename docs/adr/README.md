@@ -33,6 +33,8 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 - [0032](0032-product-names-by-slug.md) Product names by slug for the Following list (refines 0029)
 - [0033](0033-typed-references.md) Each reference is an Advisory, Patch, Exploit or Other link, from the Source's own labels (refines 0016, 0026)
 - [0034](0034-product-source-coverage.md) Each Product's Coverage comes from our own Source definitions (refines 0005, 0016, 0029)
+- [0035](0035-catalog-load-and-kev-list-mark-merging.md) A Catalog load marks records pending; the KEV list is marked merged with its batch (refines 0028)
+- [0036](0036-catalog-in-the-database-seeded-once.md) The database holds the Catalog: YAML is seeded once, imported by slug or Identifiers, and exported (refines 0004, 0017)
 
 ## Scale phase (thousands of Products, before the public MVP)
 

@@ -42,5 +42,6 @@ EXPOSE 3000
 HEALTHCHECK --interval=5s --timeout=3s --retries=20 \
   CMD ["bun", "-e", "const r = await fetch('http://127.0.0.1:3000/health'); process.exit(r.ok ? 0 : 1)"]
 
-# Load the starter Catalog (applies migrations first; safe to repeat), then serve.
-CMD ["sh", "-c", "bun packages/db/src/cli/load-catalog.ts && exec bun apps/server/src/start-server.ts"]
+# Seed the starter Catalog into a new database only (applies migrations first):
+# after that the database is the Catalog's source of truth (ADR-0036). Then serve.
+CMD ["sh", "-c", "bun packages/db/src/cli/load-catalog.ts --if-empty && exec bun apps/server/src/start-server.ts"]
