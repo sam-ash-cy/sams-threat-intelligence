@@ -6,6 +6,8 @@ import {
   type PublishedWindow,
   selectedSeverities,
 } from "../filters/advisory-filters.ts";
+import { Checkbox } from "./checkbox.tsx";
+import { Select } from "./select.tsx";
 
 const SEVERITY_LABELS: Record<Severity, string> = {
   critical: "Critical",
@@ -39,34 +41,32 @@ export function FilterSidebar({
       <fieldset>
         <legend className="mb-1 font-medium">Severity</legend>
         {SEVERITIES.map((severity) => (
-          <label key={severity} className="flex min-h-6 items-center gap-2">
-            <input
-              type="checkbox"
-              checked={severities.includes(severity)}
-              onChange={(event) => {
-                const next = event.target.checked
-                  ? [...severities, severity]
-                  : severities.filter((s) => s !== severity);
-                set({ severity: next.length > 0 ? next.join(",") : undefined });
-              }}
-            />
+          <Checkbox
+            key={severity}
+            checked={severities.includes(severity)}
+            onChange={(event) => {
+              const next = event.target.checked
+                ? [...severities, severity]
+                : severities.filter((s) => s !== severity);
+              set({ severity: next.length > 0 ? next.join(",") : undefined });
+            }}
+          >
             {SEVERITY_LABELS[severity]}
-          </label>
+          </Checkbox>
         ))}
-        <label className="mt-1 flex min-h-6 items-center gap-2">
-          <input
-            type="checkbox"
-            checked={filters.exploited === true}
-            onChange={(event) => set({ exploited: event.target.checked || undefined })}
-          />
+        <Checkbox
+          className="mt-1"
+          checked={filters.exploited === true}
+          onChange={(event) => set({ exploited: event.target.checked || undefined })}
+        >
           Exploited only
-        </label>
+        </Checkbox>
       </fieldset>
 
       <fieldset>
         <legend className="mb-1 font-medium">Published</legend>
         {(["any", ...Object.keys(PUBLISHED_WINDOWS)] as ("any" | PublishedWindow)[]).map((w) => (
-          <label key={w} className="flex min-h-6 items-center gap-2">
+          <label key={w} className="flex min-h-target items-center gap-2">
             <input
               type="radio"
               name="published"
@@ -81,8 +81,7 @@ export function FilterSidebar({
       {showCategory && (
         <label className="block">
           <span className="mb-1 block font-medium">Category</span>
-          <select
-            className="min-h-8 w-full rounded-[6px] border border-border bg-surface px-2"
+          <Select
             value={filters.category ?? ""}
             onChange={(event) => set({ category: event.target.value || undefined })}
           >
@@ -92,14 +91,13 @@ export function FilterSidebar({
                 {c.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
 
       <label className="block">
         <span className="mb-1 block font-medium">Source</span>
-        <select
-          className="min-h-8 w-full rounded-[6px] border border-border bg-surface px-2"
+        <Select
           value={filters.source ?? ""}
           onChange={(event) => set({ source: event.target.value || undefined })}
         >
@@ -109,17 +107,15 @@ export function FilterSidebar({
               {s.attribution?.name ?? s.id}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
 
-      <label className="flex min-h-6 items-center gap-2">
-        <input
-          type="checkbox"
-          checked={filters.possible === true}
-          onChange={(event) => set({ possible: event.target.checked || undefined })}
-        />
+      <Checkbox
+        checked={filters.possible === true}
+        onChange={(event) => set({ possible: event.target.checked || undefined })}
+      >
         Include possible matches
-      </label>
+      </Checkbox>
     </aside>
   );
 }

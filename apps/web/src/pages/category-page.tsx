@@ -1,9 +1,12 @@
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { useCategory } from "../api/api-queries.ts";
 import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
+import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { Chip } from "../ui/chip.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
+import { PageHeader } from "../ui/page-header.tsx";
 import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
@@ -33,26 +36,26 @@ export function CategoryPage() {
   );
   return (
     <div className="space-y-4">
-      <nav aria-label="Breadcrumbs" className="text-text-secondary">
-        <Link to="/categories">Categories</Link> /{" "}
-        <span aria-current="page">{category.data.name}</span>
-      </nav>
-      <h1 className="font-semibold text-2xl">{category.data.name}</h1>
+      <Breadcrumbs
+        items={[
+          { label: "Categories", link: { to: "/categories" } },
+          { label: category.data.name },
+        ]}
+      />
+      <PageHeader title={category.data.name} />
       <ul aria-label="Products" className="flex flex-wrap gap-2">
         {category.data.products.map((p) => {
           const selected = filters.product === p.slug;
           return (
             <li key={p.slug}>
-              <button
-                type="button"
-                aria-pressed={selected}
+              <Chip
+                pressed={selected}
                 onClick={() =>
                   navigate({ search: { tab, ...filters, product: selected ? undefined : p.slug } })
                 }
-                className="min-h-6 rounded-[6px] border border-hairline px-2 text-xs aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-surface"
               >
                 {p.name}
-              </button>
+              </Chip>
             </li>
           );
         })}

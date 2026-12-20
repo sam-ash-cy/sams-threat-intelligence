@@ -14,7 +14,7 @@ ADR-0015 gives one Admin a login, a Catalog editor, Suggestions and Source healt
   - **Categories:** kind, parents and order, filter with a live preview count (ADR-0041), feeds and directory links.
   - **Sources:** health, last success and failure, failing since when, `terms` and review status (ADR-0043), and a button to start a Sync.
   - **Review queue:** possible Matches to confirm or reject, merge conflicts (`merge_conflicts`, ADR-0026), skipped records (`source_skips`, ADR-0024), Suggestions, zero-day labels (ADR-0047), and later AI suggestions (ADR-0053).
-- **A confirmed or rejected possible Match is kept** in `match_decisions (advisory_id, product_id, decision)` and survives rebuilds; the matcher reads it.
+- **A confirmed or rejected possible Match is kept** in `match_decisions (advisory_display_id, product_slug, decision)` and survives rebuilds; the matcher reads it. It is keyed by the Advisory's display ID and the Product's slug, not row IDs, because a rebuild can delete an Advisory row and recreate it with a new ID (ADR-0026, merge conflicts).
 - **Source health keeps when it started failing:** `sync_cursors` gains `failing_since`, so pages can say "failing since 14:02" (ADR-0016, ADR-0034).
 - **Every Admin write is logged** in `admin_audit (at, action, target, before, after)`. No personal data is stored.
 

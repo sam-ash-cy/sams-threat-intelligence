@@ -38,7 +38,7 @@ Severity is not likelihood; EPSS is not exploitation; an Exploit link is not exp
 
 ### Zero-day
 
-No Source has a zero-day field. "Zero-day" is a label the Admin sets on an Advisory, only with a link to a vendor or CISA statement that it was exploited before a fix existed, and shown as "Exploited before a fix (vendor, date)". Nothing sets it automatically, and AI never suggests it as fact (ADR-0053). Having no zero-day label at all was rejected: the Zero-Day section would hold only news.
+No Source has a zero-day field. "Zero-day" is a label the Admin sets on an Advisory, stored by its display ID (the CVE where there is one), not its row ID, so it survives rebuilds that recreate the row (ADR-0026), only with a link to a vendor or CISA statement that it was exploited before a fix existed, and shown as "Exploited before a fix (vendor, date)". Nothing sets it automatically, and AI never suggests it as fact (ADR-0053). Having no zero-day label at all was rejected: the Zero-Day section would hold only news.
 
 ## Considered options
 

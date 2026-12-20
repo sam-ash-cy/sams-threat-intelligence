@@ -36,7 +36,7 @@ export function AboutPage() {
         )}
         <ul className="space-y-3">
           {named.map((s) => (
-            <li key={s.id} className="rounded-[6px] border border-hairline bg-surface p-3">
+            <li key={s.id} className="rounded-control border border-hairline bg-surface p-3">
               <p className="flex flex-wrap items-center justify-between gap-2">
                 <ExternalLink href={s.attribution?.homepage ?? ""}>
                   {s.attribution?.name}

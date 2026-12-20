@@ -20,10 +20,10 @@
   --page: #f9f9f9;
   --surface: #ffffff;
   --hairline: #e7e7e7;
-  --border: #c2c2c2;
+  --border: #909090;
   --text: #191919;
   --text-secondary: #666666;
-  --accent: #257de0;
+  --accent: #2273ce;
   --critical: #dc3c3d;
   --high: #f18a59;
   --medium: #fbb315;
@@ -35,7 +35,7 @@
     --page: #0b0b0b;
     --surface: #191919;
     --hairline: #303030;
-    --border: #474747;
+    --border: #656565;
     --text: #efefef;
     --text-secondary: #9c9c9c;
     --accent: #338ced;
@@ -46,13 +46,15 @@
   --page: #0b0b0b;
   --surface: #191919;
   --hairline: #303030;
-  --border: #474747;
+  --border: #656565;
   --text: #efefef;
   --text-secondary: #9c9c9c;
   --accent: #338ced;
   color-scheme: dark;
 }
 
+/* Roles, not raw colours: components say "surface" or "text-secondary", and a
+   theme change edits only the :root blocks above (ADR-0056). */
 @theme {
   --color-page: var(--page);
   --color-surface: var(--surface);
@@ -64,9 +66,58 @@
   --color-critical: var(--critical);
   --color-high: var(--high);
   --color-medium: var(--medium);
+  /* Inverse: pressed and selected controls, and the Exploited pill. */
+  --color-inverse: var(--text);
+  --color-on-inverse: var(--surface);
+  /* Source status (shape and word, never colour alone). */
+  --color-status-working: var(--text-secondary);
+  --color-status-failing: var(--critical);
+
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
-  --radius-DEFAULT: 6px;
+
+  /* Type scale: dense rows 13, body 14, then 20, 24 and 32 px headings. */
+  --text-dense: 13px;
+  --text-dense--line-height: 1.5;
+  --text-body: 14px;
+  --text-body--line-height: 1.5;
+  --text-heading: 20px;
+  --text-heading--line-height: 1.4;
+  --text-title: 24px;
+  --text-title--line-height: 1.3;
+  --text-display: 32px;
+  --text-display--line-height: 1.2;
+
+  /* Spacing is Tailwind's 4 px grid. */
+  --spacing: 0.25rem;
+
+  --radius-control: 6px;
+  --radius-pill: 9999px;
+
+  /* Content widths and breakpoints (768 px is the phone line of ADR-0016). */
+  --container-page: 96rem;
+  --container-prose: 48rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  /* Smallest click target (WCAG 2.2 AA) and the usual control height. */
+  --spacing-target: 1.5rem;
+  --spacing-control: 2rem;
+}
+
+/* Values that are not Tailwind theme keys. */
+:root {
+  --border-width-hairline: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --z-sticky: 40;
+  --z-menu: 50;
+  --z-dialog: 50;
+  --duration-fast: 150ms;
+  --ease-standard: ease-out;
 }
 
 body {
@@ -80,8 +131,8 @@ body {
 
 /* A visible 2 px focus ring in the accent colour (ADR-0016). */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--focus-ring-offset);
 }
 
 @media (prefers-reduced-motion: reduce) {
