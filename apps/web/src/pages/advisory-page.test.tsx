@@ -16,6 +16,9 @@ describe("Advisory page", () => {
   test("shows severity with CVSS version, the Exploited date, Aliases and sections", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", api);
     expect(await app.findByRole("heading", { level: 1, name: /Memory corruption/ })).toBeTruthy();
+    const crumbs = app.getByRole("navigation", { name: "Breadcrumbs" });
+    expect(crumbs.textContent).toMatch(/^Categories \/ PHP \/ CVE-2026-00001$/);
+    expect(crumbs.querySelector("[aria-current=page]")?.textContent).toBe("CVE-2026-00001");
     expect(app.getByText("(CVSS 3.1)")).toBeTruthy();
     expect(app.getByText(/added to KEV 2026-12-15/)).toBeTruthy();
     expect(app.getByText("GHSA-2222-3333-4444")).toBeTruthy();

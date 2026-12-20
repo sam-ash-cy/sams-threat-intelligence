@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { checkSourceDefinition, type Source, SourceDefinitionError } from "./source.ts";
+import { defaultFeedTerms } from "./source-terms.ts";
 
 const base: Source = {
   id: "example",
@@ -12,6 +13,7 @@ const base: Source = {
     homepage: "https://example.test",
     termsUrl: "https://example.test/terms",
   },
+  terms: defaultFeedTerms("example.test"),
   async *sync() {
     yield* [];
     return undefined;

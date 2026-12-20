@@ -19,7 +19,7 @@ export function AdvisoryRow({ advisory }: { advisory: AdvisorySummary }) {
       to="/advisories/$id"
       params={{ id: advisory.id }}
       data-row=""
-      className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-hairline border-b bg-surface px-3 py-2 text-[13px] hover:bg-page md:flex-nowrap"
+      className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-hairline border-b bg-surface px-3 py-2 text-dense hover:bg-page md:flex-nowrap"
     >
       <span className="w-36 shrink-0">
         <SeverityBadge severity={advisory.severity} score={advisory.cvssScore} />
@@ -30,7 +30,7 @@ export function AdvisoryRow({ advisory }: { advisory: AdvisorySummary }) {
         {shown.map((p) => (
           <span
             key={p.slug}
-            className="rounded-[6px] border border-hairline px-2 text-text-secondary text-xs"
+            className="rounded-control border border-hairline px-2 text-text-secondary text-xs"
           >
             {p.name}
           </span>

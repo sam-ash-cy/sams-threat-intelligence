@@ -6,7 +6,7 @@ import { SourceStatus } from "../ui/source-status.tsx";
 /** `/about`: what the site is, how matching works, and every Source with its terms (ADR-0014). */
 export function AboutPage() {
   const sources = useSources();
-  const named = sources.data?.items.filter((s) => s.attribution !== null) ?? [];
+  const named = sources.data?.items.filter((s) => s.terms !== null) ?? [];
   return (
     <div className="max-w-3xl space-y-6">
       <section className="space-y-2">
@@ -36,18 +36,25 @@ export function AboutPage() {
         )}
         <ul className="space-y-3">
           {named.map((s) => (
-            <li key={s.id} className="rounded-[6px] border border-hairline bg-surface p-3">
+            <li key={s.id} className="rounded-control border border-hairline bg-surface p-3">
               <p className="flex flex-wrap items-center justify-between gap-2">
                 <ExternalLink href={s.attribution?.homepage ?? ""}>
                   {s.attribution?.name}
                 </ExternalLink>
                 <SourceStatus status={s.status} />
               </p>
+              <p>{s.terms?.credit}</p>
               <p className="text-text-secondary">
-                <ExternalLink href={s.attribution?.termsUrl ?? ""}>Terms of use</ExternalLink>
-                {s.attribution?.licence && <> · Licence: {s.attribution.licence}</>}
+                <ExternalLink href={s.attribution?.termsUrl ?? ""}>Terms of use</ExternalLink> ·
+                Licence: {s.attribution?.licence ?? "see the terms"}
+              </p>
+              <p className="text-xs text-text-secondary">
+                Terms: {s.terms?.review === "reviewed" ? "reviewed" : "needs review"} on{" "}
+                {s.terms?.reviewedAt} · Redistribution: {s.terms?.redistribute} · Commercial use:{" "}
+                {s.terms?.commercial} · Shown: {s.terms?.display}
               </p>
               {s.attribution?.notice && <p className="text-xs">{s.attribution.notice}</p>}
+              {s.terms?.caveats && <p className="text-xs">{s.terms.caveats}</p>}
             </li>
           ))}
         </ul>

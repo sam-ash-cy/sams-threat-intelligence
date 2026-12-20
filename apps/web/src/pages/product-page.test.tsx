@@ -36,6 +36,9 @@ describe("Product page", () => {
   test("shows the header and its Advisories, asking the API for this Product only", async () => {
     const app = renderAppAt("/products/php", api);
     expect(await app.findByRole("heading", { level: 1, name: "PHP" })).toBeTruthy();
+    const crumbs = app.getByRole("navigation", { name: "Breadcrumbs" });
+    expect(crumbs.textContent).toMatch(/^Categories \/ Languages \/ PHP$/);
+    expect(crumbs.querySelector("[aria-current=page]")?.textContent).toBe("PHP");
     expect(app.getByText("cpe:2.3:a:php:php")).toBeTruthy();
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/advisories?product=php");

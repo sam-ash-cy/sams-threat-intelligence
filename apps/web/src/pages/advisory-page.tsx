@@ -4,9 +4,13 @@ import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAdvisory, useAdvisorySourceRecords } from "../api/api-queries.ts";
 import { isNotFound } from "../api/read-api.ts";
+import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { Card } from "../ui/card.tsx";
 import { ExploitedBadge } from "../ui/exploited-badge.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
+import { PageHeader } from "../ui/page-header.tsx";
 import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { SectionHeading } from "../ui/section-heading.tsx";
 import { SeverityBadge } from "../ui/severity-badge.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -35,8 +39,6 @@ export function AdvisoryPage() {
   return <AdvisoryDetails advisory={advisory.data} />;
 }
 
-const card = "rounded-[6px] border border-hairline bg-surface p-4";
-
 /** The order references are grouped in on the page (ADR-0016, ADR-0033). */
 const REFERENCE_GROUPS: readonly { type: ReferenceType; label: string }[] = [
   { type: "advisory", label: "Advisory" },
@@ -58,27 +60,25 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
 
   return (
     <article className="space-y-4">
-      <nav aria-label="Breadcrumbs" className="text-text-secondary">
-        <Link to="/categories">Categories</Link>
-        {first && (
-          <>
-            {" / "}
-            <Link to="/products/$slug" params={{ slug: first.slug }}>
-              {first.name}
-            </Link>
-          </>
-        )}
-        {" / "}
-        <span aria-current="page" className="font-mono">
-          {a.id}
-        </span>
-      </nav>
-      <header className="space-y-2">
-        <p className="flex flex-wrap items-center gap-3">
-          <SeverityBadge severity={a.severity} score={a.cvssScore} cvssVersion={a.cvssVersion} />
-          {a.exploitedAt && <ExploitedBadge addedOn={a.exploitedAt.toISOString()} />}
-        </p>
-        <h1 className="font-semibold text-2xl">{a.title}</h1>
+      <Breadcrumbs
+        items={[
+          { label: "Categories", link: { to: "/categories" } },
+          first && {
+            label: first.name,
+            link: { to: "/products/$slug", params: { slug: first.slug } },
+          },
+          { label: a.id, mono: true },
+        ]}
+      />
+      <PageHeader
+        title={a.title}
+        eyebrow={
+          <p className="flex flex-wrap items-center gap-3">
+            <SeverityBadge severity={a.severity} score={a.cvssScore} cvssVersion={a.cvssVersion} />
+            {a.exploitedAt && <ExploitedBadge addedOn={a.exploitedAt.toISOString()} />}
+          </p>
+        }
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 text-text-secondary">
           <ul aria-label="Aliases" className="flex flex-wrap items-center gap-2 font-mono">
             {a.aliases.map((alias) => (
@@ -92,17 +92,17 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
             Published {day(a.publishedAt)} · Updated {day(a.modifiedAt)}
           </p>
         </div>
-      </header>
+      </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-4">
-          <section className={card}>
-            <h2 className="mb-2 font-medium">Description</h2>
+          <Card as="section">
+            <SectionHeading>Description</SectionHeading>
             {/* Plain text from Sources; React escapes it (ADR-0022). */}
             <p className="whitespace-pre-line">{a.description || "No description published."}</p>
-          </section>
-          <section className={card}>
-            <h2 className="mb-2 font-medium">Affected versions (as published)</h2>
+          </Card>
+          <Card as="section">
+            <SectionHeading>Affected versions (as published)</SectionHeading>
             {a.affected.length === 0 && (
               <p className="text-text-secondary">No version ranges published.</p>
             )}
@@ -117,15 +117,15 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                 </li>
               ))}
             </ul>
-          </section>
-          <section className={card}>
-            <h2 className="mb-2 font-medium">References</h2>
+          </Card>
+          <Card as="section">
+            <SectionHeading>References</SectionHeading>
             {REFERENCE_GROUPS.map(({ type, label }) => {
               const links = a.references.filter((r) => r.type === type);
               if (links.length === 0) return null;
               return (
                 <div key={type} className="mb-3 last:mb-0">
-                  <h3 className="mb-1 text-text-secondary text-xs">{label}</h3>
+                  <SectionHeading level={3}>{label}</SectionHeading>
                   <ul className="space-y-1">
                     {links.map((r) => (
                       <li key={r.url}>
@@ -136,13 +136,13 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                 </div>
               );
             })}
-          </section>
+          </Card>
           <RawSourceRecords id={a.id} count={a.sources.length} />
         </div>
 
         <aside className="space-y-4">
-          <section className={card}>
-            <h2 className="mb-2 font-medium">Affects</h2>
+          <Card as="section">
+            <SectionHeading>Affects</SectionHeading>
             <ul className="space-y-1">
               {a.products.map((p) => (
                 <li key={p.slug}>
@@ -156,9 +156,9 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                 </li>
               ))}
             </ul>
-          </section>
-          <section className={card}>
-            <h2 className="mb-2 font-medium">Sources</h2>
+          </Card>
+          <Card as="section">
+            <SectionHeading>Sources</SectionHeading>
             <ul className="space-y-2">
               {a.sources.map((s) => (
                 <li key={`${s.sourceId} ${s.externalId}`}>
@@ -185,9 +185,9 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                 </li>
               ))}
             </ul>
-          </section>
-          <section className={card}>
-            <h2 className="mb-2 font-medium">Timeline</h2>
+          </Card>
+          <Card as="section">
+            <SectionHeading>Timeline</SectionHeading>
             <ol className="space-y-1">
               {timeline.map((e) => (
                 <li key={e.label} className="flex justify-between gap-2">
@@ -198,7 +198,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                 </li>
               ))}
             </ol>
-          </section>
+          </Card>
         </aside>
       </div>
     </article>
@@ -212,7 +212,7 @@ function CopyButton({ text }: { text: string }) {
       type="button"
       aria-label="Copy IDs"
       onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true))}
-      className="inline-flex min-h-6 items-center gap-1 rounded-[6px] px-1 hover:bg-hairline"
+      className="inline-flex min-h-target items-center gap-1 rounded-control px-1 hover:bg-hairline"
     >
       <Copy size={16} aria-hidden="true" />
       {copied && <span role="status">Copied</span>}
@@ -225,7 +225,10 @@ function RawSourceRecords({ id, count }: { id: string; count: number }) {
   const [open, setOpen] = useState(false);
   const records = useAdvisorySourceRecords(id, open);
   return (
-    <details onToggle={(event) => setOpen(event.currentTarget.open)} className={card}>
+    <Card
+      as="details"
+      onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}
+    >
       <summary className="cursor-pointer">Raw source records ({count})</summary>
       {records.isPending && open && <p className="mt-2 text-text-secondary">Loading…</p>}
       {records.isError && (
@@ -240,11 +243,11 @@ function RawSourceRecords({ id, count }: { id: string; count: number }) {
           <h3 className="font-mono text-xs">
             {r.sourceId} · {r.externalId}
           </h3>
-          <pre className="mt-1 max-h-96 overflow-auto rounded-[6px] bg-page p-2 font-mono text-xs">
+          <pre className="mt-1 max-h-96 overflow-auto rounded-control bg-page p-2 font-mono text-xs">
             {JSON.stringify(r.payload, null, 2)}
           </pre>
         </section>
       ))}
-    </details>
+    </Card>
   );
 }

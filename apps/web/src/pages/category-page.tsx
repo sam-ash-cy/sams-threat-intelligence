@@ -3,8 +3,11 @@ import { useCategory } from "../api/api-queries.ts";
 import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
+import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
+import { PageHeader } from "../ui/page-header.tsx";
 import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { CategoryIcon } from "./category-icon.tsx";
@@ -34,18 +37,16 @@ export function CategoryPage() {
   const [parent] = c.parents;
   return (
     <div className="space-y-4">
-      <nav aria-label="Breadcrumbs" className="text-text-secondary">
-        <Link to="/categories">Categories</Link> /{" "}
-        {parent !== undefined && (
-          <>
-            <Link to="/categories/$slug" params={{ slug: parent.slug }}>
-              {parent.name}
-            </Link>{" "}
-            /{" "}
-          </>
-        )}
-        <span aria-current="page">{c.name}</span>
-      </nav>
+      <Breadcrumbs
+        items={[
+          { label: "Categories", link: { to: "/categories" } },
+          parent !== undefined && {
+            label: parent.name,
+            link: { to: "/categories/$slug", params: { slug: parent.slug } },
+          },
+          { label: c.name },
+        ]}
+      />
       <h1 className="flex items-center gap-2 font-semibold text-2xl">
         <CategoryIcon name={c.icon} size={22} />
         {c.name}
@@ -91,7 +92,7 @@ function CategoryLinks({
             <Link
               to="/categories/$slug"
               params={{ slug: c.slug }}
-              className="inline-flex min-h-6 items-center rounded-[6px] border border-hairline px-2 text-xs hover:border-border"
+              className="inline-flex min-h-6 items-center rounded-control border border-hairline px-2 text-xs hover:border-border"
             >
               {c.name}
             </Link>
@@ -125,16 +126,14 @@ function ProductsOfCategory({
           const selected = filters.product === p.slug;
           return (
             <li key={p.slug}>
-              <button
-                type="button"
-                aria-pressed={selected}
+              <Chip
+                pressed={selected}
                 onClick={() =>
                   navigate({ search: { tab, ...filters, product: selected ? undefined : p.slug } })
                 }
-                className="min-h-6 rounded-[6px] border border-hairline px-2 text-xs aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-surface"
               >
                 {p.name}
-              </button>
+              </Chip>
             </li>
           );
         })}

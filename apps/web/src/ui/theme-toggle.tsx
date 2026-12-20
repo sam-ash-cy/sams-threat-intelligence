@@ -1,5 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useState } from "react";
+import { IconButton } from "./icon-button.tsx";
 
 const STORAGE_KEY = "sti.theme";
 type Theme = "light" | "dark";
@@ -25,10 +26,8 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState(currentTheme);
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
-    <button
-      type="button"
-      aria-label={`Switch to ${next} theme`}
-      className="grid size-8 place-items-center rounded-[6px] hover:bg-hairline"
+    <IconButton
+      label={`Switch to ${next} theme`}
       onClick={() => {
         document.documentElement.dataset["theme"] = next;
         setTheme(next);
@@ -39,11 +38,7 @@ export function ThemeToggle() {
         }
       }}
     >
-      {theme === "dark" ? (
-        <Sun size={16} aria-hidden="true" />
-      ) : (
-        <Moon size={16} aria-hidden="true" />
-      )}
-    </button>
+      {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+    </IconButton>
   );
 }

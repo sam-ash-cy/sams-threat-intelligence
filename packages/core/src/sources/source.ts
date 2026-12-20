@@ -2,6 +2,7 @@ import type { WatchAllKind } from "../domain/catalog.ts";
 import type { Identifier, IdentifierKind } from "../domain/identifier.ts";
 import type { KeyRequirement, Route, SourceRecordDraft, SourceSkip } from "../domain/source.ts";
 import type { ConditionalFetch } from "./conditional-fetch.ts";
+import type { SourceTerms } from "./source-terms.ts";
 
 /**
  * The one interface every Source adapter implements (ADR-0013).
@@ -100,6 +101,8 @@ export interface Source {
   /** The only hosts this Source may fetch from, redirects included (ADR-0022). */
   readonly allowedHosts: readonly string[];
   readonly attribution: SourceAttribution;
+  /** What its terms let us store, show and reuse (ADR-0043). */
+  readonly terms: SourceTerms;
   /**
    * The Identifier kinds this Source's records can match a Product by
    * (ADR-0005), for each Product's Coverage (ADR-0034). Missing means none:

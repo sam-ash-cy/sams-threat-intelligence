@@ -4,6 +4,7 @@ import {
   unfollowProduct,
   useFollowedProductSlugs,
 } from "../following/following-store.ts";
+import { Button } from "./button.tsx";
 import { isTyping } from "./move-through-rows.ts";
 
 /** Follow or unfollow a Product in this browser; `f` does the same (ADR-0015, ADR-0016). */
@@ -33,15 +34,13 @@ export function FollowButton({ slug, name }: { slug: string; name: string }) {
 
   return (
     <span className="inline-flex flex-col items-end gap-1">
-      <button
-        type="button"
-        aria-pressed={following}
+      <Button
+        pressed={following}
         aria-label={`${following ? "Unfollow" : "Follow"} ${name}`}
         onClick={toggle}
-        className="min-h-8 rounded-[6px] border border-border px-3 aria-pressed:bg-text aria-pressed:text-surface"
       >
         {following ? "Following" : "Follow"}
-      </button>
+      </Button>
       {problem && (
         <span role="status" className="text-text-secondary text-xs">
           {problem}

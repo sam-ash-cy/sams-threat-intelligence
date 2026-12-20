@@ -41,6 +41,9 @@ const rateLimited403 = (headers: Record<string, string>) =>
 test("is a well-formed Source with the CC BY 4.0 attribution (ADR-0014)", () => {
   expect(() => checkSourceDefinition(githubAdvisoriesSource)).not.toThrow();
   expect(githubAdvisoriesSource.attribution.licence).toBe("CC BY 4.0");
+  expect(githubAdvisoriesSource.attribution.notice).toContain(
+    "creativecommons.org/licenses/by/4.0",
+  );
   expect(githubAdvisoriesSource.key).toBe("optional");
 });
 

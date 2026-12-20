@@ -10,6 +10,7 @@ import { z } from "zod";
 import { advisoryFiltersSchema } from "./filters/advisory-filters.ts";
 import { NotFoundPage } from "./pages/not-found-page.tsx";
 import { useJkRowKeys } from "./ui/move-through-rows.ts";
+import { PageContainer } from "./ui/page-container.tsx";
 import { SiteFooter } from "./ui/site-footer.tsx";
 import { SiteHeader } from "./ui/site-header.tsx";
 
@@ -24,9 +25,9 @@ function SiteLayout() {
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-screen-2xl px-4 py-6">
+      <PageContainer>
         <Outlet />
-      </main>
+      </PageContainer>
       <SiteFooter />
     </>
   );

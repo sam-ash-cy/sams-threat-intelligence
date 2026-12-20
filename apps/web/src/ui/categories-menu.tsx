@@ -21,14 +21,14 @@ export function CategoriesMenu() {
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className="flex min-h-8 items-center gap-1 rounded-[6px] px-2 hover:bg-hairline">
+      <Popover.Trigger className="flex min-h-control items-center gap-1 rounded-control px-2 hover:bg-hairline">
         Categories <ChevronDown size={16} aria-hidden="true" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           align="start"
           sideOffset={6}
-          className="z-50 w-72 rounded-[6px] border border-border bg-surface p-2 shadow-lg"
+          className="z-(--z-menu) w-72 rounded-control border border-border bg-surface p-2 shadow-lg"
         >
           <input
             type="search"
@@ -36,7 +36,7 @@ export function CategoriesMenu() {
             placeholder="Filter…"
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            className="mb-2 min-h-8 w-full rounded-[6px] border border-border bg-page px-2"
+            className="mb-2 min-h-control w-full rounded-control border border-border bg-page px-2"
           />
           {categories.isPending && <p className="px-2 text-text-secondary">Loading…</p>}
           {categories.isError && (
@@ -53,7 +53,7 @@ export function CategoriesMenu() {
                   to="/categories/$slug"
                   params={{ slug: c.slug }}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-8 items-center justify-between rounded-[6px] px-2 hover:bg-hairline"
+                  className="flex min-h-control items-center justify-between rounded-control px-2 hover:bg-hairline"
                 >
                   <span>{c.name}</span>
                   {c.kind === "products" && (

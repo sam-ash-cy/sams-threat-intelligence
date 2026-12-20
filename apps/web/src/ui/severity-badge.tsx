@@ -1,4 +1,5 @@
 import type { Severity } from "@sti/core";
+import { Badge } from "./badge.tsx";
 
 // A small coloured shape plus the word, so colour is never the only signal (ADR-0016).
 const LOOK: Record<Severity, { shape: string; label: string; colour: string }> = {
@@ -20,7 +21,7 @@ export function SeverityBadge({
 }) {
   const look = LOOK[severity];
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <Badge>
       <span aria-hidden="true" className={look.colour}>
         {look.shape}
       </span>
@@ -29,16 +30,16 @@ export function SeverityBadge({
       {score != null && cvssVersion && (
         <span className="text-text-secondary">(CVSS {cvssVersion})</span>
       )}
-    </span>
+    </Badge>
   );
 }
 
 /** Where the severity would be, a Bulletin shows this neutral label instead. */
 export function BulletinLabel() {
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-text-secondary">
+    <Badge variant="muted">
       <span aria-hidden="true">▣</span>
       <span>Bulletin</span>
-    </span>
+    </Badge>
   );
 }

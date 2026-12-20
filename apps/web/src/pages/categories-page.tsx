@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useCategories } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
+import { PageHeader } from "../ui/page-header.tsx";
 import { EmptyState, ErrorState, SkeletonRows } from "../ui/page-states.tsx";
 import { CategoryIcon } from "./category-icon.tsx";
 import { describeCategoryCard } from "./describe-category-fill.ts";
@@ -18,7 +19,7 @@ export function CategoriesPage() {
   // shortcut: cards show the Product count only; add 30-day counts and a sparkline when the API has them (ADR-0029).
   return (
     <div className="space-y-4">
-      <h1 className="font-semibold text-2xl">Categories</h1>
+      <PageHeader title="Categories" />
       {categories.isPending && <SkeletonRows count={4} />}
       {categories.isError && (
         <ErrorState
@@ -36,7 +37,7 @@ export function CategoriesPage() {
           return (
             <li
               key={c.slug}
-              className="rounded-[6px] border border-hairline bg-surface hover:border-border"
+              className="rounded-control border border-hairline bg-surface hover:border-border"
             >
               <Link to="/categories/$slug" params={{ slug: c.slug }} className="block p-4">
                 <h2 className="flex items-center gap-2 font-medium">

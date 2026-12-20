@@ -164,10 +164,14 @@ export function createApiRoutes(
   );
 
   api.get("/sources", async (c) => {
-    const [health, attributionFor] = await Promise.all([
-      readSourceHealth(db),
-      readAttributions(db),
-    ]);
+    const [health, toRun] = await Promise.all([readSourceHealth(db), readSourcesToRun(db)]);
+    const attributionFor = (id: string) => toRun.find((s) => s.id === id)?.attribution;
+    const termsFor = (id: string) => {
+      const terms = toRun.find((s) => s.id === id)?.terms;
+      if (terms === undefined) return undefined;
+      const { logos: _logos, ...shown } = terms;
+      return shown;
+    };
     return c.json(
       sourceListResponseSchema.encode({
         items: health.map(({ sourceId, ...h }) => {
@@ -176,6 +180,7 @@ export function createApiRoutes(
             id: sourceId,
             ...h,
             attribution: attribution === undefined ? null : attributionResponse(attribution),
+            terms: termsFor(sourceId) ?? null,
           };
         }),
       }),
