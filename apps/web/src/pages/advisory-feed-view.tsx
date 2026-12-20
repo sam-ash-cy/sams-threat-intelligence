@@ -4,7 +4,7 @@ import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
 import { StatTiles } from "../ui/stat-tiles.tsx";
 
-const switchClass = "min-h-8 rounded-[6px] px-3 py-1";
+const switchClass = "min-h-control rounded-control px-3 py-1";
 const switchActive = { className: "bg-surface font-medium shadow-sm" };
 
 /**
@@ -30,7 +30,7 @@ export function AdvisoryFeedView({
       <div className="flex flex-wrap items-center gap-3">
         <nav
           aria-label="Everything or Following"
-          className="flex rounded-[6px] border border-hairline bg-page p-0.5"
+          className="flex rounded-control border border-hairline bg-page p-0.5"
         >
           <Link
             to="/"
@@ -56,7 +56,7 @@ export function AdvisoryFeedView({
             Advisories matching “{filters.q}”{" "}
             <button
               type="button"
-              className="min-h-6 text-accent"
+              className="min-h-target text-accent"
               onClick={() => onFiltersChange({ ...filters, q: undefined })}
             >
               Clear search

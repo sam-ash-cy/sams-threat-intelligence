@@ -36,7 +36,7 @@ function StatTile({
   const now = weeks?.at(-1);
   const before = weeks?.at(-2);
   return (
-    <div className="rounded-[6px] border border-hairline bg-surface p-3">
+    <div className="rounded-control border border-hairline bg-surface p-3">
       <p className="text-sm text-text-secondary">{label}</p>
       <p className="text-[32px] leading-tight tabular-nums" aria-busy={weeks === undefined}>
         {now ?? "–"}

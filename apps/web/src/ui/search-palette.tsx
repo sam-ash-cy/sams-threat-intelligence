@@ -10,7 +10,7 @@ import { SeverityBadge } from "./severity-badge.tsx";
 const groupClass =
   "px-1 py-1 text-sm [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-xs";
 const itemClass =
-  "flex min-h-8 cursor-pointer items-center gap-2 rounded-[6px] px-2 data-[selected=true]:bg-hairline";
+  "flex min-h-control cursor-pointer items-center gap-2 rounded-control px-2 data-[selected=true]:bg-hairline";
 
 /**
  * The header search: ⌘K or `/` opens a palette over Products, Categories and
@@ -67,7 +67,7 @@ export function SearchPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-8 w-56 items-center gap-2 rounded-[6px] border border-border bg-surface px-2 text-text-secondary"
+        className="flex min-h-control w-56 items-center gap-2 rounded-control border border-border bg-surface px-2 text-text-secondary"
       >
         <Search size={16} aria-hidden="true" />
         <span className="flex-1 text-left">Search…</span>
@@ -81,7 +81,7 @@ export function SearchPalette() {
         value={selected}
         onValueChange={setSelected}
         overlayClassName="fixed inset-0 bg-black/30"
-        contentClassName="fixed top-24 left-1/2 w-[min(640px,92vw)] -translate-x-1/2 rounded-[6px] border border-border bg-surface shadow-lg"
+        contentClassName="fixed top-24 left-1/2 w-[min(640px,92vw)] -translate-x-1/2 rounded-control border border-border bg-surface shadow-lg"
       >
         <Command.Input
           value={text}
