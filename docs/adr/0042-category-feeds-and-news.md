@@ -9,7 +9,7 @@ Feeds today are rows of `product_feeds`, each owned by one Product, and every Bu
 ## Decision
 
 - **A feed URL is still one Source** (ADR-0027) with one Sync, one cursor and one health status. Its owner is either one Product (as now) or one or more Categories, never both. The Catalog check refuses a URL used both ways, as it already refuses two Products (ADR-0034).
-- **New table `category_feeds (category_id, url, publisher, publisher_kind, terms)`**, written by the Catalog import and the Admin editor. `publisher_kind` is `official` (government or CERT), `vendor`, `project`, `research` or `outlet`.
+- **New table `category_feeds (category_id, url, publisher, publisher_kind, terms)`**, written by the Catalog import and the Admin editor. `publisher_kind` is `official` (government or CERT), `vendor`, `project`, `research` or `outlet`. **`product_feeds` gains the same `publisher`, `publisher_kind` and `terms` columns** in the same migration, so Product feeds carry terms too (ADR-0043); until a feed's terms are written, it uses the conservative feed default.
 - **`bulletins.product_id` becomes nullable.** A Category-feed Bulletin has no Product. A Category shows the Bulletins of its feed Sources by joining `category_feeds` to the Source, so one stored item serves every Category that uses the feed, with no copy per Category.
 - **What is stored:** title, link, date, publisher (from our configuration, not the feed) and the feed's own summary as plain text, capped at 500 characters. **What is shown** depends on the feed's terms (ADR-0043): the excerpt (up to 280 characters) only when permitted, otherwise title, publisher, date and link. Full articles and outlet images are never stored or shown; the Category icon stands in for an image.
 - **Duplicates:**
@@ -29,7 +29,7 @@ Feeds today are rows of `product_feeds`, each owned by one Product, and every Bu
 
 ## Migration and compatibility
 
-One migration adds `category_feeds` and drops `NOT NULL` from `bulletins.product_id`. Existing Bulletins keep their Product. `GET /api/bulletins` gains a `category` filter; responses for Product Bulletins are unchanged.
+One migration adds `category_feeds` and drops `NOT NULL` from `bulletins.product_id`. Existing Bulletins keep their Product. `GET /api/bulletins` already filters by `category` through the Category's Products. It now returns the union of those Product Bulletins and the Bulletins of the Category's own feeds, so the query left-joins `products`. Each Bulletin's `product` becomes nullable in the API contract, and `BulletinRow` shows the publisher instead of a Product when it is null. Responses for Product Bulletins are otherwise unchanged; contract and row tests cover a Bulletin with no Product.
 
 ## Security
 

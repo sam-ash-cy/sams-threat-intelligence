@@ -25,11 +25,11 @@ Any kind may also own feeds (shown as a News section) and directory links, so "C
 
 - A Category can have **several parents**, so one concept is one record with one slug even when it is found in two places. Parent links carry a `position` for ordering among siblings.
 - **Depth is at most 3** (section, group, leaf), and cycles are refused. Both are checked in `@sti/core` when the Catalog is imported or edited, before anything is written.
-- A Category with no parent is a top-level section (ADR-0040).
+- **A section is marked, not inferred:** `categories.section` (boolean) marks the top-level sections of ADR-0040, and only sections appear in the Categories menu and on `/categories`. A section has no parent; every other active Category must have at least one parent, which the import checks.
 
 ### Fields
 
-Added to `categories`: `kind` (default `products`), `description`, `icon` (a name from an allow-list of the Lucide icons the site bundles), `seo_title`, `seo_description`, `active`, `featured`, `filter` (JSON, only for `advisory-filter`), and `links` (label and https URL pairs, for any kind). New tables `category_parents (child_id, parent_id, position)` and `category_related (category_id, related_id)`. All are written only by the Catalog import (ADR-0036) and later the Admin editor (ADR-0051); nothing in React hard-codes Categories.
+Added to `categories`: `kind` (default `products`), `section`, `description`, `icon` (a name from an allow-list of the Lucide icons the site bundles), `seo_title`, `seo_description`, `active`, `featured`, `filter` (JSON, only for `advisory-filter`), and `links` (label and https URL pairs, for any kind). New tables `category_parents (child_id, parent_id, position)` and `category_related (category_id, related_id)`. All are written only by the Catalog import (ADR-0036) and later the Admin editor (ADR-0051); nothing in React hard-codes Categories.
 
 ### Active means it has something to show
 
@@ -44,7 +44,7 @@ A Category is `active`, and shown in navigation and the sitemap, only once it ha
 
 ## Migration and compatibility
 
-- One migration (the next free number, 0010 at the time of writing) adds the columns and tables. Existing Categories become `products`, top-level and active, so every current page and API response keeps working.
+- One migration (the next free number, 0010 at the time of writing) adds the columns and tables. Existing Categories become `products` and active, with no parent and not sections, so their pages and API responses keep working. They are not shown as sections; the taxonomy file (ADR-0040) gives each one a parent. Until it lands, `/categories` lists Categories with no parent when no section exists yet.
 - `GET /api/categories` adds `kind`, `parents`, `position`, `icon` and `featured`; existing fields keep their meaning. `GET /api/categories/:slug` adds the fields its kind needs. Contract tests cover both.
 - Watch-all (ADR-0027) applies to `products` Categories only.
 - The catalog file format gains the new keys; old files still import. `catalog:export` writes them.

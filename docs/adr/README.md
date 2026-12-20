@@ -79,3 +79,8 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 - [0057](0057-site-header-footer-search-and-filters.md) One header with a phone menu, one footer with real freshness, one search and filter model (refines 0016, 0040, 0048)
 - [0058](0058-page-states-responsive-and-accessibility-rules.md) Every page shares one set of states and one set of responsive and accessibility rules (refines 0016)
 - [0059](0059-page-layouts.md) What each page shows, in what order, built from the shared components (refines 0016, takes 0049's page order)
+
+## Vendors and the Catalog's size
+
+- [0060](0060-vendors.md) Vendors are curated records that own Products (extends 0004, 0036)
+- [0061](0061-catalog-growth.md) Grow the Catalog to thousands of Products, by domain, each with real Identifiers (builds on 0036, 0060)
