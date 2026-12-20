@@ -138,7 +138,7 @@ describe("the Wordfence Source", () => {
     expect(await health("wordfence")).toMatchObject({ status: "needs-key" });
   });
 
-  test("with a key, stores the Catalog's records", async () => {
+  test("with a key, stores every record in the feed, listed by a Product or not", async () => {
     const feed = await Bun.file(`${WORDFENCE_DIR}/production-feed.json`).json();
     const { runner, calls } = runnerFor(
       { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(feed) },
@@ -146,29 +146,10 @@ describe("the Wordfence Source", () => {
     );
     expect(await runner.runSource(wordfenceSource)).toMatchObject({
       result: "succeeded",
-      records: { inserted: 1 },
+      records: { inserted: 4 },
     });
     expect(calls[0]?.headers.get("authorization")).toBe("Bearer wf-key");
     expect(await health("wordfence")).toMatchObject({ status: "working" });
-  });
-
-  test("a Category marked watch-all keeps every plugin, read from the database", async () => {
-    await loadCatalog(
-      db,
-      aCatalog()
-        .withCategory(aCategory().named("WordPress plugins").watchingAll("wordpress-plugin"))
-        .build(),
-    );
-    const feed = await Bun.file(`${WORDFENCE_DIR}/production-feed.json`).json();
-    const { runner } = runnerFor(
-      { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(feed) },
-      new Map([["wordfence", new Secret("wf-key")]]),
-    );
-    // Elementor, listed, and example-contact-forms, which no Product lists.
-    expect(await runner.runSource(wordfenceSource)).toMatchObject({
-      result: "succeeded",
-      records: { inserted: 2 },
-    });
   });
 
   test("a feed cut off mid-stream fails, and keeps the old ETag and cursor", async () => {
