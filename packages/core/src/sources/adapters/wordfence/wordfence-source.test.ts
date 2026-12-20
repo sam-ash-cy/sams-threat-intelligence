@@ -1,15 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { jsonResponse, runSourceWithFakeNetwork } from "@sti/testing";
+import { jsonResponse, runSourceWithFakeNetwork, syncSourceWithFakes } from "@sti/testing";
 import { Secret } from "../../../config/secret.ts";
 import type { Identifier } from "../../../domain/identifier.ts";
 import { checkSourceDefinition } from "../../source.ts";
 import { SourceFetchError } from "../../source-fetch-error.ts";
 import {
-  isWantedByCatalog,
   parseWordfenceDate,
   WORDFENCE_PRODUCTION_FEED_URL,
-  wordfenceCatalogKey,
-  wordfenceFilterFor,
   wordfenceSource,
 } from "./wordfence-source.ts";
 
@@ -23,6 +20,8 @@ const ELEMENTOR_ID = "0b1c2d3e-4f50-4a61-8b72-93a4b5c6d7e8";
 const CORE_ID = "2d3e4f50-6172-4c83-ad94-b5c6d7e8f90a";
 const ASTRA_ID = "3e4f5061-7283-4d94-bea5-c6d7e8f90a1b";
 const CONTACT_FORMS_ID = "1c2d3e4f-5061-4b72-9c83-a4b5c6d7e8f9";
+/** Every record in the fixture, in feed order: a plugin, a plugin no Product lists, core, a theme. */
+const EVERY_ID = [ELEMENTOR_ID, CONTACT_FORMS_ID, CORE_ID, ASTRA_ID];
 
 /** A response whose body arrives in the given pieces, as a slow network sends it. */
 function chunkedResponse(pieces: readonly string[]): Response {
@@ -74,31 +73,22 @@ test("the definition: keyed, key required, Bearer header, one host, once a day",
 });
 
 describe("a Sync with a key", () => {
-  test("sends the key as a Bearer header and keeps only what the Catalog lists", async () => {
+  test("sends the key as a Bearer header and keeps every record, whichever Product it affects", async () => {
     const run = await runSourceWithFakeNetwork(wordfenceSource, {
       key: KEY,
       identifiers: catalog,
       routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
     });
     expect(run.calls[0]?.headers.get("authorization")).toBe("Bearer wf-test-key");
-    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CORE_ID]);
+    expect(run.drafts.map((d) => d.externalId)).toEqual(EVERY_ID);
     const [elementor] = run.drafts;
     expect(elementor?.sourceId).toBe("wordfence");
     expect(elementor?.modifiedAt).toEqual(new Date("2026-12-10T02:31:44Z"));
     // The raw record is stored as sent, copyright notices included (ADR-0007, ADR-0014).
     expect(elementor?.payload).toEqual((await productionFeed())[ELEMENTOR_ID]);
-    expect(run.cursor).toEqual({ catalogKey: expect.any(String) });
-  });
-
-  test("themes are kept by theme slug", async () => {
-    const run = await runSourceWithFakeNetwork(wordfenceSource, {
-      key: KEY,
-      identifiers: [{ kind: "wordpress-theme", slug: "astra" }],
-      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
-    });
-    expect(run.drafts.map((d) => d.externalId)).toEqual([ASTRA_ID]);
-    // No `updated`: the published date stands in.
-    expect(run.drafts[0]?.modifiedAt).toEqual(new Date("2026-12-12T10:00:00Z"));
+    expect(run.cursor).toEqual({ feed: "full" });
+    // Astra has no `updated`: the published date stands in.
+    expect(run.drafts[3]?.modifiedAt).toEqual(new Date("2026-12-12T10:00:00Z"));
   });
 
   test("with the same Catalog, asks with ETag, and an unchanged feed (304) yields nothing", async () => {
@@ -128,28 +118,28 @@ describe("a Sync with a key", () => {
     expect(second.cursor).toEqual(first.cursor);
   });
 
-  test("when the Catalog's slugs change, asks without ETag so new Products get their history", async () => {
+  test("after the filtered testing phase, asks without ETag once to read the whole feed", async () => {
     const run = await runSourceWithFakeNetwork(wordfenceSource, {
       key: KEY,
-      identifiers: [...catalog, { kind: "wordpress-theme", slug: "astra" }],
-      cursor: { catalogKey: "from-an-older-catalog" },
+      identifiers: catalog,
+      cursor: { catalogKey: "from-the-filtered-feed" },
       validators: { etag: '"wf-1"', lastModified: null },
       routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
     });
     expect(run.calls[0]?.headers.get("if-none-match")).toBeNull();
-    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CORE_ID, ASTRA_ID]);
+    expect(run.drafts.map((d) => d.externalId)).toEqual(EVERY_ID);
+    expect(run.cursor).toEqual({ feed: "full" });
     // The new ETag is kept, so the next unchanged Sync is a 304.
     expect(run.validators).toEqual({ etag: null, lastModified: null });
   });
 
-  test("with nothing in the Catalog for Wordfence, downloads nothing", async () => {
+  test("reads the whole feed even when the Catalog lists no WordPress Product", async () => {
     const run = await runSourceWithFakeNetwork(wordfenceSource, {
       key: KEY,
       identifiers: [{ kind: "package", ecosystem: "npm", name: "left-pad" }],
-      routes: {},
+      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
     });
-    expect(run.calls).toEqual([]);
-    expect(run.drafts).toEqual([]);
+    expect(run.drafts.map((d) => d.externalId)).toEqual(EVERY_ID);
   });
 
   test("a 401 for a bad key fails with a clear message that never holds the key", async () => {
@@ -182,7 +172,21 @@ describe("a Sync with a key", () => {
       identifiers: catalog,
       routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(odd) },
     });
-    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CORE_ID]);
+    expect(run.drafts.map((d) => d.externalId)).toEqual(EVERY_ID);
+  });
+
+  test("a record the runner would refuse (a NUL) is skipped and recorded, not fatal", async () => {
+    const feed = await productionFeed();
+    const withNul = { ...(feed[ASTRA_ID] as object), title: "bad\u0000title" };
+    const run = await syncSourceWithFakes(wordfenceSource, {
+      now: new Date("2026-12-20T00:00:00Z"),
+      key: "wf-test-key",
+      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse({ ...feed, [ASTRA_ID]: withNul }) },
+    });
+    expect(run.error).toBeUndefined();
+    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CONTACT_FORMS_ID, CORE_ID]);
+    expect(run.skips).toEqual([{ kind: "skipped-record", key: ASTRA_ID, reason: "not-storable" }]);
+    expect(run.notes).toEqual(["left out 1 record(s) too large or not storable"]);
   });
 
   test("a feed in which no record has the expected shape fails the Sync", async () => {
@@ -227,7 +231,7 @@ describe("reading the feed as a stream", () => {
         identifiers: catalog,
         routes: { [WORDFENCE_PRODUCTION_FEED_URL]: () => chunkedResponse(piecesOf(text, size)) },
       });
-      expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CORE_ID]);
+      expect(run.drafts.map((d) => d.externalId)).toEqual(EVERY_ID);
       expect(run.drafts[0]?.payload).toEqual((await productionFeed())[ELEMENTOR_ID]);
     }
   });
@@ -244,7 +248,7 @@ describe("reading the feed as a stream", () => {
       identifiers: catalog,
       routes: { [WORDFENCE_PRODUCTION_FEED_URL]: () => chunkedResponse(piecesOf(text, 50)) },
     });
-    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CORE_ID]);
+    expect(run.drafts.map((d) => d.externalId)).toEqual(EVERY_ID);
   });
 
   test("a truncated stream fails the Sync as an invalid response", async () => {
@@ -310,83 +314,7 @@ describe("reading the feed as a stream", () => {
   });
 });
 
-describe("a Category that watches every plugin or theme (watch-all)", () => {
-  test("unmarked: only the listed plugin is kept", async () => {
-    const run = await runSourceWithFakeNetwork(wordfenceSource, {
-      key: KEY,
-      identifiers: [{ kind: "wordpress-plugin", slug: "elementor" }],
-      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
-    });
-    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID]);
-  });
-
-  test("marked for plugins: a plugin outside the Catalog is kept too, themes are not", async () => {
-    const run = await runSourceWithFakeNetwork(wordfenceSource, {
-      key: KEY,
-      identifiers: [{ kind: "wordpress-plugin", slug: "elementor" }],
-      watchAll: ["wordpress-plugin"],
-      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
-    });
-    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CONTACT_FORMS_ID]);
-  });
-
-  test("marked for themes, with nothing else in the Catalog: every theme, nothing else", async () => {
-    const run = await runSourceWithFakeNetwork(wordfenceSource, {
-      key: KEY,
-      watchAll: ["wordpress-theme"],
-      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
-    });
-    expect(run.drafts.map((d) => d.externalId)).toEqual([ASTRA_ID]);
-  });
-
-  test("marking or unmarking changes the catalogKey, so the next Sync reads the whole feed", async () => {
-    const plain = wordfenceCatalogKey(wordfenceFilterFor(catalog));
-    const plugins = wordfenceCatalogKey(wordfenceFilterFor(catalog, ["wordpress-plugin"]));
-    const themes = wordfenceCatalogKey(wordfenceFilterFor(catalog, ["wordpress-theme"]));
-    const both = wordfenceCatalogKey(
-      wordfenceFilterFor(catalog, ["wordpress-plugin", "wordpress-theme"]),
-    );
-    expect(new Set([plain, plugins, themes, both]).size).toBe(4);
-    // Unmarked, the key is what it was before watch-all existed.
-    expect(wordfenceCatalogKey(wordfenceFilterFor(catalog, []))).toBe(plain);
-
-    const run = await runSourceWithFakeNetwork(wordfenceSource, {
-      key: KEY,
-      identifiers: catalog,
-      watchAll: ["wordpress-plugin"],
-      cursor: { catalogKey: plain },
-      validators: { etag: '"v1"', lastModified: null },
-      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(await productionFeed()) },
-    });
-    expect(run.calls[0]?.headers.get("if-none-match")).toBeNull();
-    expect(run.cursor).toEqual({ catalogKey: plugins });
-  });
-});
-
 describe("helpers", () => {
-  test("wordfenceFilterFor reads plugin and theme slugs and the WordPress core CPE", () => {
-    const filter = wordfenceFilterFor(catalog);
-    expect([...filter.plugins]).toEqual(["elementor"]);
-    expect(filter.core).toBeTrue();
-    expect(wordfenceFilterFor([]).core).toBeFalse();
-  });
-
-  test("isWantedByCatalog ignores unknown software types", () => {
-    const filter = wordfenceFilterFor(catalog);
-    expect(
-      isWantedByCatalog(
-        { id: "x", title: "t", software: [{ type: "other", slug: "elementor" }] },
-        filter,
-      ),
-    ).toBeFalse();
-    expect(
-      isWantedByCatalog(
-        { id: "x", title: "t", software: [{ type: "plugin", slug: null }] },
-        filter,
-      ),
-    ).toBeFalse();
-  });
-
   test("parseWordfenceDate reads Wordfence's UTC format and ISO dates", () => {
     expect(parseWordfenceDate("2026-12-01 14:05:09")).toEqual(new Date("2026-12-01T14:05:09Z"));
     expect(parseWordfenceDate("2026-12-01T14:05:09+01:00")).toEqual(

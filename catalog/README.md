@@ -20,14 +20,12 @@ The Categories and Products to watch. There is one shared Catalog, curated by th
 
 Each Category has a `name`, and optionally a `slug` (made from the name if left out) and `watch-all`.
 
-`watch-all` lists Identifier kinds the Category watches in full (ADR-0027). Only `wordpress-plugin` and `wordpress-theme` are allowed. With it, Wordfence keeps every plugin (or theme) it knows about, not only the slugs listed under Products:
+`watch-all` lists Identifier kinds the Category watches in full (ADR-0027). Only `wordpress-plugin` and `wordpress-theme` are allowed:
 
 ```yaml
 categories:
   - name: WordPress plugins
     watch-all: [wordpress-plugin]
-  - name: WordPress themes
-    watch-all: [wordpress-theme]
 ```
 
-It is off by default and in `starter.yaml`: every plugin is tens of thousands of records. Changing it makes the next Wordfence Sync read the whole feed. To turn it off, remove the field and load the file again (a Category removed from the file keeps its old setting).
+Since ADR-0037 it changes nothing that is synced: Wordfence keeps every record in its feed whatever the Catalog lists, and the matcher links each record to the Products that list it. The field is still accepted and stored, so existing Catalog files load.

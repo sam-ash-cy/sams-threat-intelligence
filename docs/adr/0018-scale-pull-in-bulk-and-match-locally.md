@@ -1,6 +1,6 @@
 # Scale phase: Sync everything that changed and match locally, not per Product
 
-Status: Accepted. Its place in the build order is superseded by ADR-0031: built before the public MVP, which comes last.
+Status: Accepted. Its place in the build order is superseded by ADR-0031: built before the public MVP, which comes last. Built as ADR-0037.
 
 Until then, Sources are queried per Product (OSV by package, NVD by CPE), which is the simplest approach for a handful of Products. It does not survive thousands. At NVD's keyless limit, one pass over 3,000 CPEs takes 5 hours, and 30 minutes even with a key. At GitHub's keyless limit of 60 requests per hour, the same pass takes 50 hours.
 
