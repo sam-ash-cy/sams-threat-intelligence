@@ -80,7 +80,7 @@ function identifierData(identifier: Identifier): Record<string, string> {
 export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadSummary> {
   return db.transaction(async (tx) => {
     // First, before any row lock: a rebuild batch running now finishes, and
-    // none starts until this Catalog is committed (ADR-0032).
+    // none starts until this Catalog is committed (ADR-0035).
     await lockRebuild(tx);
     const now = new Date();
 
@@ -346,7 +346,7 @@ export async function loadCatalog(db: Database, catalog: Catalog): Promise<LoadS
     summary.feeds = { added: newFeeds.length, removed: staleFeedIds.length };
 
     // Matches come from Identifiers only: re-match every Advisory at the next
-    // rebuild (ADR-0032). Last, so its row locks are held only until commit.
+    // rebuild (ADR-0035). Last, so its row locks are held only until commit.
     if (summary.identifiers.added + summary.identifiers.removed > 0) await markRecordsPending(tx);
     return summary;
   });
