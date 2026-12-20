@@ -2,7 +2,9 @@ import type { Database } from "@sti/db";
 import { registeredAdvisoryDraftReaders } from "@sti/sync";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
-import { apiErrorResponse, createApiRoutes, InvalidRequestError } from "./api/create-api-routes.ts";
+import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.ts";
+import { createApiRoutes } from "./api/create-api-routes.ts";
+import type { RateLimitSettings } from "./api/limit-requests-per-ip.ts";
 import { renderCatalogOverviewPage } from "./pages/catalog-overview-page.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
 
@@ -14,8 +16,10 @@ import { readCatalogOverview } from "./read-catalog-overview.ts";
  *   GET /api/catalog  the same data as JSON
  *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
+ *
+ * `rateLimit` caps /api requests per client IP; tests pass their own.
  */
-export function createApp(db: Database) {
+export function createApp(db: Database, rateLimit: RateLimitSettings = { requestsPerMinute: 300 }) {
   const app = new Hono();
 
   // Strict security headers on every response (ADR-0022). The placeholder page
@@ -40,7 +44,7 @@ export function createApp(db: Database) {
 
   app.get("/api/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
-  app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders()));
+  app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit));
 
   app.get("/", async (c) => c.html(renderCatalogOverviewPage(await readCatalogOverview(db))));
 

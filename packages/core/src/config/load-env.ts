@@ -33,6 +33,16 @@ export const envSchema = z.object({
   PGLITE_DATA_DIR: optional(z.string()).default("./data/pglite"),
   /** Default minutes between scheduled Syncs of each Source; 0 turns the schedule off (ADR-0008). */
   SYNC_INTERVAL_MINUTES: optional(z.coerce.number().int().min(0).max(10_080)).default(60), // a week at most
+  /**
+   * The header the site's own proxy or CDN sets to the visitor's IP, such as
+   * `CF-Connecting-IP`, for the API rate limit. Set it only when every request
+   * comes through that proxy; unset, the socket address is used (ADR-0029).
+   */
+  TRUSTED_PROXY_IP_HEADER: optional(
+    z.string().regex(/^[A-Za-z0-9-]{1,100}$/, "must be a header name"),
+  ),
+  /** Most /api requests one IP may make per minute (ADR-0015, ADR-0029). */
+  API_REQUESTS_PER_MINUTE: optional(z.coerce.number().int().min(1).max(100_000)).default(300),
   NVD_API_KEY: secret(),
   GITHUB_TOKEN: secret(),
   WORDFENCE_API_KEY: secret(),
