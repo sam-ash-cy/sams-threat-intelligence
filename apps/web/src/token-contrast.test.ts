@@ -43,14 +43,13 @@ const PAIRS: [string, string, number, string][] = [
   ["text-secondary", "page", TEXT, "secondary text on the page"],
   ["text-secondary", "surface", TEXT, "secondary text on cards"],
   ["surface", "text", TEXT, "text on pressed and Exploited fills"],
-  // Known gap: light-theme link text in the accent is 4.1:1 on cards and 3.9:1 on the page,
-  // under the 4.5:1 text minimum. Fixing it means a darker accent (a new ADR); this is a floor.
-  ["accent", "page", 3.9, "accent link text on the page (known gap, floor only)"],
+  ["accent", "page", TEXT, "accent link text on the page"],
+  ["accent", "surface", TEXT, "accent link text on cards"],
   ["accent", "surface", NON_TEXT, "focus ring on cards"],
   ["accent", "page", NON_TEXT, "focus ring on the page"],
-  // Known gap: WCAG 1.4.11 wants 3:1 for control borders. ADR-0016's greys give about 1.8:1;
-  // raising it changes the palette and needs its own ADR. This floor stops it getting worse.
-  ["border", "surface", 1.7, "control borders (known gap, floor only)"],
+  // WCAG 1.4.11: control borders need 3:1 (ADR-0016's amended greys).
+  ["border", "surface", NON_TEXT, "control borders on cards"],
+  ["border", "page", NON_TEXT, "control borders on the page"],
   ["critical", "surface", NON_TEXT, "Critical shape"],
 ];
 

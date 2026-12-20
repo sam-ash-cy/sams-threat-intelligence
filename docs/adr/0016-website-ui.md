@@ -1,6 +1,6 @@
 # Website UI: a calm, dense advisory reader
 
-Status: Accepted. Its tokens and top bar stay: ADR-0049's navy look and sidebar were rejected, and only that ADR's home and Product page order applies; ADR-0050 details the server-rendered `<head>`; ADR-0051 widens `/admin`.
+Status: Accepted. Its tokens and top bar stay: ADR-0049's navy look and sidebar were rejected, and only that ADR's home and Product page order applies; ADR-0050 details the server-rendered `<head>`; ADR-0051 widens `/admin`. Amended 2026-12-20: the light accent (was `#257de0`) and both borders (were `#c2c2c2` and `#474747`) were darkened just enough to meet WCAG 2.2 contrast, 4.5:1 for link text and 3:1 for control borders (1.4.3, 1.4.11), checked by `token-contrast.test.ts`.
 
 Visitors come to do three things: see what is new, check one Product, and read one Advisory. The design is built for scanning many rows quickly, for trust (where did this come from, and how fresh is it?) and for calm. Security sites tend to shout; this one does not.
 
@@ -161,10 +161,10 @@ All values are CSS variables. Light and dark modes are both designed, not one in
 | Page background                        | `#f9f9f9` | `#0b0b0b` |
 | Surface (cards, rows)                  | `#ffffff` | `#191919` |
 | Hairline / divider                     | `#e7e7e7` | `#303030` |
-| Border                                 | `#c2c2c2` | `#474747` |
+| Border                                 | `#909090` | `#656565` |
 | Primary text                           | `#191919` | `#efefef` |
 | Secondary text                         | `#666666` | `#9c9c9c` |
-| Accent (links, focus ring, sparklines) | `#257de0` | `#338ced` |
+| Accent (links, focus ring, sparklines) | `#2273ce` | `#338ced` |
 
 ### Severity
 

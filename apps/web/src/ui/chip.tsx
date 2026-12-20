@@ -25,7 +25,7 @@ export function Chip({
 }) {
   const classes = `${look} ${mono ? "font-mono" : ""} ${className ?? ""}`.trim();
   if (onClick) {
-    return (
+    const toggle = (
       <button
         type="button"
         aria-pressed={pressed ?? false}
@@ -34,6 +34,14 @@ export function Chip({
       >
         {children}
       </button>
+    );
+    // A control can't sit inside a <button>, so `trailing` goes beside it in one group.
+    if (!trailing) return toggle;
+    return (
+      <span className="inline-flex items-center gap-1">
+        {toggle}
+        {trailing}
+      </span>
     );
   }
   return (

@@ -106,6 +106,16 @@ test("a Chip is static text, or a toggle button when it has an action", () => {
   expect(onClick).toHaveBeenCalled();
 });
 
+test("a toggle Chip keeps its trailing control, outside its own button", () => {
+  const view = render(
+    <Chip onClick={() => {}} trailing={<button type="button">Remove</button>}>
+      PHP
+    </Chip>,
+  );
+  const remove = view.getByRole("button", { name: "Remove" });
+  expect(view.getByRole("button", { name: "PHP" }).contains(remove)).toBe(false);
+});
+
 test("a Card renders as the element asked for, and a Badge keeps its words", () => {
   const view = render(
     <Card as="section" variant="compact" aria-label="Box">
