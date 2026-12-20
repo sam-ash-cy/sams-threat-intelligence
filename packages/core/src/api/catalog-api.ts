@@ -35,7 +35,7 @@ export const productPageResponseSchema = productLinkSchema.extend({
   /** RSS or Atom feeds whose posts become this Product's Bulletins. */
   feeds: z.array(z.string()),
   /**
-   * Coverage (ADR-0032): each Source that can report on this Product, from
+   * Coverage (ADR-0034): each Source that can report on this Product, from
    * our own Source definitions, with its health. Empty or none working means
    * the Product is not covered.
    */

@@ -10,7 +10,7 @@ export interface CoveringSource<S> {
 
 /**
  * The Sources that can find Advisories or Bulletins for one Product, in the
- * order given (ADR-0032). Derived from our own Source definitions
+ * order given (ADR-0034). Derived from our own Source definitions
  * (`Source.matchesOn`), never from Source data: an Identifier Source covers
  * the Product through each Identifier of a kind it matches on, and a feed
  * Source covers the Product that lists the feed. Keywords count only for a

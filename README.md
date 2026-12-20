@@ -152,7 +152,7 @@ packages/
       is-public-ip-address.ts         refuses private, loopback, link-local and metadata IP addresses
     src/sources/                    the Source interface and the fetch layer every adapter uses (ADR-0013, ADR-0023)
       source.ts                       Source, its cursor, attribution and key header; checkSourceDefinition
-      sources-covering-product.ts     which Sources can report on a Product, from each Source's `matchesOn` (ADR-0032)
+      sources-covering-product.ts     which Sources can report on a Product, from each Source's `matchesOn` (ADR-0034)
       fetch-with-ssrf-guard.ts        fetches with SSRF checks on every redirect, a timeout and a size limit
       conditional-fetch.ts            adds rate limits, retries, Retry-After, ETag/Last-Modified and the key
       source-rate-limiter.ts          keeps one Source within its requests-per-window limit

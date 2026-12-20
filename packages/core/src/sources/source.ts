@@ -102,7 +102,7 @@ export interface Source {
   readonly attribution: SourceAttribution;
   /**
    * The Identifier kinds this Source's records can match a Product by
-   * (ADR-0005), for each Product's Coverage (ADR-0032). Missing means none:
+   * (ADR-0005), for each Product's Coverage (ADR-0034). Missing means none:
    * a feed covers only its own Product, and CISA KEV only marks Advisories
    * Exploited.
    */
