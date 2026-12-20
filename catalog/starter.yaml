@@ -3,8 +3,6 @@ categories:
   - name: Languages & runtimes
   - name: CMS
   - name: WordPress plugins
-    # Add `watch-all: [wordpress-plugin]` to keep every plugin Wordfence knows
-    # about, not only the ones listed below (catalog/README.md, ADR-0027).
   - name: PHP frameworks
 
 products:

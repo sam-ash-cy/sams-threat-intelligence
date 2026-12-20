@@ -1,10 +1,8 @@
 import { z } from "zod";
-import type { WatchAllKind } from "../../../domain/catalog.ts";
-import type { Identifier } from "../../../domain/identifier.ts";
 import type { SourceRecordDraft } from "../../../domain/source.ts";
+import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { Source, SourceSyncInput, SyncCursor } from "../../source.ts";
 import { SourceFetchError } from "../../source-fetch-error.ts";
-import { stableHash } from "../product-feeds/parse-feed-xml.ts";
 import { JsonStreamError, readJsonObjectEntries } from "./read-json-object-entries.ts";
 
 /**
@@ -21,13 +19,10 @@ import { JsonStreamError, readJsonObjectEntries } from "./read-json-object-entri
  * stops past `WORDFENCE_MAX_RESPONSE_BYTES`, and asks with ETag /
  * Last-Modified so an unchanged feed costs one small 304.
  *
- * Testing phase (ADR-0013): it keeps only records for the WordPress plugins
- * and themes the Catalog lists by slug, plus WordPress core when the Catalog
- * has its CPE. A Category marked `watch-all: [wordpress-plugin]` (or
- * `wordpress-theme`) keeps every plugin (or theme) instead. It does not decide which Product a record belongs to; matching
- * does that later from the stored records (ADR-0005). The scale phase
- * (ADR-0018) can drop the filter. When the Catalog's filter changes, the next
- * Sync asks without ETag so a newly added plugin gets its history at once.
+ * Bulk (ADR-0018, ADR-0037): it keeps every record in the feed, whichever
+ * Product it affects; matching links records to Products later from the
+ * stored payloads (ADR-0005). A cursor from the filtered testing phase makes
+ * the first bulk Sync ask without ETag, so it reads the whole feed once.
  * A record that does not have the expected shape is skipped, so one odd
  * entry never blocks every WordPress Product.
  */
@@ -43,8 +38,6 @@ export const WORDFENCE_MAX_RESPONSE_BYTES = 256 * 1024 * 1024;
 
 /** One record is a few KB; anything this long is not a record. */
 const MAX_RECORD_CHARACTERS = 4 * 1024 * 1024;
-
-const WORDPRESS_CORE_CPE = "cpe:2.3:a:wordpress:wordpress";
 
 /**
  * The fields this Source reads. Everything else in the record is kept as
@@ -67,79 +60,9 @@ const wordfenceVulnerabilitySchema = z.looseObject({
 
 export type WordfenceVulnerability = z.infer<typeof wordfenceVulnerabilitySchema>;
 
-const cursorSchema = z.object({ catalogKey: z.string() });
-
-/**
- * What the Catalog wants from Wordfence: plugin and theme slugs, core or not,
- * and whether some Category asks for every plugin or every theme.
- */
-export interface WordfenceCatalogFilter {
-  readonly plugins: ReadonlySet<string>;
-  readonly themes: ReadonlySet<string>;
-  readonly core: boolean;
-  readonly allPlugins: boolean;
-  readonly allThemes: boolean;
-}
-
-export function wordfenceFilterFor(
-  identifiers: readonly Identifier[],
-  watchAll: readonly WatchAllKind[] = [],
-): WordfenceCatalogFilter {
-  const plugins = new Set<string>();
-  const themes = new Set<string>();
-  let core = false;
-  for (const identifier of identifiers) {
-    if (identifier.kind === "wordpress-plugin") plugins.add(identifier.slug.toLowerCase());
-    if (identifier.kind === "wordpress-theme") themes.add(identifier.slug.toLowerCase());
-    if (identifier.kind === "cpe" && identifier.cpe.toLowerCase().startsWith(WORDPRESS_CORE_CPE)) {
-      core = true;
-    }
-  }
-  return {
-    plugins,
-    themes,
-    core,
-    allPlugins: watchAll.includes("wordpress-plugin"),
-    allThemes: watchAll.includes("wordpress-theme"),
-  };
-}
-
-function isEmptyFilter(filter: WordfenceCatalogFilter): boolean {
-  return (
-    filter.plugins.size === 0 &&
-    filter.themes.size === 0 &&
-    !filter.core &&
-    !filter.allPlugins &&
-    !filter.allThemes
-  );
-}
-
-/** A short key that changes whenever the filter does. */
-export function wordfenceCatalogKey(filter: WordfenceCatalogFilter): string {
-  const parts: unknown[] = [[...filter.plugins].sort(), [...filter.themes].sort(), filter.core];
-  // Added only when set, so keys saved before `watch-all` existed stay valid.
-  if (filter.allPlugins || filter.allThemes) parts.push(filter.allPlugins, filter.allThemes);
-  return stableHash(JSON.stringify(parts));
-}
-
-export function isWantedByCatalog(
-  vulnerability: WordfenceVulnerability,
-  filter: WordfenceCatalogFilter,
-): boolean {
-  return vulnerability.software.some((software) => {
-    const slug = (software.slug ?? "").toLowerCase();
-    switch (software.type) {
-      case "plugin":
-        return filter.allPlugins || filter.plugins.has(slug);
-      case "theme":
-        return filter.allThemes || filter.themes.has(slug);
-      case "core":
-        return filter.core;
-      default:
-        return false;
-    }
-  });
-}
+/** Written once a Sync has read the whole, unfiltered feed. */
+const FULL_FEED_CURSOR = { feed: "full" } as const;
+const cursorSchema = z.object({ feed: z.literal("full") });
 
 /** Wordfence writes "2026-12-01 14:05:09", in UTC. */
 export function parseWordfenceDate(text: string | null | undefined): Date | null {
@@ -178,27 +101,21 @@ export const wordfenceSource: Source = {
 
 async function* syncWordfence({
   cursor,
-  identifiers,
-  watchAll,
   request,
+  note = () => {},
+  recordSkip = () => {},
 }: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void> {
-  const filter = wordfenceFilterFor(identifiers, watchAll);
-  const catalogKey = wordfenceCatalogKey(filter);
-  const next: SyncCursor = { catalogKey };
-  if (isEmptyFilter(filter)) {
-    // Nothing in the Catalog for Wordfence to report on: don't download the feed.
-    return next;
-  }
-  const previous = cursorSchema.safeParse(cursor);
-  const catalogUnchanged = previous.success && previous.data.catalogKey === catalogKey;
+  const next: SyncCursor = FULL_FEED_CURSOR;
+  // A first Sync, or one after the filtered testing phase: its ETag covers less than the whole feed.
+  const readFullFeedBefore = cursorSchema.safeParse(cursor).success;
 
   const response = await request.fetch(WORDFENCE_PRODUCTION_FEED_URL, {
     conditional: true,
-    // After a Catalog change, ask for the whole feed, but keep its new ETag.
-    skipStoredValidators: !catalogUnchanged,
+    // Not yet read in full: ask for the whole feed, but keep its new ETag.
+    skipStoredValidators: !readFullFeedBefore,
     headers: { accept: "application/json" },
     stream: true,
-    acceptStatuses: [200, ...(catalogUnchanged ? [304] : []), 401, 403],
+    acceptStatuses: [200, ...(readFullFeedBefore ? [304] : []), 401, 403],
   });
   if (response.status === 401 || response.status === 403) {
     throw new SourceFetchError(
@@ -211,6 +128,7 @@ async function* syncWordfence({
 
   let entries = 0;
   let unreadable = 0;
+  let notStorable = 0;
   try {
     for await (const entry of readJsonObjectEntries(response.bodyChunks(), {
       maxEntryCharacters: MAX_RECORD_CHARACTERS,
@@ -228,13 +146,19 @@ async function* syncWordfence({
         continue;
       }
       const vulnerability = parsed.data;
-      if (!isWantedByCatalog(vulnerability, filter)) continue;
-      yield {
+      const draft: SourceRecordDraft = {
         sourceId: WORDFENCE_SOURCE_ID,
         externalId: vulnerability.id,
         payload: entry.value,
         modifiedAt: parseWordfenceDate(vulnerability.updated ?? vulnerability.published),
       };
+      // One record the runner would refuse (too large, a NUL) must not fail every Sync.
+      if (!isStorableSourceRecord(draft, WORDFENCE_SOURCE_ID)) {
+        notStorable += 1;
+        recordSkip({ kind: "skipped-record", key: vulnerability.id, reason: "not-storable" });
+        continue;
+      }
+      yield draft;
     }
   } catch (error) {
     if (error instanceof JsonStreamError) {
@@ -247,6 +171,7 @@ async function* syncWordfence({
     // Stopped early (an error, or the runner stopped asking): end the download.
     await response.discardBody();
   }
+  if (notStorable > 0) note(`left out ${notStorable} record(s) too large or not storable`);
   if (entries > 0 && unreadable === entries) {
     throw new SourceFetchError(
       "invalid-response",

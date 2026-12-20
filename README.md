@@ -9,7 +9,7 @@ Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub
 You need [Bun](https://bun.com) 1.5 (the exact version is in `package.json` → `packageManager`). Nothing else: the database is PGlite, Postgres running inside Bun.
 
 ```sh
-bun run setup     # install dependencies, create ./data/pglite, load catalog/starter.yaml
+bun run setup     # install dependencies, create ./data/pglite, seed catalog/starter.yaml
 bun run check     # lint, typecheck and every test: run this before pushing
 ```
 
@@ -26,7 +26,7 @@ bun run site:down   # stop it; the data is kept for next time
 
 Run `bun run site:up` again after changing code: it rebuilds the image. The site is only reachable from your own machine.
 
-**Without Docker (fastest while coding).** `bun run dev` loads the starter catalog into PGlite and serves on http://localhost:3000, restarting whenever you save a file. It serves the website from `apps/web/dist`, so run `bun run web:build` once first; or, while working on the website, run `bun run web:dev` beside it and open http://localhost:5173 for live reload.
+**Without Docker (fastest while coding).** `bun run dev` seeds the starter catalog into an empty PGlite database and serves on http://localhost:3000, restarting whenever you save a file. It serves the website from `apps/web/dist`, so run `bun run web:build` once first; or, while working on the website, run `bun run web:dev` beside it and open http://localhost:5173 for live reload.
 
 What you will see: the website (ADR-0016) with Latest, Categories, Products, Advisories, Following and About, reading the public API under `/api` (ADR-0029), and `/health`. Advisories appear once Sources have synced.
 
@@ -34,30 +34,31 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 
 ## Commands
 
-| Command                         | What it does                                                                         |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| `bun run setup`                 | Install with the frozen lockfile and load the starter catalog                        |
-| `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save          |
-| `bun run web:dev`               | Run the website with live reload on http://localhost:5173, using `bun run dev`'s API |
-| `bun run web:build`             | Build the website into apps/web/dist, which `bun run dev` then serves                |
-| `bun run site:up` / `site:down` | Start / stop the site and Postgres in Docker on http://localhost:3000                |
-| `bun run site:logs`             | Follow the Docker site's output                                                      |
-| `bun run check`                 | Lint + typecheck + all tests (what CI checks)                                        |
-| `bun run lint` / `lint:fix`     | Biome lint and format check / apply fixes                                            |
-| `bun run typecheck`             | `tsc --noEmit` for every package                                                     |
-| `bun test`                      | All tests. Add `--parallel` to use every core                                        |
-| `bun run test:unit` / `test:db` | Only unit tests / only `*.db.test.ts`                                                |
-| `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`   |
-| `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                |
-| `bun run catalog:load [file]`   | Validate a catalog file and load it into the database (idempotent)                   |
-| `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first      |
-| `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)    |
-| `bun run db:migrate`            | Apply migrations to the configured database                                          |
-| `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration                 |
-| `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                          |
-| `bun run pg:up` / `pg:down`     | Start / stop an optional local Postgres server (Docker Compose)                      |
-| `bun run test:pg`               | Run the DB tests' Postgres-server checks against it                                  |
-| `bun run pg:psql`               | Open `psql` in that server                                                           |
+| Command                         | What it does                                                                                                 |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `bun run setup`                 | Install with the frozen lockfile and seed the starter catalog once                                           |
+| `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save                                  |
+| `bun run web:dev`               | Run the website with live reload on http://localhost:5173, using `bun run dev`'s API                         |
+| `bun run web:build`             | Build the website into apps/web/dist, which `bun run dev` then serves                                        |
+| `bun run site:up` / `site:down` | Start / stop the site and Postgres in Docker on http://localhost:3000                                        |
+| `bun run site:logs`             | Follow the Docker site's output                                                                              |
+| `bun run check`                 | Lint + typecheck + all tests (what CI checks)                                                                |
+| `bun run lint` / `lint:fix`     | Biome lint and format check / apply fixes                                                                    |
+| `bun run typecheck`             | `tsc --noEmit` for every package                                                                             |
+| `bun test`                      | All tests. Add `--parallel` to use every core                                                                |
+| `bun run test:unit` / `test:db` | Only unit tests / only `*.db.test.ts`                                                                        |
+| `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`                           |
+| `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                                        |
+| `bun run catalog:load [file]`   | Validate a catalog file and import it into the database (idempotent; `--if-empty` seeds a new database only) |
+| `bun run catalog:export [file]` | Write the Catalog in the database to a catalog YAML file (default `catalog/export.yaml`)                     |
+| `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first                              |
+| `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)                            |
+| `bun run db:migrate`            | Apply migrations to the configured database                                                                  |
+| `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration                                         |
+| `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                                                  |
+| `bun run pg:up` / `pg:down`     | Start / stop an optional local Postgres server (Docker Compose)                                              |
+| `bun run test:pg`               | Run the DB tests' Postgres-server checks against it                                                          |
+| `bun run pg:psql`               | Open `psql` in that server                                                                                   |
 
 ### Using a real Postgres server locally
 
@@ -177,16 +178,17 @@ packages/
           html-to-plain-text.ts         reduces feed HTML to plain text (no tags, scripts or styles)
           find-aliases-in-text.ts       the CVE, GHSA and PKSA IDs written in a post
           feed-bulletin-payload.ts      the shape of a feed item's Source Record
-        wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027)
-          wordfence-source.ts           streams the production feed and keeps the Catalog's plugins and themes
+        wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027, ADR-0037)
+          wordfence-source.ts           streams the production feed and keeps every record in it
           read-json-object-entries.ts   reads one large JSON object record by record, in flat memory
         cve-list/                     the CVE List, every changed CVE (ADR-0024)
           cve-list-source.ts            reads cvelistV5 delta zips and the CVE Services API; records gaps
           cve-record-schema.ts          the shape of a CVE record and of cvelistV5's delta.json
           read-zip-entries.ts           reads a downloaded zip safely, refusing zip bombs
           build-zip-for-tests.ts        makes small, sometimes broken, zips for tests
-        osv/                          OSV, queried for each Catalog package (ADR-0024)
-          osv-source.ts                 lists each package's vulnerabilities, fetches what changed
+        osv/                          OSV, in bulk for each Catalog ecosystem (ADR-0037)
+          osv-source.ts                 reads each ecosystem's modified_id.csv, then changed records or all.zip
+          read-text-lines.ts            reads a streamed text body line by line, with a line-length cap
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
     migrations/                     generated SQL that creates the tables (never hand-edited)
@@ -194,7 +196,9 @@ packages/
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
-    src/catalog/load-catalog-into-db.ts   saves a Catalog into the database (safe to repeat)
+    src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
+    src/catalog/read-catalog-from-db.ts   reads the whole Catalog back from the database, and whether it is empty
+    src/catalog/format-catalog-yaml.ts    writes a Catalog as catalog YAML, for `catalog:export`
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
@@ -217,7 +221,7 @@ packages/
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
-    src/cli/                        the `db:migrate` and `catalog:load` commands
+    src/cli/                        the `db:migrate`, `catalog:load` and `catalog:export` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)
     src/create-sync-runner.ts       runs one Source's Sync, or many where one failing never stops the rest
@@ -244,7 +248,7 @@ packages/
     src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
     src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
 
-catalog/starter.yaml              the starting Categories and Products
+catalog/starter.yaml              the starting Categories and Products, seeded into a new database
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
 docs/research/                    research notes: the requested categories and brief, data sources, competitors, and the brief against the plan
@@ -269,7 +273,8 @@ The site opens to the public last, once every other decision is built (ADR-0031)
 
 1. **Testing phase:** just the Admin, locally, with the handful of Products in `catalog/starter.yaml`. ADRs 0001 to 0014, 0019 to 0030 and 0033.
    - **Waves 1 to 4 (done):** foundations, the Sync runner, the real Sources, merging and matching, the public read API, the website and its stat tiles.
-   - **Next:** each Product's Source coverage, Product names on Following, the website split per page, and known bugs.
+   - **Done:** each Product's Source coverage, Product names on Following, the website split per page, and known bugs.
+   - **Next:** S9a, the Catalog in the database (ADR-0017); then S9b, Sources sync in bulk (ADR-0018); then the Admin login, `/admin` and `/suggest`; the public MVP last (ADR-0031).
 2. **Scale phase:** thousands of Products. The Catalog moves into the database (ADR-0017), then Sources sync in bulk and match locally (ADR-0018).
 3. **Admin and Suggestions:** the Admin login, `/admin` and `/suggest` (ADRs 0015, 0016, 0022), writing to the Catalog in the database.
 4. **Public MVP, last:** hosting, shared rate-limit counts, the trusted proxy header, and the site opens to everyone with no accounts (ADR-0015).

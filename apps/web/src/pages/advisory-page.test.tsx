@@ -38,7 +38,9 @@ describe("Advisory page", () => {
     const references = (await app.findByRole("heading", { name: "References" })).parentElement;
     const groups = [...(references?.querySelectorAll("h3") ?? [])].map((h) => h.textContent);
     expect(groups).toEqual(["Advisory", "Patch", "Other"]);
-    expect(app.getByRole("link", { name: /example\.com\/fix/ })).toBeTruthy();
+    expect(
+      app.getByRole("link", { name: "https://example.com/fix (opens in a new tab)" }),
+    ).toBeTruthy();
   });
 
   test("an Alias moves the URL to the display ID", async () => {

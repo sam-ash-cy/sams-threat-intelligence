@@ -1,6 +1,6 @@
 # Feed Sources and Wordfence: one Source per feed, safe XML, a large keyed download
 
-Status: Accepted. Refines ADR-0012 (Bulletins), ADR-0006 (the feed and keyed Routes), ADR-0023 (the Source interface: adds `maxResponseBytes`, `timeoutMs` and the `watchAll` sync input; the fetch layer adds `skipStoredValidators` and `stream`) and ADR-0004 (a Category may be marked `watch-all`).
+Status: Accepted. Its Wordfence testing-phase filter (Catalog slugs and `watch-all`) is superseded by ADR-0037: Wordfence keeps its whole feed. Refines ADR-0012 (Bulletins), ADR-0006 (the feed and keyed Routes), ADR-0023 (the Source interface: adds `maxResponseBytes`, `timeoutMs` and the `watchAll` sync input; the fetch layer adds `skipStoredValidators` and `stream`) and ADR-0004 (a Category may be marked `watch-all`).
 
 Wave 3 built the first feed and keyed adapters. These are the decisions that building them needed.
 
