@@ -8,7 +8,7 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 ];
 const format = new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "narrow" });
 
-/** "2 h ago" style text for an ISO time, relative to `now`. */
+/** "2 hr. ago" style text for an ISO time, relative to `now`. */
 export function relativeTimeText(iso: string, now = Date.now()): string {
   const seconds = (Date.parse(iso) - now) / 1000;
   for (const [unit, size] of UNITS) {
