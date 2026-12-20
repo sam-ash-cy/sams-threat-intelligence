@@ -33,7 +33,7 @@ Added to `categories`: `kind` (default `products`), `section`, `description`, `i
 
 ### Active means it has something to show
 
-A Category is `active`, and shown in navigation and the sitemap, only once it has content: a Product, a filter, a feed, or directory text with at least one link. The import refuses to mark an empty Category active. Inactive Categories stay in the data so the taxonomy can be seeded whole and switched on as it fills.
+A Category is `active`, and shown in navigation and the sitemap, only once it has content: a Product, a filter, a feed, or directory text with at least one link. The import refuses to mark an empty Category active. Inactive Categories stay in the data so the taxonomy can be seeded whole and switched on as it fills. As built: an active child also counts, so a section or group made only of Categories shows once one of them does; a file that leaves `active` out gets it from the content, and Products already in the database count; a load that empties a Category it does not name hides it. Export writes `active` only to keep a Category with content hidden.
 
 ## Considered options
 

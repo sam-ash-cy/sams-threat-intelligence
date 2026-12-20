@@ -3,6 +3,7 @@ import {
   type CategoryPageResponse,
   describeIdentifier,
   type Identifier,
+  knownCategoryIcon,
   type ProductListResponse,
   type ProductPageResponse,
 } from "@sti/core";
@@ -52,6 +53,7 @@ export async function readCategoryList(db: Database): Promise<CategoryListRespon
   return {
     items: rows.map((row) => ({
       ...row,
+      icon: knownCategoryIcon(row.icon),
       parents: (parentsOf.get(row.slug) ?? []).map(({ slug, position }) => ({ slug, position })),
     })),
   };
@@ -102,7 +104,7 @@ export async function readCategoryPage(
     name: category.name,
     kind: category.kind,
     description: category.description,
-    icon: category.icon,
+    icon: knownCategoryIcon(category.icon),
     seoTitle: category.seoTitle,
     seoDescription: category.seoDescription,
     featured: category.featured,

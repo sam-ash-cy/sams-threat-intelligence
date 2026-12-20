@@ -50,7 +50,8 @@ export function findCategoryTreeProblems(
 
 /**
  * A Category may be active only once it has something to show: a Product, a
- * filter, or directory text with at least one link (ADR-0039).
+ * filter, or directory text with at least one link (ADR-0039). The import
+ * also counts an active child, so a section or group of Categories can show.
  * shortcut: Category feeds (ADR-0042) do not exist yet; count them here when they do.
  */
 export function categoryHasContent(

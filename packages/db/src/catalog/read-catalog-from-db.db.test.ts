@@ -26,6 +26,14 @@ beforeEach(async () => {
 
 const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
 
+/** Exports the Catalog, loads the file into an emptied database, and reads it back. */
+async function exportAndReload() {
+  const yaml = formatCatalogYaml(await readCatalogFromDb(db));
+  await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
+  await loadCatalog(db, parseCatalogYaml(yaml));
+  return readCatalogFromDb(db);
+}
+
 describe("exporting the Catalog from the database", () => {
   test("is empty until something is loaded", async () => {
     expect(await catalogIsEmpty(db)).toBe(true);
@@ -46,7 +54,11 @@ describe("exporting the Catalog from the database", () => {
     );
 
     const exported = parseCatalogYaml(formatCatalogYaml(fromDb));
-    expect(exported).toEqual(fromDb);
+    // `active` is left out of the file and follows the content again.
+    expect(exported).toEqual({
+      ...fromDb,
+      categories: fromDb.categories.map((c) => ({ ...c, active: null })),
+    });
     const summary = await loadCatalog(db, exported);
     expect(summary.products).toEqual({ created: 0, updated: 0, unchanged: 5 });
     expect(summary.identifiers).toEqual({ added: 0, removed: 0 });
@@ -65,7 +77,7 @@ describe("exporting the Catalog from the database", () => {
       .build();
     await loadCatalog(db, catalog);
     const fromDb = await readCatalogFromDb(db);
-    expect(parseCatalogYaml(formatCatalogYaml(fromDb))).toEqual(fromDb);
+    expect(await exportAndReload()).toEqual(fromDb);
     expect(fromDb.categories[0]?.watchAll).toEqual(["wordpress-plugin"]);
   });
 
@@ -97,6 +109,6 @@ categories:
     expect(byName(fromDb.categories)).toEqual(
       byName(catalog.categories).map((c) => ({ ...c, active: c.active ?? true })),
     );
-    expect(parseCatalogYaml(formatCatalogYaml(fromDb))).toEqual(fromDb);
+    expect(await exportAndReload()).toEqual(fromDb);
   });
 });

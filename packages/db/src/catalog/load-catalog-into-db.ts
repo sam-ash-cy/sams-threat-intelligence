@@ -4,6 +4,7 @@ import {
   describeIdentifier,
   findCategoryTreeProblems,
   identifierKey,
+  MAX_CATEGORY_DEPTH,
 } from "@sti/core";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -228,9 +229,43 @@ async function settleCategoryActive(tx: Database, catalog: Catalog): Promise<Map
   );
   for (const row of held) if (!fileProducts.has(row.product)) countOne(row.category);
 
+  // A section or group is filled by its active children: from the file, or
+  // already in the database and left alone by the file.
+  const fileSlugs = new Set(catalog.categories.map((c) => c.slug));
+  const child = alias(categories, "child");
+  const dbChildren = await inSlices([...fileSlugs], KEYS_PER_LOOKUP, (slugs) =>
+    tx
+      .select({ parent: categories.slug, child: child.slug, active: child.active })
+      .from(categoryParents)
+      .innerJoin(child, eq(child.id, categoryParents.childId))
+      .innerJoin(categories, eq(categories.id, categoryParents.parentId))
+      .where(inArray(categories.slug, slugs)),
+  );
+  const hasActiveDbChild = new Set(
+    dbChildren.filter((e) => e.active && !fileSlugs.has(e.child)).map((e) => e.parent),
+  );
+  const fileChildren = new Map<string, string[]>();
+  for (const c of catalog.categories) {
+    for (const p of c.parents)
+      fileChildren.set(p.slug, [...(fileChildren.get(p.slug) ?? []), c.slug]);
+  }
+
+  const active = new Map<string, boolean>();
+  const hasContent = new Map<string, boolean>();
+  // Leaves settle first, then their parents: one pass per level.
+  for (let pass = 0; pass < MAX_CATEGORY_DEPTH; pass++) {
+    for (const category of catalog.categories) {
+      const filled =
+        categoryHasContent(category, productCount.get(category.slug) ?? 0) ||
+        hasActiveDbChild.has(category.slug) ||
+        (fileChildren.get(category.slug) ?? []).some((slug) => active.get(slug) === true);
+      hasContent.set(category.slug, filled);
+      active.set(category.slug, category.active ?? filled);
+    }
+  }
+
   // Once there are sections, every other active Category sits under one (ADR-0040).
   // Before then (Catalogs from before the taxonomy), parentless Categories are the top level.
-  const fileSlugs = new Set(catalog.categories.map((c) => c.slug));
   const sectionsInDb = await tx
     .select({ slug: categories.slug })
     .from(categories)
@@ -238,23 +273,65 @@ async function settleCategoryActive(tx: Database, catalog: Catalog): Promise<Map
   const sectionsExist =
     catalog.categories.some((c) => c.section) || sectionsInDb.some((s) => !fileSlugs.has(s.slug));
 
-  const active = new Map<string, boolean>();
   for (const category of catalog.categories) {
-    const hasContent = categoryHasContent(category, productCount.get(category.slug) ?? 0);
-    if (category.active === true && !hasContent) {
+    if (category.active === true && hasContent.get(category.slug) !== true) {
       throw new CatalogConflictError(
-        `Category "${category.name}" cannot be active with nothing to show: add a Product, a filter, or a description with a link`,
+        `Category "${category.name}" cannot be active with nothing to show: add a Product, a filter, a description with a link, or an active child`,
       );
     }
-    const isActive = category.active ?? hasContent;
-    if (isActive && sectionsExist && !category.section && category.parents.length === 0) {
+    if (
+      active.get(category.slug) &&
+      sectionsExist &&
+      !category.section &&
+      category.parents.length === 0
+    ) {
       throw new CatalogConflictError(
         `Category "${category.name}" is active but has no parent; put it under a section, or make it a section`,
       );
     }
-    active.set(category.slug, isActive);
+  }
+  if (sectionsExist) {
+    const loose = await tx
+      .select({ slug: categories.slug, name: categories.name })
+      .from(categories)
+      .where(
+        and(
+          eq(categories.active, true),
+          eq(categories.section, false),
+          sql`NOT EXISTS (SELECT 1 FROM category_parents cp WHERE cp.child_id = categories.id)`,
+        ),
+      );
+    const [orphan] = loose.filter((c) => !fileSlugs.has(c.slug));
+    if (orphan !== undefined) {
+      throw new CatalogConflictError(
+        `Category "${orphan.name}" in the database is active but has no parent, so it would not be shown under any section; give it a parent in this file, or set it inactive`,
+      );
+    }
   }
   return active;
+}
+
+/**
+ * After a load moves Products out of Categories, hides those left with
+ * nothing to show, so an active Category is never empty (ADR-0039).
+ * shortcut: one level only; a parent emptied by this stays active until its next load.
+ */
+async function hideEmptiedCategories(tx: Database, categoryIds: readonly number[]): Promise<void> {
+  if (categoryIds.length === 0) return;
+  await tx
+    .update(categories)
+    .set({ active: false, updatedAt: new Date() })
+    .where(
+      and(
+        inArray(categories.id, [...categoryIds]),
+        eq(categories.active, true),
+        sql`${categories.filter} IS NULL`,
+        sql`NOT (${categories.description} IS NOT NULL AND jsonb_array_length(${categories.links}) > 0)`,
+        // Qualified by hand: an UPDATE's columns render unqualified, which a subquery would misread.
+        sql`NOT EXISTS (SELECT 1 FROM product_categories pc WHERE pc.category_id = categories.id)`,
+        sql`NOT EXISTS (SELECT 1 FROM category_parents cp JOIN categories kid ON kid.id = cp.child_id WHERE cp.parent_id = categories.id AND kid.active)`,
+      ),
+    );
 }
 
 /** Makes each file Category's parents and related Categories equal the file's. */
@@ -504,6 +581,7 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
       await tx.insert(productCategories).values(slice);
     }
     summary.links = { added: newLinks.length, removed: staleLinks.length };
+    await hideEmptiedCategories(tx, [...new Set(staleLinks.map((l) => l.categoryId))]);
 
     // ---- Identifiers
     const wantedIdentifiers = new Map<

@@ -53,7 +53,7 @@ export function CategoryPage() {
       {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them (ADR-0039). */}
       {c.description !== null && <p className="max-w-prose">{c.description}</p>}
       <p className="text-text-secondary">{describeCategoryFill(c)}</p>
-      {c.kind === "products" && (
+      {(c.kind === "products" || c.products.length > 0) && (
         <ProductsOfCategory slug={slug} name={c.name} products={c.products} />
       )}
       {c.links.length > 0 && (

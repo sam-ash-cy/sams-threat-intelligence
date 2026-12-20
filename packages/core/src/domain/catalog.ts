@@ -50,6 +50,13 @@ export const CATEGORY_ICONS = [
 ] as const;
 export type CategoryIcon = (typeof CATEGORY_ICONS)[number];
 
+/** A stored icon name, or null when it is no longer on the allow-list (a later release dropped it). */
+export function knownCategoryIcon(name: string | null): CategoryIcon | null {
+  return (CATEGORY_ICONS as readonly (string | null)[]).includes(name)
+    ? (name as CategoryIcon)
+    : null;
+}
+
 /** Categories nest at most this deep: section, group, leaf (ADR-0039). */
 export const MAX_CATEGORY_DEPTH = 3;
 

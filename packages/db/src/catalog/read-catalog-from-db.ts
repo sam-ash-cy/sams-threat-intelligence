@@ -1,4 +1,5 @@
 import type { Catalog, Category, Identifier, Product } from "@sti/core";
+import { knownCategoryIcon } from "@sti/core";
 import { asc } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
@@ -88,7 +89,7 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
         watchAll: c.watchAll as Category["watchAll"],
         kind: c.kind,
         description: c.description,
-        icon: c.icon,
+        icon: knownCategoryIcon(c.icon),
         seoTitle: c.seoTitle,
         seoDescription: c.seoDescription,
         active: c.active,

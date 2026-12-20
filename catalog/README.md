@@ -30,7 +30,7 @@ Each Category has a `name`, and optionally a `slug` (made from the name if left 
 - `description`, `icon` (one of `CATEGORY_ICONS` in `packages/core/src/domain/catalog.ts`), `seo-title`, `seo-description`, `featured: true`.
 - `links`: `[{ label: NIST CSF, url: "https://..." }]`, https only.
 - `filter`: an object, for `advisory-filter` only. Its closed schema comes with ADR-0041.
-- `active`: left out, the Category is active once it has something to show: a Product (in the file or already in the database), a filter, or a description with at least one link. `active: true` on an empty Category is refused; `active: false` keeps it hidden.
+- `active`: left out, the Category is active once it has something to show: a Product (in the file or already in the database), a filter, a description with at least one link, or an active child Category. `active: true` on an empty Category is refused; `active: false` keeps it hidden.
 
 ```yaml
 categories:

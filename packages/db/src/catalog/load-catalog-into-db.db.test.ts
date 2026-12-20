@@ -372,6 +372,49 @@ describe("loading the Category tree (ADR-0039)", () => {
     });
   });
 
+  test("a section or group with only active children is active itself", async () => {
+    const top = aCategory().named("Top").asSection().build();
+    const mid = aCategory().named("Mid").under(top).build();
+    const end = aCategory().named("End").under(mid).build();
+    await loadCatalog(db, {
+      categories: [top, mid, end],
+      products: [aProduct().named("P").inCategories(end).build()],
+    });
+    expect((await snapshot()).categories.map((c) => [c.slug, c.active])).toEqual([
+      ["top", true],
+      ["mid", true],
+      ["end", true],
+    ]);
+  });
+
+  test("once there are sections, an active parentless Category already in the database is refused", async () => {
+    const cms = aCategory().named("CMS").build();
+    await loadCatalog(db, {
+      categories: [cms],
+      products: [aProduct().named("P").inCategories(cms).build()],
+    });
+    await expect(loadCatalog(db, { categories: [section], products: [] })).rejects.toThrow(
+      'Category "CMS" in the database is active but has no parent',
+    );
+  });
+
+  test("a Category the file empties of Products, without naming it, is hidden", async () => {
+    const a = aCategory().named("A").build();
+    const b = aCategory().named("B").build();
+    await loadCatalog(db, {
+      categories: [a, b],
+      products: [aProduct().named("P").inCategories(a).build()],
+    });
+    await loadCatalog(db, {
+      categories: [b],
+      products: [aProduct().named("P").inCategories(b).build()],
+    });
+    expect((await snapshot()).categories.map((c) => [c.slug, c.active])).toEqual([
+      ["a", false],
+      ["b", true],
+    ]);
+  });
+
   test("an empty Category stays inactive; marked active, the load is refused (ADR-0039)", async () => {
     await loadCatalog(db, { categories: [aCategory().named("Empty").build()], products: [] });
     expect((await snapshot()).categories.map((c) => c.active)).toEqual([false]);

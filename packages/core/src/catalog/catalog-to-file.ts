@@ -1,5 +1,6 @@
 import type { Catalog } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
+import { categoryHasContent } from "./check-category-rules.ts";
 
 /** One catalog-file Identifier entry, e.g. `{ cpe: "cpe:2.3:a:php:php" }` (catalog/README.md). */
 function identifierEntry(identifier: Exclude<Identifier, { kind: "keyword" }>): object {
@@ -26,6 +27,20 @@ function identifierEntry(identifier: Exclude<Identifier, { kind: "keyword" }>): 
 export function catalogToFile(catalog: Catalog): Record<string, unknown> {
   const categoryName = new Map(catalog.categories.map((c) => [c.slug, c.name]));
   const nameOf = (slug: string) => categoryName.get(slug) ?? slug;
+  const productCount = new Map<string, number>();
+  for (const p of catalog.products) {
+    for (const slug of p.categories) productCount.set(slug, (productCount.get(slug) ?? 0) + 1);
+  }
+  const hasActiveChild = new Set(
+    catalog.categories
+      .filter((c) => c.active === true)
+      .flatMap((c) => c.parents.map((p) => p.slug)),
+  );
+  // `active` is written only to hide a Category that has content; left out, the import
+  // follows the content, so a Category filled or emptied in the file follows suit.
+  const hidden = (c: Catalog["categories"][number]) =>
+    c.active === false &&
+    (categoryHasContent(c, productCount.get(c.slug) ?? 0) || hasActiveChild.has(c.slug));
   return {
     categories: catalog.categories.map((c) => ({
       name: c.name,
@@ -40,7 +55,7 @@ export function catalogToFile(catalog: Catalog): Record<string, unknown> {
       ...(c.icon !== null ? { icon: c.icon } : {}),
       ...(c.seoTitle !== null ? { "seo-title": c.seoTitle } : {}),
       ...(c.seoDescription !== null ? { "seo-description": c.seoDescription } : {}),
-      ...(c.active === null ? {} : { active: c.active }),
+      ...(hidden(c) ? { active: false } : {}),
       ...(c.featured ? { featured: true } : {}),
       ...(c.section ? { section: true } : {}),
       ...(c.filter !== null ? { filter: c.filter } : {}),
