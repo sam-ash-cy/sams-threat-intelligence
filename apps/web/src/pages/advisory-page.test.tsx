@@ -1,0 +1,74 @@
+import "../test/register-dom.ts";
+import { describe, expect, test } from "bun:test";
+import { fireEvent, waitFor } from "@testing-library/react";
+import { advisoryPageWire, sourcesWire } from "../test/api-fixtures.ts";
+import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
+import { renderAppAt } from "../test/render-app-at.tsx";
+
+keepDomForThisFile();
+
+const api = {
+  "/api/advisories/CVE-2026-00001": advisoryPageWire(),
+  "/api/sources": sourcesWire(),
+};
+
+describe("Advisory page", () => {
+  test("shows severity with CVSS version, the Exploited date, Aliases and sections", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", api);
+    expect(await app.findByRole("heading", { level: 1, name: /Memory corruption/ })).toBeTruthy();
+    expect(app.getByText("(CVSS 3.1)")).toBeTruthy();
+    expect(app.getByText(/added to KEV 2026-12-15/)).toBeTruthy();
+    expect(app.getByText("GHSA-2222-3333-4444")).toBeTruthy();
+    expect(app.getByText(/>=8.4.0 <8.4.9/)).toBeTruthy();
+    for (const link of app.getAllByRole("link", { name: "PHP" })) {
+      expect(link.getAttribute("href")).toBe("/products/php");
+    }
+  });
+
+  test("links out safely, and never makes a link of a non-web URL", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", api);
+    const nvd = await app.findByRole("link", { name: /^NVD/ });
+    expect(nvd.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(nvd.getAttribute("target")).toBe("_blank");
+    expect(app.getByText("javascript:alert(1)").closest("a")).toBeNull();
+  });
+
+  test("an Alias moves the URL to the display ID", async () => {
+    const app = renderAppAt("/advisories/GHSA-2222-3333-4444", {
+      ...api,
+      "/api/advisories/GHSA-2222-3333-4444": advisoryPageWire(),
+    });
+    await waitFor(() =>
+      expect(app.router.state.location.pathname).toBe("/advisories/CVE-2026-00001"),
+    );
+  });
+
+  test("raw source records load when opened and show as escaped text", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001/source-records": {
+        items: [
+          {
+            sourceId: "nvd",
+            externalId: "CVE-2026-00001",
+            fetchedAt: "2026-12-10T00:00:00.000Z",
+            modifiedAt: null,
+            payload: { description: "<img src=x onerror=alert(1)>" },
+          },
+        ],
+      },
+    });
+    const summary = await app.findByText("Raw source records (1)");
+    expect(app.requests.some((r) => r.endsWith("/source-records"))).toBe(false);
+    const details = summary.closest("details") as HTMLDetailsElement;
+    details.open = true;
+    fireEvent(details, new Event("toggle"));
+    expect(await app.findByText(/onerror=alert/)).toBeTruthy();
+    expect(document.querySelector("img")).toBeNull();
+  });
+
+  test("an unknown ID shows Not found", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-99999", api);
+    expect(await app.findByText("There is no such Advisory.", { exact: false })).toBeTruthy();
+  });
+});

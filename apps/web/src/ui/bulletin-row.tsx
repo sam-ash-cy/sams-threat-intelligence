@@ -28,7 +28,13 @@ export function BulletinRow({ bulletin }: { bulletin: BulletinSummary }) {
   );
   if (!isWebUrl(bulletin.url)) return <div className={className}>{cells}</div>;
   return (
-    <a href={bulletin.url} target="_blank" rel="noopener noreferrer" data-row="" className={className}>
+    <a
+      href={bulletin.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-row=""
+      className={className}
+    >
       {cells}
     </a>
   );

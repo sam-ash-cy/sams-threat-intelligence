@@ -18,7 +18,12 @@ export function SiteHeader() {
         <Link to="/" className="mr-3 flex items-center gap-1.5 font-semibold text-text">
           <span aria-hidden="true">◆</span> Threat Intel
         </Link>
-        <Link to="/" activeOptions={{ exact: true, includeSearch: false }} className={navClass} activeProps={activeProps}>
+        <Link
+          to="/"
+          activeOptions={{ exact: true, includeSearch: false }}
+          className={navClass}
+          activeProps={activeProps}
+        >
           Latest
         </Link>
         <CategoriesMenu />

@@ -35,7 +35,9 @@ export function CategoriesMenu() {
             className="mb-2 min-h-8 w-full rounded-[6px] border border-border bg-page px-2"
           />
           {categories.isPending && <p className="px-2 text-text-secondary">Loading…</p>}
-          {categories.isError && <p className="px-2 text-text-secondary">Could not load Categories.</p>}
+          {categories.isError && (
+            <p className="px-2 text-text-secondary">Could not load Categories.</p>
+          )}
           <ul className="max-h-80 overflow-y-auto">
             {shown.map((c) => (
               <li key={c.slug}>

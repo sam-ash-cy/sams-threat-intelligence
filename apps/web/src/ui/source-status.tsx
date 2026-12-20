@@ -12,7 +12,10 @@ export function SourceStatus({ status }: { status: CoverageStatus | null }) {
   const look = LOOK[status ?? "never"];
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-      <span aria-hidden="true" className={status === "failing" ? "text-critical" : "text-text-secondary"}>
+      <span
+        aria-hidden="true"
+        className={status === "failing" ? "text-critical" : "text-text-secondary"}
+      >
         {look.shape}
       </span>
       {look.label}

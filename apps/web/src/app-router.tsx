@@ -2,8 +2,8 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  type RouterHistory,
   Outlet,
+  type RouterHistory,
 } from "@tanstack/react-router";
 import { z } from "zod";
 import { advisoryFiltersSchema } from "./filters/advisory-filters.ts";
@@ -15,13 +15,15 @@ import { FollowingPage } from "./pages/following-page.tsx";
 import { LatestPage } from "./pages/latest-page.tsx";
 import { NotFoundPage } from "./pages/not-found-page.tsx";
 import { ProductPage } from "./pages/product-page.tsx";
+import { useJkRowKeys } from "./ui/move-through-rows.ts";
 import { SiteFooter } from "./ui/site-footer.tsx";
 import { SiteHeader } from "./ui/site-header.tsx";
 
 /** Every page of the website (ADR-0016), with its filters typed and kept in the URL. */
 
-const rootRoute = createRootRoute({
-  component: () => (
+function SiteLayout() {
+  useJkRowKeys();
+  return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
         Skip to content
@@ -32,7 +34,11 @@ const rootRoute = createRootRoute({
       </main>
       <SiteFooter />
     </>
-  ),
+  );
+}
+
+const rootRoute = createRootRoute({
+  component: SiteLayout,
   notFoundComponent: () => <NotFoundPage />,
 });
 
@@ -62,10 +68,16 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/products/$slug",
-    validateSearch: advisoryFiltersSchema.extend(tab(["advisories", "bulletins", "coverage"]).shape),
+    validateSearch: advisoryFiltersSchema.extend(
+      tab(["advisories", "bulletins", "coverage"]).shape,
+    ),
     component: ProductPage,
   }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/advisories/$id", component: AdvisoryPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/advisories/$id",
+    component: AdvisoryPage,
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: "/about", component: AboutPage }),
 ];
 

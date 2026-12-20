@@ -1,0 +1,33 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { render } from "@testing-library/react";
+import { createAppRouter } from "../app-router.tsx";
+
+/** What the fake API answers: wire JSON per path. */
+export type FakeApi = Record<string, unknown>;
+
+/**
+ * Renders the whole website at `url` with a fake `/api` in place of fetch. A
+ * path not in `api` answers 404 with the contract's error shape. `requests`
+ * records every path and query the page asked for.
+ */
+export function renderAppAt(url: string, api: FakeApi) {
+  const requests: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const target = new URL(String(input), "http://localhost");
+    requests.push(decodeURIComponent(target.pathname + target.search));
+    const body = api[target.pathname];
+    if (body === undefined) {
+      return Response.json({ error: { code: "not-found", message: "Not found" } }, { status: 404 });
+    }
+    return Response.json(body);
+  }) as typeof fetch;
+  const router = createAppRouter(createMemoryHistory({ initialEntries: [url] }));
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return { ...view, router, requests };
+}

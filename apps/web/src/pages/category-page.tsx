@@ -1,11 +1,11 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { isNotFound } from "../api/read-api.ts";
 import { useCategory } from "../api/api-queries.ts";
+import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
-import { PageTabs } from "../ui/page-tabs.tsx";
 import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { PageTabs } from "../ui/page-tabs.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/categories/$slug");
@@ -22,7 +22,8 @@ export function CategoryPage() {
 
   if (category.isPending) return <SkeletonRows count={4} />;
   if (isNotFound(category.error)) return <NotFoundPage what="Category" />;
-  if (category.isError) return <ErrorState what="this Category" onRetry={() => category.refetch()} />;
+  if (category.isError)
+    return <ErrorState what="this Category" onRetry={() => category.refetch()} />;
 
   const scoped = { ...filters, category: slug };
   const bulletinParams = new URLSearchParams(
@@ -31,7 +32,8 @@ export function CategoryPage() {
   return (
     <div className="space-y-4">
       <nav aria-label="Breadcrumbs" className="text-text-secondary">
-        <Link to="/categories">Categories</Link> / <span aria-current="page">{category.data.name}</span>
+        <Link to="/categories">Categories</Link> /{" "}
+        <span aria-current="page">{category.data.name}</span>
       </nav>
       <h1 className="font-semibold text-2xl">{category.data.name}</h1>
       <ul aria-label="Products" className="flex flex-wrap gap-2">
@@ -42,7 +44,9 @@ export function CategoryPage() {
               <button
                 type="button"
                 aria-pressed={selected}
-                onClick={() => navigate({ search: { tab, ...filters, product: selected ? undefined : p.slug } })}
+                onClick={() =>
+                  navigate({ search: { tab, ...filters, product: selected ? undefined : p.slug } })
+                }
                 className="min-h-6 rounded-[6px] border border-hairline px-2 text-xs aria-pressed:border-text aria-pressed:bg-text aria-pressed:text-surface"
               >
                 {p.name}
@@ -73,7 +77,10 @@ export function CategoryPage() {
           </div>
         </div>
       ) : (
-        <BulletinList params={bulletinParams} empty={`No Bulletins for ${category.data.name} yet.`} />
+        <BulletinList
+          params={bulletinParams}
+          empty={`No Bulletins for ${category.data.name} yet.`}
+        />
       )}
     </div>
   );

@@ -28,7 +28,10 @@ export function AdvisoryRow({ advisory }: { advisory: AdvisorySummary }) {
       <span className="min-w-0 flex-1 basis-full truncate md:basis-auto">{advisory.title}</span>
       <span className="flex shrink-0 gap-1">
         {shown.map((p) => (
-          <span key={p.slug} className="rounded-[6px] border border-hairline px-2 text-text-secondary text-xs">
+          <span
+            key={p.slug}
+            className="rounded-[6px] border border-hairline px-2 text-text-secondary text-xs"
+          >
             {p.name}
           </span>
         ))}

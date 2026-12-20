@@ -6,8 +6,8 @@ import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
-import { PageTabs } from "../ui/page-tabs.tsx";
 import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { PageTabs } from "../ui/page-tabs.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
@@ -47,14 +47,22 @@ export function ProductPage() {
           <h1 className="font-semibold text-2xl">{p.name}</h1>
           <p className="flex flex-wrap gap-2 text-text-secondary">
             {p.categories.map((c) => (
-              <Link key={c.slug} to="/categories/$slug" params={{ slug: c.slug }} className="hover:underline">
+              <Link
+                key={c.slug}
+                to="/categories/$slug"
+                params={{ slug: c.slug }}
+                className="hover:underline"
+              >
                 {c.name}
               </Link>
             ))}
           </p>
           <ul aria-label="Identifiers" className="flex flex-wrap gap-2">
             {p.identifiers.map((i) => (
-              <li key={i.label} className="rounded-[6px] border border-hairline px-2 font-mono text-xs">
+              <li
+                key={i.label}
+                className="rounded-[6px] border border-hairline px-2 font-mono text-xs"
+              >
                 {i.label}
               </li>
             ))}
@@ -72,10 +80,16 @@ export function ProductPage() {
       />
       {tab === "advisories" && (
         <div className="flex flex-col gap-6 md:flex-row">
-          <FilterSidebar filters={filters} onChange={(next) => navigate({ search: { ...next, tab } })} />
+          <FilterSidebar
+            filters={filters}
+            onChange={(next) => navigate({ search: { ...next, tab } })}
+          />
           <div className="min-w-0 flex-1">
             <AdvisoryList
-              params={advisoryListParams({ ...filters, product: undefined }, { products: [p.slug] })}
+              params={advisoryListParams(
+                { ...filters, product: undefined },
+                { products: [p.slug] },
+              )}
               empty={`No Advisories for ${p.name} match these filters.`}
             />
           </div>
@@ -85,7 +99,9 @@ export function ProductPage() {
         <BulletinList
           params={new URLSearchParams({ product: p.slug })}
           empty={
-            p.feeds.length > 0 ? `No Bulletins from ${p.name}'s feeds yet.` : `${p.name} has no feeds in the Catalog.`
+            p.feeds.length > 0
+              ? `No Bulletins from ${p.name}'s feeds yet.`
+              : `${p.name} has no feeds in the Catalog.`
           }
         />
       )}
@@ -111,9 +127,15 @@ function CoverageTab({ feeds, name }: { feeds: readonly string[]; name: string }
         <caption className="sr-only">Sources and their health</caption>
         <thead className="text-text-secondary">
           <tr>
-            <th scope="col" className="py-1 font-normal">Source</th>
-            <th scope="col" className="py-1 font-normal">Status</th>
-            <th scope="col" className="py-1 font-normal">Last synced</th>
+            <th scope="col" className="py-1 font-normal">
+              Source
+            </th>
+            <th scope="col" className="py-1 font-normal">
+              Status
+            </th>
+            <th scope="col" className="py-1 font-normal">
+              Last synced
+            </th>
           </tr>
         </thead>
         <tbody>

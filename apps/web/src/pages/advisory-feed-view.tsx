@@ -27,11 +27,26 @@ export function AdvisoryFeedView({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <nav aria-label="Everything or Following" className="flex rounded-[6px] border border-hairline bg-page p-0.5">
-          <Link to="/" search={filters} activeOptions={{ includeSearch: false }} className={switchClass} activeProps={switchActive}>
+        <nav
+          aria-label="Everything or Following"
+          className="flex rounded-[6px] border border-hairline bg-page p-0.5"
+        >
+          <Link
+            to="/"
+            search={filters}
+            activeOptions={{ includeSearch: false }}
+            className={switchClass}
+            activeProps={switchActive}
+          >
             Everything
           </Link>
-          <Link to="/following" search={filters} activeOptions={{ includeSearch: false }} className={switchClass} activeProps={switchActive}>
+          <Link
+            to="/following"
+            search={filters}
+            activeOptions={{ includeSearch: false }}
+            className={switchClass}
+            activeProps={switchActive}
+          >
             Following
           </Link>
         </nav>

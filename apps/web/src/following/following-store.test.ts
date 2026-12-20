@@ -1,6 +1,7 @@
+import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { act, renderHook } from "@testing-library/react";
-import { useDomInThisFile } from "../test/use-dom-in-this-file.ts";
+import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import {
   exportFollowing,
   followProduct,
@@ -9,7 +10,7 @@ import {
   useFollowedProductSlugs,
 } from "./following-store.ts";
 
-useDomInThisFile();
+keepDomForThisFile();
 
 describe("the Following store", () => {
   test("follows and unfollows, keeping a sorted list without repeats", () => {

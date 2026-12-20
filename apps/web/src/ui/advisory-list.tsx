@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useAdvisoryList, useBulletinList } from "../api/api-queries.ts";
 import { AdvisoryRow } from "./advisory-row.tsx";
 import { BulletinRow } from "./bulletin-row.tsx";
-import { useJkRowKeys } from "./move-through-rows.ts";
 import { EmptyState, ErrorState, SkeletonRows } from "./page-states.tsx";
 
 type ListQuery = ReturnType<typeof useAdvisoryList> | ReturnType<typeof useBulletinList>;
@@ -18,9 +17,9 @@ function PagedList({
   empty: ReactNode;
   children: ReactNode;
 }) {
-  useJkRowKeys();
   if (query.isPending) return <SkeletonRows />;
-  if (query.isError && !query.data) return <ErrorState what={label} onRetry={() => query.refetch()} />;
+  if (query.isError && !query.data)
+    return <ErrorState what={label} onRetry={() => query.refetch()} />;
   if (query.data?.pages[0]?.items.length === 0) return <EmptyState>{empty}</EmptyState>;
   return (
     <section aria-label={label}>
@@ -58,7 +57,10 @@ export function BulletinList({ params, empty }: { params: URLSearchParams; empty
     <PagedList query={query} label="Bulletins" empty={empty}>
       {query.data?.pages.flatMap((page) =>
         page.items.map((bulletin) => (
-          <BulletinRow key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`} bulletin={bulletin} />
+          <BulletinRow
+            key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
+            bulletin={bulletin}
+          />
         )),
       )}
     </PagedList>

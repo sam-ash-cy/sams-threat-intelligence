@@ -21,7 +21,11 @@ export function relativeTimeText(iso: string, now = Date.now()): string {
 export function RelativeTime({ iso }: { iso: string | null }) {
   if (!iso) return <span className="text-text-secondary">no date</span>;
   return (
-    <time dateTime={iso} title={new Date(iso).toUTCString()} className="whitespace-nowrap tabular-nums">
+    <time
+      dateTime={iso}
+      title={new Date(iso).toUTCString()}
+      className="whitespace-nowrap tabular-nums"
+    >
       {relativeTimeText(iso)}
     </time>
   );

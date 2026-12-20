@@ -49,6 +49,17 @@ export function SearchPalette() {
   const data = results.data;
   const trimmed = text.trim();
 
+  // When results arrive, highlight the best hit, so Enter on a pasted CVE ID opens it.
+  const [selected, setSelected] = useState("");
+  const firstHit = data?.advisories[0]
+    ? `advisory ${data.advisories[0].id}`
+    : data?.products[0]
+      ? `product ${data.products[0].slug}`
+      : data?.categories[0]
+        ? `category ${data.categories[0].slug}`
+        : "full search";
+  useEffect(() => setSelected(firstHit), [firstHit]);
+
   return (
     <>
       <button
@@ -65,6 +76,8 @@ export function SearchPalette() {
         onOpenChange={setOpen}
         label="Search Products, Categories and Advisories"
         shouldFilter={false}
+        value={selected}
+        onValueChange={setSelected}
         overlayClassName="fixed inset-0 bg-black/30"
         contentClassName="fixed top-24 left-1/2 w-[min(640px,92vw)] -translate-x-1/2 rounded-[6px] border border-border bg-surface shadow-lg"
       >
@@ -84,7 +97,9 @@ export function SearchPalette() {
                       key={a.id}
                       value={`advisory ${a.id}`}
                       className={itemClass}
-                      onSelect={() => go(() => navigate({ to: "/advisories/$id", params: { id: a.id } }))}
+                      onSelect={() =>
+                        go(() => navigate({ to: "/advisories/$id", params: { id: a.id } }))
+                      }
                     >
                       <SeverityBadge severity={a.severity} />
                       <span className="font-mono">{a.id}</span>
@@ -100,7 +115,9 @@ export function SearchPalette() {
                       key={p.slug}
                       value={`product ${p.slug}`}
                       className={itemClass}
-                      onSelect={() => go(() => navigate({ to: "/products/$slug", params: { slug: p.slug } }))}
+                      onSelect={() =>
+                        go(() => navigate({ to: "/products/$slug", params: { slug: p.slug } }))
+                      }
                     >
                       {p.name}
                     </Command.Item>

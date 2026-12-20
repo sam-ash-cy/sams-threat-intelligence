@@ -1,5 +1,9 @@
 import { useEffect } from "react";
-import { followProduct, unfollowProduct, useFollowedProductSlugs } from "../following/following-store.ts";
+import {
+  followProduct,
+  unfollowProduct,
+  useFollowedProductSlugs,
+} from "../following/following-store.ts";
 import { isTyping } from "./move-through-rows.ts";
 
 /** Follow or unfollow a Product in this browser; `f` does the same (ADR-0015, ADR-0016). */

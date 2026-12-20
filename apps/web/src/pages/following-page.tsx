@@ -23,7 +23,10 @@ export function FollowingPage() {
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportFollowing()], { type: "application/json" }));
-    const link = Object.assign(document.createElement("a"), { href: url, download: "following.json" });
+    const link = Object.assign(document.createElement("a"), {
+      href: url,
+      download: "following.json",
+    });
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -49,7 +52,10 @@ export function FollowingPage() {
         {slugs.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {slugs.map((slug) => (
-              <li key={slug} className="flex items-center gap-1 rounded-[6px] border border-hairline bg-surface pl-2">
+              <li
+                key={slug}
+                className="flex items-center gap-1 rounded-[6px] border border-hairline bg-surface pl-2"
+              >
                 <Link to="/products/$slug" params={{ slug }} className="font-mono text-xs">
                   {slug}
                 </Link>
@@ -66,7 +72,11 @@ export function FollowingPage() {
           </ul>
         )}
         <div className="flex gap-2">
-          <button type="button" onClick={download} className="min-h-8 rounded-[6px] border border-border px-3">
+          <button
+            type="button"
+            onClick={download}
+            className="min-h-8 rounded-[6px] border border-border px-3"
+          >
             Export
           </button>
           <button

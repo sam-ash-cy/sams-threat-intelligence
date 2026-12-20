@@ -84,8 +84,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Reduced motion must win over every component's own animation. */
   * {
+    /* biome-ignore lint/complexity/noImportantStyles: see above */
     animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: see above */
     transition: none !important;
   }
 }

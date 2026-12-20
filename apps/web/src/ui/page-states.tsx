@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** Skeleton rows at the real row height, so nothing jumps when data arrives (ADR-0016). */
 export function SkeletonRows({ count = 8 }: { count?: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading">
+    <div role="status" aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no identity
         <div key={i} className="h-10 border-hairline border-b bg-surface">

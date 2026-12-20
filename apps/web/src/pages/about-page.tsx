@@ -22,10 +22,10 @@ export function AboutPage() {
         <h2 className="font-semibold text-xl">How matching works</h2>
         <p>
           An Advisory is linked to a Product by an <strong>exact</strong> Match when a Source names
-          the Product's package, CPE, WordPress slug or GitHub repository; by a <strong>name</strong>{" "}
-          Match when it names the vendor and product as written in CVE records; and by a{" "}
-          <strong>possible</strong> Match when only a keyword fits. Possible Matches are hidden unless
-          you ask for them.
+          the Product's package, CPE, WordPress slug or GitHub repository; by a{" "}
+          <strong>name</strong> Match when it names the vendor and product as written in CVE
+          records; and by a <strong>possible</strong> Match when only a keyword fits. Possible
+          Matches are hidden unless you ask for them.
         </p>
       </section>
       <section className="space-y-2">
@@ -36,7 +36,9 @@ export function AboutPage() {
           {named.map((s) => (
             <li key={s.id} className="rounded-[6px] border border-hairline bg-surface p-3">
               <p className="flex flex-wrap items-center justify-between gap-2">
-                <ExternalLink href={s.attribution?.homepage ?? ""}>{s.attribution?.name}</ExternalLink>
+                <ExternalLink href={s.attribution?.homepage ?? ""}>
+                  {s.attribution?.name}
+                </ExternalLink>
                 <SourceStatus status={s.status} />
               </p>
               <p className="text-text-secondary">

@@ -28,7 +28,8 @@ export function AdvisoryPage() {
 
   if (advisory.isPending) return <SkeletonRows count={6} />;
   if (isNotFound(advisory.error)) return <NotFoundPage what="Advisory" />;
-  if (advisory.isError) return <ErrorState what="this Advisory" onRetry={() => advisory.refetch()} />;
+  if (advisory.isError)
+    return <ErrorState what="this Advisory" onRetry={() => advisory.refetch()} />;
   return <AdvisoryDetails advisory={advisory.data} />;
 }
 
@@ -92,7 +93,9 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           </section>
           <section className={card}>
             <h2 className="mb-2 font-medium">Affected versions (as published)</h2>
-            {a.affected.length === 0 && <p className="text-text-secondary">No version ranges published.</p>}
+            {a.affected.length === 0 && (
+              <p className="text-text-secondary">No version ranges published.</p>
+            )}
             <ul className="space-y-2">
               {a.affected.map((item) => (
                 <li key={`${item.sourceId} ${item.label}`}>
@@ -142,14 +145,20 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
               {a.sources.map((s) => (
                 <li key={`${s.sourceId} ${s.externalId}`}>
                   {s.recordUrl ? (
-                    <ExternalLink href={s.recordUrl}>{s.attribution?.name ?? s.sourceId}</ExternalLink>
+                    <ExternalLink href={s.recordUrl}>
+                      {s.attribution?.name ?? s.sourceId}
+                    </ExternalLink>
                   ) : (
                     <span>{s.attribution?.name ?? s.sourceId}</span>
                   )}
                   {s.attribution?.licence && (
                     <span className="text-text-secondary">
                       {" "}
-                      (<ExternalLink href={s.attribution.termsUrl}>{s.attribution.licence}</ExternalLink>)
+                      (
+                      <ExternalLink href={s.attribution.termsUrl}>
+                        {s.attribution.licence}
+                      </ExternalLink>
+                      )
                     </span>
                   )}
                   {s.attribution?.notice && (

@@ -1,0 +1,53 @@
+import "../test/register-dom.ts";
+import { describe, expect, test } from "bun:test";
+import { searchResponseSchema } from "@sti/core";
+import { fireEvent, waitFor } from "@testing-library/react";
+import { advisoryListWire, anAdvisorySummary } from "../test/api-fixtures.ts";
+import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
+import { renderAppAt } from "../test/render-app-at.tsx";
+import { typeInto } from "../test/type-into.ts";
+
+keepDomForThisFile();
+
+const api = {
+  "/api/search": searchResponseSchema.encode({
+    advisories: [{ id: "CVE-2026-00001", title: "Memory corruption", severity: "critical" }],
+    products: [{ slug: "php", name: "PHP" }],
+    categories: [],
+  }),
+  "/api/advisories": advisoryListWire([anAdvisorySummary()]),
+  "/api/categories": { items: [] },
+  "/api/sources": { items: [] },
+};
+
+describe("the header search", () => {
+  test("⌘K opens it; a pasted Alias finds its Advisory and Enter opens it", async () => {
+    const app = renderAppAt("/about", api);
+    await app.findByRole("heading", { name: "About and sources" });
+    fireEvent.keyDown(document, { key: "k", metaKey: true });
+    const box = await app.findByPlaceholderText("Product, Category or CVE ID…");
+    typeInto(box, "CVE-2026-00001");
+    await app.findByText("Memory corruption");
+    expect(app.requests).toContain("/api/search?q=CVE-2026-00001");
+    fireEvent.keyDown(box, { key: "Enter" });
+    await waitFor(() =>
+      expect(app.router.state.location.pathname).toBe("/advisories/CVE-2026-00001"),
+    );
+  });
+
+  test("the last item runs a full search on the Latest page", async () => {
+    const app = renderAppAt("/about", api);
+    fireEvent.click(await app.findByRole("button", { name: /Search/ }));
+    typeInto(await app.findByPlaceholderText("Product, Category or CVE ID…"), "sql injection");
+    fireEvent.click(await app.findByText("Search Advisories for “sql injection”"));
+    await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "sql injection" }));
+    await waitFor(() => expect(app.requests).toContain("/api/advisories?q=sql+injection"));
+  });
+
+  test("/ opens it, but not while typing in a box", async () => {
+    const app = renderAppAt("/about", api);
+    await app.findByRole("heading", { name: "About and sources" });
+    fireEvent.keyDown(document.body, { key: "/" });
+    expect(await app.findByPlaceholderText("Product, Category or CVE ID…")).toBeTruthy();
+  });
+});

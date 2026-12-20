@@ -68,7 +68,11 @@ export function unfollowProduct(slug: string) {
 
 /** The list as the text of a downloadable file. */
 export function exportFollowing(): string {
-  return JSON.stringify({ version: 1, productSlugs: [...readSlugs()] } satisfies FollowingFile, null, 2);
+  return JSON.stringify(
+    { version: 1, productSlugs: [...readSlugs()] } satisfies FollowingFile,
+    null,
+    2,
+  );
 }
 
 /** Adds the Products in an exported file; throws a readable message when the file is not one. */

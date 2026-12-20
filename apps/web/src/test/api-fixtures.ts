@@ -1,0 +1,117 @@
+import {
+  type AdvisoryPageResponse,
+  type AdvisorySummary,
+  advisoryListResponseSchema,
+  advisoryPageResponseSchema,
+  type BulletinSummary,
+  bulletinListResponseSchema,
+  type CategoryListResponse,
+  categoryListResponseSchema,
+  type SourceListResponse,
+  sourceListResponseSchema,
+} from "@sti/core";
+
+/**
+ * API responses for website tests, typed by the contract (ADR-0029) and
+ * encoded the way the server sends them, so dates go over the wire as strings.
+ * All IDs, scores and dates are made-up examples.
+ */
+
+export function anAdvisorySummary(overrides: Partial<AdvisorySummary> = {}): AdvisorySummary {
+  return {
+    id: "CVE-2026-00001",
+    title: "Memory corruption in the example component",
+    severity: "critical",
+    cvssScore: 9.8,
+    cvssVersion: "3.1",
+    publishedAt: new Date("2026-12-18T10:00:00Z"),
+    exploitedAt: null,
+    products: [{ slug: "php", name: "PHP", tier: "exact" }],
+    ...overrides,
+  };
+}
+
+export const advisoryListWire = (items: AdvisorySummary[], nextCursor: string | null = null) =>
+  advisoryListResponseSchema.encode({ items, nextCursor });
+
+export function aBulletin(overrides: Partial<BulletinSummary> = {}): BulletinSummary {
+  return {
+    title: "PHP 8.5.1 released",
+    url: "https://www.php.net/releases/8_5_1.php",
+    summary: "A bug-fix release.",
+    publishedAt: new Date("2026-12-17T09:00:00Z"),
+    product: { slug: "php", name: "PHP" },
+    source: { id: "feed:www.php.net/feed.atom", name: "php.net" },
+    ...overrides,
+  };
+}
+
+export const bulletinListWire = (items: BulletinSummary[]) =>
+  bulletinListResponseSchema.encode({ items, nextCursor: null });
+
+export const categoriesWire = (items: CategoryListResponse["items"]) =>
+  categoryListResponseSchema.encode({ items });
+
+const nvdAttribution = {
+  name: "NVD",
+  homepage: "https://nvd.nist.gov/",
+  termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
+  notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
+  licence: null,
+};
+
+export function sourcesWire(items: Partial<SourceListResponse["items"][number]>[] = [{}]) {
+  return sourceListResponseSchema.encode({
+    items: items.map((s) => ({
+      id: "nvd",
+      route: "keyed" as const,
+      attribution: nvdAttribution,
+      status: "working" as const,
+      lastAttemptAt: new Date("2026-12-19T11:00:00Z"),
+      lastSuccessAt: new Date("2026-12-19T11:00:00Z"),
+      lastError: null,
+      syncing: false,
+      ...s,
+    })),
+  });
+}
+
+export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) {
+  return advisoryPageResponseSchema.encode({
+    id: "CVE-2026-00001",
+    aliases: [
+      { id: "CVE-2026-00001", kind: "CVE" },
+      { id: "GHSA-2222-3333-4444", kind: "GHSA" },
+    ],
+    title: "Memory corruption in the example component",
+    description: "A crafted request can corrupt memory.",
+    severity: "critical",
+    cvssScore: 9.8,
+    cvssVersion: "3.1",
+    publishedAt: new Date("2026-12-02T00:00:00Z"),
+    modifiedAt: new Date("2026-12-10T00:00:00Z"),
+    firstSeenAt: new Date("2026-12-02T06:00:00Z"),
+    exploitedAt: new Date("2026-12-15T00:00:00Z"),
+    scores: [],
+    affected: [
+      {
+        kind: "package",
+        label: "package Packagist/php/php-src",
+        sourceId: "osv",
+        versions: [">=8.4.0 <8.4.9"],
+      },
+    ],
+    references: ["https://example.com/advisory", "javascript:alert(1)"],
+    products: [{ slug: "php", name: "PHP", tier: "exact", identifier: null }],
+    sources: [
+      {
+        sourceId: "nvd",
+        externalId: "CVE-2026-00001",
+        recordUrl: "https://nvd.nist.gov/vuln/detail/CVE-2026-00001",
+        fetchedAt: new Date("2026-12-10T00:00:00Z"),
+        attribution: nvdAttribution,
+      },
+    ],
+    ...overrides,
+  });
+}
