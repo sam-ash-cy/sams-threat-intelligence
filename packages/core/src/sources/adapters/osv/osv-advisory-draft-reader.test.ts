@@ -28,6 +28,28 @@ describe("osvAdvisoryDraftReader", () => {
     expect(draft?.affected[0]?.identifier).toMatchObject({ ecosystem: "Debian" });
   });
 
+  test("types references by OSV type; an unknown or malformed type is Other", () => {
+    const draft = checkAdvisoryDraft(
+      reader.read(
+        record({
+          id: "X-1",
+          references: [
+            { type: "FIX", url: "https://a.test/fix" },
+            { type: "EVIDENCE", url: "https://a.test/poc" },
+            { type: 7, url: "https://a.test/odd" },
+          ],
+        }),
+      ),
+      reader.sourceId,
+    );
+    expect(draft.references).toEqual([
+      { url: "https://a.test/fix", type: "patch" },
+      { url: "https://a.test/poc", type: "exploit" },
+      { url: "https://a.test/odd", type: "other" },
+    ]);
+    expect(reader.read(record(vuln))?.references[0]?.type).toBe("other");
+  });
+
   test("gives null for a withdrawn record", () => {
     expect(reader.read(record({ ...vuln, withdrawn: "2026-01-01T00:00:00Z" }))).toBeNull();
   });

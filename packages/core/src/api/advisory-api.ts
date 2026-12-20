@@ -2,6 +2,7 @@ import { z } from "zod";
 import { SEVERITIES } from "../domain/advisory.ts";
 import { MATCH_TIERS } from "../domain/identifier.ts";
 import { CVSS_VERSIONS } from "../merge/advisory-draft.ts";
+import { REFERENCE_TYPES } from "../merge/advisory-reference.ts";
 import {
   commaList,
   identifierLabelSchema,
@@ -112,8 +113,8 @@ export const advisoryPageResponseSchema = z.object({
   ),
   /** Affected Identifiers and their versions exactly as each Source published them (ADR-0011). */
   affected: z.array(identifierLabelSchema.extend({ sourceId: z.string(), versions: z.unknown() })),
-  /** Reference links from every Source, each once. */
-  references: z.array(z.string()),
+  /** Reference links from every Source, each once, typed as the merge types them (ADR-0032). */
+  references: z.array(z.object({ url: z.string(), type: z.enum(REFERENCE_TYPES) })),
   /** Every Matched Product, possible ones included; `identifier` is what matched, if still listed. */
   products: z.array(matchedProductSchema.extend({ identifier: identifierLabelSchema.nullable() })),
   /** Each Source Record it was built from, with a link to the original and its terms (ADR-0014). */

@@ -33,6 +33,14 @@ describe("Advisory page", () => {
     expect(app.getByText("javascript:alert(1)").closest("a")).toBeNull();
   });
 
+  test("groups references by type, in order, and leaves out empty groups", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", api);
+    const references = (await app.findByRole("heading", { name: "References" })).parentElement;
+    const groups = [...(references?.querySelectorAll("h3") ?? [])].map((h) => h.textContent);
+    expect(groups).toEqual(["Advisory", "Patch", "Other"]);
+    expect(app.getByRole("link", { name: /example\.com\/fix/ })).toBeTruthy();
+  });
+
   test("an Alias moves the URL to the display ID", async () => {
     const app = renderAppAt("/advisories/GHSA-2222-3333-4444", {
       ...api,

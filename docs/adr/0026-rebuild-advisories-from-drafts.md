@@ -1,6 +1,6 @@
 # Rebuild Advisories and Matches from stored records, through one Advisory draft
 
-Status: Accepted. Refines ADR-0007 (merging) and ADR-0005 (matching) as built in Wave 3. How it reads and writes in batches is refined by ADR-0028.
+Status: Accepted. Refines ADR-0007 (merging) and ADR-0005 (matching) as built in Wave 3. How it reads and writes in batches is refined by ADR-0028; references are typed by ADR-0032.
 
 ADR-0007 keeps every raw Source Record so Advisories can be rebuilt from the database. Building the merge and the matcher needed these decisions.
 
@@ -19,7 +19,7 @@ A draft holds:
 | `publishedAt`, `modifiedAt` | Dates, or null.                                                                                                                                                                                                                         |
 | `exploitedAt`               | KEV's `dateAdded`. Ignored from any reader whose origin is not `kev`.                                                                                                                                                                   |
 | `affected`                  | `{ identifier, versions }`: an Identifier of any kind but `keyword` (package with OSV ecosystem names such as `Packagist`, `PyPI`, `npm`; CPE 2.3; WordPress slug; GitHub repo; CVE vendor and product), and its versions as published. |
-| `references`                | Reference URLs. WordPress plugin and theme slugs are read from these.                                                                                                                                                                   |
+| `references`                | Reference URLs, each typed Advisory, Patch, Exploit or Other (ADR-0032). WordPress plugin and theme slugs are read from these.                                                                                                          |
 
 Every draft is first trimmed to the size limits (`fitAdvisoryDraftToLimits`: duplicates removed, then the first entries kept), so a very large upstream record still counts, then checked with zod (`checkAdvisoryDraft`) before the merge sees it: strict shape, size limits, scores 0 to 10, real dates, text Postgres can store. A reader that throws, or a draft that fails the check, marks that one record unreadable; the rebuild counts it per Source and carries on. The Advisory that record is linked to is **frozen**: kept exactly as it is, with its Aliases and Matches, until every record of it reads again. A broken reader release or an upstream format change therefore never deletes or degrades stored Advisories; it shows up as an unreadable count.
 
