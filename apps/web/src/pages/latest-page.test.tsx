@@ -93,6 +93,13 @@ describe("Latest", () => {
     expect(app.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
 
+  test("the footer does not claim 'Not synced yet' when /api/sources fails", async () => {
+    const app = renderAppAt("/", { ...api, "/api/sources": { not: "the contract" } });
+    await app.findByText("CVE-2026-00002");
+    expect(app.queryByText(/Not synced yet/)).toBeNull();
+    expect(app.getByText("Sources and terms")).toBeTruthy();
+  });
+
   test("loads the next page with the cursor", async () => {
     const app = renderAppAt("/", {
       ...api,

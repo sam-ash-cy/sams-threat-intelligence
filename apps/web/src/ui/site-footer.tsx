@@ -13,13 +13,15 @@ export function SiteFooter() {
   return (
     <footer className="mx-auto mt-12 max-w-screen-2xl space-y-1 border-hairline border-t px-4 py-6 text-text-secondary text-xs">
       <p>
-        {lastSync ? (
-          <>
-            Last synced <RelativeTime iso={lastSync.toISOString()} />.
-          </>
-        ) : (
-          "Not synced yet."
-        )}{" "}
+        {/* Say nothing while loading or after a failed request, not a false "Not synced yet". */}
+        {sources.data &&
+          (lastSync ? (
+            <>
+              Last synced <RelativeTime iso={lastSync.toISOString()} />.
+            </>
+          ) : (
+            "Not synced yet."
+          ))}{" "}
         <Link to="/about" className="text-accent">
           Sources and terms
         </Link>
