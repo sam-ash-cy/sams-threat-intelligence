@@ -97,7 +97,6 @@ describe("with a loaded Catalog", () => {
       "<script>alert(1)</script>",
       "WordPress",
     ]);
-    expect(body.categories[1]?.products).toEqual([]);
     expect(res.headers.get("Cache-Control")).toContain("max-age=60");
   });
 

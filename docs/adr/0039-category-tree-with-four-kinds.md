@@ -25,7 +25,7 @@ Any kind may also own feeds (shown as a News section) and directory links, so "C
 
 - A Category can have **several parents**, so one concept is one record with one slug even when it is found in two places. Parent links carry a `position` for ordering among siblings.
 - **Depth is at most 3** (section, group, leaf), and cycles are refused. Both are checked in `@sti/core` when the Catalog is imported or edited, before anything is written.
-- **A section is marked, not inferred:** `categories.section` (boolean) marks the top-level sections of ADR-0040, and only sections appear in the Categories menu and on `/categories`. A section has no parent; every other active Category must have at least one parent, which the import checks.
+- **A section is marked, not inferred:** `categories.section` (boolean) marks the top-level sections of ADR-0040, and only sections appear in the Categories menu and on `/categories`. A section has no parent; once any section exists, every other active Category must have at least one parent, which the import checks. Before then (the starter Catalog, written before the taxonomy), Categories with no parent still import.
 
 ### Fields
 
@@ -45,7 +45,7 @@ A Category is `active`, and shown in navigation and the sitemap, only once it ha
 ## Migration and compatibility
 
 - One migration (the next free number, 0010 at the time of writing) adds the columns and tables. Existing Categories become `products` and active, with no parent and not sections, so their pages and API responses keep working. They are not shown as sections; the taxonomy file (ADR-0040) gives each one a parent. Until it lands, `/categories` lists Categories with no parent when no section exists yet.
-- `GET /api/categories` adds `kind`, `parents`, `position`, `icon` and `featured`; existing fields keep their meaning. `GET /api/categories/:slug` adds the fields its kind needs. Contract tests cover both.
+- `GET /api/categories` adds `kind`, `section`, `parents` (each with this Category's `position` under it), `icon` and `featured`; existing fields keep their meaning. `GET /api/categories/:slug` adds the fields its kind needs. Contract tests cover both.
 - Watch-all (ADR-0027) applies to `products` Categories only.
 - The catalog file format gains the new keys; old files still import. `catalog:export` writes them.
 
