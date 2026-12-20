@@ -30,6 +30,7 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 - [0028](0028-incremental-advisory-rebuild.md) Rebuild Advisories in batches, from the records that changed (refines 0026)
 - [0029](0029-public-read-api.md) The public read API: routes, filters, cursor pages and one error shape (refines 0001, 0015, 0016)
 - [0030](0030-weekly-stats-route.md) Stat tiles read 12 weekly counts from one route (refines 0016, 0029)
+- [0032](0032-product-names-by-slug.md) Product names by slug for the Following list (refines 0029)
 
 ## Scale phase (thousands of Products, before the public MVP)
 

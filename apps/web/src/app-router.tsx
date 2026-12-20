@@ -2,24 +2,19 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Outlet,
   type RouterHistory,
 } from "@tanstack/react-router";
 import { z } from "zod";
 import { advisoryFiltersSchema } from "./filters/advisory-filters.ts";
-import { AboutPage } from "./pages/about-page.tsx";
-import { AdvisoryPage } from "./pages/advisory-page.tsx";
-import { CategoriesPage } from "./pages/categories-page.tsx";
-import { CategoryPage } from "./pages/category-page.tsx";
-import { FollowingPage } from "./pages/following-page.tsx";
-import { LatestPage } from "./pages/latest-page.tsx";
 import { NotFoundPage } from "./pages/not-found-page.tsx";
-import { ProductPage } from "./pages/product-page.tsx";
 import { useJkRowKeys } from "./ui/move-through-rows.ts";
 import { SiteFooter } from "./ui/site-footer.tsx";
 import { SiteHeader } from "./ui/site-header.tsx";
 
 /** Every page of the website (ADR-0016), with its filters typed and kept in the URL. */
+// Each page's code loads only when it is first visited, so the first download stays small.
 
 function SiteLayout() {
   useJkRowKeys();
@@ -50,20 +45,24 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: "/",
     validateSearch: advisoryFiltersSchema,
-    component: LatestPage,
+    component: lazyRouteComponent(() => import("./pages/latest-page.tsx"), "LatestPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/following",
     validateSearch: advisoryFiltersSchema,
-    component: FollowingPage,
+    component: lazyRouteComponent(() => import("./pages/following-page.tsx"), "FollowingPage"),
   }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/categories", component: CategoriesPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/categories",
+    component: lazyRouteComponent(() => import("./pages/categories-page.tsx"), "CategoriesPage"),
+  }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/categories/$slug",
     validateSearch: advisoryFiltersSchema.extend(tab(["advisories", "bulletins"]).shape),
-    component: CategoryPage,
+    component: lazyRouteComponent(() => import("./pages/category-page.tsx"), "CategoryPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -71,14 +70,18 @@ const routes = [
     validateSearch: advisoryFiltersSchema.extend(
       tab(["advisories", "bulletins", "coverage"]).shape,
     ),
-    component: ProductPage,
+    component: lazyRouteComponent(() => import("./pages/product-page.tsx"), "ProductPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/advisories/$id",
-    component: AdvisoryPage,
+    component: lazyRouteComponent(() => import("./pages/advisory-page.tsx"), "AdvisoryPage"),
   }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/about", component: AboutPage }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/about",
+    component: lazyRouteComponent(() => import("./pages/about-page.tsx"), "AboutPage"),
+  }),
 ];
 
 export function createAppRouter(history?: RouterHistory) {

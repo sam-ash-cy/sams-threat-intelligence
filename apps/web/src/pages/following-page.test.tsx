@@ -13,6 +13,7 @@ const api = {
   "/api/bulletins": { items: [], nextCursor: null },
   "/api/sources": sourcesWire(),
   "/api/categories": { items: [] },
+  "/api/products": { items: [{ slug: "php", name: "PHP" }] },
 };
 
 describe("Following", () => {
@@ -20,6 +21,7 @@ describe("Following", () => {
     const app = renderAppAt("/following", api);
     expect(await app.findByText(/not following any Products yet/)).toBeTruthy();
     expect(app.requests.some((r) => r.startsWith("/api/advisories"))).toBe(false);
+    expect(app.requests.some((r) => r.startsWith("/api/products"))).toBe(false);
   });
 
   test("lists Advisories for the followed Products in one request, and can unfollow", async () => {
@@ -31,6 +33,18 @@ describe("Following", () => {
     expect(app.requests).toContain("/api/stats?product=php,wordpress");
     act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow php" })));
     expect(app.queryByRole("button", { name: "Unfollow php" })).toBeNull();
+  });
+
+  test("shows followed Products by name, and marks one no longer in the Catalog", async () => {
+    followProduct("php");
+    followProduct("gone-now");
+    const app = renderAppAt("/following", api);
+    expect(await app.findByRole("link", { name: "PHP" })).toBeTruthy();
+    expect(app.requests).toContain("/api/products?slug=gone-now,php");
+    expect(await app.findByText("(no longer tracked)", { exact: false })).toBeTruthy();
+    expect(app.queryByRole("link", { name: /gone-now/ })).toBeNull();
+    act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow gone-now" })));
+    expect(app.queryByText("(no longer tracked)", { exact: false })).toBeNull();
   });
 
   test("a file that is not an export is refused with a message", async () => {
