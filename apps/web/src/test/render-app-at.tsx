@@ -3,7 +3,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { createAppRouter } from "../app-router.tsx";
 
-/** What the fake API answers: wire JSON per path. */
+/** What the fake API answers per path: wire JSON, or a whole Response (e.g. an error). */
 export type FakeApi = Record<string, unknown>;
 
 /**
@@ -17,6 +17,7 @@ export function renderAppAt(url: string, api: FakeApi) {
     const target = new URL(String(input), "http://localhost");
     requests.push(decodeURIComponent(target.pathname + target.search));
     const body = api[target.pathname];
+    if (body instanceof Response) return body.clone();
     if (body === undefined) {
       return Response.json({ error: { code: "not-found", message: "Not found" } }, { status: 404 });
     }

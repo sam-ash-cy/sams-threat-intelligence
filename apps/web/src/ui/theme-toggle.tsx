@@ -6,7 +6,12 @@ type Theme = "light" | "dark";
 
 /** Applies the remembered choice; with none, the CSS follows the operating system. */
 export function applyRememberedTheme() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Site storage blocked: follow the operating system.
+  }
   if (saved === "light" || saved === "dark") document.documentElement.dataset["theme"] = saved;
 }
 
@@ -26,8 +31,12 @@ export function ThemeToggle() {
       className="grid size-8 place-items-center rounded-[6px] hover:bg-hairline"
       onClick={() => {
         document.documentElement.dataset["theme"] = next;
-        localStorage.setItem(STORAGE_KEY, next);
         setTheme(next);
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch {
+          // Site storage blocked: the choice lasts until the page is reloaded.
+        }
       }}
     >
       {theme === "dark" ? (

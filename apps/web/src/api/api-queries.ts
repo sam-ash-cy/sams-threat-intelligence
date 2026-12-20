@@ -9,7 +9,7 @@ import {
   searchResponseSchema,
   sourceListResponseSchema,
 } from "@sti/core";
-import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { z } from "zod";
 import { readApi } from "./read-api.ts";
 
@@ -60,7 +60,6 @@ export const useSearch = (q: string) =>
     queryKey: ["search", q],
     queryFn: () => readApi("/api/search", searchResponseSchema, new URLSearchParams({ q })),
     enabled: q.trim() !== "",
-    placeholderData: keepPreviousData,
   });
 
 /** A list that pages by cursor: `fetchNextPage` loads the next `limit` items. */

@@ -47,6 +47,17 @@ describe("Product page", () => {
     expect(app.getByText("osv")).toBeTruthy();
   });
 
+  test("a slug the API refuses as invalid also shows Not found, not a retry", async () => {
+    const app = renderAppAt("/products/WordPress", {
+      ...api,
+      "/api/products/WordPress": Response.json(
+        { error: { code: "invalid-request", message: "Invalid request.", fields: ["slug"] } },
+        { status: 400 },
+      ),
+    });
+    expect(await app.findByText("There is no such Product.", { exact: false })).toBeTruthy();
+  });
+
   test("an unknown Product shows Not found", async () => {
     const app = renderAppAt("/products/nope", api);
     expect(await app.findByText("There is no such Product.", { exact: false })).toBeTruthy();

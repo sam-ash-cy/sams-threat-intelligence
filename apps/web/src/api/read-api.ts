@@ -32,6 +32,13 @@ export async function readApi<T extends z.ZodType>(
   return schema.parse(await response.json());
 }
 
+/**
+ * True when the thing asked for does not exist: a 404, or a 400 for a slug or
+ * ID that cannot exist (the API refuses it before looking it up).
+ */
 export function isNotFound(error: unknown): boolean {
-  return error instanceof ApiRequestError && error.status === 404;
+  return (
+    error instanceof ApiRequestError &&
+    (error.status === 404 || (error.status === 400 && error.code === "invalid-request"))
+  );
 }

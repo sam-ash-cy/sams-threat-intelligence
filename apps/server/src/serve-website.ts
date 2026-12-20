@@ -1,9 +1,10 @@
 import { stat } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import type { Hono } from "hono";
 import { serveStatic } from "hono/serve-static";
 
 /** Where `bun run web:build` writes the website (apps/web/dist). */
-export const builtWebsiteDir = new URL("../../web/dist/", import.meta.url).pathname;
+export const builtWebsiteDir = fileURLToPath(new URL("../../web/dist/", import.meta.url));
 
 const isApiPath = (path: string) => path === "/api" || path.startsWith("/api/");
 

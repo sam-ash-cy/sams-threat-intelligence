@@ -6,6 +6,8 @@ import { z } from "zod";
  * exported to a file and imported back, so it can later move into an account.
  */
 const STORAGE_KEY = "sti.following";
+/** The most Products one browser can Follow; reading and writing both keep to it. */
+const MAX_FOLLOWED = 5000;
 
 const productSlug = z
   .string()
@@ -13,15 +15,24 @@ const productSlug = z
   .max(200);
 const followingFile = z.object({
   version: z.literal(1),
-  productSlugs: z.array(productSlug).max(5000),
+  productSlugs: z.array(productSlug).max(MAX_FOLLOWED),
 });
 export type FollowingFile = z.infer<typeof followingFile>;
 
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; slugs: readonly string[] } = { raw: null, slugs: [] };
 
+/** The stored text, or null when there is none or the browser blocks site storage. */
+function readStored(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function readSlugs(): readonly string[] {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = readStored();
   if (raw === cached.raw) return cached.slugs;
   let slugs: readonly string[] = [];
   try {
@@ -34,9 +45,18 @@ function readSlugs(): readonly string[] {
   return slugs;
 }
 
+/** Saves the list; throws a readable message, and keeps the old list, when it cannot. */
 function writeSlugs(slugs: readonly string[]) {
-  const file: FollowingFile = { version: 1, productSlugs: [...new Set(slugs)].sort() };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(file));
+  const unique = [...new Set(slugs)].sort();
+  if (unique.length > MAX_FOLLOWED) {
+    throw new Error(`You can follow at most ${MAX_FOLLOWED} Products.`);
+  }
+  const file: FollowingFile = { version: 1, productSlugs: unique };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(file));
+  } catch {
+    throw new Error("This browser does not let the site save your Following list.");
+  }
   for (const listener of listeners) listener();
 }
 

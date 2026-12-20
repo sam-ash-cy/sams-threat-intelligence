@@ -46,8 +46,9 @@ export function SearchPalette() {
     setText("");
     void to();
   };
-  const data = results.data;
   const trimmed = text.trim();
+  // Only results for what is typed now: never the last query's while the next loads.
+  const data = q === trimmed && !results.isPlaceholderData ? results.data : undefined;
 
   // When results arrive, highlight the best hit, so Enter on a pasted CVE ID opens it.
   const [selected, setSelected] = useState("");

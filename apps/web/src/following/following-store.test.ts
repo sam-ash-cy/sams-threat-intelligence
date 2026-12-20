@@ -42,6 +42,33 @@ describe("the Following store", () => {
     expect(JSON.parse(exportFollowing()).productSlugs).toEqual(["php"]);
   });
 
+  test("refuses an import past the limit, keeping the list readable", () => {
+    followProduct("php");
+    const big = JSON.stringify({
+      version: 1,
+      productSlugs: Array.from({ length: 5000 }, (_, i) => `p${i}`),
+    });
+    expect(() => importFollowing(big)).toThrow("at most 5000");
+    expect(JSON.parse(exportFollowing()).productSlugs).toEqual(["php"]);
+  });
+
+  test("blocked site storage reads as empty and says why it cannot save", () => {
+    const original = window.localStorage;
+    const blocked = () => {
+      throw new Error("SecurityError");
+    };
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      value: { getItem: blocked, setItem: blocked },
+    });
+    try {
+      expect(JSON.parse(exportFollowing()).productSlugs).toEqual([]);
+      expect(() => followProduct("php")).toThrow("does not let the site save");
+    } finally {
+      Object.defineProperty(window, "localStorage", { configurable: true, value: original });
+    }
+  });
+
   test("treats unreadable storage as an empty list", () => {
     localStorage.setItem("sti.following", "{broken");
     expect(JSON.parse(exportFollowing()).productSlugs).toEqual([]);
