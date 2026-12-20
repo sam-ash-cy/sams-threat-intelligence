@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { jsonResponse, runSourceWithFakeNetwork } from "@sti/testing";
+import { jsonResponse, runSourceWithFakeNetwork, syncSourceWithFakes } from "@sti/testing";
 import { Secret } from "../../../config/secret.ts";
 import type { Identifier } from "../../../domain/identifier.ts";
 import { checkSourceDefinition } from "../../source.ts";
@@ -173,6 +173,20 @@ describe("a Sync with a key", () => {
       routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse(odd) },
     });
     expect(run.drafts.map((d) => d.externalId)).toEqual(EVERY_ID);
+  });
+
+  test("a record the runner would refuse (a NUL) is skipped and recorded, not fatal", async () => {
+    const feed = await productionFeed();
+    const withNul = { ...(feed[ASTRA_ID] as object), title: "bad\u0000title" };
+    const run = await syncSourceWithFakes(wordfenceSource, {
+      now: new Date("2026-12-20T00:00:00Z"),
+      key: "wf-test-key",
+      routes: { [WORDFENCE_PRODUCTION_FEED_URL]: jsonResponse({ ...feed, [ASTRA_ID]: withNul }) },
+    });
+    expect(run.error).toBeUndefined();
+    expect(run.drafts.map((d) => d.externalId)).toEqual([ELEMENTOR_ID, CONTACT_FORMS_ID, CORE_ID]);
+    expect(run.skips).toEqual([{ kind: "skipped-record", key: ASTRA_ID, reason: "not-storable" }]);
+    expect(run.notes).toEqual(["left out 1 record(s) too large or not storable"]);
   });
 
   test("a feed in which no record has the expected shape fails the Sync", async () => {

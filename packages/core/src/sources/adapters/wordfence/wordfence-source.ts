@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { SourceRecordDraft } from "../../../domain/source.ts";
+import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { Source, SourceSyncInput, SyncCursor } from "../../source.ts";
 import { SourceFetchError } from "../../source-fetch-error.ts";
 import { JsonStreamError, readJsonObjectEntries } from "./read-json-object-entries.ts";
@@ -101,6 +102,8 @@ export const wordfenceSource: Source = {
 async function* syncWordfence({
   cursor,
   request,
+  note = () => {},
+  recordSkip = () => {},
 }: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void> {
   const next: SyncCursor = FULL_FEED_CURSOR;
   // A first Sync, or one after the filtered testing phase: its ETag covers less than the whole feed.
@@ -125,6 +128,7 @@ async function* syncWordfence({
 
   let entries = 0;
   let unreadable = 0;
+  let notStorable = 0;
   try {
     for await (const entry of readJsonObjectEntries(response.bodyChunks(), {
       maxEntryCharacters: MAX_RECORD_CHARACTERS,
@@ -142,12 +146,19 @@ async function* syncWordfence({
         continue;
       }
       const vulnerability = parsed.data;
-      yield {
+      const draft: SourceRecordDraft = {
         sourceId: WORDFENCE_SOURCE_ID,
         externalId: vulnerability.id,
         payload: entry.value,
         modifiedAt: parseWordfenceDate(vulnerability.updated ?? vulnerability.published),
       };
+      // One record the runner would refuse (too large, a NUL) must not fail every Sync.
+      if (!isStorableSourceRecord(draft, WORDFENCE_SOURCE_ID)) {
+        notStorable += 1;
+        recordSkip({ kind: "skipped-record", key: vulnerability.id, reason: "not-storable" });
+        continue;
+      }
+      yield draft;
     }
   } catch (error) {
     if (error instanceof JsonStreamError) {
@@ -160,6 +171,7 @@ async function* syncWordfence({
     // Stopped early (an error, or the runner stopped asking): end the download.
     await response.discardBody();
   }
+  if (notStorable > 0) note(`left out ${notStorable} record(s) too large or not storable`);
   if (entries > 0 && unreadable === entries) {
     throw new SourceFetchError(
       "invalid-response",

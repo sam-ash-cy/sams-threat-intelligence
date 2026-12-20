@@ -21,12 +21,14 @@ import { readTextLines, TextLineError } from "./read-text-lines.ts";
  *
  *   1. Streams `modified_id.csv` only as far as the rows changed since the
  *      ecosystem's cursor, then stops reading.
- *   2. Fetches each changed record on its own, or, for a new ecosystem or
- *      more than `MAX_RECORDS_ONE_BY_ONE` changes, reads `all.zip` instead.
+ *   2. A new ecosystem reads `all.zip`. Otherwise each changed record is
+ *      fetched on its own, oldest first, at most `MAX_RECORDS_ONE_BY_ONE`
+ *      per Sync; a longer backlog carries on next Sync.
  *
  * Every record in the ecosystem is kept, whichever Product it affects; the
  * matcher links records to Products later by Identifier (ADR-0005, ADR-0013).
- * The cursor is `{ ecosystems: { <name>: <newest modified read> } }`.
+ * The cursor is `{ ecosystems: { <name>: <modified time to read from> } }`,
+ * at the CSV's nanosecond precision and never after the Sync's `now`.
  *
  * Bad data is skipped and recorded, never fatal (ADR-0024): a row or record
  * that is not usable is a `skipped-record`, a zip that is too large or
@@ -38,8 +40,15 @@ import { readTextLines, TextLineError } from "./read-text-lines.ts";
 export const OSV_SOURCE_ID = "osv";
 export const OSV_EXPORT_HOST = "osv-vulnerabilities.storage.googleapis.com";
 
-/** More changes than this in one ecosystem are read from its zip, not one request each. */
-export const MAX_RECORDS_ONE_BY_ONE = 1000;
+/**
+ * Records fetched one by one in one Sync, across ecosystems: about 5 minutes
+ * at the rate limit, inside the Sync lease. A longer backlog carries on next Sync.
+ */
+export const MAX_RECORDS_ONE_BY_ONE = 3000;
+/** Record fetches failing one after another: the export is down, so stop until next Sync. */
+const MAX_FAILURES_IN_A_ROW = 3;
+/** A listed record missing for less than this is asked again; after it, it is recorded and passed. */
+const DAY_MS = 24 * 3_600_000;
 
 /**
  * Buffered whole, since a zip is read from its end. PyPI's zip was 39 MB on
@@ -108,10 +117,9 @@ const OSV_ECOSYSTEMS: ReadonlyMap<string, string> = new Map(
 );
 
 const osvId = z.string().regex(OSV_ID_PATTERN);
-const vulnerabilitySchema = z.looseObject({ id: osvId, modified: z.iso.datetime() });
-const cursorSchema = z.object({
-  ecosystems: z.record(z.string(), z.iso.datetime({ offset: true })),
-});
+const isoDateTime = z.iso.datetime({ offset: true });
+const vulnerabilitySchema = z.looseObject({ id: osvId, modified: isoDateTime });
+const cursorSchema = z.object({ ecosystems: z.record(z.string(), isoDateTime) });
 
 /** OSV's spelling of an ecosystem, or undefined for one OSV does not know. */
 export function osvEcosystemName(ecosystem: string): string | undefined {
@@ -153,48 +161,63 @@ function catalogEcosystems(
   return [...folders].sort();
 }
 
+/**
+ * A sortable key for an ISO date and time, to the nanosecond: OSV's CSV times
+ * carry nanoseconds, which `Date` drops, and many records share a millisecond.
+ */
+export function osvTimeKey(iso: string): string {
+  const subMilliseconds = /\.\d{3}(\d+)/.exec(iso)?.[1] ?? "";
+  const ms = String(Date.parse(iso)).padStart(16, "0");
+  return ms + subMilliseconds.padEnd(6, "0").slice(0, 6);
+}
+
+/** The later of two ISO times, but never after `now`, so one future-dated record cannot freeze a cursor. */
+function laterButNotAfter(now: Date, a: string, b?: string): string {
+  const later = b !== undefined && osvTimeKey(b) > osvTimeKey(a) ? b : a;
+  return osvTimeKey(later) > osvTimeKey(now.toISOString()) ? now.toISOString() : later;
+}
+
+interface CsvRow {
+  readonly id: string;
+  readonly modified: string;
+}
+
 interface ChangedRows {
-  /** The modified time of the CSV's first row, the newest change; undefined for an empty CSV. */
+  /** The CSV's first row's time, the newest change; undefined for an empty CSV. */
   readonly newest: string | undefined;
-  /** IDs changed at or after the cursor, newest first; null when there were too many to list. */
-  readonly ids: readonly string[] | null;
+  /** Rows changed at or after `since`, oldest first. */
+  readonly rows: readonly CsvRow[];
   readonly unreadableRows: number;
 }
 
 /**
- * Reads `modified_id.csv` from the top, as far as rows changed at or after
- * `since` (the boundary row is read again, since times share milliseconds),
- * then stops the download. With no `since`, reads only the first row. Null
- * when the ecosystem has no export folder.
+ * Reads `modified_id.csv` from the top as far as the rows changed at or after
+ * `since` (the row at `since` is read again), then stops the download. With
+ * no `since`, reads only the first row. Null when the ecosystem has no folder.
  */
 async function changedRows(
   request: ConditionalFetch,
   ecosystem: string,
-  since: number | undefined,
+  since: string | undefined,
 ): Promise<ChangedRows | null> {
   const url = osvExportUrl(ecosystem, "modified_id.csv");
   const response = await request.fetch(url, { stream: true, acceptStatuses: [200, 404] });
   if (response.status === 404) return null;
+  const sinceKey = since === undefined ? undefined : osvTimeKey(since);
   let newest: string | undefined;
-  const ids = new Set<string>();
+  const rows: CsvRow[] = [];
   let unreadableRows = 0;
-  let tooMany = false;
   try {
     for await (const line of readTextLines(response.bodyChunks(), MAX_CSV_LINE_CHARACTERS)) {
       if (line.trim() === "") continue;
       const [modified = "", id = "", ...rest] = line.trim().split(",");
-      const time = z.iso.datetime().safeParse(modified).success ? Date.parse(modified) : NaN;
-      if (rest.length > 0 || !OSV_ID_PATTERN.test(id) || Number.isNaN(time)) {
+      if (rest.length > 0 || !OSV_ID_PATTERN.test(id) || !isoDateTime.safeParse(modified).success) {
         unreadableRows += 1;
         continue;
       }
-      if (newest === undefined) newest = modified;
-      if (since === undefined || time < since) break;
-      ids.add(id);
-      if (ids.size > MAX_RECORDS_ONE_BY_ONE) {
-        tooMany = true;
-        break;
-      }
+      newest ??= modified;
+      if (sinceKey === undefined || osvTimeKey(modified) < sinceKey) break;
+      rows.push({ id, modified });
     }
   } catch (error) {
     if (error instanceof TextLineError) throw invalidResponse(url, error.message.toLowerCase());
@@ -202,13 +225,16 @@ async function changedRows(
   } finally {
     await response.discardBody();
   }
-  return { newest, ids: since === undefined || tooMany ? null : [...ids], unreadableRows };
+  return { newest, rows: rows.reverse(), unreadableRows };
 }
 
-type SkipReason = "not-served" | "not-storable" | "too-large" | "unreadable";
+type SkipReason = "not-served" | "not-storable" | "too-large" | "unreadable" | "fetch-failed";
 
 interface EcosystemContext {
   readonly request: ConditionalFetch;
+  readonly now: Date;
+  /** Records fetched one by one this Sync, across ecosystems; shared, so one Sync stays short. */
+  readonly budget: { left: number };
   readonly skip: (id: string, reason: SkipReason) => void;
   readonly gap: (reason: "zip-too-large" | "zip-unreadable") => void;
 }
@@ -228,28 +254,81 @@ function draftFromRecord(value: unknown, expectedId: string): SourceRecordDraft 
   return isStorableSourceRecord(draft, OSV_SOURCE_ID) ? draft : "not-storable";
 }
 
+/** One listed record: its draft, "missing" (404, or older than its row), or why it was left out. */
+async function fetchRecord(
+  request: ConditionalFetch,
+  ecosystem: string,
+  row: CsvRow,
+): Promise<SourceRecordDraft | SkipReason | "missing"> {
+  const response = await request.fetch(osvRecordUrl(ecosystem, row.id), {
+    acceptStatuses: [200, 404],
+  });
+  if (response.status === 404) return "missing";
+  let value: unknown;
+  try {
+    value = response.json();
+  } catch {
+    value = undefined;
+  }
+  const draft = draftFromRecord(value, row.id);
+  if (typeof draft === "string") return draft;
+  // An older copy than the CSV lists (a cache, a late upload) must not overwrite a newer one.
+  const modified = (value as { modified: string }).modified;
+  return osvTimeKey(modified) < osvTimeKey(row.modified) ? "missing" : draft;
+}
+
+/**
+ * Fetches each changed row's record, oldest first, within the Sync's budget.
+ * Returns where the next Sync starts: the first row not done (budget spent,
+ * or three fetches failing in a row), or a recent row whose record is not
+ * served yet. A missing record older than a day, or one that fails alone, is
+ * recorded and passed, so one bad record never holds an ecosystem back.
+ */
 async function* recordsOneByOne(
   ecosystem: string,
-  ids: readonly string[],
-  { request, skip }: EcosystemContext,
-): AsyncGenerator<SourceRecordDraft, void, void> {
-  for (const id of ids) {
-    const url = osvRecordUrl(ecosystem, id);
-    const response = await request.fetch(url, { acceptStatuses: [200, 404] });
-    if (response.status === 404) {
-      skip(id, "not-served"); // listed, then withdrawn or not yet exported
-      continue;
+  rows: readonly CsvRow[],
+  { request, now, budget, skip }: EcosystemContext,
+): AsyncGenerator<SourceRecordDraft, string | undefined, void> {
+  const recent = osvTimeKey(new Date(now.getTime() - DAY_MS).toISOString());
+  let restartAt: string | undefined;
+  const retryFrom = (row: CsvRow) => {
+    if (restartAt === undefined || osvTimeKey(row.modified) < osvTimeKey(restartAt)) {
+      restartAt = row.modified;
     }
-    let value: unknown;
+  };
+  let failedInARow: CsvRow[] = [];
+  let answered = 0;
+  for (const row of rows) {
+    if (budget.left <= 0) {
+      retryFrom(row);
+      break;
+    }
+    budget.left -= 1;
+    let result: Awaited<ReturnType<typeof fetchRecord>>;
     try {
-      value = response.json();
-    } catch {
-      value = undefined;
+      result = await fetchRecord(request, ecosystem, row);
+    } catch (error) {
+      if (!(error instanceof SourceFetchError)) throw error;
+      failedInARow.push(row);
+      if (failedInARow.length < MAX_FAILURES_IN_A_ROW && error.failure !== "rate-limited") {
+        result = "fetch-failed";
+      } else {
+        if (answered === 0) throw error; // the export never answered: the ecosystem failed
+        for (const failed of failedInARow) retryFrom(failed);
+        break;
+      }
     }
-    const draft = draftFromRecord(value, id);
-    if (typeof draft === "string") skip(id, draft);
-    else yield draft;
+    if (result !== "fetch-failed") {
+      failedInARow = [];
+      answered += 1;
+    }
+    if (result === "missing" || result === "fetch-failed") {
+      if (osvTimeKey(row.modified) >= recent) retryFrom(row);
+      else skip(row.id, result === "missing" ? "not-served" : result);
+    } else if (typeof result === "string") skip(row.id, result);
+    else yield result;
   }
+  return restartAt;
 }
 
 const entryDecoder = new TextDecoder("utf-8", { fatal: true });
@@ -273,7 +352,7 @@ async function* recordsInZip(
     gap("zip-too-large");
     return undefined;
   }
-  let newest = Number.NEGATIVE_INFINITY;
+  let newest: string | undefined;
   try {
     for await (const entry of readZipEntries(zip, ZIP_LIMITS)) {
       const id = ZIP_ENTRY_NAME.exec(entry.name)?.[1];
@@ -293,7 +372,8 @@ async function* recordsInZip(
         skip(id, draft);
         continue;
       }
-      newest = Math.max(newest, draft.modifiedAt?.getTime() ?? newest);
+      const modified = (value as { modified: string }).modified;
+      if (newest === undefined || osvTimeKey(modified) > osvTimeKey(newest)) newest = modified;
       yield draft;
     }
   } catch (error) {
@@ -301,7 +381,7 @@ async function* recordsInZip(
     gap("zip-unreadable"); // the records before the break are kept
     return undefined;
   }
-  return Number.isFinite(newest) ? new Date(newest).toISOString() : undefined;
+  return newest;
 }
 
 /** One ecosystem's Sync; returns its new cursor value, or undefined to keep none. */
@@ -311,32 +391,34 @@ async function* syncEcosystem(
   context: EcosystemContext,
   note: (message: string) => void,
 ): AsyncGenerator<SourceRecordDraft, string | undefined, void> {
-  const since = coveredUntil === undefined ? undefined : Date.parse(coveredUntil);
-  const rows = await changedRows(context.request, ecosystem, since);
-  if (rows === null) {
+  const changed = await changedRows(context.request, ecosystem, coveredUntil);
+  if (changed === null) {
     note(`"${ecosystem}" has no folder in the OSV export; nothing read`);
     return coveredUntil;
   }
-  if (rows.unreadableRows > 0) {
-    note(`"${ecosystem}": left out ${rows.unreadableRows} unreadable modified_id.csv row(s)`);
+  if (changed.unreadableRows > 0) {
+    note(`"${ecosystem}": left out ${changed.unreadableRows} unreadable modified_id.csv row(s)`);
   }
-  if (rows.newest === undefined) return coveredUntil; // no records yet
-  if (rows.ids !== null) {
-    yield* recordsOneByOne(ecosystem, rows.ids, context);
-    return rows.newest;
+  if (changed.newest === undefined) return coveredUntil; // no records yet
+  if (coveredUntil === undefined) {
+    // Up to the zip's own newest record: anything after it is in the next CSV.
+    // A refused zip is a recorded gap; carry on from the CSV's newest row.
+    const zipNewest = yield* recordsInZip(ecosystem, context);
+    return laterButNotAfter(context.now, zipNewest ?? changed.newest);
   }
-  if (coveredUntil !== undefined) {
-    note(`"${ecosystem}": over ${MAX_RECORDS_ONE_BY_ONE} changes, reading the whole export`);
+  const restartAt = yield* recordsOneByOne(ecosystem, changed.rows, context);
+  if (restartAt !== undefined) {
+    note(`"${ecosystem}": not every change was read; carrying on from ${restartAt} next Sync`);
+    return laterButNotAfter(context.now, restartAt);
   }
-  // Up to the zip's own newest record: anything after it is in the next CSV.
-  // A refused zip is a recorded gap; carry on from the CSV's newest row.
-  return (yield* recordsInZip(ecosystem, context)) ?? rows.newest;
+  return laterButNotAfter(context.now, changed.newest, coveredUntil);
 }
 
 async function* syncOsv({
   cursor,
   identifiers,
   request,
+  now,
   note = () => {},
   recordSkip = () => {},
 }: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void> {
@@ -347,6 +429,7 @@ async function* syncOsv({
 
   const previous = cursorSchema.safeParse(cursor);
   const covered: Record<string, string> = {};
+  const budget = { left: MAX_RECORDS_ONE_BY_ONE };
   let firstFailure: unknown;
   let read = 0;
   for (const ecosystem of ecosystems) {
@@ -354,14 +437,15 @@ async function* syncOsv({
     const skipped: string[] = [];
     const context: EcosystemContext = {
       request,
+      now,
+      budget,
       skip: (id, reason) => {
         skipped.push(id);
         recordSkip({ kind: "skipped-record", key: id, reason });
       },
       gap: (reason) => {
-        note(
-          `"${ecosystem}": ${reason === "zip-too-large" ? "all.zip is too large" : "all.zip is broken"}; its history was not read`,
-        );
+        const what = reason === "zip-too-large" ? "all.zip is too large" : "all.zip is broken";
+        note(`"${ecosystem}": ${what}; its history was not read`);
         recordSkip({ kind: "gap", key: ecosystem, reason });
       },
     };

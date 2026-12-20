@@ -93,8 +93,8 @@ test("a new ecosystem is read from its zip: every record, whichever package it i
     { kind: "skipped-record", key: "GHSA-not-json", reason: "unreadable" },
     { kind: "skipped-record", key: "GHSA-other-name", reason: "unreadable" },
   ]);
-  // Up to the zip's newest record, at millisecond precision.
-  expect(run.cursor).toEqual({ ecosystems: { Packagist: "2026-12-17T22:30:03.619Z" } });
+  // Up to the zip's newest record, nanoseconds kept.
+  expect(run.cursor).toEqual({ ecosystems: { Packagist: NEWEST_MODIFIED } });
   expect(run.calls.map((c) => c.url)).toEqual([CSV, ZIP]);
 });
 
@@ -111,27 +111,31 @@ test("a cursor from the per-package phase counts as a first Sync", async () => {
   expect(run.drafts).toHaveLength(1);
 });
 
-test("a later Sync reads the CSV only as far as its cursor and fetches each change", async () => {
+test("a later Sync reads the CSV only as far as its cursor and fetches each change, oldest first", async () => {
   const run = await runSync({
     now: NOW,
-    cursor: { ecosystems: { Packagist: "2026-12-17T20:21:36.057Z" } },
+    // Same millisecond as GHSA_SECOND's row, but earlier nanoseconds: that row is changed.
+    cursor: { ecosystems: { Packagist: "2026-12-17T20:21:36.057000001Z" } },
     routes: {
       [CSV]: textResponse(await recordedCsv()),
       [osvRecordUrl("Packagist", GHSA_NEWEST)]: jsonResponse(
         recordWithId(GHSA_NEWEST, NEWEST_MODIFIED),
       ),
-      // The boundary row is read again: its nanoseconds are not in the cursor.
       [osvRecordUrl("Packagist", GHSA_SECOND)]: jsonResponse(
         recordWithId(GHSA_SECOND, SECOND_MODIFIED),
       ),
     },
   });
-  expect(run.drafts.map((d) => d.externalId)).toEqual([GHSA_NEWEST, GHSA_SECOND]);
-  expect(run.calls.map((c) => c.url)).not.toContain(ZIP);
+  expect(run.drafts.map((d) => d.externalId)).toEqual([GHSA_SECOND, GHSA_NEWEST]);
+  expect(run.calls.map((c) => c.url)).toEqual([
+    CSV,
+    osvRecordUrl("Packagist", GHSA_SECOND),
+    osvRecordUrl("Packagist", GHSA_NEWEST),
+  ]);
   expect(run.cursor).toEqual({ ecosystems: { Packagist: NEWEST_MODIFIED } });
 });
 
-test("a listed record that answers 404, or is not the one asked for, is skipped and recorded", async () => {
+test("a record missing for over a day, or not the one asked for, is skipped and recorded", async () => {
   const run = await runSync({
     now: NOW,
     cursor: { ecosystems: { Packagist: "2026-12-17T20:00:00Z" } },
@@ -143,27 +147,101 @@ test("a listed record that answers 404, or is not the one asked for, is skipped 
   });
   expect(run.drafts).toEqual([]);
   expect(run.skips).toEqual([
-    { kind: "skipped-record", key: GHSA_NEWEST, reason: "not-served" },
     { kind: "skipped-record", key: GHSA_SECOND, reason: "unreadable" },
+    { kind: "skipped-record", key: GHSA_NEWEST, reason: "not-served" },
   ]);
   expect(run.cursor).toEqual({ ecosystems: { Packagist: NEWEST_MODIFIED } });
 });
 
-test("more changes than can be fetched one by one are read from the zip", async () => {
-  const rows = Array.from(
-    { length: MAX_RECORDS_ONE_BY_ONE + 5 },
-    (_, i) => `2026-12-18T00:00:00Z,GHSA-many-${i}`,
-  );
+test("a recent record not served yet, or older than its row, is asked again next Sync", async () => {
+  const soon = new Date("2026-12-18T00:00:00Z");
+  const run = await runSync({
+    now: soon,
+    cursor: { ecosystems: { Packagist: "2026-12-17T20:00:00Z" } },
+    routes: {
+      [CSV]: textResponse(await recordedCsv()),
+      // A stale copy: older than the CSV row says. It must not overwrite a newer one.
+      [osvRecordUrl("Packagist", GHSA_SECOND)]: jsonResponse(
+        recordWithId(GHSA_SECOND, "2026-12-01T00:00:00Z"),
+      ),
+      [osvRecordUrl("Packagist", GHSA_NEWEST)]: jsonResponse(
+        recordWithId(GHSA_NEWEST, NEWEST_MODIFIED),
+      ),
+    },
+  });
+  expect(run.drafts.map((d) => d.externalId)).toEqual([GHSA_NEWEST]);
+  expect(run.skips).toEqual([]);
+  expect(run.cursor).toEqual({ ecosystems: { Packagist: SECOND_MODIFIED } });
+});
+
+test("a backlog longer than one Sync's budget carries on from the first row not read", async () => {
+  const count = MAX_RECORDS_ONE_BY_ONE + 5;
+  const ids = Array.from({ length: count }, (_, i) => `GHSA-many-${String(i).padStart(5, "0")}`);
+  // Newest first, one second apart: the oldest is ids[count - 1].
+  const modifiedOf = (i: number) => new Date(Date.UTC(2026, 11, 18) - i * 1000).toISOString();
+  const routes: Record<string, Response> = {
+    [CSV]: textResponse(ids.map((id, i) => `${modifiedOf(i)},${id}`).join("\n")),
+  };
+  ids.forEach((id, i) => {
+    routes[osvRecordUrl("Packagist", id)] = jsonResponse(recordWithId(id, modifiedOf(i)));
+  });
   const run = await runSync({
     now: NOW,
     cursor: { ecosystems: { Packagist: "2026-12-01T00:00:00Z" } },
+    routes,
+  });
+  expect(run.drafts).toHaveLength(MAX_RECORDS_ONE_BY_ONE);
+  expect(run.drafts[0]?.externalId).toBe(ids[count - 1]);
+  expect(run.calls.map((c) => c.url)).not.toContain(ZIP);
+  // The five newest are left: the next Sync starts at the oldest of them.
+  expect(run.cursor).toEqual({ ecosystems: { Packagist: modifiedOf(4) } });
+});
+
+test("one failing record is passed; three failing in a row stop the ecosystem", async () => {
+  const lone = await runSync({
+    now: NOW,
+    cursor: { ecosystems: { Packagist: "2026-12-17T20:00:00Z" } },
     routes: {
-      [CSV]: textResponse(`${rows.join("\n")}\n`),
-      [ZIP]: zipResponse(await zipOf([drupalCore2018002])),
+      [CSV]: textResponse(await recordedCsv()),
+      [osvRecordUrl("Packagist", GHSA_SECOND)]: textResponse("", 500),
+      [osvRecordUrl("Packagist", GHSA_NEWEST)]: jsonResponse(
+        recordWithId(GHSA_NEWEST, NEWEST_MODIFIED),
+      ),
     },
   });
-  expect(run.calls.map((c) => c.url)).toEqual([CSV, ZIP]);
-  expect(run.notes.join("\n")).toContain("reading the whole export");
+  expect(lone.drafts.map((d) => d.externalId)).toEqual([GHSA_NEWEST]);
+  expect(lone.skips).toEqual([
+    { kind: "skipped-record", key: GHSA_SECOND, reason: "fetch-failed" },
+  ]);
+
+  const down = await syncSourceWithFakes(osvSource, {
+    now: NOW,
+    identifiers: [drupalCore],
+    cursor: { ecosystems: { Packagist: "2025-01-01T00:00:00Z" } },
+    routes: {
+      [CSV]: textResponse(await recordedCsv()),
+      [osvRecordUrl("Packagist", "DRUPAL-CORE-2018-002")]: textResponse("", 500),
+      [osvRecordUrl("Packagist", GHSA_SECOND)]: textResponse("", 500),
+      [osvRecordUrl("Packagist", GHSA_NEWEST)]: textResponse("", 500),
+    },
+  });
+  // The export never answered: the Sync fails and keeps its cursor.
+  expect(down.error).toBeInstanceOf(SourceFetchError);
+});
+
+test("a row dated in the future never moves the cursor past now", async () => {
+  const run = await runSync({
+    now: NOW,
+    cursor: { ecosystems: { Packagist: "2026-12-17T23:00:00Z" } },
+    routes: {
+      [CSV]: textResponse(`2099-01-01T00:00:00Z,GHSA-from-the-future\n${await recordedCsv()}`),
+      [osvRecordUrl("Packagist", "GHSA-from-the-future")]: jsonResponse(
+        recordWithId("GHSA-from-the-future", "2099-01-01T00:00:00Z"),
+      ),
+    },
+  });
+  expect(run.drafts).toHaveLength(1);
+  expect(run.cursor).toEqual({ ecosystems: { Packagist: NOW.toISOString() } });
 });
 
 test("a zip too large or broken is a recorded gap; the cursor moves to the CSV's newest row", async () => {
@@ -220,7 +298,7 @@ test("one ecosystem that fails does not hold back the others; all failing fails 
   });
   // PyPI keeps its cursor and is tried again next Sync.
   expect(run.cursor).toEqual({
-    ecosystems: { Packagist: NEWEST_MODIFIED, PyPI: "2026-12-01T00:00:00Z" },
+    ecosystems: { Packagist: "2026-12-17T23:00:00Z", PyPI: "2026-12-01T00:00:00Z" },
   });
   expect(run.notes.join("\n")).toContain('"PyPI" could not be read');
 
