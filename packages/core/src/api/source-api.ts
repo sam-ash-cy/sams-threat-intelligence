@@ -7,6 +7,7 @@ import {
   TERMS_REVIEW,
   TERMS_STORE,
 } from "../sources/source-terms.ts";
+import { FRESHNESS_STATES } from "../sources/summarize-source-freshness.ts";
 import { isoDateTime, sourceAttributionSchema } from "./api-fields.ts";
 
 /** A Source's terms, as shown on /about (ADR-0043). Our own text, never secrets. */
@@ -23,9 +24,13 @@ export const sourceTermsSchema = z.object({
 
 /**
  * `GET /api/sources`: every Source with its health and attribution, for
- * /about and the Coverage tab (ADR-0014, ADR-0029).
+ * /about and the Coverage tab (ADR-0014, ADR-0029), with the site's overall
+ * freshness for the footer and banner (ADR-0057).
  */
 export const sourceListResponseSchema = z.object({
+  freshness: z.enum(FRESHNESS_STATES),
+  /** How many Sources are failing or overdue. */
+  sourcesBehind: z.number().int().nonnegative(),
   items: z.array(
     z.object({
       id: z.string(),
@@ -40,6 +45,8 @@ export const sourceListResponseSchema = z.object({
       lastSuccessAt: isoDateTime.nullable(),
       /** Our own short summary of the last failure, never upstream text (ADR-0022). */
       lastError: z.string().nullable(),
+      /** How often the schedule runs it; null if it does not, or it is no longer registered. */
+      syncIntervalMinutes: z.number().int().positive().nullable(),
       /** A Sync is running now. */
       syncing: z.boolean(),
     }),

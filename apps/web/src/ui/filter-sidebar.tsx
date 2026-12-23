@@ -1,25 +1,20 @@
-import { SEVERITIES, type Severity } from "@sti/core";
+import { SEVERITIES } from "@sti/core";
+import { useId } from "react";
 import { useCategories, useSources } from "../api/api-queries.ts";
 import {
   type AdvisoryFilters,
   PUBLISHED_WINDOWS,
   type PublishedWindow,
+  SEVERITY_LABELS,
   selectedSeverities,
 } from "../filters/advisory-filters.ts";
 import { Checkbox } from "./checkbox.tsx";
+import { FilterGroup } from "./filter-group.tsx";
 import { Select } from "./select.tsx";
 
-const SEVERITY_LABELS: Record<Severity, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-  unscored: "Unscored",
-};
-
 /**
- * The 240 px filter sidebar (ADR-0016). It only reads and writes `filters`; the
- * page keeps them in its URL.
+ * The filter controls (ADR-0016), in the desktop sidebar and the phone sheet. They
+ * only read `filters` and call `onChange`; the caller decides when the URL changes.
  */
 export function FilterSidebar({
   filters,
@@ -33,13 +28,14 @@ export function FilterSidebar({
   const categories = useCategories();
   const sources = useSources();
   const severities = selectedSeverities(filters);
+  // The sidebar and the sheet can be in the page at once; their radios must not share a group.
+  const publishedName = useId();
   const set = (patch: Partial<AdvisoryFilters>) => onChange({ ...filters, ...patch });
 
   // shortcut: no counts beside each severity; add them when the API returns them (ADR-0029).
   return (
-    <aside aria-label="Filters" className="w-full shrink-0 space-y-4 md:w-60">
-      <fieldset>
-        <legend className="mb-1 font-medium">Severity</legend>
+    <div className="space-y-4">
+      <FilterGroup title="Severity">
         {SEVERITIES.map((severity) => (
           <Checkbox
             key={severity}
@@ -61,22 +57,21 @@ export function FilterSidebar({
         >
           Exploited only
         </Checkbox>
-      </fieldset>
+      </FilterGroup>
 
-      <fieldset>
-        <legend className="mb-1 font-medium">Published</legend>
+      <FilterGroup title="Published">
         {(["any", ...Object.keys(PUBLISHED_WINDOWS)] as ("any" | PublishedWindow)[]).map((w) => (
           <label key={w} className="flex min-h-target items-center gap-2">
             <input
               type="radio"
-              name="published"
+              name={publishedName}
               checked={(filters.published ?? "any") === w}
               onChange={() => set({ published: w === "any" ? undefined : w })}
             />
             {w === "any" ? "Any time" : `Last ${w}`}
           </label>
         ))}
-      </fieldset>
+      </FilterGroup>
 
       {showCategory && (
         <label className="block">
@@ -116,6 +111,6 @@ export function FilterSidebar({
       >
         Include possible matches
       </Checkbox>
-    </aside>
+    </div>
   );
 }

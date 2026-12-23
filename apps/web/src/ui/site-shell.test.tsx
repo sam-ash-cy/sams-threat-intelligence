@@ -1,0 +1,138 @@
+import "../test/register-dom.ts";
+import { describe, expect, test } from "bun:test";
+import { fireEvent, waitFor, within } from "@testing-library/react";
+import {
+  advisoryListWire,
+  anAdvisorySummary,
+  bulletinListWire,
+  categoriesWire,
+  sourcesWire,
+  statsWire,
+} from "../test/api-fixtures.ts";
+import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
+import { renderAppAt } from "../test/render-app-at.tsx";
+import { typeInto } from "../test/type-into.ts";
+
+keepDomForThisFile();
+
+const api = {
+  "/api/advisories": advisoryListWire([anAdvisorySummary()]),
+  "/api/bulletins": bulletinListWire([]),
+  "/api/categories": categoriesWire([
+    { slug: "web", name: "Web", productCount: 3, section: true },
+    { slug: "cms", name: "CMS", productCount: 2, parents: [{ slug: "web", position: 0 }] },
+  ]),
+  "/api/sources": sourcesWire(),
+  "/api/stats": statsWire(),
+};
+
+describe("phone menu drawer", () => {
+  test("takes focus, closes on Escape and gives focus back to its button", async () => {
+    const app = renderAppAt("/", api);
+    const button = await app.findByRole("button", { name: "Menu" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    button.focus();
+    fireEvent.click(button);
+    const drawer = await app.findByRole("dialog", { name: "Menu" });
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+    expect(within(drawer).getByRole("link", { name: "Latest" }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
+    await waitFor(() => expect(app.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(button));
+  });
+
+  test("the close button and following a link both shut it", async () => {
+    const app = renderAppAt("/", api);
+    const button = await app.findByRole("button", { name: "Menu" });
+    fireEvent.click(button);
+    fireEvent.click(await app.findByRole("button", { name: "Close menu" }));
+    await waitFor(() => expect(app.queryByRole("dialog")).toBeNull());
+    fireEvent.click(button);
+    const drawer = await app.findByRole("dialog", { name: "Menu" });
+    fireEvent.click(within(drawer).getByRole("link", { name: "About" }));
+    await waitFor(() => expect(app.router.state.location.pathname).toBe("/about"));
+    await waitFor(() => expect(app.queryByRole("dialog")).toBeNull());
+  });
+
+  test("Categories open one level, and the filter box finds a child", async () => {
+    const app = renderAppAt("/", api);
+    fireEvent.click(await app.findByRole("button", { name: "Menu" }));
+    const drawer = await app.findByRole("dialog", { name: "Menu" });
+    const toggle = await within(drawer).findByRole("button", { name: "Web subcategories" });
+    expect(within(drawer).queryByRole("link", { name: /CMS/ })).toBeNull();
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(within(drawer).getByRole("link", { name: /CMS/ })).toBeTruthy();
+    fireEvent.click(toggle);
+    typeInto(within(drawer).getByRole("searchbox", { name: "Filter Categories" }), "cms");
+    expect(within(drawer).getByRole("link", { name: /CMS/ })).toBeTruthy();
+  });
+});
+
+describe("freshness", () => {
+  test("no banner while every Source is current", async () => {
+    const app = renderAppAt("/", api);
+    expect(await app.findByText(/All Sources are current/)).toBeTruthy();
+    expect(app.queryByRole("link", { name: "See Sources" })).toBeNull();
+  });
+
+  test("partial data shows the banner and never claims all is current", async () => {
+    const app = renderAppAt("/about", {
+      ...api,
+      "/api/sources": sourcesWire([{}], { freshness: "partial", sourcesBehind: 2 }),
+    });
+    const link = await app.findByRole("link", { name: "See Sources" });
+    expect(link.closest("[role=status]")?.textContent).toContain("2 Sources are behind.");
+    expect(app.queryByText(/All Sources are current/)).toBeNull();
+  });
+
+  test("stale data says so", async () => {
+    const app = renderAppAt("/", {
+      ...api,
+      "/api/sources": sourcesWire([{}], { freshness: "stale", sourcesBehind: 1 }),
+    });
+    const link = await app.findByRole("link", { name: "See Sources" });
+    expect(link.closest("[role=status]")?.textContent).toContain(
+      "Data may be out of date: 1 Source is behind.",
+    );
+  });
+});
+
+describe("filters", () => {
+  test("active filters are chips that remove themselves, and Reset clears them all", async () => {
+    const app = renderAppAt("/?severity=critical,high&exploited=true&q=php", api);
+    fireEvent.click(await app.findByRole("button", { name: "Remove filter Severity: High" }));
+    await waitFor(() =>
+      expect(app.router.state.location.search).toEqual({
+        severity: "critical",
+        exploited: true,
+        q: "php",
+      }),
+    );
+    fireEvent.click(app.getByRole("button", { name: "Reset filters" }));
+    await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "php" }));
+  });
+
+  test("the phone sheet changes the URL only on Apply", async () => {
+    const app = renderAppAt("/?exploited=true", api);
+    const open = await app.findByRole("button", { name: "Filters (1)" });
+    fireEvent.click(open);
+    let sheet = await app.findByRole("dialog", { name: "Filters" });
+    fireEvent.click(within(sheet).getByLabelText("Critical"));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Close filters" }));
+    await waitFor(() => expect(app.queryByRole("dialog")).toBeNull());
+    expect(app.router.state.location.search).toEqual({ exploited: true });
+
+    fireEvent.click(open);
+    sheet = await app.findByRole("dialog", { name: "Filters" });
+    expect((within(sheet).getByLabelText("Critical") as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(within(sheet).getByLabelText("Critical"));
+    fireEvent.click(within(sheet).getByRole("button", { name: "Apply" }));
+    await waitFor(() =>
+      expect(app.router.state.location.search).toEqual({ exploited: true, severity: "critical" }),
+    );
+  });
+});

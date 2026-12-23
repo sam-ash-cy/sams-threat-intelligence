@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
-import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
-import { FilterSidebar } from "../ui/filter-sidebar.tsx";
+import { BulletinList } from "../ui/advisory-list.tsx";
+import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { StatTiles } from "../ui/stat-tiles.tsx";
 
 const switchClass = "min-h-control rounded-control px-3 py-1";
 const switchActive = { className: "bg-surface font-medium shadow-sm" };
 
 /**
- * The Latest view: the stat tiles, the "Everything | Following" switch, the filter sidebar, the
+ * The Latest view: the stat tiles, the "Everything | Following" switch, the filtered
  * Advisory list and, on wide screens, the newest Bulletins (ADR-0016). With
  * `products` it is limited to those (the Following page).
  */
@@ -65,9 +65,10 @@ export function AdvisoryFeedView({
         )}
       </div>
       <div className="flex flex-col gap-6 md:flex-row">
-        <FilterSidebar filters={filters} onChange={onFiltersChange} />
         <div className="min-w-0 flex-1">
-          <AdvisoryList
+          <FilteredAdvisoryList
+            filters={filters}
+            onChange={onFiltersChange}
             params={params}
             empty="No Advisories match these filters. Try a wider date range or fewer filters."
           />

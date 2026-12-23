@@ -3,11 +3,11 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { useProduct } from "../api/api-queries.ts";
 import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
-import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
+import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
-import { FilterSidebar } from "../ui/filter-sidebar.tsx";
+import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
@@ -77,21 +77,12 @@ export function ProductPage() {
         current={tab}
       />
       {tab === "advisories" && (
-        <div className="flex flex-col gap-6 md:flex-row">
-          <FilterSidebar
-            filters={filters}
-            onChange={(next) => navigate({ search: { ...next, tab } })}
-          />
-          <div className="min-w-0 flex-1">
-            <AdvisoryList
-              params={advisoryListParams(
-                { ...filters, product: undefined },
-                { products: [p.slug] },
-              )}
-              empty={`No Advisories for ${p.name} match these filters.`}
-            />
-          </div>
-        </div>
+        <FilteredAdvisoryList
+          filters={filters}
+          onChange={(next) => navigate({ search: { ...next, tab } })}
+          params={advisoryListParams({ ...filters, product: undefined }, { products: [p.slug] })}
+          empty={`No Advisories for ${p.name} match these filters.`}
+        />
       )}
       {tab === "bulletins" && (
         <BulletinList

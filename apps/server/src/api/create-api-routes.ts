@@ -22,6 +22,7 @@ import {
   sourcesCoveringProduct,
   statsQuerySchema,
   statsResponseSchema,
+  summarizeSourceFreshness,
 } from "@sti/core";
 import {
   attributionResponse,
@@ -55,6 +56,8 @@ export function createApiRoutes(
   db: Database,
   readers: readonly AdvisoryDraftReader[],
   rateLimit: RateLimitSettings,
+  /** The schedule's default minutes between Syncs; 0 when it is off (ADR-0008). */
+  syncIntervalMinutes: number,
 ) {
   const api = new Hono();
 
@@ -165,24 +168,35 @@ export function createApiRoutes(
 
   api.get("/sources", async (c) => {
     const [health, toRun] = await Promise.all([readSourceHealth(db), readSourcesToRun(db)]);
-    const attributionFor = (id: string) => toRun.find((s) => s.id === id)?.attribution;
+    const sourceFor = (id: string) => toRun.find((s) => s.id === id);
     const termsFor = (id: string) => {
-      const terms = toRun.find((s) => s.id === id)?.terms;
+      const terms = sourceFor(id)?.terms;
       if (terms === undefined) return undefined;
       const { logos: _logos, ...shown } = terms;
       return shown;
     };
+    // The same rule as the schedule: each Source's own interval, else the default.
+    const intervalFor = (id: string) => {
+      const source = sourceFor(id);
+      if (source === undefined || syncIntervalMinutes === 0) return null;
+      return source.syncIntervalMinutes ?? syncIntervalMinutes;
+    };
+    const items = health.map(({ sourceId, ...h }) => {
+      const attribution = sourceFor(sourceId)?.attribution;
+      return {
+        id: sourceId,
+        ...h,
+        attribution: attribution === undefined ? null : attributionResponse(attribution),
+        terms: termsFor(sourceId) ?? null,
+        syncIntervalMinutes: intervalFor(sourceId),
+      };
+    });
+    // A retired Source never syncs again, so it must not hold the site "partial".
+    const registered = items.filter((s) => sourceFor(s.id) !== undefined);
     return c.json(
       sourceListResponseSchema.encode({
-        items: health.map(({ sourceId, ...h }) => {
-          const attribution = attributionFor(sourceId);
-          return {
-            id: sourceId,
-            ...h,
-            attribution: attribution === undefined ? null : attributionResponse(attribution),
-            terms: termsFor(sourceId) ?? null,
-          };
-        }),
+        ...summarizeSourceFreshness(registered, new Date()),
+        items,
       }),
     );
   });

@@ -9,6 +9,7 @@ import {
 import { z } from "zod";
 import { advisoryFiltersSchema } from "./filters/advisory-filters.ts";
 import { NotFoundPage } from "./pages/not-found-page.tsx";
+import { FreshnessBanner } from "./ui/freshness-banner.tsx";
 import { useJkRowKeys } from "./ui/move-through-rows.ts";
 import { PageContainer } from "./ui/page-container.tsx";
 import { SiteFooter } from "./ui/site-footer.tsx";
@@ -25,6 +26,7 @@ function SiteLayout() {
         Skip to content
       </a>
       <SiteHeader />
+      <FreshnessBanner />
       <PageContainer>
         <Outlet />
       </PageContainer>

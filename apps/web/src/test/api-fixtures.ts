@@ -107,8 +107,14 @@ const nvdTerms = {
   caveats: "Commercial use is not confirmed.",
 };
 
-export function sourcesWire(items: Partial<SourceListResponse["items"][number]>[] = [{}]) {
+export function sourcesWire(
+  items: Partial<SourceListResponse["items"][number]>[] = [{}],
+  summary: Partial<Pick<SourceListResponse, "freshness" | "sourcesBehind">> = {},
+) {
   return sourceListResponseSchema.encode({
+    freshness: "current",
+    sourcesBehind: 0,
+    ...summary,
     items: items.map((s) => ({
       id: "nvd",
       route: "keyed" as const,
@@ -118,6 +124,7 @@ export function sourcesWire(items: Partial<SourceListResponse["items"][number]>[
       lastAttemptAt: new Date("2026-12-19T11:00:00Z"),
       lastSuccessAt: new Date("2026-12-19T11:00:00Z"),
       lastError: null,
+      syncIntervalMinutes: 60,
       syncing: false,
       ...s,
     })),
