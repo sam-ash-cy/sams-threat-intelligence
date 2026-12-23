@@ -14,7 +14,14 @@ const kevSchema = z.looseObject({
   vulnerabilityName: z.string().optional(),
   dateAdded: z.string(),
   shortDescription: z.string().optional(),
+  knownRansomwareCampaignUse: z.string().optional().catch(undefined),
 });
+
+/** KEV writes "Known" or "Unknown"; anything else is no answer. */
+function ransomwareUse(value: string | undefined): boolean | null {
+  const text = value?.trim().toLowerCase();
+  return text === "known" ? true : text === "unknown" ? false : null;
+}
 
 export const cisaKevAdvisoryDraftReader: AdvisoryDraftReader = {
   sourceId: CISA_KEV_SOURCE_ID,
@@ -33,6 +40,7 @@ export const cisaKevAdvisoryDraftReader: AdvisoryDraftReader = {
       exploitedAt: parseSourceDate(kev.dateAdded),
       affected: [],
       references: [],
+      knownRansomwareUse: ransomwareUse(kev.knownRansomwareCampaignUse),
     };
   },
 };

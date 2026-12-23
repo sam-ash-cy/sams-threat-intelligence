@@ -7,6 +7,7 @@ import type {
   CvssScore,
   CvssVersion,
   SourcedAdvisoryDraft,
+  SsvcDecision,
 } from "./advisory-draft.ts";
 import { type AdvisoryReference, mergeReferences } from "./advisory-reference.ts";
 import {
@@ -37,7 +38,21 @@ import {
  * - **First seen:** when the earliest of its Source Records was fetched.
  * - **References:** each URL once, typed Exploit, then Patch, then Advisory,
  *   then Other: the first of these any Source gives it (ADR-0033).
+ * - **CVSS vector:** the chosen score's (ADR-0044).
+ * - **Weaknesses:** every CWE any Source gives, each once, with the Sources
+ *   that gave it (ADR-0044).
+ * - **SSVC:** CISA's, from the CVE record. **Ransomware use:** from CISA KEV,
+ *   only while it counts as Exploited.
  */
+
+/** One CWE an Advisory is classified under, with who said so (ADR-0044). */
+export interface MergedWeakness {
+  readonly cweId: string;
+  /** The Sources whose records gave it, each once, sorted. */
+  readonly sources: readonly string[];
+  /** True when CISA's Vulnrichment gave it (inside a CVE List record). */
+  readonly fromCisaAdp: boolean;
+}
 
 export interface AffectedEntry {
   readonly sourceId: string;
@@ -53,11 +68,20 @@ export interface MergedAdvisory {
   readonly description: string;
   readonly cvssScore: number | null;
   readonly cvssVersion: CvssVersion | null;
+  /** The chosen score's vector, so attack-vector filters work (ADR-0044). */
+  readonly cvssVector: string | null;
   readonly severity: Severity;
   readonly publishedAt: Date | null;
   readonly modifiedAt: Date | null;
   readonly firstSeenAt: Date;
   readonly exploitedAt: Date | null;
+  /** KEV's ransomware flag: true "Known", false "Unknown", null when not Exploited (ADR-0044). */
+  readonly knownRansomwareUse: boolean | null;
+  readonly weaknesses: readonly MergedWeakness[];
+  /** CISA's SSVC decision, never a reason to set `exploitedAt` (ADR-0044). */
+  readonly ssvc: SsvcDecision | null;
+  /** Some http(s) reference is typed Exploit (ADR-0033, ADR-0047). */
+  readonly hasExploitReference: boolean;
   /** Every affected Product and version range, per Source, exactly as published (ADR-0011). */
   readonly affected: readonly AffectedEntry[];
   /** Every reference link from every Source, each once, with its merged type. */
@@ -219,6 +243,37 @@ function collectAffected(drafts: readonly SourcedAdvisoryDraft[]): AffectedEntry
   return out;
 }
 
+const cweNumber = (cweId: string) => Number(cweId.slice(4));
+
+function collectWeaknesses(drafts: readonly SourcedAdvisoryDraft[]): MergedWeakness[] {
+  const byId = new Map<string, { sources: Set<string>; fromCisaAdp: boolean }>();
+  for (const d of drafts) {
+    for (const w of d.draft.weaknesses ?? []) {
+      const entry = byId.get(w.cweId) ?? { sources: new Set<string>(), fromCisaAdp: false };
+      entry.sources.add(d.sourceId);
+      entry.fromCisaAdp ||= w.fromCisaAdp === true;
+      byId.set(w.cweId, entry);
+    }
+  }
+  return [...byId]
+    .sort(([a], [b]) => cweNumber(a) - cweNumber(b))
+    .map(([cweId, e]) => ({ cweId, sources: [...e.sources].sort(), fromCisaAdp: e.fromCisaAdp }));
+}
+
+/** CISA's SSVC from the CVE record; the lowest record ID wins if there are several. */
+function chooseSsvc(drafts: readonly SourcedAdvisoryDraft[]): SsvcDecision | null {
+  const withSsvc = drafts
+    .filter((d) => d.origin === "cve-record" && d.draft.ssvc != null)
+    .sort((a, b) => a.sourceRecordId - b.sourceRecordId);
+  return withSsvc[0]?.draft.ssvc ?? null;
+}
+
+/** "Known" from any counted KEV record wins; else "Unknown" if one says so; else null. */
+function knownRansomwareUse(kev: readonly SourcedAdvisoryDraft[]): boolean | null {
+  const flags = kev.map((d) => d.draft.knownRansomwareUse ?? null).filter((f) => f !== null);
+  return flags.length === 0 ? null : flags.includes(true);
+}
+
 export interface MergeOptions {
   /**
    * The CVEs of the latest CISA KEV catalog (`cveIdsInLatestKevCatalog`).
@@ -239,6 +294,7 @@ export function mergeDraftGroup(group: DraftGroup, options: MergeOptions = {}): 
     options.exploitedCveIds === undefined ||
     (cve !== undefined && options.exploitedCveIds.has(cve));
   const kev = inLatestKev ? drafts.filter((d) => d.origin === "kev") : [];
+  const references = mergeReferences(...drafts.map((d) => d.draft.references));
   return {
     displayId,
     aliases: group.aliases,
@@ -246,6 +302,7 @@ export function mergeDraftGroup(group: DraftGroup, options: MergeOptions = {}): 
     description,
     cvssScore: score === null ? null : Math.round(score.score * 10) / 10,
     cvssVersion: score?.version ?? null,
+    cvssVector: score?.vector ?? null,
     severity: severityFromScore(score?.score),
     publishedAt: earliest(drafts.filter((d) => d.origin !== "kev").map((d) => d.draft.publishedAt)),
     modifiedAt: latest(drafts.map((d) => d.draft.modifiedAt)),
@@ -253,8 +310,15 @@ export function mergeDraftGroup(group: DraftGroup, options: MergeOptions = {}): 
     // A KEV record means Exploited while the CVE is in the latest catalog;
     // its date falls back to when we fetched it.
     exploitedAt: earliest(kev.map((d) => d.draft.exploitedAt ?? d.fetchedAt)),
+    knownRansomwareUse: knownRansomwareUse(kev),
+    weaknesses: collectWeaknesses(drafts),
+    ssvc: chooseSsvc(drafts),
+    // Only a web link counts: the page never shows any other scheme (ADR-0022).
+    hasExploitReference: references.some(
+      (r) => r.type === "exploit" && /^https?:\/\//i.test(r.url),
+    ),
     affected: collectAffected(drafts),
-    references: mergeReferences(...drafts.map((d) => d.draft.references)),
+    references,
     cveRecordReferences: [
       ...new Set(
         drafts
