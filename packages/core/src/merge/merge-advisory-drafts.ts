@@ -80,7 +80,7 @@ export interface MergedAdvisory {
   readonly weaknesses: readonly MergedWeakness[];
   /** CISA's SSVC decision, never a reason to set `exploitedAt` (ADR-0044). */
   readonly ssvc: SsvcDecision | null;
-  /** Some reference is typed Exploit (ADR-0033, ADR-0047). */
+  /** Some http(s) reference is typed Exploit (ADR-0033, ADR-0047). */
   readonly hasExploitReference: boolean;
   /** Every affected Product and version range, per Source, exactly as published (ADR-0011). */
   readonly affected: readonly AffectedEntry[];
@@ -313,7 +313,10 @@ export function mergeDraftGroup(group: DraftGroup, options: MergeOptions = {}): 
     knownRansomwareUse: knownRansomwareUse(kev),
     weaknesses: collectWeaknesses(drafts),
     ssvc: chooseSsvc(drafts),
-    hasExploitReference: references.some((r) => r.type === "exploit"),
+    // Only a web link counts: the page never shows any other scheme (ADR-0022).
+    hasExploitReference: references.some(
+      (r) => r.type === "exploit" && /^https?:\/\//i.test(r.url),
+    ),
     affected: collectAffected(drafts),
     references,
     cveRecordReferences: [

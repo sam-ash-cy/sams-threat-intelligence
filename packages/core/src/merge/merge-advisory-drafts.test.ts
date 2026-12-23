@@ -591,5 +591,10 @@ describe("weaknesses, vector, SSVC and ransomware use (ADR-0044)", () => {
     expect(
       only([aDraft("nvd").withAliases(cve).withReferences(url).build()]).hasExploitReference,
     ).toBe(false);
+    // The page shows only http(s) links, so no other scheme may set the flag.
+    const script = { url: "javascript:alert(1)", type: "exploit" as const };
+    expect(
+      only([aDraft("nvd").withAliases(cve).withReferences(script).build()]).hasExploitReference,
+    ).toBe(false);
   });
 });
