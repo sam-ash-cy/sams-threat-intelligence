@@ -206,7 +206,12 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
   );
 }
 
-const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
+/** One decimal, never rounded to a certainty (0.0% or 100.0%) that the number is not. */
+function percent(share: number) {
+  if (share > 0 && share < 0.001) return "<0.1%";
+  if (share < 1 && share > 0.999) return ">99.9%";
+  return `${(share * 100).toFixed(1)}%`;
+}
 
 /** A probability estimate, kept apart from severity and Exploited (ADR-0044). */
 function ExploitPrediction({ epss }: { epss: AdvisoryPageResponse["epss"] }) {

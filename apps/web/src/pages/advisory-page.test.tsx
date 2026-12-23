@@ -41,6 +41,19 @@ describe("Advisory page", () => {
     expect(await none.findByText("No data.")).toBeTruthy();
   });
 
+  test("never rounds an EPSS estimate to 0% or 100%", async () => {
+    const page = advisoryPageWire();
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": {
+        ...page,
+        epss: { ...page.epss, score: 0.0002, percentile: 0.99999 },
+      },
+    });
+    expect(await app.findByText("<0.1%")).toBeTruthy();
+    expect(app.getByText(/>99.9% of scored CVEs/)).toBeTruthy();
+  });
+
   test("links out safely, and never makes a link of a non-web URL", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", api);
     const nvd = await app.findByRole("link", { name: /^NVD/ });

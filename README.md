@@ -2,7 +2,7 @@
 
 A lightweight, modular threat intelligence dashboard. It pulls the newest vulnerability information for the technologies you care about (PHP, WordPress and thousands more) from public APIs and feeds, and shows it grouped by category.
 
-Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub Advisories, CISA KEV, Wordfence, feeds) sync on a schedule, Advisories are merged and matched, and the website reads them through the public read API. It runs locally for the Admin only; the site opens to the public last (ADR-0031).
+Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub Advisories, CISA KEV, Wordfence, EPSS, feeds) sync on a schedule, Advisories are merged and matched, and the website reads them through the public read API. It runs locally for the Admin only; the site opens to the public last (ADR-0031).
 
 ## Quick start
 
