@@ -1,21 +1,25 @@
 import { useEffect, useState } from "react";
-import {
-  followProduct,
-  unfollowProduct,
-  useFollowedProductSlugs,
-} from "../following/following-store.ts";
+import { type FollowKind, follow, unfollow, useFollowed } from "../following/following-store.ts";
 import { Button } from "./button.tsx";
 import { isTyping } from "./move-through-rows.ts";
 
-/** Follow or unfollow a Product in this browser; `f` does the same (ADR-0015, ADR-0016). */
-export function FollowButton({ slug, name }: { slug: string; name: string }) {
-  const following = useFollowedProductSlugs().includes(slug);
+/** Follow or unfollow a Product or Vendor in this browser; `f` does the same (ADR-0015, ADR-0016, ADR-0060). */
+export function FollowButton({
+  slug,
+  name,
+  kind = "products",
+}: {
+  slug: string;
+  name: string;
+  kind?: FollowKind;
+}) {
+  const following = useFollowed()[kind].includes(slug);
   const [problem, setProblem] = useState<string | null>(null);
   // The store throws a readable message when it cannot save (storage blocked, or the cap).
   const toggle = () => {
     try {
-      if (following) unfollowProduct(slug);
-      else followProduct(slug);
+      if (following) unfollow(kind, slug);
+      else follow(kind, slug);
       setProblem(null);
     } catch (error) {
       setProblem(error instanceof Error ? error.message : "Could not save your Following list.");

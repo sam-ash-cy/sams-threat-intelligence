@@ -15,7 +15,7 @@ try {
   const catalog = await readCatalogFromDb(handle.db);
   const bytes = await Bun.write(file, formatCatalogYaml(catalog));
   console.log(
-    `Exported ${catalog.categories.length} Categories and ${catalog.products.length} Products from ${handle.kind} to ${file}`,
+    `Exported ${catalog.vendors.length} Vendors, ${catalog.categories.length} Categories and ${catalog.products.length} Products from ${handle.kind} to ${file}`,
   );
   if (bytes > MAX_CATALOG_BYTES) {
     console.warn(

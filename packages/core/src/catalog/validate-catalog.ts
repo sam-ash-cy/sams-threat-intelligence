@@ -1,4 +1,5 @@
-import type { Catalog, Category, Product } from "../domain/catalog.ts";
+import type { Catalog, Category, Product, Vendor, VendorName } from "../domain/catalog.ts";
+import { vendorNameKey } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { describeIdentifier, identifierKey } from "../domain/identifier.ts";
 import { slugify } from "../domain/slug.ts";
@@ -72,6 +73,52 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
   const issues: CatalogIssue[] = [];
   const at = (index: number, name: string, field?: string) =>
     `products[${index}] "${name}"${field === undefined ? "" : ` > ${field}`}`;
+
+  const vendors: Vendor[] = [];
+  const vendorNames = new Map<string, string>();
+  const vendorSlugs = new Map<string, string>();
+  const nameOwners = new Map<string, string>();
+  parsed.data.vendors.forEach((entry, index) => {
+    const slug = entry.slug ?? slugify(entry.name);
+    const where = `vendors[${index}] "${entry.name}"`;
+    if (slug === "") issues.push({ at: where, message: "needs a slug" });
+    if (vendorNames.has(entry.name)) {
+      issues.push({ at: where, message: "duplicate Vendor name" });
+    } else if (vendorSlugs.has(slug)) {
+      issues.push({ at: where, message: `duplicate Vendor slug "${slug}"` });
+    }
+    vendorNames.set(entry.name, slug);
+    vendorSlugs.set(slug, entry.name);
+    const names: VendorName[] = [];
+    const seen = new Set<string>();
+    const wanted: VendorName[] = [
+      ...entry["cpe-vendors"].map((value) => ({ kind: "cpe-vendor" as const, value })),
+      ...entry["cve-vendors"].map((value) => ({ kind: "cve-vendor" as const, value })),
+    ];
+    for (const name of wanted) {
+      const key = `${name.kind}\u0000${vendorNameKey(name)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      // One outside name, one Vendor: otherwise catalog:gaps could not say whose it is.
+      const owner = nameOwners.get(key);
+      if (owner !== undefined) {
+        issues.push({
+          at: `${where} > ${name.kind}s`,
+          message: `${name.kind} "${name.value}" already belongs to Vendor "${owner}"`,
+        });
+      }
+      nameOwners.set(key, entry.name);
+      names.push(name);
+    }
+    vendors.push({
+      slug,
+      name: entry.name,
+      description: entry.description ?? null,
+      website: entry.website ?? null,
+      securityUrl: entry["security-url"] ?? null,
+      names,
+    });
+  });
 
   const categories: Category[] = [];
   const categoryByName = new Map<string, Category>();
@@ -250,9 +297,17 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       categories: categorySlugsForProduct,
       identifiers,
       feeds,
+      // A Vendor not in this file must already be in the database; the import checks.
+      vendor: entry.vendor ?? null,
+      description: entry.description ?? null,
+      website: entry.website ?? null,
     });
   });
 
   if (issues.length > 0) throw new CatalogError(file, issues);
-  return { categories: categories.map((c, i) => ({ ...c, ...linked[i] })), products };
+  return {
+    categories: categories.map((c, i) => ({ ...c, ...linked[i] })),
+    products,
+    vendors,
+  };
 }

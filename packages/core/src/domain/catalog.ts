@@ -1,4 +1,5 @@
 import type { Identifier } from "./identifier.ts";
+import { normaliseName } from "./identifier.ts";
 
 /**
  * Identifier kinds a Category may ask to watch in full (ADR-0027): a Source
@@ -120,10 +121,46 @@ export interface Product {
   readonly identifiers: readonly Identifier[];
   /** RSS/Atom feeds owned by this Product; their posts become Bulletins (ADR-0012). */
   readonly feeds: readonly string[];
+  /** The slug of the Vendor that makes it, if any (ADR-0060). */
+  readonly vendor: string | null;
+  /** Our own short text, from the Catalog only (ADR-0061). */
+  readonly description: string | null;
+  /** Its official https website (ADR-0061). */
+  readonly website: string | null;
 }
 
-/** The full set of Products and Categories being watched. */
+/** Kinds of a Vendor's name in outside systems (ADR-0060). Never used to match Advisories. */
+export const VENDOR_NAME_KINDS = ["cpe-vendor", "cve-vendor"] as const;
+export type VendorNameKind = (typeof VENDOR_NAME_KINDS)[number];
+
+/** A Vendor's name in an outside system: the vendor part of a CPE, or as written in CVE records. */
+export interface VendorName {
+  readonly kind: VendorNameKind;
+  readonly value: string;
+}
+
+/**
+ * The key two Vendor names share when they name the same vendor: a CPE vendor
+ * lower-cased, a CVE vendor normalised like CVE names (`normaliseName`).
+ */
+export function vendorNameKey(name: VendorName): string {
+  return name.kind === "cpe-vendor" ? name.value.trim().toLowerCase() : normaliseName(name.value);
+}
+
+/** The company or project that makes Products; a curated record (ADR-0060). */
+export interface Vendor {
+  readonly slug: string;
+  readonly name: string;
+  readonly description: string | null;
+  readonly website: string | null;
+  /** Its security or PSIRT page, https. */
+  readonly securityUrl: string | null;
+  readonly names: readonly VendorName[];
+}
+
+/** The full set of Vendors, Products and Categories being watched. */
 export interface Catalog {
   readonly categories: readonly Category[];
   readonly products: readonly Product[];
+  readonly vendors: readonly Vendor[];
 }

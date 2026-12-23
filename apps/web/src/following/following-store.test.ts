@@ -4,9 +4,11 @@ import { act, renderHook } from "@testing-library/react";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import {
   exportFollowing,
+  follow,
   followProduct,
   importFollowing,
   unfollowProduct,
+  useFollowed,
   useFollowedProductSlugs,
 } from "./following-store.ts";
 
@@ -33,6 +35,30 @@ describe("the Following store", () => {
     importFollowing(file);
     followProduct("laravel");
     expect(JSON.parse(exportFollowing()).productSlugs).toEqual(["laravel", "php"]);
+  });
+
+  test("follows Vendors beside Products, and exports and imports both (ADR-0060)", () => {
+    const { result } = renderHook(() => useFollowed());
+    act(() => {
+      follow("vendors", "microsoft");
+      followProduct("php");
+    });
+    expect(result.current).toEqual({ products: ["php"], vendors: ["microsoft"] });
+    const file = exportFollowing();
+    expect(JSON.parse(file).vendors).toEqual(["microsoft"]);
+    localStorage.clear();
+    act(() => importFollowing(file));
+    expect(result.current).toEqual({ products: ["php"], vendors: ["microsoft"] });
+  });
+
+  test("imports an export from before Vendors", () => {
+    localStorage.clear();
+    importFollowing(JSON.stringify({ version: 1, productSlugs: ["php"] }));
+    expect(JSON.parse(exportFollowing())).toEqual({
+      version: 1,
+      productSlugs: ["php"],
+      vendors: [],
+    });
   });
 
   test("refuses a file that is not an export, and keeps the list", () => {

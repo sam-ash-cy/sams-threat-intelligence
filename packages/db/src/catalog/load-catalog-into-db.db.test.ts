@@ -1,6 +1,15 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 import type { Catalog } from "@sti/core";
-import { aCatalog, aCategory, aProduct, cpe, githubRepo, keyword, pkg } from "@sti/testing";
+import {
+  aCatalog,
+  aCategory,
+  aProduct,
+  aVendor,
+  cpe,
+  githubRepo,
+  keyword,
+  pkg,
+} from "@sti/testing";
 import { asc, sql } from "drizzle-orm";
 import { schema } from "../index.ts";
 import type { Database } from "../open-db.ts";
@@ -14,7 +23,7 @@ afterAll(() => handle.close());
 
 beforeEach(async () => {
   // One database per file; each test starts from empty Catalog tables.
-  await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
+  await db.execute(sql`TRUNCATE products, categories, vendors RESTART IDENTITY CASCADE`);
 });
 
 /** Every Catalog row, including IDs and timestamps, in a stable order. */
@@ -94,6 +103,8 @@ describe("loading the starter catalog", () => {
     const summary = await loadCatalog(db, catalog);
     expect(await snapshot()).toEqual(before);
     expect(summary).toEqual({
+      vendors: { created: 0, updated: 0, unchanged: 5 },
+      vendorNames: { added: 0, removed: 0 },
       categories: { created: 0, updated: 0, unchanged: 4 },
       products: { created: 0, updated: 0, unchanged: 5 },
       productsFoundByIdentifiers: 0,
@@ -118,6 +129,7 @@ describe("loading an edited catalog", () => {
 
     const edited = laravel().build();
     await loadCatalog(db, {
+      vendors: [],
       categories: [aCategory().named("php-frameworks").withSlug("php-frameworks").build()],
       products: [
         {
@@ -150,6 +162,7 @@ describe("loading an edited catalog", () => {
     expect(summary.links).toEqual({ added: 1, removed: 0 });
 
     const renamed = await loadCatalog(db, {
+      vendors: [],
       categories: [],
       products: [{ ...laravel().build(), name: "Laravel Framework", categories: [] }],
     });
@@ -272,16 +285,22 @@ describe("loading an edited catalog", () => {
 
   test("refuses a Category whose name is already held under another slug", async () => {
     await loadCatalog(db, {
+      vendors: [],
       categories: [aCategory().named("A").withSlug("a").build()],
       products: [],
     });
     await expect(
-      loadCatalog(db, { categories: [aCategory().named("A").withSlug("b").build()], products: [] }),
+      loadCatalog(db, {
+        vendors: [],
+        categories: [aCategory().named("A").withSlug("b").build()],
+        products: [],
+      }),
     ).rejects.toThrow('Category "A" already exists with slug "a", but the file gives it slug "b"');
   });
 
   test("refuses two Categories swapping names, and changes nothing", async () => {
     await loadCatalog(db, {
+      vendors: [],
       categories: [
         aCategory().named("C").withSlug("c").build(),
         aCategory().named("D").withSlug("d").build(),
@@ -291,6 +310,7 @@ describe("loading an edited catalog", () => {
     const before = await snapshot();
     await expect(
       loadCatalog(db, {
+        vendors: [],
         categories: [
           aCategory().named("D").withSlug("c").build(),
           aCategory().named("C").withSlug("d").build(),
@@ -303,6 +323,7 @@ describe("loading an edited catalog", () => {
 
   test("loads a Catalog larger than one statement's 65,535 parameters", async () => {
     const big: Catalog = {
+      vendors: [],
       categories: [aCategory().named("Bulk").withSlug("bulk").build()],
       products: Array.from({ length: 3_000 }, (_, i) => ({
         slug: `p-${i}`,
@@ -310,6 +331,9 @@ describe("loading an edited catalog", () => {
         categories: ["bulk"],
         identifiers: Array.from({ length: 6 }, (_, j) => cpe(`cpe:2.3:a:v${i}:p${j}`)),
         feeds: [`https://feeds.example.org/${i}.xml`],
+        vendor: null,
+        description: null,
+        website: null,
       })),
     };
     const first = await loadCatalog(db, big);
@@ -320,13 +344,14 @@ describe("loading an edited catalog", () => {
   }, 60_000);
 
   test("loads an empty Catalog", async () => {
-    const summary = await loadCatalog(db, { categories: [], products: [] });
+    const summary = await loadCatalog(db, { vendors: [], categories: [], products: [] });
     expect(summary.products).toEqual({ created: 0, updated: 0, unchanged: 0 });
   });
 
   test("refuses a Product in a Category that does not exist", async () => {
     expect(
       loadCatalog(db, {
+        vendors: [],
         categories: [],
         products: [{ ...aProduct().named("X").build(), categories: ["missing"] }],
       }),
@@ -355,7 +380,7 @@ describe("loading the Category tree (ADR-0039)", () => {
   }
 
   test("writes parents with positions and related Categories, and loads again unchanged", async () => {
-    const catalog: Catalog = { categories: [section, group, leaf], products };
+    const catalog: Catalog = { vendors: [], categories: [section, group, leaf], products };
     await loadCatalog(db, catalog);
     expect(await tree()).toEqual([
       { child: "group", parent: "section", position: 1 },
@@ -373,9 +398,9 @@ describe("loading the Category tree (ADR-0039)", () => {
   });
 
   test("makes each loaded Category's parents equal the file's", async () => {
-    await loadCatalog(db, { categories: [section, group, leaf], products });
+    await loadCatalog(db, { vendors: [], categories: [section, group, leaf], products });
     const moved = { ...leaf, parents: [{ slug: "section", position: 5 }], related: [] };
-    await loadCatalog(db, { categories: [section, moved], products: [] });
+    await loadCatalog(db, { vendors: [], categories: [section, moved], products: [] });
     expect(await tree()).toEqual([
       { child: "group", parent: "section", position: 1 },
       { child: "leaf", parent: "section", position: 5 },
@@ -384,17 +409,19 @@ describe("loading the Category tree (ADR-0039)", () => {
   });
 
   test("once there are sections, an active Category needs a parent (ADR-0040)", async () => {
-    await loadCatalog(db, { categories: [section, group, leaf], products });
+    await loadCatalog(db, { vendors: [], categories: [section, group, leaf], products });
     const loose = aCategory().named("Loose").build();
     await expect(
       loadCatalog(db, {
+        vendors: [],
         categories: [loose],
         products: [aProduct().named("Q").inCategories(loose).build()],
       }),
     ).rejects.toThrow('Category "Loose" is active but has no parent');
     // Without sections (a Catalog from before the taxonomy), parentless Categories are fine.
-    await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
+    await db.execute(sql`TRUNCATE products, categories, vendors RESTART IDENTITY CASCADE`);
     await loadCatalog(db, {
+      vendors: [],
       categories: [loose],
       products: [aProduct().named("Q").inCategories(loose).build()],
     });
@@ -405,6 +432,7 @@ describe("loading the Category tree (ADR-0039)", () => {
     const mid = aCategory().named("Mid").under(top).build();
     const end = aCategory().named("End").under(mid).build();
     await loadCatalog(db, {
+      vendors: [],
       categories: [top, mid, end],
       products: [aProduct().named("P").inCategories(end).build()],
     });
@@ -418,22 +446,25 @@ describe("loading the Category tree (ADR-0039)", () => {
   test("once there are sections, an active parentless Category already in the database is refused", async () => {
     const cms = aCategory().named("CMS").build();
     await loadCatalog(db, {
+      vendors: [],
       categories: [cms],
       products: [aProduct().named("P").inCategories(cms).build()],
     });
-    await expect(loadCatalog(db, { categories: [section], products: [] })).rejects.toThrow(
-      'Category "CMS" in the database is active but has no parent',
-    );
+    await expect(
+      loadCatalog(db, { vendors: [], categories: [section], products: [] }),
+    ).rejects.toThrow('Category "CMS" in the database is active but has no parent');
   });
 
   test("a Category the file empties of Products, without naming it, is hidden", async () => {
     const a = aCategory().named("A").build();
     const b = aCategory().named("B").build();
     await loadCatalog(db, {
+      vendors: [],
       categories: [a, b],
       products: [aProduct().named("P").inCategories(a).build()],
     });
     await loadCatalog(db, {
+      vendors: [],
       categories: [b],
       products: [aProduct().named("P").inCategories(b).build()],
     });
@@ -444,41 +475,54 @@ describe("loading the Category tree (ADR-0039)", () => {
   });
 
   test("an empty Category stays inactive; marked active, the load is refused (ADR-0039)", async () => {
-    await loadCatalog(db, { categories: [aCategory().named("Empty").build()], products: [] });
+    await loadCatalog(db, {
+      vendors: [],
+      categories: [aCategory().named("Empty").build()],
+      products: [],
+    });
     expect((await snapshot()).categories.map((c) => c.active)).toEqual([false]);
     await expect(
-      loadCatalog(db, { categories: [aCategory().named("Empty").active().build()], products: [] }),
+      loadCatalog(db, {
+        vendors: [],
+        categories: [aCategory().named("Empty").active().build()],
+        products: [],
+      }),
     ).rejects.toThrow('Category "Empty" cannot be active with nothing to show');
   });
 
   test("a Category re-declared without its Products keeps those in the database as content", async () => {
-    await loadCatalog(db, { categories: [section, group, leaf], products });
-    await loadCatalog(db, { categories: [{ ...leaf, related: [] }, group, section], products: [] });
+    await loadCatalog(db, { vendors: [], categories: [section, group, leaf], products });
+    await loadCatalog(db, {
+      vendors: [],
+      categories: [{ ...leaf, related: [] }, group, section],
+      products: [],
+    });
     const rows = (await snapshot()).categories;
     expect(rows.find((c) => c.slug === "leaf")?.active).toBe(true);
   });
 
   test("refuses, writing nothing, a file that makes the tree too deep with Categories already loaded", async () => {
-    await loadCatalog(db, { categories: [section, group, leaf], products });
+    await loadCatalog(db, { vendors: [], categories: [section, group, leaf], products });
     const before = await snapshot();
     // Section moves under a new top: with Group and Leaf already below it, Leaf is level 4.
     const top = aCategory().named("Top").asSection().active(false).build();
     const lowered = { ...section, section: false, parents: [{ slug: "top", position: 0 }] };
-    await expect(loadCatalog(db, { categories: [top, lowered], products: [] })).rejects.toThrow(
-      'Category "leaf" is 4 levels deep',
-    );
+    await expect(
+      loadCatalog(db, { vendors: [], categories: [top, lowered], products: [] }),
+    ).rejects.toThrow('Category "leaf" is 4 levels deep');
     expect(await snapshot()).toEqual(before);
   });
 
   describe("naming a Category already in the database without declaring it", () => {
     const top = aCategory().named("Top").asSection().active(false).build();
     const mid = aCategory().named("Mid").under(top).active(false).build();
-    const seeded = { categories: [top, mid], products: [] };
+    const seeded = { vendors: [], categories: [top, mid], products: [] };
 
     test("a new child, and a Product, under a seeded empty group switch the group and section on", async () => {
       await loadCatalog(db, seeded);
       const leaf = aCategory().named("Leaf").under(mid).build();
       await loadCatalog(db, {
+        vendors: [],
         categories: [leaf],
         products: [aProduct().named("P").inCategories(leaf).build()],
       });
@@ -495,6 +539,7 @@ describe("loading the Category tree (ADR-0039)", () => {
       await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
       await loadCatalog(db, seeded);
       await loadCatalog(db, {
+        vendors: [],
         categories: [],
         products: [{ ...aProduct().named("Q").build(), categories: ["mid"] }],
       });
@@ -506,8 +551,9 @@ describe("loading the Category tree (ADR-0039)", () => {
 
     test("before any section exists, a named parentless Category is switched on when filled", async () => {
       const web = aCategory().named("Web Servers").active(false).build();
-      await loadCatalog(db, { categories: [web], products: [] });
+      await loadCatalog(db, { vendors: [], categories: [web], products: [] });
       await loadCatalog(db, {
+        vendors: [],
         categories: [],
         products: [{ ...aProduct().named("nginx").build(), categories: ["web-servers"] }],
       });
@@ -522,8 +568,9 @@ describe("loading the Category tree (ADR-0039)", () => {
         links: [{ label: "x", url: "https://example.org" }],
         description: "d",
       };
-      await loadCatalog(db, { categories: [top, hiddenMid], products: [] });
+      await loadCatalog(db, { vendors: [], categories: [top, hiddenMid], products: [] });
       await loadCatalog(db, {
+        vendors: [],
         categories: [],
         products: [{ ...aProduct().named("Q").build(), categories: ["mid"] }],
       });
@@ -535,11 +582,104 @@ describe("loading the Category tree (ADR-0039)", () => {
 
     test("the depth check counts the database's levels above a named parent", async () => {
       const low = aCategory().named("Low").under(mid).active(false).build();
-      await loadCatalog(db, { categories: [top, mid, low], products: [] });
+      await loadCatalog(db, { vendors: [], categories: [top, mid, low], products: [] });
       const tooDeep = aCategory().named("Deep").under(low).build();
-      await expect(loadCatalog(db, { categories: [tooDeep], products: [] })).rejects.toThrow(
-        'Category "deep" is 4 levels deep',
-      );
+      await expect(
+        loadCatalog(db, { vendors: [], categories: [tooDeep], products: [] }),
+      ).rejects.toThrow('Category "deep" is 4 levels deep');
     });
+  });
+});
+
+describe("loading Vendors (ADR-0060)", () => {
+  const microsoft = aVendor()
+    .named("Microsoft")
+    .knownAs(
+      { kind: "cpe-vendor", value: "microsoft" },
+      { kind: "cve-vendor", value: "Microsoft" },
+    );
+
+  test("links a Product to a Vendor from the same file, and is idempotent", async () => {
+    const catalog = aCatalog()
+      .withVendor(microsoft)
+      .withProduct(aProduct().named("Windows").byVendor("microsoft"))
+      .build();
+    const first = await loadCatalog(db, catalog);
+    expect(first.vendors).toEqual({ created: 1, updated: 0, unchanged: 0 });
+    const before = {
+      ...(await snapshot()),
+      vendors: await db.select().from(schema.vendors),
+      names: await db.select().from(schema.vendorNames),
+    };
+    const second = await loadCatalog(db, catalog);
+    expect(second.vendors).toEqual({ created: 0, updated: 0, unchanged: 1 });
+    expect({
+      ...(await snapshot()),
+      vendors: await db.select().from(schema.vendors),
+      names: await db.select().from(schema.vendorNames),
+    }).toEqual(before);
+    const [vendor] = before.vendors;
+    expect(before.products[0]?.vendorId).toBe(vendor?.id ?? -1);
+    expect(before.names.map((n) => `${n.kind}:${n.value}`).sort()).toEqual([
+      "cpe-vendor:microsoft",
+      "cve-vendor:Microsoft",
+    ]);
+  });
+
+  test("a later file links Products to a Vendor already in the database", async () => {
+    await loadCatalog(db, aCatalog().withVendor(microsoft).build());
+    await loadCatalog(
+      db,
+      aCatalog().withProduct(aProduct().named("Office").byVendor("microsoft")).build(),
+    );
+    const [product] = (await snapshot()).products;
+    expect(product?.vendorId).not.toBeNull();
+  });
+
+  test("refuses, writing nothing, a Product whose Vendor is nowhere", async () => {
+    const before = await snapshot();
+    await expect(
+      loadCatalog(db, aCatalog().withProduct(aProduct().named("X").byVendor("nobody")).build()),
+    ).rejects.toThrow('Product "X" has Vendor "nobody", which is not in this file or the database');
+    expect(await snapshot()).toEqual(before);
+  });
+
+  test("refuses a Vendor name already held under another slug", async () => {
+    await loadCatalog(db, aCatalog().withVendor(microsoft).build());
+    const renamed = aVendor().named("Microsoft").withSlug("msft");
+    await expect(loadCatalog(db, aCatalog().withVendor(renamed).build())).rejects.toThrow(
+      'Vendor "Microsoft" already exists with slug "microsoft"',
+    );
+  });
+
+  test("refuses a name another Vendor holds, even spelt differently", async () => {
+    await loadCatalog(db, aCatalog().withVendor(microsoft).build());
+    const copy = aVendor()
+      .named("Microsoft Corp")
+      .knownAs({ kind: "cve-vendor", value: "microsoft" });
+    await expect(loadCatalog(db, aCatalog().withVendor(copy).build())).rejects.toBeInstanceOf(
+      CatalogConflictError,
+    );
+  });
+
+  test("a Vendor's names follow the file, and a Product left without a Vendor loses it", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withVendor(microsoft)
+        .withProduct(aProduct().named("Edge").withSlug("edge").byVendor("microsoft"))
+        .build(),
+    );
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withVendor(
+          aVendor().named("Microsoft").knownAs({ kind: "cpe-vendor", value: "microsoft" }),
+        )
+        .withProduct(aProduct().named("Edge").withSlug("edge"))
+        .build(),
+    );
+    expect((await db.select().from(schema.vendorNames)).map((n) => n.value)).toEqual(["microsoft"]);
+    expect((await snapshot()).products[0]?.vendorId).toBeNull();
   });
 });

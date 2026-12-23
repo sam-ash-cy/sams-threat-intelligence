@@ -29,6 +29,15 @@ describe("advisoryListParams", () => {
     expect(advisoryListParams({}, { products: ["a", "b"] }).get("product")).toBe("a,b");
   });
 
+  test("asks for followed Vendors by slug, unless a Product is picked (ADR-0060)", () => {
+    expect(advisoryListParams({}, { products: ["a"], vendors: ["v"] }).toString()).toBe(
+      "product=a&vendor=v",
+    );
+    expect(advisoryListParams({ product: "php" }, { vendors: ["v"] }).toString()).toBe(
+      "product=php",
+    );
+  });
+
   test("values that do not fit are dropped, not fatal", () => {
     expect(
       advisoryFiltersSchema.parse({ published: "1y", category: "Not A Slug", exploited: "yes" }),

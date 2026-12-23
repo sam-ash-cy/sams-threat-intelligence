@@ -21,7 +21,7 @@ const db: Database = handle.db;
 afterAll(() => handle.close());
 
 beforeEach(async () => {
-  await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
+  await db.execute(sql`TRUNCATE products, categories, vendors RESTART IDENTITY CASCADE`);
 });
 
 const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
@@ -29,7 +29,7 @@ const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
 /** Exports the Catalog, loads the file into an emptied database, and reads it back. */
 async function exportAndReload() {
   const yaml = formatCatalogYaml(await readCatalogFromDb(db));
-  await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
+  await db.execute(sql`TRUNCATE products, categories, vendors RESTART IDENTITY CASCADE`);
   await loadCatalog(db, parseCatalogYaml(yaml));
   return readCatalogFromDb(db);
 }
@@ -116,6 +116,41 @@ categories:
         active: c.active ?? true,
       })),
     );
+    expect(await exportAndReload()).toEqual(fromDb);
+  });
+});
+
+describe("exporting Vendors", () => {
+  test("a database holding only Vendors is not empty, so the starter is not seeded into it", async () => {
+    await loadCatalog(db, parseCatalogYaml("vendors: [{ name: Acme }]"));
+    expect(await catalogIsEmpty(db)).toBe(false);
+  });
+
+  test("Vendors, their names and each Product's Vendor, description and website export and load back unchanged", async () => {
+    const catalog = parseCatalogYaml(`
+vendors:
+  - name: The PHP Group
+    slug: php-group
+    description: Makes PHP.
+    website: https://www.php.net
+    security-url: https://www.php.net/security
+    cpe-vendors: [php]
+    cve-vendors: [PHP Group]
+products:
+  - name: PHP
+    vendor: php-group
+    description: The PHP language.
+    website: https://www.php.net
+    identifiers: [{ cpe: "cpe:2.3:a:php:php" }]
+`);
+    await loadCatalog(db, catalog);
+    const fromDb = await readCatalogFromDb(db);
+    expect(fromDb.vendors).toEqual(catalog.vendors);
+    expect(fromDb.products[0]).toMatchObject({
+      vendor: "php-group",
+      description: "The PHP language.",
+      website: "https://www.php.net",
+    });
     expect(await exportAndReload()).toEqual(fromDb);
   });
 });
