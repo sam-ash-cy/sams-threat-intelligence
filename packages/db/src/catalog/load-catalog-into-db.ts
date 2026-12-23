@@ -183,6 +183,38 @@ const CATEGORY_COLUMNS = (
 ).map((key) => [key, categories[key].name] as const);
 
 /**
+ * Gives each file Category that leaves `parents` out the parents it has in the
+ * database, so the rest of the load treats them as the file's own.
+ */
+async function keepDatabaseParents(tx: Database, catalog: Catalog): Promise<Catalog> {
+  const keep = catalog.categories.filter((c) => c.keepsDatabaseParents).map((c) => c.slug);
+  if (keep.length === 0) return catalog;
+  const child = alias(categories, "child");
+  const edges = await inSlices(keep, KEYS_PER_LOOKUP, (slugs) =>
+    tx
+      .select({ child: child.slug, parent: categories.slug, position: categoryParents.position })
+      .from(categoryParents)
+      .innerJoin(child, eq(child.id, categoryParents.childId))
+      .innerJoin(categories, eq(categories.id, categoryParents.parentId))
+      .where(inArray(child.slug, slugs)),
+  );
+  if (edges.length === 0) return catalog;
+  return {
+    ...catalog,
+    categories: catalog.categories.map((c) =>
+      c.keepsDatabaseParents
+        ? {
+            ...c,
+            parents: edges
+              .filter((e) => e.child === c.slug)
+              .map((e) => ({ slug: e.parent, position: e.position })),
+          }
+        : c,
+    ),
+  };
+}
+
+/**
  * Refuses a load that would make the tree deeper than three or cyclic
  * (ADR-0039), before anything is written: the file's Categories get the
  * file's parents, every other Category keeps the parents it has.
@@ -412,7 +444,8 @@ async function findNamedCategories(tx: Database, catalog: Catalog): Promise<numb
  * Switches on the Categories `findNamedCategories` found hidden only for being
  * empty, once the load gave them a Product or an active child (ADR-0039), so
  * a file can fill a seeded section or group without declaring it again.
- * Only those under a parent, or sections, so none shows outside the tree.
+ * Only those under a parent, or sections, so none shows outside the tree;
+ * before any section exists, parentless Categories are the top level (ADR-0040).
  */
 async function showNamedCategoriesNowFilled(tx: Database, ids: readonly number[]): Promise<void> {
   if (ids.length === 0) return;
@@ -426,7 +459,7 @@ async function showNamedCategoriesNowFilled(tx: Database, ids: readonly number[]
           inArray(categories.id, [...ids]),
           eq(categories.active, false),
           // Qualified by hand: an UPDATE's columns render unqualified, which a subquery would misread.
-          sql`(${categories.section} OR EXISTS (SELECT 1 FROM category_parents cp WHERE cp.child_id = categories.id))`,
+          sql`(${categories.section} OR EXISTS (SELECT 1 FROM category_parents cp WHERE cp.child_id = categories.id) OR NOT EXISTS (SELECT 1 FROM categories s WHERE s.section))`,
           sql`(EXISTS (SELECT 1 FROM product_categories pc WHERE pc.category_id = categories.id) OR EXISTS (SELECT 1 FROM category_parents cp JOIN categories kid ON kid.id = cp.child_id WHERE cp.parent_id = categories.id AND kid.active))`,
         ),
       );
@@ -524,7 +557,9 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
     // none starts until this Catalog is committed (ADR-0035).
     await lockRebuild(tx);
     const now = new Date();
-    const { catalog, found } = await findProductsByIdentifiers(tx, file);
+    const byIdentifiers = await findProductsByIdentifiers(tx, file);
+    const catalog = await keepDatabaseParents(tx, byIdentifiers.catalog);
+    const found = byIdentifiers.found;
 
     // Category names are unique too. A name already held under another slug
     // (a changed slug, or two names swapped) cannot be upserted by slug.

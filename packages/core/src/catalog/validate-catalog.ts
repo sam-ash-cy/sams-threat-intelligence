@@ -116,6 +116,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       links: entry.links,
       parents: [],
       related: [],
+      ...(entry.parents === undefined && !entry.section ? { keepsDatabaseParents: true } : {}),
     };
     categoryByName.set(category.name, category);
     categorySlugs.add(category.slug);
@@ -135,11 +136,11 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
   const linked = parsed.data.categories.map((entry, index) => {
     const where = whereCategory(index, entry.name);
     const parents = new Map<string, number>();
-    entry.parents.forEach((parent, i) => {
+    (entry.parents ?? []).forEach((parent, i) => {
       const slug = slugOfCategory(parent.name, `${where} > parents[${i}]`);
       if (slug !== undefined && !parents.has(slug)) parents.set(slug, parent.position);
     });
-    if (entry.section && entry.parents.length > 0) {
+    if (entry.section && (entry.parents ?? []).length > 0) {
       issues.push({ at: `${where} > parents`, message: "a section has no parent (ADR-0040)" });
     }
     const related = new Set<string>();

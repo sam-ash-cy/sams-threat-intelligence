@@ -53,6 +53,7 @@ describe("parseCatalog: valid files", () => {
         links: [],
         parents: [],
         related: [],
+        keepsDatabaseParents: true,
       },
     ]);
     expect(catalog.products).toEqual([
@@ -330,6 +331,17 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
       related: ["c"],
     });
     expect(catalog.products[0]?.categories).toEqual(["a", "web-servers"]);
+  });
+
+  test("marks a Category that leaves parents out, so the import keeps its parents", () => {
+    const catalog = parseCatalog({
+      categories: [{ name: "S", section: true }, { name: "A" }, { name: "B", parents: [] }],
+    });
+    expect(catalog.categories.map((c) => c.keepsDatabaseParents)).toEqual([
+      undefined,
+      true,
+      undefined,
+    ]);
   });
 
   test("refuses a fourth level and cycles", () => {

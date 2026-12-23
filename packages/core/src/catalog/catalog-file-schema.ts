@@ -134,7 +134,8 @@ export const categoryEntrySchema = z.strictObject({
   slug: slug.optional(),
   "watch-all": watchAll,
   kind: z.enum(CATEGORY_KINDS).default("products"),
-  parents: z.array(parentEntry).max(10).default([]),
+  /** Left out: the import keeps the parents already in the database. */
+  parents: z.array(parentEntry).max(10).optional(),
   related: z.array(text(100)).max(50).default([]),
   description: text(5_000).optional(),
   icon: z

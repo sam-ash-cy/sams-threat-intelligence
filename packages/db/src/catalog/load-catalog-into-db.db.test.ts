@@ -63,6 +63,9 @@ describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
     const summary = await loadCatalog(db, taxonomy);
     expect(await snapshot()).toEqual(before);
     expect(summary.categories.unchanged).toBe(taxonomy.categories.length);
+    // The starter file leaves `parents` out, so loading it again keeps them.
+    await loadCatalog(db, await readCatalogFile(STARTER));
+    expect(await snapshot()).toEqual(before);
   });
 });
 
@@ -498,6 +501,18 @@ describe("loading the Category tree (ADR-0039)", () => {
       expect((await snapshot()).categories.map((c) => [c.slug, c.active])).toEqual([
         ["top", true],
         ["mid", true],
+      ]);
+    });
+
+    test("before any section exists, a named parentless Category is switched on when filled", async () => {
+      const web = aCategory().named("Web Servers").active(false).build();
+      await loadCatalog(db, { categories: [web], products: [] });
+      await loadCatalog(db, {
+        categories: [],
+        products: [{ ...aProduct().named("nginx").build(), categories: ["web-servers"] }],
+      });
+      expect((await snapshot()).categories.map((c) => [c.slug, c.active])).toEqual([
+        ["web-servers", true],
       ]);
     });
 

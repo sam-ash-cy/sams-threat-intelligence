@@ -99,6 +99,11 @@ export interface Category {
   readonly links: readonly CategoryLink[];
   /** Once sections exist, every active Category other than a section has at least one. */
   readonly parents: readonly CategoryParent[];
+  /**
+   * True when a catalog file leaves `parents` out: the import keeps the parents
+   * the Category has in the database, so reloading an older file never orphans it.
+   */
+  readonly keepsDatabaseParents?: boolean;
   /** Slugs of related Categories. */
   readonly related: readonly string[];
 }

@@ -334,6 +334,10 @@ categories:
 
   # ---- The starter Catalog's Categories (catalog/starter.yaml), given a parent so they
   # still show once sections exist. Their slugs are the ones already in the database.
+  # Declaring a Category sets all its fields: loading this file resets any description,
+  # icon, links or related Categories given to these four in the database. Add those
+  # fields here, not elsewhere. (starter.yaml leaves `parents` out, so loading it again
+  # keeps the parents given here.)
   - name: Languages & runtimes
     slug: languages-runtimes
     kind: products

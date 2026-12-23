@@ -47,7 +47,8 @@ export function catalogToFile(catalog: Catalog): Record<string, unknown> {
       slug: c.slug,
       ...(c.watchAll.length > 0 ? { "watch-all": [...c.watchAll] } : {}),
       ...(c.kind !== "products" ? { kind: c.kind } : {}),
-      ...(c.parents.length > 0
+      // `parents: []` is written, not left out: left out, an import would keep other parents.
+      ...(c.parents.length > 0 || (!c.section && c.keepsDatabaseParents !== true)
         ? { parents: c.parents.map((p) => ({ name: nameOf(p.slug), position: p.position })) }
         : {}),
       ...(c.related.length > 0 ? { related: c.related.map(nameOf) } : {}),
