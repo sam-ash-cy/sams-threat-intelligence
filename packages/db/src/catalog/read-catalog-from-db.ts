@@ -1,4 +1,4 @@
-import type { Catalog, Category, Identifier, Product } from "@sti/core";
+import type { Catalog, Category, Identifier, Product, Vendor } from "@sti/core";
 import { knownCategoryIcon } from "@sti/core";
 import { asc } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
@@ -10,6 +10,8 @@ import {
   productCategories,
   productFeeds,
   products,
+  vendorNames,
+  vendors,
 } from "../schema.ts";
 
 /** True when the database holds no Category and no Product yet, so it can be seeded. */
@@ -34,6 +36,15 @@ export async function readCatalogFromDb(db: Database): Promise<Catalog> {
 async function readCatalogRows(db: Database): Promise<Catalog> {
   const categoryRows = await db.select().from(categories).orderBy(asc(categories.name));
   const productRows = await db.select().from(products).orderBy(asc(products.name));
+  const vendorRows = await db.select().from(vendors).orderBy(asc(vendors.name));
+  const slugOfVendor = new Map(vendorRows.map((v) => [v.id, v.slug]));
+  const namesOf = Map.groupBy(
+    await db
+      .select()
+      .from(vendorNames)
+      .orderBy(asc(vendorNames.vendorId), asc(vendorNames.kind), asc(vendorNames.value)),
+    (n) => n.vendorId,
+  );
   const slugOfCategory = new Map(categoryRows.map((c) => [c.id, c.slug]));
   const tree = new Map(
     categoryRows.map((c) => [
@@ -105,7 +116,20 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
       (p): Product => ({
         slug: p.slug,
         name: p.name,
-        ...(byProduct.get(p.id) as Omit<Product, "slug" | "name">),
+        ...(byProduct.get(p.id) as Pick<Product, "categories" | "identifiers" | "feeds">),
+        vendor: p.vendorId === null ? null : (slugOfVendor.get(p.vendorId) ?? null),
+        description: p.description,
+        website: p.website,
+      }),
+    ),
+    vendors: vendorRows.map(
+      (v): Vendor => ({
+        slug: v.slug,
+        name: v.name,
+        description: v.description,
+        website: v.website,
+        securityUrl: v.securityUrl,
+        names: (namesOf.get(v.id) ?? []).map((n) => ({ kind: n.kind, value: n.value })),
       }),
     ),
   };

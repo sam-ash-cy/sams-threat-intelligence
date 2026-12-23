@@ -23,7 +23,7 @@ The full set of Products and Categories being watched. It lives in the database;
 _Avoid_: Watchlist, config
 
 **Vendor**:
-The company or project that makes a Product, such as Microsoft, Cisco or the PHP Group. Curated by the Admin; not used for matching (ADR-0060). Planned.
+The company or project that makes a Product, such as Microsoft, Cisco or the PHP Group. Curated by the Admin; not used for matching (ADR-0060). A Product has at most one.
 _Avoid_: Manufacturer, publisher (a publisher is who wrote a Bulletin or feed)
 
 **Identifier**:

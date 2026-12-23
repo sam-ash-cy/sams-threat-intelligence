@@ -42,6 +42,25 @@ export function catalogToFile(catalog: Catalog): Record<string, unknown> {
     c.active === false &&
     (categoryHasContent(c, productCount.get(c.slug) ?? 0) || hasActiveChild.has(c.slug));
   return {
+    ...(catalog.vendors.length > 0
+      ? {
+          vendors: catalog.vendors.map((v) => {
+            const names = (kind: string) =>
+              v.names.filter((n) => n.kind === kind).map((n) => n.value);
+            const cpe = names("cpe-vendor");
+            const cve = names("cve-vendor");
+            return {
+              name: v.name,
+              slug: v.slug,
+              ...(v.description !== null ? { description: v.description } : {}),
+              ...(v.website !== null ? { website: v.website } : {}),
+              ...(v.securityUrl !== null ? { "security-url": v.securityUrl } : {}),
+              ...(cpe.length > 0 ? { "cpe-vendors": cpe } : {}),
+              ...(cve.length > 0 ? { "cve-vendors": cve } : {}),
+            };
+          }),
+        }
+      : {}),
     categories: catalog.categories.map((c) => ({
       name: c.name,
       slug: c.slug,
@@ -75,6 +94,9 @@ export function catalogToFile(catalog: Catalog): Record<string, unknown> {
         ...(p.categories.length > 0 ? { categories: p.categories.map(nameOf) } : {}),
         ...(identifiers.length > 0 ? { identifiers } : {}),
         ...(p.feeds.length > 0 ? { feeds: [...p.feeds] } : {}),
+        ...(p.vendor !== null ? { vendor: p.vendor } : {}),
+        ...(p.description !== null ? { description: p.description } : {}),
+        ...(p.website !== null ? { website: p.website } : {}),
       };
     }),
   };

@@ -10,6 +10,8 @@ import {
   searchResponseSchema,
   sourceListResponseSchema,
   statsResponseSchema,
+  vendorListResponseSchema,
+  vendorPageResponseSchema,
 } from "@sti/core";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { z } from "zod";
@@ -45,6 +47,25 @@ export const useProductList = (slugs: readonly string[]) =>
       readApi(
         "/api/products",
         productListResponseSchema,
+        new URLSearchParams({ slug: slugs.join(",") }),
+      ),
+    enabled: slugs.length > 0,
+  });
+
+export const useVendor = (slug: string) =>
+  useQuery({
+    queryKey: ["vendor", slug],
+    queryFn: () => readApi(`/api/vendors/${seg(slug)}`, vendorPageResponseSchema),
+  });
+
+/** Some Vendors by slug, with their names and Products' slugs; unknown slugs are left out. */
+export const useVendorList = (slugs: readonly string[]) =>
+  useQuery({
+    queryKey: ["vendors", slugs.join(",")],
+    queryFn: () =>
+      readApi(
+        "/api/vendors",
+        vendorListResponseSchema,
         new URLSearchParams({ slug: slugs.join(",") }),
       ),
     enabled: slugs.length > 0,

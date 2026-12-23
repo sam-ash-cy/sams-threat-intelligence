@@ -1,11 +1,12 @@
 # Catalog seed files
 
-The Categories and Products to watch. There is one shared Catalog, curated by the Admin (ADR-0015).
+The Vendors, Categories and Products to watch. There is one shared Catalog, curated by the Admin (ADR-0015).
 
 The database is the source of truth (ADR-0017, ADR-0036). These YAML files are the format for bulk import and export:
 
 - `bun run catalog:load [file]` imports a file. Importing it again is safe: a Product is found by its slug, or else by its exact or name Identifiers, and updated instead of duplicated. A Product found by its Identifiers keeps the slug it has in the database.
 - `bun run catalog:export [file]` writes the database's Catalog as one file.
+- `bun run catalog:gaps [--days N]` lists CVEs of the last N days (default 90) whose CPE or CVE vendor belongs to a known Vendor but which matched none of its Products: add the Product, or an Identifier (ADR-0060).
 - `starter.yaml` is the small set used for testing. The server seeds it only into an empty database (`--if-empty`), so a restart never overwrites the Catalog.
 
 ## Identifier kinds (ADR-0005)
@@ -18,6 +19,30 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `keywords`: last resort, shown only as possible matches.
 
 `feeds` lists the RSS/Atom feeds owned by a Product; their posts become Bulletins (ADR-0012).
+
+## Vendors (ADR-0060)
+
+A top-level `vendors:` list. Each Vendor has a `name`, and optionally a `slug` (made from the name if left out), `description` (our own words), `website` and `security-url` (https only), and its names in outside systems:
+
+- `cpe-vendors`: the vendor part of its CPEs, such as `microsoft` (lower-cased).
+- `cve-vendors`: the vendor as written in CVE records, compared after normalising like `cve-name`.
+
+These names never match Advisories; they only let `catalog:gaps` find CVEs from the Vendor that matched none of its Products. A name belongs to one Vendor.
+
+A Product names its Vendor by slug with `vendor:`. The Vendor may be in the same file or already in the database; otherwise the load is refused. A Product may also have a `description` (our own words) and a `website` (https). Like the rest of a Product, these follow the file: left out, they are cleared.
+
+```yaml
+vendors:
+  - name: The PHP Group
+    slug: php-group
+    website: https://www.php.net
+    cpe-vendors: [php]
+    cve-vendors: [PHP Group]
+products:
+  - name: PHP
+    vendor: php-group
+    description: The PHP language.
+```
 
 ## Categories
 

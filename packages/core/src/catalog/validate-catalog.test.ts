@@ -56,7 +56,16 @@ describe("parseCatalog: valid files", () => {
       },
     ]);
     expect(catalog.products).toEqual([
-      { name: "PHP", slug: "php", categories: [], identifiers: [], feeds: [] },
+      {
+        name: "PHP",
+        slug: "php",
+        categories: [],
+        identifiers: [],
+        feeds: [],
+        vendor: null,
+        description: null,
+        website: null,
+      },
     ]);
   });
 
@@ -115,7 +124,7 @@ describe("parseCatalog: valid files", () => {
   });
 
   test("accepts an empty file", () => {
-    expect(parseCatalog(null)).toEqual({ categories: [], products: [] });
+    expect(parseCatalog(null)).toEqual({ categories: [], products: [], vendors: [] });
   });
 });
 
@@ -371,5 +380,75 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
       'categories[0] "A" > icon: must be one of the icons the site bundles (ADR-0039)',
       'categories[0] "A" > links[0] > url: link URL must use https',
     ]);
+  });
+});
+
+describe("parseCatalog: Vendors (ADR-0060)", () => {
+  test("reads a Vendor with its names, and a Product's vendor, description and website", () => {
+    const catalog = parseCatalog({
+      vendors: [
+        {
+          name: "Fortinet",
+          website: "https://www.fortinet.com",
+          "security-url": "https://www.fortiguard.com/psirt",
+          "cpe-vendors": ["Fortinet"],
+          "cve-vendors": ["Fortinet, Inc."],
+        },
+      ],
+      products: [
+        {
+          name: "FortiOS",
+          vendor: "fortinet",
+          description: "Fortinet's firewall OS.",
+          website: "https://www.fortinet.com/products/fortigate/fortios",
+        },
+      ],
+    });
+    expect(catalog.vendors).toEqual([
+      {
+        name: "Fortinet",
+        slug: "fortinet",
+        description: null,
+        website: "https://www.fortinet.com",
+        securityUrl: "https://www.fortiguard.com/psirt",
+        names: [
+          { kind: "cpe-vendor", value: "fortinet" },
+          { kind: "cve-vendor", value: "Fortinet, Inc." },
+        ],
+      },
+    ]);
+    expect(catalog.products[0]).toMatchObject({
+      vendor: "fortinet",
+      description: "Fortinet's firewall OS.",
+    });
+  });
+
+  test("refuses http links, duplicate Vendors and one name on two Vendors", () => {
+    expect(
+      problems({
+        vendors: [
+          { name: "A", website: "http://a.example.org", "cve-vendors": ["Acme Inc"] },
+          { name: "A" },
+          { name: "B", "cve-vendors": ["acme, inc."] },
+        ],
+      }),
+    ).toEqual([expect.stringContaining('vendors[0] "A" > website')]);
+    expect(
+      problems({
+        vendors: [
+          { name: "A", "cve-vendors": ["Acme Inc"] },
+          { name: "A" },
+          { name: "B", "cve-vendors": ["acme, inc."] },
+        ],
+      }),
+    ).toEqual([
+      'vendors[1] "A": duplicate Vendor name',
+      'vendors[2] "B" > cve-vendors: cve-vendor "acme, inc." already belongs to Vendor "A"',
+    ]);
+  });
+
+  test("refuses a CPE vendor with a colon or wildcard", () => {
+    expect(problems({ vendors: [{ name: "A", "cpe-vendors": ["a:b"] }] })).toHaveLength(1);
+    expect(problems({ vendors: [{ name: "A", "cpe-vendors": ["*"] }] })).toHaveLength(1);
   });
 });

@@ -531,6 +531,9 @@ categories:
     expect((await get("/api/products/php")).body).toEqual({
       slug: "php",
       name: "PHP",
+      vendor: { slug: "php-group", name: "The PHP Group" },
+      description: null,
+      website: null,
       categories: [{ slug: "languages-runtimes", name: "Languages & runtimes" }],
       identifiers: [
         { kind: "github-repo", label: "github-repo php/php-src" },
@@ -587,6 +590,36 @@ describe("GET /api/products", () => {
     await expectInvalid("/api/products?slug=Not%20A%20Slug", ["slug"]);
     const tooMany = Array.from({ length: 201 }, (_, i) => `p${i}`).join(",");
     await expectInvalid(`/api/products?slug=${tooMany}`, ["slug"]);
+  });
+});
+
+describe("Vendor routes (ADR-0060)", () => {
+  test("GET /api/vendors lists every Vendor with its Products' slugs, or some by slug", async () => {
+    const all = (await get("/api/vendors")).body as { items: { slug: string }[] };
+    expect(all.items.map((v) => v.slug)).toEqual([
+      "drupal",
+      "elementor",
+      "laravel",
+      "php-group",
+      "wordpress",
+    ]);
+    expect((await get("/api/vendors?slug=php-group,gone-now")).body).toEqual({
+      items: [{ slug: "php-group", name: "The PHP Group", productSlugs: ["php"] }],
+    } as never);
+    await expectInvalid("/api/vendors?slug=Not%20A%20Slug", ["slug"]);
+  });
+
+  test("GET /api/vendors/:slug shows its text, links and Products", async () => {
+    expect((await get("/api/vendors/drupal")).body).toEqual({
+      slug: "drupal",
+      name: "Drupal",
+      description: "The open-source project behind Drupal.",
+      website: "https://www.drupal.org",
+      securityUrl: "https://www.drupal.org/security",
+      products: [{ slug: "drupal", name: "Drupal" }],
+    } as never);
+    await expectNotFound("/api/vendors/nothing-here");
+    await expectInvalid("/api/vendors/%3Cscript%3E", ["slug"]);
   });
 });
 

@@ -22,6 +22,9 @@ import {
   sourcesCoveringProduct,
   statsQuerySchema,
   statsResponseSchema,
+  vendorListQuerySchema,
+  vendorListResponseSchema,
+  vendorPageResponseSchema,
 } from "@sti/core";
 import {
   attributionResponse,
@@ -35,6 +38,8 @@ import {
   readProductList,
   readProductPage,
   readSourceHealth,
+  readVendorList,
+  readVendorPage,
   readWeeklyStats,
   searchCatalogAndAdvisories,
 } from "@sti/db";
@@ -148,6 +153,16 @@ export function createApiRoutes(
       };
     });
     return c.json(productPageResponseSchema.encode({ ...page, coverage }));
+  });
+
+  api.get("/vendors", async (c) => {
+    const { slug } = readQuery(c, vendorListQuerySchema);
+    return c.json(vendorListResponseSchema.encode(await readVendorList(db, slug)));
+  });
+
+  api.get("/vendors/:slug", async (c) => {
+    const page = await readVendorPage(db, readParam(c, "slug", slugSchema));
+    return page === null ? notFound(c) : c.json(vendorPageResponseSchema.encode(page));
   });
 
   api.get("/search", async (c) => {

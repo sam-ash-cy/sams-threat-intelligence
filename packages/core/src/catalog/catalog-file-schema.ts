@@ -163,9 +163,33 @@ export const productEntrySchema = z.strictObject({
     .default([])
     .transform((lists) => lists.flat()),
   feeds: z.array(httpsUrl("feed URL")).default([]),
+  /** The slug of its Vendor, from this file or already in the database (ADR-0060). */
+  vendor: slug.optional(),
+  description: text(2_000).optional(),
+  website: httpsUrl("website").optional(),
+});
+
+/** The vendor part of a CPE, such as `microsoft`: one CPE component, no wildcards. */
+const cpeVendor = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[^:\s*?]+$/, "must be the vendor part of a CPE, such as 'microsoft'")
+  .max(200);
+
+export const vendorEntrySchema = z.strictObject({
+  name: text(100),
+  slug: slug.optional(),
+  description: text(2_000).optional(),
+  website: httpsUrl("website").optional(),
+  "security-url": httpsUrl("security URL").optional(),
+  /** Its names in CPEs and CVE records; they find missing Products, never match (ADR-0060). */
+  "cpe-vendors": z.array(cpeVendor).max(50).default([]),
+  "cve-vendors": z.array(nameForCve).max(50).default([]),
 });
 
 export const catalogFileSchema = z.strictObject({
+  vendors: z.array(vendorEntrySchema).default([]),
   categories: z.array(categoryEntrySchema).default([]),
   products: z.array(productEntrySchema).default([]),
 });

@@ -5,6 +5,7 @@ import {
   findCategoryTreeProblems,
   identifierKey,
   MAX_CATEGORY_DEPTH,
+  vendorNameKey,
 } from "@sti/core";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -18,6 +19,8 @@ import {
   productCategories,
   productFeeds,
   products,
+  vendorNames,
+  vendors,
 } from "../schema.ts";
 
 /**
@@ -41,6 +44,7 @@ export interface LoadCounts {
 }
 
 export interface LoadSummary {
+  readonly vendors: LoadCounts;
   readonly categories: LoadCounts;
   readonly products: LoadCounts;
   /** Products found by their Identifiers rather than their slug. */
@@ -419,6 +423,107 @@ async function writeCategoryTree(tx: Database, catalog: Catalog): Promise<void> 
   }
 }
 
+/**
+ * Upserts the file's Vendors by slug and makes each one's outside names equal
+ * the file's (ADR-0060). Refuses a name that another Vendor already holds.
+ * Returns every Vendor ID by slug, for the Products' `vendor`.
+ */
+async function writeVendors(
+  tx: Database,
+  catalog: Catalog,
+  now: Date,
+): Promise<{ rows: { inserted: boolean }[]; idOf: Map<string, number> }> {
+  const rows = await inSlices(catalog.vendors, ROWS_PER_STATEMENT, (slice) =>
+    tx
+      .insert(vendors)
+      .values(
+        slice.map((v) => ({
+          slug: v.slug,
+          name: v.name,
+          description: v.description,
+          website: v.website,
+          securityUrl: v.securityUrl,
+        })),
+      )
+      .onConflictDoUpdate({
+        target: vendors.slug,
+        set: {
+          name: sql`excluded.name`,
+          description: sql`excluded.description`,
+          website: sql`excluded.website`,
+          securityUrl: sql`excluded.security_url`,
+          updatedAt: now,
+        },
+        setWhere: sql`(${vendors.name}, ${vendors.description}, ${vendors.website}, ${vendors.securityUrl}) IS DISTINCT FROM (excluded.name, excluded.description, excluded.website, excluded.security_url)`,
+      })
+      .returning({ inserted: insertedFlag }),
+  );
+  const wantedSlugs = [
+    ...new Set([
+      ...catalog.vendors.map((v) => v.slug),
+      ...catalog.products.flatMap((p) => (p.vendor === null ? [] : [p.vendor])),
+    ]),
+  ];
+  const idOf = new Map(
+    (
+      await inSlices(wantedSlugs, KEYS_PER_LOOKUP, (slugs) =>
+        tx
+          .select({ id: vendors.id, slug: vendors.slug })
+          .from(vendors)
+          .where(inArray(vendors.slug, slugs)),
+      )
+    ).map((r) => [r.slug, r.id]),
+  );
+  if (catalog.vendors.length === 0) return { rows, idOf };
+
+  // A few hundred Vendors with a handful of names each: read them all and compare normalised.
+  const existing = await tx
+    .select({
+      vendorId: vendorNames.vendorId,
+      kind: vendorNames.kind,
+      value: vendorNames.value,
+      vendor: vendors.name,
+    })
+    .from(vendorNames)
+    .innerJoin(vendors, eq(vendors.id, vendorNames.vendorId));
+  const fileIds = new Set(catalog.vendors.map((v) => idOf.get(v.slug)));
+  const heldElsewhere = new Map(
+    existing
+      .filter((n) => !fileIds.has(n.vendorId))
+      .map((n) => [keyOf(n.kind, vendorNameKey(n)), n.vendor]),
+  );
+  const wanted = catalog.vendors.flatMap((v) => {
+    const vendorId = idOf.get(v.slug) as number;
+    return v.names.map((n) => {
+      const owner = heldElsewhere.get(keyOf(n.kind, vendorNameKey(n)));
+      if (owner !== undefined) {
+        throw new CatalogConflictError(
+          `Vendor "${v.name}": ${n.kind} "${n.value}" already belongs to Vendor "${owner}" in the database`,
+        );
+      }
+      return { vendorId, kind: n.kind, value: n.value };
+    });
+  });
+  const wantedKeys = new Set(wanted.map((n) => `${n.vendorId}:${keyOf(n.kind, n.value)}`));
+  for (const stale of existing.filter(
+    (n) => fileIds.has(n.vendorId) && !wantedKeys.has(`${n.vendorId}:${keyOf(n.kind, n.value)}`),
+  )) {
+    await tx
+      .delete(vendorNames)
+      .where(
+        and(
+          eq(vendorNames.vendorId, stale.vendorId),
+          eq(vendorNames.kind, stale.kind),
+          eq(vendorNames.value, stale.value),
+        ),
+      );
+  }
+  for (const slice of splitIntoBatches(wanted, ROWS_PER_STATEMENT)) {
+    await tx.insert(vendorNames).values(slice).onConflictDoNothing();
+  }
+  return { rows, idOf };
+}
+
 export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
   return db.transaction(async (tx) => {
     // First, before any row lock: a rebuild batch running now finishes, and
@@ -487,21 +592,47 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
         .returning({ inserted: insertedFlag }),
     );
     await writeCategoryTree(tx, catalog);
+    const vendorWrite = await writeVendors(tx, catalog, now);
+    const vendorIdOf = (product: Catalog["products"][number]): number | null => {
+      if (product.vendor === null) return null;
+      const id = vendorWrite.idOf.get(product.vendor);
+      if (id === undefined) {
+        throw new CatalogConflictError(
+          `Product "${product.name}" has Vendor "${product.vendor}", which is not in this file or the database`,
+        );
+      }
+      return id;
+    };
 
     // Products, by slug.
     const productRows = await inSlices(catalog.products, ROWS_PER_STATEMENT, (slice) =>
       tx
         .insert(products)
-        .values(slice.map((p) => ({ slug: p.slug, name: p.name })))
+        .values(
+          slice.map((p) => ({
+            slug: p.slug,
+            name: p.name,
+            vendorId: vendorIdOf(p),
+            description: p.description,
+            website: p.website,
+          })),
+        )
         .onConflictDoUpdate({
           target: products.slug,
-          set: { name: sql`excluded.name`, updatedAt: now },
-          setWhere: sql`${products.name} IS DISTINCT FROM excluded.name`,
+          set: {
+            name: sql`excluded.name`,
+            vendorId: sql`excluded.vendor_id`,
+            description: sql`excluded.description`,
+            website: sql`excluded.website`,
+            updatedAt: now,
+          },
+          setWhere: sql`(${products.name}, ${products.vendorId}, ${products.description}, ${products.website}) IS DISTINCT FROM (excluded.name, excluded.vendor_id, excluded.description, excluded.website)`,
         })
         .returning({ inserted: insertedFlag }),
     );
 
     const summary = {
+      vendors: counts(catalog.vendors.length, vendorWrite.rows),
       categories: counts(catalog.categories.length, categoryRows),
       products: counts(catalog.products.length, productRows),
       productsFoundByIdentifiers: found,
