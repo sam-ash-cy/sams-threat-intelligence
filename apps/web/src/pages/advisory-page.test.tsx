@@ -28,6 +28,65 @@ describe("Advisory page", () => {
     }
   });
 
+  test("shows the EPSS estimate with its date, and no data when there is none", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", api);
+    expect(await app.findByText("4.8%")).toBeTruthy();
+    expect(app.getByText(/92.3% of scored CVEs/)).toBeTruthy();
+    expect(app.getByText(/Scored 2026-12-18, model v2026.06.15/)).toBeTruthy();
+    app.unmount();
+    const none = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": { ...advisoryPageWire(), epss: null },
+    });
+    expect(await none.findByText("No data.")).toBeTruthy();
+  });
+
+  test("never rounds an EPSS estimate to 0% or 100%", async () => {
+    const page = advisoryPageWire();
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": {
+        ...page,
+        epss: { ...page.epss, score: 0.0002, percentile: 0.99999 },
+      },
+    });
+    expect(await app.findByText("<0.1%")).toBeTruthy();
+    expect(app.getByText(/>99.9% of scored CVEs/)).toBeTruthy();
+  });
+
+  test("shows weaknesses, vector, SSVC and ransomware use, each under its own label", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", api);
+    const card = (await app.findByRole("heading", { name: "Weaknesses and exploitation" }))
+      .parentElement as HTMLElement;
+    expect(card.textContent).toContain("from cve-list, nvd, CISA Vulnrichment");
+    expect(
+      app.getByRole("link", { name: "CWE-787 (opens in a new tab)" }).getAttribute("href"),
+    ).toBe("https://cwe.mitre.org/data/definitions/787.html");
+    expect(card.textContent).toContain("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H");
+    expect(card.textContent).toContain(
+      "Exploitation active · Automatable yes · Technical impact total (2026-12-03)",
+    );
+    expect(card.textContent).toContain("Known ransomware use (CISA KEV)Known");
+  });
+
+  test("missing enrichment says no data, never zero", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": advisoryPageWire({
+        weaknesses: [],
+        cvssVector: null,
+        ssvc: null,
+        exploitedAt: null,
+        knownRansomwareUse: null,
+      }),
+    });
+    const card = (await app.findByRole("heading", { name: "Weaknesses and exploitation" }))
+      .parentElement as HTMLElement;
+    expect(card.textContent).toBe(
+      "Weaknesses and exploitationWeaknesses (CWE)No dataCVSS vectorNo dataCISA SSVCNo data",
+    );
+  });
+
   test("links out safely, and never makes a link of a non-web URL", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", api);
     const nvd = await app.findByRole("link", { name: /^NVD/ });

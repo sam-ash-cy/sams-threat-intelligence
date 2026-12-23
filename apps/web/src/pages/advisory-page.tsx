@@ -146,6 +146,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
         </div>
 
         <aside className="min-w-0 space-y-4">
+          <ExploitPrediction epss={a.epss} />
           <Card as="section">
             <SectionHeading>Affects</SectionHeading>
             {a.products.length === 0 && (
@@ -194,6 +195,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
               ))}
             </ul>
           </Card>
+          <EnrichmentCard advisory={a} />
           <Card as="section">
             <SectionHeading>Timeline</SectionHeading>
             {timeline.length === 0 && <p className="text-text-secondary">No dates published.</p>}
@@ -211,6 +213,107 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
         </aside>
       </div>
     </article>
+  );
+}
+
+/** One decimal, never rounded to a certainty (0.0% or 100.0%) that the number is not. */
+function percent(share: number) {
+  if (share > 0 && share < 0.001) return "<0.1%";
+  if (share < 1 && share > 0.999) return ">99.9%";
+  return `${(share * 100).toFixed(1)}%`;
+}
+
+/** A probability estimate, kept apart from severity and Exploited (ADR-0044). */
+function ExploitPrediction({ epss }: { epss: AdvisoryPageResponse["epss"] }) {
+  return (
+    <Card as="section">
+      <SectionHeading>Exploit prediction (EPSS)</SectionHeading>
+      {epss === null ? (
+        <p className="text-text-secondary">No data.</p>
+      ) : (
+        <>
+          <p>
+            <span className="font-semibold tabular-nums">{percent(epss.score)}</span> estimated
+            chance of exploitation in the next 30 days.
+          </p>
+          <p>Percentile: {percent(epss.percentile)} of scored CVEs are at or below this.</p>
+          <p className="text-text-secondary text-xs">
+            Scored {epss.scoreDate}, model {epss.modelVersion}. Source:{" "}
+            <ExternalLink href="https://www.first.org/epss/">FIRST EPSS</ExternalLink>
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
+
+const yesNo = (value: boolean | null) => (value === null ? "no data" : value ? "yes" : "no");
+
+/**
+ * Weaknesses, vector, CISA's SSVC and KEV's ransomware flag, each under its
+ * own label; a missing value says "no data", never zero (ADR-0044).
+ */
+function EnrichmentCard({ advisory: a }: { advisory: AdvisoryPageResponse }) {
+  return (
+    <Card as="section">
+      <SectionHeading>Weaknesses and exploitation</SectionHeading>
+      <dl className="space-y-2">
+        <div>
+          <dt className="text-text-secondary">Weaknesses (CWE)</dt>
+          <dd>
+            {a.weaknesses.length === 0 ? (
+              "No data"
+            ) : (
+              <ul className="space-y-1">
+                {a.weaknesses.map((w) => (
+                  <li key={w.cweId}>
+                    <ExternalLink
+                      href={`https://cwe.mitre.org/data/definitions/${w.cweId.slice(4)}.html`}
+                    >
+                      {w.cweId}
+                    </ExternalLink>{" "}
+                    <span className="text-text-secondary text-xs">
+                      from{" "}
+                      {[...w.sources, ...(w.fromCisaAdp ? ["CISA Vulnrichment"] : [])].join(", ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-text-secondary">CVSS vector</dt>
+          <dd className="break-all font-mono text-xs">{a.cvssVector ?? "No data"}</dd>
+        </div>
+        <div>
+          <dt className="text-text-secondary">CISA SSVC</dt>
+          <dd>
+            {a.ssvc === null ? (
+              "No data"
+            ) : (
+              <>
+                Exploitation {a.ssvc.exploitation ?? "no data"} · Automatable{" "}
+                {yesNo(a.ssvc.automatable)} · Technical impact {a.ssvc.technicalImpact ?? "no data"}
+                {a.ssvc.assessedAt && ` (${day(a.ssvc.assessedAt)})`}
+              </>
+            )}
+          </dd>
+        </div>
+        {a.exploitedAt && (
+          <div>
+            <dt className="text-text-secondary">Known ransomware use (CISA KEV)</dt>
+            <dd>
+              {a.knownRansomwareUse === null
+                ? "No data"
+                : a.knownRansomwareUse
+                  ? "Known"
+                  : "Unknown"}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </Card>
   );
 }
 

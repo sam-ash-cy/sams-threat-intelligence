@@ -24,6 +24,16 @@ describe("cisaKevAdvisoryDraftReader", () => {
     expect(reader.origin).toBe("kev");
   });
 
+  test("reads known ransomware use: Known, Unknown, or no answer", () => {
+    const entry = { cveID: "CVE-2026-10001", dateAdded: "2026-12-18" };
+    const use = (value: unknown) =>
+      reader.read(record({ ...entry, knownRansomwareCampaignUse: value }))?.knownRansomwareUse;
+    expect(use("Known")).toBe(true);
+    expect(use("Unknown")).toBe(false);
+    expect(use(undefined)).toBeNull();
+    expect(use(42)).toBeNull();
+  });
+
   test("gives null for the catalog's CVE list record", () => {
     const list = { catalogVersion: "1", dateReleased: "2026-12-18", cveIds: ["CVE-2026-10001"] };
     expect(reader.read(record(list, CISA_KEV_CATALOG_LIST_ID))).toBeNull();

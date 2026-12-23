@@ -37,6 +37,9 @@ export const NVD_MAX_WINDOW_DAYS = 120;
  * response limit; 1,000 keeps well under it.
  */
 export const NVD_PAGE_SIZE = 1000;
+/** The non-endorsement notice NVD's terms ask for, also shown in the site footer (ADR-0014). */
+export const NVD_NOTICE =
+  "This product uses the NVD API but is not endorsed or certified by the NVD.";
 const FIRST_SYNC_DAYS = 365;
 /**
  * Each Sync starts this far before the last one ended, because NVD can show a
@@ -187,7 +190,7 @@ export const nvdSource: Source = {
     homepage: "https://nvd.nist.gov/",
     termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
     recordUrl: (id) => `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}`,
-    notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
+    notice: NVD_NOTICE,
   },
   terms: {
     credit: "Vulnerability data from the National Vulnerability Database (NVD).",

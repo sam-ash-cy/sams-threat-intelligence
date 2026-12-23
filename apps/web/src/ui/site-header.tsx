@@ -1,43 +1,63 @@
 import { Link } from "@tanstack/react-router";
 import { CategoriesMenu } from "./categories-menu.tsx";
+import { NavigationDrawer } from "./navigation-drawer.tsx";
 import { SearchPalette } from "./search-palette.tsx";
 import { ThemeToggle } from "./theme-toggle.tsx";
 
-const navClass = "flex min-h-control items-center rounded-control px-2 hover:bg-hairline";
-const activeProps = { className: "font-medium text-text", "aria-current": "page" as const };
+// The current page is underlined too, so it is not marked by colour or weight alone.
+const navClass =
+  "flex min-h-control items-center rounded-control px-2 hover:bg-hairline aria-[current]:font-medium aria-[current]:text-text aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8";
+const activeProps = { "aria-current": "page" as const };
 
-/** The sticky 56 px top bar (ADR-0016). Suggest and Admin arrive in later waves. */
+/** The primary links, in the header bar and in the phone drawer. */
+function NavLinks({
+  onNavigate,
+  withCategories,
+}: {
+  onNavigate?: () => void;
+  withCategories?: boolean;
+}) {
+  const shared = { className: navClass, activeProps, ...(onNavigate && { onClick: onNavigate }) };
+  return (
+    <>
+      <Link to="/" activeOptions={{ exact: true, includeSearch: false }} {...shared}>
+        Latest
+      </Link>
+      {withCategories && <CategoriesMenu className={navClass} />}
+      <Link to="/following" {...shared}>
+        Following
+      </Link>
+      <Link to="/about" {...shared}>
+        About
+      </Link>
+    </>
+  );
+}
+
+/**
+ * The sticky 56 px top bar (ADR-0016): brand, navigation, search, theme. Under
+ * 768 px the navigation moves into the menu drawer (ADR-0057). Suggest and the
+ * Admin link arrive in later waves.
+ */
 export function SiteHeader() {
-  // shortcut: no phone menu button or bottom sheet yet; items wrap under 768 px. Add with the mobile pass.
   return (
     <header className="sticky top-0 z-(--z-sticky) border-hairline border-b bg-page/95">
-      <nav
-        aria-label="Main"
-        className="mx-auto flex min-h-14 max-w-page flex-wrap items-center gap-1 px-4 text-text-secondary"
-      >
-        <Link to="/" className="mr-3 flex items-center gap-1.5 font-semibold text-text">
-          <span aria-hidden="true">◆</span> Threat Intel
-        </Link>
+      <div className="mx-auto flex min-h-14 max-w-page items-center gap-1 px-4 text-text-secondary">
         <Link
           to="/"
-          activeOptions={{ exact: true, includeSearch: false }}
-          className={navClass}
-          activeProps={activeProps}
+          className="mr-3 flex items-center gap-1.5 whitespace-nowrap font-semibold text-text"
         >
-          Latest
+          <span aria-hidden="true">◆</span> Threat Intel
         </Link>
-        <CategoriesMenu />
-        <Link to="/following" className={navClass} activeProps={activeProps}>
-          Following
-        </Link>
-        <Link to="/about" className={navClass} activeProps={activeProps}>
-          About
-        </Link>
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <NavLinks withCategories />
+        </nav>
         <div className="ml-auto flex items-center gap-2">
           <SearchPalette />
           <ThemeToggle />
+          <NavigationDrawer links={(close) => <NavLinks onNavigate={close} />} />
         </div>
-      </nav>
+      </div>
     </header>
   );
 }

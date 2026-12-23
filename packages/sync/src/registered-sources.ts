@@ -1,6 +1,7 @@
 import {
   cisaKevSource,
   cveListSource,
+  epssSource,
   githubAdvisoriesSource,
   nvdSource,
   osvSource,
@@ -23,5 +24,6 @@ export function registeredSources(): readonly Source[] {
     wordfenceSource,
     cveListSource,
     osvSource,
+    epssSource,
   ];
 }

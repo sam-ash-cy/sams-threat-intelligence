@@ -3,7 +3,7 @@ import { Command } from "cmdk";
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearch } from "../api/api-queries.ts";
-import { isRateLimited, RATE_LIMITED_MESSAGE } from "../api/read-api.ts";
+import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { isTyping } from "./move-through-rows.ts";
 import { SeverityBadge } from "./severity-badge.tsx";
 
@@ -67,11 +67,12 @@ export function SearchPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-control w-56 items-center gap-2 rounded-control border border-border bg-surface px-2 text-text-secondary"
+        aria-label="Search"
+        className="flex min-h-control items-center gap-2 rounded-control border border-border bg-surface px-2 text-text-secondary md:w-56"
       >
         <Search size={16} aria-hidden="true" />
-        <span className="flex-1 text-left">Search…</span>
-        <kbd className="font-mono text-xs">⌘K</kbd>
+        <span className="hidden flex-1 text-left md:inline">Search…</span>
+        <kbd className="hidden font-mono text-xs md:inline">⌘K</kbd>
       </button>
       <Command.Dialog
         open={open}
@@ -156,7 +157,7 @@ export function SearchPalette() {
           {results.isError && (
             <p role="alert" className="px-2 py-1 text-text-secondary">
               {isRateLimited(results.error)
-                ? RATE_LIMITED_MESSAGE
+                ? rateLimitedMessage(results.error)
                 : "Search is not answering right now."}
             </p>
           )}

@@ -722,8 +722,12 @@ describe("GET /api/sources", () => {
       lastAttemptAt: NOW.toISOString(),
       lastSuccessAt: null,
       lastError: "Skipped: this Source needs an API key, and none is set",
+      syncIntervalMinutes: 60,
+      behind: false,
       syncing: false,
     } as never);
+    // Earlier tests left one Source failing; NVD without a key does not count.
+    expect(body).toMatchObject({ freshness: "partial", sourcesBehind: 1 });
     expect(items.find((s) => s.id === PHP_FEED)).toMatchObject({
       attribution: { name: "www.php.net feed" },
       terms: { review: "needs-review", display: "link-only", commercial: "unknown" },
@@ -734,7 +738,16 @@ describe("GET /api/sources", () => {
     expect(items.find((s) => s.id === "retired-source")).toMatchObject({
       attribution: null,
       status: null,
+      syncIntervalMinutes: null,
     });
+  });
+
+  test("reports no interval when the schedule is off", async () => {
+    const off = createApp(db, { syncIntervalMinutes: 0 });
+    const body = (await (await off.request("/api/sources")).json()) as {
+      items: { syncIntervalMinutes: number | null }[];
+    };
+    expect(body.items.every((s) => s.syncIntervalMinutes === null)).toBe(true);
   });
 });
 

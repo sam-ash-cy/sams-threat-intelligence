@@ -5,6 +5,7 @@ import {
   checkSourceRecordDraft,
   createConditionalFetch,
   createSourceRateLimiter,
+  epssScoreSchema,
   type FetchFunction,
   isValidSourceSkip,
   type ResolveHostAddresses,
@@ -32,6 +33,7 @@ import {
   registerSource,
   type StoredRecordCounts,
   storeBulletinsFromFeedRecords,
+  storeEpssScores,
   storeSourceRecords,
 } from "@sti/db";
 import { DEFAULT_SYNC_SETTINGS, type SyncSettings } from "./sync-settings.ts";
@@ -204,12 +206,20 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       },
     };
 
+    // The EPSS file has hundreds of thousands of small rows: store more at once.
+    const batchSize = settings.batchSize * (source.stores === "epss-scores" ? 10 : 1);
     let batch: CheckedSourceRecord[] = [];
     // What the Source left out, stored with each batch of records (ADR-0024).
     let skips: SourceSkip[] = [];
     const flush = async () => {
       if (batch.length === 0 && skips.length === 0) return;
-      const stored = await storeSourceRecords(db, source.id, batch, clock.now());
+      const stored =
+        source.stores === "epss-scores"
+          ? await storeEpssScores(
+              db,
+              batch.map((r) => epssScoreSchema.parse(r.payload)),
+            )
+          : await storeSourceRecords(db, source.id, batch, clock.now());
       progress.records = addCounts(progress.records, stored);
       batch = [];
       await recordSourceSkips(db, source.id, skips, clock.now());
@@ -252,7 +262,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
           payloadJson,
           modifiedAt: next.value.modifiedAt,
         });
-        if (batch.length + skips.length >= settings.batchSize) await flush();
+        if (batch.length + skips.length >= batchSize) await flush();
       }
     } catch (error) {
       // Let the adapter run its own cleanup; its error is not the one that matters.

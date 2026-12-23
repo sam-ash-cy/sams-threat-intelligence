@@ -121,6 +121,11 @@ export interface Source {
    * to the runner's 30 s. A Source with a large download says so here.
    */
   readonly timeoutMs?: number;
+  /**
+   * Set when the drafts are EPSS scores (`epssScoreSchema`), not Source Records:
+   * the runner keeps only the latest per CVE in `epss_scores` (ADR-0044).
+   */
+  readonly stores?: "epss-scores";
   /** How often the schedule runs this Source. Defaults to the server's setting. */
   readonly syncIntervalMinutes?: number;
   /**

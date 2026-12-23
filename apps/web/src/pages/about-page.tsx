@@ -1,6 +1,7 @@
 import { useSources } from "../api/api-queries.ts";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
+import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
 
 /** `/about`: what the site is, how matching works, and every Source with its terms (ADR-0014). */
@@ -27,7 +28,7 @@ export function AboutPage() {
           Matches are hidden unless you ask for them.
         </p>
       </section>
-      <section className="space-y-2">
+      <section id="sources" className="scroll-mt-16 space-y-2">
         <h2 className="font-semibold text-xl">Sources and their terms</h2>
         <QueryState query={sources} what="the Sources" loading={<SkeletonRows count={4} />}>
           {({ items }) => {
@@ -42,6 +43,16 @@ export function AboutPage() {
                         {s.attribution?.name}
                       </ExternalLink>
                       <SourceStatus status={s.status} />
+                    </p>
+                    <p className="text-text-secondary text-xs">
+                      {s.lastSuccessAt === null ? (
+                        "Never synced"
+                      ) : (
+                        <>
+                          Last synced <RelativeTime iso={s.lastSuccessAt.toISOString()} />
+                        </>
+                      )}
+                      {s.behind && <strong className="text-text"> · Behind</strong>}
                     </p>
                     <p>{s.terms?.credit}</p>
                     <p className="text-text-secondary">

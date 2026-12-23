@@ -2,7 +2,7 @@
 
 A lightweight, modular threat intelligence dashboard. It pulls the newest vulnerability information for the technologies you care about (PHP, WordPress and thousands more) from public APIs and feeds, and shows it grouped by category.
 
-Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub Advisories, CISA KEV, Wordfence, feeds) sync on a schedule, Advisories are merged and matched, and the website reads them through the public read API. It runs locally for the Admin only; the site opens to the public last (ADR-0031).
+Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub Advisories, CISA KEV, Wordfence, EPSS, feeds) sync on a schedule, Advisories are merged and matched, and the website reads them through the public read API. It runs locally for the Admin only; the site opens to the public last (ADR-0031).
 
 ## Quick start
 
@@ -109,14 +109,23 @@ apps/
     src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
-    src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme
-    src/ui/categories-menu.tsx      "Categories ▾": the top-level Categories with a filter box and Product counts
+    src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme, phone menu
+    src/ui/categories-menu.tsx      "Categories ▾" in the desktop header
+    src/ui/category-menu-list.tsx   the Category tree of that menu and the drawer: filter box, two levels, Product counts
+    src/ui/navigation-drawer.tsx    the phone menu drawer: focus kept inside, Escape, focus back to its button
+    src/ui/use-phone-overlay.ts     open state of the drawer and sheet: shut on a new address or a wide window
+    src/ui/freshness-banner.tsx     the banner on every page when the server says data is partial or stale
+    src/ui/site-shell.test.tsx      tests of the drawer, freshness banner, filter chips and filter sheet
     src/ui/search-palette.tsx       ⌘K or / search over Products, Categories and Advisory IDs (cmdk)
-    src/ui/site-footer.tsx          last synced time and the NVD notice
+    src/ui/site-footer.tsx          what the site is, About and Sources links, the freshness line, the NVD notice
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
     src/ui/advisory-row.tsx         one Advisory as one link: severity, ID, title, chips, Exploited, time
     src/ui/bulletin-row.tsx         one Bulletin in the same layout, linking to the post
     src/ui/filter-sidebar.tsx       severity, Exploited, published, Category, Source and possible-match filters
+    src/ui/filtered-advisory-list.tsx  an Advisory list with its sidebar or phone sheet and active-filter chips
+    src/ui/filter-sheet.tsx         the phone bottom sheet of filters, applied on "Apply"
+    src/ui/filter-group.tsx         FilterGroup: one named set of filter controls
+    src/ui/filter-chip.tsx          FilterChip: an active filter that removes itself
     src/ui/severity-badge.tsx       severity as a shape and a word, never colour alone; the Bulletin label
     src/ui/exploited-badge.tsx      the Exploited pill
     src/ui/source-status.tsx        a Source's health as a shape and a word
@@ -182,6 +191,7 @@ packages/
       source.ts                       Source, its cursor, attribution and key header; checkSourceDefinition
       source-terms.ts                 SourceTerms: what each Source lets us store, show and reuse (ADR-0043); the feed default
       sources-covering-product.ts     which Sources can report on a Product, from each Source's `matchesOn` (ADR-0034)
+      summarize-source-freshness.ts   current, partial, stale or unknown, from each Source's health and interval (ADR-0057)
       fetch-with-ssrf-guard.ts        fetches with SSRF checks on every redirect, a timeout and a size limit
       conditional-fetch.ts            adds rate limits, retries, Retry-After, ETag/Last-Modified and the key
       source-rate-limiter.ts          keeps one Source within its requests-per-window limit
@@ -197,6 +207,7 @@ packages/
       adapters/nvd/nvd-source.ts           NVD CVE API 2.0, in last-modified windows of at most 120 days
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
       adapters/osv/osv-upstreams.ts        OSV ID prefix to upstream database and licence; blocks non-commercial upstreams (ADR-0043)
+      adapters/epss/epss-source.ts          FIRST's daily EPSS file: the latest score and percentile per CVE (ADR-0044)
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/
@@ -231,6 +242,7 @@ packages/
     src/category-tree-migration.db.test.ts  migration 0010 from an empty database and from 0009
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
+    src/sync/store-epss-scores.ts         keeps the latest EPSS score of each CVE
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
@@ -262,7 +274,7 @@ packages/
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
-    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence)
+    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)
