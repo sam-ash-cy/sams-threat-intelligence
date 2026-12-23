@@ -1,0 +1,352 @@
+# The navigation taxonomy (ADR-0040): the brief's 29 sections, and under them the
+# requested groups (docs/research/requested-categories.md, numbered as there) and the
+# Additional categories. Load it with `bun run catalog:load catalog/taxonomy.yaml`.
+#
+# Every entry is seeded inactive: `active` is left out, so a Category shows once it
+# has content (ADR-0039). Filters come with ADR-0041 (roadmap step 7) and feeds with
+# ADR-0042 (step 12). Level 3, the requested items, is not seeded yet.
+# A concept is one entry; one asked for under two sections has two parents.
+categories:
+  # ---- Sections, in the brief's order (the Intelligence Dashboard is the home page)
+  - name: Cybersecurity News
+    slug: cybersecurity-news
+    kind: feed
+    section: true
+  - name: Technology News
+    slug: technology-news
+    kind: feed
+    section: true
+  - name: Threat Intelligence
+    slug: threat-intelligence
+    kind: feed
+    section: true
+  - name: Vulnerabilities & CVEs
+    slug: vulnerabilities-cves
+    kind: advisory-filter
+    section: true
+  - name: Zero-Day Intelligence
+    slug: zero-day-intelligence
+    kind: advisory-filter
+    section: true
+  - name: Exploits & Research
+    slug: exploits-research
+    kind: feed
+    section: true
+  - name: Patches & Security Updates
+    slug: patches-security-updates
+    kind: products
+    section: true
+  - name: Software & Applications
+    slug: software-applications
+    kind: products
+    section: true
+  - name: Malware Intelligence
+    slug: malware-intelligence
+    kind: feed
+    section: true
+  - name: Ransomware Intelligence
+    slug: ransomware-intelligence
+    kind: feed
+    section: true
+  - name: Threat Actors & APT Groups
+    slug: threat-actors-apt-groups
+    kind: directory
+    section: true
+  - name: Data Breaches & Leaks
+    slug: data-breaches-leaks
+    kind: feed
+    section: true
+  - name: Network Security
+    slug: network-security
+    kind: products
+    section: true
+  - name: Cloud Security
+    slug: cloud-security
+    kind: products
+    section: true
+  - name: AI & Emerging Technology
+    slug: ai-emerging-technology
+    kind: feed
+    section: true
+  - name: OSINT Intelligence
+    slug: osint-intelligence
+    kind: directory
+    section: true
+  - name: Digital Forensics
+    slug: digital-forensics
+    kind: directory
+    section: true
+  - name: Application Security
+    slug: application-security
+    kind: advisory-filter
+    section: true
+  - name: Hardware & Firmware
+    slug: hardware-firmware
+    kind: products
+    section: true
+  - name: IoT & Industrial Security
+    slug: iot-industrial-security
+    kind: products
+    section: true
+  - name: Identity & Access Security
+    slug: identity-access-security
+    kind: products
+    section: true
+  - name: Security Tools & Products
+    slug: security-tools-products
+    kind: products
+    section: true
+  - name: Security Vendors
+    slug: security-vendors
+    kind: directory
+    section: true
+  - name: Supply Chain Security
+    slug: supply-chain-security
+    kind: advisory-filter
+    section: true
+  - name: Cryptography
+    slug: cryptography
+    kind: products
+    section: true
+  - name: Critical Infrastructure
+    slug: critical-infrastructure
+    kind: feed
+    section: true
+  - name: Cybersecurity Standards & Compliance
+    slug: cybersecurity-standards-compliance
+    kind: directory
+    section: true
+  - name: Research & Whitepapers
+    slug: research-whitepapers
+    kind: directory
+    section: true
+  - name: Education & Resources
+    slug: education-resources
+    kind: directory
+    section: true
+
+  # ---- Requested groups (level 2)
+  # Group 1
+  - name: Vulnerabilities
+    slug: vulnerabilities
+    kind: advisory-filter
+    parents: [{ name: Vulnerabilities & CVEs, position: 1 }]
+  # Group 2
+  - name: Patches, Updates & Security Advisories
+    slug: patches-updates-security-advisories
+    kind: products
+    parents: [{ name: Patches & Security Updates, position: 1 }]
+  # Group 3
+  - name: Cyber Threat Intelligence
+    slug: cyber-threat-intelligence
+    kind: feed
+    parents: [{ name: Threat Intelligence, position: 1 }]
+  # Group 4
+  - name: Malware & Malicious Software
+    slug: malware-malicious-software
+    kind: feed
+    parents: [{ name: Malware Intelligence, position: 1 }]
+  # Group 6
+  - name: Software Intelligence & Applications
+    slug: software-intelligence-applications
+    kind: products
+    parents: [{ name: Software & Applications, position: 1 }]
+  # Group 7
+  - name: Network Security & Infrastructure
+    slug: network-security-infrastructure
+    kind: products
+    parents: [{ name: Network Security, position: 1 }]
+  # Group 8
+  - name: Cloud Security & Infrastructure
+    slug: cloud-security-infrastructure
+    kind: products
+    parents: [{ name: Cloud Security, position: 1 }]
+  # Group 9
+  - name: Artificial Intelligence & Emerging Technology
+    slug: artificial-intelligence-emerging-technology
+    kind: feed
+    parents: [{ name: AI & Emerging Technology, position: 1 }]
+  # Group 10
+  - name: Identity, Access & Authentication Security
+    slug: identity-access-authentication-security
+    kind: products
+    parents: [{ name: Identity & Access Security, position: 1 }]
+  # Group 11
+  - name: Digital Forensics & Incident Response
+    slug: digital-forensics-incident-response
+    kind: directory
+    parents: [{ name: Digital Forensics, position: 1 }]
+  # Group 12
+  - name: OSINT & Open-Source Intelligence
+    slug: osint-open-source-intelligence
+    kind: directory
+    parents: [{ name: OSINT Intelligence, position: 1 }]
+  # Group 13
+  - name: Application & Web Security
+    slug: application-web-security
+    kind: advisory-filter
+    parents: [{ name: Application Security, position: 1 }]
+  # Group 14
+  - name: Hardware, Firmware & IoT Security
+    slug: hardware-firmware-iot-security
+    kind: products
+    parents:
+      [{ name: Hardware & Firmware, position: 1 }, { name: IoT & Industrial Security, position: 1 }]
+  # Group 15
+  - name: Penetration Testing & Security Research
+    slug: penetration-testing-security-research
+    kind: feed
+    parents:
+      [{ name: Exploits & Research, position: 1 }, { name: Research & Whitepapers, position: 1 }]
+  # Group 16
+  - name: Ransomware & Data Breaches
+    slug: ransomware-data-breaches
+    kind: feed
+    parents:
+      [{ name: Ransomware Intelligence, position: 1 }, { name: Data Breaches & Leaks, position: 1 }]
+  # Group 17
+  - name: Cryptography & Encryption
+    slug: cryptography-encryption
+    kind: products
+    parents: [{ name: Cryptography, position: 1 }]
+  # Group 18
+  - name: Security Products & Vendors
+    slug: security-products-vendors
+    kind: products
+    parents:
+      [{ name: Security Tools & Products, position: 1 }, { name: Security Vendors, position: 1 }]
+  # Group 19
+  - name: Cybersecurity Standards, Frameworks & Compliance
+    slug: cybersecurity-standards-frameworks-compliance
+    kind: directory
+    parents: [{ name: Cybersecurity Standards & Compliance, position: 1 }]
+  # Group 20
+  - name: Mobile & Telecommunications Security
+    slug: mobile-telecommunications-security
+    kind: products
+    parents: [{ name: Network Security, position: 2 }, { name: Hardware & Firmware, position: 2 }]
+  # Group 21
+  - name: Email, Messaging & Communication Security
+    slug: email-messaging-communication-security
+    kind: products
+    parents:
+      [{ name: Application Security, position: 2 }, { name: Threat Intelligence, position: 2 }]
+  # Group 22
+  - name: Dark Web & Underground Cybercrime Intelligence
+    slug: dark-web-underground-cybercrime-intelligence
+    kind: directory
+    parents: [{ name: Threat Intelligence, position: 3 }]
+  # Group 23
+  - name: Supply Chain & Third-Party Security
+    slug: supply-chain-third-party-security
+    kind: advisory-filter
+    parents: [{ name: Supply Chain Security, position: 1 }]
+  # Group 24
+  - name: Critical Infrastructure & National Security
+    slug: critical-infrastructure-national-security
+    kind: feed
+    parents: [{ name: Critical Infrastructure, position: 1 }]
+  # Group 25
+  - name: Technology News & Industry Intelligence
+    slug: technology-news-industry-intelligence
+    kind: feed
+    parents: [{ name: Technology News, position: 1 }]
+  # Group 26
+  - name: Security Tools & Technology Directory
+    slug: security-tools-technology-directory
+    kind: directory
+    parents: [{ name: Security Tools & Products, position: 2 }]
+  # Group 27
+  - name: Cybersecurity Education & Knowledge
+    slug: cybersecurity-education-knowledge
+    kind: directory
+    parents: [{ name: Education & Resources, position: 1 }]
+
+  # ---- Additional categories (level 2), placed one by one
+  - name: Digital Identity Intelligence
+    slug: digital-identity-intelligence
+    kind: feed
+    parents: [{ name: Identity & Access Security, position: 2 }]
+  - name: Browser Intelligence
+    slug: browser-intelligence
+    kind: products
+    parents: [{ name: Software & Applications, position: 2 }]
+  - name: Internet Infrastructure
+    slug: internet-infrastructure
+    kind: feed
+    parents: [{ name: Network Security, position: 3 }]
+  - name: Data Centre Intelligence
+    slug: data-centre-intelligence
+    kind: feed
+    parents: [{ name: Cloud Security, position: 2 }]
+  - name: Hardware Lifecycle
+    slug: hardware-lifecycle
+    kind: products
+    parents: [{ name: Hardware & Firmware, position: 3 }]
+  - name: Certificate Intelligence
+    slug: certificate-intelligence
+    kind: directory
+    parents: [{ name: Cryptography, position: 2 }]
+  - name: Vulnerability Exploitability
+    slug: vulnerability-exploitability
+    kind: advisory-filter
+    parents: [{ name: Vulnerabilities & CVEs, position: 2 }]
+  - name: Security Automation
+    slug: security-automation
+    kind: products
+    parents: [{ name: Security Tools & Products, position: 3 }]
+  - name: Threat Actor Infrastructure
+    slug: threat-actor-infrastructure
+    kind: directory
+    parents: [{ name: Threat Actors & APT Groups, position: 1 }]
+  - name: Cyber Insurance Intelligence
+    slug: cyber-insurance-intelligence
+    kind: feed
+    parents: [{ name: Cybersecurity Standards & Compliance, position: 2 }]
+  - name: Privacy Technology
+    slug: privacy-technology
+    kind: directory
+    parents: [{ name: Cybersecurity Standards & Compliance, position: 3 }]
+  - name: Technology Regulation
+    slug: technology-regulation
+    kind: feed
+    parents: [{ name: Cybersecurity Standards & Compliance, position: 4 }]
+  - name: Digital Forensics Research
+    slug: digital-forensics-research
+    kind: feed
+    parents: [{ name: Digital Forensics, position: 2 }]
+  - name: AI Infrastructure Security
+    slug: ai-infrastructure-security
+    kind: feed
+    parents: [{ name: AI & Emerging Technology, position: 2 }]
+  - name: Emerging Attack Techniques
+    slug: emerging-attack-techniques
+    kind: feed
+    parents: [{ name: Threat Intelligence, position: 4 }]
+  - name: Security Product Lifecycle
+    slug: security-product-lifecycle
+    kind: products
+    parents: [{ name: Security Tools & Products, position: 4 }]
+  - name: Cybersecurity Market Intelligence
+    slug: cybersecurity-market-intelligence
+    kind: feed
+    parents: [{ name: Security Vendors, position: 2 }]
+
+  # ---- The starter Catalog's Categories (catalog/starter.yaml), given a parent so they
+  # still show once sections exist. Their slugs are the ones already in the database.
+  - name: Languages & runtimes
+    slug: languages-runtimes
+    kind: products
+    parents: [{ name: Software Intelligence & Applications, position: 1 }]
+  - name: CMS
+    slug: cms
+    kind: products
+    parents: [{ name: Software Intelligence & Applications, position: 2 }]
+  - name: WordPress plugins
+    slug: wordpress-plugins
+    kind: products
+    parents: [{ name: Software Intelligence & Applications, position: 3 }]
+  - name: PHP frameworks
+    slug: php-frameworks
+    kind: products
+    parents: [{ name: Software Intelligence & Applications, position: 4 }]

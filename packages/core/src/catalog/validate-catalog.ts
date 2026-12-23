@@ -122,13 +122,15 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
     categories.push(category);
   });
 
-  // Parents and related Categories are named, and must be in the same file.
+  // Parents, related Categories and a Product's Categories are named. A name
+  // the file does not declare refers to a Category already in the database by
+  // its slug (made from the name); the import refuses it if there is none.
   const slugOfCategory = (name: string, at: string): string | undefined => {
     const found = categoryByName.get(name);
-    if (found === undefined) {
-      issues.push({ at, message: `unknown Category "${name}"; add it under categories first` });
-    }
-    return found?.slug;
+    if (found !== undefined) return found.slug;
+    const slug = slugify(name);
+    if (slug === "") issues.push({ at, message: `Category "${name}" needs a slug` });
+    return slug === "" ? undefined : slug;
   };
   const linked = parsed.data.categories.map((entry, index) => {
     const where = whereCategory(index, entry.name);
@@ -183,14 +185,9 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
 
     const categorySlugsForProduct: string[] = [];
     entry.categories.forEach((name, i) => {
-      const category = categoryByName.get(name);
-      if (category === undefined) {
-        issues.push({
-          at: at(index, entry.name, `categories[${i}]`),
-          message: `unknown Category "${name}"; add it under categories first`,
-        });
-      } else if (!categorySlugsForProduct.includes(category.slug)) {
-        categorySlugsForProduct.push(category.slug);
+      const slug = slugOfCategory(name, at(index, entry.name, `categories[${i}]`));
+      if (slug !== undefined && !categorySlugsForProduct.includes(slug)) {
+        categorySlugsForProduct.push(slug);
       }
     });
 

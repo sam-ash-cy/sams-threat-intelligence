@@ -275,6 +275,7 @@ packages/
     src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
 
 catalog/starter.yaml              the starting Categories and Products, seeded into a new database
+catalog/taxonomy.yaml             the navigation tree: 29 sections and the requested groups (ADR-0040)
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds
