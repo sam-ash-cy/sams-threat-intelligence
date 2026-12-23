@@ -17,6 +17,11 @@ describe("githubAdvisoriesAdvisoryDraftReader", () => {
     for (const advisory of page) checkAdvisoryDraft(reader.read(record(advisory)), reader.sourceId);
   });
 
+  test("reads its CWE IDs, ignoring a malformed list", () => {
+    expect(reader.read(record(page[0]))?.weaknesses).toEqual([{ cweId: "CWE-89" }]);
+    expect(reader.read(record({ ...page[0], cwes: "nope" }))?.weaknesses).toEqual([]);
+  });
+
   test("names packages by OSV ecosystem and the repository by owner/name", () => {
     const draft = reader.read(record(page[0]));
     expect(draft?.aliases).toContain("GHSA-2c8f-qx4m-9w3r");

@@ -5,9 +5,11 @@ import type {
   AffectedProduct,
   CvssScore,
   CvssVersion,
+  DraftWeakness,
   Identifier,
   JsonValue,
   SourcedAdvisoryDraft,
+  SsvcDecision,
 } from "@sti/core";
 
 /**
@@ -121,6 +123,30 @@ export class AdvisoryDraftBuilder {
       typeof r === "string" ? { url: r, type: "other" as const } : r,
     );
     this.#draft.references = [...this.#draft.references, ...typed];
+    return this;
+  }
+
+  /** A bare CWE ID is the Source's own; pass `{ cweId, fromCisaAdp: true }` for Vulnrichment's. */
+  withWeaknesses(...weaknesses: (string | DraftWeakness)[]): this {
+    const typed = weaknesses.map((w) => (typeof w === "string" ? { cweId: w } : w));
+    this.#draft.weaknesses = [...(this.#draft.weaknesses ?? []), ...typed];
+    return this;
+  }
+
+  withSsvc(ssvc: Partial<SsvcDecision>): this {
+    this.#draft.ssvc = {
+      exploitation: null,
+      automatable: null,
+      technicalImpact: null,
+      assessedAt: null,
+      ...ssvc,
+    };
+    return this;
+  }
+
+  /** KEV's `knownRansomwareCampaignUse`: true "Known", false "Unknown". */
+  ransomwareUse(known: boolean | null): this {
+    this.#draft.knownRansomwareUse = known;
     return this;
   }
 

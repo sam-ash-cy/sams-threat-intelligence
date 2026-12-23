@@ -55,6 +55,31 @@ export interface CvssScore {
   readonly fromCveRecord?: boolean;
 }
 
+/** A weakness (CWE) a Source classifies the vulnerability under (ADR-0044). */
+export interface DraftWeakness {
+  /** `CWE-` and digits; `NVD-CWE-Other` and `NVD-CWE-noinfo` are never read. */
+  readonly cweId: string;
+  /** True when it came from CISA's Vulnrichment (the CISA-ADP container of a CVE record). */
+  readonly fromCisaAdp?: boolean;
+}
+
+/** CISA's SSVC decision points from Vulnrichment (ADR-0044). Each is null when CISA gave none we know. */
+export const SSVC_EXPLOITATION_VALUES = ["none", "poc", "active"] as const;
+export type SsvcExploitation = (typeof SSVC_EXPLOITATION_VALUES)[number];
+export const SSVC_TECHNICAL_IMPACT_VALUES = ["partial", "total"] as const;
+export type SsvcTechnicalImpact = (typeof SSVC_TECHNICAL_IMPACT_VALUES)[number];
+
+export interface SsvcDecision {
+  readonly exploitation: SsvcExploitation | null;
+  readonly automatable: boolean | null;
+  readonly technicalImpact: SsvcTechnicalImpact | null;
+  /** When CISA made the assessment. */
+  readonly assessedAt: Date | null;
+}
+
+/** A CWE ID as stored: `CWE-` and digits. */
+export const CWE_ID_PATTERN = /^CWE-\d{1,7}$/;
+
 /** A Product the draft says is affected, named by an Identifier, with its versions as published. */
 export interface AffectedProduct {
   /** Any Identifier kind except `keyword`: package, CPE, WordPress slug, GitHub repository or CVE vendor/product names. */
@@ -86,6 +111,12 @@ export interface AdvisoryDraft {
    * (ADR-0033). WordPress plugin and theme slugs are read from these (ADR-0005).
    */
   readonly references: readonly AdvisoryReference[];
+  /** CWE IDs the Source gives (ADR-0044). Left out means none. */
+  readonly weaknesses?: readonly DraftWeakness[];
+  /** CISA's SSVC decision, read only from `cve-record` readers (ADR-0044). */
+  readonly ssvc?: SsvcDecision | null;
+  /** KEV's `knownRansomwareCampaignUse`: true for "Known", false for "Unknown". Read only from `kev` readers. */
+  readonly knownRansomwareUse?: boolean | null;
 }
 
 /** A stored Source Record, as a reader receives it. */
@@ -131,6 +162,7 @@ export const ADVISORY_DRAFT_LIMITS = {
   affected: 2_000,
   references: 1_000,
   referenceLength: 2_000,
+  weaknesses: 50,
 } as const;
 
 const L = ADVISORY_DRAFT_LIMITS;
@@ -193,6 +225,25 @@ const advisoryDraftSchema = z.strictObject({
       z.strictObject({ url: z.string().max(L.referenceLength), type: z.enum(REFERENCE_TYPES) }),
     )
     .max(L.references),
+  weaknesses: z
+    .array(
+      z.strictObject({
+        cweId: z.string().regex(CWE_ID_PATTERN),
+        fromCisaAdp: z.boolean().optional(),
+      }),
+    )
+    .max(L.weaknesses)
+    .optional(),
+  ssvc: z
+    .strictObject({
+      exploitation: z.enum(SSVC_EXPLOITATION_VALUES).nullable(),
+      automatable: z.boolean().nullable(),
+      technicalImpact: z.enum(SSVC_TECHNICAL_IMPACT_VALUES).nullable(),
+      assessedAt: validDate.nullable(),
+    })
+    .nullable()
+    .optional(),
+  knownRansomwareUse: z.boolean().nullable().optional(),
 });
 
 export class InvalidAdvisoryDraftError extends Error {
@@ -253,6 +304,17 @@ export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
         .map((r) => ({ ...r, url: r.url.trim() }))
         .filter((r) => r.url !== "" && r.url.length <= L.referenceLength),
     ).slice(0, L.references),
+    ...(draft.weaknesses === undefined
+      ? {}
+      : {
+          weaknesses: unique(
+            draft.weaknesses.filter((w) => CWE_ID_PATTERN.test(w.cweId)),
+            (w) => `${w.cweId} ${w.fromCisaAdp === true}`,
+          ).slice(0, L.weaknesses),
+        }),
+    ...(draft.ssvc == null
+      ? {}
+      : { ssvc: { ...draft.ssvc, assessedAt: withinIsoYears(draft.ssvc.assessedAt) } }),
   };
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { englishText, parseSourceDate } from "./read-source-fields.ts";
+import { cweIdsIn, englishText, parseSourceDate } from "./read-source-fields.ts";
 
 describe("parseSourceDate", () => {
   test("reads times with no zone as UTC", () => {
@@ -34,5 +34,13 @@ describe("englishText", () => {
     ).toBe("hello");
     expect(englishText([{ lang: "es", value: "hola" }])).toBeNull();
     expect(englishText(undefined)).toBeNull();
+  });
+});
+
+describe("cweIdsIn", () => {
+  test("keeps CWE IDs once in canonical case and drops NVD's placeholders", () => {
+    expect(
+      cweIdsIn(["CWE-79", "cwe-79", " CWE-89 ", "NVD-CWE-Other", "NVD-CWE-noinfo", "CWE-x", null]),
+    ).toEqual(["CWE-79", "CWE-89"]);
   });
 });

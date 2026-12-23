@@ -1,8 +1,15 @@
 import type { MergeConflict, MergedAdvisory } from "@sti/core";
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
-import { advisories, aliases, mergeConflicts, sourceRecords } from "../schema.ts";
+import {
+  advisories,
+  advisorySsvc,
+  advisoryWeaknesses,
+  aliases,
+  mergeConflicts,
+  sourceRecords,
+} from "../schema.ts";
 
 /**
  * Makes the stored Advisories, Aliases, record links and merge conflicts in
@@ -57,12 +64,15 @@ function rowValues(advisory: MergedAdvisory, existing: AdvisoryRow | undefined) 
     description: advisory.description,
     cvssScore: scoreText(advisory.cvssScore),
     cvssVersion: advisory.cvssVersion,
+    cvssVector: advisory.cvssVector,
     severity: advisory.severity,
     affected: advisory.affected as unknown,
     publishedAt: advisory.publishedAt,
     modifiedAt: advisory.modifiedAt,
     firstSeenAt,
     exploitedAt: advisory.exploitedAt,
+    kevRansomwareUse: advisory.knownRansomwareUse,
+    hasExploitReference: advisory.hasExploitReference,
   };
 }
 
@@ -73,6 +83,9 @@ function isUnchanged(row: AdvisoryRow, values: ReturnType<typeof rowValues>): bo
     row.description === values.description &&
     row.cvssScore === values.cvssScore &&
     row.cvssVersion === values.cvssVersion &&
+    row.cvssVector === values.cvssVector &&
+    row.kevRansomwareUse === values.kevRansomwareUse &&
+    row.hasExploitReference === values.hasExploitReference &&
     row.severity === values.severity &&
     Bun.deepEquals(row.affected, values.affected) &&
     sameTime(row.publishedAt, values.publishedAt) &&
@@ -192,6 +205,7 @@ export async function saveMergedAdvisories(
 
   await saveAliases(db, input.advisories, idByDisplayId, storedAliases, input.frozenAdvisoryIds);
   await linkSourceRecords(db, input.advisories, idByDisplayId, input.currentAdvisoryIds);
+  await saveWeaknessesAndSsvc(db, input.advisories, idByDisplayId, input.frozenAdvisoryIds);
   await saveMergeConflicts(db, input.conflicts, now, input.scopeRecordIds);
 
   return {
@@ -234,6 +248,106 @@ async function saveAliases(
       .onConflictDoUpdate({
         target: aliases.alias,
         set: { advisoryId: sql`excluded.advisory_id`, kind: sql`excluded.kind` },
+      });
+  }
+}
+
+/**
+ * Makes each merged Advisory's weaknesses and SSVC rows equal the merge's
+ * (ADR-0044), writing only differences. Deleted Advisories lose theirs by
+ * ON DELETE CASCADE; frozen ones keep theirs.
+ */
+async function saveWeaknessesAndSsvc(
+  db: Database,
+  merged: readonly MergedAdvisory[],
+  idByDisplayId: ReadonlyMap<string, number>,
+  frozen: ReadonlySet<number>,
+): Promise<void> {
+  const live = merged
+    .map((a) => ({ advisory: a, id: idByDisplayId.get(a.displayId) as number }))
+    .filter(({ id }) => !frozen.has(id));
+  const ids = live.map((l) => l.id);
+  const storedWeaknesses: (typeof advisoryWeaknesses.$inferSelect)[] = [];
+  const storedSsvc: (typeof advisorySsvc.$inferSelect)[] = [];
+  for (const slice of splitIntoBatches(ids, IDS_PER_STATEMENT)) {
+    storedWeaknesses.push(
+      ...(await db
+        .select()
+        .from(advisoryWeaknesses)
+        .where(inArray(advisoryWeaknesses.advisoryId, slice))),
+    );
+    storedSsvc.push(
+      ...(await db.select().from(advisorySsvc).where(inArray(advisorySsvc.advisoryId, slice))),
+    );
+  }
+
+  const weaknessKey = (advisoryId: number, cweId: string) => `${advisoryId} ${cweId}`;
+  const wantedWeaknesses = new Map(
+    live.flatMap(({ advisory, id }) =>
+      advisory.weaknesses.map((w) => [
+        weaknessKey(id, w.cweId),
+        { advisoryId: id, cweId: w.cweId, sources: [...w.sources], fromCisaAdp: w.fromCisaAdp },
+      ]),
+    ),
+  );
+  const storedByKey = new Map(storedWeaknesses.map((w) => [weaknessKey(w.advisoryId, w.cweId), w]));
+  for (const w of storedWeaknesses) {
+    if (wantedWeaknesses.has(weaknessKey(w.advisoryId, w.cweId))) continue;
+    await db
+      .delete(advisoryWeaknesses)
+      .where(
+        and(eq(advisoryWeaknesses.advisoryId, w.advisoryId), eq(advisoryWeaknesses.cweId, w.cweId)),
+      );
+  }
+  const changedWeaknesses = [...wantedWeaknesses].flatMap(([key, w]) => {
+    const s = storedByKey.get(key);
+    return s !== undefined &&
+      s.fromCisaAdp === w.fromCisaAdp &&
+      Bun.deepEquals(s.sources, w.sources)
+      ? []
+      : [w];
+  });
+  for (const slice of splitIntoBatches(changedWeaknesses, ROWS_PER_STATEMENT)) {
+    await db
+      .insert(advisoryWeaknesses)
+      .values(slice)
+      .onConflictDoUpdate({
+        target: [advisoryWeaknesses.advisoryId, advisoryWeaknesses.cweId],
+        set: { sources: sql`excluded.sources`, fromCisaAdp: sql`excluded.from_cisa_adp` },
+      });
+  }
+
+  const storedSsvcById = new Map(storedSsvc.map((s) => [s.advisoryId, s]));
+  const noSsvc = live
+    .filter(({ advisory, id }) => advisory.ssvc === null && storedSsvcById.has(id))
+    .map(({ id }) => id);
+  for (const slice of splitIntoBatches(noSsvc, IDS_PER_STATEMENT)) {
+    await db.delete(advisorySsvc).where(inArray(advisorySsvc.advisoryId, slice));
+  }
+  const changedSsvc = live.flatMap(({ advisory, id }) => {
+    if (advisory.ssvc === null) return [];
+    const row = { advisoryId: id, ...advisory.ssvc };
+    const s = storedSsvcById.get(id);
+    const same =
+      s !== undefined &&
+      s.exploitation === row.exploitation &&
+      s.automatable === row.automatable &&
+      s.technicalImpact === row.technicalImpact &&
+      sameTime(s.assessedAt, row.assessedAt);
+    return same ? [] : [row];
+  });
+  for (const slice of splitIntoBatches(changedSsvc, ROWS_PER_STATEMENT)) {
+    await db
+      .insert(advisorySsvc)
+      .values(slice)
+      .onConflictDoUpdate({
+        target: advisorySsvc.advisoryId,
+        set: {
+          exploitation: sql`excluded.exploitation`,
+          automatable: sql`excluded.automatable`,
+          technicalImpact: sql`excluded.technical_impact`,
+          assessedAt: sql`excluded.assessed_at`,
+        },
       });
   }
 }
