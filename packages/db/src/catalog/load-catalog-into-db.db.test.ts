@@ -40,6 +40,34 @@ async function snapshot() {
 }
 
 const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
+const TAXONOMY = `${import.meta.dir}/../../../../catalog/taxonomy.yaml`;
+
+describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
+  test("seeds the tree inactive, except the path to the starter's Products, and loads again unchanged", async () => {
+    await loadCatalog(db, await readCatalogFile(STARTER));
+    const taxonomy = await readCatalogFile(TAXONOMY);
+    await loadCatalog(db, taxonomy);
+    const active = (await snapshot()).categories
+      .filter((c) => c.active)
+      .map((c) => c.slug)
+      .sort();
+    expect(active).toEqual([
+      "cms",
+      "languages-runtimes",
+      "php-frameworks",
+      "software-applications",
+      "software-intelligence-applications",
+      "wordpress-plugins",
+    ]);
+    const before = await snapshot();
+    const summary = await loadCatalog(db, taxonomy);
+    expect(await snapshot()).toEqual(before);
+    expect(summary.categories.unchanged).toBe(taxonomy.categories.length);
+    // The starter file leaves `parents` out, so loading it again keeps them.
+    await loadCatalog(db, await readCatalogFile(STARTER));
+    expect(await snapshot()).toEqual(before);
+  });
+});
 
 describe("loading the starter catalog", () => {
   test("creates every Product, Category, Identifier and feed", async () => {
@@ -302,7 +330,7 @@ describe("loading an edited catalog", () => {
         categories: [],
         products: [{ ...aProduct().named("X").build(), categories: ["missing"] }],
       }),
-    ).rejects.toThrow(/Category "missing", which does not exist/);
+    ).rejects.toThrow('Category "missing" is not declared in the file and not in the database');
   });
 });
 
@@ -440,5 +468,78 @@ describe("loading the Category tree (ADR-0039)", () => {
       'Category "leaf" is 4 levels deep',
     );
     expect(await snapshot()).toEqual(before);
+  });
+
+  describe("naming a Category already in the database without declaring it", () => {
+    const top = aCategory().named("Top").asSection().active(false).build();
+    const mid = aCategory().named("Mid").under(top).active(false).build();
+    const seeded = { categories: [top, mid], products: [] };
+
+    test("a new child, and a Product, under a seeded empty group switch the group and section on", async () => {
+      await loadCatalog(db, seeded);
+      const leaf = aCategory().named("Leaf").under(mid).build();
+      await loadCatalog(db, {
+        categories: [leaf],
+        products: [aProduct().named("P").inCategories(leaf).build()],
+      });
+      expect(await tree()).toEqual([
+        { child: "leaf", parent: "mid", position: 0 },
+        { child: "mid", parent: "top", position: 0 },
+      ]);
+      expect((await snapshot()).categories.map((c) => [c.slug, c.active])).toEqual([
+        ["top", true],
+        ["mid", true],
+        ["leaf", true],
+      ]);
+      // A Product put straight into the seeded group by slug works too.
+      await db.execute(sql`TRUNCATE products, categories RESTART IDENTITY CASCADE`);
+      await loadCatalog(db, seeded);
+      await loadCatalog(db, {
+        categories: [],
+        products: [{ ...aProduct().named("Q").build(), categories: ["mid"] }],
+      });
+      expect((await snapshot()).categories.map((c) => [c.slug, c.active])).toEqual([
+        ["top", true],
+        ["mid", true],
+      ]);
+    });
+
+    test("before any section exists, a named parentless Category is switched on when filled", async () => {
+      const web = aCategory().named("Web Servers").active(false).build();
+      await loadCatalog(db, { categories: [web], products: [] });
+      await loadCatalog(db, {
+        categories: [],
+        products: [{ ...aProduct().named("nginx").build(), categories: ["web-servers"] }],
+      });
+      expect((await snapshot()).categories.map((c) => [c.slug, c.active])).toEqual([
+        ["web-servers", true],
+      ]);
+    });
+
+    test("a Category hidden although it has content stays hidden", async () => {
+      const hiddenMid = {
+        ...mid,
+        links: [{ label: "x", url: "https://example.org" }],
+        description: "d",
+      };
+      await loadCatalog(db, { categories: [top, hiddenMid], products: [] });
+      await loadCatalog(db, {
+        categories: [],
+        products: [{ ...aProduct().named("Q").build(), categories: ["mid"] }],
+      });
+      expect((await snapshot()).categories.map((c) => [c.slug, c.active])).toEqual([
+        ["top", false],
+        ["mid", false],
+      ]);
+    });
+
+    test("the depth check counts the database's levels above a named parent", async () => {
+      const low = aCategory().named("Low").under(mid).active(false).build();
+      await loadCatalog(db, { categories: [top, mid, low], products: [] });
+      const tooDeep = aCategory().named("Deep").under(low).build();
+      await expect(loadCatalog(db, { categories: [tooDeep], products: [] })).rejects.toThrow(
+        'Category "deep" is 4 levels deep',
+      );
+    });
   });
 });

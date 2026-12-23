@@ -183,6 +183,38 @@ const CATEGORY_COLUMNS = (
 ).map((key) => [key, categories[key].name] as const);
 
 /**
+ * Gives each file Category that leaves `parents` out the parents it has in the
+ * database, so the rest of the load treats them as the file's own.
+ */
+async function keepDatabaseParents(tx: Database, catalog: Catalog): Promise<Catalog> {
+  const keep = catalog.categories.filter((c) => c.keepsDatabaseParents).map((c) => c.slug);
+  if (keep.length === 0) return catalog;
+  const child = alias(categories, "child");
+  const edges = await inSlices(keep, KEYS_PER_LOOKUP, (slugs) =>
+    tx
+      .select({ child: child.slug, parent: categories.slug, position: categoryParents.position })
+      .from(categoryParents)
+      .innerJoin(child, eq(child.id, categoryParents.childId))
+      .innerJoin(categories, eq(categories.id, categoryParents.parentId))
+      .where(inArray(child.slug, slugs)),
+  );
+  if (edges.length === 0) return catalog;
+  return {
+    ...catalog,
+    categories: catalog.categories.map((c) =>
+      c.keepsDatabaseParents
+        ? {
+            ...c,
+            parents: edges
+              .filter((e) => e.child === c.slug)
+              .map((e) => ({ slug: e.parent, position: e.position })),
+          }
+        : c,
+    ),
+  };
+}
+
+/**
  * Refuses a load that would make the tree deeper than three or cyclic
  * (ADR-0039), before anything is written: the file's Categories get the
  * file's parents, every other Category keeps the parents it has.
@@ -334,6 +366,106 @@ async function hideEmptiedCategories(tx: Database, categoryIds: readonly number[
     );
 }
 
+/**
+ * A file may name a Category it does not declare, as a parent, a related
+ * Category or a Product's Category: it refers to one already in the database
+ * by slug. Refuses the load if any is missing, before anything is written.
+ * Returns those of them, and their ancestors, that are hidden only for being
+ * empty, so `showNamedCategoriesNowFilled` can switch them on after the load.
+ * One hidden although it has content was hidden on purpose, and stays hidden.
+ */
+async function findNamedCategories(tx: Database, catalog: Catalog): Promise<number[]> {
+  const declared = new Set(catalog.categories.map((c) => c.slug));
+  const named = [
+    ...new Set([
+      ...catalog.categories.flatMap((c) => [...c.parents.map((p) => p.slug), ...c.related]),
+      ...catalog.products.flatMap((p) => p.categories),
+    ]),
+  ].filter((slug) => !declared.has(slug));
+  if (named.length === 0) return [];
+  const found = new Set(
+    (
+      await inSlices(named, KEYS_PER_LOOKUP, (slugs) =>
+        tx
+          .select({ slug: categories.slug })
+          .from(categories)
+          .where(inArray(categories.slug, slugs)),
+      )
+    ).map((r) => r.slug),
+  );
+  const missing = named.filter((slug) => !found.has(slug));
+  if (missing.length > 0) {
+    throw new CatalogConflictError(
+      `Category ${missing.map((m) => `"${m}"`).join(", ")} is not declared in the file and not in the database; declare it under categories, or load the file that does first`,
+    );
+  }
+  // The named Categories and their ancestors, at most MAX_CATEGORY_DEPTH levels up.
+  const ids = new Set(
+    (
+      await inSlices(named, KEYS_PER_LOOKUP, (slugs) =>
+        tx.select({ id: categories.id }).from(categories).where(inArray(categories.slug, slugs)),
+      )
+    ).map((r) => r.id),
+  );
+  let frontier = [...ids];
+  for (let level = 1; level < MAX_CATEGORY_DEPTH && frontier.length > 0; level++) {
+    const up = await inSlices(frontier, KEYS_PER_LOOKUP, (slice) =>
+      tx
+        .select({ id: categoryParents.parentId })
+        .from(categoryParents)
+        .where(inArray(categoryParents.childId, slice)),
+    );
+    frontier = up.map((r) => r.id).filter((id) => !ids.has(id));
+    for (const id of frontier) ids.add(id);
+  }
+  const hidden = await inSlices([...ids], KEYS_PER_LOOKUP, (slice) =>
+    tx
+      .select({ id: categories.id, slug: categories.slug })
+      .from(categories)
+      .where(
+        and(
+          inArray(categories.id, slice),
+          eq(categories.active, false),
+          sql`${categories.filter} IS NULL`,
+          sql`NOT (${categories.description} IS NOT NULL AND jsonb_array_length(${categories.links}) > 0)`,
+          sql`NOT EXISTS (SELECT 1 FROM product_categories pc WHERE pc.category_id = ${categories.id})`,
+          sql`NOT EXISTS (SELECT 1 FROM category_parents cp JOIN categories kid ON kid.id = cp.child_id WHERE cp.parent_id = ${categories.id} AND kid.active)`,
+        ),
+      ),
+  );
+  // An explicit `active: false` in the file keeps a declared ancestor hidden.
+  const keptHidden = new Set(
+    catalog.categories.filter((c) => c.active === false).map((c) => c.slug),
+  );
+  return hidden.filter((r) => !keptHidden.has(r.slug)).map((r) => r.id);
+}
+
+/**
+ * Switches on the Categories `findNamedCategories` found hidden only for being
+ * empty, once the load gave them a Product or an active child (ADR-0039), so
+ * a file can fill a seeded section or group without declaring it again.
+ * Only those under a parent, or sections, so none shows outside the tree;
+ * before any section exists, parentless Categories are the top level (ADR-0040).
+ */
+async function showNamedCategoriesNowFilled(tx: Database, ids: readonly number[]): Promise<void> {
+  if (ids.length === 0) return;
+  // Leaves first, then their parents: one pass per level.
+  for (let pass = 0; pass < MAX_CATEGORY_DEPTH; pass++) {
+    await tx
+      .update(categories)
+      .set({ active: true, updatedAt: new Date() })
+      .where(
+        and(
+          inArray(categories.id, [...ids]),
+          eq(categories.active, false),
+          // Qualified by hand: an UPDATE's columns render unqualified, which a subquery would misread.
+          sql`(${categories.section} OR EXISTS (SELECT 1 FROM category_parents cp WHERE cp.child_id = categories.id) OR NOT EXISTS (SELECT 1 FROM categories s WHERE s.section))`,
+          sql`(EXISTS (SELECT 1 FROM product_categories pc WHERE pc.category_id = categories.id) OR EXISTS (SELECT 1 FROM category_parents cp JOIN categories kid ON kid.id = cp.child_id WHERE cp.parent_id = categories.id AND kid.active))`,
+        ),
+      );
+  }
+}
+
 /** Makes each file Category's parents and related Categories equal the file's. */
 async function writeCategoryTree(tx: Database, catalog: Catalog): Promise<void> {
   if (catalog.categories.length === 0) return;
@@ -425,7 +557,9 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
     // none starts until this Catalog is committed (ADR-0035).
     await lockRebuild(tx);
     const now = new Date();
-    const { catalog, found } = await findProductsByIdentifiers(tx, file);
+    const byIdentifiers = await findProductsByIdentifiers(tx, file);
+    const catalog = await keepDatabaseParents(tx, byIdentifiers.catalog);
+    const found = byIdentifiers.found;
 
     // Category names are unique too. A name already held under another slug
     // (a changed slug, or two names swapped) cannot be upserted by slug.
@@ -448,6 +582,7 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
       }
     }
 
+    const namedHiddenEmpty = await findNamedCategories(tx, catalog);
     await refuseBadCategoryTree(tx, catalog);
     const active = await settleCategoryActive(tx, catalog);
 
@@ -509,7 +644,10 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
       feeds: { added: 0, removed: 0 },
       links: { added: 0, removed: 0 },
     };
-    if (catalog.products.length === 0) return summary;
+    if (catalog.products.length === 0) {
+      await showNamedCategoriesNowFilled(tx, namedHiddenEmpty);
+      return summary;
+    }
 
     const productIds = new Map(
       (
@@ -582,6 +720,7 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
     }
     summary.links = { added: newLinks.length, removed: staleLinks.length };
     await hideEmptiedCategories(tx, [...new Set(staleLinks.map((l) => l.categoryId))]);
+    await showNamedCategoriesNowFilled(tx, namedHiddenEmpty);
 
     // ---- Identifiers
     const wantedIdentifiers = new Map<
