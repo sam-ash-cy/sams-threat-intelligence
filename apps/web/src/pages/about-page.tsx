@@ -29,7 +29,7 @@ export function AboutPage() {
           Matches are hidden unless you ask for them.
         </p>
       </section>
-      <section id="sources" className="space-y-2">
+      <section id="sources" className="scroll-mt-16 space-y-2">
         <h2 className="font-semibold text-xl">Sources and their terms</h2>
         {sources.isPending && <SkeletonRows count={4} />}
         {sources.isError && (
@@ -45,7 +45,14 @@ export function AboutPage() {
                 <SourceStatus status={s.status} />
               </p>
               <p className="text-text-secondary text-xs">
-                Last synced <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />
+                {s.lastSuccessAt === null ? (
+                  "Never synced"
+                ) : (
+                  <>
+                    Last synced <RelativeTime iso={s.lastSuccessAt.toISOString()} />
+                  </>
+                )}
+                {s.behind && <strong className="text-text"> · Behind</strong>}
               </p>
               <p>{s.terms?.credit}</p>
               <p className="text-text-secondary">

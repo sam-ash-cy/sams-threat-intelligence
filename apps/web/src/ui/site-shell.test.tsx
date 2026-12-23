@@ -57,6 +57,14 @@ describe("phone menu drawer", () => {
     await waitFor(() => expect(app.queryByRole("dialog")).toBeNull());
   });
 
+  test("leaving the page, as Back does, shuts it", async () => {
+    const app = renderAppAt("/", api);
+    fireEvent.click(await app.findByRole("button", { name: "Menu" }));
+    await app.findByRole("dialog", { name: "Menu" });
+    await app.router.navigate({ to: "/about" });
+    await waitFor(() => expect(app.queryByRole("dialog")).toBeNull());
+  });
+
   test("Categories open one level, and the filter box finds a child", async () => {
     const app = renderAppAt("/", api);
     fireEvent.click(await app.findByRole("button", { name: "Menu" }));
@@ -67,7 +75,11 @@ describe("phone menu drawer", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(within(drawer).getByRole("link", { name: /CMS/ })).toBeTruthy();
     fireEvent.click(toggle);
-    typeInto(within(drawer).getByRole("searchbox", { name: "Filter Categories" }), "cms");
+    const box = within(drawer).getByRole("searchbox", { name: "Filter Categories" });
+    typeInto(box, "cms");
+    expect(within(drawer).getByRole("link", { name: /CMS/ })).toBeTruthy();
+    // The parent matches too ("Web"): a matching child still shows.
+    typeInto(box, "s");
     expect(within(drawer).getByRole("link", { name: /CMS/ })).toBeTruthy();
   });
 });
@@ -75,7 +87,7 @@ describe("phone menu drawer", () => {
 describe("freshness", () => {
   test("no banner while every Source is current", async () => {
     const app = renderAppAt("/", api);
-    expect(await app.findByText(/All Sources are current/)).toBeTruthy();
+    expect(await app.findByText(/No Sources are behind/)).toBeTruthy();
     expect(app.queryByRole("link", { name: "See Sources" })).toBeNull();
   });
 
@@ -86,7 +98,7 @@ describe("freshness", () => {
     });
     const link = await app.findByRole("link", { name: "See Sources" });
     expect(link.closest("[role=status]")?.textContent).toContain("2 Sources are behind.");
-    expect(app.queryByText(/All Sources are current/)).toBeNull();
+    expect(app.queryByText(/No Sources are behind/)).toBeNull();
   });
 
   test("stale data says so", async () => {
@@ -98,6 +110,17 @@ describe("freshness", () => {
     expect(link.closest("[role=status]")?.textContent).toContain(
       "Data may be out of date: 1 Source is behind.",
     );
+  });
+});
+
+describe("About Sources", () => {
+  test("marks a Source that is behind and one that never synced", async () => {
+    const app = renderAppAt("/about", {
+      ...api,
+      "/api/sources": sourcesWire([{ behind: true }, { id: "osv", lastSuccessAt: null }]),
+    });
+    expect(await app.findByText("· Behind", { exact: false })).toBeTruthy();
+    expect(app.getByText("Never synced")).toBeTruthy();
   });
 });
 
@@ -114,6 +137,8 @@ describe("filters", () => {
     );
     fireEvent.click(app.getByRole("button", { name: "Reset filters" }));
     await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "php" }));
+    // The pressed button is gone; focus stays with the results, not on <body>.
+    expect(document.activeElement).toBe(app.getByRole("region", { name: "Results" }));
   });
 
   test("the phone sheet changes the URL only on Apply", async () => {

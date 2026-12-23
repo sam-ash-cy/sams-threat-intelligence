@@ -125,6 +125,7 @@ export function sourcesWire(
       lastSuccessAt: new Date("2026-12-19T11:00:00Z"),
       lastError: null,
       syncIntervalMinutes: 60,
+      behind: false,
       syncing: false,
       ...s,
     })),

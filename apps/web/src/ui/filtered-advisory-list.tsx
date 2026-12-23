@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useCategories, useSources } from "../api/api-queries.ts";
 import {
   type AdvisoryFilters,
@@ -35,6 +36,13 @@ export function FilteredAdvisoryList({
     source: (id) => sources.data?.items.find((s) => s.id === id)?.attribution?.name,
   }).filter((f) => showCategory || f.key !== "category");
 
+  // A removed chip or Reset button unmounts, so focus moves to the results first.
+  const results = useRef<HTMLElement>(null);
+  const change = (next: AdvisoryFilters) => {
+    results.current?.focus();
+    onChange(next);
+  };
+
   return (
     <div className="flex flex-col gap-3 md:flex-row md:gap-6">
       <aside aria-label="Filters" className="hidden w-60 shrink-0 md:block">
@@ -48,23 +56,28 @@ export function FilteredAdvisoryList({
           showCategory={showCategory}
         />
       </div>
-      <div className="min-w-0 flex-1 space-y-2">
+      <section
+        ref={results}
+        tabIndex={-1}
+        aria-label="Results"
+        className="min-w-0 flex-1 space-y-2"
+      >
         {active.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <ul aria-label="Active filters" className="flex flex-wrap gap-2">
               {active.map((f) => (
                 <li key={f.label}>
-                  <FilterChip label={f.label} onRemove={() => onChange(f.without)} />
+                  <FilterChip label={f.label} onRemove={() => change(f.without)} />
                 </li>
               ))}
             </ul>
-            <Button variant="quiet" onClick={() => onChange(clearFilters(filters))}>
+            <Button variant="quiet" onClick={() => change(clearFilters(filters))}>
               Reset filters
             </Button>
           </div>
         )}
         <AdvisoryList params={params} empty={empty} />
-      </div>
+      </section>
     </div>
   );
 }

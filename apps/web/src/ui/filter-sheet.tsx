@@ -5,6 +5,7 @@ import { type AdvisoryFilters, clearFilters } from "../filters/advisory-filters.
 import { Button } from "./button.tsx";
 import { FilterSidebar } from "./filter-sidebar.tsx";
 import { IconButton } from "./icon-button.tsx";
+import { usePhoneOverlay } from "./use-phone-overlay.ts";
 
 /**
  * The phone filters: a bottom sheet whose choices reach the URL only on "Apply"
@@ -22,7 +23,7 @@ export function FilterSheet({
   count: number;
   showCategory: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, onCloseAutoFocus } = usePhoneOverlay();
   const [draft, setDraft] = useState(filters);
   return (
     <Dialog.Root
@@ -39,6 +40,7 @@ export function FilterSheet({
         <Dialog.Overlay className="fixed inset-0 z-(--z-dialog) bg-black/30" />
         <Dialog.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={onCloseAutoFocus}
           className="fixed inset-x-0 bottom-0 z-(--z-dialog) flex max-h-[85dvh] flex-col rounded-t-control border-border border-t bg-surface"
         >
           <div className="flex items-center justify-between border-hairline border-b px-4 py-2">

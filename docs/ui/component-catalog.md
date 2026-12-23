@@ -43,6 +43,8 @@ One entry per shared component in `apps/web/src/ui/` (ADR-0056): what it is for,
 | `FilterGroup` (`filter-group.tsx`)                    | A fieldset with its legend.                                                                     |                                                         | `FilterSidebar`                               |
 | `FilterChip` (`filter-chip.tsx`)                      | One active filter; pressing it removes it.                                                      |                                                         | `FilteredAdvisoryList`                        |
 
+`usePhoneOverlay` (`use-phone-overlay.ts`) holds the open state of the drawer and sheet: both close when the address changes or the window passes 768 px.
+
 ## Domain components (existing, unchanged meaning)
 
 | Component                                                                                                                                                           | Purpose                                                                                                                |

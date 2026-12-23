@@ -18,6 +18,10 @@ const isOverdue = (source: SourceFreshnessInput, now: Date) =>
   source.syncIntervalMinutes !== null &&
   now.getTime() - source.lastSuccessAt.getTime() > 2 * source.syncIntervalMinutes * 60_000;
 
+/** Failing or overdue. A Source with no key set, or on its first Sync, is neither. */
+export const isSourceBehind = (source: SourceFreshnessInput, now: Date) =>
+  source.status === "failing" || (source.status === "working" && isOverdue(source, now));
+
 /**
  * `stale`: the newest successful Sync is itself overdue. `partial`: some Source is
  * failing or overdue. `unknown`: nothing to judge by (never synced, or no schedule
@@ -29,7 +33,7 @@ export function summarizeSourceFreshness(
   now: Date,
 ): { freshness: Freshness; sourcesBehind: number } {
   const expected = sources.filter((s) => s.status !== null && s.status !== "needs-key");
-  const sourcesBehind = expected.filter((s) => s.status === "failing" || isOverdue(s, now)).length;
+  const sourcesBehind = expected.filter((s) => isSourceBehind(s, now)).length;
   const newest = expected
     .filter((s) => s.lastSuccessAt !== null)
     .sort((a, b) => (b.lastSuccessAt as Date).getTime() - (a.lastSuccessAt as Date).getTime())[0];

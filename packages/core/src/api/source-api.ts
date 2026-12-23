@@ -47,6 +47,8 @@ export const sourceListResponseSchema = z.object({
       lastError: z.string().nullable(),
       /** How often the schedule runs it; null if it does not, or it is no longer registered. */
       syncIntervalMinutes: z.number().int().positive().nullable(),
+      /** Failing or overdue by the server's rule; what `sourcesBehind` counts. */
+      behind: z.boolean(),
       /** A Sync is running now. */
       syncing: z.boolean(),
     }),

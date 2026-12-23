@@ -48,7 +48,7 @@ function FreshnessLine({
   return (
     <>
       Last synced <RelativeTime iso={newest.toISOString()} />.{" "}
-      {freshness === "current" && "All Sources are current."}
+      {freshness === "current" && "No Sources are behind."}
       {freshness === "stale" && "Data may be out of date."}
       {freshness === "partial" &&
         `${sourcesBehind} ${sourcesBehind === 1 ? "Source is" : "Sources are"} behind.`}

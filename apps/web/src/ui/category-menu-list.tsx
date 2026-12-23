@@ -35,9 +35,13 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
       .map((entry) => entry.c);
   const shown = topLevelCategories(items).flatMap((category) => {
     const children = childrenOf(category.slug);
-    const hits = needle === "" ? children : children.filter(matches);
-    if (matches(category)) return [{ category, children, open: opened.includes(category.slug) }];
-    return hits.length > 0 ? [{ category, children: hits, open: true }] : [];
+    const hits = needle === "" ? [] : children.filter(matches);
+    // A filter hit on a child holds its parent open.
+    const held = hits.length > 0;
+    if (matches(category)) {
+      return [{ category, children, held, open: held || opened.includes(category.slug) }];
+    }
+    return held ? [{ category, children: hits, held, open: true }] : [];
   });
   const link = (c: CategoryItem) => (
     <Link
@@ -70,7 +74,7 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
         </p>
       )}
       <ul>
-        {shown.map(({ category, children, open }) => (
+        {shown.map(({ category, children, held, open }) => (
           <li key={category.slug}>
             <div className="flex items-center gap-1">
               {link(category)}
@@ -79,8 +83,7 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
                   label={`${category.name} subcategories`}
                   aria-expanded={open}
                   aria-controls={open ? `${listId}-${category.slug}` : undefined}
-                  // A filter hit holds its parent open.
-                  disabled={needle !== "" && !matches(category)}
+                  disabled={held}
                   onClick={() =>
                     setOpened(
                       open ? opened.filter((s) => s !== category.slug) : [...opened, category.slug],

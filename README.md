@@ -111,6 +111,7 @@ apps/
     src/ui/categories-menu.tsx      "Categories ▾" in the desktop header
     src/ui/category-menu-list.tsx   the Category tree of that menu and the drawer: filter box, two levels, Product counts
     src/ui/navigation-drawer.tsx    the phone menu drawer: focus kept inside, Escape, focus back to its button
+    src/ui/use-phone-overlay.ts     open state of the drawer and sheet: shut on a new address or a wide window
     src/ui/freshness-banner.tsx     the banner on every page when the server says data is partial or stale
     src/ui/site-shell.test.tsx      tests of the drawer, freshness banner, filter chips and filter sheet
     src/ui/search-palette.tsx       ⌘K or / search over Products, Categories and Advisory IDs (cmdk)

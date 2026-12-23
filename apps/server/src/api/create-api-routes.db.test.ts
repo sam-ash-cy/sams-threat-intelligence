@@ -675,6 +675,7 @@ describe("GET /api/sources", () => {
       lastSuccessAt: null,
       lastError: "Skipped: this Source needs an API key, and none is set",
       syncIntervalMinutes: 60,
+      behind: false,
       syncing: false,
     } as never);
     // Earlier tests left one Source failing; NVD without a key does not count.

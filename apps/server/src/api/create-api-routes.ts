@@ -11,6 +11,7 @@ import {
   categoryPageResponseSchema,
   createProductFeedSource,
   encodePageCursor,
+  isSourceBehind,
   productListQuerySchema,
   productListResponseSchema,
   productPageResponseSchema,
@@ -181,6 +182,7 @@ export function createApiRoutes(
       if (source === undefined || syncIntervalMinutes === 0) return null;
       return source.syncIntervalMinutes ?? syncIntervalMinutes;
     };
+    const now = new Date();
     const items = health.map(({ sourceId, ...h }) => {
       const attribution = sourceFor(sourceId)?.attribution;
       return {
@@ -189,13 +191,16 @@ export function createApiRoutes(
         attribution: attribution === undefined ? null : attributionResponse(attribution),
         terms: termsFor(sourceId) ?? null,
         syncIntervalMinutes: intervalFor(sourceId),
+        behind:
+          attribution !== undefined &&
+          isSourceBehind({ ...h, syncIntervalMinutes: intervalFor(sourceId) }, now),
       };
     });
     // A retired Source never syncs again, so it must not hold the site "partial".
     const registered = items.filter((s) => sourceFor(s.id) !== undefined);
     return c.json(
       sourceListResponseSchema.encode({
-        ...summarizeSourceFreshness(registered, new Date()),
+        ...summarizeSourceFreshness(registered, now),
         items,
       }),
     );
