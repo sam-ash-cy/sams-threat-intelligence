@@ -1,6 +1,6 @@
 # The navigation taxonomy (ADR-0040): the brief's 29 sections, and under them the
 # requested groups (docs/research/requested-categories.md, numbered as there) and the
-# Additional categories. Load it with `bun run catalog:load catalog/taxonomy.yaml`.
+# Additional categories. Load it with `bun run catalog:seed-taxonomy`.
 #
 # Every entry is seeded inactive: `active` is left out, so a Category shows once it
 # has content (ADR-0039). Filters come with ADR-0041 (roadmap step 7) and feeds with

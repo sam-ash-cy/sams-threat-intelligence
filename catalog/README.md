@@ -6,7 +6,7 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 
 - `bun run catalog:load [file]` imports a file. Importing it again is safe: a Product is found by its slug, or else by its exact or name Identifiers, and updated instead of duplicated. A Product found by its Identifiers keeps the slug it has in the database.
 - `bun run catalog:export [file]` writes the database's Catalog as one file.
-- `taxonomy.yaml` is the navigation tree of ADR-0040: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:load catalog/taxonomy.yaml`; it also gives the starter Categories a parent.
+- `taxonomy.yaml` is the navigation tree of ADR-0040: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; the server's start-up seed loads only `starter.yaml`; it also gives the starter Categories a parent.
 - `starter.yaml` is the small set used for testing. The server seeds it only into an empty database (`--if-empty`), so a restart never overwrites the Catalog.
 
 ## Identifier kinds (ADR-0005)
