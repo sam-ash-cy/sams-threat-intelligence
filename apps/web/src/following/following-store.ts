@@ -2,25 +2,36 @@ import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
 /**
- * The Products a Visitor Follows, kept only in their browser (ADR-0015). It can be
- * exported to a file and imported back, so it can later move into an account.
+ * The Products and Vendors a Visitor Follows, kept only in their browser
+ * (ADR-0015, ADR-0060). It can be exported to a file and imported back, so it
+ * can later move into an account. Following a Vendor means every Product it has.
  */
 const STORAGE_KEY = "sti.following";
 /** The most Products one browser can Follow; reading and writing both keep to it. */
 const MAX_FOLLOWED = 5000;
+/** The most Vendors one browser can Follow: what `GET /api/vendors?slug=` takes in one request. */
+const MAX_FOLLOWED_VENDORS = 200;
 
-const productSlug = z
+const slug = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   .max(200);
+/** `vendors` was added with ADR-0060; an older export without it still imports. */
 const followingFile = z.object({
   version: z.literal(1),
-  productSlugs: z.array(productSlug).max(MAX_FOLLOWED),
+  productSlugs: z.array(slug).max(MAX_FOLLOWED),
+  vendors: z.array(slug).max(MAX_FOLLOWED_VENDORS).default([]),
 });
-export type FollowingFile = z.infer<typeof followingFile>;
+export type FollowingFile = z.output<typeof followingFile>;
+
+export interface Followed {
+  readonly products: readonly string[];
+  readonly vendors: readonly string[];
+}
+const NOTHING: Followed = { products: [], vendors: [] };
 
 const listeners = new Set<() => void>();
-let cached: { raw: string | null; slugs: readonly string[] } = { raw: null, slugs: [] };
+let cached: { raw: string | null; followed: Followed } = { raw: null, followed: NOTHING };
 
 /** The stored text, or null when there is none or the browser blocks site storage. */
 function readStored(): string | null {
@@ -31,27 +42,33 @@ function readStored(): string | null {
   }
 }
 
-function readSlugs(): readonly string[] {
+function readFollowed(): Followed {
   const raw = readStored();
-  if (raw === cached.raw) return cached.slugs;
-  let slugs: readonly string[] = [];
+  if (raw === cached.raw) return cached.followed;
+  let followed = NOTHING;
   try {
     const parsed = followingFile.safeParse(JSON.parse(raw ?? "null"));
-    if (parsed.success) slugs = parsed.data.productSlugs;
+    if (parsed.success) {
+      followed = { products: parsed.data.productSlugs, vendors: parsed.data.vendors };
+    }
   } catch {
     // Unreadable storage counts as an empty list.
   }
-  cached = { raw, slugs };
-  return slugs;
+  cached = { raw, followed };
+  return followed;
 }
 
-/** Saves the list; throws a readable message, and keeps the old list, when it cannot. */
-function writeSlugs(slugs: readonly string[]) {
-  const unique = [...new Set(slugs)].sort();
+/** Saves the lists; throws a readable message, and keeps the old lists, when it cannot. */
+function writeFollowed({ products, vendors }: Followed) {
+  const unique = [...new Set(products)].sort();
+  const uniqueVendors = [...new Set(vendors)].sort();
   if (unique.length > MAX_FOLLOWED) {
     throw new Error(`You can follow at most ${MAX_FOLLOWED} Products.`);
   }
-  const file: FollowingFile = { version: 1, productSlugs: unique };
+  if (uniqueVendors.length > MAX_FOLLOWED_VENDORS) {
+    throw new Error(`You can follow at most ${MAX_FOLLOWED_VENDORS} Vendors.`);
+  }
+  const file: FollowingFile = { version: 1, productSlugs: unique, vendors: uniqueVendors };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(file));
   } catch {
@@ -73,29 +90,42 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** The followed Product and Vendor slugs, re-rendering when they change. */
+export function useFollowed(): Followed {
+  return useSyncExternalStore(subscribe, readFollowed, () => NOTHING);
+}
+
 /** The followed Product slugs, re-rendering when they change. */
 export function useFollowedProductSlugs(): readonly string[] {
-  return useSyncExternalStore(subscribe, readSlugs, () => []);
+  return useFollowed().products;
 }
 
-export function followProduct(slug: string) {
-  writeSlugs([...readSlugs(), slug]);
+export type FollowKind = keyof Followed;
+
+export function follow(kind: FollowKind, slug: string) {
+  const followed = readFollowed();
+  writeFollowed({ ...followed, [kind]: [...followed[kind], slug] });
 }
 
-export function unfollowProduct(slug: string) {
-  writeSlugs(readSlugs().filter((s) => s !== slug));
+export function unfollow(kind: FollowKind, slug: string) {
+  const followed = readFollowed();
+  writeFollowed({ ...followed, [kind]: followed[kind].filter((s) => s !== slug) });
 }
 
-/** The list as the text of a downloadable file. */
+export const followProduct = (slug: string) => follow("products", slug);
+export const unfollowProduct = (slug: string) => unfollow("products", slug);
+
+/** The lists as the text of a downloadable file. */
 export function exportFollowing(): string {
+  const { products, vendors } = readFollowed();
   return JSON.stringify(
-    { version: 1, productSlugs: [...readSlugs()] } satisfies FollowingFile,
+    { version: 1, productSlugs: [...products], vendors: [...vendors] } satisfies FollowingFile,
     null,
     2,
   );
 }
 
-/** Adds the Products in an exported file; throws a readable message when the file is not one. */
+/** Adds the Products and Vendors in an exported file; throws a readable message when the file is not one. */
 export function importFollowing(text: string) {
   let json: unknown;
   try {
@@ -105,5 +135,9 @@ export function importFollowing(text: string) {
   }
   const parsed = followingFile.safeParse(json);
   if (!parsed.success) throw new Error("That file is not a Following export.");
-  writeSlugs([...readSlugs(), ...parsed.data.productSlugs]);
+  const followed = readFollowed();
+  writeFollowed({
+    products: [...followed.products, ...parsed.data.productSlugs],
+    vendors: [...followed.vendors, ...parsed.data.vendors],
+  });
 }

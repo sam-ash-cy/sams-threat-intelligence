@@ -46,6 +46,12 @@ export const advisoryListQuerySchema = z.object({
   category: slugSchema.optional(),
   /** Only Advisories matching one of these Products, e.g. a Visitor's Follows. */
   product: commaList(slugSchema, 200).optional(),
+  /**
+   * Only Advisories matching a Product of one of these Vendors, including
+   * Products added later (ADR-0060). With `product`, either one counts: the
+   * Following view.
+   */
+  vendor: commaList(slugSchema, 200).optional(),
   /** Only Advisories built from a record of this Source. */
   source: sourceIdSchema.optional(),
   /** Published on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */

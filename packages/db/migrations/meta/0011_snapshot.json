@@ -1,5 +1,5 @@
 {
-  "id": "d8b008c0-ea71-42a5-a6da-0404972a0743",
+  "id": "380b3649-fef4-421d-94a7-eb186fb65b1b",
   "prevId": "759d9e2f-47a2-4ea9-80f6-101bf28f98a3",
   "version": "7",
   "dialect": "postgresql",
@@ -56,12 +56,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "cvss_vector": {
-          "name": "cvss_vector",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "severity": {
           "name": "severity",
           "type": "text",
@@ -100,19 +94,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "kev_ransomware_use": {
-          "name": "kev_ransomware_use",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "has_exploit_reference": {
-          "name": "has_exploit_reference",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -322,153 +303,6 @@
         "advisory_products_tier_check": {
           "name": "advisory_products_tier_check",
           "value": "tier IN ('exact', 'name', 'possible')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.advisory_ssvc": {
-      "name": "advisory_ssvc",
-      "schema": "",
-      "columns": {
-        "advisory_id": {
-          "name": "advisory_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "exploitation": {
-          "name": "exploitation",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "automatable": {
-          "name": "automatable",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "technical_impact": {
-          "name": "technical_impact",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "assessed_at": {
-          "name": "assessed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "advisory_ssvc_advisory_id_advisories_id_fk": {
-          "name": "advisory_ssvc_advisory_id_advisories_id_fk",
-          "tableFrom": "advisory_ssvc",
-          "tableTo": "advisories",
-          "columnsFrom": [
-            "advisory_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "advisory_ssvc_exploitation_check": {
-          "name": "advisory_ssvc_exploitation_check",
-          "value": "exploitation IS NULL OR exploitation IN ('none', 'poc', 'active')"
-        },
-        "advisory_ssvc_technical_impact_check": {
-          "name": "advisory_ssvc_technical_impact_check",
-          "value": "technical_impact IS NULL OR technical_impact IN ('partial', 'total')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.advisory_weaknesses": {
-      "name": "advisory_weaknesses",
-      "schema": "",
-      "columns": {
-        "advisory_id": {
-          "name": "advisory_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "cwe_id": {
-          "name": "cwe_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sources": {
-          "name": "sources",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "from_cisa_adp": {
-          "name": "from_cisa_adp",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        }
-      },
-      "indexes": {
-        "advisory_weaknesses_cwe_idx": {
-          "name": "advisory_weaknesses_cwe_idx",
-          "columns": [
-            {
-              "expression": "cwe_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "advisory_weaknesses_advisory_id_advisories_id_fk": {
-          "name": "advisory_weaknesses_advisory_id_advisories_id_fk",
-          "tableFrom": "advisory_weaknesses",
-          "tableTo": "advisories",
-          "columnsFrom": [
-            "advisory_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "advisory_weaknesses_advisory_id_cwe_id_pk": {
-          "name": "advisory_weaknesses_advisory_id_cwe_id_pk",
-          "columns": [
-            "advisory_id",
-            "cwe_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "advisory_weaknesses_cwe_id_check": {
-          "name": "advisory_weaknesses_cwe_id_check",
-          "value": "cwe_id ~ '^CWE-[0-9]{1,7}$'"
         }
       },
       "isRLSEnabled": false
@@ -1405,6 +1239,24 @@
           "primaryKey": false,
           "notNull": true
         },
+        "vendor_id": {
+          "name": "vendor_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "website": {
+          "name": "website",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1420,8 +1272,38 @@
           "default": "now()"
         }
       },
-      "indexes": {},
-      "foreignKeys": {},
+      "indexes": {
+        "products_vendor_idx": {
+          "name": "products_vendor_idx",
+          "columns": [
+            {
+              "expression": "vendor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "products_vendor_id_vendors_id_fk": {
+          "name": "products_vendor_id_vendors_id_fk",
+          "tableFrom": "products",
+          "tableTo": "vendors",
+          "columnsFrom": [
+            "vendor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "products_slug_unique": {
@@ -1866,6 +1748,176 @@
           "value": "status IS NULL OR status IN ('working', 'failing', 'needs-key')"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.vendor_names": {
+      "name": "vendor_names",
+      "schema": "",
+      "columns": {
+        "vendor_id": {
+          "name": "vendor_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "vendor_names_kind_value_uq": {
+          "name": "vendor_names_kind_value_uq",
+          "columns": [
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "value",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "vendor_names_vendor_id_vendors_id_fk": {
+          "name": "vendor_names_vendor_id_vendors_id_fk",
+          "tableFrom": "vendor_names",
+          "tableTo": "vendors",
+          "columnsFrom": [
+            "vendor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "vendor_names_vendor_id_kind_value_pk": {
+          "name": "vendor_names_vendor_id_kind_value_pk",
+          "columns": [
+            "vendor_id",
+            "kind",
+            "value"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "vendor_names_kind_check": {
+          "name": "vendor_names_kind_check",
+          "value": "kind IN ('cpe-vendor', 'cve-vendor')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.vendors": {
+      "name": "vendors",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "vendors_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "website": {
+          "name": "website",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "security_url": {
+          "name": "security_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vendors_slug_unique": {
+          "name": "vendors_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "slug"
+          ]
+        },
+        "vendors_name_unique": {
+          "name": "vendors_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     }
   },

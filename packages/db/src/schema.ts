@@ -22,6 +22,7 @@ import {
   SOURCE_SKIP_KINDS,
   SSVC_EXPLOITATION_VALUES,
   SSVC_TECHNICAL_IMPACT_VALUES,
+  VENDOR_NAME_KINDS,
   WATCH_ALL_KINDS,
 } from "@sti/core";
 import { sql } from "drizzle-orm";
@@ -127,13 +128,57 @@ export const categoryRelated = pgTable(
   ],
 );
 
-export const products = pgTable("products", {
+/** A curated company or project that makes Products (ADR-0060). Text from the Catalog only. */
+export const vendors = pgTable("vendors", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
+  /** Unique like a Category's, so an export always loads back. */
+  name: text("name").notNull().unique(),
+  description: text("description"),
+  /** https only, checked at import (ADR-0022). */
+  website: text("website"),
+  securityUrl: text("security_url"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/**
+ * A Vendor's names in CPEs and CVE records, as written. They find missing
+ * Products (`catalog:gaps`), never match Advisories (ADR-0060).
+ */
+export const vendorNames = pgTable(
+  "vendor_names",
+  {
+    vendorId: integer("vendor_id")
+      .notNull()
+      .references(() => vendors.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: VENDOR_NAME_KINDS }).notNull(),
+    value: text("value").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.vendorId, t.kind, t.value] }),
+    check("vendor_names_kind_check", oneOf("kind", VENDOR_NAME_KINDS)),
+    // One outside name belongs to one Vendor.
+    uniqueIndex("vendor_names_kind_value_uq").on(t.kind, t.value),
+  ],
+);
+
+export const products = pgTable(
+  "products",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    /** At most one Vendor (ADR-0060); none until a Catalog file gives one. */
+    vendorId: integer("vendor_id").references(() => vendors.id, { onDelete: "set null" }),
+    /** Our own text and the official https website, from the Catalog only (ADR-0061). */
+    description: text("description"),
+    website: text("website"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("products_vendor_idx").on(t.vendorId)],
+);
 
 /** Many-to-many: a Product sits in any number of Categories (ADR-0004). */
 export const productCategories = pgTable(

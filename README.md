@@ -50,6 +50,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`                           |
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                                        |
 | `bun run catalog:load [file]`   | Validate a catalog file and import it into the database (idempotent; `--if-empty` seeds a new database only) |
+| `bun run catalog:seed-taxonomy` | Load the navigation taxonomy, `catalog/taxonomy.yaml` (ADR-0040), into the database; safe to repeat          |
 | `bun run catalog:export [file]` | Write the Catalog in the database to a catalog YAML file (default `catalog/export.yaml`)                     |
 | `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first                              |
 | `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)                            |
@@ -95,15 +96,16 @@ apps/
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
-    src/following/following-store.ts  the Products a Visitor Follows, in localStorage; export and import
+    src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
     src/pages/latest-page.tsx       / : the latest Advisories with filters
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
-    src/pages/following-page.tsx    /following: the followed Products by name, export/import, and their Advisories
+    src/pages/following-page.tsx    /following: the followed Vendors and Products by name, export/import, and their Advisories
     src/pages/categories-page.tsx   /categories: the top-level Categories as cards, with their children
     src/pages/category-page.tsx     /categories/:slug: text, how it is filled, by kind (Product chips, Advisories and Bulletins tabs), links, children, related
     src/pages/category-icon.tsx     the Lucide icons a Category may name, and only those bundled
     src/pages/describe-category-fill.ts  what a Category card and page say the Category holds, by kind
-    src/pages/product-page.tsx      /products/:slug: header, Follow, Advisories, Bulletins and Coverage (its Sources and their health) tabs
+    src/pages/product-page.tsx      /products/:slug: header with its Vendor, Follow, Advisories, Bulletins and Coverage (its Sources and their health) tabs
+    src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories and Bulletins (basic, ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory
@@ -148,7 +150,7 @@ apps/
 packages/
   core/                           @sti/core: the domain, no framework or database
     src/domain/                     the concepts in CONTEXT.md as types and small functions
-      catalog.ts                      Product, Category, Catalog
+      catalog.ts                      Vendor, Product, Category, Catalog
       identifier.ts                   Identifier kinds, how sure a Match is, lookup keys
       advisory.ts                     Advisory, Alias (CVE/GHSA ids), Severity, Match, Bulletin
       source.ts                       Source Routes, Source Records, Coverage
@@ -160,7 +162,7 @@ packages/
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
-      catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage
+      catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage, the Vendor list and page
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
@@ -169,6 +171,7 @@ packages/
       validate-catalog.ts             checks a catalog file and explains each mistake
       check-category-rules.ts         the Category tree's depth and cycle check, and what counts as content for `active`
       catalog-to-file.ts              a Catalog in catalog-file shape, for export and tests
+      vendors-named-in-affected.ts    the CPE and CVE vendor names in an Advisory's affected list, for `catalog:gaps`
     src/config/
       load-env.ts                     reads and checks settings from environment variables
       secret.ts                       wraps a password or key so it is never printed
@@ -223,6 +226,7 @@ packages/
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
     src/catalog/read-catalog-from-db.ts   reads the whole Catalog back from the database, and whether it is empty
+    src/catalog/find-catalog-gaps.ts      recent CVEs from known Vendors that matched none of their Products (`catalog:gaps`)
     src/catalog/format-catalog-yaml.ts    writes a Catalog as catalog YAML, for `catalog:export`
     src/category-tree-migration.db.test.ts  migration 0010 from an empty database and from 0009
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
@@ -241,13 +245,13 @@ packages/
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
-    src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page
+    src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page, the Vendor list and page
     src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
-    src/cli/                        the `db:migrate`, `catalog:load` and `catalog:export` commands
+    src/cli/                        the `db:migrate`, `catalog:load`, `catalog:export` and `catalog:gaps` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)
     src/create-sync-runner.ts       runs one Source's Sync, or many where one failing never stops the rest
@@ -274,7 +278,8 @@ packages/
     src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
     src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
 
-catalog/starter.yaml              the starting Categories and Products, seeded into a new database
+catalog/starter.yaml              the starting Vendors, Categories and Products, seeded into a new database
+catalog/taxonomy.yaml             the navigation tree: 29 sections and the requested groups (ADR-0040)
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds

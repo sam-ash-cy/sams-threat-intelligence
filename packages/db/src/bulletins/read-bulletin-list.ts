@@ -1,6 +1,6 @@
 import type { BulletinListQuery, BulletinSummary, PageCursor } from "@sti/core";
 import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
-import { productIdsInCategory } from "../advisories/read-advisory-list.ts";
+import { productIdsChosen, productIdsInCategory } from "../advisories/read-advisory-list.ts";
 import { afterPageCursor } from "../after-page-cursor.ts";
 import type { Database } from "../open-db.ts";
 import { bulletins, products } from "../schema.ts";
@@ -16,7 +16,8 @@ export async function readBulletinList(
   sourceName: (sourceId: string) => string,
 ): Promise<{ items: BulletinSummary[]; next: PageCursor | null }> {
   const conditions: (SQL | undefined)[] = [];
-  if (query.product !== undefined) conditions.push(inArray(products.slug, query.product));
+  const chosen = productIdsChosen(db, query);
+  if (chosen !== undefined) conditions.push(inArray(bulletins.productId, chosen));
   if (query.category !== undefined) {
     conditions.push(inArray(bulletins.productId, productIdsInCategory(db, query.category)));
   }

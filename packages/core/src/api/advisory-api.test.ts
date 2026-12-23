@@ -7,6 +7,16 @@ describe("advisoryListQuerySchema", () => {
     expect(advisoryListQuerySchema.parse({})).toEqual({ limit: 50 });
   });
 
+  test("reads Vendor slugs as a comma list of at most 200 (ADR-0060)", () => {
+    expect(advisoryListQuerySchema.parse({ vendor: "microsoft,cisco" }).vendor).toEqual([
+      "microsoft",
+      "cisco",
+    ]);
+    const tooMany = Array.from({ length: 201 }, (_, i) => `v${i}`).join(",");
+    expect(advisoryListQuerySchema.safeParse({ vendor: tooMany }).success).toBe(false);
+    expect(advisoryListQuerySchema.safeParse({ vendor: "Not A Slug" }).success).toBe(false);
+  });
+
   test("reads comma lists, booleans, dates and the cursor", () => {
     const cursor = encodePageCursor({ publishedAt: new Date("2026-12-01T00:00:00Z"), id: 7 });
     const query = advisoryListQuerySchema.parse({
