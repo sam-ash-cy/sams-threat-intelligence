@@ -53,6 +53,7 @@ describe("parseCatalog: valid files", () => {
         links: [],
         parents: [],
         related: [],
+        keepsDatabaseParents: true,
       },
     ]);
     expect(catalog.products).toEqual([
@@ -129,9 +130,9 @@ describe("parseCatalog: valid files", () => {
 });
 
 describe("parseCatalog: errors point at the bad entry", () => {
-  test("unknown Category", () => {
-    expect(problems({ products: [{ name: "PHP", categories: ["Langs"] }] })).toEqual([
-      'products[0] "PHP" > categories[0]: unknown Category "Langs"; add it under categories first',
+  test("a Category name with no slug", () => {
+    expect(problems({ products: [{ name: "PHP", categories: ["&&"] }] })).toEqual([
+      'products[0] "PHP" > categories[0]: Category "&&" needs a slug',
     ]);
   });
 
@@ -328,12 +329,27 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
     expect(parseCatalog(catalogToFile(catalog))).toEqual(catalog);
   });
 
-  test("parents and related Categories must be in the file", () => {
-    expect(
-      problems({ categories: [{ name: "A", parents: [{ name: "B" }], related: ["C"] }] }),
-    ).toEqual([
-      'categories[0] "A" > parents[0]: unknown Category "B"; add it under categories first',
-      'categories[0] "A" > related[0]: unknown Category "C"; add it under categories first',
+  test("a Category the file names but does not declare is referred to by its slug, for the import to find", () => {
+    const catalog = parseCatalog({
+      categories: [{ name: "A", parents: [{ name: "Big Section", position: 2 }], related: ["C"] }],
+      products: [{ name: "P", categories: ["A", "Web Servers"] }],
+    });
+    expect(catalog.categories.map((c) => c.name)).toEqual(["A"]);
+    expect(catalog.categories[0]).toMatchObject({
+      parents: [{ slug: "big-section", position: 2 }],
+      related: ["c"],
+    });
+    expect(catalog.products[0]?.categories).toEqual(["a", "web-servers"]);
+  });
+
+  test("marks a Category that leaves parents out, so the import keeps its parents", () => {
+    const catalog = parseCatalog({
+      categories: [{ name: "S", section: true }, { name: "A" }, { name: "B", parents: [] }],
+    });
+    expect(catalog.categories.map((c) => c.keepsDatabaseParents)).toEqual([
+      undefined,
+      true,
+      undefined,
     ]);
   });
 

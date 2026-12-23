@@ -32,7 +32,9 @@ The longest chain is A1 → B1 and B2 → C1 and C2 → D1 → E → F → I →
 
 1. **Category tree and kinds** [0039]: migration for kind, SEO fields, icon, active and featured, `category_parents`, `category_related`; depth and cycle checks in core; catalog file keys; API fields; section and Category pages per kind. Existing Categories stay as `products`.
 2. **Source terms** [0043]: `terms` on every Source, the OSV upstream table, the generated About page. Small, and every later Source needs it.
-3. **Taxonomy file** [0040]: `catalog/taxonomy.yaml` with the 29 sections and the mapped groups, seeded inactive until filled, with slug, name, kind, section and parents only; filters are added in step 7 and feeds in step 12, once their schemas exist. Owner reviews the mapping.
+3. **Taxonomy file** [0040]: `catalog/taxonomy.yaml` with the 29 sections and the mapped groups, seeded inactive until filled, with slug, name, kind, section and parents only; filters are added in step 7 and feeds in step 12, once their schemas exist. Owner reviews the mapping. Seed it with `bun run catalog:seed-taxonomy`.
+   - **3a. Level 3 (follow-up PR):** the ~800 requested items under their groups, with the 17 repeated names merged into one Category with two parents.
+   - **3b. Section order (follow-up PR):** a `position` column for sections (a migration) so the menu and `/categories` show the brief's order instead of alphabetical.
 
 ## Phase 1b: Shared UI foundation (beside phase 1)
 

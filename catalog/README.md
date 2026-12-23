@@ -7,6 +7,7 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `bun run catalog:load [file]` imports a file. Importing it again is safe: a Product is found by its slug, or else by its exact or name Identifiers, and updated instead of duplicated. A Product found by its Identifiers keeps the slug it has in the database.
 - `bun run catalog:export [file]` writes the database's Catalog as one file.
 - `bun run catalog:gaps [--days N]` lists CVEs of the last N days (default 90) whose CPE or CVE vendor belongs to a known Vendor but which matched none of its Products: add the Product, or an Identifier (ADR-0060).
+- `taxonomy.yaml` is the navigation tree of ADR-0040: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; the server's start-up seed loads only `starter.yaml`; it also gives the starter Categories a parent.
 - `starter.yaml` is the small set used for testing. The server seeds it only into an empty database (`--if-empty`), so a restart never overwrites the Catalog.
 
 ## Identifier kinds (ADR-0005)
@@ -50,8 +51,9 @@ Each Category has a `name`, and optionally a `slug` (made from the name if left 
 
 - `kind`: `products` (the default), `advisory-filter`, `feed` or `directory`: what fills its main list.
 - `section: true`: a top-level section of the navigation (ADR-0040). A section has no parent. Once any section exists, every other active Category needs a parent.
-- `parents`: `[{ name: Software, position: 2 }]`. Several are allowed; `position` (default 0) orders it among that parent's children. At most 3 levels deep, no cycles. Parents must be in the same file.
-- `related`: names of related Categories, in the same file.
+- `parents`: `[{ name: Software, position: 2 }]`. Several are allowed; `position` (default 0) orders it among that parent's children. Left out, the Category keeps the parents it has in the database; `parents: []` removes them. At most 3 levels deep, counting the levels already in the database, no cycles.
+- `related`: names of related Categories.
+- A parent, a related Category or a Product's Category may be one the file does not declare: it then refers to the Category already in the database whose slug is made from the name (so the slug itself works too). The load is refused if there is none. Naming a Category this way changes none of its fields; a seeded Category that was hidden only for being empty is switched on once the load gives it a Product or an active child.
 - `description`, `icon` (one of `CATEGORY_ICONS` in `packages/core/src/domain/catalog.ts`), `seo-title`, `seo-description`, `featured: true`.
 - `links`: `[{ label: NIST CSF, url: "https://..." }]`, https only.
 - `filter`: an object, for `advisory-filter` only. Its closed schema comes with ADR-0041.
