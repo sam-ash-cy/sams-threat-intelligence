@@ -147,6 +147,16 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
       scoreDate: "2026-12-18",
       modelVersion: "v2026.06.15",
     },
+    knownRansomwareUse: true,
+    cvssVector: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    weaknesses: [{ cweId: "CWE-787", sources: ["cve-list", "nvd"], fromCisaAdp: true }],
+    ssvc: {
+      exploitation: "active",
+      automatable: true,
+      technicalImpact: "total",
+      assessedAt: new Date("2026-12-03T00:00:00Z"),
+    },
+    hasExploitReference: false,
     scores: [],
     affected: [
       {

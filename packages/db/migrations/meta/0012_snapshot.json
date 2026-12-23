@@ -1,5 +1,5 @@
 {
-  "id": "85b2df74-284d-4da8-80b5-7691fc5b3987",
+  "id": "37a83a52-f2d2-4580-b6b8-1a4bf95231f3",
   "prevId": "380b3649-fef4-421d-94a7-eb186fb65b1b",
   "version": "7",
   "dialect": "postgresql",
@@ -56,6 +56,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "cvss_vector": {
+          "name": "cvss_vector",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "severity": {
           "name": "severity",
           "type": "text",
@@ -94,6 +100,19 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "kev_ransomware_use": {
+          "name": "kev_ransomware_use",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "has_exploit_reference": {
+          "name": "has_exploit_reference",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -303,6 +322,153 @@
         "advisory_products_tier_check": {
           "name": "advisory_products_tier_check",
           "value": "tier IN ('exact', 'name', 'possible')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.advisory_ssvc": {
+      "name": "advisory_ssvc",
+      "schema": "",
+      "columns": {
+        "advisory_id": {
+          "name": "advisory_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "exploitation": {
+          "name": "exploitation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "automatable": {
+          "name": "automatable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "technical_impact": {
+          "name": "technical_impact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "assessed_at": {
+          "name": "assessed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "advisory_ssvc_advisory_id_advisories_id_fk": {
+          "name": "advisory_ssvc_advisory_id_advisories_id_fk",
+          "tableFrom": "advisory_ssvc",
+          "tableTo": "advisories",
+          "columnsFrom": [
+            "advisory_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "advisory_ssvc_exploitation_check": {
+          "name": "advisory_ssvc_exploitation_check",
+          "value": "exploitation IS NULL OR exploitation IN ('none', 'poc', 'active')"
+        },
+        "advisory_ssvc_technical_impact_check": {
+          "name": "advisory_ssvc_technical_impact_check",
+          "value": "technical_impact IS NULL OR technical_impact IN ('partial', 'total')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.advisory_weaknesses": {
+      "name": "advisory_weaknesses",
+      "schema": "",
+      "columns": {
+        "advisory_id": {
+          "name": "advisory_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cwe_id": {
+          "name": "cwe_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sources": {
+          "name": "sources",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "from_cisa_adp": {
+          "name": "from_cisa_adp",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "advisory_weaknesses_cwe_idx": {
+          "name": "advisory_weaknesses_cwe_idx",
+          "columns": [
+            {
+              "expression": "cwe_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "advisory_weaknesses_advisory_id_advisories_id_fk": {
+          "name": "advisory_weaknesses_advisory_id_advisories_id_fk",
+          "tableFrom": "advisory_weaknesses",
+          "tableTo": "advisories",
+          "columnsFrom": [
+            "advisory_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "advisory_weaknesses_advisory_id_cwe_id_pk": {
+          "name": "advisory_weaknesses_advisory_id_cwe_id_pk",
+          "columns": [
+            "advisory_id",
+            "cwe_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "advisory_weaknesses_cwe_id_check": {
+          "name": "advisory_weaknesses_cwe_id_check",
+          "value": "cwe_id ~ '^CWE-[0-9]{1,7}$'"
         }
       },
       "isRLSEnabled": false
@@ -827,54 +993,6 @@
         "category_related_not_self_check": {
           "name": "category_related_not_self_check",
           "value": "category_id <> related_id"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.epss_scores": {
-      "name": "epss_scores",
-      "schema": "",
-      "columns": {
-        "cve_id": {
-          "name": "cve_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "score": {
-          "name": "score",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "percentile": {
-          "name": "percentile",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "score_date": {
-          "name": "score_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "model_version": {
-          "name": "model_version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "epss_scores_range_check": {
-          "name": "epss_scores_range_check",
-          "value": "score BETWEEN 0 AND 1 AND percentile BETWEEN 0 AND 1"
         }
       },
       "isRLSEnabled": false

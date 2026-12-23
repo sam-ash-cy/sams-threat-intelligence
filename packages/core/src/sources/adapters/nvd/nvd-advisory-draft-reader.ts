@@ -7,7 +7,7 @@ import type {
 } from "../../../merge/advisory-draft.ts";
 import { referenceTypeFromTags } from "../../../merge/advisory-reference.ts";
 import type { JsonValue } from "../../source.ts";
-import { CVE_ID_PATTERN, englishText, parseSourceDate } from "../read-source-fields.ts";
+import { CVE_ID_PATTERN, cweIdsIn, englishText, parseSourceDate } from "../read-source-fields.ts";
 import { NVD_SOURCE_ID } from "./nvd-source.ts";
 
 /**
@@ -49,6 +49,10 @@ const nvdSchema = z.looseObject({
         z.looseObject({ url: z.string(), tags: z.array(z.string()).optional().catch(undefined) }),
       )
       .optional(),
+    weaknesses: z
+      .array(z.looseObject({ description: z.array(z.looseObject({ value: z.string() })) }))
+      .optional()
+      .catch(undefined),
   }),
 });
 
@@ -109,6 +113,9 @@ export const nvdAdvisoryDraftReader: AdvisoryDraftReader = {
         url: r.url,
         type: referenceTypeFromTags(r.tags ?? []),
       })),
+      weaknesses: cweIdsIn(
+        (cve.weaknesses ?? []).flatMap((w) => w.description.map((d) => d.value)),
+      ).map((cweId) => ({ cweId })),
     };
   },
 };

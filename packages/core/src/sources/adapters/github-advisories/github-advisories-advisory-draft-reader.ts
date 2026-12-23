@@ -4,7 +4,7 @@ import type {
   AffectedProduct,
   CvssScore,
 } from "../../../merge/advisory-draft.ts";
-import { parseSourceDate } from "../read-source-fields.ts";
+import { cweIdsIn, parseSourceDate } from "../read-source-fields.ts";
 import { GITHUB_ADVISORIES_SOURCE_ID } from "./github-advisories-source.ts";
 
 /**
@@ -52,6 +52,10 @@ const githubSchema = z.looseObject({
     )
     .nullish(),
   cvss_severities: z.looseObject({ cvss_v3: githubScore, cvss_v4: githubScore }).nullish(),
+  cwes: z
+    .array(z.looseObject({ cwe_id: z.string().nullish() }))
+    .nullish()
+    .catch(undefined),
 });
 
 /** `https://github.com/owner/repo` → `owner/repo`; anything else → null. */
@@ -117,6 +121,7 @@ export const githubAdvisoriesAdvisoryDraftReader: AdvisoryDraftReader = {
       affected,
       // GitHub gives bare URLs, so every reference is Other (ADR-0033).
       references: (ghsa.references ?? []).map((url) => ({ url, type: "other" })),
+      weaknesses: cweIdsIn((ghsa.cwes ?? []).map((c) => c.cwe_id)).map((cweId) => ({ cweId })),
     };
   },
 };
