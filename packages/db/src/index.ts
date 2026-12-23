@@ -24,5 +24,6 @@ export * from "./sync/read-catalog-watch-all.ts";
 export * from "./sync/read-source-health.ts";
 export * from "./sync/record-source-skips.ts";
 export * from "./sync/store-bulletins-from-feed-records.ts";
+export * from "./sync/store-epss-scores.ts";
 export * from "./sync/store-source-records.ts";
 export * from "./sync/sync-state-store.ts";

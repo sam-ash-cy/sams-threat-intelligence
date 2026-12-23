@@ -13,7 +13,7 @@ import {
   parseAlias,
   type SourceAttribution,
 } from "@sti/core";
-import { asc, eq, or } from "drizzle-orm";
+import { asc, desc, eq, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
@@ -21,6 +21,7 @@ import {
   advisorySsvc,
   advisoryWeaknesses,
   aliases,
+  epssScores,
   identifiers,
   products,
   sourceRecords,
@@ -44,7 +45,7 @@ export async function readAdvisoryPage(
   const advisory = await findAdvisory(db, idOrAlias);
   if (advisory === null) return null;
 
-  const [aliasRows, productRows, recordRows, weaknessRows, ssvcRows] = await Promise.all([
+  const [aliasRows, productRows, recordRows, epssRows, weaknessRows, ssvcRows] = await Promise.all([
     db
       .select({ id: aliases.alias, kind: aliases.kind })
       .from(aliases)
@@ -64,6 +65,14 @@ export async function readAdvisoryPage(
       .where(eq(advisoryProducts.advisoryId, advisory.id))
       .orderBy(asc(advisoryProducts.tier), asc(products.name)),
     readLinkedRecords(db, advisory.id),
+    // An Advisory has one CVE; if it ever has more, the highest score is shown.
+    db
+      .select({ score: epssScores })
+      .from(aliases)
+      .innerJoin(epssScores, eq(epssScores.cveId, aliases.alias))
+      .where(eq(aliases.advisoryId, advisory.id))
+      .orderBy(desc(epssScores.score))
+      .limit(1),
     db.select().from(advisoryWeaknesses).where(eq(advisoryWeaknesses.advisoryId, advisory.id)),
     db.select().from(advisorySsvc).where(eq(advisorySsvc.advisoryId, advisory.id)),
   ]);
@@ -94,6 +103,7 @@ export async function readAdvisoryPage(
     modifiedAt: advisory.modifiedAt,
     firstSeenAt: advisory.firstSeenAt,
     exploitedAt: advisory.exploitedAt,
+    epss: epssRows[0]?.score ?? null,
     knownRansomwareUse: advisory.kevRansomwareUse,
     cvssVector: advisory.cvssVector,
     // Sorted by CWE number, as the merge sorts them.

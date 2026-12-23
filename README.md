@@ -2,7 +2,7 @@
 
 A lightweight, modular threat intelligence dashboard. It pulls the newest vulnerability information for the technologies you care about (PHP, WordPress and thousands more) from public APIs and feeds, and shows it grouped by category.
 
-Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub Advisories, CISA KEV, Wordfence, feeds) sync on a schedule, Advisories are merged and matched, and the website reads them through the public read API. It runs locally for the Admin only; the site opens to the public last (ADR-0031).
+Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub Advisories, CISA KEV, Wordfence, EPSS, feeds) sync on a schedule, Advisories are merged and matched, and the website reads them through the public read API. It runs locally for the Admin only; the site opens to the public last (ADR-0031).
 
 ## Quick start
 
@@ -207,6 +207,7 @@ packages/
       adapters/nvd/nvd-source.ts           NVD CVE API 2.0, in last-modified windows of at most 120 days
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
       adapters/osv/osv-upstreams.ts        OSV ID prefix to upstream database and licence; blocks non-commercial upstreams (ADR-0043)
+      adapters/epss/epss-source.ts          FIRST's daily EPSS file: the latest score and percentile per CVE (ADR-0044)
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/
@@ -241,6 +242,7 @@ packages/
     src/category-tree-migration.db.test.ts  migration 0010 from an empty database and from 0009
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
+    src/sync/store-epss-scores.ts         keeps the latest EPSS score of each CVE
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
@@ -272,7 +274,7 @@ packages/
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
-    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence)
+    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)

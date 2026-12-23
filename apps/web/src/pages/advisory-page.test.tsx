@@ -28,6 +28,32 @@ describe("Advisory page", () => {
     }
   });
 
+  test("shows the EPSS estimate with its date, and no data when there is none", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", api);
+    expect(await app.findByText("4.8%")).toBeTruthy();
+    expect(app.getByText(/92.3% of scored CVEs/)).toBeTruthy();
+    expect(app.getByText(/Scored 2026-12-18, model v2026.06.15/)).toBeTruthy();
+    app.unmount();
+    const none = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": { ...advisoryPageWire(), epss: null },
+    });
+    expect(await none.findByText("No data.")).toBeTruthy();
+  });
+
+  test("never rounds an EPSS estimate to 0% or 100%", async () => {
+    const page = advisoryPageWire();
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": {
+        ...page,
+        epss: { ...page.epss, score: 0.0002, percentile: 0.99999 },
+      },
+    });
+    expect(await app.findByText("<0.1%")).toBeTruthy();
+    expect(app.getByText(/>99.9% of scored CVEs/)).toBeTruthy();
+  });
+
   test("shows weaknesses, vector, SSVC and ransomware use, each under its own label", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", api);
     const card = (await app.findByRole("heading", { name: "Weaknesses and exploitation" }))
