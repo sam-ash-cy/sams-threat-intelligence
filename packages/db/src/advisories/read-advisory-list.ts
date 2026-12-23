@@ -17,6 +17,7 @@ import {
   productCategories,
   products,
   sourceRecords,
+  vendors,
 } from "../schema.ts";
 
 /**
@@ -31,7 +32,12 @@ export async function readAdvisoryList(
   const tiers: MatchTier[] =
     query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
   const conditions: (SQL | undefined)[] = [
-    matchedToCatalog(db, { tiers, product: query.product, category: query.category }),
+    matchedToCatalog(db, {
+      tiers,
+      product: query.product,
+      vendor: query.vendor,
+      category: query.category,
+    }),
   ];
   if (query.severity !== undefined) conditions.push(inArray(advisories.severity, query.severity));
   if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
@@ -117,25 +123,25 @@ export async function readAdvisoryList(
 }
 
 /**
- * An Advisory has a Match at one of `tiers`, for one of `product` or in
- * `category` when given; both apply to the same Match (ADR-0029).
+ * An Advisory has a Match at one of `tiers`, for one of `product` or a
+ * Product of one of `vendor`, and in `category` when given; all apply to the
+ * same Match (ADR-0029, ADR-0060).
  */
 export function matchedToCatalog(
   db: Database,
-  filter: { tiers: MatchTier[]; product?: string[] | undefined; category?: string | undefined },
+  filter: {
+    tiers: MatchTier[];
+    product?: string[] | undefined;
+    vendor?: string[] | undefined;
+    category?: string | undefined;
+  },
 ): SQL {
   const matchConditions: SQL[] = [
     eq(advisoryProducts.advisoryId, advisories.id),
     inArray(advisoryProducts.tier, filter.tiers),
   ];
-  if (filter.product !== undefined) {
-    matchConditions.push(
-      inArray(
-        advisoryProducts.productId,
-        db.select({ id: products.id }).from(products).where(inArray(products.slug, filter.product)),
-      ),
-    );
-  }
+  const chosen = productIdsChosen(db, filter);
+  if (chosen !== undefined) matchConditions.push(inArray(advisoryProducts.productId, chosen));
   if (filter.category !== undefined) {
     matchConditions.push(
       inArray(advisoryProducts.productId, productIdsInCategory(db, filter.category)),
@@ -147,6 +153,31 @@ export function matchedToCatalog(
       .from(advisoryProducts)
       .where(and(...matchConditions)),
   );
+}
+
+/**
+ * The IDs of the Products named in `product` or made by a Vendor in
+ * `vendor`, as a subquery; undefined when neither is given (ADR-0060).
+ */
+export function productIdsChosen(
+  db: Database,
+  filter: { product?: string[] | undefined; vendor?: string[] | undefined },
+) {
+  const either: SQL[] = [];
+  if (filter.product !== undefined) either.push(inArray(products.slug, filter.product));
+  if (filter.vendor !== undefined) {
+    either.push(
+      inArray(
+        products.vendorId,
+        db.select({ id: vendors.id }).from(vendors).where(inArray(vendors.slug, filter.vendor)),
+      ),
+    );
+  }
+  if (either.length === 0) return undefined;
+  return db
+    .select({ id: products.id })
+    .from(products)
+    .where(or(...either));
 }
 
 /** The IDs of the Products in a Category, as a subquery. */

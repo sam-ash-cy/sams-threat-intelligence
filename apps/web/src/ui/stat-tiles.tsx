@@ -1,4 +1,4 @@
-import { useStats } from "../api/api-queries.ts";
+import { type FollowScope, useStats } from "../api/api-queries.ts";
 
 const TILES = [
   ["newAdvisories", "New Advisories"],
@@ -12,8 +12,8 @@ const TILES = [
  * 7 days before and a 12-week sparkline (ADR-0016). Hidden if /api/stats fails:
  * the list below shows its own error.
  */
-export function StatTiles({ products }: { products: readonly string[] | undefined }) {
-  const stats = useStats(products);
+export function StatTiles({ scope }: { scope: FollowScope | undefined }) {
+  const stats = useStats(scope);
   if (stats.isError) return null;
   return (
     <section aria-label="Last 7 days" className="grid grid-cols-2 gap-3 lg:grid-cols-4">

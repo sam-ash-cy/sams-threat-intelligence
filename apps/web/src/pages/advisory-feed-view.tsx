@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { type FollowScope, scopeParams } from "../api/api-queries.ts";
 import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
@@ -10,23 +11,24 @@ const switchActive = { className: "bg-surface font-medium shadow-sm" };
 /**
  * The Latest view: the stat tiles, the "Everything | Following" switch, the filtered
  * Advisory list and, on wide screens, the newest Bulletins (ADR-0016). With
- * `products` it is limited to those (the Following page).
+ * `following` it is limited to those Products and Vendors (the Following page).
  */
 export function AdvisoryFeedView({
   filters,
   onFiltersChange,
-  products,
+  following,
 }: {
   filters: AdvisoryFilters;
   onFiltersChange: (next: AdvisoryFilters) => void;
-  products?: readonly string[];
+  following?: FollowScope;
 }) {
-  const params = advisoryListParams(filters, products ? { products } : {});
+  const params = advisoryListParams(filters, following ?? {});
   const bulletinParams = new URLSearchParams({ limit: "10" });
-  if (products) bulletinParams.set("product", products.join(","));
+  for (const [key, value] of following ? scopeParams(following) : [])
+    bulletinParams.set(key, value);
   return (
     <div className="space-y-4">
-      <StatTiles products={products} />
+      <StatTiles scope={following} />
       <div className="flex flex-wrap items-center gap-3">
         <nav
           aria-label="Everything or Following"

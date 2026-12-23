@@ -16,7 +16,9 @@ import {
  *   GET /api/categories          every active Category with its kind, parents and Product count
  *   GET /api/categories/:slug    one active Category with its Products, children, text and links
  *   GET /api/products?slug=      some Products by slug, with their names (ADR-0032)
- *   GET /api/products/:slug      one Product: its Categories, Identifiers, feeds and Coverage
+ *   GET /api/products/:slug      one Product: its Vendor, Categories, Identifiers, feeds and Coverage
+ *   GET /api/vendors?slug=       every Vendor, or some by slug, with their Products' slugs (ADR-0060)
+ *   GET /api/vendors/:slug       one Vendor: its text, links and Products
  *
  * A Category's or Product's Advisories come from
  * `GET /api/advisories?category=` or `?product=`, and Bulletins from
@@ -64,7 +66,16 @@ export const categoryPageResponseSchema = categoryLinkSchema.extend({
 });
 export type CategoryPageResponse = z.output<typeof categoryPageResponseSchema>;
 
+/** A Vendor as a link: its slug and name. */
+export const vendorLinkSchema = z.object({ slug: z.string(), name: z.string() });
+
 export const productPageResponseSchema = productLinkSchema.extend({
+  /** The Vendor that makes it, if the Catalog names one (ADR-0060). */
+  vendor: vendorLinkSchema.nullable(),
+  /** Our own plain text from the Catalog, shown escaped (ADR-0061). */
+  description: z.string().nullable(),
+  /** Its official https website. */
+  website: z.string().nullable(),
   categories: z.array(categoryLinkSchema),
   identifiers: z.array(identifierLabelSchema),
   /** RSS or Atom feeds whose posts become this Product's Bulletins. */
@@ -99,3 +110,28 @@ export type ProductListQuery = z.output<typeof productListQuerySchema>;
 /** The Products found for those slugs, by name. A slug not in the Catalog is left out. */
 export const productListResponseSchema = z.object({ items: z.array(productLinkSchema) });
 export type ProductListResponse = z.output<typeof productListResponseSchema>;
+
+/** `GET /api/vendors` query: left out, every Vendor; else up to 200 slugs (the Following list). */
+export const vendorListQuerySchema = z.object({ slug: commaList(slugSchema, 200).optional() });
+export type VendorListQuery = z.output<typeof vendorListQuerySchema>;
+
+/**
+ * Vendors by name, each with its Products' slugs, so Following a Vendor means
+ * every Product it has now (ADR-0060). A slug not in the Catalog is left out.
+ */
+export const vendorListResponseSchema = z.object({
+  items: z.array(vendorLinkSchema.extend({ productSlugs: z.array(z.string()) })),
+});
+export type VendorListResponse = z.output<typeof vendorListResponseSchema>;
+
+/** `GET /api/vendors/:slug`: text from the Catalog only, never Source data (ADR-0060). */
+export const vendorPageResponseSchema = vendorLinkSchema.extend({
+  /** Plain text, shown escaped. */
+  description: z.string().nullable(),
+  /** https links. */
+  website: z.string().nullable(),
+  securityUrl: z.string().nullable(),
+  /** Its Products, by name. */
+  products: z.array(productLinkSchema),
+});
+export type VendorPageResponse = z.output<typeof vendorPageResponseSchema>;

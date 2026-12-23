@@ -77,6 +77,12 @@ const routes = [
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/vendors/$slug",
+    validateSearch: advisoryFiltersSchema.extend(tab(["advisories", "bulletins"]).shape),
+    component: lazyRouteComponent(() => import("./pages/vendor-page.tsx"), "VendorPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/advisories/$id",
     component: lazyRouteComponent(() => import("./pages/advisory-page.tsx"), "AdvisoryPage"),
   }),

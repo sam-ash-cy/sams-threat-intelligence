@@ -1,8 +1,12 @@
 import { STATS_WEEKS, type StatsQuery, type StatsResponse } from "@sti/core";
 import { and, type Column, gt, inArray, lte, type SQL, sql } from "drizzle-orm";
-import { matchedToCatalog, productIdsInCategory } from "../advisories/read-advisory-list.ts";
+import {
+  matchedToCatalog,
+  productIdsChosen,
+  productIdsInCategory,
+} from "../advisories/read-advisory-list.ts";
 import type { Database } from "../open-db.ts";
-import { advisories, bulletins, products } from "../schema.ts";
+import { advisories, bulletins } from "../schema.ts";
 
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 
@@ -18,17 +22,12 @@ export async function readWeeklyStats(
   const matched = matchedToCatalog(db, {
     tiers: ["exact", "name"],
     product: query.product,
+    vendor: query.vendor,
     category: query.category,
   });
   const bulletinScope: SQL[] = [];
-  if (query.product !== undefined) {
-    bulletinScope.push(
-      inArray(
-        bulletins.productId,
-        db.select({ id: products.id }).from(products).where(inArray(products.slug, query.product)),
-      ),
-    );
-  }
+  const chosen = productIdsChosen(db, query);
+  if (chosen !== undefined) bulletinScope.push(inArray(bulletins.productId, chosen));
   if (query.category !== undefined) {
     bulletinScope.push(inArray(bulletins.productId, productIdsInCategory(db, query.category)));
   }

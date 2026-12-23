@@ -17,6 +17,7 @@ export * from "./catalog/catalog-file-schema.ts";
 export * from "./catalog/catalog-to-file.ts";
 export * from "./catalog/check-category-rules.ts";
 export * from "./catalog/validate-catalog.ts";
+export * from "./catalog/vendors-named-in-affected.ts";
 export * from "./config/load-env.ts";
 export * from "./config/secret.ts";
 export * from "./domain/advisory.ts";
