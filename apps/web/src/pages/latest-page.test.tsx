@@ -107,7 +107,7 @@ describe("Latest", () => {
       { status: 429, headers: { "retry-after": "30" } },
     );
     const app = renderAppAt("/", { ...api, "/api/advisories": tooMany });
-    expect(await app.findByText("Too many requests, try again in a moment.")).toBeTruthy();
+    expect(await app.findByText("Too many requests, try again in 30 seconds.")).toBeTruthy();
     expect(app.queryByText(/Could not load/)).toBeNull();
     expect(app.getByRole("button", { name: "Try again" })).toBeTruthy();
   });

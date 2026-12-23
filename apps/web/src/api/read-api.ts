@@ -6,6 +6,8 @@ export class ApiRequestError extends Error {
   constructor(
     readonly status: number,
     readonly code: string | null,
+    /** Seconds from `Retry-After`, which our API sends with a 429 (ADR-0029). */
+    readonly retryAfterSeconds: number | null = null,
   ) {
     super(`API answered ${status}`);
   }
@@ -27,7 +29,12 @@ export async function readApi<T extends z.ZodType>(
   });
   if (!response.ok) {
     const body = apiErrorSchema.safeParse(await response.json().catch(() => null));
-    throw new ApiRequestError(response.status, body.success ? body.data.error.code : null);
+    const wait = Number(response.headers.get("retry-after"));
+    throw new ApiRequestError(
+      response.status,
+      body.success ? body.data.error.code : null,
+      Number.isInteger(wait) && wait > 0 ? wait : null,
+    );
   }
   return schema.parse(await response.json());
 }
@@ -50,6 +57,13 @@ export function isRateLimited(error: unknown): boolean {
 
 /** The text shown when the API asks us to slow down. */
 export const RATE_LIMITED_MESSAGE = "Too many requests, try again in a moment.";
+
+/** The same, saying how long to wait when the API said. */
+export function rateLimitedMessage(error: unknown): string {
+  const wait = error instanceof ApiRequestError ? error.retryAfterSeconds : null;
+  if (wait === null) return RATE_LIMITED_MESSAGE;
+  return `Too many requests, try again in ${wait} ${wait === 1 ? "second" : "seconds"}.`;
+}
 
 /**
  * TanStack Query's retry rule: up to 3 retries, as by default, but none after

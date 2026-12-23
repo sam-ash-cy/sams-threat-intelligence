@@ -14,6 +14,7 @@ const server = Bun.serve({
   hostname: env.HOST,
   port: env.PORT,
   fetch: createApp(handle.db, {
+    syncIntervalMinutes: env.SYNC_INTERVAL_MINUTES,
     rateLimit: {
       requestsPerMinute: env.API_REQUESTS_PER_MINUTE,
       trustedProxyIpHeader: env.TRUSTED_PROXY_IP_HEADER,

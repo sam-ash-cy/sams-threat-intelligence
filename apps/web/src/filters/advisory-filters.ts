@@ -34,6 +34,56 @@ export function selectedSeverities(filters: AdvisoryFilters): Severity[] {
   return SEVERITIES.filter((s) => parts.includes(s));
 }
 
+export const SEVERITY_LABELS: Record<Severity, string> = {
+  critical: "Critical",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+  unscored: "Unscored",
+};
+
+/** Without the filter controls' choices; a search (`q`) and a picked Product stay. */
+export function clearFilters(filters: AdvisoryFilters): AdvisoryFilters {
+  return {
+    ...filters,
+    severity: undefined,
+    exploited: undefined,
+    published: undefined,
+    category: undefined,
+    source: undefined,
+    possible: undefined,
+  };
+}
+
+/** One entry per filter that is on, with the filters left once it is removed. */
+export function describeActiveFilters(
+  filters: AdvisoryFilters,
+  nameOf: {
+    category: (slug: string) => string | undefined;
+    source: (id: string) => string | undefined;
+  },
+): { key: keyof AdvisoryFilters; label: string; without: AdvisoryFilters }[] {
+  const severities = selectedSeverities(filters);
+  const active: ReturnType<typeof describeActiveFilters> = severities.map((severity) => ({
+    key: "severity",
+    label: `Severity: ${SEVERITY_LABELS[severity]}`,
+    without: {
+      ...filters,
+      severity: severities.filter((s) => s !== severity).join(",") || undefined,
+    },
+  }));
+  const add = (key: keyof AdvisoryFilters, label: string) =>
+    active.push({ key, label, without: { ...filters, [key]: undefined } });
+  if (filters.exploited) add("exploited", "Exploited only");
+  if (filters.published) add("published", `Published: last ${filters.published}`);
+  if (filters.category) {
+    add("category", `Category: ${nameOf.category(filters.category) ?? filters.category}`);
+  }
+  if (filters.source) add("source", `Source: ${nameOf.source(filters.source) ?? filters.source}`);
+  if (filters.possible) add("possible", "Possible matches included");
+  return active;
+}
+
 /**
  * The `/api/advisories` query for these filters. `products` and `vendors` (a
  * Visitor's Follows, or the page's own Product or Vendor) narrow the list
