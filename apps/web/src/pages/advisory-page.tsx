@@ -3,13 +3,12 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAdvisory, useAdvisorySourceRecords } from "../api/api-queries.ts";
-import { isNotFound } from "../api/read-api.ts";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { Card } from "../ui/card.tsx";
 import { ExploitedBadge } from "../ui/exploited-badge.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
-import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { EmptyState, QueryState, SkeletonPage, SkeletonRows } from "../ui/page-states.tsx";
 import { SectionHeading } from "../ui/section-heading.tsx";
 import { SeverityBadge } from "../ui/severity-badge.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
@@ -30,13 +29,16 @@ export function AdvisoryPage() {
     }
   }, [displayId, id, navigate]);
 
-  if (advisory.isPending) return <SkeletonRows count={6} />;
-  if (isNotFound(advisory.error)) return <NotFoundPage what="Advisory" />;
-  if (advisory.isError)
-    return (
-      <ErrorState what="this Advisory" error={advisory.error} onRetry={() => advisory.refetch()} />
-    );
-  return <AdvisoryDetails advisory={advisory.data} />;
+  return (
+    <QueryState
+      query={advisory}
+      what="this Advisory"
+      loading={<SkeletonPage count={6} />}
+      notFound={<NotFoundPage what="Advisory" />}
+    >
+      {(a) => <AdvisoryDetails advisory={a} />}
+    </QueryState>
+  );
 }
 
 /** The order references are grouped in on the page (ADR-0016, ADR-0033). */
@@ -120,6 +122,9 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           </Card>
           <Card as="section">
             <SectionHeading>References</SectionHeading>
+            {a.references.length === 0 && (
+              <p className="text-text-secondary">No references published.</p>
+            )}
             {REFERENCE_GROUPS.map(({ type, label }) => {
               const links = a.references.filter((r) => r.type === type);
               if (links.length === 0) return null;
@@ -140,9 +145,12 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           <RawSourceRecords id={a.id} count={a.sources.length} />
         </div>
 
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <Card as="section">
             <SectionHeading>Affects</SectionHeading>
+            {a.products.length === 0 && (
+              <p className="text-text-secondary">No Product in the Catalog is matched.</p>
+            )}
             <ul className="space-y-1">
               {a.products.map((p) => (
                 <li key={p.slug}>
@@ -188,6 +196,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           </Card>
           <Card as="section">
             <SectionHeading>Timeline</SectionHeading>
+            {timeline.length === 0 && <p className="text-text-secondary">No dates published.</p>}
             <ol className="space-y-1">
               {timeline.map((e) => (
                 <li key={e.label} className="flex justify-between gap-2">
@@ -230,24 +239,26 @@ function RawSourceRecords({ id, count }: { id: string; count: number }) {
       onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}
     >
       <summary className="cursor-pointer">Raw source records ({count})</summary>
-      {records.isPending && open && <p className="mt-2 text-text-secondary">Loading…</p>}
-      {records.isError && (
-        <ErrorState
-          what="the raw records"
-          error={records.error}
-          onRetry={() => records.refetch()}
-        />
+      {open && (
+        <QueryState query={records} what="the raw records" loading={<SkeletonRows count={2} />}>
+          {({ items }) =>
+            items.length === 0 ? (
+              <EmptyState>No raw records are stored for this Advisory.</EmptyState>
+            ) : (
+              items.map((r) => (
+                <section key={`${r.sourceId} ${r.externalId}`} className="mt-3">
+                  <h3 className="font-mono text-xs">
+                    {r.sourceId} · {r.externalId}
+                  </h3>
+                  <pre className="mt-1 max-h-96 overflow-auto rounded-control bg-page p-2 font-mono text-xs">
+                    {JSON.stringify(r.payload, null, 2)}
+                  </pre>
+                </section>
+              ))
+            )
+          }
+        </QueryState>
       )}
-      {records.data?.items.map((r) => (
-        <section key={`${r.sourceId} ${r.externalId}`} className="mt-3">
-          <h3 className="font-mono text-xs">
-            {r.sourceId} · {r.externalId}
-          </h3>
-          <pre className="mt-1 max-h-96 overflow-auto rounded-control bg-page p-2 font-mono text-xs">
-            {JSON.stringify(r.payload, null, 2)}
-          </pre>
-        </section>
-      ))}
     </Card>
   );
 }

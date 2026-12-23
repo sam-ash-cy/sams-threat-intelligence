@@ -78,7 +78,7 @@ describe("Product page", () => {
   test("the Coverage tab lists the Sources that cover this Product, with their health", async () => {
     const app = renderAppAt("/products/php?tab=coverage", api);
     expect(await app.findByRole("columnheader", { name: "Matches on" })).toBeTruthy();
-    expect(app.getByRole("cell", { name: "NVD" })).toBeTruthy();
+    expect(app.getByRole("rowheader", { name: "NVD" })).toBeTruthy();
     expect(app.getByText("Failing")).toBeTruthy();
     expect(app.getByText("NVD answered 503")).toBeTruthy();
     expect(app.getByText("PHP is not covered: none of its Sources is working.")).toBeTruthy();

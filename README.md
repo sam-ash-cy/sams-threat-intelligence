@@ -106,7 +106,7 @@ apps/
     src/pages/product-page.tsx      /products/:slug: header, Follow, Advisories, Bulletins and Coverage (its Sources and their health) tabs
     src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
-    src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory
+    src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme
     src/ui/categories-menu.tsx      "Categories ▾": the top-level Categories with a filter box and Product counts
     src/ui/search-palette.tsx       ⌘K or / search over Products, Categories and Advisory IDs (cmdk)
@@ -122,7 +122,7 @@ apps/
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
     src/ui/follow-button.tsx        Follow / Unfollow, also on the `f` key
     src/ui/page-tabs.tsx            tabs kept in the URL's `tab` field
-    src/ui/page-states.tsx          skeleton rows, empty and error states
+    src/ui/page-states.tsx          loading, empty, error, not found, partial and outdated states (ADR-0058)
     src/ui/relative-time.tsx        "2 hr. ago", with the exact date on hover
     src/ui/theme-toggle.tsx         light/dark toggle; the default follows the operating system
     src/ui/move-through-rows.ts     j/k row keys, and the check that a key press is typing

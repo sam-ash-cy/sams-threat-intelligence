@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { useAdvisoryList, useBulletinList } from "../api/api-queries.ts";
 import { AdvisoryRow } from "./advisory-row.tsx";
 import { BulletinRow } from "./bulletin-row.tsx";
-import { EmptyState, ErrorState, SkeletonRows } from "./page-states.tsx";
+import { Button } from "./button.tsx";
+import { EmptyState, ErrorState, OutdatedNotice, SkeletonRows } from "./page-states.tsx";
 
 type ListQuery = ReturnType<typeof useAdvisoryList> | ReturnType<typeof useBulletinList>;
 
@@ -18,21 +19,37 @@ function PagedList({
   children: ReactNode;
 }) {
   if (query.isPending) return <SkeletonRows />;
-  if (query.isError && !query.data)
+  if (!query.data)
     return <ErrorState what={label} error={query.error} onRetry={() => query.refetch()} />;
-  if (query.data?.pages[0]?.items.length === 0) return <EmptyState>{empty}</EmptyState>;
+  const outdated = query.isRefetchError && <OutdatedNotice what={label} onRetry={query.refetch} />;
+  if (query.data.pages[0]?.items.length === 0)
+    return (
+      <>
+        {outdated}
+        <EmptyState>{empty}</EmptyState>
+      </>
+    );
   return (
-    <section aria-label={label}>
+    <section aria-label={label} className="space-y-3">
+      {outdated}
       <div className="overflow-hidden rounded-control border border-hairline">{children}</div>
-      {query.hasNextPage && (
-        <button
-          type="button"
-          onClick={() => query.fetchNextPage()}
-          disabled={query.isFetchingNextPage}
-          className="mt-3 min-h-control w-full rounded-control border border-border bg-surface"
-        >
-          {query.isFetchingNextPage ? "Loading…" : "Show more"}
-        </button>
+      {query.isFetchNextPageError ? (
+        <ErrorState
+          what={`more ${label}`}
+          error={query.error}
+          onRetry={() => query.fetchNextPage()}
+          retrying={query.isFetchingNextPage}
+        />
+      ) : (
+        query.hasNextPage && (
+          <Button
+            className="w-full bg-surface"
+            loading={query.isFetchingNextPage}
+            onClick={() => query.fetchNextPage()}
+          >
+            {query.isFetchingNextPage ? "Loading…" : "Show more"}
+          </Button>
+        )
       )}
     </section>
   );

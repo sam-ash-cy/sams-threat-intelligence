@@ -11,6 +11,7 @@ import { advisoryFiltersSchema } from "./filters/advisory-filters.ts";
 import { NotFoundPage } from "./pages/not-found-page.tsx";
 import { useJkRowKeys } from "./ui/move-through-rows.ts";
 import { PageContainer } from "./ui/page-container.tsx";
+import { ErrorState, SkeletonPage } from "./ui/page-states.tsx";
 import { SiteFooter } from "./ui/site-footer.tsx";
 import { SiteHeader } from "./ui/site-header.tsx";
 
@@ -45,13 +46,13 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
-    validateSearch: advisoryFiltersSchema,
+    validateSearch: advisoryFiltersSchema.extend(tab(["advisories", "bulletins"]).shape),
     component: lazyRouteComponent(() => import("./pages/latest-page.tsx"), "LatestPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/following",
-    validateSearch: advisoryFiltersSchema,
+    validateSearch: advisoryFiltersSchema.extend(tab(["advisories", "bulletins"]).shape),
     component: lazyRouteComponent(() => import("./pages/following-page.tsx"), "FollowingPage"),
   }),
   createRoute({
@@ -89,6 +90,11 @@ export function createAppRouter(history?: RouterHistory) {
   return createRouter({
     routeTree: rootRoute.addChildren(routes),
     scrollRestoration: true,
+    // A page's code still loading, or failing to load or render: never a blank screen.
+    defaultPendingComponent: () => <SkeletonPage />,
+    defaultErrorComponent: () => (
+      <ErrorState what="this page" onRetry={() => window.location.reload()} />
+    ),
     ...(history ? { history } : {}),
   });
 }

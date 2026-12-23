@@ -11,7 +11,7 @@ import { Button } from "../ui/button.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { IconButton } from "../ui/icon-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
-import { EmptyState } from "../ui/page-states.tsx";
+import { EmptyState, ErrorState } from "../ui/page-states.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 const route = getRouteApi("/following");
@@ -20,7 +20,7 @@ const MAX_PRODUCTS = 200;
 
 /** `/following`: the Latest view for followed Products, and the list to manage (ADR-0015). */
 export function FollowingPage() {
-  const filters = route.useSearch();
+  const { tab, ...filters } = route.useSearch();
   const navigate = route.useNavigate();
   const slugs = useFollowedProductSlugs();
   const firstSlugs = slugs.slice(0, MAX_PRODUCTS);
@@ -59,6 +59,13 @@ export function FollowingPage() {
             Kept only in this browser. Export it to keep a copy or move it to another browser.
           </p>
         </PageHeader>
+        {names.isError && !names.data && (
+          <ErrorState
+            what="the Product names"
+            error={names.error}
+            onRetry={() => names.refetch()}
+          />
+        )}
         {slugs.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {slugs.map((slug) => (
@@ -125,7 +132,8 @@ export function FollowingPage() {
       ) : (
         <AdvisoryFeedView
           filters={filters}
-          onFiltersChange={(search) => navigate({ search })}
+          tab={tab}
+          onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
           products={firstSlugs}
         />
       )}

@@ -50,10 +50,64 @@ describe("Latest", () => {
     expect(app.requests).toContain("/api/stats");
   });
 
-  test("stat tiles hide when /api/stats fails, and the list still shows", async () => {
+  test("stat tiles stay, marked unavailable with a retry, when /api/stats fails", async () => {
     const app = renderAppAt("/", { ...api, "/api/stats": new Response("", { status: 500 }) });
-    await app.findByText("CVE-2026-00001");
-    await waitFor(() => expect(app.queryByRole("region", { name: "Last 7 days" })).toBeNull());
+    const tiles = await app.findByRole("region", { name: "Last 7 days" });
+    expect(await within(tiles).findAllByText("Unavailable")).toHaveLength(4);
+    expect(within(tiles).getByRole("alert").textContent).toContain("weekly counts");
+    fireEvent.click(within(tiles).getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(app.requests.filter((r) => r === "/api/stats")).toHaveLength(2));
+    expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
+  });
+
+  test("names what is missing when only some requests fail", async () => {
+    const app = renderAppAt("/", { ...api, "/api/bulletins": new Response("", { status: 500 }) });
+    expect(await app.findByText("Some of this page did not load: Bulletins.")).toBeTruthy();
+  });
+
+  test("the Bulletins tab picks the Bulletins column on narrow screens", async () => {
+    const app = renderAppAt("/?severity=high", api);
+    const tabs = await app.findByRole("navigation", { name: "Sections" });
+    const column = app.getByRole("complementary", { name: "Newest Bulletins" });
+    expect(column.className).toContain("hidden");
+    fireEvent.click(within(tabs).getByRole("link", { name: "Bulletins" }));
+    await waitFor(() =>
+      expect(app.router.state.location.search).toEqual({ severity: "high", tab: "bulletins" }),
+    );
+    expect(column.className).not.toMatch(/(^| )hidden/);
+  });
+
+  test("a failed next page keeps the rows and offers a retry", async () => {
+    const app = renderAppAt("/", {
+      ...api,
+      "/api/advisories": advisoryListWire([anAdvisorySummary()], "abc"),
+    });
+    const more = await app.findByRole("button", { name: "Show more" });
+    globalThis.fetch = (async () => new Response("", { status: 500 })) as unknown as typeof fetch;
+    fireEvent.click(more);
+    expect(await app.findByText("Could not load more Advisories.")).toBeTruthy();
+    expect(app.getByText("CVE-2026-00001")).toBeTruthy();
+  });
+
+  test("j and k skip rows in a column that is not shown", async () => {
+    const app = renderAppAt("/?tab=bulletins", api);
+    await app.findByText("CVE-2026-00002");
+    const bulletin = (await app.findByText("PHP 8.5.1 released")).closest("a") as HTMLElement;
+    // No stylesheet in tests, so say what the hidden Advisory column would.
+    for (const row of document.querySelectorAll<HTMLElement>("[data-row]")) {
+      row.checkVisibility = () => row === bulletin;
+    }
+    fireEvent.keyDown(document.body, { key: "j" });
+    expect(document.activeElement).toBe(bulletin);
+  });
+
+  test("an unknown address offers search and Categories", async () => {
+    const app = renderAppAt("/nowhere", api);
+    const box = await app.findByRole("searchbox", { name: "Search Advisories" });
+    expect(app.getByRole("link", { name: "Browse Categories" })).toBeTruthy();
+    fireEvent.change(box, { target: { value: "php" } });
+    fireEvent.submit(box.closest("form") as HTMLFormElement);
+    await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "php" }));
   });
 
   test("shows each Advisory as one row link, in the fixed order", async () => {
@@ -107,7 +161,7 @@ describe("Latest", () => {
       { status: 429, headers: { "retry-after": "30" } },
     );
     const app = renderAppAt("/", { ...api, "/api/advisories": tooMany });
-    expect(await app.findByText("Too many requests, try again in a moment.")).toBeTruthy();
+    expect(await app.findByText("Too many requests, try again in 30 seconds.")).toBeTruthy();
     expect(app.queryByText(/Could not load/)).toBeNull();
     expect(app.getByRole("button", { name: "Try again" })).toBeTruthy();
   });

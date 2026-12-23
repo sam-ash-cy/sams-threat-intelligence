@@ -11,7 +11,16 @@ applyRememberedTheme();
 
 // Data changes only at each Sync (ADR-0008), so a minute's cache is plenty.
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 60_000, retry: shouldRetry } },
+  // "always": offline, a request fails into the error state instead of pausing on a skeleton.
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      retry: shouldRetry,
+      networkMode: "always",
+      // "always" turns this off by default; a failed page should recover when the network does.
+      refetchOnReconnect: true,
+    },
+  },
 });
 const root = document.getElementById("root");
 if (root) {
