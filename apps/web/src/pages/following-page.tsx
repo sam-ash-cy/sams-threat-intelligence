@@ -1,11 +1,12 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { useProductList } from "../api/api-queries.ts";
+import { useProductList, useVendorList } from "../api/api-queries.ts";
 import {
   exportFollowing,
+  type FollowKind,
   importFollowing,
-  unfollowProduct,
-  useFollowedProductSlugs,
+  unfollow,
+  useFollowed,
 } from "../following/following-store.ts";
 import { Button } from "../ui/button.tsx";
 import { Chip } from "../ui/chip.tsx";
@@ -18,17 +19,25 @@ const route = getRouteApi("/following");
 /** The API takes at most 200 Products in one list request (ADR-0029). */
 const MAX_PRODUCTS = 200;
 
-/** `/following`: the Latest view for followed Products, and the list to manage (ADR-0015). */
+/**
+ * `/following`: the Latest view for followed Products and every Product of a
+ * followed Vendor (ADR-0060), and the lists to manage (ADR-0015).
+ */
 export function FollowingPage() {
   const { tab, ...filters } = route.useSearch();
   const navigate = route.useNavigate();
-  const slugs = useFollowedProductSlugs();
+  const followed = useFollowed();
+  const slugs = followed.products;
   const firstSlugs = slugs.slice(0, MAX_PRODUCTS);
   const names = useProductList(firstSlugs);
+  const vendors = useVendorList(followed.vendors);
   const nameOf = new Map(names.data?.items.map((p) => [p.slug, p.name]));
+  const vendorNameOf = new Map(vendors.data?.items.map((v) => [v.slug, v.name]));
   // Only a slug we asked about and did not get back is known to have left the Catalog.
   const untracked = (slug: string) =>
     names.data !== undefined && firstSlugs.includes(slug) && !nameOf.has(slug);
+  const untrackedVendor = (slug: string) => vendors.data !== undefined && !vendorNameOf.has(slug);
+  const total = slugs.length + followed.vendors.length;
   const [message, setMessage] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -51,6 +60,22 @@ export function FollowingPage() {
     }
   };
 
+  const unfollowButton = (kind: FollowKind, slug: string) => (
+    <IconButton
+      label={`Unfollow ${slug}`}
+      onClick={() => {
+        try {
+          unfollow(kind, slug);
+        } catch (error) {
+          setMessage(error instanceof Error ? error.message : "Could not unfollow.");
+        }
+      }}
+      className="size-target text-text-secondary"
+    >
+      ×
+    </IconButton>
+  );
+
   return (
     <div className="space-y-6">
       <section aria-labelledby="following-heading" className="space-y-2">
@@ -66,30 +91,41 @@ export function FollowingPage() {
             onRetry={() => names.refetch()}
           />
         )}
+        {vendors.isError && !vendors.data && (
+          <ErrorState
+            what="the Vendor names"
+            error={vendors.error}
+            onRetry={() => vendors.refetch()}
+          />
+        )}
+        {followed.vendors.length > 0 && (
+          <ul aria-label="Followed Vendors" className="flex flex-wrap gap-2">
+            {followed.vendors.map((slug) => (
+              <li key={slug}>
+                <Chip className="bg-surface" trailing={unfollowButton("vendors", slug)}>
+                  {untrackedVendor(slug) ? (
+                    <span className="text-text-secondary text-xs">
+                      <span className="font-mono">{slug}</span> (no longer tracked)
+                    </span>
+                  ) : (
+                    <Link
+                      to="/vendors/$slug"
+                      params={{ slug }}
+                      className={vendorNameOf.has(slug) ? "text-xs" : "font-mono text-xs"}
+                    >
+                      {vendorNameOf.get(slug) ?? slug} (Vendor)
+                    </Link>
+                  )}
+                </Chip>
+              </li>
+            ))}
+          </ul>
+        )}
         {slugs.length > 0 && (
-          <ul className="flex flex-wrap gap-2">
+          <ul aria-label="Followed Products" className="flex flex-wrap gap-2">
             {slugs.map((slug) => (
               <li key={slug}>
-                <Chip
-                  className="bg-surface"
-                  trailing={
-                    <IconButton
-                      label={`Unfollow ${slug}`}
-                      onClick={() => {
-                        try {
-                          unfollowProduct(slug);
-                        } catch (error) {
-                          setMessage(
-                            error instanceof Error ? error.message : "Could not unfollow.",
-                          );
-                        }
-                      }}
-                      className="size-target text-text-secondary"
-                    >
-                      ×
-                    </IconButton>
-                  }
-                >
+                <Chip className="bg-surface" trailing={unfollowButton("products", slug)}>
                   {untracked(slug) ? (
                     <span className="text-text-secondary text-xs">
                       <span className="font-mono">{slug}</span> (no longer tracked)
@@ -125,16 +161,18 @@ export function FollowingPage() {
           <p role="status">Showing Advisories for the first {MAX_PRODUCTS} followed Products.</p>
         )}
       </section>
-      {slugs.length === 0 ? (
+      {total === 0 ? (
         <EmptyState>
-          You are not following any Products yet. Open a Product and press Follow, or import a list.
+          You are not following anything yet. Open a Product or Vendor and press Follow, or import a
+          list.
         </EmptyState>
       ) : (
+        // A followed Vendor means every Product it has, also ones added later (`vendor=`, ADR-0060).
         <AdvisoryFeedView
           filters={filters}
           tab={tab}
           onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
-          products={firstSlugs}
+          following={{ products: firstSlugs, vendors: followed.vendors }}
         />
       )}
     </div>

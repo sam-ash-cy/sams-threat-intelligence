@@ -12,6 +12,9 @@ const api = {
   "/api/products/php": productPageResponseSchema.encode({
     slug: "php",
     name: "PHP",
+    vendor: { slug: "php-group", name: "The PHP Group" },
+    description: "A language for the web.",
+    website: "https://www.php.net",
     categories: [{ slug: "languages", name: "Languages" }],
     identifiers: [{ kind: "cpe", label: "cpe:2.3:a:php:php" }],
     feeds: ["https://www.php.net/feed.atom"],
@@ -90,6 +93,9 @@ describe("Product page", () => {
       "/api/products/php": productPageResponseSchema.encode({
         slug: "php",
         name: "PHP",
+        vendor: null,
+        description: null,
+        website: null,
         categories: [],
         identifiers: [],
         feeds: [],
@@ -111,6 +117,13 @@ describe("Product page", () => {
       ),
     });
     expect(await app.findByText("There is no such Product.", { exact: false })).toBeTruthy();
+  });
+
+  test("links to its Vendor and shows its description", async () => {
+    const app = renderAppAt("/products/php", api);
+    const vendor = await app.findByRole("link", { name: "The PHP Group" });
+    expect(vendor.getAttribute("href")).toBe("/vendors/php-group");
+    expect(app.getByText("A language for the web.")).toBeTruthy();
   });
 
   test("an unknown Product shows Not found", async () => {

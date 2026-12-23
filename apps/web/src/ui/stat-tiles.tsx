@@ -1,4 +1,4 @@
-import { useStats } from "../api/api-queries.ts";
+import { type FollowScope, useStats } from "../api/api-queries.ts";
 import { ErrorState, OutdatedNotice } from "./page-states.tsx";
 
 const TILES = [
@@ -13,8 +13,8 @@ const TILES = [
  * 7 days before and a 12-week sparkline (ADR-0016). If /api/stats fails the
  * tiles stay, marked unavailable, with a retry (ADR-0056, ADR-0058).
  */
-export function StatTiles({ products }: { products: readonly string[] | undefined }) {
-  const stats = useStats(products);
+export function StatTiles({ scope }: { scope: FollowScope | undefined }) {
+  const stats = useStats(scope);
   const unavailable = stats.isError && !stats.data;
   return (
     <section aria-label="Last 7 days" className="space-y-3">

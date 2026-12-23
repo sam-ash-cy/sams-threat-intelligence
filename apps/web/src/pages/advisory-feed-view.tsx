@@ -1,5 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useAdvisoryList, useBulletinList, useStats } from "../api/api-queries.ts";
+import {
+  type FollowScope,
+  scopeParams,
+  useAdvisoryList,
+  useBulletinList,
+  useStats,
+} from "../api/api-queries.ts";
 import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
 import { FilterSidebar } from "../ui/filter-sidebar.tsx";
@@ -13,24 +19,26 @@ const switchActive = { className: "bg-surface font-medium shadow-sm" };
 /**
  * The Latest view: the stat tiles, the "Everything | Following" switch, the filter sidebar, the
  * Advisory list and the newest Bulletins (ADR-0016): beside the list on wide screens, a tab
- * below that (ADR-0058). With `products` it is limited to those (the Following page).
+ * below that (ADR-0058). With `following` it is limited to those Products and Vendors (the
+ * Following page).
  */
 export function AdvisoryFeedView({
   filters,
   tab = "advisories",
   onFiltersChange,
-  products,
+  following,
 }: {
   filters: AdvisoryFilters;
   tab?: string | undefined;
   onFiltersChange: (next: AdvisoryFilters) => void;
-  products?: readonly string[];
+  following?: FollowScope;
 }) {
-  const params = advisoryListParams(filters, products ? { products } : {});
+  const params = advisoryListParams(filters, following ?? {});
   const bulletinParams = new URLSearchParams({ limit: "10" });
-  if (products) bulletinParams.set("product", products.join(","));
+  for (const [key, value] of following ? scopeParams(following) : [])
+    bulletinParams.set(key, value);
   // The same query keys as the sections below, so nothing is asked twice.
-  const stats = useStats(products);
+  const stats = useStats(following);
   const advisories = useAdvisoryList(params);
   const bulletins = useBulletinList(bulletinParams);
   const parts = [
@@ -46,7 +54,7 @@ export function AdvisoryFeedView({
   return (
     <div className="space-y-4">
       <PartialNotice parts={parts} />
-      <StatTiles products={products} />
+      <StatTiles scope={following} />
       <div className="flex flex-wrap items-center gap-3">
         <nav
           aria-label="Everything or Following"

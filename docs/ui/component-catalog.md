@@ -31,15 +31,15 @@ One entry per shared component in `apps/web/src/ui/` (ADR-0056): what it is for,
 
 A query result always renders one of these, never nothing. Checks for each: the retry is a `Button` reached by Tab with the global focus ring, at least 32 px high; both themes use token colours only; blocks fit a 360 px screen.
 
-| Component                                       | Shows                                                                               | Announced as               | Used in                                              |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------- |
-| `SkeletonRows`, `SkeletonPage`, `SkeletonCards` | Loading, at the real size (rows are two lines high on phones)                       | `status`, "Loading"        | Lists, detail pages, Categories grid, page code load |
-| `EmptyState`                                    | Succeeded with nothing: why                                                         | plain text                 | Lists, Categories, About, raw records                |
-| `ErrorState`                                    | A plain message and "Try again"; on a 429, when to try again (`Retry-After`)        | `alert`                    | Every request, and a page that fails to load         |
-| `NotFoundState`                                 | Unknown address, slug or ID: an Advisory search and links to Categories and Latest  | `h1` "Not found", `search` | `NotFoundPage`                                       |
-| `PartialNotice`                                 | Names the parts that did not load and retries them; nothing when all or none failed | `status`                   | Latest and Following                                 |
-| `OutdatedNotice`                                | A refresh failed; the earlier data stays                                            | `status`                   | Lists, stat tiles, `QueryState`                      |
-| `QueryState`                                    | One query's loading, not found, error and outdated states around its data           | as above                   | Advisory, Product, Category, Categories and About    |
+| Component                                       | Shows                                                                               | Announced as               | Used in                                                |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------ |
+| `SkeletonRows`, `SkeletonPage`, `SkeletonCards` | Loading, at the real size (rows are two lines high on phones)                       | `status`, "Loading"        | Lists, detail pages, Categories grid, page code load   |
+| `EmptyState`                                    | Succeeded with nothing: why                                                         | plain text                 | Lists, Categories, About, raw records                  |
+| `ErrorState`                                    | A plain message and "Try again"; on a 429, when to try again (`Retry-After`)        | `alert`                    | Every request, and a page that fails to load           |
+| `NotFoundState`                                 | Unknown address, slug or ID: an Advisory search and links to Categories and Latest  | `h1` "Not found", `search` | `NotFoundPage`                                         |
+| `PartialNotice`                                 | Names the parts that did not load and retries them; nothing when all or none failed | `status`                   | Latest and Following                                   |
+| `OutdatedNotice`                                | A refresh failed; the earlier data stays                                            | `status`                   | Lists, stat tiles, `QueryState`                        |
+| `QueryState`                                    | One query's loading, not found, error and outdated states around its data           | as above                   | Advisory, Product, Vendor, Category, Categories, About |
 
 The stat tiles have their own loading ("–") and "Unavailable" looks in the same space.
 
