@@ -20,6 +20,8 @@ import {
   ROUTES,
   SEVERITIES,
   SOURCE_SKIP_KINDS,
+  SSVC_EXPLOITATION_VALUES,
+  SSVC_TECHNICAL_IMPACT_VALUES,
   WATCH_ALL_KINDS,
 } from "@sti/core";
 import { sql } from "drizzle-orm";
@@ -242,6 +244,8 @@ export const advisories = pgTable(
     description: text("description").notNull().default(""),
     cvssScore: numeric("cvss_score", { precision: 3, scale: 1 }),
     cvssVersion: text("cvss_version"),
+    /** The chosen score's vector (ADR-0044). */
+    cvssVector: text("cvss_vector"),
     severity: text("severity", { enum: SEVERITIES }).notNull().default("unscored"),
     /** Affected version ranges exactly as published (ADR-0011). */
     affected: jsonb("affected").notNull().default(sql`'[]'::jsonb`),
@@ -250,6 +254,10 @@ export const advisories = pgTable(
     firstSeenAt: tsz("first_seen_at").notNull().defaultNow(),
     /** Set only from CISA KEV (ADR-0007). */
     exploitedAt: tsz("exploited_at"),
+    /** KEV's `knownRansomwareCampaignUse`: true "Known", false "Unknown", null when not Exploited (ADR-0044). */
+    kevRansomwareUse: boolean("kev_ransomware_use"),
+    /** Some merged reference is typed Exploit (ADR-0047). */
+    hasExploitReference: boolean("has_exploit_reference").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -264,6 +272,51 @@ export const advisories = pgTable(
     index("advisories_text_search_idx").using(
       "gin",
       sql`to_tsvector('english', ${t.title} || ' ' || ${t.description})`,
+    ),
+  ],
+);
+
+/** The CWEs an Advisory is classified under, with the Sources that gave each (ADR-0044). */
+export const advisoryWeaknesses = pgTable(
+  "advisory_weaknesses",
+  {
+    advisoryId: integer("advisory_id")
+      .notNull()
+      .references(() => advisories.id, { onDelete: "cascade" }),
+    cweId: text("cwe_id").notNull(),
+    /** Source IDs, sorted. */
+    sources: jsonb("sources").notNull(),
+    /** CISA's Vulnrichment gave it. */
+    fromCisaAdp: boolean("from_cisa_adp").notNull().default(false),
+  },
+  (t) => [
+    primaryKey({ columns: [t.advisoryId, t.cweId] }),
+    check("advisory_weaknesses_cwe_id_check", sql`cwe_id ~ '^CWE-[0-9]{1,7}$'`),
+    // Weakness Categories filter by CWE (ADR-0041).
+    index("advisory_weaknesses_cwe_idx").on(t.cweId),
+  ],
+);
+
+/** CISA's SSVC decision on an Advisory, from Vulnrichment (ADR-0044). Never sets Exploited. */
+export const advisorySsvc = pgTable(
+  "advisory_ssvc",
+  {
+    advisoryId: integer("advisory_id")
+      .primaryKey()
+      .references(() => advisories.id, { onDelete: "cascade" }),
+    exploitation: text("exploitation", { enum: SSVC_EXPLOITATION_VALUES }),
+    automatable: boolean("automatable"),
+    technicalImpact: text("technical_impact", { enum: SSVC_TECHNICAL_IMPACT_VALUES }),
+    assessedAt: tsz("assessed_at"),
+  },
+  () => [
+    check(
+      "advisory_ssvc_exploitation_check",
+      sql`exploitation IS NULL OR ${oneOf("exploitation", SSVC_EXPLOITATION_VALUES)}`,
+    ),
+    check(
+      "advisory_ssvc_technical_impact_check",
+      sql`technical_impact IS NULL OR ${oneOf("technical_impact", SSVC_TECHNICAL_IMPACT_VALUES)}`,
     ),
   ],
 );

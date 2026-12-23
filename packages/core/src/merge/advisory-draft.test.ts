@@ -151,3 +151,30 @@ describe("fitAdvisoryDraftToLimits", () => {
     expect(fitAdvisoryDraftToLimits(valid())).toEqual(valid());
   });
 });
+
+describe("weaknesses and SSVC in a draft (ADR-0044)", () => {
+  test("refuses an unknown SSVC value or a malformed CWE ID", () => {
+    const ssvc = {
+      exploitation: "maybe",
+      automatable: null,
+      technicalImpact: null,
+      assessedAt: null,
+    };
+    expect(() => checkAdvisoryDraft({ ...valid(), ssvc }, "osv")).toThrow(
+      InvalidAdvisoryDraftError,
+    );
+    expect(() =>
+      checkAdvisoryDraft({ ...valid(), weaknesses: [{ cweId: "NVD-CWE-Other" }] }, "osv"),
+    ).toThrow(InvalidAdvisoryDraftError);
+  });
+
+  test("fitting drops malformed CWE IDs and duplicates", () => {
+    const draft = aDraft("nvd")
+      .withWeaknesses("CWE-79", "CWE-79", "nope", { cweId: "CWE-79", fromCisaAdp: true })
+      .buildDraft();
+    expect(fitAdvisoryDraftToLimits(draft).weaknesses).toEqual([
+      { cweId: "CWE-79" },
+      { cweId: "CWE-79", fromCisaAdp: true },
+    ]);
+  });
+});

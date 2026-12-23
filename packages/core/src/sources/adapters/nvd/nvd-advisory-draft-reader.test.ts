@@ -22,6 +22,11 @@ describe("nvdAdvisoryDraftReader", () => {
     }
   });
 
+  test("reads CWE IDs and drops NVD-CWE-Other", () => {
+    expect(reader.read(record(page.vulnerabilities[0]))?.weaknesses).toEqual([{ cweId: "CWE-89" }]);
+    expect(reader.read(record(page.vulnerabilities[1]))?.weaknesses).toEqual([]);
+  });
+
   test("reads scores, vulnerable CPEs and UTC dates", () => {
     const draft = reader.read(record(page.vulnerabilities[0]));
     expect(draft?.scores.length).toBeGreaterThan(0);

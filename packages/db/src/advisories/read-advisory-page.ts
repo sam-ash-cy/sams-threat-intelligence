@@ -18,6 +18,8 @@ import type { Database } from "../open-db.ts";
 import {
   advisories,
   advisoryProducts,
+  advisorySsvc,
+  advisoryWeaknesses,
   aliases,
   identifiers,
   products,
@@ -42,7 +44,7 @@ export async function readAdvisoryPage(
   const advisory = await findAdvisory(db, idOrAlias);
   if (advisory === null) return null;
 
-  const [aliasRows, productRows, recordRows] = await Promise.all([
+  const [aliasRows, productRows, recordRows, weaknessRows, ssvcRows] = await Promise.all([
     db
       .select({ id: aliases.alias, kind: aliases.kind })
       .from(aliases)
@@ -62,7 +64,10 @@ export async function readAdvisoryPage(
       .where(eq(advisoryProducts.advisoryId, advisory.id))
       .orderBy(asc(advisoryProducts.tier), asc(products.name)),
     readLinkedRecords(db, advisory.id),
+    db.select().from(advisoryWeaknesses).where(eq(advisoryWeaknesses.advisoryId, advisory.id)),
+    db.select().from(advisorySsvc).where(eq(advisorySsvc.advisoryId, advisory.id)),
   ]);
+  const ssvc = ssvcRows[0];
 
   const readers = new Map(sources.readers.map((r) => [r.sourceId, r]));
   const scores: AdvisoryPageResponse["scores"] = [];
@@ -89,6 +94,26 @@ export async function readAdvisoryPage(
     modifiedAt: advisory.modifiedAt,
     firstSeenAt: advisory.firstSeenAt,
     exploitedAt: advisory.exploitedAt,
+    knownRansomwareUse: advisory.kevRansomwareUse,
+    cvssVector: advisory.cvssVector,
+    // Sorted by CWE number, as the merge sorts them.
+    weaknesses: weaknessRows
+      .map((w) => ({
+        cweId: w.cweId,
+        sources: w.sources as string[],
+        fromCisaAdp: w.fromCisaAdp,
+      }))
+      .sort((a, b) => Number(a.cweId.slice(4)) - Number(b.cweId.slice(4))),
+    ssvc:
+      ssvc === undefined
+        ? null
+        : {
+            exploitation: ssvc.exploitation,
+            automatable: ssvc.automatable,
+            technicalImpact: ssvc.technicalImpact,
+            assessedAt: ssvc.assessedAt,
+          },
+    hasExploitReference: advisory.hasExploitReference,
     scores,
     affected: (
       advisory.affected as { sourceId: string; identifier: Identifier; versions: unknown }[]

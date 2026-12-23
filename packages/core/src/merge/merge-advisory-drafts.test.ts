@@ -527,3 +527,69 @@ describe("Exploited only while in the latest KEV catalog", () => {
     expect(advisory?.exploitedAt?.toISOString() ?? null).toBe(expected);
   });
 });
+
+describe("weaknesses, vector, SSVC and ransomware use (ADR-0044)", () => {
+  const cve = "CVE-2024-4577";
+
+  test("keeps every CWE once, with the Sources that gave it and CISA's credit, sorted by number", () => {
+    const result = only([
+      aDraft("nvd").withAliases(cve).withWeaknesses("CWE-89", "CWE-100").build(),
+      aDraft("github").withAliases(cve).withWeaknesses("CWE-89").build(),
+      aDraft("cve-record")
+        .withAliases(cve)
+        .withWeaknesses({ cweId: "CWE-79", fromCisaAdp: true })
+        .build(),
+    ]);
+    expect(result.weaknesses).toEqual([
+      { cweId: "CWE-79", sources: ["cve-list"], fromCisaAdp: true },
+      { cweId: "CWE-89", sources: ["github-advisories", "nvd"], fromCisaAdp: false },
+      { cweId: "CWE-100", sources: ["nvd"], fromCisaAdp: false },
+    ]);
+  });
+
+  test("the vector is the chosen score's", () => {
+    const result = only([
+      aDraft("osv").withAliases(cve).scored("3.1", 5, { vector: "CVSS:3.1/AV:L" }).build(),
+      aDraft("nvd").withAliases(cve).scored("3.1", 9.8, { vector: "CVSS:3.1/AV:N" }).build(),
+    ]);
+    expect(result.cvssScore).toBe(9.8);
+    expect(result.cvssVector).toBe("CVSS:3.1/AV:N");
+    expect(only([aDraft("nvd").withAliases(cve).build()]).cvssVector).toBeNull();
+  });
+
+  test("SSVC comes only from the CVE record and never marks it Exploited", () => {
+    const fromCve = only([
+      aDraft("cve-record").withAliases(cve).withSsvc({ exploitation: "active" }).build(),
+    ]);
+    expect(fromCve.ssvc?.exploitation).toBe("active");
+    expect(fromCve.exploitedAt).toBeNull();
+    const fromOther = only([
+      aDraft("osv").withAliases(cve).withSsvc({ exploitation: "active" }).build(),
+    ]);
+    expect(fromOther.ssvc).toBeNull();
+  });
+
+  test("ransomware use comes only from a KEV record that still counts", () => {
+    const kev = () => aDraft("kev").withAliases(cve).exploited("2024-06-12T00:00:00Z");
+    expect(only([kev().ransomwareUse(true).build()]).knownRansomwareUse).toBe(true);
+    expect(only([kev().ransomwareUse(false).build()]).knownRansomwareUse).toBe(false);
+    expect(only([kev().build()]).knownRansomwareUse).toBeNull();
+    const dropped = mergeAdvisoryDrafts([kev().ransomwareUse(true).build()], {
+      exploitedCveIds: new Set(),
+    }).advisories[0];
+    expect(dropped?.knownRansomwareUse).toBeNull();
+    const osv = aDraft("osv").withAliases(cve).ransomwareUse(true).build();
+    expect(only([osv]).knownRansomwareUse).toBeNull();
+  });
+
+  test("has an Exploit reference when any merged reference is typed Exploit", () => {
+    const url = "https://example.com/poc";
+    expect(
+      only([aDraft("nvd").withAliases(cve).withReferences({ url, type: "exploit" }).build()])
+        .hasExploitReference,
+    ).toBe(true);
+    expect(
+      only([aDraft("nvd").withAliases(cve).withReferences(url).build()]).hasExploitReference,
+    ).toBe(false);
+  });
+});

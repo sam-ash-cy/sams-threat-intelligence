@@ -91,7 +91,7 @@ The version or vendor instruction that a Source says resolves an Advisory. Never
 _Avoid_: Patch (a Patch is a reference type, ADR-0033), solution
 
 **Weakness**:
-The CWE type an Advisory is classified under (ADR-0044). Planned.
+The CWE type an Advisory is classified under (ADR-0044).
 _Avoid_: Vulnerability type, category
 
 **Fix-first tier**:

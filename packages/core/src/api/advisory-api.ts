@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { SEVERITIES } from "../domain/advisory.ts";
 import { MATCH_TIERS } from "../domain/identifier.ts";
-import { CVSS_VERSIONS } from "../merge/advisory-draft.ts";
+import {
+  CVSS_VERSIONS,
+  SSVC_EXPLOITATION_VALUES,
+  SSVC_TECHNICAL_IMPACT_VALUES,
+} from "../merge/advisory-draft.ts";
 import { REFERENCE_TYPES } from "../merge/advisory-reference.ts";
 import {
   commaList,
@@ -101,6 +105,25 @@ export const advisoryPageResponseSchema = z.object({
   modifiedAt: isoDateTime.nullable(),
   firstSeenAt: isoDateTime,
   exploitedAt: isoDateTime.nullable(),
+  /** KEV's ransomware flag: true "Known", false "Unknown", null when not in KEV (ADR-0044). */
+  knownRansomwareUse: z.boolean().nullable(),
+  /** The chosen score's vector (ADR-0044). */
+  cvssVector: z.string().nullable(),
+  /** The CWEs it is classified under, with the Sources that gave each (ADR-0044). */
+  weaknesses: z.array(
+    z.object({ cweId: z.string(), sources: z.array(z.string()), fromCisaAdp: z.boolean() }),
+  ),
+  /** CISA's SSVC decision from Vulnrichment; null when CISA gave none. Not KEV (ADR-0044). */
+  ssvc: z
+    .object({
+      exploitation: z.enum(SSVC_EXPLOITATION_VALUES).nullable(),
+      automatable: z.boolean().nullable(),
+      technicalImpact: z.enum(SSVC_TECHNICAL_IMPACT_VALUES).nullable(),
+      assessedAt: isoDateTime.nullable(),
+    })
+    .nullable(),
+  /** Some reference is typed Exploit: a link, not exploitation in the wild (ADR-0047). */
+  hasExploitReference: z.boolean(),
   /** Every Source's CVSS scores; `cvssScore` above is the one chosen (ADR-0026). */
   scores: z.array(
     z.object({

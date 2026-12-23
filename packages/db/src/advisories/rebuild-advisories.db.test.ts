@@ -98,6 +98,11 @@ async function snapshot() {
       .from(schema.sourceRecords)
       .orderBy(asc(schema.sourceRecords.id)),
     conflicts: await db.select().from(schema.mergeConflicts).orderBy(asc(schema.mergeConflicts.id)),
+    weaknesses: await db
+      .select()
+      .from(schema.advisoryWeaknesses)
+      .orderBy(asc(schema.advisoryWeaknesses.advisoryId), asc(schema.advisoryWeaknesses.cweId)),
+    ssvc: await db.select().from(schema.advisorySsvc).orderBy(asc(schema.advisorySsvc.advisoryId)),
   };
 }
 
@@ -246,6 +251,105 @@ describe("rebuilding from recorded CVE List, NVD, KEV, GitHub and OSV records", 
     expect(again.advisories).toEqual({ created: 0, updated: 0, deleted: 0, unchanged: 4 });
     expect(again.matches).toEqual({ added: 0, removed: 0, changed: 0, unchanged: 3 });
     expect(await snapshot()).toEqual(before);
+  });
+});
+
+describe("enrichment from stored records (ADR-0044, ADR-0047)", () => {
+  type CveRecord = { containers: Record<string, unknown> & { cna: Record<string, unknown> } };
+  type NvdRecord = { cve: Record<string, unknown> };
+  const cwe = (cweId: string) => [{ descriptions: [{ type: "CWE", cweId, lang: "en" }] }];
+  const cisaAdp = {
+    providerMetadata: { shortName: "CISA-ADP" },
+    problemTypes: cwe("CWE-78"),
+    metrics: [
+      {
+        other: {
+          type: "ssvc",
+          content: {
+            timestamp: "2024-06-10T00:00:00Z",
+            options: [
+              { Exploitation: "active" },
+              { Automatable: "yes" },
+              { "Technical Impact": "total" },
+            ],
+          },
+        },
+      },
+    ],
+  };
+
+  async function storeEnriched(withEnrichment: boolean, fetchedAt = NOW) {
+    const cve = (await readAdvisoryFixture("cve-list-CVE-2024-4577.json")) as CveRecord;
+    const nvd = (await readAdvisoryFixture("nvd-CVE-2024-4577.json")) as NvdRecord;
+    const enriched = withEnrichment
+      ? {
+          ...cve,
+          containers: {
+            cna: { ...cve.containers.cna, problemTypes: cwe("CWE-78") },
+            adp: [cisaAdp],
+          },
+        }
+      : cve;
+    const nvdWeaknesses = withEnrichment
+      ? [
+          {
+            source: "nvd@nist.gov",
+            type: "Primary",
+            description: [{ lang: "en", value: "CWE-78" }],
+          },
+        ]
+      : [];
+    await store("cve-list", "CVE-2024-4577", enriched, fetchedAt);
+    await store(
+      "nvd",
+      "CVE-2024-4577",
+      { cve: { ...nvd.cve, weaknesses: nvdWeaknesses } },
+      fetchedAt,
+    );
+    await storeFixture("cisa-kev", "CVE-2024-4577", fetchedAt);
+    await storeKevList(["CVE-2024-4577"], fetchedAt);
+  }
+
+  test("stores CWE, vector, SSVC and ransomware use, and a second rebuild changes nothing", async () => {
+    await storeEnriched(true);
+    await rebuild();
+    const php = await advisory("CVE-2024-4577");
+    expect(php).toMatchObject({
+      cvssVector: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      kevRansomwareUse: true,
+      hasExploitReference: false,
+    });
+    const before = await snapshot();
+    expect(before.weaknesses).toEqual([
+      {
+        advisoryId: php?.id as number,
+        cweId: "CWE-78",
+        sources: ["cve-list", "nvd"],
+        fromCisaAdp: true,
+      },
+    ]);
+    expect(before.ssvc).toEqual([
+      {
+        advisoryId: php?.id as number,
+        exploitation: "active",
+        automatable: true,
+        technicalImpact: "total",
+        assessedAt: new Date("2024-06-10T00:00:00Z"),
+      },
+    ]);
+    const again = await rebuild(fixtureAdvisoryDraftReaders, LATER);
+    expect(again.advisories).toMatchObject({ updated: 0, unchanged: 1 });
+    expect(await snapshot()).toEqual(before);
+  });
+
+  test("a record that loses its CWE and SSVC loses them on the Advisory too", async () => {
+    await storeEnriched(true);
+    await rebuild();
+    await storeEnriched(false, LATER);
+    await rebuild(fixtureAdvisoryDraftReaders, LATER);
+    const after = await snapshot();
+    expect(after.weaknesses).toEqual([]);
+    expect(after.ssvc).toEqual([]);
   });
 });
 
