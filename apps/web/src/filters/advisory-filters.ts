@@ -35,12 +35,17 @@ export function selectedSeverities(filters: AdvisoryFilters): Severity[] {
 }
 
 /**
- * The `/api/advisories` query for these filters. `products` (a Visitor's Follows,
- * or the page's own Product) narrows the list further.
+ * The `/api/advisories` query for these filters. `products` and `vendors` (a
+ * Visitor's Follows, or the page's own Product or Vendor) narrow the list
+ * further; an Advisory of either counts. A Product picked in the filters wins.
  */
 export function advisoryListParams(
   filters: AdvisoryFilters,
-  { products = [], now = Date.now() }: { products?: readonly string[]; now?: number } = {},
+  {
+    products = [],
+    vendors = [],
+    now = Date.now(),
+  }: { products?: readonly string[]; vendors?: readonly string[]; now?: number } = {},
 ): URLSearchParams {
   const params = new URLSearchParams();
   const severities = selectedSeverities(filters);
@@ -59,6 +64,7 @@ export function advisoryListParams(
   if (filters.category) params.set("category", filters.category);
   const productList = filters.product ? [filters.product] : products;
   if (productList.length > 0) params.set("product", productList.join(","));
+  if (!filters.product && vendors.length > 0) params.set("vendor", vendors.join(","));
   if (filters.source) params.set("source", filters.source);
   if (filters.q) params.set("q", filters.q);
   if (filters.possible) params.set("possible", "true");

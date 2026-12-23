@@ -38,7 +38,7 @@ describe("the Vendor page", () => {
       "/products/windows",
     );
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
-    expect(app.requests.some((r) => r.includes("product=edge,windows"))).toBe(true);
+    expect(app.requests).toContain("/api/advisories?vendor=microsoft");
   });
 
   test("can be followed", async () => {

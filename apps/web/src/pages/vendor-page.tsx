@@ -15,8 +15,6 @@ import { PageTabs } from "../ui/page-tabs.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/vendors/$slug");
-/** The API takes at most 200 Products in one list request (ADR-0029). */
-const MAX_PRODUCTS = 200;
 
 /**
  * `/vendors/:slug`: a Vendor's text, links and Products, with the Advisories
@@ -35,8 +33,6 @@ export function VendorPage() {
     return <ErrorState what="this Vendor" error={vendor.error} onRetry={() => vendor.refetch()} />;
 
   const v = vendor.data;
-  // shortcut: lists only the first 200 Products' Advisories; a vendor= API filter lifts it.
-  const productSlugs = v.products.slice(0, MAX_PRODUCTS).map((p) => p.slug);
   return (
     <div className="space-y-4">
       <Breadcrumbs items={[{ label: "Latest", link: { to: "/" } }, { label: v.name }]} />
@@ -91,7 +87,7 @@ export function VendorPage() {
                 <AdvisoryList
                   params={advisoryListParams(
                     { ...filters, product: undefined },
-                    { products: productSlugs },
+                    { vendors: [v.slug] },
                   )}
                   empty={`No Advisories for ${v.name}'s Products match these filters.`}
                 />
@@ -100,7 +96,7 @@ export function VendorPage() {
           )}
           {tab === "bulletins" && (
             <BulletinList
-              params={new URLSearchParams({ product: productSlugs.join(",") })}
+              params={new URLSearchParams({ vendor: v.slug })}
               empty={`No Bulletins from ${v.name}'s Products yet.`}
             />
           )}

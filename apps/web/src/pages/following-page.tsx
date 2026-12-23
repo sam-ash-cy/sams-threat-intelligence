@@ -12,7 +12,7 @@ import { Button } from "../ui/button.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { IconButton } from "../ui/icon-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
-import { EmptyState, ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { EmptyState } from "../ui/page-states.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 const route = getRouteApi("/following");
@@ -37,11 +37,6 @@ export function FollowingPage() {
   const untracked = (slug: string) =>
     names.data !== undefined && firstSlugs.includes(slug) && !nameOf.has(slug);
   const untrackedVendor = (slug: string) => vendors.data !== undefined && !vendorNameOf.has(slug);
-  // A followed Vendor means its Products as they are now, so ones added later count too.
-  const allSlugs = [
-    ...new Set([...slugs, ...(vendors.data?.items.flatMap((v) => v.productSlugs) ?? [])]),
-  ];
-  const watched = allSlugs.slice(0, MAX_PRODUCTS);
   const total = slugs.length + followed.vendors.length;
   const [message, setMessage] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -148,7 +143,7 @@ export function FollowingPage() {
           />
         </div>
         {message && <p role="status">{message}</p>}
-        {allSlugs.length > MAX_PRODUCTS && (
+        {slugs.length > MAX_PRODUCTS && (
           <p role="status">Showing Advisories for the first {MAX_PRODUCTS} followed Products.</p>
         )}
       </section>
@@ -157,21 +152,12 @@ export function FollowingPage() {
           You are not following anything yet. Open a Product or Vendor and press Follow, or import a
           list.
         </EmptyState>
-      ) : followed.vendors.length > 0 && vendors.isPending ? (
-        <SkeletonRows count={4} />
-      ) : vendors.isError ? (
-        <ErrorState
-          what="the Vendors you follow"
-          error={vendors.error}
-          onRetry={() => vendors.refetch()}
-        />
-      ) : watched.length === 0 ? (
-        <EmptyState>The Vendors you follow have no Products in the Catalog yet.</EmptyState>
       ) : (
+        // A followed Vendor means every Product it has, also ones added later (`vendor=`, ADR-0060).
         <AdvisoryFeedView
           filters={filters}
           onFiltersChange={(search) => navigate({ search })}
-          products={watched}
+          following={{ products: firstSlugs, vendors: followed.vendors }}
         />
       )}
     </div>

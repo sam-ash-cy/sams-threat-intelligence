@@ -50,20 +50,21 @@ describe("Following", () => {
     expect(app.queryByText("(no longer tracked)", { exact: false })).toBeNull();
   });
 
-  test("a followed Vendor brings in every Product it has, in one Advisory request", async () => {
+  test("a followed Vendor is asked for by slug, so its later Products count too", async () => {
     follow("vendors", "microsoft");
     followProduct("php");
     const app = renderAppAt("/following", api);
     expect(await app.findByRole("link", { name: "Microsoft (Vendor)" })).toBeTruthy();
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/vendors?slug=microsoft");
-    expect(app.requests).toContain("/api/advisories?product=php,edge,windows");
+    expect(app.requests).toContain("/api/advisories?product=php&vendor=microsoft");
+    expect(app.requests).toContain("/api/stats?product=php&vendor=microsoft");
     expect(app.requests.filter((r) => r.startsWith("/api/advisories"))).toHaveLength(1);
     act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow microsoft" })));
     expect(app.queryByRole("link", { name: "Microsoft (Vendor)" })).toBeNull();
   });
 
-  test("says so, with a retry, when the followed Vendors cannot be read", async () => {
+  test("still lists a followed Vendor's Advisories when its name cannot be read", async () => {
     follow("vendors", "microsoft");
     const app = renderAppAt("/following", {
       ...api,
@@ -72,7 +73,8 @@ describe("Following", () => {
         { status: 500 },
       ),
     });
-    expect(await app.findByRole("button", { name: /Retry|Try again/i })).toBeTruthy();
+    expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
+    expect(app.requests).toContain("/api/advisories?vendor=microsoft");
   });
 
   test("a file that is not an export is refused with a message", async () => {

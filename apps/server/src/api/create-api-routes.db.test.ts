@@ -221,6 +221,10 @@ describe("GET /api/advisories filters", () => {
     ["?product=elementor", []],
     ["?product=elementor&possible=true", ["S-2", "S-3"]],
     ["?category=cms&product=php", []],
+    ["?vendor=php-group,drupal", ["CVE-2024-4577", "S-4"]],
+    ["?vendor=laravel", ["CVE-2021-21263"]],
+    ["?product=php&vendor=drupal", ["CVE-2024-4577", "S-4"]],
+    ["?vendor=no-such-vendor", []],
     ["?source=nvd", ["CVE-2024-4577"]],
     ["?publishedFrom=2026-12-06&publishedTo=2026-12-31", ["S-2", "S-1"]],
     ["?publishedFrom=2026-12-10&publishedTo=2026-12-10", ["S-2", "S-1"]],
@@ -278,6 +282,7 @@ describe("GET /api/advisories refuses invalid queries without echoing them", () 
     ["?severity=<script>", ["severity"]],
     ["?exploited=maybe", ["exploited"]],
     ["?product=<script>", ["product"]],
+    ["?vendor=<script>", ["vendor"]],
     ["?category=Not%20a%20slug", ["category"]],
     ["?source=%3Cscript%3E", ["source"]],
     ["?publishedFrom=last-week", ["publishedFrom"]],
@@ -406,6 +411,8 @@ describe("GET /api/bulletins", () => {
     const titles = async (q: string) =>
       ((await get(`/api/bulletins${q}`)).body as BulletinListResponse).items.map((b) => b.title);
     expect(await titles("?product=wordpress")).toEqual(["Undated"]);
+    expect(await titles("?vendor=php-group")).toEqual(["PHP 8.4.2 released", "PHP 8.4.1 released"]);
+    expect(await titles("?product=wordpress&vendor=php-group")).toHaveLength(3);
     expect(await titles("?category=languages-runtimes")).toEqual([
       "PHP 8.4.2 released",
       "PHP 8.4.1 released",
@@ -673,6 +680,14 @@ describe("GET /api/stats", () => {
 
   test("refuses invalid queries", async () => {
     expect((await get("/api/stats?product=Not%20A%20Slug")).status).toBe(400);
+    expect((await get("/api/stats?vendor=Not%20A%20Slug")).status).toBe(400);
+  });
+
+  test("counts a Vendor's Products like those Products (ADR-0060)", async () => {
+    const byVendor = statsResponseSchema.parse((await get("/api/stats?vendor=php-group")).body);
+    const byProduct = statsResponseSchema.parse((await get("/api/stats?product=php")).body);
+    expect(byVendor.newAdvisories).toEqual(byProduct.newAdvisories);
+    expect(byVendor.bulletins).toEqual(byProduct.bulletins);
   });
 });
 
