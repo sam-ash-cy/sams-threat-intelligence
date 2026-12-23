@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { isRateLimited, RATE_LIMITED_MESSAGE } from "../api/read-api.ts";
+import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 
 /** Skeleton rows at the real row height, so nothing jumps when data arrives (ADR-0016). */
 export function SkeletonRows({ count = 8 }: { count?: number }) {
@@ -39,7 +39,7 @@ export function ErrorState({
 }) {
   return (
     <div role="alert" className="rounded-control border border-border p-6 text-center">
-      <p>{isRateLimited(error) ? RATE_LIMITED_MESSAGE : `Could not load ${what}.`}</p>
+      <p>{isRateLimited(error) ? rateLimitedMessage(error) : `Could not load ${what}.`}</p>
       {onRetry && (
         <button
           type="button"

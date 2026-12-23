@@ -18,13 +18,15 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  *   GET anything else the built website (ADR-0016), from `websiteDir`
  *
  * `rateLimit` caps /api requests per client IP; tests pass their own.
+ * `syncIntervalMinutes` is the schedule's default, for /api/sources' freshness.
  */
 export function createApp(
   db: Database,
   {
     websiteDir = builtWebsiteDir,
     rateLimit = { requestsPerMinute: 300 },
-  }: { websiteDir?: string; rateLimit?: RateLimitSettings } = {},
+    syncIntervalMinutes = 60,
+  }: { websiteDir?: string; rateLimit?: RateLimitSettings; syncIntervalMinutes?: number } = {},
 ) {
   const app = new Hono();
 
@@ -51,7 +53,10 @@ export function createApp(
     return c.text("ok");
   });
 
-  app.route("/api", createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit));
+  app.route(
+    "/api",
+    createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit, syncIntervalMinutes),
+  );
 
   serveWebsite(app, websiteDir);
 

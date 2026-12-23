@@ -65,5 +65,6 @@ export * from "./sources/source-fetch-error.ts";
 export * from "./sources/source-rate-limiter.ts";
 export * from "./sources/source-terms.ts";
 export * from "./sources/sources-covering-product.ts";
+export * from "./sources/summarize-source-freshness.ts";
 export * from "./sources/summarize-sync-error.ts";
 export * from "./sources/sync-clock.ts";

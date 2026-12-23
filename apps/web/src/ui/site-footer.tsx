@@ -1,32 +1,58 @@
+import { NVD_NOTICE, type SourceListResponse } from "@sti/core";
 import { Link } from "@tanstack/react-router";
 import { useSources } from "../api/api-queries.ts";
 import { RelativeTime } from "./relative-time.tsx";
 
-/** When data was last synced, and the NVD notice its terms ask for (ADR-0014, ADR-0016). */
+/**
+ * What the site is, the links, the NVD notice its terms ask for (ADR-0014) and
+ * the one freshness line, judged by the server (ADR-0057).
+ */
 export function SiteFooter() {
   const sources = useSources();
-  const lastSync = (sources.data?.items ?? [])
-    .map((s) => s.lastSuccessAt)
-    .filter((d): d is Date => d !== null)
-    .sort((a, b) => b.getTime() - a.getTime())[0];
-  // shortcut: no stale-data banner; add it once /api/sources returns each Source's Sync interval.
   return (
     <footer className="mx-auto mt-12 max-w-page space-y-1 border-hairline border-t px-4 py-6 text-text-secondary text-xs">
-      <p>
-        {/* Say nothing while loading or after a failed request, not a false "Not synced yet". */}
-        {sources.data &&
-          (lastSync ? (
-            <>
-              Last synced <RelativeTime iso={lastSync.toISOString()} />.
-            </>
-          ) : (
-            "Not synced yet."
-          ))}{" "}
-        <Link to="/about" className="text-accent">
+      <p>Published vulnerability information for a curated Catalog of Products.</p>
+      {/* Say nothing while loading or after a failed request, not a false "Not synced yet". */}
+      {sources.data && (
+        <p>
+          <FreshnessLine sources={sources.data} />
+        </p>
+      )}
+      <p className="flex gap-3">
+        <Link to="/about" className="inline-flex min-h-target items-center text-accent">
+          About
+        </Link>
+        <Link
+          to="/about"
+          hash="sources"
+          className="inline-flex min-h-target items-center text-accent"
+        >
           Sources and terms
         </Link>
       </p>
-      <p>This product uses the NVD API but is not endorsed or certified by the NVD.</p>
+      <p>{NVD_NOTICE}</p>
     </footer>
+  );
+}
+
+/** The newest success is never shown as proof that every Source is current. */
+function FreshnessLine({
+  sources: { items, freshness, sourcesBehind },
+}: {
+  sources: SourceListResponse;
+}) {
+  const newest = items
+    .flatMap((s) => (s.lastSuccessAt === null ? [] : [s.lastSuccessAt]))
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+  if (newest === undefined) return <>Not synced yet.</>;
+  return (
+    <>
+      Last synced <RelativeTime iso={newest.toISOString()} />.{" "}
+      {freshness === "current" && "No Sources are behind."}
+      {freshness === "stale" && "Data may be out of date."}
+      {freshness === "partial" &&
+        `${sourcesBehind} ${sourcesBehind === 1 ? "Source is" : "Sources are"} behind.`}
+      {freshness === "unknown" && "Freshness unknown."}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import "../test/register-dom.ts";
 import { expect, test } from "bun:test";
+import { within } from "@testing-library/react";
 import { sourcesWire } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
@@ -13,5 +14,6 @@ test("About lists every Source with its terms, and the NVD notice", async () => 
   expect(terms.getAttribute("rel")).toBe("noopener noreferrer");
   expect(app.getByRole("heading", { name: "NVD notice" })).toBeTruthy();
   expect(app.getByText(/Terms: needs review on 2026-12-20/)).toBeTruthy();
-  expect(app.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("page");
+  const header = within(app.getByRole("navigation", { name: "Main" }));
+  expect(header.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("page");
 });

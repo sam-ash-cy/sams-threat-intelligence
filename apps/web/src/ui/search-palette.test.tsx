@@ -51,4 +51,15 @@ describe("the header search", () => {
     fireEvent.keyDown(document.body, { key: "/" });
     expect(await app.findByPlaceholderText("Product, Category or CVE ID…")).toBeTruthy();
   });
+
+  test("a 429 says how long to wait", async () => {
+    const tooMany = Response.json(
+      { error: { code: "rate-limited", message: "Too many requests." } },
+      { status: 429, headers: { "retry-after": "30" } },
+    );
+    const app = renderAppAt("/about", { ...api, "/api/search": tooMany });
+    fireEvent.click(await app.findByRole("button", { name: /Search/ }));
+    typeInto(await app.findByPlaceholderText("Product, Category or CVE ID…"), "php");
+    expect(await app.findByText("Too many requests, try again in 30 seconds.")).toBeTruthy();
+  });
 });
