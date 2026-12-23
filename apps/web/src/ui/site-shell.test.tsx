@@ -84,6 +84,41 @@ describe("phone menu drawer", () => {
   });
 });
 
+const tooMany = () =>
+  Response.json(
+    { error: { code: "rate-limited", message: "Too many requests." } },
+    { status: 429, headers: { "retry-after": "30" } },
+  );
+
+describe("failed filter lists", () => {
+  test("say so with a retry, not an empty list", async () => {
+    const app = renderAppAt("/", {
+      ...api,
+      "/api/categories": { not: "the contract" },
+      "/api/sources": { not: "the contract" },
+    });
+    const filters = within(await app.findByRole("complementary", { name: "Filters" }));
+    await waitFor(() => expect(filters.getAllByRole("alert")).toHaveLength(2));
+    expect(filters.queryByRole("combobox")).toBeNull();
+    const before = app.requests.filter((r) => r === "/api/sources").length;
+    for (const button of filters.getAllByRole("button", { name: "Try again" })) {
+      fireEvent.click(button);
+    }
+    await waitFor(() =>
+      expect(app.requests.filter((r) => r === "/api/sources").length).toBeGreaterThan(before),
+    );
+  });
+
+  test("the Categories menu says how long a 429 asks to wait", async () => {
+    const app = renderAppAt("/about", { ...api, "/api/categories": tooMany() });
+    fireEvent.click(await app.findByRole("button", { name: "Menu" }));
+    const drawer = within(await app.findByRole("dialog", { name: "Menu" }));
+    const alert = await drawer.findByRole("alert");
+    expect(alert.textContent).toContain("try again in 30 seconds");
+    expect(drawer.getByRole("button", { name: "Try again" })).toBeTruthy();
+  });
+});
+
 describe("freshness", () => {
   test("no banner while every Source is current", async () => {
     const app = renderAppAt("/", api);

@@ -18,7 +18,8 @@ Status: Accepted. Refines ADR-0016's "States" and "Accessibility" sections, whic
 | Rate-limited     | HTTP 429 (ADR-0029)              | when to try again, from `Retry-After`                   |
 | Not found        | an unknown slug or ID            | links to search and Categories                          |
 | Partial          | some of a page's requests failed | what loaded, with a notice naming what is missing       |
-| Stale or unknown | freshness says so (ADR-0057)     | the quiet banner                                        |
+| Stale or partial | freshness says so (ADR-0057)     | the quiet banner                                        |
+| Unknown          | freshness is `unknown`           | the footer line only, no banner                         |
 
 - **A failed request is never shown as empty, zero or nothing.** A section whose data failed keeps its heading and shows its error.
 - All states are components in `page-states.tsx` (ADR-0056), used on every page.

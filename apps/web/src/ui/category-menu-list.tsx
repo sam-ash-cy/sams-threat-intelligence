@@ -3,9 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 import { useCategories } from "../api/api-queries.ts";
-import { isRateLimited, RATE_LIMITED_MESSAGE } from "../api/read-api.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { IconButton } from "./icon-button.tsx";
+import { ErrorState } from "./page-states.tsx";
 
 type CategoryItem = CategoryListResponse["items"][number];
 
@@ -68,10 +68,12 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
         className="mb-2 min-h-control w-full rounded-control border border-border bg-page px-2"
       />
       {categories.isPending && <p className="px-2 text-text-secondary">Loading…</p>}
-      {categories.isError && (
-        <p className="px-2 text-text-secondary">
-          {isRateLimited(categories.error) ? RATE_LIMITED_MESSAGE : "Could not load Categories."}
-        </p>
+      {categories.isError && !categories.data && (
+        <ErrorState
+          what="Categories"
+          error={categories.error}
+          onRetry={() => void categories.refetch()}
+        />
       )}
       <ul>
         {shown.map(({ category, children, held, open }) => (

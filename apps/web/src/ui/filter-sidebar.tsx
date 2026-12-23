@@ -10,6 +10,7 @@ import {
 } from "../filters/advisory-filters.ts";
 import { Checkbox } from "./checkbox.tsx";
 import { FilterGroup } from "./filter-group.tsx";
+import { ErrorState } from "./page-states.tsx";
 import { Select } from "./select.tsx";
 
 /**
@@ -73,37 +74,48 @@ export function FilterSidebar({
         ))}
       </FilterGroup>
 
-      {showCategory && (
+      {showCategory &&
+        (categories.isError && !categories.data ? (
+          <ErrorState
+            what="Categories"
+            error={categories.error}
+            onRetry={() => void categories.refetch()}
+          />
+        ) : (
+          <label className="block">
+            <span className="mb-1 block font-medium">Category</span>
+            <Select
+              value={filters.category ?? ""}
+              onChange={(event) => set({ category: event.target.value || undefined })}
+            >
+              <option value="">All Categories</option>
+              {categories.data?.items.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
+          </label>
+        ))}
+
+      {sources.isError && !sources.data ? (
+        <ErrorState what="Sources" error={sources.error} onRetry={() => void sources.refetch()} />
+      ) : (
         <label className="block">
-          <span className="mb-1 block font-medium">Category</span>
+          <span className="mb-1 block font-medium">Source</span>
           <Select
-            value={filters.category ?? ""}
-            onChange={(event) => set({ category: event.target.value || undefined })}
+            value={filters.source ?? ""}
+            onChange={(event) => set({ source: event.target.value || undefined })}
           >
-            <option value="">All Categories</option>
-            {categories.data?.items.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
+            <option value="">All Sources</option>
+            {sources.data?.items.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.attribution?.name ?? s.id}
               </option>
             ))}
           </Select>
         </label>
       )}
-
-      <label className="block">
-        <span className="mb-1 block font-medium">Source</span>
-        <Select
-          value={filters.source ?? ""}
-          onChange={(event) => set({ source: event.target.value || undefined })}
-        >
-          <option value="">All Sources</option>
-          {sources.data?.items.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.attribution?.name ?? s.id}
-            </option>
-          ))}
-        </Select>
-      </label>
 
       <Checkbox
         checked={filters.possible === true}
