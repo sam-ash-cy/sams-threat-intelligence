@@ -27,6 +27,8 @@ import {
   bigint,
   boolean,
   check,
+  date,
+  doublePrecision,
   index,
   integer,
   numeric,
@@ -381,6 +383,27 @@ export const mergeConflicts = pgTable("merge_conflicts", {
   firstDetectedAt: tsz("first_detected_at").notNull().defaultNow(),
   updatedAt: updatedAt(),
 });
+
+/**
+ * The latest EPSS score of each CVE (ADR-0044). Keyed by CVE ID, not by
+ * Advisory, so a score waits for its Advisory. FIRST keeps the history.
+ */
+export const epssScores = pgTable(
+  "epss_scores",
+  {
+    cveId: text("cve_id").primaryKey(),
+    /** Probability of exploitation in the next 30 days, 0 to 1. */
+    score: doublePrecision("score").notNull(),
+    /** Share of scored CVEs at or below this score, 0 to 1. */
+    percentile: doublePrecision("percentile").notNull(),
+    /** The day the file this came from scores. */
+    scoreDate: date("score_date", { mode: "string" }).notNull(),
+    modelVersion: text("model_version").notNull(),
+  },
+  () => [
+    check("epss_scores_range_check", sql`score BETWEEN 0 AND 1 AND percentile BETWEEN 0 AND 1`),
+  ],
+);
 
 /** A post from a Product's feed. Never has a severity (ADR-0012). */
 export const bulletins = pgTable(

@@ -141,6 +141,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
         </div>
 
         <aside className="space-y-4">
+          <ExploitPrediction epss={a.epss} />
           <Card as="section">
             <SectionHeading>Affects</SectionHeading>
             <ul className="space-y-1">
@@ -202,6 +203,32 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
         </aside>
       </div>
     </article>
+  );
+}
+
+const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
+
+/** A probability estimate, kept apart from severity and Exploited (ADR-0044). */
+function ExploitPrediction({ epss }: { epss: AdvisoryPageResponse["epss"] }) {
+  return (
+    <Card as="section">
+      <SectionHeading>Exploit prediction (EPSS)</SectionHeading>
+      {epss === null ? (
+        <p className="text-text-secondary">No data.</p>
+      ) : (
+        <>
+          <p>
+            <span className="font-semibold tabular-nums">{percent(epss.score)}</span> estimated
+            chance of exploitation in the next 30 days.
+          </p>
+          <p>Percentile: {percent(epss.percentile)} of scored CVEs are at or below this.</p>
+          <p className="text-text-secondary text-xs">
+            Scored {epss.scoreDate}, model {epss.modelVersion}. Source:{" "}
+            <ExternalLink href="https://www.first.org/epss/">FIRST EPSS</ExternalLink>
+          </p>
+        </>
+      )}
+    </Card>
   );
 }
 

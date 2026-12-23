@@ -101,6 +101,16 @@ export const advisoryPageResponseSchema = z.object({
   modifiedAt: isoDateTime.nullable(),
   firstSeenAt: isoDateTime,
   exploitedAt: isoDateTime.nullable(),
+  /** FIRST's latest EPSS estimate for its CVE (ADR-0044); null means no data, never zero. */
+  epss: z
+    .object({
+      cveId: z.string(),
+      score: z.number(),
+      percentile: z.number(),
+      scoreDate: z.iso.date(),
+      modelVersion: z.string(),
+    })
+    .nullable(),
   /** Every Source's CVSS scores; `cvssScore` above is the one chosen (ADR-0026). */
   scores: z.array(
     z.object({

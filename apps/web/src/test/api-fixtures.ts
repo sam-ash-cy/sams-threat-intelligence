@@ -140,6 +140,13 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
     modifiedAt: new Date("2026-12-10T00:00:00Z"),
     firstSeenAt: new Date("2026-12-02T06:00:00Z"),
     exploitedAt: new Date("2026-12-15T00:00:00Z"),
+    epss: {
+      cveId: "CVE-2026-00001",
+      score: 0.0475,
+      percentile: 0.9235,
+      scoreDate: "2026-12-18",
+      modelVersion: "v2026.06.15",
+    },
     scores: [],
     affected: [
       {

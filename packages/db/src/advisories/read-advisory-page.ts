@@ -13,12 +13,13 @@ import {
   parseAlias,
   type SourceAttribution,
 } from "@sti/core";
-import { asc, eq, or } from "drizzle-orm";
+import { asc, desc, eq, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
   advisoryProducts,
   aliases,
+  epssScores,
   identifiers,
   products,
   sourceRecords,
@@ -42,7 +43,7 @@ export async function readAdvisoryPage(
   const advisory = await findAdvisory(db, idOrAlias);
   if (advisory === null) return null;
 
-  const [aliasRows, productRows, recordRows] = await Promise.all([
+  const [aliasRows, productRows, recordRows, epssRows] = await Promise.all([
     db
       .select({ id: aliases.alias, kind: aliases.kind })
       .from(aliases)
@@ -62,6 +63,14 @@ export async function readAdvisoryPage(
       .where(eq(advisoryProducts.advisoryId, advisory.id))
       .orderBy(asc(advisoryProducts.tier), asc(products.name)),
     readLinkedRecords(db, advisory.id),
+    // An Advisory has one CVE; if it ever has more, the highest score is shown.
+    db
+      .select({ score: epssScores })
+      .from(aliases)
+      .innerJoin(epssScores, eq(epssScores.cveId, aliases.alias))
+      .where(eq(aliases.advisoryId, advisory.id))
+      .orderBy(desc(epssScores.score))
+      .limit(1),
   ]);
 
   const readers = new Map(sources.readers.map((r) => [r.sourceId, r]));
@@ -89,6 +98,7 @@ export async function readAdvisoryPage(
     modifiedAt: advisory.modifiedAt,
     firstSeenAt: advisory.firstSeenAt,
     exploitedAt: advisory.exploitedAt,
+    epss: epssRows[0]?.score ?? null,
     scores,
     affected: (
       advisory.affected as { sourceId: string; identifier: Identifier; versions: unknown }[]
