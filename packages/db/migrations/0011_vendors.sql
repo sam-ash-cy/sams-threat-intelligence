@@ -15,7 +15,8 @@ CREATE TABLE "vendors" (
 	"security_url" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "vendors_slug_unique" UNIQUE("slug")
+	CONSTRAINT "vendors_slug_unique" UNIQUE("slug"),
+	CONSTRAINT "vendors_name_unique" UNIQUE("name")
 );
 --> statement-breakpoint
 ALTER TABLE "products" ADD COLUMN "vendor_id" integer;--> statement-breakpoint

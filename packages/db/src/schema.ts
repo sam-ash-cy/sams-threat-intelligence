@@ -130,7 +130,8 @@ export const categoryRelated = pgTable(
 export const vendors = pgTable("vendors", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
+  /** Unique like a Category's, so an export always loads back. */
+  name: text("name").notNull().unique(),
   description: text("description"),
   /** https only, checked at import (ADR-0022). */
   website: text("website"),

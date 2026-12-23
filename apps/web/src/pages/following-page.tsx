@@ -12,7 +12,7 @@ import { Button } from "../ui/button.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { IconButton } from "../ui/icon-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
-import { EmptyState, SkeletonRows } from "../ui/page-states.tsx";
+import { EmptyState, ErrorState, SkeletonRows } from "../ui/page-states.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 const route = getRouteApi("/following");
@@ -159,6 +159,12 @@ export function FollowingPage() {
         </EmptyState>
       ) : followed.vendors.length > 0 && vendors.isPending ? (
         <SkeletonRows count={4} />
+      ) : vendors.isError ? (
+        <ErrorState
+          what="the Vendors you follow"
+          error={vendors.error}
+          onRetry={() => vendors.refetch()}
+        />
       ) : watched.length === 0 ? (
         <EmptyState>The Vendors you follow have no Products in the Catalog yet.</EmptyState>
       ) : (

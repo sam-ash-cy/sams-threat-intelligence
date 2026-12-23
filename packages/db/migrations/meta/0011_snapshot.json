@@ -1,5 +1,5 @@
 {
-  "id": "fe6edcaf-6962-4132-bc6b-2a43cae5401b",
+  "id": "380b3649-fef4-421d-94a7-eb186fb65b1b",
   "prevId": "759d9e2f-47a2-4ea9-80f6-101bf28f98a3",
   "version": "7",
   "dialect": "postgresql",
@@ -1906,6 +1906,13 @@
           "nullsNotDistinct": false,
           "columns": [
             "slug"
+          ]
+        },
+        "vendors_name_unique": {
+          "name": "vendors_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
           ]
         }
       },

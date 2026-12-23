@@ -63,6 +63,18 @@ describe("Following", () => {
     expect(app.queryByRole("link", { name: "Microsoft (Vendor)" })).toBeNull();
   });
 
+  test("says so, with a retry, when the followed Vendors cannot be read", async () => {
+    follow("vendors", "microsoft");
+    const app = renderAppAt("/following", {
+      ...api,
+      "/api/vendors": Response.json(
+        { error: { code: "internal", message: "Something went wrong." } },
+        { status: 500 },
+      ),
+    });
+    expect(await app.findByRole("button", { name: /Retry|Try again/i })).toBeTruthy();
+  });
+
   test("a file that is not an export is refused with a message", async () => {
     const app = renderAppAt("/following", api);
     const input = (await app.findByLabelText("Following file to import")) as HTMLInputElement;

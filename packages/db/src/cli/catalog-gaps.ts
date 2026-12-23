@@ -14,6 +14,9 @@ if (days < 1 || days > 3650) {
   process.exit(1);
 }
 const env = loadEnv(process.env);
+// Titles and names come from Source data: drop control characters so they cannot drive the terminal.
+// biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point
+const printable = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ");
 
 const handle = await openDb(dbConfigFromEnv(env));
 try {
@@ -29,7 +32,9 @@ try {
     console.log(`${gap.vendor.name} (${gap.vendor.slug}): ${gap.advisories.length} unmatched CVEs`);
     for (const a of gap.advisories) {
       const date = a.publishedAt?.toISOString().slice(0, 10) ?? "undated";
-      console.log(`  ${a.displayId}  ${date}  names ${a.products.join(", ")}  ${a.title}`);
+      console.log(
+        printable(`  ${a.displayId}  ${date}  names ${a.products.join(", ")}  ${a.title}`),
+      );
     }
   }
 } finally {

@@ -51,6 +51,10 @@ test("lists recent CVEs naming a known Vendor that matched none of its Products"
           .withSlug("fortios")
           .byVendor("fortinet")
           .withIdentifier(cpe("cpe:2.3:o:fortinet:fortios")),
+        aProduct()
+          .named("FortiGate cloud")
+          .withSlug("fortigate-cloud")
+          .withIdentifier(cpe("cpe:2.3:a:fortinet:fortigate_cloud")),
       )
       .build(),
   );
@@ -71,6 +75,13 @@ test("lists recent CVEs naming a known Vendor that matched none of its Products"
     daysAgo(1),
     [{ identifier: { kind: "cpe", cpe: "cpe:2.3:o:fortinet:fortios:7.2" }, versions: null }],
     "fortios",
+  );
+  // Matched to a Product with no Vendor: it may be Fortinet's, so not a gap either.
+  await addCve(
+    "CVE-2026-0006",
+    daysAgo(1),
+    [{ identifier: { kind: "cpe", cpe: "cpe:2.3:a:fortinet:fortigate_cloud:1" }, versions: null }],
+    "fortigate-cloud",
   );
   // Too old, unknown vendor, not a CVE: left out.
   await addCve("CVE-2025-0004", daysAgo(200), [fortiweb]);

@@ -1,5 +1,5 @@
 import { type Identifier, vendorNameKey, vendorsNamedInAffected } from "@sti/core";
-import { and, desc, eq, gte, inArray, isNotNull, like, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, like, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { advisories, advisoryProducts, products, vendorNames, vendors } from "../schema.ts";
 
@@ -18,11 +18,14 @@ export interface CatalogGap {
 }
 
 const ADVISORIES_PER_LOOKUP = 10_000;
+/** Stands for a matched Product with no Vendor: it may be any Vendor's, so it covers them all. */
+const NO_VENDOR = -1;
 
 /**
  * The Catalog's gaps (ADR-0060, ADR-0061): CVEs published since `since`
  * whose CPE vendor or CVE vendor belongs to a known Vendor, but which have no
- * exact or name Match to any of that Vendor's Products. Grouped by Vendor, by
+ * exact or name Match to any of that Vendor's Products, nor to a Product with
+ * no Vendor (whose maker is unknown, so it may be one). Grouped by Vendor, by
  * name; newest CVE first. A Vendor name never makes a Match; it only points
  * the Admin at a Product or Identifier to add.
  */
@@ -64,7 +67,7 @@ export async function findCatalogGaps(
         sql`(${advisories.affected} @> '[{"identifier":{"kind":"cpe"}}]' OR ${advisories.affected} @> '[{"identifier":{"kind":"cve-name"}}]')`,
       ),
     )
-    .orderBy(desc(advisories.publishedAt), desc(advisories.id));
+    .orderBy(sql`${advisories.publishedAt} DESC NULLS LAST`, desc(advisories.id));
 
   const matchedVendors = new Map<number, Set<number>>();
   for (let i = 0; i < rows.length; i += ADVISORIES_PER_LOOKUP) {
@@ -77,12 +80,11 @@ export async function findCatalogGaps(
         and(
           inArray(advisoryProducts.advisoryId, ids),
           inArray(advisoryProducts.tier, ["exact", "name"]),
-          isNotNull(products.vendorId),
         ),
       );
     for (const m of matches) {
       const set = matchedVendors.get(m.advisoryId) ?? new Set();
-      set.add(m.vendorId as number);
+      set.add(m.vendorId ?? NO_VENDOR);
       matchedVendors.set(m.advisoryId, set);
     }
   }
@@ -93,10 +95,12 @@ export async function findCatalogGaps(
   >();
   for (const row of rows) {
     const affected = (row.affected as { identifier: Identifier }[]) ?? [];
+    const matched = matchedVendors.get(row.id);
+    if (matched?.has(NO_VENDOR)) continue;
     const named = new Map<number, Set<string>>();
     for (const { vendor, product } of vendorsNamedInAffected(affected)) {
       const owner = vendorOf.get(`${vendor.kind}\u0000${vendorNameKey(vendor)}`);
-      if (owner === undefined || matchedVendors.get(row.id)?.has(owner.id)) continue;
+      if (owner === undefined || matched?.has(owner.id)) continue;
       const list = named.get(owner.id) ?? new Set();
       list.add(product);
       named.set(owner.id, list);

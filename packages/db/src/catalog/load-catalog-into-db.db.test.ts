@@ -76,6 +76,7 @@ describe("loading the starter catalog", () => {
     expect(await snapshot()).toEqual(before);
     expect(summary).toEqual({
       vendors: { created: 0, updated: 0, unchanged: 5 },
+      vendorNames: { added: 0, removed: 0 },
       categories: { created: 0, updated: 0, unchanged: 4 },
       products: { created: 0, updated: 0, unchanged: 5 },
       productsFoundByIdentifiers: 0,
@@ -536,6 +537,14 @@ describe("loading Vendors (ADR-0060)", () => {
       loadCatalog(db, aCatalog().withProduct(aProduct().named("X").byVendor("nobody")).build()),
     ).rejects.toThrow('Product "X" has Vendor "nobody", which is not in this file or the database');
     expect(await snapshot()).toEqual(before);
+  });
+
+  test("refuses a Vendor name already held under another slug", async () => {
+    await loadCatalog(db, aCatalog().withVendor(microsoft).build());
+    const renamed = aVendor().named("Microsoft").withSlug("msft");
+    await expect(loadCatalog(db, aCatalog().withVendor(renamed).build())).rejects.toThrow(
+      'Vendor "Microsoft" already exists with slug "microsoft"',
+    );
   });
 
   test("refuses a name another Vendor holds, even spelt differently", async () => {

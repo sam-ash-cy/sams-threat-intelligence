@@ -45,6 +45,8 @@ export interface LoadCounts {
 
 export interface LoadSummary {
   readonly vendors: LoadCounts;
+  /** Vendors' outside names (ADR-0060), which the Vendor counts leave out. */
+  readonly vendorNames: { readonly added: number; readonly removed: number };
   readonly categories: LoadCounts;
   readonly products: LoadCounts;
   /** Products found by their Identifiers rather than their slug. */
@@ -432,7 +434,30 @@ async function writeVendors(
   tx: Database,
   catalog: Catalog,
   now: Date,
-): Promise<{ rows: { inserted: boolean }[]; idOf: Map<string, number> }> {
+): Promise<{
+  rows: { inserted: boolean }[];
+  idOf: Map<string, number>;
+  names: { added: number; removed: number };
+}> {
+  // Names are unique too: a name held under another slug cannot be upserted by slug.
+  const sameName = await inSlices(
+    catalog.vendors.map((v) => v.name),
+    KEYS_PER_LOOKUP,
+    (names) =>
+      tx
+        .select({ slug: vendors.slug, name: vendors.name })
+        .from(vendors)
+        .where(inArray(vendors.name, names)),
+  );
+  for (const existing of sameName) {
+    const wanted = catalog.vendors.find((v) => v.name === existing.name);
+    if (wanted !== undefined && wanted.slug !== existing.slug) {
+      throw new CatalogConflictError(
+        `Vendor "${existing.name}" already exists with slug "${existing.slug}", ` +
+          `but the file gives it slug "${wanted.slug}". Keep the slug, or rename it in a separate load first`,
+      );
+    }
+  }
   const rows = await inSlices(catalog.vendors, ROWS_PER_STATEMENT, (slice) =>
     tx
       .insert(vendors)
@@ -474,7 +499,7 @@ async function writeVendors(
       )
     ).map((r) => [r.slug, r.id]),
   );
-  if (catalog.vendors.length === 0) return { rows, idOf };
+  if (catalog.vendors.length === 0) return { rows, idOf, names: { added: 0, removed: 0 } };
 
   // A few hundred Vendors with a handful of names each: read them all and compare normalised.
   const existing = await tx
@@ -505,9 +530,11 @@ async function writeVendors(
     });
   });
   const wantedKeys = new Set(wanted.map((n) => `${n.vendorId}:${keyOf(n.kind, n.value)}`));
-  for (const stale of existing.filter(
+  const existingKeys = new Set(existing.map((n) => `${n.vendorId}:${keyOf(n.kind, n.value)}`));
+  const staleNames = existing.filter(
     (n) => fileIds.has(n.vendorId) && !wantedKeys.has(`${n.vendorId}:${keyOf(n.kind, n.value)}`),
-  )) {
+  );
+  for (const stale of staleNames) {
     await tx
       .delete(vendorNames)
       .where(
@@ -521,7 +548,11 @@ async function writeVendors(
   for (const slice of splitIntoBatches(wanted, ROWS_PER_STATEMENT)) {
     await tx.insert(vendorNames).values(slice).onConflictDoNothing();
   }
-  return { rows, idOf };
+  const names = {
+    added: [...wantedKeys].filter((k) => !existingKeys.has(k)).length,
+    removed: staleNames.length,
+  };
+  return { rows, idOf, names };
 }
 
 export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
@@ -633,6 +664,7 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
 
     const summary = {
       vendors: counts(catalog.vendors.length, vendorWrite.rows),
+      vendorNames: vendorWrite.names,
       categories: counts(catalog.categories.length, categoryRows),
       products: counts(catalog.products.length, productRows),
       productsFoundByIdentifiers: found,

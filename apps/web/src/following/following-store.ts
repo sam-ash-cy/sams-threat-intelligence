@@ -9,8 +9,8 @@ import { z } from "zod";
 const STORAGE_KEY = "sti.following";
 /** The most Products one browser can Follow; reading and writing both keep to it. */
 const MAX_FOLLOWED = 5000;
-/** The most Vendors one browser can Follow. */
-const MAX_FOLLOWED_VENDORS = 500;
+/** The most Vendors one browser can Follow: what `GET /api/vendors?slug=` takes in one request. */
+const MAX_FOLLOWED_VENDORS = 200;
 
 const slug = z
   .string()

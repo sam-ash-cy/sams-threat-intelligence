@@ -33,7 +33,10 @@ function printSummary(kind: string, summary: LoadSummary): void {
   const p = summary.products;
   const v = summary.vendors;
   console.log(`Loaded ${file} into ${kind}:`);
-  console.log(`  Vendors:    ${v.created} created, ${v.updated} updated, ${v.unchanged} unchanged`);
+  console.log(
+    `  Vendors:    ${v.created} created, ${v.updated} updated, ${v.unchanged} unchanged; ` +
+      `names +${summary.vendorNames.added} -${summary.vendorNames.removed}`,
+  );
   console.log(`  Categories: ${c.created} created, ${c.updated} updated, ${c.unchanged} unchanged`);
   console.log(`  Products:   ${p.created} created, ${p.updated} updated, ${p.unchanged} unchanged`);
   console.log(

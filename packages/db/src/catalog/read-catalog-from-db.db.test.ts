@@ -114,6 +114,11 @@ categories:
 });
 
 describe("exporting Vendors", () => {
+  test("a database holding only Vendors is not empty, so the starter is not seeded into it", async () => {
+    await loadCatalog(db, parseCatalogYaml("vendors: [{ name: Acme }]"));
+    expect(await catalogIsEmpty(db)).toBe(false);
+  });
+
   test("Vendors, their names and each Product's Vendor, description and website export and load back unchanged", async () => {
     const catalog = parseCatalogYaml(`
 vendors:
