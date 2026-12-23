@@ -1,4 +1,31 @@
 # Starter catalog for testing. Identifier kinds are described in catalog/README.md and ADR-0005.
+vendors:
+  - name: The PHP Group
+    slug: php-group
+    description: The group that develops the PHP language.
+    website: https://www.php.net
+    cpe-vendors: [php]
+    cve-vendors: [PHP Group]
+  - name: WordPress
+    description: The open-source project behind WordPress.
+    website: https://wordpress.org
+    security-url: https://wordpress.org/about/security/
+    cpe-vendors: [wordpress]
+  - name: Elementor
+    description: The company behind the Elementor website builder for WordPress.
+    website: https://elementor.com
+    cpe-vendors: [elementor]
+  - name: Laravel
+    description: The company and project behind the Laravel PHP framework.
+    website: https://laravel.com
+    cpe-vendors: [laravel]
+  - name: Drupal
+    description: The open-source project behind Drupal.
+    website: https://www.drupal.org
+    security-url: https://www.drupal.org/security
+    cpe-vendors: [drupal]
+    cve-vendors: [Drupal]
+
 categories:
   - name: Languages & runtimes
   - name: CMS
@@ -7,6 +34,7 @@ categories:
 
 products:
   - name: PHP
+    vendor: php-group
     categories: [Languages & runtimes]
     identifiers:
       - github-repo: php/php-src
@@ -16,6 +44,7 @@ products:
       - https://www.php.net/releases/feed.php
 
   - name: WordPress
+    vendor: wordpress
     categories: [CMS]
     identifiers:
       - cpe: "cpe:2.3:a:wordpress:wordpress"
@@ -24,11 +53,13 @@ products:
       - https://wordpress.org/news/category/security/feed/
 
   - name: Elementor
+    vendor: elementor
     categories: [WordPress plugins]
     identifiers:
       - wordpress-plugin: elementor
 
   - name: Laravel
+    vendor: laravel
     categories: [PHP frameworks]
     identifiers:
       - package: { ecosystem: Packagist, name: laravel/framework }
@@ -37,6 +68,7 @@ products:
       - https://github.com/laravel/framework/releases.atom
 
   - name: Drupal
+    vendor: drupal
     categories: [CMS]
     identifiers:
       - package: { ecosystem: Packagist, name: drupal/core }

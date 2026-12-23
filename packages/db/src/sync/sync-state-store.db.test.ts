@@ -100,6 +100,7 @@ test("a failure keeps the cursor and last success, and releases the lease", asyn
 test("reads each Catalog Identifier once, as an Identifier", async () => {
   await loadCatalog(db, {
     categories: [],
+    vendors: [],
     products: [
       {
         name: "Laravel",
@@ -107,6 +108,9 @@ test("reads each Catalog Identifier once, as an Identifier", async () => {
         categories: [],
         identifiers: [pkg("Packagist", "laravel/framework"), { kind: "keyword", keyword: "php" }],
         feeds: [],
+        vendor: null,
+        description: null,
+        website: null,
       },
       {
         name: "PHP",
@@ -114,6 +118,9 @@ test("reads each Catalog Identifier once, as an Identifier", async () => {
         categories: [],
         identifiers: [{ kind: "keyword", keyword: "php" }],
         feeds: [],
+        vendor: null,
+        description: null,
+        website: null,
       },
     ],
   });

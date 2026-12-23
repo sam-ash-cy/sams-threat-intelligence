@@ -7,6 +7,7 @@ export * from "./advisories/rebuild-advisories.ts";
 export * from "./advisories/save-matches.ts";
 export * from "./advisories/save-merged-advisories.ts";
 export * from "./bulletins/read-bulletin-list.ts";
+export * from "./catalog/find-catalog-gaps.ts";
 export * from "./catalog/format-catalog-yaml.ts";
 export * from "./catalog/load-catalog-into-db.ts";
 export * from "./catalog/read-catalog-file.ts";

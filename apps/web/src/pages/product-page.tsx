@@ -48,6 +48,20 @@ export function ProductPage() {
         ]}
       />
       <PageHeader title={p.name} actions={<FollowButton slug={p.slug} name={p.name} />}>
+        {p.vendor && (
+          <p>
+            By{" "}
+            <Link
+              to="/vendors/$slug"
+              params={{ slug: p.vendor.slug }}
+              className="text-accent hover:underline"
+            >
+              {p.vendor.name}
+            </Link>
+          </p>
+        )}
+        {p.description && <p className="text-text-secondary">{p.description}</p>}
+        {p.website && <ExternalLink href={p.website}>Website</ExternalLink>}
         <p className="flex flex-wrap gap-2 text-text-secondary">
           {p.categories.map((c) => (
             <Link

@@ -10,6 +10,8 @@ import {
   searchResponseSchema,
   sourceListResponseSchema,
   statsResponseSchema,
+  vendorListResponseSchema,
+  vendorPageResponseSchema,
 } from "@sti/core";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { z } from "zod";
@@ -50,6 +52,25 @@ export const useProductList = (slugs: readonly string[]) =>
     enabled: slugs.length > 0,
   });
 
+export const useVendor = (slug: string) =>
+  useQuery({
+    queryKey: ["vendor", slug],
+    queryFn: () => readApi(`/api/vendors/${seg(slug)}`, vendorPageResponseSchema),
+  });
+
+/** Some Vendors by slug, with their names and Products' slugs; unknown slugs are left out. */
+export const useVendorList = (slugs: readonly string[]) =>
+  useQuery({
+    queryKey: ["vendors", slugs.join(",")],
+    queryFn: () =>
+      readApi(
+        "/api/vendors",
+        vendorListResponseSchema,
+        new URLSearchParams({ slug: slugs.join(",") }),
+      ),
+    enabled: slugs.length > 0,
+  });
+
 export const useAdvisory = (id: string) =>
   useQuery({
     queryKey: ["advisory", id],
@@ -70,17 +91,28 @@ export const useSources = () =>
     queryFn: () => readApi("/api/sources", sourceListResponseSchema),
   });
 
-/** The stat tiles' weekly counts, for the whole Catalog or some Products. */
-export const useStats = (products?: readonly string[]) =>
-  useQuery({
-    queryKey: ["stats", products?.join(",") ?? ""],
-    queryFn: () =>
-      readApi(
-        "/api/stats",
-        statsResponseSchema,
-        products ? new URLSearchParams({ product: products.join(",") }) : undefined,
-      ),
+/** Some Products and Vendors: a Visitor's Follows (ADR-0060). */
+export interface FollowScope {
+  readonly products: readonly string[];
+  readonly vendors: readonly string[];
+}
+
+/** The `product` and `vendor` query of a scope, leaving out an empty list. */
+export function scopeParams(scope: FollowScope): URLSearchParams {
+  const params = new URLSearchParams();
+  if (scope.products.length > 0) params.set("product", scope.products.join(","));
+  if (scope.vendors.length > 0) params.set("vendor", scope.vendors.join(","));
+  return params;
+}
+
+/** The stat tiles' weekly counts, for the whole Catalog or some Products and Vendors. */
+export const useStats = (scope?: FollowScope) => {
+  const params = scope ? scopeParams(scope) : undefined;
+  return useQuery({
+    queryKey: ["stats", params?.toString() ?? ""],
+    queryFn: () => readApi("/api/stats", statsResponseSchema, params),
   });
+};
 
 export const useSearch = (q: string) =>
   useQuery({

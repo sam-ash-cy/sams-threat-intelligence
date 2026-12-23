@@ -53,10 +53,20 @@ describe("parseCatalog: valid files", () => {
         links: [],
         parents: [],
         related: [],
+        keepsDatabaseParents: true,
       },
     ]);
     expect(catalog.products).toEqual([
-      { name: "PHP", slug: "php", categories: [], identifiers: [], feeds: [] },
+      {
+        name: "PHP",
+        slug: "php",
+        categories: [],
+        identifiers: [],
+        feeds: [],
+        vendor: null,
+        description: null,
+        website: null,
+      },
     ]);
   });
 
@@ -115,14 +125,14 @@ describe("parseCatalog: valid files", () => {
   });
 
   test("accepts an empty file", () => {
-    expect(parseCatalog(null)).toEqual({ categories: [], products: [] });
+    expect(parseCatalog(null)).toEqual({ categories: [], products: [], vendors: [] });
   });
 });
 
 describe("parseCatalog: errors point at the bad entry", () => {
-  test("unknown Category", () => {
-    expect(problems({ products: [{ name: "PHP", categories: ["Langs"] }] })).toEqual([
-      'products[0] "PHP" > categories[0]: unknown Category "Langs"; add it under categories first',
+  test("a Category name with no slug", () => {
+    expect(problems({ products: [{ name: "PHP", categories: ["&&"] }] })).toEqual([
+      'products[0] "PHP" > categories[0]: Category "&&" needs a slug',
     ]);
   });
 
@@ -319,12 +329,27 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
     expect(parseCatalog(catalogToFile(catalog))).toEqual(catalog);
   });
 
-  test("parents and related Categories must be in the file", () => {
-    expect(
-      problems({ categories: [{ name: "A", parents: [{ name: "B" }], related: ["C"] }] }),
-    ).toEqual([
-      'categories[0] "A" > parents[0]: unknown Category "B"; add it under categories first',
-      'categories[0] "A" > related[0]: unknown Category "C"; add it under categories first',
+  test("a Category the file names but does not declare is referred to by its slug, for the import to find", () => {
+    const catalog = parseCatalog({
+      categories: [{ name: "A", parents: [{ name: "Big Section", position: 2 }], related: ["C"] }],
+      products: [{ name: "P", categories: ["A", "Web Servers"] }],
+    });
+    expect(catalog.categories.map((c) => c.name)).toEqual(["A"]);
+    expect(catalog.categories[0]).toMatchObject({
+      parents: [{ slug: "big-section", position: 2 }],
+      related: ["c"],
+    });
+    expect(catalog.products[0]?.categories).toEqual(["a", "web-servers"]);
+  });
+
+  test("marks a Category that leaves parents out, so the import keeps its parents", () => {
+    const catalog = parseCatalog({
+      categories: [{ name: "S", section: true }, { name: "A" }, { name: "B", parents: [] }],
+    });
+    expect(catalog.categories.map((c) => c.keepsDatabaseParents)).toEqual([
+      undefined,
+      true,
+      undefined,
     ]);
   });
 
@@ -371,5 +396,75 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
       'categories[0] "A" > icon: must be one of the icons the site bundles (ADR-0039)',
       'categories[0] "A" > links[0] > url: link URL must use https',
     ]);
+  });
+});
+
+describe("parseCatalog: Vendors (ADR-0060)", () => {
+  test("reads a Vendor with its names, and a Product's vendor, description and website", () => {
+    const catalog = parseCatalog({
+      vendors: [
+        {
+          name: "Fortinet",
+          website: "https://www.fortinet.com",
+          "security-url": "https://www.fortiguard.com/psirt",
+          "cpe-vendors": ["Fortinet"],
+          "cve-vendors": ["Fortinet, Inc."],
+        },
+      ],
+      products: [
+        {
+          name: "FortiOS",
+          vendor: "fortinet",
+          description: "Fortinet's firewall OS.",
+          website: "https://www.fortinet.com/products/fortigate/fortios",
+        },
+      ],
+    });
+    expect(catalog.vendors).toEqual([
+      {
+        name: "Fortinet",
+        slug: "fortinet",
+        description: null,
+        website: "https://www.fortinet.com",
+        securityUrl: "https://www.fortiguard.com/psirt",
+        names: [
+          { kind: "cpe-vendor", value: "fortinet" },
+          { kind: "cve-vendor", value: "Fortinet, Inc." },
+        ],
+      },
+    ]);
+    expect(catalog.products[0]).toMatchObject({
+      vendor: "fortinet",
+      description: "Fortinet's firewall OS.",
+    });
+  });
+
+  test("refuses http links, duplicate Vendors and one name on two Vendors", () => {
+    expect(
+      problems({
+        vendors: [
+          { name: "A", website: "http://a.example.org", "cve-vendors": ["Acme Inc"] },
+          { name: "A" },
+          { name: "B", "cve-vendors": ["acme, inc."] },
+        ],
+      }),
+    ).toEqual([expect.stringContaining('vendors[0] "A" > website')]);
+    expect(
+      problems({
+        vendors: [
+          { name: "A", "cve-vendors": ["Acme Inc"] },
+          { name: "A" },
+          { name: "B", "cve-vendors": ["acme, inc."] },
+        ],
+      }),
+    ).toEqual([
+      'vendors[1] "A": duplicate Vendor name',
+      'vendors[2] "B" > cve-vendors: cve-vendor "acme, inc." already belongs to Vendor "A"',
+    ]);
+  });
+
+  test("refuses a CPE vendor with a colon or wildcard", () => {
+    expect(problems({ vendors: [{ name: "A", "cpe-vendors": ["a:b"] }] })).toHaveLength(1);
+    expect(problems({ vendors: [{ name: "A", "cpe-vendors": ["*"] }] })).toHaveLength(1);
   });
 });

@@ -6,6 +6,8 @@ import type {
   CategoryParent,
   Identifier,
   Product,
+  Vendor,
+  VendorName,
   WatchAllKind,
 } from "@sti/core";
 import { catalogToFile, slugify } from "@sti/core";
@@ -123,6 +125,7 @@ export class ProductBuilder {
   #categories: string[] = [];
   #identifiers: Identifier[] = [];
   #feeds: string[] = [];
+  #vendor: string | null = null;
 
   named(name: string): this {
     this.#name = name;
@@ -150,6 +153,12 @@ export class ProductBuilder {
     return this;
   }
 
+  /** A Vendor slug or Vendor (ADR-0060). */
+  byVendor(vendor: string | Vendor): this {
+    this.#vendor = typeof vendor === "string" ? vendor : vendor.slug;
+    return this;
+  }
+
   build(): Product {
     return {
       name: this.#name,
@@ -157,6 +166,42 @@ export class ProductBuilder {
       categories: [...this.#categories],
       identifiers: [...this.#identifiers],
       feeds: [...this.#feeds],
+      vendor: this.#vendor,
+      description: null,
+      website: null,
+    };
+  }
+}
+
+export class VendorBuilder {
+  #name = `Vendor ${nextId()}`;
+  #slug: string | undefined;
+  #names: VendorName[] = [];
+
+  named(name: string): this {
+    this.#name = name;
+    return this;
+  }
+
+  withSlug(slug: string): this {
+    this.#slug = slug;
+    return this;
+  }
+
+  /** Its names in CPEs (`cpe-vendor`) and CVE records (`cve-vendor`). */
+  knownAs(...names: VendorName[]): this {
+    this.#names.push(...names);
+    return this;
+  }
+
+  build(): Vendor {
+    return {
+      name: this.#name,
+      slug: this.#slug ?? slugify(this.#name),
+      description: null,
+      website: null,
+      securityUrl: null,
+      names: [...this.#names],
     };
   }
 }
@@ -164,6 +209,12 @@ export class ProductBuilder {
 export class CatalogBuilder {
   #categories: Category[] = [];
   #products: Product[] = [];
+  #vendors: Vendor[] = [];
+
+  withVendor(...vendors: Array<Vendor | VendorBuilder>): this {
+    this.#vendors.push(...vendors.map((v) => (v instanceof VendorBuilder ? v.build() : v)));
+    return this;
+  }
 
   withCategory(...categories: Array<Category | CategoryBuilder>): this {
     this.#categories.push(...categories.map((c) => (c instanceof CategoryBuilder ? c.build() : c)));
@@ -185,7 +236,11 @@ export class CatalogBuilder {
   }
 
   build(): Catalog {
-    return { categories: [...this.#categories], products: [...this.#products] };
+    return {
+      categories: [...this.#categories],
+      products: [...this.#products],
+      vendors: [...this.#vendors],
+    };
   }
 
   /** The same Catalog in catalog-file shape, for parser and loader tests. */
@@ -197,3 +252,4 @@ export class CatalogBuilder {
 export const aCategory = (): CategoryBuilder => new CategoryBuilder();
 export const aProduct = (): ProductBuilder => new ProductBuilder();
 export const aCatalog = (): CatalogBuilder => new CatalogBuilder();
+export const aVendor = (): VendorBuilder => new VendorBuilder();
