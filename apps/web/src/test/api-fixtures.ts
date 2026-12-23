@@ -9,6 +9,7 @@ import {
   type CategoryPageResponse,
   categoryListResponseSchema,
   categoryPageResponseSchema,
+  fixFirstResponseSchema,
   type SourceListResponse,
   sourceListResponseSchema,
   statsResponseSchema,
@@ -36,6 +37,28 @@ export function anAdvisorySummary(overrides: Partial<AdvisorySummary> = {}): Adv
 
 export const advisoryListWire = (items: AdvisorySummary[], nextCursor: string | null = null) =>
   advisoryListResponseSchema.encode({ items, nextCursor });
+
+/** A Fix this first list of one Exploited Advisory, and one possible Match. */
+export const fixFirstWire = () =>
+  fixFirstResponseSchema.encode({
+    method: "fix-first-1",
+    items: [
+      {
+        ...anAdvisorySummary({ id: "CVE-2026-00042", exploitedAt: new Date("2026-11-03") }),
+        tier: 1,
+        tierLabel: "Exploited",
+        reasons: ["Exploited (KEV, 2026-11-03)", "EPSS 0.94 (2026-12-19)", "Critical 9.8"],
+      },
+    ],
+    possible: [
+      {
+        ...anAdvisorySummary({ id: "CVE-2026-00043", severity: "low", cvssScore: 3.1 }),
+        tier: 5,
+        tierLabel: "Other",
+        reasons: ["no EPSS score", "Low 3.1"],
+      },
+    ],
+  });
 
 export function aBulletin(overrides: Partial<BulletinSummary> = {}): BulletinSummary {
   return {

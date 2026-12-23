@@ -7,6 +7,7 @@ import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
+import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
@@ -18,7 +19,7 @@ import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/products/$slug");
 
-/** `/products/:slug`: one Product with Advisories, Bulletins and Coverage tabs (ADR-0016). */
+/** `/products/:slug`: one Product with Advisories, Fix this first (ADR-0047), Bulletins and Coverage tabs (ADR-0016). */
 export function ProductPage() {
   const { slug } = route.useParams();
   const product = useProduct(slug);
@@ -89,6 +90,7 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
       <PageTabs
         tabs={[
           { id: "advisories", label: "Advisories" },
+          { id: "fix-first", label: "Fix this first" },
           { id: "bulletins", label: "Bulletins" },
           { id: "coverage", label: "Coverage" },
         ]}
@@ -100,6 +102,12 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
           onChange={(next) => navigate({ search: { ...next, tab } })}
           params={advisoryListParams({ ...filters, product: undefined }, { products: [p.slug] })}
           empty={`No Advisories for ${p.name} match these filters.`}
+        />
+      )}
+      {tab === "fix-first" && (
+        <FixFirstList
+          params={new URLSearchParams({ product: p.slug })}
+          empty={`No Advisories for ${p.name} yet.`}
         />
       )}
       {tab === "bulletins" && (

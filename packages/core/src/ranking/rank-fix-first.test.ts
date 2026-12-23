@@ -1,0 +1,113 @@
+import { expect, test } from "bun:test";
+import {
+  compareFixFirst,
+  type FixFirstSignals,
+  fixFirstReasons,
+  fixFirstTier,
+  hasNetworkAttackVector,
+} from "./rank-fix-first.ts";
+
+const none: FixFirstSignals = {
+  exploitedAt: null,
+  knownRansomwareUse: null,
+  ssvcExploitation: null,
+  ssvcAssessedAt: null,
+  epss: null,
+  hasExploitReference: false,
+  severity: "unscored",
+  cvssScore: null,
+  cvssVector: null,
+  publishedAt: null,
+};
+const signals = (s: Partial<FixFirstSignals>): FixFirstSignals => ({ ...none, ...s });
+const epss = (score: number) => ({ score, scoreDate: "2026-12-19" });
+const KEV = new Date("2026-11-03T00:00:00Z");
+
+test.each([
+  ["nothing at all", {}, 5],
+  ["in KEV", { exploitedAt: KEV }, 1],
+  ["in KEV beats every other signal", { exploitedAt: KEV, ssvcExploitation: "active" }, 1],
+  ["SSVC active, not in KEV", { ssvcExploitation: "active", epss: epss(0.9) }, 2],
+  ["SSVC poc", { ssvcExploitation: "poc" }, 3],
+  ["SSVC none is no signal", { ssvcExploitation: "none" }, 5],
+  ["EPSS at the threshold", { epss: epss(0.1) }, 3],
+  ["EPSS just below the threshold", { epss: epss(0.0999) }, 5],
+  ["an Exploit reference", { hasExploitReference: true }, 3],
+  ["CVSS 9.0", { cvssScore: 9 }, 4],
+  ["CVSS 8.9, local", { cvssScore: 8.9, cvssVector: "CVSS:3.1/AV:L/AC:L" }, 5],
+  ["CVSS 7.0, network", { cvssScore: 7, cvssVector: "CVSS:3.1/AV:N/AC:L" }, 4],
+  ["CVSS 6.9, network", { cvssScore: 6.9, cvssVector: "CVSS:3.1/AV:N/AC:L" }, 5],
+  ["CVSS 7.5, no vector", { cvssScore: 7.5 }, 5],
+] as const)("tier: %s", (_name, s, tier) => {
+  expect(fixFirstTier(signals(s as Partial<FixFirstSignals>))).toBe(tier);
+});
+
+test("finds AV:N in CVSS 2, 3 and 4 vectors only as a whole metric", () => {
+  expect(hasNetworkAttackVector("AV:N/AC:L/Au:N")).toBe(true);
+  expect(hasNetworkAttackVector("CVSS:3.1/AV:N/AC:L")).toBe(true);
+  expect(hasNetworkAttackVector("CVSS:4.0/AV:N/AC:L")).toBe(true);
+  expect(hasNetworkAttackVector("CVSS:3.1/AV:A/AC:L")).toBe(false);
+  expect(hasNetworkAttackVector(null)).toBe(false);
+});
+
+test("orders by tier, then EPSS, then CVSS, then newest, each missing value last", () => {
+  const rows = {
+    severeOld: signals({ cvssScore: 9.8, publishedAt: new Date("2020-01-01") }),
+    severeNew: signals({ cvssScore: 9.8, publishedAt: new Date("2026-01-01") }),
+    severeUndated: signals({ cvssScore: 9.8 }),
+    severeLowerCvss: signals({ cvssScore: 9.1, publishedAt: new Date("2026-06-01") }),
+    severeWithEpss: signals({ cvssScore: 9.0, epss: epss(0.05) }),
+    likelyHigh: signals({ epss: epss(0.9) }),
+    likelyNoEpss: signals({ hasExploitReference: true, cvssScore: 10 }),
+    exploited: signals({ exploitedAt: KEV }),
+    other: signals({}),
+  };
+  const order = Object.entries(rows)
+    .sort(([, a], [, b]) => compareFixFirst(a, b))
+    .map(([name]) => name);
+  expect(order).toEqual([
+    "exploited",
+    "likelyHigh",
+    "likelyNoEpss",
+    "severeWithEpss",
+    "severeNew",
+    "severeOld",
+    "severeUndated",
+    "severeLowerCvss",
+    "other",
+  ]);
+});
+
+test("names every signal, and a missing EPSS or CVSS as missing, never zero", () => {
+  expect(
+    fixFirstReasons(
+      signals({
+        exploitedAt: KEV,
+        knownRansomwareUse: true,
+        ssvcExploitation: "active",
+        ssvcAssessedAt: new Date("2026-11-01T10:00:00Z"),
+        hasExploitReference: true,
+        epss: epss(0.9412),
+        severity: "critical",
+        cvssScore: 9.8,
+        cvssVector: "CVSS:3.1/AV:N/AC:L",
+      }),
+    ),
+  ).toEqual([
+    "Exploited (KEV, 2026-11-03)",
+    "Known ransomware use (KEV)",
+    "Exploitation reported (CISA SSVC, 2026-11-01)",
+    "Exploit link in references",
+    "EPSS 0.94 (2026-12-19)",
+    "Critical 9.8, network",
+  ]);
+  expect(fixFirstReasons(signals({ ssvcExploitation: "poc" }))).toEqual([
+    "Proof of concept (CISA SSVC)",
+    "no EPSS score",
+    "no CVSS score",
+  ]);
+  expect(fixFirstReasons(signals({ epss: epss(0.00123) }))).toEqual([
+    "EPSS 0.0012 (2026-12-19)",
+    "no CVSS score",
+  ]);
+});
