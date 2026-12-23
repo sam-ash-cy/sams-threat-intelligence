@@ -12,7 +12,7 @@ import { Button } from "../ui/button.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { IconButton } from "../ui/icon-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
-import { EmptyState } from "../ui/page-states.tsx";
+import { EmptyState, ErrorState } from "../ui/page-states.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 const route = getRouteApi("/following");
@@ -24,7 +24,7 @@ const MAX_PRODUCTS = 200;
  * followed Vendor (ADR-0060), and the lists to manage (ADR-0015).
  */
 export function FollowingPage() {
-  const filters = route.useSearch();
+  const { tab, ...filters } = route.useSearch();
   const navigate = route.useNavigate();
   const followed = useFollowed();
   const slugs = followed.products;
@@ -84,6 +84,20 @@ export function FollowingPage() {
             Kept only in this browser. Export it to keep a copy or move it to another browser.
           </p>
         </PageHeader>
+        {names.isError && !names.data && (
+          <ErrorState
+            what="the Product names"
+            error={names.error}
+            onRetry={() => names.refetch()}
+          />
+        )}
+        {vendors.isError && !vendors.data && (
+          <ErrorState
+            what="the Vendor names"
+            error={vendors.error}
+            onRetry={() => vendors.refetch()}
+          />
+        )}
         {followed.vendors.length > 0 && (
           <ul aria-label="Followed Vendors" className="flex flex-wrap gap-2">
             {followed.vendors.map((slug) => (
@@ -156,7 +170,8 @@ export function FollowingPage() {
         // A followed Vendor means every Product it has, also ones added later (`vendor=`, ADR-0060).
         <AdvisoryFeedView
           filters={filters}
-          onFiltersChange={(search) => navigate({ search })}
+          tab={tab}
+          onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
           following={{ products: firstSlugs, vendors: followed.vendors }}
         />
       )}

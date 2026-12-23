@@ -6,7 +6,10 @@ export function useJkRowKeys() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "j" && event.key !== "k") return;
       if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
-      const rows = [...document.querySelectorAll<HTMLElement>("[data-row]")];
+      // Rows in a column hidden at this width cannot take focus, so they are skipped.
+      const rows = [...document.querySelectorAll<HTMLElement>("[data-row]")].filter(
+        (row) => row.checkVisibility?.() ?? true,
+      );
       if (rows.length === 0) return;
       const at = rows.indexOf(document.activeElement as HTMLElement);
       const next = event.key === "j" ? Math.min(at + 1, rows.length - 1) : Math.max(at - 1, 0);

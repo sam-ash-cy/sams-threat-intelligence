@@ -1,14 +1,13 @@
+import type { CategoryPageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useCategory } from "../api/api-queries.ts";
-import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
-import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { CategoryIcon } from "./category-icon.tsx";
 import { describeCategoryFill } from "./describe-category-fill.ts";
@@ -26,14 +25,20 @@ export function CategoryPage() {
   const { slug } = route.useParams();
   const category = useCategory(slug);
 
-  if (category.isPending) return <SkeletonRows count={4} />;
-  if (isNotFound(category.error)) return <NotFoundPage what="Category" />;
-  if (category.isError)
-    return (
-      <ErrorState what="this Category" error={category.error} onRetry={() => category.refetch()} />
-    );
+  return (
+    <QueryState
+      query={category}
+      what="this Category"
+      loading={<SkeletonPage />}
+      notFound={<NotFoundPage what="Category" />}
+    >
+      {(c) => <CategoryDetails category={c} />}
+    </QueryState>
+  );
+}
 
-  const c = category.data;
+function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
+  const { slug } = c;
   const [parent] = c.parents;
   return (
     <div className="space-y-4">
@@ -92,7 +97,7 @@ function CategoryLinks({
             <Link
               to="/categories/$slug"
               params={{ slug: c.slug }}
-              className="inline-flex min-h-6 items-center rounded-control border border-hairline px-2 text-xs hover:border-border"
+              className="inline-flex min-h-target items-center rounded-control border border-hairline px-2 text-xs hover:border-border"
             >
               {c.name}
             </Link>
@@ -121,6 +126,7 @@ function ProductsOfCategory({
   );
   return (
     <>
+      {products.length === 0 && <EmptyState>No Products in this Category yet.</EmptyState>}
       <ul aria-label="Products" className="flex flex-wrap gap-2">
         {products.map((p) => {
           const selected = filters.product === p.slug;

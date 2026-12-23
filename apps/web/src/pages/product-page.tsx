@@ -1,7 +1,6 @@
 import type { ProductPageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useProduct } from "../api/api-queries.ts";
-import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
@@ -11,7 +10,7 @@ import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
-import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
@@ -22,18 +21,23 @@ const route = getRouteApi("/products/$slug");
 /** `/products/:slug`: one Product with Advisories, Bulletins and Coverage tabs (ADR-0016). */
 export function ProductPage() {
   const { slug } = route.useParams();
-  const { tab = "advisories", ...filters } = route.useSearch();
-  const navigate = route.useNavigate();
   const product = useProduct(slug);
 
-  if (product.isPending) return <SkeletonRows count={4} />;
-  if (isNotFound(product.error)) return <NotFoundPage what="Product" />;
-  if (product.isError)
-    return (
-      <ErrorState what="this Product" error={product.error} onRetry={() => product.refetch()} />
-    );
+  return (
+    <QueryState
+      query={product}
+      what="this Product"
+      loading={<SkeletonPage />}
+      notFound={<NotFoundPage what="Product" />}
+    >
+      {(p) => <ProductDetails product={p} />}
+    </QueryState>
+  );
+}
 
-  const p = product.data;
+function ProductDetails({ product: p }: { product: ProductPageResponse }) {
+  const { tab = "advisories", ...filters } = route.useSearch();
+  const navigate = route.useNavigate();
   const firstCategory = p.categories[0];
   return (
     <div className="space-y-4">
@@ -129,46 +133,56 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
         </p>
       )}
       {coverage.length > 0 && (
-        <table className="w-full border-collapse text-left text-dense">
-          <caption className="sr-only">Sources that cover {name}, and their health</caption>
-          <thead className="text-text-secondary">
-            <tr>
-              <th scope="col" className="py-1 font-normal">
-                Source
-              </th>
-              <th scope="col" className="py-1 font-normal">
-                Matches on
-              </th>
-              <th scope="col" className="py-1 font-normal">
-                Status
-              </th>
-              <th scope="col" className="py-1 font-normal">
-                Last synced
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {coverage.map((s) => (
-              <tr key={s.sourceId} className="border-hairline border-t align-top">
-                <td className="py-2">{s.name}</td>
-                <td className="py-2 font-mono text-xs">
-                  {s.matchesOn.map((m) => (
-                    <div key={m}>{m}</div>
-                  ))}
-                </td>
-                <td className="py-2">
-                  <SourceStatus status={s.status} />
-                  {s.status === "failing" && s.lastError !== null && (
-                    <div className="text-text-secondary">{s.lastError}</div>
-                  )}
-                </td>
-                <td className="py-2">
-                  <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />
-                </td>
+        // Wide table pattern (ADR-0058): scrolls sideways, first column stays.
+        <section
+          aria-label="Coverage table"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
+          tabIndex={0}
+          className="overflow-x-auto"
+        >
+          <table className="w-full min-w-xl border-collapse text-left text-dense">
+            <caption className="sr-only">Sources that cover {name}, and their health</caption>
+            <thead className="text-text-secondary">
+              <tr>
+                <th scope="col" className="sticky left-0 bg-page py-1 pr-3 font-normal">
+                  Source
+                </th>
+                <th scope="col" className="py-1 font-normal">
+                  Matches on
+                </th>
+                <th scope="col" className="py-1 font-normal">
+                  Status
+                </th>
+                <th scope="col" className="py-1 font-normal">
+                  Last synced
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {coverage.map((s) => (
+                <tr key={s.sourceId} className="border-hairline border-t align-top">
+                  <th scope="row" className="sticky left-0 bg-page py-2 pr-3 font-normal">
+                    {s.name}
+                  </th>
+                  <td className="py-2 font-mono text-xs">
+                    {s.matchesOn.map((m) => (
+                      <div key={m}>{m}</div>
+                    ))}
+                  </td>
+                  <td className="py-2">
+                    <SourceStatus status={s.status} />
+                    {s.status === "failing" && s.lastError !== null && (
+                      <div className="text-text-secondary">{s.lastError}</div>
+                    )}
+                  </td>
+                  <td className="py-2">
+                    <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       )}
       {feeds.length > 0 && (
         <PageSection title="Feeds">

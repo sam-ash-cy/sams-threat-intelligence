@@ -108,7 +108,7 @@ apps/
     src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories and Bulletins (basic, ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
-    src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory
+    src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme, phone menu
     src/ui/categories-menu.tsx      "Categories ▾" in the desktop header
     src/ui/category-menu-list.tsx   the Category tree of that menu and the drawer: filter box, two levels, Product counts
@@ -133,7 +133,7 @@ apps/
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
     src/ui/follow-button.tsx        Follow / Unfollow, also on the `f` key
     src/ui/page-tabs.tsx            tabs kept in the URL's `tab` field
-    src/ui/page-states.tsx          skeleton rows, empty and error states
+    src/ui/page-states.tsx          loading, empty, error, not found, partial and outdated states (ADR-0058)
     src/ui/relative-time.tsx        "2 hr. ago", with the exact date on hover
     src/ui/theme-toggle.tsx         light/dark toggle; the default follows the operating system
     src/ui/move-through-rows.ts     j/k row keys, and the check that a key press is typing

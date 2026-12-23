@@ -1,6 +1,6 @@
+import type { VendorPageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useVendor } from "../api/api-queries.ts";
-import { isNotFound } from "../api/read-api.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
@@ -10,7 +10,7 @@ import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
-import { EmptyState, ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -23,16 +23,23 @@ const route = getRouteApi("/vendors/$slug");
  */
 export function VendorPage() {
   const { slug } = route.useParams();
-  const { tab = "advisories", ...filters } = route.useSearch();
-  const navigate = route.useNavigate();
   const vendor = useVendor(slug);
 
-  if (vendor.isPending) return <SkeletonRows count={4} />;
-  if (isNotFound(vendor.error)) return <NotFoundPage what="Vendor" />;
-  if (vendor.isError)
-    return <ErrorState what="this Vendor" error={vendor.error} onRetry={() => vendor.refetch()} />;
+  return (
+    <QueryState
+      query={vendor}
+      what="this Vendor"
+      loading={<SkeletonPage />}
+      notFound={<NotFoundPage what="Vendor" />}
+    >
+      {(v) => <VendorDetails vendor={v} />}
+    </QueryState>
+  );
+}
 
-  const v = vendor.data;
+function VendorDetails({ vendor: v }: { vendor: VendorPageResponse }) {
+  const { tab = "advisories", ...filters } = route.useSearch();
+  const navigate = route.useNavigate();
   return (
     <div className="space-y-4">
       <Breadcrumbs items={[{ label: "Latest", link: { to: "/" } }, { label: v.name }]} />

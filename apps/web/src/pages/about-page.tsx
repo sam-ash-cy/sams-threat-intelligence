@@ -1,13 +1,12 @@
 import { useSources } from "../api/api-queries.ts";
 import { ExternalLink } from "../ui/external-link.tsx";
-import { ErrorState, SkeletonRows } from "../ui/page-states.tsx";
+import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
 
 /** `/about`: what the site is, how matching works, and every Source with its terms (ADR-0014). */
 export function AboutPage() {
   const sources = useSources();
-  const named = sources.data?.items.filter((s) => s.terms !== null) ?? [];
   return (
     <div className="max-w-3xl space-y-6">
       <section className="space-y-2">
@@ -31,44 +30,48 @@ export function AboutPage() {
       </section>
       <section id="sources" className="scroll-mt-16 space-y-2">
         <h2 className="font-semibold text-xl">Sources and their terms</h2>
-        {sources.isPending && <SkeletonRows count={4} />}
-        {sources.isError && (
-          <ErrorState what="the Sources" error={sources.error} onRetry={() => sources.refetch()} />
-        )}
-        <ul className="space-y-3">
-          {named.map((s) => (
-            <li key={s.id} className="rounded-control border border-hairline bg-surface p-3">
-              <p className="flex flex-wrap items-center justify-between gap-2">
-                <ExternalLink href={s.attribution?.homepage ?? ""}>
-                  {s.attribution?.name}
-                </ExternalLink>
-                <SourceStatus status={s.status} />
-              </p>
-              <p className="text-text-secondary text-xs">
-                {s.lastSuccessAt === null ? (
-                  "Never synced"
-                ) : (
-                  <>
-                    Last synced <RelativeTime iso={s.lastSuccessAt.toISOString()} />
-                  </>
-                )}
-                {s.behind && <strong className="text-text"> · Behind</strong>}
-              </p>
-              <p>{s.terms?.credit}</p>
-              <p className="text-text-secondary">
-                <ExternalLink href={s.attribution?.termsUrl ?? ""}>Terms of use</ExternalLink> ·
-                Licence: {s.attribution?.licence ?? "see the terms"}
-              </p>
-              <p className="text-xs text-text-secondary">
-                Terms: {s.terms?.review === "reviewed" ? "reviewed" : "needs review"} on{" "}
-                {s.terms?.reviewedAt} · Redistribution: {s.terms?.redistribute} · Commercial use:{" "}
-                {s.terms?.commercial} · Shown: {s.terms?.display}
-              </p>
-              {s.attribution?.notice && <p className="text-xs">{s.attribution.notice}</p>}
-              {s.terms?.caveats && <p className="text-xs">{s.terms.caveats}</p>}
-            </li>
-          ))}
-        </ul>
+        <QueryState query={sources} what="the Sources" loading={<SkeletonRows count={4} />}>
+          {({ items }) => {
+            const named = items.filter((s) => s.terms !== null);
+            if (named.length === 0) return <EmptyState>No Sources are set up yet.</EmptyState>;
+            return (
+              <ul className="space-y-3">
+                {named.map((s) => (
+                  <li key={s.id} className="rounded-control border border-hairline bg-surface p-3">
+                    <p className="flex flex-wrap items-center justify-between gap-2">
+                      <ExternalLink href={s.attribution?.homepage ?? ""}>
+                        {s.attribution?.name}
+                      </ExternalLink>
+                      <SourceStatus status={s.status} />
+                    </p>
+                    <p className="text-text-secondary text-xs">
+                      {s.lastSuccessAt === null ? (
+                        "Never synced"
+                      ) : (
+                        <>
+                          Last synced <RelativeTime iso={s.lastSuccessAt.toISOString()} />
+                        </>
+                      )}
+                      {s.behind && <strong className="text-text"> · Behind</strong>}
+                    </p>
+                    <p>{s.terms?.credit}</p>
+                    <p className="text-text-secondary">
+                      <ExternalLink href={s.attribution?.termsUrl ?? ""}>Terms of use</ExternalLink>{" "}
+                      · Licence: {s.attribution?.licence ?? "see the terms"}
+                    </p>
+                    <p className="text-xs text-text-secondary">
+                      Terms: {s.terms?.review === "reviewed" ? "reviewed" : "needs review"} on{" "}
+                      {s.terms?.reviewedAt} · Redistribution: {s.terms?.redistribute} · Commercial
+                      use: {s.terms?.commercial} · Shown: {s.terms?.display}
+                    </p>
+                    {s.attribution?.notice && <p className="text-xs">{s.attribution.notice}</p>}
+                    {s.terms?.caveats && <p className="text-xs">{s.terms.caveats}</p>}
+                  </li>
+                ))}
+              </ul>
+            );
+          }}
+        </QueryState>
       </section>
       <section className="space-y-2">
         <h2 className="font-semibold text-xl">NVD notice</h2>

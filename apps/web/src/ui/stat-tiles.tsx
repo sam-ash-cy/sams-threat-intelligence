@@ -1,4 +1,5 @@
 import { type FollowScope, useStats } from "../api/api-queries.ts";
+import { ErrorState, OutdatedNotice } from "./page-states.tsx";
 
 const TILES = [
   ["newAdvisories", "New Advisories"],
@@ -9,17 +10,31 @@ const TILES = [
 
 /**
  * The four stat tiles over the last 7 days, each with the change against the
- * 7 days before and a 12-week sparkline (ADR-0016). Hidden if /api/stats fails:
- * the list below shows its own error.
+ * 7 days before and a 12-week sparkline (ADR-0016). If /api/stats fails the
+ * tiles stay, marked unavailable, with a retry (ADR-0056, ADR-0058).
  */
 export function StatTiles({ scope }: { scope: FollowScope | undefined }) {
   const stats = useStats(scope);
-  if (stats.isError) return null;
+  const unavailable = stats.isError && !stats.data;
   return (
-    <section aria-label="Last 7 days" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {TILES.map(([key, label]) => (
-        <StatTile key={key} label={label} weeks={stats.data?.[key]} to={stats.data?.to} />
-      ))}
+    <section aria-label="Last 7 days" className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {TILES.map(([key, label]) => (
+          <StatTile
+            key={key}
+            label={label}
+            weeks={stats.data?.[key]}
+            to={stats.data?.to}
+            unavailable={unavailable}
+          />
+        ))}
+      </div>
+      {unavailable && (
+        <ErrorState what="the weekly counts" error={stats.error} onRetry={() => stats.refetch()} />
+      )}
+      {stats.isError && stats.data && (
+        <OutdatedNotice what="the weekly counts" onRetry={stats.refetch} />
+      )}
     </section>
   );
 }
@@ -28,23 +43,33 @@ function StatTile({
   label,
   weeks,
   to,
+  unavailable,
 }: {
   label: string;
   weeks: number[] | undefined;
   to: Date | undefined;
+  unavailable: boolean;
 }) {
   const now = weeks?.at(-1);
   const before = weeks?.at(-2);
   return (
     <div className="rounded-control border border-hairline bg-surface p-3">
       <p className="text-sm text-text-secondary">{label}</p>
-      <p className="text-[32px] leading-tight tabular-nums" aria-busy={weeks === undefined}>
+      <p className="text-display tabular-nums" aria-busy={weeks === undefined && !unavailable}>
         {now ?? "–"}
       </p>
       <p className="text-sm text-text-secondary tabular-nums">
-        {now === undefined || before === undefined ? "\u00a0" : changeText(now - before)}
+        {unavailable
+          ? "Unavailable"
+          : now === undefined || before === undefined
+            ? "\u00a0"
+            : changeText(now - before)}
       </p>
-      {weeks && to && <Sparkline label={label} weeks={weeks} to={to} />}
+      {weeks && to ? (
+        <Sparkline label={label} weeks={weeks} to={to} />
+      ) : (
+        <div className="mt-2 h-7" />
+      )}
     </div>
   );
 }
