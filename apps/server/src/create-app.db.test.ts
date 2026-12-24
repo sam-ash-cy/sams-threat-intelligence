@@ -35,6 +35,9 @@ describe("the website", () => {
     // A Product, Advisory or page that does not exist still gets the website, with a real 404.
     for (const [path, status] of [
       ["/", 200],
+      ["/exploited", 200],
+      ["/this-week", 200],
+      ["/fix-first", 200],
       ["/products/php", 404],
       ["/advisories/CVE-2026-00001", 404],
       ["/no-such-page", 404],
