@@ -68,4 +68,4 @@ test("every file loads in order, and loading again changes nothing", async () =>
       expect(counts).toEqual({ added: 0, removed: 0 });
     }
   }
-});
+}, 120_000); // thousands of Products, loaded twice

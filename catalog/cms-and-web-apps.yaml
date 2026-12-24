@@ -1,0 +1,3433 @@
+# Content management systems, web applications, and WordPress plugins and themes
+# (WordPress, Drupal and Elementor are in starter.yaml).
+# ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+categories:
+  - name: "Web applications"
+    parents: [{ name: "Software Intelligence & Applications", position: 15 }]
+  - name: "E-commerce platforms"
+    parents: [{ name: "Software Intelligence & Applications", position: 16 }]
+  - name: "WordPress themes"
+    parents: [{ name: "Software Intelligence & Applications", position: 17 }]
+
+products:
+  - name: "Microsoft SharePoint Server"
+    slug: sharepoint-server
+    vendor: microsoft
+    categories: [Web applications]
+    description: "Microsoft's on-premises collaboration platform."
+    website: https://www.microsoft.com/microsoft-365/sharepoint/collaboration
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_server"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_foundation"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_enterprise_server"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2016" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2019" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft SharePoint Server Subscription Edition" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Enterprise Server 2016" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft SharePoint Foundation 2013 Service Pack 1" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server" }
+
+  - name: "Microsoft Exchange Server"
+    slug: exchange-server
+    vendor: microsoft
+    categories: [Web applications]
+    description: "Microsoft's on-premises mail and calendar server."
+    website: https://www.microsoft.com/microsoft-365/exchange/email
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:exchange_server"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 23" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 14" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 15" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition RTM" }
+
+  - name: "Joomla"
+    slug: joomla
+    vendor: joomla-project
+    categories: [CMS]
+    description: "An open-source content management system."
+    website: https://www.joomla.org
+    identifiers:
+      - github-repo: joomla/joomla-cms
+      - cpe: "cpe:2.3:a:joomla:joomla\\!"
+      - cve-name: { vendor: "Joomla! Project", product: "Joomla! CMS" }
+      - cve-name: { vendor: "Joomla!", product: "Joomla!" }
+    feeds:
+      - https://developer.joomla.org/security-centre.feed?type=rss
+
+  - name: "TYPO3 CMS"
+    slug: typo3
+    vendor: typo3-association
+    categories: [CMS]
+    description: "An open-source content management system."
+    website: https://typo3.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "typo3/cms-core" }
+      - package: { ecosystem: Packagist, name: "typo3/cms-backend" }
+      - github-repo: TYPO3/typo3
+      - cpe: "cpe:2.3:a:typo3:typo3"
+      - cve-name: { vendor: "TYPO3", product: "TYPO3 CMS" }
+      - cve-name: { vendor: "TYPO3", product: "typo3" }
+
+  - name: "Craft CMS"
+    slug: craft-cms
+    vendor: pixel-and-tonic
+    categories: [CMS]
+    description: "A content management system built on Yii."
+    website: https://craftcms.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "craftcms/cms" }
+      - github-repo: craftcms/cms
+      - cpe: "cpe:2.3:a:craftcms:craft_cms"
+      - cve-name: { vendor: "craftcms", product: "cms" }
+      - cve-name: { vendor: "craftcms", product: "craft_cms" }
+
+  - name: "Concrete CMS"
+    slug: concrete-cms
+    vendor: concrete-cms-inc
+    categories: [CMS]
+    description: "An open-source content management system."
+    website: https://www.concretecms.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "concrete5/concrete5" }
+      - package: { ecosystem: Packagist, name: "concrete5/core" }
+      - github-repo: concretecms/concretecms
+      - cpe: "cpe:2.3:a:concretecms:concrete_cms"
+      - cpe: "cpe:2.3:a:concrete5:concrete5"
+      - cve-name: { vendor: "concretecms", product: "concrete_cms" }
+      - cve-name: { vendor: "Concrete CMS", product: "Concrete CMS" }
+
+  - name: "Silverstripe CMS"
+    slug: silverstripe
+    vendor: silverstripe-ltd
+    categories: [CMS]
+    description: "A PHP content management system."
+    website: https://www.silverstripe.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "silverstripe/framework" }
+      - package: { ecosystem: Packagist, name: "silverstripe/cms" }
+      - github-repo: silverstripe/silverstripe-framework
+      - cpe: "cpe:2.3:a:silverstripe:silverstripe"
+      - cve-name: { vendor: "silverstripe", product: "silverstripe-cms" }
+
+  - name: "October CMS"
+    slug: october-cms
+    categories: [CMS]
+    description: "A content management system built on Laravel."
+    website: https://octobercms.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "october/system" }
+      - package: { ecosystem: Packagist, name: "october/cms" }
+      - github-repo: octobercms/october
+      - cpe: "cpe:2.3:a:octobercms:october"
+      - cve-name: { vendor: "octobercms", product: "October CMS" }
+      - cve-name: { vendor: "octobercms", product: "october" }
+
+  - name: "Winter CMS"
+    slug: winter-cms
+    categories: [CMS]
+    description: "A content management system built on Laravel."
+    website: https://wintercms.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "winter/wn-system-module" }
+      - github-repo: wintercms/winter
+      - cpe: "cpe:2.3:a:wintercms:winter"
+      - cve-name: { vendor: "wintercms", product: "winter" }
+
+  - name: "Statamic"
+    slug: statamic
+    categories: [CMS]
+    description: "A flat-file content management system for Laravel."
+    website: https://statamic.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "statamic/cms" }
+      - github-repo: statamic/cms
+      - cpe: "cpe:2.3:a:statamic:statamic"
+      - cve-name: { vendor: "statamic", product: "statamic" }
+
+  - name: "Grav"
+    slug: grav
+    vendor: grav-team
+    categories: [CMS]
+    description: "A flat-file content management system."
+    website: https://getgrav.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "getgrav/grav" }
+      - github-repo: getgrav/grav
+      - cpe: "cpe:2.3:a:getgrav:grav"
+      - cve-name: { vendor: "getgrav", product: "grav" }
+      - cve-name: { vendor: "Grav", product: "Grav" }
+
+  - name: "Kirby"
+    slug: kirby
+    vendor: kirby-team
+    categories: [CMS]
+    description: "A flat-file content management system."
+    website: https://getkirby.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "getkirby/cms" }
+      - github-repo: getkirby/kirby
+      - cpe: "cpe:2.3:a:getkirby:kirby"
+      - cve-name: { vendor: "getkirby", product: "kirby" }
+
+  - name: "Ghost"
+    slug: ghost
+    vendor: ghost-foundation
+    categories: [CMS]
+    description: "A publishing platform for Node.js."
+    website: https://ghost.org
+    identifiers:
+      - package: { ecosystem: npm, name: "ghost" }
+      - github-repo: TryGhost/Ghost
+      - cpe: "cpe:2.3:a:ghost:ghost"
+      - cve-name: { vendor: "TryGhost", product: "Ghost" }
+      - cve-name: { vendor: "ghost", product: "ghost" }
+      - cve-name: { vendor: "Ghost Foundation", product: "Ghost" }
+
+  - name: "Directus"
+    slug: directus
+    vendor: directus-team
+    categories: [CMS]
+    description: "A headless data platform."
+    website: https://directus.io
+    identifiers:
+      - package: { ecosystem: npm, name: "directus" }
+      - package: { ecosystem: npm, name: "@directus/api" }
+      - github-repo: directus/directus
+      - cpe: "cpe:2.3:a:monospace:directus"
+      - cpe: "cpe:2.3:a:directus:directus"
+      - cve-name: { vendor: "monospace", product: "directus" }
+      - cve-name: { vendor: "directus", product: "directus" }
+
+  - name: "Payload"
+    slug: payload
+    vendor: figma
+    categories: [CMS]
+    description: "A headless content management system."
+    website: https://payloadcms.com
+    identifiers:
+      - package: { ecosystem: npm, name: "payload" }
+      - github-repo: payloadcms/payload
+      - cpe: "cpe:2.3:a:payloadcms:payload"
+      - cve-name: { vendor: "payloadcms", product: "payload" }
+
+  - name: "Keystone"
+    slug: keystone
+    vendor: thinkmill
+    categories: [CMS]
+    description: "A headless content management system for Node.js."
+    website: https://keystonejs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "@keystone-6/core" }
+      - github-repo: keystonejs/keystone
+      - cpe: "cpe:2.3:a:keystonejs:keystone"
+      - cve-name: { vendor: "keystonejs", product: "keystone" }
+
+  - name: "Contao"
+    slug: contao
+    vendor: contao-association
+    categories: [CMS]
+    description: "An open-source content management system."
+    website: https://contao.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "contao/core-bundle" }
+      - github-repo: contao/contao
+      - cpe: "cpe:2.3:a:contao:contao"
+      - cpe: "cpe:2.3:a:contao:contao_cms"
+      - cve-name: { vendor: "contao", product: "contao" }
+
+  - name: "Pimcore"
+    slug: pimcore
+    vendor: pimcore-gmbh
+    categories: [CMS]
+    description: "A data and experience management platform."
+    website: https://pimcore.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "pimcore/pimcore" }
+      - github-repo: pimcore/pimcore
+      - cpe: "cpe:2.3:a:pimcore:pimcore"
+      - cve-name: { vendor: "pimcore", product: "pimcore" }
+
+  - name: "MODX Revolution"
+    slug: modx
+    vendor: modx-llc
+    categories: [CMS]
+    description: "A PHP content management system."
+    website: https://modx.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "modx/revolution" }
+      - github-repo: modxcms/revolution
+      - cpe: "cpe:2.3:a:modx:modx_revolution"
+
+  - name: "ProcessWire"
+    slug: processwire
+    categories: [CMS]
+    description: "A PHP content management system."
+    website: https://processwire.com
+    identifiers:
+      - github-repo: processwire/processwire
+      - cpe: "cpe:2.3:a:processwire:processwire"
+      - cve-name: { vendor: "processwire", product: "processwire" }
+
+  - name: "Textpattern"
+    slug: textpattern
+    categories: [CMS]
+    description: "A small content management system."
+    website: https://textpattern.com
+    identifiers:
+      - github-repo: textpattern/textpattern
+      - cpe: "cpe:2.3:a:textpattern:textpattern"
+
+  - name: "Backdrop CMS"
+    slug: backdrop
+    categories: [CMS]
+    description: "A fork of Drupal 7."
+    website: https://backdropcms.org
+    identifiers:
+      - github-repo: backdrop/backdrop
+      - cpe: "cpe:2.3:a:backdropcms:backdrop_cms"
+      - cpe: "cpe:2.3:a:backdropcms:backdrop"
+      - cve-name: { vendor: "backdropcms", product: "backdrop" }
+
+  - name: "XWiki Platform"
+    slug: xwiki
+    vendor: xwiki-sas
+    categories: [Web applications]
+    description: "A Java wiki platform."
+    website: https://www.xwiki.org
+    identifiers:
+      - github-repo: xwiki/xwiki-platform
+      - cpe: "cpe:2.3:a:xwiki:xwiki"
+      - cve-name: { vendor: "xwiki", product: "xwiki-platform" }
+      - cve-name: { vendor: "xwiki", product: "xwiki" }
+
+  - name: "MediaWiki"
+    slug: mediawiki
+    vendor: wikimedia
+    categories: [Web applications]
+    description: "The wiki software behind Wikipedia."
+    website: https://www.mediawiki.org
+    identifiers:
+      - github-repo: wikimedia/mediawiki
+      - cpe: "cpe:2.3:a:mediawiki:mediawiki"
+      - cve-name: { vendor: "mediawiki", product: "mediawiki" }
+      - cve-name: { vendor: "Wikimedia Foundation", product: "MediaWiki" }
+    feeds:
+      - https://lists.wikimedia.org/hyperkitty/list/mediawiki-announce@lists.wikimedia.org/feed/
+
+  - name: "DokuWiki"
+    slug: dokuwiki
+    categories: [Web applications]
+    description: "A file-based wiki."
+    website: https://www.dokuwiki.org
+    identifiers:
+      - github-repo: dokuwiki/dokuwiki
+      - cpe: "cpe:2.3:a:dokuwiki:dokuwiki"
+      - cve-name: { vendor: "Dokuwiki", product: "Dokuwiki" }
+
+  - name: "Wiki.js"
+    slug: wikijs
+    vendor: requarks
+    categories: [Web applications]
+    description: "A wiki application for Node.js."
+    website: https://js.wiki
+    identifiers:
+      - github-repo: requarks/wiki
+      - cpe: "cpe:2.3:a:requarks:wiki.js"
+      - cve-name: { vendor: "Requarks", product: "Wiki.js" }
+
+  - name: "BookStack"
+    slug: bookstack
+    categories: [Web applications]
+    description: "A documentation wiki."
+    website: https://www.bookstackapp.com
+    identifiers:
+      - github-repo: BookStackApp/BookStack
+      - cpe: "cpe:2.3:a:bookstackapp:bookstack"
+      - cve-name: { vendor: "BookStackApp", product: "BookStack" }
+
+  - name: "Moodle"
+    slug: moodle
+    vendor: moodle-hq
+    categories: [Web applications]
+    description: "A learning management system."
+    website: https://moodle.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "moodle/moodle" }
+      - github-repo: moodle/moodle
+      - cpe: "cpe:2.3:a:moodle:moodle"
+      - cve-name: { vendor: "Moodle", product: "Moodle" }
+
+  - name: "Discourse"
+    slug: discourse
+    vendor: discourse-inc
+    categories: [Web applications]
+    description: "Discussion forum software."
+    website: https://www.discourse.org
+    identifiers:
+      - github-repo: discourse/discourse
+      - cpe: "cpe:2.3:a:discourse:discourse"
+      - cve-name: { vendor: "discourse", product: "discourse" }
+
+  - name: "phpBB"
+    slug: phpbb
+    vendor: phpbb-limited
+    categories: [Web applications]
+    description: "Forum software in PHP."
+    website: https://www.phpbb.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "phpbb/phpbb" }
+      - github-repo: phpbb/phpbb
+      - cpe: "cpe:2.3:a:phpbb:phpbb"
+      - cve-name: { vendor: "phpBB", product: "phpBB" }
+
+  - name: "Flarum"
+    slug: flarum
+    vendor: flarum-foundation
+    categories: [Web applications]
+    description: "Forum software in PHP."
+    website: https://flarum.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "flarum/core" }
+      - package: { ecosystem: Packagist, name: "flarum/framework" }
+      - github-repo: flarum/framework
+      - cpe: "cpe:2.3:a:flarum:flarum"
+
+  - name: "vBulletin"
+    slug: vbulletin
+    vendor: mh-sub-i
+    categories: [Web applications]
+    description: "Commercial forum software."
+    website: https://www.vbulletin.com
+    identifiers:
+      - cpe: "cpe:2.3:a:vbulletin:vbulletin"
+      - cve-name: { vendor: "vBulletin", product: "vBulletin" }
+
+  - name: "MyBB"
+    slug: mybb
+    categories: [Web applications]
+    description: "Forum software in PHP."
+    website: https://mybb.com
+    identifiers:
+      - github-repo: mybb/mybb
+      - cpe: "cpe:2.3:a:mybb:mybb"
+      - cve-name: { vendor: "mybb", product: "mybb" }
+
+  - name: "NodeBB"
+    slug: nodebb
+    categories: [Web applications]
+    description: "Forum software for Node.js."
+    website: https://nodebb.org
+    identifiers:
+      - github-repo: NodeBB/NodeBB
+      - cpe: "cpe:2.3:a:nodebb:nodebb"
+      - cve-name: { vendor: "NodeBB", product: "NodeBB" }
+
+  - name: "Magento and Adobe Commerce"
+    slug: magento
+    vendor: adobe
+    categories: [E-commerce platforms]
+    description: "Adobe's e-commerce platform and its open-source edition."
+    website: https://business.adobe.com/products/magento/magento-commerce.html
+    identifiers:
+      - package: { ecosystem: Packagist, name: "magento/community-edition" }
+      - github-repo: magento/magento2
+      - cpe: "cpe:2.3:a:magento:magento"
+      - cpe: "cpe:2.3:a:adobe:magento"
+      - cpe: "cpe:2.3:a:adobe:commerce"
+      - cve-name: { vendor: "Adobe", product: "Adobe Commerce" }
+      - cve-name: { vendor: "Adobe", product: "Magento Commerce" }
+      - cve-name: { vendor: "Magento", product: "Magento" }
+      - cve-name: { vendor: "Adobe", product: "Magento" }
+      - cve-name: { vendor: "adobe", product: "commerce" }
+
+  - name: "PrestaShop"
+    slug: prestashop
+    vendor: prestashop-sa
+    categories: [E-commerce platforms]
+    description: "Open-source e-commerce software."
+    website: https://prestashop.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "prestashop/prestashop" }
+      - github-repo: PrestaShop/PrestaShop
+      - cpe: "cpe:2.3:a:prestashop:prestashop"
+      - cve-name: { vendor: "PrestaShop", product: "PrestaShop" }
+
+  - name: "OpenCart"
+    slug: opencart
+    categories: [E-commerce platforms]
+    description: "Open-source e-commerce software."
+    website: https://www.opencart.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "opencart/opencart" }
+      - github-repo: opencart/opencart
+      - cpe: "cpe:2.3:a:opencart:opencart"
+      - cve-name: { vendor: "Opencart", product: "OpenCart" }
+
+  - name: "Shopware"
+    slug: shopware
+    vendor: shopware-ag
+    categories: [E-commerce platforms]
+    description: "An e-commerce platform in PHP."
+    website: https://www.shopware.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "shopware/platform" }
+      - package: { ecosystem: Packagist, name: "shopware/core" }
+      - package: { ecosystem: Packagist, name: "shopware/shopware" }
+      - github-repo: shopware/shopware
+      - cpe: "cpe:2.3:a:shopware:shopware"
+      - cve-name: { vendor: "shopware", product: "shopware" }
+
+  - name: "Sylius"
+    slug: sylius
+    categories: [E-commerce platforms]
+    description: "An e-commerce framework on Symfony."
+    website: https://sylius.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "sylius/sylius" }
+      - github-repo: Sylius/Sylius
+      - cpe: "cpe:2.3:a:sylius:sylius"
+      - cve-name: { vendor: "Sylius", product: "Sylius" }
+
+  - name: "osCommerce"
+    slug: oscommerce
+    categories: [E-commerce platforms]
+    description: "E-commerce software in PHP."
+    website: https://www.oscommerce.com
+    identifiers:
+      - cpe: "cpe:2.3:a:oscommerce:oscommerce"
+      - cpe: "cpe:2.3:a:oscommerce:online_merchant"
+      - cve-name: { vendor: "Oscommerce", product: "osCommerce" }
+      - cve-name: { vendor: "osCommerce", product: "Online Merchant" }
+
+  - name: "Saleor"
+    slug: saleor
+    vendor: saleor-commerce
+    categories: [E-commerce platforms]
+    description: "A headless e-commerce platform."
+    website: https://saleor.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "saleor" }
+      - github-repo: saleor/saleor
+      - cpe: "cpe:2.3:a:saleor:saleor"
+      - cve-name: { vendor: "Saleor", product: "Saleor" }
+
+  - name: "Medusa"
+    slug: medusa
+    vendor: medusajs-team
+    categories: [E-commerce platforms]
+    description: "A commerce platform for Node.js."
+    website: https://medusajs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "@medusajs/medusa" }
+      - github-repo: medusajs/medusa
+
+  - name: "Spree"
+    slug: spree
+    categories: [E-commerce platforms]
+    description: "An e-commerce platform for Rails."
+    website: https://spreecommerce.org
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "spree" }
+      - package: { ecosystem: RubyGems, name: "spree_core" }
+      - github-repo: spree/spree
+      - cpe: "cpe:2.3:a:spreecommerce:spree"
+
+  - name: "Solidus"
+    slug: solidus
+    categories: [E-commerce platforms]
+    description: "An e-commerce platform for Rails."
+    website: https://solidus.io
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "solidus_core" }
+      - github-repo: solidusio/solidus
+      - cpe: "cpe:2.3:a:nebulab:solidus"
+
+  - name: "SAP Commerce Cloud"
+    slug: sap-commerce
+    vendor: sap
+    categories: [E-commerce platforms]
+    description: "SAP's e-commerce platform."
+    website: https://www.sap.com/products/crm/commerce-cloud.html
+    identifiers:
+      - cpe: "cpe:2.3:a:sap:commerce_cloud"
+      - cve-name: { vendor: "SAP SE", product: "SAP Commerce Cloud" }
+      - cve-name: { vendor: "sap", product: "commerce_cloud" }
+
+  - name: "nopCommerce"
+    slug: nopcommerce
+    vendor: nopsolutions
+    categories: [E-commerce platforms]
+    description: "An e-commerce platform on ASP.NET."
+    website: https://www.nopcommerce.com
+    identifiers:
+      - github-repo: nopSolutions/nopCommerce
+      - cpe: "cpe:2.3:a:nopcommerce:nopcommerce"
+      - cve-name: { vendor: "nopcommerce", product: "nopcommerce" }
+      - cve-name: { vendor: "nopSolutions", product: "nopCommerce" }
+
+  - name: "Atlassian Confluence"
+    slug: confluence
+    vendor: atlassian
+    categories: [Web applications]
+    description: "A team wiki, Server and Data Center editions."
+    website: https://www.atlassian.com/software/confluence
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:confluence"
+      - cpe: "cpe:2.3:a:atlassian:confluence_server"
+      - cpe: "cpe:2.3:a:atlassian:confluence_data_center"
+      - cve-name: { vendor: "Atlassian", product: "Confluence Data Center" }
+      - cve-name: { vendor: "Atlassian", product: "Confluence Server" }
+      - cve-name: { vendor: "Atlassian", product: "Confluence" }
+
+  - name: "Atlassian Jira"
+    slug: jira
+    vendor: atlassian
+    categories: [Web applications]
+    description: "Issue and project tracking."
+    website: https://www.atlassian.com/software/jira
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:jira"
+      - cpe: "cpe:2.3:a:atlassian:jira_server"
+      - cpe: "cpe:2.3:a:atlassian:jira_data_center"
+      - cpe: "cpe:2.3:a:atlassian:jira_software_data_center"
+      - cve-name: { vendor: "Atlassian", product: "Jira Server" }
+      - cve-name: { vendor: "Atlassian", product: "Jira Data Center" }
+      - cve-name: { vendor: "Atlassian", product: "Jira Software Data Center" }
+      - cve-name: { vendor: "Atlassian", product: "Jira Software Server" }
+      - cve-name: { vendor: "Atlassian", product: "Atlassian Jira" }
+      - cve-name: { vendor: "Atlassian", product: "Jira" }
+
+  - name: "Atlassian Jira Service Management"
+    slug: jira-service-management
+    vendor: atlassian
+    categories: [Web applications]
+    description: "IT service management on Jira."
+    website: https://www.atlassian.com/software/jira/service-management
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:jira_service_management"
+      - cpe: "cpe:2.3:a:atlassian:jira_service_desk"
+      - cve-name: { vendor: "Atlassian", product: "Jira Service Management Data Center" }
+      - cve-name: { vendor: "Atlassian", product: "Jira Service Management Server" }
+      - cve-name: { vendor: "atlassian", product: "jira_service_management" }
+      - cve-name: { vendor: "atlassian", product: "jira_service_desk" }
+
+  - name: "Atlassian Bitbucket"
+    slug: bitbucket
+    vendor: atlassian
+    categories: [Web applications]
+    description: "Git hosting, Server and Data Center editions."
+    website: https://www.atlassian.com/software/bitbucket
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:bitbucket"
+      - cpe: "cpe:2.3:a:atlassian:bitbucket_server"
+      - cpe: "cpe:2.3:a:atlassian:bitbucket_data_center"
+      - cve-name: { vendor: "Atlassian", product: "Bitbucket Data Center" }
+      - cve-name: { vendor: "Atlassian", product: "Bitbucket Server" }
+      - cve-name: { vendor: "atlassian", product: "bitbucket" }
+
+  - name: "Atlassian Bamboo"
+    slug: bamboo
+    vendor: atlassian
+    categories: [Web applications]
+    description: "A build and deployment server."
+    website: https://www.atlassian.com/software/bamboo
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:bamboo"
+      - cve-name: { vendor: "Atlassian", product: "Bamboo Data Center" }
+      - cve-name: { vendor: "Atlassian", product: "Bamboo Server" }
+      - cve-name: { vendor: "Atlassian", product: "Atlassian Bamboo" }
+      - cve-name: { vendor: "Atlassian", product: "Bamboo" }
+
+  - name: "Atlassian Crowd"
+    slug: crowd
+    vendor: atlassian
+    categories: [Web applications]
+    description: "Single sign-on and identity management."
+    website: https://www.atlassian.com/software/crowd
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:crowd"
+      - cve-name: { vendor: "Atlassian", product: "Crowd Data Center" }
+      - cve-name: { vendor: "Atlassian", product: "Crowd Server" }
+      - cve-name: { vendor: "Atlassian", product: "Crowd" }
+
+  - name: "GitLab"
+    slug: gitlab
+    vendor: gitlab-inc
+    categories: [Web applications]
+    description: "A platform for source code and pipelines."
+    website: https://about.gitlab.com
+    identifiers:
+      - cpe: "cpe:2.3:a:gitlab:gitlab"
+      - cve-name: { vendor: "GitLab", product: "GitLab" }
+    feeds:
+      - https://docs.gitlab.com/releases/patch-releases.xml
+
+  - name: "Gitea"
+    slug: gitea
+    vendor: gitea-team
+    categories: [Web applications]
+    description: "A self-hosted Git service."
+    website: https://about.gitea.com
+    identifiers:
+      - package: { ecosystem: Go, name: "code.gitea.io/gitea" }
+      - github-repo: go-gitea/gitea
+      - cpe: "cpe:2.3:a:gitea:gitea"
+      - cve-name: { vendor: "Gitea", product: "Gitea" }
+
+  - name: "Gogs"
+    slug: gogs
+    categories: [Web applications]
+    description: "A self-hosted Git service."
+    website: https://gogs.io
+    identifiers:
+      - package: { ecosystem: Go, name: "gogs.io/gogs" }
+      - github-repo: gogs/gogs
+      - cpe: "cpe:2.3:a:gogs:gogs"
+      - cve-name: { vendor: "gogs", product: "gogs" }
+
+  - name: "Forgejo"
+    slug: forgejo
+    vendor: codeberg
+    categories: [Web applications]
+    description: "A self-hosted Git service."
+    website: https://forgejo.org
+    identifiers:
+      - cpe: "cpe:2.3:a:forgejo:forgejo"
+      - cve-name: { vendor: "Forgejo", product: "Forgejo" }
+
+  - name: "GitHub Enterprise Server"
+    slug: github-enterprise-server
+    vendor: github-inc
+    categories: [Web applications]
+    description: "The self-hosted edition of GitHub."
+    website: https://docs.github.com/enterprise-server
+    identifiers:
+      - cpe: "cpe:2.3:a:github:enterprise_server"
+      - cve-name: { vendor: "GitHub", product: "Enterprise Server" }
+      - cve-name: { vendor: "GitHub", product: "GitHub Enterprise Server" }
+
+  - name: "Jenkins"
+    slug: jenkins
+    vendor: jenkins-project
+    categories: [Web applications]
+    description: "An automation server for builds."
+    website: https://www.jenkins.io
+    identifiers:
+      - github-repo: jenkinsci/jenkins
+      - cpe: "cpe:2.3:a:jenkins:jenkins"
+      - cve-name: { vendor: "Jenkins Project", product: "Jenkins" }
+      - cve-name: { vendor: "jenkins", product: "jenkins" }
+    feeds:
+      - https://www.jenkins.io/security/advisories/rss.xml
+
+  - name: "JetBrains TeamCity"
+    slug: teamcity
+    vendor: jetbrains
+    categories: [Web applications]
+    description: "A build and deployment server."
+    website: https://www.jetbrains.com/teamcity/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:teamcity"
+      - cve-name: { vendor: "JetBrains", product: "TeamCity" }
+
+  - name: "JetBrains YouTrack"
+    slug: youtrack
+    vendor: jetbrains
+    categories: [Web applications]
+    description: "Issue tracking."
+    website: https://www.jetbrains.com/youtrack/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:youtrack"
+      - cve-name: { vendor: "JetBrains", product: "YouTrack" }
+
+  - name: "Octopus Deploy"
+    slug: octopus-deploy
+    vendor: octopus
+    categories: [Web applications]
+    description: "A deployment automation server."
+    website: https://octopus.com
+    identifiers:
+      - cpe: "cpe:2.3:a:octopus:octopus_deploy"
+      - cpe: "cpe:2.3:a:octopus:octopus_server"
+      - cve-name: { vendor: "Octopus Deploy", product: "Octopus Server" }
+      - cve-name: { vendor: "octopus", product: "octopus_server" }
+
+  - name: "Sonatype Nexus Repository"
+    slug: nexus-repository
+    vendor: sonatype
+    categories: [Web applications]
+    description: "A package repository manager."
+    website: https://www.sonatype.com/products/sonatype-nexus-repository
+    identifiers:
+      - github-repo: sonatype/nexus-public
+      - cpe: "cpe:2.3:a:sonatype:nexus"
+      - cpe: "cpe:2.3:a:sonatype:nexus_repository_manager"
+      - cve-name: { vendor: "Sonatype", product: "Nexus Repository" }
+      - cve-name: { vendor: "Sonatype", product: "Nexus Repository Manager" }
+
+  - name: "JFrog Artifactory"
+    slug: artifactory
+    vendor: jfrog
+    categories: [Web applications]
+    description: "A package repository manager."
+    website: https://jfrog.com/artifactory/
+    identifiers:
+      - cpe: "cpe:2.3:a:jfrog:artifactory"
+      - cve-name: { vendor: "JFrog", product: "Artifactory" }
+      - cve-name: { vendor: "JFrog", product: "JFrog Artifactory" }
+
+  - name: "Redmine"
+    slug: redmine
+    categories: [Web applications]
+    description: "Project management software."
+    website: https://www.redmine.org
+    identifiers:
+      - github-repo: redmine/redmine
+      - cpe: "cpe:2.3:a:redmine:redmine"
+      - cve-name: { vendor: "Redmine", product: "Redmine" }
+
+  - name: "OpenProject"
+    slug: openproject
+    vendor: openproject-gmbh
+    categories: [Web applications]
+    description: "Project management software."
+    website: https://www.openproject.org
+    identifiers:
+      - github-repo: opf/openproject
+      - cpe: "cpe:2.3:a:openproject:openproject"
+
+  - name: "Phabricator"
+    slug: phabricator
+    categories: [Web applications]
+    description: "A discontinued code collaboration suite."
+    website: https://www.phacility.com/phabricator/
+    identifiers:
+      - github-repo: phacility/phabricator
+      - cpe: "cpe:2.3:a:phacility:phabricator"
+
+  - name: "Gerrit"
+    slug: gerrit
+    vendor: google
+    categories: [Web applications]
+    description: "Web-based code review."
+    website: https://www.gerritcodereview.com
+    identifiers:
+      - cpe: "cpe:2.3:a:google:gerrit"
+
+  - name: "Backstage"
+    slug: backstage
+    vendor: spotify
+    categories: [Web applications]
+    description: "A developer portal framework."
+    website: https://backstage.io
+    identifiers:
+      - package: { ecosystem: npm, name: "@backstage/backend-defaults" }
+      - package: { ecosystem: npm, name: "@backstage/plugin-scaffolder-backend" }
+      - github-repo: backstage/backstage
+      - cpe: "cpe:2.3:a:linuxfoundation:backstage"
+
+  - name: "Grafana"
+    slug: grafana
+    vendor: grafana-labs
+    categories: [Web applications]
+    description: "Dashboards for metrics and logs."
+    website: https://grafana.com
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/grafana/grafana" }
+      - github-repo: grafana/grafana
+      - cpe: "cpe:2.3:a:grafana:grafana"
+      - cve-name: { vendor: "Grafana", product: "Grafana" }
+
+  - name: "Prometheus"
+    slug: prometheus
+    vendor: linux-foundation
+    categories: [Web applications]
+    description: "A monitoring system and time series database."
+    website: https://prometheus.io
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/prometheus/prometheus" }
+      - github-repo: prometheus/prometheus
+      - cpe: "cpe:2.3:a:prometheus:prometheus"
+      - cve-name: { vendor: "prometheus", product: "prometheus" }
+
+  - name: "Rundeck"
+    slug: rundeck
+    vendor: pagerduty
+    categories: [Web applications]
+    description: "Runbook automation."
+    website: https://www.rundeck.com
+    identifiers:
+      - github-repo: rundeck/rundeck
+      - cpe: "cpe:2.3:a:pagerduty:rundeck"
+
+  - name: "AWX"
+    slug: awx
+    vendor: red-hat
+    categories: [Web applications]
+    description: "The web application for Ansible automation."
+    website: https://github.com/ansible/awx
+    identifiers:
+      - github-repo: ansible/awx
+      - cpe: "cpe:2.3:a:redhat:ansible_tower"
+      - cve-name: { vendor: "Red Hat", product: "Ansible Tower" }
+
+  - name: "Ansible"
+    slug: ansible
+    vendor: red-hat
+    categories: [Web applications]
+    description: "An automation tool."
+    website: https://www.ansible.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "ansible" }
+      - package: { ecosystem: PyPI, name: "ansible-core" }
+      - github-repo: ansible/ansible
+      - cpe: "cpe:2.3:a:redhat:ansible"
+      - cpe: "cpe:2.3:a:redhat:ansible_engine"
+      - cve-name: { vendor: "Red Hat", product: "Ansible" }
+
+  - name: "Puppet"
+    slug: puppet
+    vendor: perforce
+    categories: [Web applications]
+    description: "Configuration management."
+    website: https://www.puppet.com
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "puppet" }
+      - github-repo: puppetlabs/puppet
+      - cpe: "cpe:2.3:a:puppet:puppet"
+      - cve-name: { vendor: "Puppet", product: "Puppet" }
+
+  - name: "Chef Infra"
+    slug: chef
+    vendor: progress
+    categories: [Web applications]
+    description: "Configuration management."
+    website: https://www.chef.io
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "chef" }
+      - github-repo: chef/chef
+      - cpe: "cpe:2.3:a:chef:chef"
+
+  - name: "Salt"
+    slug: salt
+    vendor: broadcom
+    categories: [Web applications]
+    description: "Configuration management and remote execution."
+    website: https://saltproject.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "salt" }
+      - github-repo: saltstack/salt
+      - cpe: "cpe:2.3:a:saltstack:salt"
+      - cve-name: { vendor: "SaltStack", product: "Salt" }
+      - cve-name: { vendor: "VMware", product: "SALT" }
+
+  - name: "Nextcloud Server"
+    slug: nextcloud
+    vendor: nextcloud-gmbh
+    categories: [Web applications]
+    description: "Self-hosted file sync and collaboration."
+    website: https://nextcloud.com
+    identifiers:
+      - github-repo: nextcloud/server
+      - cpe: "cpe:2.3:a:nextcloud:nextcloud_server"
+      - cpe: "cpe:2.3:a:nextcloud:server"
+      - cve-name: { vendor: "Nextcloud", product: "Nextcloud Server" }
+      - cve-name: { vendor: "nextcloud", product: "server" }
+
+  - name: "ownCloud"
+    slug: owncloud
+    vendor: kiteworks
+    categories: [Web applications]
+    description: "Self-hosted file sync and sharing."
+    website: https://owncloud.com
+    identifiers:
+      - github-repo: owncloud/core
+      - cpe: "cpe:2.3:a:owncloud:owncloud"
+      - cpe: "cpe:2.3:a:owncloud:owncloud_server"
+      - cve-name: { vendor: "ownCloud", product: "ownCloud" }
+      - cve-name: { vendor: "Kiteworks", product: "OwnCloud" }
+      - cve-name: { vendor: "ownCloud", product: "ownCloud Server" }
+
+  - name: "Seafile"
+    slug: seafile
+    vendor: seafile-ltd
+    categories: [Web applications]
+    description: "Self-hosted file sync."
+    website: https://www.seafile.com
+    identifiers:
+      - cpe: "cpe:2.3:a:seafile:seafile"
+      - cpe: "cpe:2.3:a:seafile:seafile_server"
+      - cve-name: { vendor: "Seafile", product: "Seafile" }
+
+  - name: "Kiteworks"
+    slug: kiteworks
+    vendor: kiteworks
+    categories: [Web applications]
+    description: "Managed file transfer and sharing."
+    website: https://www.kiteworks.com
+    identifiers:
+      - cpe: "cpe:2.3:a:accellion:fta"
+      - cve-name: { vendor: "Kiteworks", product: "security-advisories" }
+
+  - name: "Roundcube Webmail"
+    slug: roundcube
+    vendor: roundcube-team
+    categories: [Web applications]
+    description: "Webmail software."
+    website: https://roundcube.net
+    identifiers:
+      - github-repo: roundcube/roundcubemail
+      - cpe: "cpe:2.3:a:roundcube:webmail"
+      - cve-name: { vendor: "Roundcube", product: "Webmail" }
+      - cve-name: { vendor: "roundcube", product: "roundcube_webmail" }
+
+  - name: "Zimbra Collaboration"
+    slug: zimbra
+    vendor: synacor
+    categories: [Web applications]
+    description: "A mail and collaboration suite."
+    website: https://www.zimbra.com
+    identifiers:
+      - cpe: "cpe:2.3:a:zimbra:collaboration"
+      - cpe: "cpe:2.3:a:synacor:zimbra_collaboration_suite"
+      - cve-name: { vendor: "zimbra", product: "collaboration" }
+      - cve-name: { vendor: "Synacor", product: "Zimbra Collaboration" }
+      - cve-name: { vendor: "synacor", product: "zimbra_collaboration_suite" }
+
+  - name: "SquirrelMail"
+    slug: squirrelmail
+    categories: [Web applications]
+    description: "Webmail software."
+    website: https://squirrelmail.org
+    identifiers:
+      - cpe: "cpe:2.3:a:squirrelmail:squirrelmail"
+      - cve-name: { vendor: "Squirrelmail", product: "Squirrelmail" }
+
+  - name: "Horde Groupware"
+    slug: horde
+    vendor: horde-project
+    categories: [Web applications]
+    description: "A groupware and webmail suite."
+    website: https://www.horde.org
+    identifiers:
+      - cpe: "cpe:2.3:a:horde:groupware"
+      - cpe: "cpe:2.3:a:horde:horde_groupware"
+      - cve-name: { vendor: "Horde", product: "Groupware" }
+
+  - name: "SOGo"
+    slug: sogo
+    vendor: alinto
+    categories: [Web applications]
+    description: "Groupware and webmail."
+    website: https://www.sogo.nu
+    identifiers:
+      - github-repo: Alinto/sogo
+      - cpe: "cpe:2.3:a:alinto:sogo"
+      - cve-name: { vendor: "Alinto", product: "SOGo" }
+
+  - name: "MDaemon"
+    slug: mdaemon
+    vendor: mdaemon-tech
+    categories: [Web applications]
+    description: "A Windows mail server."
+    website: https://mdaemon.com
+    identifiers:
+      - cpe: "cpe:2.3:a:altn:mdaemon"
+      - cpe: "cpe:2.3:a:mdaemon:mdaemon"
+
+  - name: "SmarterMail"
+    slug: smartermail
+    vendor: smartertools
+    categories: [Web applications]
+    description: "A Windows mail server."
+    website: https://www.smartertools.com
+    identifiers:
+      - cpe: "cpe:2.3:a:smartertools:smartermail"
+      - cve-name: { vendor: "SmarterTools", product: "SmarterMail" }
+
+  - name: "IceWarp"
+    slug: icewarp
+    vendor: icewarp-inc
+    categories: [Web applications]
+    description: "A mail and collaboration server."
+    website: https://www.icewarp.com
+    identifiers:
+      - cpe: "cpe:2.3:a:icewarp:icewarp"
+      - cpe: "cpe:2.3:a:icewarp:mail_server"
+      - cve-name: { vendor: "IceWarp", product: "IceWarp" }
+
+  - name: "Rocket.Chat"
+    slug: rocket-chat
+    vendor: rocketchat
+    categories: [Web applications]
+    description: "Team chat software."
+    website: https://www.rocket.chat
+    identifiers:
+      - github-repo: RocketChat/Rocket.Chat
+      - cpe: "cpe:2.3:a:rocket.chat:rocket.chat"
+      - cve-name: { vendor: "Rocket.Chat", product: "Rocket.Chat" }
+
+  - name: "Mattermost Server"
+    slug: mattermost
+    vendor: mattermost-inc
+    categories: [Web applications]
+    description: "Team chat software."
+    website: https://mattermost.com
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/mattermost/mattermost/server/v8" }
+      - package: { ecosystem: Go, name: "github.com/mattermost/mattermost-server" }
+      - github-repo: mattermost/mattermost
+      - cpe: "cpe:2.3:a:mattermost:mattermost"
+      - cpe: "cpe:2.3:a:mattermost:mattermost_server"
+      - cve-name: { vendor: "Mattermost", product: "Mattermost" }
+      - cve-name: { vendor: "mattermost", product: "mattermost_server" }
+
+  - name: "Synapse"
+    slug: synapse
+    vendor: element
+    categories: [Web applications]
+    description: "A Matrix homeserver."
+    website: https://element.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "matrix-synapse" }
+      - github-repo: element-hq/synapse
+      - cpe: "cpe:2.3:a:matrix:synapse"
+
+  - name: "Openfire"
+    slug: openfire
+    vendor: ignite-realtime
+    categories: [Web applications]
+    description: "An XMPP chat server."
+    website: https://www.igniterealtime.org/projects/openfire/
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.igniterealtime.openfire:xmppserver" }
+      - github-repo: igniterealtime/Openfire
+      - cpe: "cpe:2.3:a:igniterealtime:openfire"
+      - cve-name: { vendor: "igniterealtime", product: "Openfire" }
+      - cve-name: { vendor: "ignite_realtime", product: "openfire" }
+
+  - name: "Jitsi Meet"
+    slug: jitsi-meet
+    vendor: eight-x-eight
+    categories: [Web applications]
+    description: "Video conferencing."
+    website: https://jitsi.org
+    identifiers:
+      - github-repo: jitsi/jitsi-meet
+      - cpe: "cpe:2.3:a:jitsi:meet"
+      - cve-name: { vendor: "jitsi", product: "jitsi-meet" }
+      - cve-name: { vendor: "jitsi", product: "meet" }
+
+  - name: "3CX Phone System"
+    slug: 3cx
+    vendor: 3cx-ltd
+    categories: [Web applications]
+    description: "A business phone system."
+    website: https://www.3cx.com
+    identifiers:
+      - cpe: "cpe:2.3:a:3cx:3cx"
+      - cpe: "cpe:2.3:a:3cx:phone_system"
+      - cve-name: { vendor: "3CX", product: "3CX" }
+
+  - name: "FreePBX"
+    slug: freepbx
+    vendor: sangoma
+    categories: [Web applications]
+    description: "A web interface for Asterisk."
+    website: https://www.freepbx.org
+    identifiers:
+      - cpe: "cpe:2.3:a:sangoma:freepbx"
+      - cpe: "cpe:2.3:a:freepbx:freepbx"
+      - cve-name: { vendor: "FreePBX", product: "security-reporting" }
+      - cve-name: { vendor: "Sangoma", product: "FreePBX" }
+      - cve-name: { vendor: "FreePBX", product: "FreePBX" }
+
+  - name: "Asterisk"
+    slug: asterisk
+    vendor: sangoma
+    categories: [Web applications]
+    description: "A telephony server."
+    website: https://www.asterisk.org
+    identifiers:
+      - github-repo: asterisk/asterisk
+      - cpe: "cpe:2.3:a:asterisk:open_source"
+      - cpe: "cpe:2.3:a:digium:asterisk"
+      - cpe: "cpe:2.3:a:sangoma:asterisk"
+      - cve-name: { vendor: "asterisk", product: "asterisk" }
+      - cve-name: { vendor: "sangoma", product: "asterisk" }
+
+  - name: "VICIdial"
+    slug: vicidial
+    categories: [Web applications]
+    description: "Call centre software."
+    website: https://www.vicidial.org
+    identifiers:
+      - cpe: "cpe:2.3:a:vicidial:vicidial"
+      - cve-name: { vendor: "VICIdial", product: "VICIdial" }
+
+  - name: "GLPI"
+    slug: glpi
+    vendor: teclib
+    categories: [Web applications]
+    description: "IT asset and helpdesk software."
+    website: https://glpi-project.org
+    identifiers:
+      - github-repo: glpi-project/glpi
+      - cpe: "cpe:2.3:a:glpi-project:glpi"
+      - cve-name: { vendor: "glpi-project", product: "glpi" }
+
+  - name: "Snipe-IT"
+    slug: snipe-it
+    vendor: grokability
+    categories: [Web applications]
+    description: "IT asset management."
+    website: https://snipeitapp.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "snipe/snipe-it" }
+      - github-repo: grokability/snipe-it
+      - cpe: "cpe:2.3:a:snipeitapp:snipe-it"
+      - cve-name: { vendor: "snipeitapp", product: "snipe-it" }
+      - cve-name: { vendor: "grokability", product: "snipe-it" }
+
+  - name: "osTicket"
+    slug: osticket
+    vendor: enhancesoft
+    categories: [Web applications]
+    description: "A support ticket system."
+    website: https://osticket.com
+    identifiers:
+      - github-repo: osTicket/osTicket
+      - cpe: "cpe:2.3:a:osticket:osticket"
+      - cpe: "cpe:2.3:a:enhancesoft:osticket"
+      - cve-name: { vendor: "osTicket", product: "osTicket" }
+      - cve-name: { vendor: "enhancesoft", product: "osticket" }
+
+  - name: "Zammad"
+    slug: zammad
+    vendor: zammad-gmbh
+    categories: [Web applications]
+    description: "A helpdesk system."
+    website: https://zammad.org
+    identifiers:
+      - github-repo: zammad/zammad
+      - cpe: "cpe:2.3:a:zammad:zammad"
+      - cve-name: { vendor: "zammad", product: "zammad" }
+
+  - name: "OTRS"
+    slug: otrs
+    vendor: otrs-ag
+    categories: [Web applications]
+    description: "A service desk system."
+    website: https://otrs.com
+    identifiers:
+      - cpe: "cpe:2.3:a:otrs:otrs"
+      - cve-name: { vendor: "otrs", product: "otrs" }
+
+  - name: "ServiceNow Platform"
+    slug: servicenow
+    vendor: servicenow-inc
+    categories: [Web applications]
+    description: "A cloud platform for service management."
+    website: https://www.servicenow.com
+    identifiers:
+      - cpe: "cpe:2.3:a:servicenow:servicenow"
+      - cve-name: { vendor: "ServiceNow", product: "Now Platform" }
+      - cve-name: { vendor: "ServiceNow", product: "ServiceNow" }
+
+  - name: "SysAid"
+    slug: sysaid
+    vendor: sysaid-inc
+    categories: [Web applications]
+    description: "IT service management software."
+    website: https://www.sysaid.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sysaid:sysaid"
+      - cpe: "cpe:2.3:a:sysaid:sysaid_on-premises"
+      - cve-name: { vendor: "SysAid", product: "Sysaid" }
+      - cve-name: { vendor: "sysaid", product: "sysaid_on-premises" }
+
+  - name: "Kaseya VSA"
+    slug: kaseya-vsa
+    vendor: kaseya
+    categories: [Web applications]
+    description: "Remote monitoring and management."
+    website: https://www.kaseya.com
+    identifiers:
+      - cpe: "cpe:2.3:a:kaseya:virtual_system_administrator"
+      - cpe: "cpe:2.3:a:kaseya:vsa"
+
+  - name: "N-able N-central"
+    slug: n-central
+    vendor: n-able
+    categories: [Web applications]
+    description: "Remote monitoring and management."
+    website: https://www.n-able.com
+    identifiers:
+      - cpe: "cpe:2.3:a:n-able:n-central"
+      - cve-name: { vendor: "N-able", product: "N-central" }
+
+  - name: "Tableau Server"
+    slug: tableau-server
+    vendor: salesforce
+    categories: [Web applications]
+    description: "A business intelligence server."
+    website: https://www.tableau.com/products/server
+    identifiers:
+      - cpe: "cpe:2.3:a:tableau:tableau_server"
+      - cve-name: { vendor: "Salesforce", product: "Tableau Server" }
+
+  - name: "Odoo"
+    slug: odoo
+    vendor: odoo-sa
+    categories: [Web applications]
+    description: "Business management software."
+    website: https://www.odoo.com
+    identifiers:
+      - github-repo: odoo/odoo
+      - cpe: "cpe:2.3:a:odoo:odoo"
+      - cve-name: { vendor: "odoo", product: "odoo" }
+
+  - name: "ERPNext"
+    slug: erpnext
+    vendor: frappe-technologies
+    categories: [Web applications]
+    description: "Open-source ERP software."
+    website: https://erpnext.com
+    identifiers:
+      - github-repo: frappe/erpnext
+      - cpe: "cpe:2.3:a:frappe:erpnext"
+      - cve-name: { vendor: "Frappe", product: "ERPNext" }
+
+  - name: "Frappe Framework"
+    slug: frappe
+    vendor: frappe-technologies
+    categories: [Web applications]
+    description: "The framework under ERPNext."
+    website: https://frappe.io/framework
+    identifiers:
+      - package: { ecosystem: PyPI, name: "frappe" }
+      - github-repo: frappe/frappe
+      - cpe: "cpe:2.3:a:frappe:frappe"
+      - cve-name: { vendor: "Frappe", product: "Frappe Framework" }
+      - cve-name: { vendor: "frappe", product: "frappe" }
+
+  - name: "Dolibarr"
+    slug: dolibarr
+    vendor: dolibarr-association
+    categories: [Web applications]
+    description: "ERP and CRM software."
+    website: https://www.dolibarr.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "dolibarr/dolibarr" }
+      - github-repo: Dolibarr/dolibarr
+      - cpe: "cpe:2.3:a:dolibarr:dolibarr"
+      - cpe: "cpe:2.3:a:dolibarr:dolibarr_erp\\/crm"
+      - cve-name: { vendor: "Dolibarr", product: "dolibarr" }
+      - cve-name: { vendor: "Dolibarr", product: "Dolibarr ERP/CRM" }
+
+  - name: "SuiteCRM"
+    slug: suitecrm
+    vendor: salesagility
+    categories: [Web applications]
+    description: "Open-source CRM software."
+    website: https://suitecrm.com
+    identifiers:
+      - github-repo: SuiteCRM/SuiteCRM
+      - cpe: "cpe:2.3:a:salesagility:suitecrm"
+      - cve-name: { vendor: "salesagility", product: "SuiteCRM" }
+
+  - name: "SugarCRM"
+    slug: sugarcrm
+    vendor: sugarcrm-inc
+    categories: [Web applications]
+    description: "CRM software."
+    website: https://www.sugarcrm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sugarcrm:sugarcrm"
+      - cve-name: { vendor: "SugarCRM", product: "SugarCRM" }
+
+  - name: "EspoCRM"
+    slug: espocrm
+    vendor: espocrm-team
+    categories: [Web applications]
+    description: "Open-source CRM software."
+    website: https://www.espocrm.com
+    identifiers:
+      - github-repo: espocrm/espocrm
+      - cpe: "cpe:2.3:a:espocrm:espocrm"
+      - cve-name: { vendor: "EspoCRM", product: "EspoCRM" }
+
+  - name: "Vtiger CRM"
+    slug: vtiger
+    vendor: vtiger-inc
+    categories: [Web applications]
+    description: "CRM software."
+    website: https://www.vtiger.com
+    identifiers:
+      - cpe: "cpe:2.3:a:vtiger:vtiger_crm"
+      - cve-name: { vendor: "Vtiger", product: "Vtiger CRM" }
+
+  - name: "Oracle E-Business Suite"
+    slug: oracle-ebs
+    vendor: oracle
+    categories: [Web applications]
+    description: "Oracle's business application suite."
+    website: https://www.oracle.com/applications/ebusiness/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:e-business_suite"
+      - cpe: "cpe:2.3:a:oracle:concurrent_processing"
+      - cve-name: { vendor: "Oracle Corporation", product: "Oracle Concurrent Processing" }
+      - cve-name: { vendor: "Oracle Corporation", product: "Concurrent Processing" }
+
+  - name: "Oracle PeopleSoft"
+    slug: oracle-peoplesoft
+    vendor: oracle
+    categories: [Web applications]
+    description: "Oracle's HR and finance applications."
+    website: https://www.oracle.com/applications/peoplesoft/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_peopletools"
+      - cve-name: { vendor: "Oracle Corporation", product: "PeopleSoft Enterprise PT PeopleTools" }
+      - cve-name: { vendor: "Oracle Corporation", product: "PeopleSoft Enterprise PeopleTools" }
+
+  - name: "SAP NetWeaver"
+    slug: sap-netweaver
+    vendor: sap
+    categories: [Web applications]
+    description: "The application platform under SAP systems."
+    website: https://www.sap.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sap:netweaver"
+      - cpe: "cpe:2.3:a:sap:netweaver_application_server_abap"
+      - cpe: "cpe:2.3:a:sap:netweaver_application_server_java"
+      - cve-name: { vendor: "SAP SE", product: "SAP NetWeaver" }
+      - cve-name: { vendor: "SAP SE", product: "SAP NetWeaver Application Server Java" }
+      - cve-name: { vendor: "SAP SE", product: "SAP NetWeaver Application Server ABAP" }
+      - cve-name: { vendor: "SAP", product: "SAP NetWeaver" }
+      - cve-name: { vendor: "sap", product: "netweaver" }
+      - cve-name: { vendor: "sap", product: "netweaver_application_server_abap" }
+      - cve-name: { vendor: "sap", product: "netweaver_application_server_java" }
+
+  - name: "SAP S/4HANA"
+    slug: sap-s4hana
+    vendor: sap
+    categories: [Web applications]
+    description: "SAP's ERP suite."
+    website: https://www.sap.com/products/erp/s4hana.html
+    identifiers:
+      - cpe: "cpe:2.3:a:sap:s\\/4_hana"
+      - cpe: "cpe:2.3:a:sap:s4hana"
+      - cve-name: { vendor: "SAP SE", product: "SAP S/4HANA" }
+      - cve-name: { vendor: "sap", product: "s\\/4hana" }
+      - cve-name: { vendor: "sap", product: "s4hana" }
+
+  - name: "Oracle Identity Manager"
+    slug: oracle-identity-manager
+    vendor: oracle
+    categories: [Web applications]
+    description: "Oracle's identity management server."
+    website: https://www.oracle.com/security/identity-management/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:identity_manager"
+      - cve-name: { vendor: "Oracle Corporation", product: "Identity Manager" }
+      - cve-name: { vendor: "Oracle Corporation", product: "Oracle Identity Manager" }
+
+  - name: "Sitecore Experience Platform"
+    slug: sitecore
+    vendor: sitecore-inc
+    categories: [CMS]
+    description: "A commercial .NET content platform."
+    website: https://www.sitecore.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sitecore:experience_platform"
+      - cpe: "cpe:2.3:a:sitecore:experience_manager"
+      - cve-name: { vendor: "Sitecore", product: "Experience Manager" }
+      - cve-name: { vendor: "Sitecore", product: "Experience Platform" }
+
+  - name: "Adobe Experience Manager"
+    slug: adobe-experience-manager
+    vendor: adobe
+    categories: [CMS]
+    description: "Adobe's content management platform."
+    website: https://business.adobe.com/products/experience-manager/adobe-experience-manager.html
+    identifiers:
+      - cpe: "cpe:2.3:a:adobe:experience_manager"
+      - cve-name: { vendor: "Adobe", product: "Adobe Experience Manager" }
+      - cve-name: { vendor: "Adobe", product: "Experience Manager" }
+
+  - name: "Liferay Portal and DXP"
+    slug: liferay
+    vendor: liferay-inc
+    categories: [CMS]
+    description: "A Java portal platform."
+    website: https://www.liferay.com
+    identifiers:
+      - package: { ecosystem: Maven, name: "com.liferay.portal:release.portal.bom" }
+      - github-repo: liferay/liferay-portal
+      - cpe: "cpe:2.3:a:liferay:liferay_portal"
+      - cpe: "cpe:2.3:a:liferay:digital_experience_platform"
+      - cve-name: { vendor: "Liferay", product: "Portal" }
+      - cve-name: { vendor: "Liferay", product: "DXP" }
+      - cve-name: { vendor: "liferay", product: "liferay_portal" }
+      - cve-name: { vendor: "liferay", product: "digital_experience_platform" }
+
+  - name: "Kentico Xperience"
+    slug: kentico
+    vendor: kentico-software
+    categories: [CMS]
+    description: "A commercial .NET content platform."
+    website: https://www.kentico.com
+    identifiers:
+      - cpe: "cpe:2.3:a:kentico:xperience"
+      - cpe: "cpe:2.3:a:kentico:kentico"
+      - cve-name: { vendor: "Kentico", product: "Kentico Xperience" }
+      - cve-name: { vendor: "Kentico", product: "Xperience" }
+
+  - name: "Progress Sitefinity"
+    slug: sitefinity
+    vendor: progress
+    categories: [CMS]
+    description: "A commercial .NET content platform."
+    website: https://www.progress.com/sitefinity-cms
+    identifiers:
+      - cpe: "cpe:2.3:a:progress:sitefinity"
+      - cve-name: { vendor: "Progress", product: "Sitefinity" }
+      - cve-name: { vendor: "Progress Software", product: "Sitefinity" }
+      - cve-name: { vendor: "Progress Software Corporation", product: "Sitefinity" }
+
+  - name: "phpMyFAQ"
+    slug: phpmyfaq
+    categories: [Web applications]
+    description: "FAQ software."
+    website: https://www.phpmyfaq.de
+    identifiers:
+      - package: { ecosystem: Packagist, name: "phpmyfaq/phpmyfaq" }
+      - package: { ecosystem: Packagist, name: "thorsten/phpmyfaq" }
+      - github-repo: thorsten/phpMyFAQ
+      - cpe: "cpe:2.3:a:phpmyfaq:phpmyfaq"
+      - cve-name: { vendor: "phpmyfaq", product: "phpmyfaq" }
+
+  - name: "Matomo"
+    slug: matomo
+    vendor: innocraft
+    categories: [Web applications]
+    description: "Self-hosted web analytics."
+    website: https://matomo.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "matomo/matomo" }
+      - github-repo: matomo-org/matomo
+      - cpe: "cpe:2.3:a:matomo:matomo"
+
+  - name: "LimeSurvey"
+    slug: limesurvey
+    vendor: limesurvey-gmbh
+    categories: [Web applications]
+    description: "Survey software."
+    website: https://www.limesurvey.org
+    identifiers:
+      - github-repo: LimeSurvey/LimeSurvey
+      - cpe: "cpe:2.3:a:limesurvey:limesurvey"
+      - cve-name: { vendor: "limesurvey", product: "limesurvey" }
+
+  - name: "ZoneMinder"
+    slug: zoneminder
+    categories: [Web applications]
+    description: "Video surveillance software."
+    website: https://zoneminder.com
+    identifiers:
+      - github-repo: ZoneMinder/zoneminder
+      - cpe: "cpe:2.3:a:zoneminder:zoneminder"
+      - cve-name: { vendor: "ZoneMinder", product: "zoneminder" }
+
+  - name: "Cacti"
+    slug: cacti
+    vendor: cacti-group
+    categories: [Web applications]
+    description: "Network graphing software."
+    website: https://www.cacti.net
+    identifiers:
+      - github-repo: Cacti/cacti
+      - cpe: "cpe:2.3:a:cacti:cacti"
+      - cve-name: { vendor: "Cacti", product: "cacti" }
+      - cve-name: { vendor: "the_cacti_group", product: "cacti" }
+
+  - name: "LibreNMS"
+    slug: librenms
+    categories: [Web applications]
+    description: "Network monitoring."
+    website: https://www.librenms.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "librenms/librenms" }
+      - github-repo: librenms/librenms
+      - cpe: "cpe:2.3:a:librenms:librenms"
+      - cve-name: { vendor: "LibreNMS", product: "LibreNMS" }
+
+  - name: "Icinga"
+    slug: icinga
+    vendor: icinga-gmbh
+    categories: [Web applications]
+    description: "Infrastructure monitoring."
+    website: https://icinga.com
+    identifiers:
+      - github-repo: Icinga/icinga2
+      - cpe: "cpe:2.3:a:icinga:icinga"
+
+  - name: "Centreon"
+    slug: centreon
+    vendor: centreon-sa
+    categories: [Web applications]
+    description: "IT monitoring software."
+    website: https://www.centreon.com
+    identifiers:
+      - github-repo: centreon/centreon
+      - cpe: "cpe:2.3:a:centreon:centreon"
+      - cpe: "cpe:2.3:a:centreon:centreon_web"
+      - cve-name: { vendor: "Centreon", product: "Centreon" }
+      - cve-name: { vendor: "Centreon", product: "Centreon web" }
+
+  - name: "Webmin"
+    slug: webmin
+    categories: [Web applications]
+    description: "Web-based Unix administration."
+    website: https://webmin.com
+    identifiers:
+      - github-repo: webmin/webmin
+      - cpe: "cpe:2.3:a:webmin:webmin"
+      - cve-name: { vendor: "Webmin", product: "Webmin" }
+
+  - name: "cPanel & WHM"
+    slug: cpanel
+    vendor: cpanel-llc
+    categories: [Web applications]
+    description: "A web hosting control panel."
+    website: https://cpanel.net
+    identifiers:
+      - cpe: "cpe:2.3:a:cpanel:cpanel"
+      - cpe: "cpe:2.3:a:cpanel:whm"
+      - cve-name: { vendor: "WebPros", product: "cPanel" }
+      - cve-name: { vendor: "cpanel", product: "cpanel" }
+
+  - name: "Plesk"
+    slug: plesk
+    vendor: webpros
+    categories: [Web applications]
+    description: "A web hosting control panel."
+    website: https://www.plesk.com
+    identifiers:
+      - cpe: "cpe:2.3:a:plesk:plesk"
+      - cpe: "cpe:2.3:a:plesk:obsidian"
+      - cve-name: { vendor: "plesk", product: "plesk" }
+      - cve-name: { vendor: "WebPros", product: "Plesk" }
+      - cve-name: { vendor: "Plesk", product: "Obsidian" }
+
+  - name: "Control Web Panel"
+    slug: control-web-panel
+    vendor: cwp-team
+    categories: [Web applications]
+    description: "A Linux hosting control panel."
+    website: https://control-webpanel.com
+    identifiers:
+      - cpe: "cpe:2.3:a:control-webpanel:webpanel"
+      - cpe: "cpe:2.3:a:centos-webpanel:centos_web_panel"
+      - cve-name: { vendor: "Control Web Panel", product: "Control Web Panel" }
+      - cve-name: { vendor: "centos-webpanel", product: "CentOS Web Panel" }
+
+  - name: "CyberPanel"
+    slug: cyberpanel
+    categories: [Web applications]
+    description: "A hosting control panel."
+    website: https://cyberpanel.net
+    identifiers:
+      - github-repo: usmannasir/cyberpanel
+      - cpe: "cpe:2.3:a:cyberpanel:cyberpanel"
+      - cve-name: { vendor: "Cyberpanel", product: "CyberPanel" }
+
+  - name: "ISPConfig"
+    slug: ispconfig
+    categories: [Web applications]
+    description: "A hosting control panel."
+    website: https://www.ispconfig.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ispconfig:ispconfig"
+      - cve-name: { vendor: "ISPConfig", product: "ISPConfig" }
+
+  - name: "DirectAdmin"
+    slug: directadmin
+    categories: [Web applications]
+    description: "A hosting control panel."
+    website: https://www.directadmin.com
+    identifiers:
+      - cpe: "cpe:2.3:a:directadmin:directadmin"
+
+  - name: "Home Assistant"
+    slug: home-assistant
+    vendor: open-home-foundation
+    categories: [Web applications]
+    description: "Home automation software."
+    website: https://www.home-assistant.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "homeassistant" }
+      - github-repo: home-assistant/core
+      - cpe: "cpe:2.3:a:home-assistant:home-assistant"
+
+  - name: "Node-RED"
+    slug: node-red
+    vendor: openjs-foundation
+    categories: [Web applications]
+    description: "Flow-based automation."
+    website: https://nodered.org
+    identifiers:
+      - package: { ecosystem: npm, name: "node-red" }
+      - github-repo: node-red/node-red
+      - cpe: "cpe:2.3:a:nodered:node-red"
+
+  - name: "n8n"
+    slug: n8n
+    vendor: n8n-gmbh
+    categories: [Web applications]
+    description: "Workflow automation software."
+    website: https://n8n.io
+    identifiers:
+      - package: { ecosystem: npm, name: "n8n" }
+      - github-repo: n8n-io/n8n
+      - cpe: "cpe:2.3:a:n8n:n8n"
+      - cve-name: { vendor: "n8n-io", product: "n8n" }
+      - cve-name: { vendor: "n8n", product: "n8n" }
+
+  - name: "Langflow"
+    slug: langflow
+    vendor: ibm
+    categories: [Web applications]
+    description: "A visual builder for language model flows."
+    website: https://www.langflow.org
+    identifiers:
+      - package: { ecosystem: PyPI, name: "langflow" }
+      - github-repo: langflow-ai/langflow
+      - cpe: "cpe:2.3:a:langflow:langflow"
+      - cve-name: { vendor: "langflow", product: "langflow" }
+
+  - name: "Flowise"
+    slug: flowise
+    vendor: workday
+    categories: [Web applications]
+    description: "A visual builder for language model flows."
+    website: https://flowiseai.com
+    identifiers:
+      - package: { ecosystem: npm, name: "flowise" }
+      - github-repo: FlowiseAI/Flowise
+      - cpe: "cpe:2.3:a:flowiseai:flowise"
+      - cve-name: { vendor: "FlowiseAI", product: "Flowise" }
+
+  - name: "Open WebUI"
+    slug: open-webui
+    vendor: open-webui-team
+    categories: [Web applications]
+    description: "A web interface for language models."
+    website: https://openwebui.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "open-webui" }
+      - github-repo: open-webui/open-webui
+      - cpe: "cpe:2.3:a:openwebui:open_webui"
+      - cve-name: { vendor: "openwebui", product: "open_webui" }
+      - cve-name: { vendor: "open-webui", product: "open-webui" }
+
+  - name: "ComfyUI"
+    slug: comfyui
+    vendor: comfy-org
+    categories: [Web applications]
+    description: "A node-based image generation interface."
+    website: https://www.comfy.org
+    identifiers:
+      - github-repo: Comfy-Org/ComfyUI
+      - cpe: "cpe:2.3:a:comfy:comfyui"
+      - cve-name: { vendor: "Comfy-Org", product: "ComfyUI" }
+
+  - name: "Dify"
+    slug: dify
+    vendor: langgenius
+    categories: [Web applications]
+    description: "A platform for language model applications."
+    website: https://dify.ai
+    identifiers:
+      - github-repo: langgenius/dify
+      - cpe: "cpe:2.3:a:langgenius:dify"
+      - cve-name: { vendor: "langgenius", product: "dify" }
+
+  - name: "Metabase"
+    slug: metabase
+    vendor: metabase-inc
+    categories: [Web applications]
+    description: "A business intelligence application."
+    website: https://www.metabase.com
+    identifiers:
+      - github-repo: metabase/metabase
+      - cpe: "cpe:2.3:a:metabase:metabase"
+      - cve-name: { vendor: "metabase", product: "metabase" }
+
+  - name: "Redash"
+    slug: redash
+    categories: [Web applications]
+    description: "Query and dashboard software."
+    website: https://redash.io
+    identifiers:
+      - github-repo: getredash/redash
+      - cpe: "cpe:2.3:a:redash:redash"
+
+  - name: "WSO2 products"
+    slug: wso2
+    vendor: wso2-llc
+    categories: [Web applications]
+    description: "API management and identity servers."
+    website: https://wso2.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wso2:api_manager"
+      - cpe: "cpe:2.3:a:wso2:identity_server"
+      - cpe: "cpe:2.3:a:wso2:enterprise_integrator"
+      - cve-name: { vendor: "WSO2", product: "WSO2 API Manager" }
+      - cve-name: { vendor: "WSO2", product: "WSO2 Identity Server" }
+      - cve-name: { vendor: "WSO2", product: "Identity Server" }
+
+  - name: "Apache OFBiz"
+    slug: apache-ofbiz
+    vendor: apache
+    categories: [Web applications]
+    description: "A Java ERP framework."
+    website: https://ofbiz.apache.org
+    identifiers:
+      - github-repo: apache/ofbiz-framework
+      - cpe: "cpe:2.3:a:apache:ofbiz"
+      - cve-name: { vendor: "Apache", product: "Apache OFBiz" }
+      - cve-name: { vendor: "Apache", product: "OFBiz" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache OFBiz" }
+
+  - name: "Apache NiFi"
+    slug: apache-nifi
+    vendor: apache
+    categories: [Web applications]
+    description: "Data flow automation."
+    website: https://nifi.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.nifi:nifi-web-api" }
+      - github-repo: apache/nifi
+      - cpe: "cpe:2.3:a:apache:nifi"
+      - cve-name: { vendor: "apache", product: "nifi" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache NiFi" }
+
+  - name: "Apache Ambari"
+    slug: apache-ambari
+    vendor: apache
+    categories: [Web applications]
+    description: "Hadoop cluster management."
+    website: https://ambari.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:ambari"
+      - cve-name: { vendor: "apache", product: "ambari" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Ambari" }
+
+  - name: "Apache Guacamole"
+    slug: apache-guacamole
+    vendor: apache
+    categories: [Web applications]
+    description: "A clientless remote desktop gateway."
+    website: https://guacamole.apache.org
+    identifiers:
+      - github-repo: apache/guacamole-server
+      - cpe: "cpe:2.3:a:apache:guacamole"
+      - cve-name: { vendor: "apache", product: "guacamole" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Guacamole" }
+
+  - name: "Apache Zeppelin"
+    slug: apache-zeppelin
+    vendor: apache
+    categories: [Web applications]
+    description: "A data notebook."
+    website: https://zeppelin.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.zeppelin:zeppelin-server" }
+      - github-repo: apache/zeppelin
+      - cpe: "cpe:2.3:a:apache:zeppelin"
+      - cve-name: { vendor: "apache", product: "zeppelin" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Zeppelin" }
+
+  - name: "Apache Roller"
+    slug: apache-roller
+    vendor: apache
+    categories: [Web applications]
+    description: "A Java blog server."
+    website: https://roller.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:roller"
+      - cve-name: { vendor: "Apache", product: "Apache Roller" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Roller" }
+
+  - name: "Apache Kylin"
+    slug: apache-kylin
+    vendor: apache
+    categories: [Web applications]
+    description: "An analytics engine."
+    website: https://kylin.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.kylin:kylin-server-base" }
+      - github-repo: apache/kylin
+      - cpe: "cpe:2.3:a:apache:kylin"
+      - cve-name: { vendor: "Apache", product: "Apache Kylin" }
+      - cve-name: { vendor: "Apache", product: "Kylin" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Kylin" }
+
+  - name: "GeoServer"
+    slug: geoserver
+    vendor: osgeo
+    categories: [Web applications]
+    description: "A geospatial data server."
+    website: https://geoserver.org
+    identifiers:
+      - github-repo: geoserver/geoserver
+      - cpe: "cpe:2.3:a:geoserver:geoserver"
+      - cpe: "cpe:2.3:a:osgeo:geoserver"
+      - cve-name: { vendor: "geoserver", product: "geoserver" }
+
+  - name: "CrafterCMS"
+    slug: craftercms
+    vendor: craftercms-inc
+    categories: [CMS]
+    description: "A Git-based content management system."
+    website: https://craftercms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:craftercms:crafter_cms"
+      - cpe: "cpe:2.3:a:craftercms:craftercms"
+      - cve-name: { vendor: "CrafterCMS", product: "CrafterCMS" }
+
+  - name: "Hugo"
+    slug: hugo
+    categories: [CMS]
+    description: "A static site generator."
+    website: https://gohugo.io
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/gohugoio/hugo" }
+      - github-repo: gohugoio/hugo
+      - cpe: "cpe:2.3:a:gohugo:hugo"
+      - cve-name: { vendor: "gohugo", product: "hugo" }
+
+  - name: "Docusaurus"
+    slug: docusaurus
+    vendor: meta
+    categories: [CMS]
+    description: "A documentation site generator."
+    website: https://docusaurus.io
+    identifiers:
+      - package: { ecosystem: npm, name: "@docusaurus/core" }
+      - github-repo: meta/docusaurus
+
+  - name: "Swagger UI"
+    slug: swagger-ui
+    vendor: smartbear
+    categories: [Web applications]
+    description: "Browser documentation for APIs."
+    website: https://swagger.io/tools/swagger-ui/
+    identifiers:
+      - package: { ecosystem: npm, name: "swagger-ui" }
+      - package: { ecosystem: npm, name: "swagger-ui-dist" }
+      - github-repo: swagger-api/swagger-ui
+      - cpe: "cpe:2.3:a:smartbear:swagger_ui"
+      - cve-name: { vendor: "smartbear", product: "swagger_ui" }
+
+  - name: "GraphQL.js"
+    slug: graphql-js
+    vendor: graphql-foundation
+    categories: [Web applications]
+    description: "The reference GraphQL implementation."
+    website: https://graphql.org
+    identifiers:
+      - package: { ecosystem: npm, name: "graphql" }
+      - github-repo: graphql/graphql-js
+
+  - name: "Hasura GraphQL Engine"
+    slug: hasura
+    vendor: hasura-inc
+    categories: [Web applications]
+    description: "A GraphQL server over databases."
+    website: https://hasura.io
+    identifiers:
+      - github-repo: hasura/graphql-engine
+      - cpe: "cpe:2.3:a:hasura:graphql_engine"
+      - cve-name: { vendor: "hasura", product: "graphql-engine" }
+
+  - name: "Kong Gateway"
+    slug: kong
+    vendor: kong-inc
+    categories: [Web applications]
+    description: "An API gateway."
+    website: https://konghq.com
+    identifiers:
+      - github-repo: Kong/kong
+      - cpe: "cpe:2.3:a:konghq:kong_gateway"
+      - cpe: "cpe:2.3:a:konghq:kong"
+      - cve-name: { vendor: "Kong", product: "Kong Gateway" }
+
+  - name: "Apache APISIX"
+    slug: apisix
+    vendor: apache
+    categories: [Web applications]
+    description: "An API gateway."
+    website: https://apisix.apache.org
+    identifiers:
+      - github-repo: apache/apisix
+      - cpe: "cpe:2.3:a:apache:apisix"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache APISIX" }
+
+  - name: "Tyk Gateway"
+    slug: tyk
+    vendor: tyk-technologies
+    categories: [Web applications]
+    description: "An API gateway."
+    website: https://tyk.io
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/TykTechnologies/tyk" }
+      - github-repo: TykTechnologies/tyk
+      - cpe: "cpe:2.3:a:tyk:tyk"
+
+  - name: "Slider Revolution"
+    slug: wp-slider-revolution
+    categories: [WordPress plugins]
+    description: "A commercial WordPress slider plugin."
+    website: https://www.sliderrevolution.com
+    identifiers:
+      - cpe: "cpe:2.3:a:themepunch:slider_revolution"
+      - cve-name: { vendor: "ThemePunch", product: "Slider Revolution" }
+
+  - name: "WPBakery Page Builder"
+    slug: wp-wpbakery
+    categories: [WordPress plugins]
+    description: "A commercial WordPress page builder plugin."
+    website: https://wpbakery.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wpbakery:page_builder"
+      - cve-name: { vendor: "wpbakery", product: "WPBakery Page Builder" }
+
+  - name: "LayerSlider"
+    slug: wp-layerslider
+    categories: [WordPress plugins]
+    description: "A commercial WordPress slider plugin."
+    website: https://layerslider.com
+    identifiers:
+      - cpe: "cpe:2.3:a:kreaturamedia:layerslider"
+
+  - name: "Elementor Pro"
+    slug: wp-elementor-pro
+    vendor: elementor
+    categories: [WordPress plugins]
+    description: "The commercial edition of the Elementor builder."
+    website: https://elementor.com
+    identifiers:
+      - cpe: "cpe:2.3:a:elementor:elementor_pro"
+      - cve-name: { vendor: "Elementor", product: "Elementor Pro" }
+
+  - name: "Gravity Forms"
+    slug: wp-gravity-forms
+    categories: [WordPress plugins]
+    description: "A commercial WordPress form plugin."
+    website: https://www.gravityforms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:gravityforms:gravity_forms"
+      - cpe: "cpe:2.3:a:rocketgenius:gravityforms"
+
+  - name: "Divi"
+    slug: wp-divi-theme
+    categories: [WordPress themes]
+    description: "A commercial WordPress theme and builder."
+    website: https://www.elegantthemes.com/gallery/divi/
+    identifiers:
+      - cpe: "cpe:2.3:a:elegantthemes:divi"
+
+  - name: "Avada"
+    slug: wp-avada-theme
+    categories: [WordPress themes]
+    description: "A commercial WordPress theme."
+    website: https://avada.com
+    identifiers:
+      - cpe: "cpe:2.3:a:theme-fusion:avada"
+      - cve-name: { vendor: "theme-fusion", product: "avada" }
+
+  - name: "Bricks"
+    slug: wp-bricks-theme
+    categories: [WordPress themes]
+    description: "A commercial WordPress theme builder."
+    website: https://bricksbuilder.io
+    identifiers:
+      - cpe: "cpe:2.3:a:bricksbuilder:bricks"
+      - cve-name: { vendor: "bricksbuilder", product: "bricks" }
+
+  - name: "Yoast SEO"
+    slug: wordpress-seo
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for search engine optimisation."
+    website: https://wordpress.org/plugins/wordpress-seo/
+    identifiers:
+      - wordpress-plugin: wordpress-seo
+
+  - name: "Contact Form 7"
+    slug: contact-form-7
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for contact forms."
+    website: https://wordpress.org/plugins/contact-form-7/
+    identifiers:
+      - wordpress-plugin: contact-form-7
+
+  - name: "Classic Editor"
+    slug: classic-editor
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for the classic post editor."
+    website: https://wordpress.org/plugins/classic-editor/
+    identifiers:
+      - wordpress-plugin: classic-editor
+
+  - name: "LiteSpeed Cache"
+    slug: litespeed-cache
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for caching and page optimisation."
+    website: https://wordpress.org/plugins/litespeed-cache/
+    identifiers:
+      - wordpress-plugin: litespeed-cache
+
+  - name: "WooCommerce"
+    slug: woocommerce
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for online stores."
+    website: https://wordpress.org/plugins/woocommerce/
+    identifiers:
+      - wordpress-plugin: woocommerce
+
+  - name: "Site Kit by Google"
+    slug: google-site-kit
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for Google service statistics."
+    website: https://wordpress.org/plugins/google-site-kit/
+    identifiers:
+      - wordpress-plugin: google-site-kit
+
+  - name: "Akismet Anti-spam"
+    slug: akismet
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for spam filtering."
+    website: https://wordpress.org/plugins/akismet/
+    identifiers:
+      - wordpress-plugin: akismet
+
+  - name: "WPForms"
+    slug: wpforms-lite
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for building forms."
+    website: https://wordpress.org/plugins/wpforms-lite/
+    identifiers:
+      - wordpress-plugin: wpforms-lite
+
+  - name: "Wordfence Security"
+    slug: wordfence
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for a firewall and malware scanning."
+    website: https://wordpress.org/plugins/wordfence/
+    identifiers:
+      - wordpress-plugin: wordfence
+
+  - name: "All-in-One WP Migration"
+    slug: all-in-one-wp-migration
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for site migration and backup."
+    website: https://wordpress.org/plugins/all-in-one-wp-migration/
+    identifiers:
+      - wordpress-plugin: all-in-one-wp-migration
+
+  - name: "WP Mail SMTP"
+    slug: wp-mail-smtp
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for sending mail over SMTP."
+    website: https://wordpress.org/plugins/wp-mail-smtp/
+    identifiers:
+      - wordpress-plugin: wp-mail-smtp
+
+  - name: "Rank Math SEO"
+    slug: seo-by-rank-math
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for search engine optimisation."
+    website: https://wordpress.org/plugins/seo-by-rank-math/
+    identifiers:
+      - wordpress-plugin: seo-by-rank-math
+
+  - name: "UpdraftPlus"
+    slug: updraftplus
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for backup and restore."
+    website: https://wordpress.org/plugins/updraftplus/
+    identifiers:
+      - wordpress-plugin: updraftplus
+
+  - name: "Yoast Duplicate Post"
+    slug: duplicate-post
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for copying posts."
+    website: https://wordpress.org/plugins/duplicate-post/
+    identifiers:
+      - wordpress-plugin: duplicate-post
+
+  - name: "Duplicate Page"
+    slug: duplicate-page
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for copying pages and posts."
+    website: https://wordpress.org/plugins/duplicate-page/
+    identifiers:
+      - wordpress-plugin: duplicate-page
+
+  - name: "Jetpack"
+    slug: jetpack
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for security, performance and marketing tools."
+    website: https://wordpress.org/plugins/jetpack/
+    identifiers:
+      - wordpress-plugin: jetpack
+
+  - name: "Really Simple Security"
+    slug: really-simple-ssl
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for HTTPS and hardening."
+    website: https://wordpress.org/plugins/really-simple-ssl/
+    identifiers:
+      - wordpress-plugin: really-simple-ssl
+
+  - name: "WPCode"
+    slug: insert-headers-and-footers
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for adding code snippets."
+    website: https://wordpress.org/plugins/insert-headers-and-footers/
+    identifiers:
+      - wordpress-plugin: insert-headers-and-footers
+
+  - name: "Redirection"
+    slug: redirection
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for managing redirects."
+    website: https://wordpress.org/plugins/redirection/
+    identifiers:
+      - wordpress-plugin: redirection
+
+  - name: "All in One SEO"
+    slug: all-in-one-seo-pack
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for search engine optimisation."
+    website: https://wordpress.org/plugins/all-in-one-seo-pack/
+    identifiers:
+      - wordpress-plugin: all-in-one-seo-pack
+
+  - name: "WordPress Importer"
+    slug: wordpress-importer
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for importing content."
+    website: https://wordpress.org/plugins/wordpress-importer/
+    identifiers:
+      - wordpress-plugin: wordpress-importer
+
+  - name: "WPS Hide Login"
+    slug: wps-hide-login
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for changing the login address."
+    website: https://wordpress.org/plugins/wps-hide-login/
+    identifiers:
+      - wordpress-plugin: wps-hide-login
+
+  - name: "MonsterInsights"
+    slug: google-analytics-for-wordpress
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for Google Analytics statistics."
+    website: https://wordpress.org/plugins/google-analytics-for-wordpress/
+    identifiers:
+      - wordpress-plugin: google-analytics-for-wordpress
+
+  - name: "Ultimate Addons for Elementor"
+    slug: header-footer-elementor
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra Elementor widgets."
+    website: https://wordpress.org/plugins/header-footer-elementor/
+    identifiers:
+      - wordpress-plugin: header-footer-elementor
+
+  - name: "Advanced Custom Fields"
+    slug: advanced-custom-fields
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for custom content fields."
+    website: https://wordpress.org/plugins/advanced-custom-fields/
+    identifiers:
+      - wordpress-plugin: advanced-custom-fields
+
+  - name: "Code Snippets"
+    slug: code-snippets
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for adding PHP snippets."
+    website: https://wordpress.org/plugins/code-snippets/
+    identifiers:
+      - wordpress-plugin: code-snippets
+
+  - name: "Advanced Editor Tools"
+    slug: tinymce-advanced
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra editor features."
+    website: https://wordpress.org/plugins/tinymce-advanced/
+    identifiers:
+      - wordpress-plugin: tinymce-advanced
+
+  - name: "Essential Addons for Elementor"
+    slug: essential-addons-for-elementor-lite
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra Elementor widgets."
+    website: https://wordpress.org/plugins/essential-addons-for-elementor-lite/
+    identifiers:
+      - wordpress-plugin: essential-addons-for-elementor-lite
+
+  - name: "Limit Login Attempts Reloaded"
+    slug: limit-login-attempts-reloaded
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for blocking password guessing."
+    website: https://wordpress.org/plugins/limit-login-attempts-reloaded/
+    identifiers:
+      - wordpress-plugin: limit-login-attempts-reloaded
+
+  - name: "ElementsKit"
+    slug: elementskit-lite
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra Elementor widgets."
+    website: https://wordpress.org/plugins/elementskit-lite/
+    identifiers:
+      - wordpress-plugin: elementskit-lite
+
+  - name: "Starter Templates"
+    slug: astra-sites
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for importing ready-made sites."
+    website: https://wordpress.org/plugins/astra-sites/
+    identifiers:
+      - wordpress-plugin: astra-sites
+
+  - name: "WP Super Cache"
+    slug: wp-super-cache
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for page caching."
+    website: https://wordpress.org/plugins/wp-super-cache/
+    identifiers:
+      - wordpress-plugin: wp-super-cache
+
+  - name: "MC4WP: Mailchimp for WordPress"
+    slug: mailchimp-for-wp
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for Mailchimp sign-up forms."
+    website: https://wordpress.org/plugins/mailchimp-for-wp/
+    identifiers:
+      - wordpress-plugin: mailchimp-for-wp
+
+  - name: "Loco Translate"
+    slug: loco-translate
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for translating themes and plugins."
+    website: https://wordpress.org/plugins/loco-translate/
+    identifiers:
+      - wordpress-plugin: loco-translate
+
+  - name: "Complianz"
+    slug: complianz-gdpr
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for cookie consent."
+    website: https://wordpress.org/plugins/complianz-gdpr/
+    identifiers:
+      - wordpress-plugin: complianz-gdpr
+
+  - name: "Disable Comments"
+    slug: disable-comments
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for turning comments off."
+    website: https://wordpress.org/plugins/disable-comments/
+    identifiers:
+      - wordpress-plugin: disable-comments
+
+  - name: "CookieYes"
+    slug: cookie-law-info
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for cookie consent."
+    website: https://wordpress.org/plugins/cookie-law-info/
+    identifiers:
+      - wordpress-plugin: cookie-law-info
+
+  - name: "SiteGround Speed Optimizer"
+    slug: sg-cachepress
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for caching on SiteGround."
+    website: https://wordpress.org/plugins/sg-cachepress/
+    identifiers:
+      - wordpress-plugin: sg-cachepress
+
+  - name: "Better Search Replace"
+    slug: better-search-replace
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for database search and replace."
+    website: https://wordpress.org/plugins/better-search-replace/
+    identifiers:
+      - wordpress-plugin: better-search-replace
+
+  - name: "Duplicator"
+    slug: duplicator
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for site migration and backup."
+    website: https://wordpress.org/plugins/duplicator/
+    identifiers:
+      - wordpress-plugin: duplicator
+
+  - name: "Loginizer"
+    slug: loginizer
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for blocking password guessing."
+    website: https://wordpress.org/plugins/loginizer/
+    identifiers:
+      - wordpress-plugin: loginizer
+
+  - name: "File Manager"
+    slug: wp-file-manager
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for managing files from the dashboard."
+    website: https://wordpress.org/plugins/wp-file-manager/
+    identifiers:
+      - wordpress-plugin: wp-file-manager
+
+  - name: "WP Fastest Cache"
+    slug: wp-fastest-cache
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for page caching."
+    website: https://wordpress.org/plugins/wp-fastest-cache/
+    identifiers:
+      - wordpress-plugin: wp-fastest-cache
+
+  - name: "SVG Support"
+    slug: svg-support
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for SVG uploads."
+    website: https://wordpress.org/plugins/svg-support/
+    identifiers:
+      - wordpress-plugin: svg-support
+
+  - name: "Custom Post Type UI"
+    slug: custom-post-type-ui
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for custom content types."
+    website: https://wordpress.org/plugins/custom-post-type-ui/
+    identifiers:
+      - wordpress-plugin: custom-post-type-ui
+
+  - name: "SiteGround Security Optimizer"
+    slug: sg-security
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for hardening and login protection."
+    website: https://wordpress.org/plugins/sg-security/
+    identifiers:
+      - wordpress-plugin: sg-security
+
+  - name: "WP-Optimize"
+    slug: wp-optimize
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for caching and database cleanup."
+    website: https://wordpress.org/plugins/wp-optimize/
+    identifiers:
+      - wordpress-plugin: wp-optimize
+
+  - name: "Safe SVG"
+    slug: safe-svg
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for sanitised SVG uploads."
+    website: https://wordpress.org/plugins/safe-svg/
+    identifiers:
+      - wordpress-plugin: safe-svg
+
+  - name: "All-In-One Security"
+    slug: all-in-one-wp-security-and-firewall
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for a firewall and login protection."
+    website: https://wordpress.org/plugins/all-in-one-wp-security-and-firewall/
+    identifiers:
+      - wordpress-plugin: all-in-one-wp-security-and-firewall
+
+  - name: "ManageWP Worker"
+    slug: worker
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for remote site management."
+    website: https://wordpress.org/plugins/worker/
+    identifiers:
+      - wordpress-plugin: worker
+
+  - name: "EWWW Image Optimizer"
+    slug: ewww-image-optimizer
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for image compression."
+    website: https://wordpress.org/plugins/ewww-image-optimizer/
+    identifiers:
+      - wordpress-plugin: ewww-image-optimizer
+
+  - name: "XML Sitemap Generator for Google"
+    slug: google-sitemap-generator
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for XML sitemaps."
+    website: https://wordpress.org/plugins/google-sitemap-generator/
+    identifiers:
+      - wordpress-plugin: google-sitemap-generator
+
+  - name: "Smash Balloon Social Photo Feed"
+    slug: instagram-feed
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for showing Instagram posts."
+    website: https://wordpress.org/plugins/instagram-feed/
+    identifiers:
+      - wordpress-plugin: instagram-feed
+
+  - name: "Regenerate Thumbnails"
+    slug: regenerate-thumbnails
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for rebuilding image sizes."
+    website: https://wordpress.org/plugins/regenerate-thumbnails/
+    identifiers:
+      - wordpress-plugin: regenerate-thumbnails
+
+  - name: "Spectra"
+    slug: ultimate-addons-for-gutenberg
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra editor blocks."
+    website: https://wordpress.org/plugins/ultimate-addons-for-gutenberg/
+    identifiers:
+      - wordpress-plugin: ultimate-addons-for-gutenberg
+
+  - name: "One Click Demo Import"
+    slug: one-click-demo-import
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for importing theme demos."
+    website: https://wordpress.org/plugins/one-click-demo-import/
+    identifiers:
+      - wordpress-plugin: one-click-demo-import
+
+  - name: "Smush"
+    slug: wp-smushit
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for image compression."
+    website: https://wordpress.org/plugins/wp-smushit/
+    identifiers:
+      - wordpress-plugin: wp-smushit
+
+  - name: "WPvivid Backup"
+    slug: wpvivid-backuprestore
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for backup and migration."
+    website: https://wordpress.org/plugins/wpvivid-backuprestore/
+    identifiers:
+      - wordpress-plugin: wpvivid-backuprestore
+
+  - name: "Imagify"
+    slug: imagify
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for image compression."
+    website: https://wordpress.org/plugins/imagify/
+    identifiers:
+      - wordpress-plugin: imagify
+
+  - name: "Polylang"
+    slug: polylang
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for multilingual sites."
+    website: https://wordpress.org/plugins/polylang/
+    identifiers:
+      - wordpress-plugin: polylang
+
+  - name: "GTranslate"
+    slug: gtranslate
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for machine translation."
+    website: https://wordpress.org/plugins/gtranslate/
+    identifiers:
+      - wordpress-plugin: gtranslate
+
+  - name: "W3 Total Cache"
+    slug: w3-total-cache
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for caching and performance."
+    website: https://wordpress.org/plugins/w3-total-cache/
+    identifiers:
+      - wordpress-plugin: w3-total-cache
+
+  - name: "Redux Framework"
+    slug: redux-framework
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for theme option panels."
+    website: https://wordpress.org/plugins/redux-framework/
+    identifiers:
+      - wordpress-plugin: redux-framework
+
+  - name: "WooPayments"
+    slug: woocommerce-payments
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for card payments in WooCommerce."
+    website: https://wordpress.org/plugins/woocommerce-payments/
+    identifiers:
+      - wordpress-plugin: woocommerce-payments
+
+  - name: "Fluent Forms"
+    slug: fluentform
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for building forms."
+    website: https://wordpress.org/plugins/fluentform/
+    identifiers:
+      - wordpress-plugin: fluentform
+
+  - name: "FluentSMTP"
+    slug: fluent-smtp
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for sending mail."
+    website: https://wordpress.org/plugins/fluent-smtp/
+    identifiers:
+      - wordpress-plugin: fluent-smtp
+
+  - name: "Autoptimize"
+    slug: autoptimize
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for optimising scripts and styles."
+    website: https://wordpress.org/plugins/autoptimize/
+    identifiers:
+      - wordpress-plugin: autoptimize
+
+  - name: "Smart Slider 3"
+    slug: smart-slider-3
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for image sliders."
+    website: https://wordpress.org/plugins/smart-slider-3/
+    identifiers:
+      - wordpress-plugin: smart-slider-3
+
+  - name: "WooCommerce PayPal Payments"
+    slug: woocommerce-paypal-payments
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for PayPal payments."
+    website: https://wordpress.org/plugins/woocommerce-paypal-payments/
+    identifiers:
+      - wordpress-plugin: woocommerce-paypal-payments
+
+  - name: "Breadcrumb NavXT"
+    slug: breadcrumb-navxt
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for breadcrumb navigation."
+    website: https://wordpress.org/plugins/breadcrumb-navxt/
+    identifiers:
+      - wordpress-plugin: breadcrumb-navxt
+
+  - name: "GTM4WP"
+    slug: duracelltomi-google-tag-manager
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for Google Tag Manager."
+    website: https://wordpress.org/plugins/duracelltomi-google-tag-manager/
+    identifiers:
+      - wordpress-plugin: duracelltomi-google-tag-manager
+
+  - name: "MainWP Child"
+    slug: mainwp-child
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for remote site management."
+    website: https://wordpress.org/plugins/mainwp-child/
+    identifiers:
+      - wordpress-plugin: mainwp-child
+
+  - name: "WooCommerce Stripe Gateway"
+    slug: woocommerce-gateway-stripe
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for Stripe payments."
+    website: https://wordpress.org/plugins/woocommerce-gateway-stripe/
+    identifiers:
+      - wordpress-plugin: woocommerce-gateway-stripe
+
+  - name: "Kadence Security"
+    slug: better-wp-security
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for login protection and hardening."
+    website: https://wordpress.org/plugins/better-wp-security/
+    identifiers:
+      - wordpress-plugin: better-wp-security
+
+  - name: "User Role Editor"
+    slug: user-role-editor
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for editing user roles."
+    website: https://wordpress.org/plugins/user-role-editor/
+    identifiers:
+      - wordpress-plugin: user-role-editor
+
+  - name: "Enable Media Replace"
+    slug: enable-media-replace
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for replacing uploaded files."
+    website: https://wordpress.org/plugins/enable-media-replace/
+    identifiers:
+      - wordpress-plugin: enable-media-replace
+
+  - name: "Popup Maker"
+    slug: popup-maker
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for pop-ups."
+    website: https://wordpress.org/plugins/popup-maker/
+    identifiers:
+      - wordpress-plugin: popup-maker
+
+  - name: "Forminator Forms"
+    slug: forminator
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for forms and polls."
+    website: https://wordpress.org/plugins/forminator/
+    identifiers:
+      - wordpress-plugin: forminator
+
+  - name: "SeedProd"
+    slug: coming-soon
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for landing and maintenance pages."
+    website: https://wordpress.org/plugins/coming-soon/
+    identifiers:
+      - wordpress-plugin: coming-soon
+
+  - name: "The Events Calendar"
+    slug: the-events-calendar
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for event listings."
+    website: https://wordpress.org/plugins/the-events-calendar/
+    identifiers:
+      - wordpress-plugin: the-events-calendar
+
+  - name: "Kadence Blocks"
+    slug: kadence-blocks
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra editor blocks."
+    website: https://wordpress.org/plugins/kadence-blocks/
+    identifiers:
+      - wordpress-plugin: kadence-blocks
+
+  - name: "TablePress"
+    slug: tablepress
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for tables."
+    website: https://wordpress.org/plugins/tablepress/
+    identifiers:
+      - wordpress-plugin: tablepress
+
+  - name: "Premium Addons for Elementor"
+    slug: premium-addons-for-elementor
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra Elementor widgets."
+    website: https://wordpress.org/plugins/premium-addons-for-elementor/
+    identifiers:
+      - wordpress-plugin: premium-addons-for-elementor
+
+  - name: "Easy Table of Contents"
+    slug: easy-table-of-contents
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for tables of contents."
+    website: https://wordpress.org/plugins/easy-table-of-contents/
+    identifiers:
+      - wordpress-plugin: easy-table-of-contents
+
+  - name: "Header Footer Code Manager"
+    slug: header-footer-code-manager
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for adding code snippets."
+    website: https://wordpress.org/plugins/header-footer-code-manager/
+    identifiers:
+      - wordpress-plugin: header-footer-code-manager
+
+  - name: "Royal Addons for Elementor"
+    slug: royal-elementor-addons
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra Elementor widgets."
+    website: https://wordpress.org/plugins/royal-elementor-addons/
+    identifiers:
+      - wordpress-plugin: royal-elementor-addons
+
+  - name: "Backuply"
+    slug: backuply
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for backup and restore."
+    website: https://wordpress.org/plugins/backuply/
+    identifiers:
+      - wordpress-plugin: backuply
+
+  - name: "Sucuri Security"
+    slug: sucuri-scanner
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for security auditing and scanning."
+    website: https://wordpress.org/plugins/sucuri-scanner/
+    identifiers:
+      - wordpress-plugin: sucuri-scanner
+
+  - name: "Contact Form CFDB7"
+    slug: contact-form-cfdb7
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for saving Contact Form 7 entries."
+    website: https://wordpress.org/plugins/contact-form-cfdb7/
+    identifiers:
+      - wordpress-plugin: contact-form-cfdb7
+
+  - name: "Redis Object Cache"
+    slug: redis-cache
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for object caching with Redis."
+    website: https://wordpress.org/plugins/redis-cache/
+    identifiers:
+      - wordpress-plugin: redis-cache
+
+  - name: "WP Statistics"
+    slug: wp-statistics
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for visitor statistics."
+    website: https://wordpress.org/plugins/wp-statistics/
+    identifiers:
+      - wordpress-plugin: wp-statistics
+
+  - name: "Converter for Media"
+    slug: webp-converter-for-media
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for converting images to WebP."
+    website: https://wordpress.org/plugins/webp-converter-for-media/
+    identifiers:
+      - wordpress-plugin: webp-converter-for-media
+
+  - name: "Ninja Forms"
+    slug: ninja-forms
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for building forms."
+    website: https://wordpress.org/plugins/ninja-forms/
+    identifiers:
+      - wordpress-plugin: ninja-forms
+
+  - name: "MetForm"
+    slug: metform
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for forms for Elementor."
+    website: https://wordpress.org/plugins/metform/
+    identifiers:
+      - wordpress-plugin: metform
+
+  - name: "SureForms"
+    slug: sureforms
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for building forms."
+    website: https://wordpress.org/plugins/sureforms/
+    identifiers:
+      - wordpress-plugin: sureforms
+
+  - name: "MetaSlider"
+    slug: ml-slider
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for image sliders."
+    website: https://wordpress.org/plugins/ml-slider/
+    identifiers:
+      - wordpress-plugin: ml-slider
+
+  - name: "SpeedyCache"
+    slug: speedycache
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for page caching."
+    website: https://wordpress.org/plugins/speedycache/
+    identifiers:
+      - wordpress-plugin: speedycache
+
+  - name: "MailPoet"
+    slug: mailpoet
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for newsletters."
+    website: https://wordpress.org/plugins/mailpoet/
+    identifiers:
+      - wordpress-plugin: mailpoet
+
+  - name: "Easy WP SMTP"
+    slug: easy-wp-smtp
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for sending mail over SMTP."
+    website: https://wordpress.org/plugins/easy-wp-smtp/
+    identifiers:
+      - wordpress-plugin: easy-wp-smtp
+
+  - name: "Broken Link Checker"
+    slug: broken-link-checker
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for finding broken links."
+    website: https://wordpress.org/plugins/broken-link-checker/
+    identifiers:
+      - wordpress-plugin: broken-link-checker
+
+  - name: "Meta Box"
+    slug: meta-box
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for custom content fields."
+    website: https://wordpress.org/plugins/meta-box/
+    identifiers:
+      - wordpress-plugin: meta-box
+
+  - name: "Ocean Extra"
+    slug: ocean-extra
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extras for the OceanWP theme."
+    website: https://wordpress.org/plugins/ocean-extra/
+    identifiers:
+      - wordpress-plugin: ocean-extra
+
+  - name: "PixelYourSite"
+    slug: pixelyoursite
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for tracking pixels."
+    website: https://wordpress.org/plugins/pixelyoursite/
+    identifiers:
+      - wordpress-plugin: pixelyoursite
+
+  - name: "BackWPup"
+    slug: backwpup
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for backup."
+    website: https://wordpress.org/plugins/backwpup/
+    identifiers:
+      - wordpress-plugin: backwpup
+
+  - name: "Checkout Field Editor"
+    slug: woo-checkout-field-editor-pro
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for WooCommerce checkout fields."
+    website: https://wordpress.org/plugins/woo-checkout-field-editor-pro/
+    identifiers:
+      - wordpress-plugin: woo-checkout-field-editor-pro
+
+  - name: "Meta for WooCommerce"
+    slug: facebook-for-woocommerce
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for selling on Meta platforms."
+    website: https://wordpress.org/plugins/facebook-for-woocommerce/
+    identifiers:
+      - wordpress-plugin: facebook-for-woocommerce
+
+  - name: "TranslatePress"
+    slug: translatepress-multilingual
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for multilingual sites."
+    website: https://wordpress.org/plugins/translatepress-multilingual/
+    identifiers:
+      - wordpress-plugin: translatepress-multilingual
+
+  - name: "Page Builder by SiteOrigin"
+    slug: siteorigin-panels
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for page building."
+    website: https://wordpress.org/plugins/siteorigin-panels/
+    identifiers:
+      - wordpress-plugin: siteorigin-panels
+
+  - name: "Gutenberg"
+    slug: gutenberg
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for the block editor in development."
+    website: https://wordpress.org/plugins/gutenberg/
+    identifiers:
+      - wordpress-plugin: gutenberg
+
+  - name: "YITH WooCommerce Wishlist"
+    slug: yith-woocommerce-wishlist
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for shop wishlists."
+    website: https://wordpress.org/plugins/yith-woocommerce-wishlist/
+    identifiers:
+      - wordpress-plugin: yith-woocommerce-wishlist
+
+  - name: "SiteOrigin Widgets Bundle"
+    slug: so-widgets-bundle
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra widgets."
+    website: https://wordpress.org/plugins/so-widgets-bundle/
+    identifiers:
+      - wordpress-plugin: so-widgets-bundle
+
+  - name: "Shortcodes Ultimate"
+    slug: shortcodes-ultimate
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for shortcodes."
+    website: https://wordpress.org/plugins/shortcodes-ultimate/
+    identifiers:
+      - wordpress-plugin: shortcodes-ultimate
+
+  - name: "CF7 Apps"
+    slug: contact-form-7-honeypot
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for spam protection for Contact Form 7."
+    website: https://wordpress.org/plugins/contact-form-7-honeypot/
+    identifiers:
+      - wordpress-plugin: contact-form-7-honeypot
+
+  - name: "PDF Invoices & Packing Slips"
+    slug: woocommerce-pdf-invoices-packing-slips
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for WooCommerce invoices."
+    website: https://wordpress.org/plugins/woocommerce-pdf-invoices-packing-slips/
+    identifiers:
+      - wordpress-plugin: woocommerce-pdf-invoices-packing-slips
+
+  - name: "Pagelayer"
+    slug: pagelayer
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for page building."
+    website: https://wordpress.org/plugins/pagelayer/
+    identifiers:
+      - wordpress-plugin: pagelayer
+
+  - name: "Post SMTP"
+    slug: post-smtp
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for sending and logging mail."
+    website: https://wordpress.org/plugins/post-smtp/
+    identifiers:
+      - wordpress-plugin: post-smtp
+
+  - name: "NextGEN Gallery"
+    slug: nextgen-gallery
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for photo galleries."
+    website: https://wordpress.org/plugins/nextgen-gallery/
+    identifiers:
+      - wordpress-plugin: nextgen-gallery
+
+  - name: "SEOPress"
+    slug: wp-seopress
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for search engine optimisation."
+    website: https://wordpress.org/plugins/wp-seopress/
+    identifiers:
+      - wordpress-plugin: wp-seopress
+
+  - name: "WP Crontrol"
+    slug: wp-crontrol
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for managing scheduled tasks."
+    website: https://wordpress.org/plugins/wp-crontrol/
+    identifiers:
+      - wordpress-plugin: wp-crontrol
+
+  - name: "WP Activity Log"
+    slug: wp-security-audit-log
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for an audit log."
+    website: https://wordpress.org/plugins/wp-security-audit-log/
+    identifiers:
+      - wordpress-plugin: wp-security-audit-log
+
+  - name: "Formidable Forms"
+    slug: formidable
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for building forms."
+    website: https://wordpress.org/plugins/formidable/
+    identifiers:
+      - wordpress-plugin: formidable
+
+  - name: "Otter Blocks"
+    slug: otter-blocks
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra editor blocks."
+    website: https://wordpress.org/plugins/otter-blocks/
+    identifiers:
+      - wordpress-plugin: otter-blocks
+
+  - name: "Members"
+    slug: members
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for user roles and content access."
+    website: https://wordpress.org/plugins/members/
+    identifiers:
+      - wordpress-plugin: members
+
+  - name: "Cart Abandonment Recovery"
+    slug: woo-cart-abandonment-recovery
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for recovering abandoned carts."
+    website: https://wordpress.org/plugins/woo-cart-abandonment-recovery/
+    identifiers:
+      - wordpress-plugin: woo-cart-abandonment-recovery
+
+  - name: "AddToAny Share Buttons"
+    slug: add-to-any
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for share buttons."
+    website: https://wordpress.org/plugins/add-to-any/
+    identifiers:
+      - wordpress-plugin: add-to-any
+
+  - name: "Unlimited Elements for Elementor"
+    slug: unlimited-elements-for-elementor
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for extra Elementor widgets."
+    website: https://wordpress.org/plugins/unlimited-elements-for-elementor/
+    identifiers:
+      - wordpress-plugin: unlimited-elements-for-elementor
+
+  - name: "AMP"
+    slug: amp
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for Accelerated Mobile Pages."
+    website: https://wordpress.org/plugins/amp/
+    identifiers:
+      - wordpress-plugin: amp
+
+  - name: "PDF Embedder"
+    slug: pdf-embedder
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for showing PDF files."
+    website: https://wordpress.org/plugins/pdf-embedder/
+    identifiers:
+      - wordpress-plugin: pdf-embedder
+
+  - name: "GiveWP"
+    slug: give
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for donations."
+    website: https://wordpress.org/plugins/give/
+    identifiers:
+      - wordpress-plugin: give
+
+  - name: "Paid Memberships Pro"
+    slug: paid-memberships-pro
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for paid memberships."
+    website: https://wordpress.org/plugins/paid-memberships-pro/
+    identifiers:
+      - wordpress-plugin: paid-memberships-pro
+
+  - name: "Ultimate Member"
+    slug: ultimate-member
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for user profiles and membership."
+    website: https://wordpress.org/plugins/ultimate-member/
+    identifiers:
+      - wordpress-plugin: ultimate-member
+
+  - name: "LearnPress"
+    slug: learnpress
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for online courses."
+    website: https://wordpress.org/plugins/learnpress/
+    identifiers:
+      - wordpress-plugin: learnpress
+
+  - name: "Tutor LMS"
+    slug: tutor
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for online courses."
+    website: https://wordpress.org/plugins/tutor/
+    identifiers:
+      - wordpress-plugin: tutor
+
+  - name: "Advanced File Manager"
+    slug: file-manager-advanced
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for managing files from the dashboard."
+    website: https://wordpress.org/plugins/file-manager-advanced/
+    identifiers:
+      - wordpress-plugin: file-manager-advanced
+
+  - name: "Ultimate FAQ"
+    slug: ultimate-faqs
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for FAQ pages."
+    website: https://wordpress.org/plugins/ultimate-faqs/
+    identifiers:
+      - wordpress-plugin: ultimate-faqs
+
+  - name: "Photo Gallery by 10Web"
+    slug: photo-gallery
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for photo galleries."
+    website: https://wordpress.org/plugins/photo-gallery/
+    identifiers:
+      - wordpress-plugin: photo-gallery
+
+  - name: "Download Manager"
+    slug: download-manager
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for file downloads."
+    website: https://wordpress.org/plugins/download-manager/
+    identifiers:
+      - wordpress-plugin: download-manager
+
+  - name: "ProfilePress"
+    slug: wp-user-avatar
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for memberships and user profiles."
+    website: https://wordpress.org/plugins/wp-user-avatar/
+    identifiers:
+      - wordpress-plugin: wp-user-avatar
+
+  - name: "Checkout Manager for WooCommerce"
+    slug: woocommerce-checkout-manager
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for WooCommerce checkout fields."
+    website: https://wordpress.org/plugins/woocommerce-checkout-manager/
+    identifiers:
+      - wordpress-plugin: woocommerce-checkout-manager
+
+  - name: "Amelia"
+    slug: ameliabooking
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for appointment booking."
+    website: https://wordpress.org/plugins/ameliabooking/
+    identifiers:
+      - wordpress-plugin: ameliabooking
+
+  - name: "Bookly"
+    slug: bookly-responsive-appointment-booking-tool
+    categories: [WordPress plugins]
+    description: "A WordPress plugin for appointment booking."
+    website: https://wordpress.org/plugins/bookly-responsive-appointment-booking-tool/
+    identifiers:
+      - wordpress-plugin: bookly-responsive-appointment-booking-tool
+
+  - name: "Ipsum (WordPress theme)"
+    slug: wp-theme-ipsum
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/ipsum/
+    identifiers:
+      - wordpress-theme: ipsum
+
+  - name: "Twenty Twenty-Five (WordPress theme)"
+    slug: wp-theme-twentytwentyfive
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentytwentyfive/
+    identifiers:
+      - wordpress-theme: twentytwentyfive
+
+  - name: "Hello Elementor (WordPress theme)"
+    slug: wp-theme-hello-elementor
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/hello-elementor/
+    identifiers:
+      - wordpress-theme: hello-elementor
+
+  - name: "Astra (WordPress theme)"
+    slug: wp-theme-astra
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/astra/
+    identifiers:
+      - wordpress-theme: astra
+
+  - name: "Twenty Twenty-Four (WordPress theme)"
+    slug: wp-theme-twentytwentyfour
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentytwentyfour/
+    identifiers:
+      - wordpress-theme: twentytwentyfour
+
+  - name: "Kadence (WordPress theme)"
+    slug: wp-theme-kadence
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/kadence/
+    identifiers:
+      - wordpress-theme: kadence
+
+  - name: "Twenty Twenty-Three (WordPress theme)"
+    slug: wp-theme-twentytwentythree
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentytwentythree/
+    identifiers:
+      - wordpress-theme: twentytwentythree
+
+  - name: "Extendable (WordPress theme)"
+    slug: wp-theme-extendable
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/extendable/
+    identifiers:
+      - wordpress-theme: extendable
+
+  - name: "Blocksy (WordPress theme)"
+    slug: wp-theme-blocksy
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/blocksy/
+    identifiers:
+      - wordpress-theme: blocksy
+
+  - name: "OceanWP (WordPress theme)"
+    slug: wp-theme-oceanwp
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/oceanwp/
+    identifiers:
+      - wordpress-theme: oceanwp
+
+  - name: "Hello Biz (WordPress theme)"
+    slug: wp-theme-hello-biz
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/hello-biz/
+    identifiers:
+      - wordpress-theme: hello-biz
+
+  - name: "GeneratePress (WordPress theme)"
+    slug: wp-theme-generatepress
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/generatepress/
+    identifiers:
+      - wordpress-theme: generatepress
+
+  - name: "Bluehost Blueprint (WordPress theme)"
+    slug: wp-theme-bluehost-blueprint
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/bluehost-blueprint/
+    identifiers:
+      - wordpress-theme: bluehost-blueprint
+
+  - name: "Twenty Twenty-One (WordPress theme)"
+    slug: wp-theme-twentytwentyone
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentytwentyone/
+    identifiers:
+      - wordpress-theme: twentytwentyone
+
+  - name: "Twenty Twenty-Two (WordPress theme)"
+    slug: wp-theme-twentytwentytwo
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentytwentytwo/
+    identifiers:
+      - wordpress-theme: twentytwentytwo
+
+  - name: "Twenty Seventeen (WordPress theme)"
+    slug: wp-theme-twentyseventeen
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentyseventeen/
+    identifiers:
+      - wordpress-theme: twentyseventeen
+
+  - name: "Neve (WordPress theme)"
+    slug: wp-theme-neve
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/neve/
+    identifiers:
+      - wordpress-theme: neve
+
+  - name: "Twenty Twenty (WordPress theme)"
+    slug: wp-theme-twentytwenty
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentytwenty/
+    identifiers:
+      - wordpress-theme: twentytwenty
+
+  - name: "Envo Blocks Store (WordPress theme)"
+    slug: wp-theme-envo-blocks-store
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/envo-blocks-store/
+    identifiers:
+      - wordpress-theme: envo-blocks-store
+
+  - name: "Royal Elementor Kit (WordPress theme)"
+    slug: wp-theme-royal-elementor-kit
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/royal-elementor-kit/
+    identifiers:
+      - wordpress-theme: royal-elementor-kit
+
+  - name: "Envo Royal (WordPress theme)"
+    slug: wp-theme-envo-royal
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/envo-royal/
+    identifiers:
+      - wordpress-theme: envo-royal
+
+  - name: "PopularFX (WordPress theme)"
+    slug: wp-theme-popularfx
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/popularfx/
+    identifiers:
+      - wordpress-theme: popularfx
+
+  - name: "Envo One (WordPress theme)"
+    slug: wp-theme-envo-one
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/envo-one/
+    identifiers:
+      - wordpress-theme: envo-one
+
+  - name: "Inspiro (WordPress theme)"
+    slug: wp-theme-inspiro
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/inspiro/
+    identifiers:
+      - wordpress-theme: inspiro
+
+  - name: "Envo Magazine Blocks (WordPress theme)"
+    slug: wp-theme-envo-magazine-blocks
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/envo-magazine-blocks/
+    identifiers:
+      - wordpress-theme: envo-magazine-blocks
+
+  - name: "Twenty Nineteen (WordPress theme)"
+    slug: wp-theme-twentynineteen
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentynineteen/
+    identifiers:
+      - wordpress-theme: twentynineteen
+
+  - name: "YITH Wonder (WordPress theme)"
+    slug: wp-theme-yith-wonder
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/yith-wonder/
+    identifiers:
+      - wordpress-theme: yith-wonder
+
+  - name: "Lightning (WordPress theme)"
+    slug: wp-theme-lightning
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/lightning/
+    identifiers:
+      - wordpress-theme: lightning
+
+  - name: "Atelier WP (WordPress theme)"
+    slug: wp-theme-atelier-wp
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/atelier-wp/
+    identifiers:
+      - wordpress-theme: atelier-wp
+
+  - name: "Twenty Sixteen (WordPress theme)"
+    slug: wp-theme-twentysixteen
+    categories: [WordPress themes]
+    description: "A theme from the WordPress.org theme directory."
+    website: https://wordpress.org/themes/twentysixteen/
+    identifiers:
+      - wordpress-theme: twentysixteen

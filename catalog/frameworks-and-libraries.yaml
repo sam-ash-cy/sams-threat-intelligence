@@ -1,0 +1,2196 @@
+# Web, mobile and backend frameworks and widely used libraries (Laravel is in starter.yaml).
+# ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+categories:
+  - name: "Web & application frameworks"
+    parents: [{ name: "Software Intelligence & Applications", position: 5 }]
+  - name: "Widely used libraries"
+    parents: [{ name: "Software Intelligence & Applications", position: 6 }]
+
+products:
+  - name: "React"
+    slug: react
+    vendor: meta
+    categories: ["Web & application frameworks"]
+    description: "A JavaScript library for building user interfaces."
+    website: https://react.dev
+    identifiers:
+      - package: { ecosystem: npm, name: "react" }
+      - package: { ecosystem: npm, name: "react-dom" }
+      - package: { ecosystem: npm, name: "react-server-dom-webpack" }
+      - github-repo: react/react
+      - cpe: "cpe:2.3:a:facebook:react"
+
+  - name: "Angular"
+    slug: angular
+    vendor: google
+    categories: ["Web & application frameworks"]
+    description: "A TypeScript framework for web applications."
+    website: https://angular.dev
+    identifiers:
+      - package: { ecosystem: npm, name: "@angular/core" }
+      - package: { ecosystem: npm, name: "@angular/common" }
+      - package: { ecosystem: npm, name: "@angular/compiler" }
+      - github-repo: angular/angular
+      - cpe: "cpe:2.3:a:angular:angular"
+      - cve-name: { vendor: "angular", product: "angular" }
+
+  - name: "AngularJS"
+    slug: angularjs
+    vendor: google
+    categories: ["Web & application frameworks"]
+    description: "The end-of-life predecessor of Angular."
+    website: https://angularjs.org
+    identifiers:
+      - package: { ecosystem: npm, name: "angular" }
+      - github-repo: angular/angular.js
+      - cpe: "cpe:2.3:a:angularjs:angular.js"
+      - cve-name: { vendor: "angularjs", product: "angular.js" }
+      - cve-name: { vendor: "Google", product: "AngularJS" }
+
+  - name: "Vue.js"
+    slug: vue
+    vendor: vue-team
+    categories: ["Web & application frameworks"]
+    description: "A JavaScript framework for user interfaces."
+    website: https://vuejs.org
+    identifiers:
+      - package: { ecosystem: npm, name: "vue" }
+      - github-repo: vuejs/core
+      - cpe: "cpe:2.3:a:vuejs:vue"
+      - cve-name: { vendor: "vuejs", product: "vue" }
+
+  - name: "Svelte"
+    slug: svelte
+    vendor: svelte-team
+    categories: ["Web & application frameworks"]
+    description: "A compiler-based user interface framework."
+    website: https://svelte.dev
+    identifiers:
+      - package: { ecosystem: npm, name: "svelte" }
+      - github-repo: sveltejs/svelte
+      - cpe: "cpe:2.3:a:svelte:svelte"
+      - cve-name: { vendor: "svelte", product: "svelte" }
+
+  - name: "SvelteKit"
+    slug: sveltekit
+    vendor: svelte-team
+    categories: ["Web & application frameworks"]
+    description: "The application framework built on Svelte."
+    website: https://svelte.dev/docs/kit
+    identifiers:
+      - package: { ecosystem: npm, name: "@sveltejs/kit" }
+      - github-repo: sveltejs/kit
+      - cpe: "cpe:2.3:a:svelte:kit"
+
+  - name: "Next.js"
+    slug: nextjs
+    vendor: vercel
+    categories: ["Web & application frameworks"]
+    description: "A React framework with server rendering."
+    website: https://nextjs.org
+    identifiers:
+      - package: { ecosystem: npm, name: "next" }
+      - github-repo: vercel/next.js
+      - cpe: "cpe:2.3:a:vercel:next.js"
+      - cve-name: { vendor: "vercel", product: "next.js" }
+
+  - name: "Nuxt"
+    slug: nuxt
+    vendor: nuxt-team
+    categories: ["Web & application frameworks"]
+    description: "A Vue framework with server rendering."
+    website: https://nuxt.com
+    identifiers:
+      - package: { ecosystem: npm, name: "nuxt" }
+      - github-repo: nuxt/nuxt
+      - cpe: "cpe:2.3:a:nuxt:nuxt"
+      - cve-name: { vendor: "nuxt", product: "nuxt" }
+
+  - name: "Remix"
+    slug: remix
+    vendor: shopify
+    categories: ["Web & application frameworks"]
+    description: "A full-stack web framework for React."
+    website: https://remix.run
+    identifiers:
+      - package: { ecosystem: npm, name: "@remix-run/react" }
+      - package: { ecosystem: npm, name: "@remix-run/server-runtime" }
+      - github-repo: remix-run/remix
+
+  - name: "React Router"
+    slug: react-router
+    vendor: shopify
+    categories: ["Web & application frameworks"]
+    description: "Routing for React applications."
+    website: https://reactrouter.com
+    identifiers:
+      - package: { ecosystem: npm, name: "react-router" }
+      - github-repo: remix-run/react-router
+      - cpe: "cpe:2.3:a:shopify:react-router"
+
+  - name: "Astro"
+    slug: astro
+    vendor: astro-team
+    categories: ["Web & application frameworks"]
+    description: "A web framework for content sites."
+    website: https://astro.build
+    identifiers:
+      - package: { ecosystem: npm, name: "astro" }
+      - github-repo: withastro/astro
+      - cpe: "cpe:2.3:a:astro:astro"
+
+  - name: "Gatsby"
+    slug: gatsby
+    vendor: netlify
+    categories: ["Web & application frameworks"]
+    description: "A React static site framework."
+    website: https://www.gatsbyjs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "gatsby" }
+      - github-repo: gatsbyjs/gatsby
+      - cpe: "cpe:2.3:a:gatsbyjs:gatsby"
+      - cve-name: { vendor: "gatsbyjs", product: "gatsby" }
+
+  - name: "SolidJS"
+    slug: solidjs
+    categories: ["Web & application frameworks"]
+    description: "A reactive user interface library."
+    website: https://www.solidjs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "solid-js" }
+      - github-repo: solidjs/solid
+
+  - name: "Preact"
+    slug: preact
+    categories: ["Web & application frameworks"]
+    description: "A small alternative to React."
+    website: https://preactjs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "preact" }
+      - github-repo: preactjs/preact
+      - cpe: "cpe:2.3:a:preactjs:preact"
+      - cve-name: { vendor: "preactjs", product: "preact" }
+
+  - name: "Ember.js"
+    slug: ember
+    categories: ["Web & application frameworks"]
+    description: "A JavaScript framework for web applications."
+    website: https://emberjs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "ember-source" }
+      - github-repo: emberjs/ember.js
+      - cpe: "cpe:2.3:a:emberjs:ember.js"
+
+  - name: "jQuery"
+    slug: jquery
+    vendor: openjs-foundation
+    categories: [Widely used libraries]
+    description: "A widely used JavaScript library for the browser."
+    website: https://jquery.com
+    identifiers:
+      - package: { ecosystem: npm, name: "jquery" }
+      - github-repo: jquery/jquery
+      - cpe: "cpe:2.3:a:jquery:jquery"
+      - cve-name: { vendor: "jquery", product: "jQuery" }
+
+  - name: "jQuery UI"
+    slug: jquery-ui
+    vendor: openjs-foundation
+    categories: [Widely used libraries]
+    description: "User interface widgets built on jQuery."
+    website: https://jqueryui.com
+    identifiers:
+      - package: { ecosystem: npm, name: "jquery-ui" }
+      - package: { ecosystem: NuGet, name: "jQuery.UI.Combined" }
+      - package: { ecosystem: RubyGems, name: "jquery-ui-rails" }
+      - cpe: "cpe:2.3:a:jqueryui:jquery_ui"
+      - cpe: "cpe:2.3:a:jquery:jquery_ui"
+      - cve-name: { vendor: "jqueryui", product: "jquery_ui" }
+      - cve-name: { vendor: "jquery", product: "jquery-ui" }
+
+  - name: "Bootstrap"
+    slug: bootstrap
+    categories: [Widely used libraries]
+    description: "A CSS and JavaScript toolkit for web pages."
+    website: https://getbootstrap.com
+    identifiers:
+      - package: { ecosystem: npm, name: "bootstrap" }
+      - package: { ecosystem: RubyGems, name: "bootstrap" }
+      - package: { ecosystem: NuGet, name: "bootstrap" }
+      - package: { ecosystem: Packagist, name: "twbs/bootstrap" }
+      - github-repo: twbs/bootstrap
+      - cpe: "cpe:2.3:a:getbootstrap:bootstrap"
+      - cve-name: { vendor: "getbootstrap", product: "bootstrap" }
+
+  - name: "DOMPurify"
+    slug: dompurify
+    categories: [Widely used libraries]
+    description: "An HTML sanitiser for the browser."
+    website: https://github.com/cure53/DOMPurify
+    identifiers:
+      - package: { ecosystem: npm, name: "dompurify" }
+      - github-repo: cure53/DOMPurify
+      - cpe: "cpe:2.3:a:cure53:dompurify"
+      - cve-name: { vendor: "cure53", product: "DOMPurify" }
+
+  - name: "PDF.js"
+    slug: pdfjs
+    vendor: mozilla
+    categories: [Widely used libraries]
+    description: "A PDF renderer written in JavaScript."
+    website: https://mozilla.github.io/pdf.js/
+    identifiers:
+      - package: { ecosystem: npm, name: "pdfjs-dist" }
+      - github-repo: mozilla/pdf.js
+
+  - name: "TinyMCE"
+    slug: tinymce
+    vendor: tiny
+    categories: [Widely used libraries]
+    description: "A rich text editor for web pages."
+    website: https://www.tiny.cloud
+    identifiers:
+      - package: { ecosystem: npm, name: "tinymce" }
+      - package: { ecosystem: NuGet, name: "TinyMCE" }
+      - package: { ecosystem: Packagist, name: "tinymce/tinymce" }
+      - github-repo: tinymce/tinymce
+      - cpe: "cpe:2.3:a:tiny:tinymce"
+
+  - name: "CKEditor"
+    slug: ckeditor
+    vendor: cksource
+    categories: [Widely used libraries]
+    description: "A rich text editor for web pages."
+    website: https://ckeditor.com
+    identifiers:
+      - package: { ecosystem: npm, name: "ckeditor4" }
+      - package: { ecosystem: npm, name: "ckeditor5" }
+      - github-repo: ckeditor/ckeditor5
+      - github-repo: ckeditor/ckeditor4
+      - cpe: "cpe:2.3:a:ckeditor:ckeditor"
+      - cve-name: { vendor: "CKSource", product: "CKEditor" }
+
+  - name: "Express"
+    slug: express
+    vendor: openjs-foundation
+    categories: ["Web & application frameworks"]
+    description: "A web framework for Node.js."
+    website: https://expressjs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "express" }
+      - github-repo: expressjs/express
+      - cpe: "cpe:2.3:a:expressjs:express"
+      - cpe: "cpe:2.3:a:openjsf:express"
+      - cve-name: { vendor: "expressjs", product: "express" }
+
+  - name: "Koa"
+    slug: koa
+    categories: ["Web & application frameworks"]
+    description: "A small web framework for Node.js."
+    website: https://koajs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "koa" }
+      - github-repo: koajs/koa
+      - cpe: "cpe:2.3:a:koajs:koa"
+      - cve-name: { vendor: "koajs", product: "koa" }
+
+  - name: "Fastify"
+    slug: fastify
+    vendor: openjs-foundation
+    categories: ["Web & application frameworks"]
+    description: "A web framework for Node.js."
+    website: https://fastify.dev
+    identifiers:
+      - package: { ecosystem: npm, name: "fastify" }
+      - github-repo: fastify/fastify
+      - cpe: "cpe:2.3:a:fastify:fastify"
+      - cve-name: { vendor: "fastify", product: "fastify" }
+
+  - name: "hapi"
+    slug: hapi
+    categories: ["Web & application frameworks"]
+    description: "A server framework for Node.js."
+    website: https://hapi.dev
+    identifiers:
+      - package: { ecosystem: npm, name: "@hapi/hapi" }
+      - github-repo: hapijs/hapi
+
+  - name: "NestJS"
+    slug: nestjs
+    vendor: nestjs-team
+    categories: ["Web & application frameworks"]
+    description: "A TypeScript server framework."
+    website: https://nestjs.com
+    identifiers:
+      - package: { ecosystem: npm, name: "@nestjs/core" }
+      - package: { ecosystem: npm, name: "@nestjs/common" }
+      - github-repo: nestjs/nest
+      - cpe: "cpe:2.3:a:nestjs:nest"
+      - cve-name: { vendor: "nestjs", product: "nest" }
+
+  - name: "Hono"
+    slug: hono
+    categories: ["Web & application frameworks"]
+    description: "A small web framework for JavaScript runtimes."
+    website: https://hono.dev
+    identifiers:
+      - package: { ecosystem: npm, name: "hono" }
+      - github-repo: honojs/hono
+      - cpe: "cpe:2.3:a:hono:hono"
+      - cve-name: { vendor: "hono", product: "hono" }
+
+  - name: "Strapi"
+    slug: strapi
+    vendor: strapi-team
+    categories: [CMS]
+    description: "A headless content management system for Node.js."
+    website: https://strapi.io
+    identifiers:
+      - package: { ecosystem: npm, name: "@strapi/strapi" }
+      - package: { ecosystem: npm, name: "strapi" }
+      - github-repo: strapi/strapi
+      - cpe: "cpe:2.3:a:strapi:strapi"
+      - cve-name: { vendor: "Strapi", product: "Strapi" }
+
+  - name: "Socket.IO"
+    slug: socketio
+    categories: [Widely used libraries]
+    description: "Real-time messaging for web applications."
+    website: https://socket.io
+    identifiers:
+      - package: { ecosystem: npm, name: "socket.io" }
+      - package: { ecosystem: npm, name: "socket.io-parser" }
+      - github-repo: socketio/socket.io
+      - cpe: "cpe:2.3:a:socket:socket.io"
+      - cve-name: { vendor: "socket", product: "socket.io" }
+
+  - name: "Electron"
+    slug: electron
+    vendor: openjs-foundation
+    categories: ["Web & application frameworks"]
+    description: "A framework for desktop apps built with web technology."
+    website: https://www.electronjs.org
+    identifiers:
+      - package: { ecosystem: npm, name: "electron" }
+      - github-repo: electron/electron
+      - cpe: "cpe:2.3:a:electronjs:electron"
+
+  - name: "Tauri"
+    slug: tauri
+    categories: ["Web & application frameworks"]
+    description: "A framework for desktop apps with a Rust core."
+    website: https://tauri.app
+    identifiers:
+      - package: { ecosystem: crates.io, name: "tauri" }
+      - package: { ecosystem: npm, name: "@tauri-apps/api" }
+      - github-repo: tauri-apps/tauri
+      - cpe: "cpe:2.3:a:tauri:tauri"
+      - cve-name: { vendor: "tauri", product: "tauri" }
+
+  - name: "React Native"
+    slug: react-native
+    vendor: meta
+    categories: ["Web & application frameworks"]
+    description: "A framework for native mobile apps with React."
+    website: https://reactnative.dev
+    identifiers:
+      - package: { ecosystem: npm, name: "react-native" }
+      - github-repo: react/react-native
+      - cpe: "cpe:2.3:a:facebook:react-native"
+      - cve-name: { vendor: "Facebook", product: "react-native" }
+
+  - name: "Flutter"
+    slug: flutter
+    vendor: google
+    categories: ["Web & application frameworks"]
+    description: "A toolkit for mobile, web and desktop apps in Dart."
+    website: https://flutter.dev
+    identifiers:
+      - github-repo: flutter/flutter
+      - cpe: "cpe:2.3:a:flutter:flutter"
+
+  - name: "Expo"
+    slug: expo
+    vendor: expo-team
+    categories: ["Web & application frameworks"]
+    description: "A platform for React Native apps."
+    website: https://expo.dev
+    identifiers:
+      - package: { ecosystem: npm, name: "expo" }
+      - github-repo: expo/expo
+
+  - name: "Ionic Framework"
+    slug: ionic
+    categories: ["Web & application frameworks"]
+    description: "A framework for hybrid mobile apps."
+    website: https://ionicframework.com
+    identifiers:
+      - package: { ecosystem: npm, name: "@ionic/core" }
+      - github-repo: ionic-team/ionic-framework
+
+  - name: "Apache Cordova"
+    slug: cordova
+    vendor: apache
+    categories: ["Web & application frameworks"]
+    description: "A framework for hybrid mobile apps."
+    website: https://cordova.apache.org
+    identifiers:
+      - package: { ecosystem: npm, name: "cordova-android" }
+      - package: { ecosystem: npm, name: "cordova-ios" }
+      - github-repo: apache/cordova-android
+      - cpe: "cpe:2.3:a:apache:cordova"
+      - cve-name: { vendor: "Apache", product: "Cordova" }
+
+  - name: "Django"
+    slug: django
+    vendor: django-foundation
+    categories: ["Web & application frameworks"]
+    description: "A Python web framework."
+    website: https://www.djangoproject.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "django" }
+      - github-repo: django/django
+      - cpe: "cpe:2.3:a:djangoproject:django"
+      - cve-name: { vendor: "djangoproject", product: "Django" }
+
+  - name: "Flask"
+    slug: flask
+    vendor: pallets
+    categories: ["Web & application frameworks"]
+    description: "A small Python web framework."
+    website: https://flask.palletsprojects.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "flask" }
+      - github-repo: pallets/flask
+      - cpe: "cpe:2.3:a:palletsprojects:flask"
+      - cve-name: { vendor: "pallets", product: "flask" }
+
+  - name: "Werkzeug"
+    slug: werkzeug
+    vendor: pallets
+    categories: [Widely used libraries]
+    description: "The WSGI library under Flask."
+    website: https://werkzeug.palletsprojects.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "werkzeug" }
+      - github-repo: pallets/werkzeug
+      - cpe: "cpe:2.3:a:palletsprojects:werkzeug"
+      - cve-name: { vendor: "palletsprojects", product: "werkzeug" }
+      - cve-name: { vendor: "pallets", product: "werkzeug" }
+
+  - name: "Jinja"
+    slug: jinja
+    vendor: pallets
+    categories: [Widely used libraries]
+    description: "A Python template engine."
+    website: https://jinja.palletsprojects.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "jinja2" }
+      - github-repo: pallets/jinja
+      - cpe: "cpe:2.3:a:palletsprojects:jinja"
+      - cpe: "cpe:2.3:a:pocoo:jinja2"
+      - cve-name: { vendor: "pallets", product: "jinja" }
+
+  - name: "FastAPI"
+    slug: fastapi
+    categories: ["Web & application frameworks"]
+    description: "A Python framework for web APIs."
+    website: https://fastapi.tiangolo.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "fastapi" }
+      - github-repo: fastapi/fastapi
+      - cpe: "cpe:2.3:a:tiangolo:fastapi"
+      - cve-name: { vendor: "tiangolo", product: "fastapi" }
+
+  - name: "Starlette"
+    slug: starlette
+    vendor: encode
+    categories: ["Web & application frameworks"]
+    description: "A Python ASGI toolkit."
+    website: https://www.starlette.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "starlette" }
+      - github-repo: Kludex/starlette
+      - cpe: "cpe:2.3:a:encode:starlette"
+      - cve-name: { vendor: "encode", product: "starlette" }
+
+  - name: "Tornado"
+    slug: tornado
+    categories: ["Web & application frameworks"]
+    description: "A Python web framework and networking library."
+    website: https://www.tornadoweb.org
+    identifiers:
+      - package: { ecosystem: PyPI, name: "tornado" }
+      - github-repo: tornadoweb/tornado
+      - cpe: "cpe:2.3:a:tornadoweb:tornado"
+      - cve-name: { vendor: "tornadoweb", product: "tornado" }
+
+  - name: "AIOHTTP"
+    slug: aiohttp
+    categories: ["Web & application frameworks"]
+    description: "An asynchronous HTTP client and server for Python."
+    website: https://docs.aiohttp.org
+    identifiers:
+      - package: { ecosystem: PyPI, name: "aiohttp" }
+      - github-repo: aio-libs/aiohttp
+      - cpe: "cpe:2.3:a:aiohttp:aiohttp"
+      - cve-name: { vendor: "aiohttp", product: "aiohttp" }
+
+  - name: "Pyramid"
+    slug: pyramid
+    vendor: pylons
+    categories: ["Web & application frameworks"]
+    description: "A Python web framework."
+    website: https://trypyramid.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "pyramid" }
+      - github-repo: Pylons/pyramid
+
+  - name: "Streamlit"
+    slug: streamlit
+    vendor: snowflake
+    categories: ["Web & application frameworks"]
+    description: "A Python framework for data apps."
+    website: https://streamlit.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "streamlit" }
+      - github-repo: streamlit/streamlit
+      - cpe: "cpe:2.3:a:snowflake:streamlit"
+
+  - name: "Gradio"
+    slug: gradio
+    vendor: hugging-face
+    categories: ["Web & application frameworks"]
+    description: "A Python library for machine learning demo apps."
+    website: https://www.gradio.app
+    identifiers:
+      - package: { ecosystem: PyPI, name: "gradio" }
+      - github-repo: gradio-app/gradio
+      - cpe: "cpe:2.3:a:gradio_project:gradio"
+      - cve-name: { vendor: "gradio_project", product: "gradio" }
+
+  - name: "LangChain"
+    slug: langchain
+    vendor: langchain-inc
+    categories: [Widely used libraries]
+    description: "A framework for applications built on language models."
+    website: https://www.langchain.com
+    identifiers:
+      - package: { ecosystem: PyPI, name: "langchain" }
+      - package: { ecosystem: PyPI, name: "langchain-core" }
+      - package: { ecosystem: PyPI, name: "langchain-community" }
+      - package: { ecosystem: npm, name: "langchain" }
+      - github-repo: langchain-ai/langchain
+      - cpe: "cpe:2.3:a:langchain:langchain"
+      - cve-name: { vendor: "langchain", product: "langchain" }
+
+  - name: "LlamaIndex"
+    slug: llamaindex
+    vendor: llamaindex-inc
+    categories: [Widely used libraries]
+    description: "A framework connecting data to language models."
+    website: https://www.llamaindex.ai
+    identifiers:
+      - package: { ecosystem: PyPI, name: "llama-index" }
+      - package: { ecosystem: PyPI, name: "llama-index-core" }
+      - github-repo: run-llama/llama_index
+      - cpe: "cpe:2.3:a:llamaindex:llamaindex"
+      - cve-name: { vendor: "llamaindex", product: "llamaindex" }
+
+  - name: "Transformers"
+    slug: transformers
+    vendor: hugging-face
+    categories: [Widely used libraries]
+    description: "A library for machine learning models."
+    website: https://huggingface.co/docs/transformers
+    identifiers:
+      - package: { ecosystem: PyPI, name: "transformers" }
+      - github-repo: huggingface/transformers
+      - cpe: "cpe:2.3:a:huggingface:transformers"
+      - cve-name: { vendor: "huggingface", product: "transformers" }
+      - cve-name: { vendor: "Hugging Face", product: "Transformers" }
+
+  - name: "vLLM"
+    slug: vllm
+    vendor: vllm-team
+    categories: [Widely used libraries]
+    description: "A server for language model inference."
+    website: https://docs.vllm.ai
+    identifiers:
+      - package: { ecosystem: PyPI, name: "vllm" }
+      - github-repo: vllm-project/vllm
+      - cpe: "cpe:2.3:a:vllm:vllm"
+      - cve-name: { vendor: "vLLM", product: "vLLM" }
+
+  - name: "Ollama"
+    slug: ollama
+    vendor: ollama-team
+    categories: ["Web & application frameworks"]
+    description: "A tool that runs language models locally."
+    website: https://ollama.com
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/ollama/ollama" }
+      - github-repo: ollama/ollama
+      - cpe: "cpe:2.3:a:ollama:ollama"
+      - cve-name: { vendor: "ollama", product: "ollama" }
+
+  - name: "PyTorch"
+    slug: pytorch
+    vendor: linux-foundation
+    categories: [Widely used libraries]
+    description: "A machine learning framework."
+    website: https://pytorch.org
+    identifiers:
+      - package: { ecosystem: PyPI, name: "torch" }
+      - github-repo: pytorch/pytorch
+      - cpe: "cpe:2.3:a:linuxfoundation:pytorch"
+
+  - name: "TensorFlow"
+    slug: tensorflow
+    vendor: google
+    categories: [Widely used libraries]
+    description: "A machine learning framework."
+    website: https://www.tensorflow.org
+    identifiers:
+      - package: { ecosystem: PyPI, name: "tensorflow" }
+      - package: { ecosystem: PyPI, name: "tensorflow-cpu" }
+      - package: { ecosystem: PyPI, name: "tensorflow-gpu" }
+      - github-repo: tensorflow/tensorflow
+      - cpe: "cpe:2.3:a:google:tensorflow"
+      - cve-name: { vendor: "Google", product: "Tensorflow" }
+
+  - name: "Keras"
+    slug: keras
+    vendor: google
+    categories: [Widely used libraries]
+    description: "A deep learning API."
+    website: https://keras.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "keras" }
+      - github-repo: keras-team/keras
+      - cpe: "cpe:2.3:a:keras:keras"
+      - cve-name: { vendor: "Keras", product: "Keras" }
+      - cve-name: { vendor: "Google", product: "Keras" }
+
+  - name: "MLflow"
+    slug: mlflow
+    vendor: linux-foundation
+    categories: ["Web & application frameworks"]
+    description: "A platform for the machine learning lifecycle."
+    website: https://mlflow.org
+    identifiers:
+      - package: { ecosystem: PyPI, name: "mlflow" }
+      - github-repo: mlflow/mlflow
+      - cpe: "cpe:2.3:a:lfprojects:mlflow"
+      - cve-name: { vendor: "lfprojects", product: "mlflow" }
+
+  - name: "Ray"
+    slug: ray
+    vendor: anyscale
+    categories: [Widely used libraries]
+    description: "A distributed computing framework for Python."
+    website: https://www.ray.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "ray" }
+      - github-repo: ray-project/ray
+      - cpe: "cpe:2.3:a:ray_project:ray"
+      - cve-name: { vendor: "ray-project", product: "ray" }
+      - cve-name: { vendor: "anyscale", product: "ray" }
+
+  - name: "Jupyter Notebook"
+    slug: jupyter-notebook
+    vendor: jupyter
+    categories: ["Web & application frameworks"]
+    description: "A web-based notebook environment."
+    website: https://jupyter.org
+    identifiers:
+      - package: { ecosystem: PyPI, name: "notebook" }
+      - github-repo: jupyter/notebook
+      - cpe: "cpe:2.3:a:jupyter:notebook"
+      - cve-name: { vendor: "jupyter", product: "notebook" }
+
+  - name: "JupyterLab"
+    slug: jupyterlab
+    vendor: jupyter
+    categories: ["Web & application frameworks"]
+    description: "The web development environment of Project Jupyter."
+    website: https://jupyterlab.readthedocs.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "jupyterlab" }
+      - github-repo: jupyterlab/jupyterlab
+      - cpe: "cpe:2.3:a:jupyter:jupyterlab"
+
+  - name: "Jupyter Server"
+    slug: jupyter-server
+    vendor: jupyter
+    categories: ["Web & application frameworks"]
+    description: "The backend of Jupyter web applications."
+    website: https://jupyter-server.readthedocs.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "jupyter-server" }
+      - github-repo: jupyter-server/jupyter_server
+      - cpe: "cpe:2.3:a:jupyter:jupyter_server"
+      - cve-name: { vendor: "jupyter", product: "jupyter_server" }
+
+  - name: "Spring Framework"
+    slug: spring-framework
+    vendor: broadcom
+    categories: ["Web & application frameworks"]
+    description: "The core Java application framework of Spring."
+    website: https://spring.io/projects/spring-framework
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.springframework:spring-core" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-web" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-webmvc" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-webflux" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-beans" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-context" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-expression" }
+      - github-repo: spring-projects/spring-framework
+      - cpe: "cpe:2.3:a:vmware:spring_framework"
+      - cpe: "cpe:2.3:a:pivotal_software:spring_framework"
+      - cve-name: { vendor: "vmware", product: "spring_framework" }
+      - cve-name: { vendor: "pivotal_software", product: "spring_framework" }
+    feeds:
+      - https://spring.io/security.atom
+
+  - name: "Spring Boot"
+    slug: spring-boot
+    vendor: broadcom
+    categories: ["Web & application frameworks"]
+    description: "Stand-alone Spring applications with defaults."
+    website: https://spring.io/projects/spring-boot
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot" }
+      - package:
+          { ecosystem: Maven, name: "org.springframework.boot:spring-boot-actuator-autoconfigure" }
+      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-autoconfigure" }
+      - github-repo: spring-projects/spring-boot
+      - cpe: "cpe:2.3:a:vmware:spring_boot"
+
+  - name: "Spring Security"
+    slug: spring-security
+    vendor: broadcom
+    categories: ["Web & application frameworks"]
+    description: "Authentication and access control for Spring."
+    website: https://spring.io/projects/spring-security
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.springframework.security:spring-security-core" }
+      - package: { ecosystem: Maven, name: "org.springframework.security:spring-security-web" }
+      - github-repo: spring-projects/spring-security
+      - cpe: "cpe:2.3:a:vmware:spring_security"
+      - cpe: "cpe:2.3:a:pivotal_software:spring_security"
+      - cve-name: { vendor: "vmware", product: "spring_security" }
+      - cve-name: { vendor: "pivotal_software", product: "spring_security" }
+
+  - name: "Spring Cloud Gateway"
+    slug: spring-cloud-gateway
+    vendor: broadcom
+    categories: ["Web & application frameworks"]
+    description: "An API gateway built on Spring."
+    website: https://spring.io/projects/spring-cloud-gateway
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-gateway-server" }
+      - github-repo: spring-cloud/spring-cloud-gateway
+      - cpe: "cpe:2.3:a:vmware:spring_cloud_gateway"
+      - cve-name: { vendor: "VMware", product: "Spring Cloud Gateway" }
+
+  - name: "Apache Struts"
+    slug: apache-struts
+    vendor: apache
+    categories: ["Web & application frameworks"]
+    description: "A Java web application framework."
+    website: https://struts.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.struts:struts2-core" }
+      - github-repo: apache/struts
+      - cpe: "cpe:2.3:a:apache:struts"
+      - cve-name: { vendor: "Apache", product: "Struts" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Struts" }
+
+  - name: "Hibernate ORM"
+    slug: hibernate
+    vendor: red-hat
+    categories: [Widely used libraries]
+    description: "Object-relational mapping for Java."
+    website: https://hibernate.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.hibernate:hibernate-core" }
+      - package: { ecosystem: Maven, name: "org.hibernate.orm:hibernate-core" }
+      - github-repo: hibernate/hibernate-orm
+      - cpe: "cpe:2.3:a:hibernate:hibernate_orm"
+      - cve-name: { vendor: "Hibernate", product: "Hibernate ORM" }
+
+  - name: "Quarkus"
+    slug: quarkus
+    vendor: red-hat
+    categories: ["Web & application frameworks"]
+    description: "A Java framework for containers."
+    website: https://quarkus.io
+    identifiers:
+      - package: { ecosystem: Maven, name: "io.quarkus:quarkus-core" }
+      - package: { ecosystem: Maven, name: "io.quarkus:quarkus-vertx-http" }
+      - github-repo: quarkusio/quarkus
+      - cpe: "cpe:2.3:a:quarkus:quarkus"
+
+  - name: "Micronaut"
+    slug: micronaut
+    vendor: micronaut-foundation
+    categories: ["Web & application frameworks"]
+    description: "A JVM framework for services."
+    website: https://micronaut.io
+    identifiers:
+      - package: { ecosystem: Maven, name: "io.micronaut:micronaut-http-server-netty" }
+      - github-repo: micronaut-projects/micronaut-core
+      - cpe: "cpe:2.3:a:objectcomputing:micronaut"
+
+  - name: "Eclipse Vert.x"
+    slug: vertx
+    vendor: eclipse-foundation
+    categories: ["Web & application frameworks"]
+    description: "A reactive toolkit for the JVM."
+    website: https://vertx.io
+    identifiers:
+      - package: { ecosystem: Maven, name: "io.vertx:vertx-core" }
+      - package: { ecosystem: Maven, name: "io.vertx:vertx-web" }
+      - github-repo: eclipse-vertx/vert.x
+      - cpe: "cpe:2.3:a:eclipse:vert.x"
+      - cve-name: { vendor: "Eclipse Foundation", product: "Eclipse Vert.x" }
+      - cve-name: { vendor: "eclipse_foundation", product: "vert.x" }
+
+  - name: "Netty"
+    slug: netty
+    vendor: netty-team
+    categories: [Widely used libraries]
+    description: "A network application framework for Java."
+    website: https://netty.io
+    identifiers:
+      - package: { ecosystem: Maven, name: "io.netty:netty-codec-http" }
+      - package: { ecosystem: Maven, name: "io.netty:netty-codec-http2" }
+      - package: { ecosystem: Maven, name: "io.netty:netty-handler" }
+      - package: { ecosystem: Maven, name: "io.netty:netty-codec" }
+      - package: { ecosystem: Maven, name: "io.netty:netty-common" }
+      - github-repo: netty/netty
+      - cpe: "cpe:2.3:a:netty:netty"
+      - cve-name: { vendor: "netty", product: "netty" }
+
+  - name: "Apache Log4j"
+    slug: log4j
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "A logging library for Java."
+    website: https://logging.apache.org/log4j/
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.logging.log4j:log4j-core" }
+      - package: { ecosystem: Maven, name: "org.apache.logging.log4j:log4j-api" }
+      - package: { ecosystem: Maven, name: "log4j:log4j" }
+      - github-repo: apache/logging-log4j2
+      - cpe: "cpe:2.3:a:apache:log4j"
+      - cve-name: { vendor: "Apache", product: "Apache Log4j" }
+      - cve-name: { vendor: "apache", product: "log4j" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Log4j" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Log4j" }
+
+  - name: "Logback"
+    slug: logback
+    vendor: qos-ch
+    categories: [Widely used libraries]
+    description: "A logging library for Java."
+    website: https://logback.qos.ch
+    identifiers:
+      - package: { ecosystem: Maven, name: "ch.qos.logback:logback-core" }
+      - package: { ecosystem: Maven, name: "ch.qos.logback:logback-classic" }
+      - github-repo: qos-ch/logback
+      - cpe: "cpe:2.3:a:qos:logback"
+      - cve-name: { vendor: "QOS.ch", product: "logback" }
+
+  - name: "jackson-databind"
+    slug: jackson-databind
+    vendor: fasterxml
+    categories: [Widely used libraries]
+    description: "JSON data binding for Java."
+    website: https://github.com/FasterXML/jackson-databind
+    identifiers:
+      - package: { ecosystem: Maven, name: "com.fasterxml.jackson.core:jackson-databind" }
+      - package: { ecosystem: Maven, name: "com.fasterxml.jackson.core:jackson-core" }
+      - github-repo: FasterXML/jackson-databind
+      - cpe: "cpe:2.3:a:fasterxml:jackson-databind"
+      - cve-name: { vendor: "FasterXML", product: "jackson-databind" }
+
+  - name: "SnakeYAML"
+    slug: snakeyaml
+    categories: [Widely used libraries]
+    description: "A YAML parser for Java."
+    website: https://bitbucket.org/snakeyaml/snakeyaml
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.yaml:snakeyaml" }
+      - cpe: "cpe:2.3:a:snakeyaml_project:snakeyaml"
+      - cve-name: { vendor: "snakeyaml_project", product: "snakeyaml" }
+
+  - name: "XStream"
+    slug: xstream
+    categories: [Widely used libraries]
+    description: "Java object serialisation to XML."
+    website: https://x-stream.github.io
+    identifiers:
+      - package: { ecosystem: Maven, name: "com.thoughtworks.xstream:xstream" }
+      - github-repo: x-stream/xstream
+      - cpe: "cpe:2.3:a:xstream:xstream"
+      - cpe: "cpe:2.3:a:xstream_project:xstream"
+      - cve-name: { vendor: "xstream", product: "xstream" }
+
+  - name: "Bouncy Castle"
+    slug: bouncy-castle
+    vendor: bouncy-castle-team
+    categories: [Widely used libraries]
+    description: "Cryptography libraries for Java and C#."
+    website: https://www.bouncycastle.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.bouncycastle:bcprov-jdk18on" }
+      - package: { ecosystem: Maven, name: "org.bouncycastle:bcprov-jdk15on" }
+      - package: { ecosystem: Maven, name: "org.bouncycastle:bcpkix-jdk18on" }
+      - package: { ecosystem: NuGet, name: "BouncyCastle.Cryptography" }
+      - github-repo: bcgit/bc-java
+      - cpe: "cpe:2.3:a:bouncycastle:bc-java"
+      - cve-name: { vendor: "bouncycastle", product: "bc-java" }
+      - cve-name: { vendor: "Legion of the Bouncy Castle", product: "Bouncy Castle" }
+
+  - name: "Apache Commons Text"
+    slug: commons-text
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "String utilities for Java."
+    website: https://commons.apache.org/proper/commons-text/
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.commons:commons-text" }
+      - github-repo: apache/commons-text
+      - cpe: "cpe:2.3:a:apache:commons_text"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Commons Text" }
+
+  - name: "Apache Commons FileUpload"
+    slug: commons-fileupload
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "File upload handling for Java."
+    website: https://commons.apache.org/proper/commons-fileupload/
+    identifiers:
+      - package: { ecosystem: Maven, name: "commons-fileupload:commons-fileupload" }
+      - package: { ecosystem: Maven, name: "org.apache.commons:commons-fileupload2-core" }
+      - github-repo: apache/commons-fileupload
+      - cpe: "cpe:2.3:a:apache:commons_fileupload"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Commons FileUpload" }
+
+  - name: "Apache Commons Collections"
+    slug: commons-collections
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "Collection utilities for Java."
+    website: https://commons.apache.org/proper/commons-collections/
+    identifiers:
+      - package: { ecosystem: Maven, name: "commons-collections:commons-collections" }
+      - package: { ecosystem: Maven, name: "org.apache.commons:commons-collections4" }
+      - github-repo: apache/commons-collections
+      - cpe: "cpe:2.3:a:apache:commons_collections"
+
+  - name: "Apache Shiro"
+    slug: apache-shiro
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "A Java security framework."
+    website: https://shiro.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.shiro:shiro-core" }
+      - package: { ecosystem: Maven, name: "org.apache.shiro:shiro-web" }
+      - github-repo: apache/shiro
+      - cpe: "cpe:2.3:a:apache:shiro"
+      - cve-name: { vendor: "Apache", product: "Shiro" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Shiro" }
+
+  - name: "Apache CXF"
+    slug: apache-cxf
+    vendor: apache
+    categories: ["Web & application frameworks"]
+    description: "A Java web services framework."
+    website: https://cxf.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.cxf:cxf-core" }
+      - github-repo: apache/cxf
+      - cpe: "cpe:2.3:a:apache:cxf"
+      - cve-name: { vendor: "Apache", product: "Apache CXF" }
+      - cve-name: { vendor: "Apache", product: "CXF" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache CXF" }
+
+  - name: "Apache Camel"
+    slug: apache-camel
+    vendor: apache
+    categories: ["Web & application frameworks"]
+    description: "A Java integration framework."
+    website: https://camel.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.camel:camel-core" }
+      - github-repo: apache/camel
+      - cpe: "cpe:2.3:a:apache:camel"
+      - cve-name: { vendor: "Apache", product: "Apache Camel" }
+      - cve-name: { vendor: "apache", product: "camel" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Camel" }
+
+  - name: "Apache Tika"
+    slug: apache-tika
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "Content detection and text extraction."
+    website: https://tika.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.tika:tika-core" }
+      - package: { ecosystem: Maven, name: "org.apache.tika:tika-parsers" }
+      - github-repo: apache/tika
+      - cpe: "cpe:2.3:a:apache:tika"
+      - cve-name: { vendor: "Apache", product: "Apache Tika" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Tika" }
+
+  - name: "Apache POI"
+    slug: apache-poi
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "Java libraries for Office file formats."
+    website: https://poi.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.poi:poi" }
+      - package: { ecosystem: Maven, name: "org.apache.poi:poi-ooxml" }
+      - cpe: "cpe:2.3:a:apache:poi"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache POI" }
+
+  - name: "Apache PDFBox"
+    slug: apache-pdfbox
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "A Java PDF library."
+    website: https://pdfbox.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.pdfbox:pdfbox" }
+      - github-repo: apache/pdfbox
+      - cpe: "cpe:2.3:a:apache:pdfbox"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache PDFBox" }
+
+  - name: "Apache Xerces"
+    slug: apache-xerces
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "XML parsers."
+    website: https://xerces.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "xerces:xercesImpl" }
+      - cpe: "cpe:2.3:a:apache:xerces-j"
+      - cpe: "cpe:2.3:a:apache:xerces2_java"
+      - cpe: "cpe:2.3:a:apache:xerces-c\\+\\+"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Xerces" }
+      - cve-name: { vendor: "apache", product: "xerces-c" }
+
+  - name: "Apache Axis"
+    slug: apache-axis
+    vendor: apache
+    categories: ["Web & application frameworks"]
+    description: "A SOAP web services engine."
+    website: https://axis.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.axis:axis" }
+      - package: { ecosystem: Maven, name: "axis:axis" }
+      - package: { ecosystem: Maven, name: "org.apache.axis2:axis2" }
+      - cpe: "cpe:2.3:a:apache:axis"
+      - cpe: "cpe:2.3:a:apache:axis2"
+      - cve-name: { vendor: "apache", product: "axis" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Axis" }
+
+  - name: "Apache Thrift"
+    slug: apache-thrift
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "A cross-language RPC framework."
+    website: https://thrift.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.thrift:libthrift" }
+      - package: { ecosystem: PyPI, name: "thrift" }
+      - github-repo: apache/thrift
+      - cpe: "cpe:2.3:a:apache:thrift"
+      - cve-name: { vendor: "Apache", product: "Apache Thrift" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Thrift" }
+
+  - name: "Apache Avro"
+    slug: apache-avro
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "A data serialisation system."
+    website: https://avro.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.avro:avro" }
+      - package: { ecosystem: PyPI, name: "avro" }
+      - github-repo: apache/avro
+      - cpe: "cpe:2.3:a:apache:avro"
+      - cve-name: { vendor: "apache", product: "avro" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Avro" }
+
+  - name: "Apache Parquet Java"
+    slug: apache-parquet
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "A columnar file format library."
+    website: https://parquet.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.parquet:parquet-avro" }
+      - package: { ecosystem: Maven, name: "org.apache.parquet:parquet-hadoop" }
+      - github-repo: apache/parquet-java
+      - cpe: "cpe:2.3:a:apache:parquet_java"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Parquet Java" }
+
+  - name: "Apache Arrow"
+    slug: apache-arrow
+    vendor: apache
+    categories: [Widely used libraries]
+    description: "A columnar memory format and libraries."
+    website: https://arrow.apache.org
+    identifiers:
+      - package: { ecosystem: PyPI, name: "pyarrow" }
+      - github-repo: apache/arrow
+      - cpe: "cpe:2.3:a:apache:arrow"
+      - cve-name: { vendor: "apache", product: "arrow" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Arrow" }
+
+  - name: "Apache Dubbo"
+    slug: dubbo
+    vendor: apache
+    categories: ["Web & application frameworks"]
+    description: "A Java RPC framework."
+    website: https://dubbo.apache.org
+    identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.dubbo:dubbo" }
+      - github-repo: apache/dubbo
+      - cpe: "cpe:2.3:a:apache:dubbo"
+      - cve-name: { vendor: "Apache", product: "Apache Dubbo" }
+      - cve-name: { vendor: "Apache", product: "Dubbo" }
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Dubbo" }
+
+  - name: "Fastjson"
+    slug: fastjson
+    vendor: alibaba
+    categories: [Widely used libraries]
+    description: "A JSON library for Java."
+    website: https://github.com/alibaba/fastjson2
+    identifiers:
+      - package: { ecosystem: Maven, name: "com.alibaba:fastjson" }
+      - package: { ecosystem: Maven, name: "com.alibaba.fastjson2:fastjson2" }
+      - cpe: "cpe:2.3:a:alibaba:fastjson"
+      - cve-name: { vendor: "Alibaba", product: "Fastjson" }
+
+  - name: "Guava"
+    slug: guava
+    vendor: google
+    categories: [Widely used libraries]
+    description: "Google core libraries for Java."
+    website: https://guava.dev
+    identifiers:
+      - package: { ecosystem: Maven, name: "com.google.guava:guava" }
+      - github-repo: google/guava
+      - cpe: "cpe:2.3:a:google:guava"
+      - cve-name: { vendor: "Google", product: "Guava" }
+
+  - name: "Protocol Buffers"
+    slug: protobuf
+    vendor: google
+    categories: [Widely used libraries]
+    description: "A data serialisation format and libraries."
+    website: https://protobuf.dev
+    identifiers:
+      - package: { ecosystem: PyPI, name: "protobuf" }
+      - package: { ecosystem: Maven, name: "com.google.protobuf:protobuf-java" }
+      - package: { ecosystem: RubyGems, name: "google-protobuf" }
+      - package: { ecosystem: NuGet, name: "Google.Protobuf" }
+      - github-repo: protocolbuffers/protobuf
+      - cpe: "cpe:2.3:a:google:protobuf"
+      - cpe: "cpe:2.3:a:protobuf:protobuf"
+      - cve-name: { vendor: "Google", product: "Protocol Buffers" }
+      - cve-name: { vendor: "google", product: "protobuf" }
+
+  - name: "gRPC"
+    slug: grpc
+    vendor: linux-foundation
+    categories: [Widely used libraries]
+    description: "An RPC framework."
+    website: https://grpc.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "grpcio" }
+      - package: { ecosystem: Maven, name: "io.grpc:grpc-netty" }
+      - package: { ecosystem: npm, name: "@grpc/grpc-js" }
+      - package: { ecosystem: Go, name: "google.golang.org/grpc" }
+      - package: { ecosystem: RubyGems, name: "grpc" }
+      - github-repo: grpc/grpc
+      - cpe: "cpe:2.3:a:grpc:grpc"
+      - cve-name: { vendor: "grpc", product: "grpc" }
+
+  - name: "OkHttp"
+    slug: okhttp
+    vendor: block
+    categories: [Widely used libraries]
+    description: "An HTTP client for the JVM and Android."
+    website: https://square.github.io/okhttp/
+    identifiers:
+      - package: { ecosystem: Maven, name: "com.squareup.okhttp3:okhttp" }
+      - github-repo: lysine-dev/okhttp
+      - cpe: "cpe:2.3:a:squareup:okhttp"
+
+  - name: "Ruby on Rails"
+    slug: rails
+    vendor: rails-team
+    categories: ["Web & application frameworks"]
+    description: "A Ruby web application framework."
+    website: https://rubyonrails.org
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "rails" }
+      - package: { ecosystem: RubyGems, name: "actionpack" }
+      - package: { ecosystem: RubyGems, name: "activerecord" }
+      - package: { ecosystem: RubyGems, name: "activesupport" }
+      - package: { ecosystem: RubyGems, name: "actionview" }
+      - package: { ecosystem: RubyGems, name: "activestorage" }
+      - github-repo: rails/rails
+      - cpe: "cpe:2.3:a:rubyonrails:rails"
+      - cpe: "cpe:2.3:a:rubyonrails:ruby_on_rails"
+      - cve-name: { vendor: "rubyonrails", product: "ruby_on_rails" }
+      - cve-name: { vendor: "rubyonrails", product: "rails" }
+      - cve-name: { vendor: "rails", product: "rails" }
+    feeds:
+      - https://discuss.rubyonrails.org/c/security-announcements/9.rss
+
+  - name: "Rack"
+    slug: rack
+    vendor: rails-team
+    categories: [Widely used libraries]
+    description: "The Ruby web server interface."
+    website: https://github.com/rack/rack
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "rack" }
+      - github-repo: rack/rack
+      - cpe: "cpe:2.3:a:rack:rack"
+      - cpe: "cpe:2.3:a:rack_project:rack"
+      - cve-name: { vendor: "rack", product: "rack" }
+      - cve-name: { vendor: "Rails", product: "Rack" }
+      - cve-name: { vendor: "rack_project", product: "rack" }
+
+  - name: "Sinatra"
+    slug: sinatra
+    categories: ["Web & application frameworks"]
+    description: "A small Ruby web framework."
+    website: https://sinatrarb.com
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "sinatra" }
+      - github-repo: sinatra/sinatra
+      - cpe: "cpe:2.3:a:sinatrarb:sinatra"
+
+  - name: "Nokogiri"
+    slug: nokogiri
+    categories: [Widely used libraries]
+    description: "An XML and HTML parser for Ruby."
+    website: https://nokogiri.org
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "nokogiri" }
+      - github-repo: sparklemotion/nokogiri
+      - cpe: "cpe:2.3:a:nokogiri:nokogiri"
+
+  - name: "Devise"
+    slug: devise
+    vendor: heartcombo
+    categories: [Widely used libraries]
+    description: "Authentication for Rails."
+    website: https://github.com/heartcombo/devise
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "devise" }
+      - github-repo: heartcombo/devise
+      - cpe: "cpe:2.3:a:heartcombo:devise"
+      - cve-name: { vendor: "heartcombo", product: "devise" }
+
+  - name: "Sidekiq"
+    slug: sidekiq
+    vendor: contribsys
+    categories: [Widely used libraries]
+    description: "Background jobs for Ruby."
+    website: https://sidekiq.org
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "sidekiq" }
+      - github-repo: sidekiq/sidekiq
+      - cpe: "cpe:2.3:a:contribsys:sidekiq"
+      - cve-name: { vendor: "contribsys", product: "sidekiq" }
+
+  - name: "Jekyll"
+    slug: jekyll
+    categories: ["Web & application frameworks"]
+    description: "A static site generator."
+    website: https://jekyllrb.com
+    identifiers:
+      - package: { ecosystem: RubyGems, name: "jekyll" }
+      - github-repo: jekyll/jekyll
+      - cpe: "cpe:2.3:a:jekyllrb:jekyll"
+
+  - name: "Symfony"
+    slug: symfony
+    vendor: symfony-team
+    categories: [PHP frameworks]
+    description: "A PHP web framework and components."
+    website: https://symfony.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "symfony/symfony" }
+      - package: { ecosystem: Packagist, name: "symfony/http-kernel" }
+      - package: { ecosystem: Packagist, name: "symfony/http-foundation" }
+      - package: { ecosystem: Packagist, name: "symfony/security-http" }
+      - github-repo: symfony/symfony
+      - cpe: "cpe:2.3:a:sensiolabs:symfony"
+      - cpe: "cpe:2.3:a:symfony:symfony"
+      - cve-name: { vendor: "sensiolabs", product: "symfony" }
+      - cve-name: { vendor: "symfony", product: "symfony" }
+
+  - name: "CodeIgniter"
+    slug: codeigniter
+    categories: [PHP frameworks]
+    description: "A PHP web framework."
+    website: https://codeigniter.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "codeigniter4/framework" }
+      - package: { ecosystem: Packagist, name: "codeigniter/framework" }
+      - github-repo: codeigniter4/CodeIgniter4
+      - cpe: "cpe:2.3:a:codeigniter:codeigniter"
+      - cve-name: { vendor: "codeigniter", product: "codeigniter" }
+
+  - name: "CakePHP"
+    slug: cakephp
+    vendor: cake-foundation
+    categories: [PHP frameworks]
+    description: "A PHP web framework."
+    website: https://cakephp.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "cakephp/cakephp" }
+      - github-repo: cakephp/cakephp
+      - cpe: "cpe:2.3:a:cakefoundation:cakephp"
+      - cpe: "cpe:2.3:a:cakephp:cakephp"
+      - cve-name: { vendor: "cakephp", product: "cakephp" }
+
+  - name: "Yii"
+    slug: yii
+    vendor: yii-team
+    categories: [PHP frameworks]
+    description: "A PHP web framework."
+    website: https://www.yiiframework.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "yiisoft/yii2" }
+      - package: { ecosystem: Packagist, name: "yiisoft/yii" }
+      - github-repo: yiisoft/yii2
+      - cpe: "cpe:2.3:a:yiiframework:yii"
+      - cpe: "cpe:2.3:a:yiiframework:yiiframework"
+      - cve-name: { vendor: "yiiframework", product: "Yii" }
+
+  - name: "Laminas and Zend Framework"
+    slug: laminas
+    vendor: linux-foundation
+    categories: [PHP frameworks]
+    description: "A PHP framework, formerly Zend Framework."
+    website: https://getlaminas.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "zendframework/zendframework" }
+      - package: { ecosystem: Packagist, name: "laminas/laminas-diactoros" }
+      - package: { ecosystem: Packagist, name: "laminas/laminas-http" }
+      - cpe: "cpe:2.3:a:zend:zend_framework"
+      - cpe: "cpe:2.3:a:getlaminas:laminas-http"
+      - cve-name: { vendor: "Zend", product: "Zend Framework" }
+
+  - name: "Slim"
+    slug: slim-framework
+    categories: [PHP frameworks]
+    description: "A small PHP web framework."
+    website: https://www.slimframework.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "slim/slim" }
+      - github-repo: slimphp/Slim
+
+  - name: "ThinkPHP"
+    slug: thinkphp
+    vendor: topthink
+    categories: [PHP frameworks]
+    description: "A PHP web framework."
+    website: https://www.thinkphp.cn
+    identifiers:
+      - package: { ecosystem: Packagist, name: "topthink/framework" }
+      - github-repo: top-think/framework
+      - cpe: "cpe:2.3:a:thinkphp:thinkphp"
+      - cve-name: { vendor: "thinkphp", product: "thinkphp" }
+      - cve-name: { vendor: "TopThink", product: "ThinkPHP" }
+
+  - name: "Livewire"
+    slug: livewire
+    vendor: laravel
+    categories: [PHP frameworks]
+    description: "Dynamic interfaces for Laravel."
+    website: https://livewire.laravel.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "livewire/livewire" }
+      - github-repo: livewire/livewire
+      - cpe: "cpe:2.3:a:laravel:livewire"
+      - cve-name: { vendor: "laravel", product: "livewire" }
+
+  - name: "Filament"
+    slug: filament
+    categories: [PHP frameworks]
+    description: "An admin panel framework for Laravel."
+    website: https://filamentphp.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "filament/filament" }
+      - github-repo: filamentphp/filament
+
+  - name: "Twig"
+    slug: twig
+    vendor: symfony-team
+    categories: [PHP frameworks]
+    description: "A PHP template engine."
+    website: https://twig.symfony.com
+    identifiers:
+      - package: { ecosystem: Packagist, name: "twig/twig" }
+      - github-repo: twigphp/Twig
+      - cpe: "cpe:2.3:a:symfony:twig"
+      - cve-name: { vendor: "symfony", product: "twig" }
+
+  - name: "Guzzle"
+    slug: guzzle
+    categories: [PHP frameworks]
+    description: "A PHP HTTP client."
+    website: https://docs.guzzlephp.org
+    identifiers:
+      - package: { ecosystem: Packagist, name: "guzzlehttp/guzzle" }
+      - package: { ecosystem: Packagist, name: "guzzlehttp/psr7" }
+      - github-repo: guzzle/guzzle
+      - cpe: "cpe:2.3:a:guzzlephp:guzzle"
+
+  - name: "PHPMailer"
+    slug: phpmailer
+    categories: [PHP frameworks]
+    description: "An email library for PHP."
+    website: https://github.com/PHPMailer/PHPMailer
+    identifiers:
+      - package: { ecosystem: Packagist, name: "phpmailer/phpmailer" }
+      - github-repo: PHPMailer/PHPMailer
+      - cpe: "cpe:2.3:a:phpmailer_project:phpmailer"
+
+  - name: "Dompdf"
+    slug: dompdf
+    categories: [PHP frameworks]
+    description: "HTML to PDF conversion for PHP."
+    website: https://github.com/dompdf/dompdf
+    identifiers:
+      - package: { ecosystem: Packagist, name: "dompdf/dompdf" }
+      - github-repo: dompdf/dompdf
+      - cpe: "cpe:2.3:a:dompdf_project:dompdf"
+      - cpe: "cpe:2.3:a:dompdf:dompdf"
+      - cve-name: { vendor: "dompdf", product: "dompdf" }
+
+  - name: "PHPUnit"
+    slug: phpunit
+    categories: [PHP frameworks]
+    description: "A testing framework for PHP."
+    website: https://phpunit.de
+    identifiers:
+      - package: { ecosystem: Packagist, name: "phpunit/phpunit" }
+      - github-repo: sebastianbergmann/phpunit
+      - cpe: "cpe:2.3:a:phpunit_project:phpunit"
+
+  - name: "PhpSpreadsheet"
+    slug: phpspreadsheet
+    vendor: phpoffice
+    categories: [PHP frameworks]
+    description: "Spreadsheet file handling for PHP."
+    website: https://github.com/PHPOffice/PhpSpreadsheet
+    identifiers:
+      - package: { ecosystem: Packagist, name: "phpoffice/phpspreadsheet" }
+      - github-repo: PHPOffice/PhpSpreadsheet
+      - cpe: "cpe:2.3:a:phpoffice:phpspreadsheet"
+      - cve-name: { vendor: "PHPOffice", product: "PhpSpreadsheet" }
+
+  - name: "Smarty"
+    slug: smarty
+    categories: [PHP frameworks]
+    description: "A PHP template engine."
+    website: https://www.smarty.net
+    identifiers:
+      - package: { ecosystem: Packagist, name: "smarty/smarty" }
+      - github-repo: smarty-php/smarty
+      - cpe: "cpe:2.3:a:smarty:smarty"
+
+  - name: "ASP.NET Core"
+    slug: aspnet-core
+    vendor: microsoft
+    categories: ["Web & application frameworks"]
+    description: "Microsoft's cross-platform web framework."
+    website: https://dotnet.microsoft.com/apps/aspnet
+    identifiers:
+      - package: { ecosystem: NuGet, name: "Microsoft.AspNetCore.Server.Kestrel.Core" }
+      - package: { ecosystem: NuGet, name: "Microsoft.AspNetCore.App.Runtime.win-x64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.AspNetCore.App.Runtime.linux-x64" }
+      - github-repo: dotnet/aspnetcore
+      - cpe: "cpe:2.3:a:microsoft:asp.net_core"
+      - cve-name: { vendor: "Microsoft", product: "ASP.NET Core" }
+
+  - name: "Json.NET"
+    slug: newtonsoft-json
+    categories: [Widely used libraries]
+    description: "A JSON library for .NET."
+    website: https://www.newtonsoft.com/json
+    identifiers:
+      - package: { ecosystem: NuGet, name: "Newtonsoft.Json" }
+      - github-repo: JamesNK/Newtonsoft.Json
+      - cpe: "cpe:2.3:a:newtonsoft:json.net"
+
+  - name: "ImageSharp"
+    slug: imagesharp
+    vendor: six-labors
+    categories: [Widely used libraries]
+    description: "A .NET image library."
+    website: https://sixlabors.com
+    identifiers:
+      - package: { ecosystem: NuGet, name: "SixLabors.ImageSharp" }
+      - github-repo: SixLabors/ImageSharp
+      - cpe: "cpe:2.3:a:sixlabors:imagesharp"
+      - cve-name: { vendor: "SixLabors", product: "ImageSharp" }
+
+  - name: "Umbraco CMS"
+    slug: umbraco
+    vendor: umbraco-hq
+    categories: [CMS]
+    description: "A .NET content management system."
+    website: https://umbraco.com
+    identifiers:
+      - package: { ecosystem: NuGet, name: "UmbracoCms" }
+      - package: { ecosystem: NuGet, name: "Umbraco.Cms" }
+      - github-repo: umbraco/Umbraco-CMS
+      - cpe: "cpe:2.3:a:umbraco:umbraco_cms"
+      - cve-name: { vendor: "Umbraco", product: "Umbraco CMS" }
+
+  - name: "DNN Platform"
+    slug: dotnetnuke
+    vendor: dnn-community
+    categories: [CMS]
+    description: "A .NET content management system."
+    website: https://www.dnnsoftware.com
+    identifiers:
+      - package: { ecosystem: NuGet, name: "DotNetNuke.Core" }
+      - github-repo: dnnsoftware/Dnn.Platform
+      - cpe: "cpe:2.3:a:dnnsoftware:dotnetnuke"
+      - cve-name: { vendor: "DNNSoftware", product: "DNN Platform" }
+      - cve-name: { vendor: "Dnnsoftware", product: "DotNetNuke" }
+
+  - name: "Telerik UI for ASP.NET AJAX"
+    slug: telerik-ui-aspnet-ajax
+    vendor: progress
+    categories: [Widely used libraries]
+    description: "A commercial ASP.NET component suite."
+    website: https://www.telerik.com/products/aspnet-ajax.aspx
+    identifiers:
+      - cpe: "cpe:2.3:a:telerik:ui_for_asp.net_ajax"
+      - cpe: "cpe:2.3:a:progress:telerik_ui_for_asp.net_ajax"
+      - cve-name: { vendor: "Progress Software", product: "Telerik UI for ASP.NET AJAX" }
+
+  - name: "Gin"
+    slug: gin
+    vendor: gin-team
+    categories: ["Web & application frameworks"]
+    description: "A Go web framework."
+    website: https://gin-gonic.com
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/gin-gonic/gin" }
+      - github-repo: gin-gonic/gin
+      - cpe: "cpe:2.3:a:gin-gonic:gin"
+      - cve-name: { vendor: "gin-gonic", product: "gin" }
+
+  - name: "Echo"
+    slug: echo
+    vendor: labstack
+    categories: ["Web & application frameworks"]
+    description: "A Go web framework."
+    website: https://echo.labstack.com
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/labstack/echo/v4" }
+      - package: { ecosystem: Go, name: "github.com/labstack/echo" }
+      - github-repo: labstack/echo
+      - cpe: "cpe:2.3:a:labstack:echo"
+      - cve-name: { vendor: "labstack", product: "echo" }
+
+  - name: "Fiber"
+    slug: fiber
+    vendor: gofiber
+    categories: ["Web & application frameworks"]
+    description: "A Go web framework."
+    website: https://gofiber.io
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/gofiber/fiber/v2" }
+      - package: { ecosystem: Go, name: "github.com/gofiber/fiber/v3" }
+      - github-repo: gofiber/fiber
+      - cpe: "cpe:2.3:a:gofiber:fiber"
+      - cve-name: { vendor: "gofiber", product: "fiber" }
+
+  - name: "Beego"
+    slug: beego
+    categories: ["Web & application frameworks"]
+    description: "A Go web framework."
+    website: https://github.com/beego/beego
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/beego/beego/v2" }
+      - package: { ecosystem: Go, name: "github.com/astaxie/beego" }
+      - github-repo: beego/beego
+      - cpe: "cpe:2.3:a:beego:beego"
+      - cve-name: { vendor: "beego", product: "beego" }
+
+  - name: "chi"
+    slug: chi
+    categories: ["Web & application frameworks"]
+    description: "A Go HTTP router."
+    website: https://go-chi.io
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/go-chi/chi/v5" }
+      - github-repo: go-chi/chi
+
+  - name: "GORM"
+    slug: gorm
+    categories: [Widely used libraries]
+    description: "An ORM for Go."
+    website: https://gorm.io
+    identifiers:
+      - package: { ecosystem: Go, name: "gorm.io/gorm" }
+      - github-repo: go-gorm/gorm
+      - cpe: "cpe:2.3:a:gorm:gorm"
+
+  - name: "Actix Web"
+    slug: actix-web
+    categories: ["Web & application frameworks"]
+    description: "A Rust web framework."
+    website: https://actix.rs
+    identifiers:
+      - package: { ecosystem: crates.io, name: "actix-web" }
+      - package: { ecosystem: crates.io, name: "actix-http" }
+      - github-repo: actix/actix-web
+      - cpe: "cpe:2.3:a:actix:actix-web"
+      - cve-name: { vendor: "actix", product: "actix-web" }
+
+  - name: "Axum"
+    slug: axum
+    vendor: tokio-team
+    categories: ["Web & application frameworks"]
+    description: "A Rust web framework."
+    website: https://github.com/tokio-rs/axum
+    identifiers:
+      - package: { ecosystem: crates.io, name: "axum" }
+      - github-repo: tokio-rs/axum
+
+  - name: "Rocket"
+    slug: rocket-rs
+    categories: ["Web & application frameworks"]
+    description: "A Rust web framework."
+    website: https://rocket.rs
+    identifiers:
+      - package: { ecosystem: crates.io, name: "rocket" }
+      - github-repo: rwf2/Rocket
+      - cpe: "cpe:2.3:a:rocket:rocket"
+
+  - name: "hyper"
+    slug: hyper
+    categories: [Widely used libraries]
+    description: "An HTTP library for Rust."
+    website: https://hyper.rs
+    identifiers:
+      - package: { ecosystem: crates.io, name: "hyper" }
+      - github-repo: hyperium/hyper
+      - cpe: "cpe:2.3:a:hyper:hyper"
+      - cve-name: { vendor: "hyper", product: "hyper" }
+
+  - name: "Tokio"
+    slug: tokio
+    vendor: tokio-team
+    categories: [Widely used libraries]
+    description: "An asynchronous runtime for Rust."
+    website: https://tokio.rs
+    identifiers:
+      - package: { ecosystem: crates.io, name: "tokio" }
+      - github-repo: tokio-rs/tokio
+      - cpe: "cpe:2.3:a:tokio:tokio"
+
+  - name: "rustls"
+    slug: rustls
+    categories: [Widely used libraries]
+    description: "A TLS library in Rust."
+    website: https://github.com/rustls/rustls
+    identifiers:
+      - package: { ecosystem: crates.io, name: "rustls" }
+      - github-repo: rustls/rustls
+
+  - name: "Wasmtime"
+    slug: wasmtime
+    vendor: bytecode-alliance
+    categories: [Widely used libraries]
+    description: "A WebAssembly runtime."
+    website: https://wasmtime.dev
+    identifiers:
+      - package: { ecosystem: crates.io, name: "wasmtime" }
+      - github-repo: bytecodealliance/wasmtime
+      - cpe: "cpe:2.3:a:bytecodealliance:wasmtime"
+      - cve-name: { vendor: "bytecodealliance", product: "wasmtime" }
+
+  - name: "OpenSSL"
+    slug: openssl
+    vendor: openssl-project
+    categories: [Widely used libraries]
+    description: "The most widely used TLS and cryptography library."
+    website: https://www.openssl.org
+    identifiers:
+      - github-repo: openssl/openssl
+      - cpe: "cpe:2.3:a:openssl:openssl"
+      - cve-name: { vendor: "OpenSSL", product: "OpenSSL" }
+
+  - name: "LibreSSL"
+    slug: libressl
+    vendor: openbsd
+    categories: [Widely used libraries]
+    description: "OpenBSD's fork of OpenSSL."
+    website: https://www.libressl.org
+    identifiers:
+      - cpe: "cpe:2.3:a:openbsd:libressl"
+      - cve-name: { vendor: "OpenBSD", product: "LibreSSL" }
+
+  - name: "BoringSSL"
+    slug: boringssl
+    vendor: google
+    categories: [Widely used libraries]
+    description: "Google's fork of OpenSSL."
+    website: https://boringssl.googlesource.com/boringssl
+    identifiers:
+      - cpe: "cpe:2.3:a:google:boringssl"
+
+  - name: "GnuTLS"
+    slug: gnutls
+    vendor: gnu
+    categories: [Widely used libraries]
+    description: "A TLS library."
+    website: https://www.gnutls.org
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:gnutls"
+
+  - name: "Mbed TLS"
+    slug: mbedtls
+    vendor: trustedfirmware
+    categories: [Widely used libraries]
+    description: "A TLS library for embedded devices."
+    website: https://www.trustedfirmware.org/projects/mbed-tls/
+    identifiers:
+      - github-repo: Mbed-TLS/mbedtls
+      - cpe: "cpe:2.3:a:arm:mbed_tls"
+      - cpe: "cpe:2.3:a:trustedfirmware:mbed_tls"
+      - cve-name: { vendor: "ARM", product: "mbed TLS" }
+      - cve-name: { vendor: "TrustedFirmware", product: "Mbed TLS" }
+
+  - name: "wolfSSL"
+    slug: wolfssl
+    vendor: wolfssl-inc
+    categories: [Widely used libraries]
+    description: "A TLS library for embedded devices."
+    website: https://www.wolfssl.com
+    identifiers:
+      - github-repo: wolfSSL/wolfssl
+      - cpe: "cpe:2.3:a:wolfssl:wolfssl"
+      - cve-name: { vendor: "wolfSSL", product: "wolfSSL" }
+
+  - name: "libsodium"
+    slug: libsodium
+    categories: [Widely used libraries]
+    description: "A cryptography library."
+    website: https://libsodium.org
+    identifiers:
+      - github-repo: jedisct1/libsodium
+
+  - name: "libssh"
+    slug: libssh
+    categories: [Widely used libraries]
+    description: "An SSH library."
+    website: https://www.libssh.org
+    identifiers:
+      - cpe: "cpe:2.3:a:libssh:libssh"
+      - cve-name: { vendor: "libssh", product: "libssh" }
+
+  - name: "libssh2"
+    slug: libssh2
+    categories: [Widely used libraries]
+    description: "A client-side SSH library."
+    website: https://libssh2.org
+    identifiers:
+      - github-repo: libssh2/libssh2
+      - cpe: "cpe:2.3:a:libssh2:libssh2"
+      - cve-name: { vendor: "libssh2", product: "libssh2" }
+
+  - name: "curl and libcurl"
+    slug: curl
+    vendor: curl-project
+    categories: [Widely used libraries]
+    description: "A tool and library for transferring data by URL."
+    website: https://curl.se
+    identifiers:
+      - github-repo: curl/curl
+      - cpe: "cpe:2.3:a:haxx:curl"
+      - cpe: "cpe:2.3:a:haxx:libcurl"
+      - cve-name: { vendor: "haxx", product: "curl" }
+
+  - name: "zlib"
+    slug: zlib
+    categories: [Widely used libraries]
+    description: "A compression library."
+    website: https://zlib.net
+    identifiers:
+      - github-repo: madler/zlib
+      - cpe: "cpe:2.3:a:zlib:zlib"
+      - cve-name: { vendor: "zlib", product: "zlib" }
+
+  - name: "XZ Utils"
+    slug: xz-utils
+    vendor: tukaani
+    categories: [Widely used libraries]
+    description: "Compression tools and liblzma."
+    website: https://tukaani.org/xz/
+    identifiers:
+      - github-repo: tukaani-project/xz
+      - cpe: "cpe:2.3:a:tukaani:xz"
+      - cve-name: { vendor: "tukaani", product: "xz" }
+      - cve-name: { vendor: "tukaani-project", product: "xz" }
+
+  - name: "libxml2"
+    slug: libxml2
+    vendor: gnome
+    categories: [Widely used libraries]
+    description: "An XML parser library."
+    website: https://gitlab.gnome.org/GNOME/libxml2
+    identifiers:
+      - cpe: "cpe:2.3:a:xmlsoft:libxml2"
+      - cve-name: { vendor: "xmlsoft", product: "libxml2" }
+
+  - name: "libxslt"
+    slug: libxslt
+    vendor: gnome
+    categories: [Widely used libraries]
+    description: "An XSLT library."
+    website: https://gitlab.gnome.org/GNOME/libxslt
+    identifiers:
+      - cpe: "cpe:2.3:a:xmlsoft:libxslt"
+      - cve-name: { vendor: "xmlsoft", product: "libxslt" }
+
+  - name: "Expat"
+    slug: expat
+    categories: [Widely used libraries]
+    description: "An XML parser library."
+    website: https://libexpat.github.io
+    identifiers:
+      - github-repo: libexpat/libexpat
+      - cpe: "cpe:2.3:a:libexpat_project:libexpat"
+      - cve-name: { vendor: "libexpat_project", product: "libexpat" }
+
+  - name: "GNU C Library"
+    slug: glibc
+    vendor: gnu
+    categories: [Widely used libraries]
+    description: "The standard C library of most Linux systems."
+    website: https://www.gnu.org/software/libc/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:glibc"
+      - cve-name: { vendor: "GNU", product: "C Library" }
+      - cve-name: { vendor: "gnu", product: "glibc" }
+
+  - name: "GNU Bash"
+    slug: bash
+    vendor: gnu
+    categories: [Widely used libraries]
+    description: "A Unix shell."
+    website: https://www.gnu.org/software/bash/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:bash"
+
+  - name: "GNU Binutils"
+    slug: binutils
+    vendor: gnu
+    categories: [Widely used libraries]
+    description: "Binary tools for object files."
+    website: https://www.gnu.org/software/binutils/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:binutils"
+      - cve-name: { vendor: "GNU", product: "Binutils" }
+
+  - name: "Sudo"
+    slug: sudo
+    categories: [Widely used libraries]
+    description: "A tool to run commands as another user."
+    website: https://www.sudo.ws
+    identifiers:
+      - github-repo: sudo-project/sudo
+      - cpe: "cpe:2.3:a:sudo_project:sudo"
+      - cve-name: { vendor: "sudo-project", product: "sudo" }
+
+  - name: "systemd"
+    slug: systemd
+    categories: [Widely used libraries]
+    description: "The system and service manager of many Linux distributions."
+    website: https://systemd.io
+    identifiers:
+      - github-repo: systemd/systemd
+      - cpe: "cpe:2.3:a:systemd_project:systemd"
+
+  - name: "BusyBox"
+    slug: busybox
+    categories: [Widely used libraries]
+    description: "Small Unix tools for embedded systems."
+    website: https://busybox.net
+    identifiers:
+      - cpe: "cpe:2.3:a:busybox:busybox"
+      - cve-name: { vendor: "busybox", product: "busybox" }
+
+  - name: "libwebp"
+    slug: libwebp
+    vendor: google
+    categories: [Widely used libraries]
+    description: "The WebP image library."
+    website: https://developers.google.com/speed/webp
+    identifiers:
+      - github-repo: webmproject/libwebp
+      - cpe: "cpe:2.3:a:webmproject:libwebp"
+      - cve-name: { vendor: "Google", product: "libwebp" }
+
+  - name: "libpng"
+    slug: libpng
+    categories: [Widely used libraries]
+    description: "The PNG image library."
+    website: https://www.libpng.org
+    identifiers:
+      - github-repo: pnggroup/libpng
+      - cpe: "cpe:2.3:a:libpng:libpng"
+
+  - name: "libjpeg-turbo"
+    slug: libjpeg-turbo
+    categories: [Widely used libraries]
+    description: "A JPEG image library."
+    website: https://libjpeg-turbo.org
+    identifiers:
+      - github-repo: libjpeg-turbo/libjpeg-turbo
+      - cpe: "cpe:2.3:a:libjpeg-turbo:libjpeg-turbo"
+
+  - name: "LibTIFF"
+    slug: libtiff
+    categories: [Widely used libraries]
+    description: "The TIFF image library."
+    website: https://libtiff.gitlab.io/libtiff/
+    identifiers:
+      - cpe: "cpe:2.3:a:libtiff:libtiff"
+      - cve-name: { vendor: "LibTiff", product: "LibTiff" }
+
+  - name: "FreeType"
+    slug: freetype
+    categories: [Widely used libraries]
+    description: "A font rendering library."
+    website: https://freetype.org
+    identifiers:
+      - cpe: "cpe:2.3:a:freetype:freetype"
+      - cve-name: { vendor: "FreeType", product: "FreeType" }
+
+  - name: "HarfBuzz"
+    slug: harfbuzz
+    categories: [Widely used libraries]
+    description: "A text shaping library."
+    website: https://harfbuzz.github.io
+    identifiers:
+      - github-repo: harfbuzz/harfbuzz
+      - cpe: "cpe:2.3:a:harfbuzz_project:harfbuzz"
+
+  - name: "ImageMagick"
+    slug: imagemagick
+    vendor: imagemagick-studio
+    categories: [Widely used libraries]
+    description: "Image processing tools and libraries."
+    website: https://imagemagick.org
+    identifiers:
+      - github-repo: ImageMagick/ImageMagick
+      - cpe: "cpe:2.3:a:imagemagick:imagemagick"
+      - cve-name: { vendor: "ImageMagick", product: "ImageMagick" }
+
+  - name: "GraphicsMagick"
+    slug: graphicsmagick
+    categories: [Widely used libraries]
+    description: "Image processing tools."
+    website: https://www.graphicsmagick.org
+    identifiers:
+      - cpe: "cpe:2.3:a:graphicsmagick:graphicsmagick"
+      - cve-name: { vendor: "GraphicsMagick", product: "GraphicsMagick" }
+
+  - name: "FFmpeg"
+    slug: ffmpeg
+    categories: [Widely used libraries]
+    description: "Audio and video processing libraries."
+    website: https://ffmpeg.org
+    identifiers:
+      - github-repo: FFmpeg/FFmpeg
+      - cpe: "cpe:2.3:a:ffmpeg:ffmpeg"
+      - cve-name: { vendor: "FFMPEG", product: "FFMPEG" }
+
+  - name: "Ghostscript"
+    slug: ghostscript
+    vendor: artifex
+    categories: [Widely used libraries]
+    description: "A PostScript and PDF interpreter."
+    website: https://www.ghostscript.com
+    identifiers:
+      - cpe: "cpe:2.3:a:artifex:ghostscript"
+      - cve-name: { vendor: "Artifex", product: "ghostscript" }
+
+  - name: "ExifTool"
+    slug: exiftool
+    categories: [Widely used libraries]
+    description: "A tool for file metadata."
+    website: https://exiftool.org
+    identifiers:
+      - github-repo: exiftool/exiftool
+      - cpe: "cpe:2.3:a:exiftool_project:exiftool"
+
+  - name: "Poppler"
+    slug: poppler
+    vendor: freedesktop
+    categories: [Widely used libraries]
+    description: "A PDF rendering library."
+    website: https://poppler.freedesktop.org
+    identifiers:
+      - cpe: "cpe:2.3:a:freedesktop:poppler"
+      - cve-name: { vendor: "freedesktop", product: "poppler" }
+
+  - name: "PCRE2"
+    slug: pcre2
+    categories: [Widely used libraries]
+    description: "A regular expression library."
+    website: https://github.com/PCRE2Project/pcre2
+    identifiers:
+      - github-repo: PCRE2Project/pcre2
+      - cpe: "cpe:2.3:a:pcre:pcre2"
+      - cve-name: { vendor: "PCRE", product: "PCRE2" }
+
+  - name: "c-ares"
+    slug: c-ares
+    categories: [Widely used libraries]
+    description: "An asynchronous DNS library."
+    website: https://c-ares.org
+    identifiers:
+      - github-repo: c-ares/c-ares
+      - cpe: "cpe:2.3:a:c-ares:c-ares"
+      - cpe: "cpe:2.3:a:c-ares_project:c-ares"
+      - cve-name: { vendor: "c-ares", product: "c-ares" }
+
+  - name: "nghttp2"
+    slug: nghttp2
+    categories: [Widely used libraries]
+    description: "An HTTP/2 library."
+    website: https://nghttp2.org
+    identifiers:
+      - github-repo: nghttp2/nghttp2
+      - cpe: "cpe:2.3:a:nghttp2:nghttp2"
+      - cve-name: { vendor: "nghttp2", product: "nghttp2" }
+
+  - name: "libuv"
+    slug: libuv
+    categories: [Widely used libraries]
+    description: "An asynchronous I/O library."
+    website: https://libuv.org
+    identifiers:
+      - github-repo: libuv/libuv
+      - cpe: "cpe:2.3:a:libuv:libuv"
+      - cve-name: { vendor: "libuv", product: "libuv" }
+
+  - name: "libarchive"
+    slug: libarchive
+    categories: [Widely used libraries]
+    description: "An archive format library."
+    website: https://www.libarchive.org
+    identifiers:
+      - github-repo: libarchive/libarchive
+      - cpe: "cpe:2.3:a:libarchive:libarchive"
+      - cve-name: { vendor: "libarchive", product: "libarchive" }
+
+  - name: "D-Bus"
+    slug: dbus
+    vendor: freedesktop
+    categories: [Widely used libraries]
+    description: "The Linux desktop message bus."
+    website: https://www.freedesktop.org/wiki/Software/dbus/
+    identifiers:
+      - cpe: "cpe:2.3:a:freedesktop:dbus"
+
+  - name: "CUPS"
+    slug: cups
+    vendor: openprinting
+    categories: [Widely used libraries]
+    description: "The printing system of Linux and macOS."
+    website: https://openprinting.github.io/cups/
+    identifiers:
+      - github-repo: OpenPrinting/cups
+      - cpe: "cpe:2.3:a:openprinting:cups"
+      - cpe: "cpe:2.3:a:apple:cups"
+      - cve-name: { vendor: "OpenPrinting", product: "cups" }
+      - cve-name: { vendor: "apple", product: "cups" }
+
+  - name: "Samba"
+    slug: samba
+    vendor: samba-team
+    categories: [Widely used libraries]
+    description: "SMB file and directory services for Unix."
+    website: https://www.samba.org
+    identifiers:
+      - cpe: "cpe:2.3:a:samba:samba"
+      - cve-name: { vendor: "Samba", product: "Samba" }
+
+  - name: "Exim"
+    slug: exim
+    categories: [Widely used libraries]
+    description: "A mail transfer agent."
+    website: https://www.exim.org
+    identifiers:
+      - github-repo: Exim/exim
+      - cpe: "cpe:2.3:a:exim:exim"
+      - cve-name: { vendor: "exim", product: "exim" }
+
+  - name: "Postfix"
+    slug: postfix
+    categories: [Widely used libraries]
+    description: "A mail transfer agent."
+    website: https://www.postfix.org
+    identifiers:
+      - cpe: "cpe:2.3:a:postfix:postfix"
+      - cve-name: { vendor: "Postfix", product: "Postfix" }
+
+  - name: "Dovecot"
+    slug: dovecot
+    vendor: open-xchange
+    categories: [Widely used libraries]
+    description: "An IMAP and POP3 server."
+    website: https://www.dovecot.org
+    identifiers:
+      - github-repo: dovecot/core
+      - cpe: "cpe:2.3:a:dovecot:dovecot"
+      - cve-name: { vendor: "dovecot", product: "dovecot" }
+
+  - name: "ProFTPD"
+    slug: proftpd
+    categories: [Widely used libraries]
+    description: "An FTP server."
+    website: https://www.proftpd.org
+    identifiers:
+      - github-repo: proftpd/proftpd
+      - cpe: "cpe:2.3:a:proftpd:proftpd"
+      - cve-name: { vendor: "ProFTPD", product: "ProFTPD" }
+
+  - name: "rsync"
+    slug: rsync
+    categories: [Widely used libraries]
+    description: "A file synchronisation tool."
+    website: https://rsync.samba.org
+    identifiers:
+      - github-repo: RsyncProject/rsync
+      - cpe: "cpe:2.3:a:samba:rsync"
+      - cve-name: { vendor: "Samba", product: "rsync" }

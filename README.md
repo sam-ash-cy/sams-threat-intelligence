@@ -316,6 +316,8 @@ catalog/vendors.yaml              the Vendors of the domain files (ADR-0061)
 catalog/languages-and-runtimes.yaml, operating-systems.yaml, databases-and-data.yaml,
   web-servers-and-proxies.yaml, browsers-and-desktop.yaml, network-and-infrastructure.yaml,
   cloud-and-containers.yaml, security-products.yaml, iot-and-industrial.yaml
+catalog/frameworks-and-libraries.yaml, packages-by-ecosystem.yaml, cms-and-web-apps.yaml
+                                  frameworks and libraries, the most-used packages, CMS and web apps with WordPress plugins and themes
                                     the Products by domain, loaded with `catalog:load-all`
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
