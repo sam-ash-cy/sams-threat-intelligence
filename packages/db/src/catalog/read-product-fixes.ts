@@ -24,7 +24,7 @@ type FixItem = ProductFixesResponse["items"][number];
  * stored affected entries whose Identifier matches one of the Product's,
  * read into affected and fixed versions, and the Patch links typed in each
  * Source's record that names this Product (ADR-0033), with the vendor
- * remediations in those records (ADR-0046). Null when there is no such Product.
+ * remediations in those records that name it (ADR-0046). Null when there is no such Product.
  */
 export async function readProductFixes(
   db: Database,
@@ -93,7 +93,9 @@ export async function readProductFixes(
     if (record.advisoryId === null) continue;
     const draft = readDraft(readers.get(record.sourceId), record);
     // Another Product's record may link its own commit: only records naming this Product count.
-    if (draft === null || !draft.affected.some((a) => isThisProduct(a.identifier))) continue;
+    if (draft === null) continue;
+    const mine = draft.affected.filter((a) => isThisProduct(a.identifier));
+    if (mine.length === 0) continue;
     const patches = patchesById.get(record.advisoryId) ?? new Map<string, string>();
     for (const r of draft.references) {
       // Shown as links, so only http(s) (ADR-0022).
@@ -102,8 +104,16 @@ export async function readProductFixes(
     }
     patchesById.set(record.advisoryId, patches);
     const remediations = remediationsById.get(record.advisoryId) ?? new Map();
+    // One record covers many products: keep what names this one (CSAF and MSRC store the name as the versions).
+    const names = new Set(mine.map((a) => a.versions));
     for (const r of draft.remediations ?? []) {
-      const remediation = { sourceId: record.sourceId, ...r, products: [...r.products] };
+      const named = r.products.filter((name) => names.has(name));
+      if (named.length === 0) continue;
+      const remediation = {
+        sourceId: record.sourceId,
+        ...r,
+        products: named.slice(0, STATED_VERSIONS_LIMIT),
+      };
       // A CVE in two MSRC months or two CSAF documents repeats the same fix.
       remediations.set(JSON.stringify(remediation), remediation);
     }
@@ -128,9 +138,10 @@ export async function readProductFixes(
         patches: [...(row === undefined ? [] : (patchesById.get(row.id) ?? []))].map(
           ([url, source]) => ({ url, source }),
         ),
-        remediations: [
-          ...(row === undefined ? [] : (remediationsById.get(row.id)?.values() ?? [])),
-        ],
+        // Vendor fixes first, so the cap never hides that one exists; the Advisory page has them all.
+        remediations: [...(row === undefined ? [] : (remediationsById.get(row.id)?.values() ?? []))]
+          .sort((a, b) => Number(b.kind === "vendor-fix") - Number(a.kind === "vendor-fix"))
+          .slice(0, STATED_VERSIONS_LIMIT),
       };
     }),
     next: list.next,

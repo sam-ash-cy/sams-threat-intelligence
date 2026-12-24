@@ -10,7 +10,7 @@ The website is rendered in the browser. Google renders JavaScript, but link prev
 
 - **Hono serves `index.html` with each route's `<head>` filled in from the database:** title, description, canonical URL, Open Graph tags, and JSON-LD for Products, Categories and Advisories. Category SEO fields come from ADR-0039. The body is the same browser app.
 - **No network calls:** the `<head>` reads only our database, like every page (ADR-0008).
-- **`/sitemap.xml`** is an index of sitemaps (Products, Vendors, active Categories, Advisories and threat profiles in pages of up to 50,000 URLs), built from the database with `lastmod` from `updated_at` (a threat profile's Source modified time, left out when it gives none), and cached until the next Sync.
+- **`/sitemap.xml`** is an index of sitemaps (Products, active Categories, Advisories in pages of up to 50,000 URLs), built from the database with `lastmod` from `updated_at`, and cached until the next Sync.
 - **`/robots.txt`.** Inactive or empty Categories, search pages and Following are `noindex`.
 - **Until the public launch, everything is `noindex` and robots disallows all,** set by one environment switch the launch flips (ADR-0031, ADR-0055).
 

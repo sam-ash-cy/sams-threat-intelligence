@@ -1,7 +1,8 @@
-import { feedBulletinPayloadSchema, newsLinkKey } from "@sti/core";
+import { feedBulletinPayloadSchema, feedSourceId, newsLinkKey } from "@sti/core";
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { bulletins, products, sourceRecords } from "../schema.ts";
+import { readCatalogFeeds } from "./read-catalog-feeds.ts";
 
 /**
  * Builds the Bulletins of one feed Source from its stored Source Records
@@ -9,11 +10,11 @@ import { bulletins, products, sourceRecords } from "../schema.ts";
  * again at any time: Bulletins are upserted by (Source, external ID), and the
  * first time a Bulletin was seen is kept.
  *
- * Every record goes to the feed's current owner: the Product (or none, for a
- * feed Categories own) named by the records fetched last, so a feed moved
- * from a Product to a Category takes its older items along (ADR-0042). A
- * record whose Product has left the Catalog is skipped. A payload that is not
- * a Bulletin fails, because only the feed adapter writes these records.
+ * Every record goes to the feed's owner in the Catalog now: the Product that
+ * lists it, or none for a feed Categories own, so a moved feed takes its older
+ * items along, even after a 304 (ADR-0042). A feed no longer in the Catalog
+ * stores nothing. A payload that is not a Bulletin fails, because only the
+ * feed adapter writes these records.
  */
 
 export interface StoredBulletinCounts {
@@ -28,28 +29,24 @@ export async function storeBulletinsFromFeedRecords(
   sourceId: string,
 ): Promise<StoredBulletinCounts> {
   const records = await db
-    .select({
-      externalId: sourceRecords.externalId,
-      payload: sourceRecords.payload,
-      fetchedAt: sourceRecords.fetchedAt,
-    })
+    .select({ externalId: sourceRecords.externalId, payload: sourceRecords.payload })
     .from(sourceRecords)
     .where(eq(sourceRecords.sourceId, sourceId));
   if (records.length === 0) return { stored: 0, skipped: 0 };
 
   const parsed = records.map((r) => ({
     externalId: r.externalId,
-    fetchedAt: r.fetchedAt,
     payload: feedBulletinPayloadSchema.parse(r.payload),
   }));
-  // One Sync writes every item the feed still lists, so the latest records name its owner now.
-  const latest = parsed.reduce((a, b) => (b.fetchedAt > a.fetchedAt ? b : a));
-  const ownerSlug = latest.payload.productSlug;
-  const [owner] =
-    ownerSlug === null
-      ? [{ id: null }]
-      : await db.select({ id: products.id }).from(products).where(eq(products.slug, ownerSlug));
-  const productId = owner?.id;
+  const feed = (await readCatalogFeeds(db)).find((f) => feedSourceId(f.url) === sourceId);
+  let productId: number | null | undefined = feed === undefined ? undefined : null;
+  if (feed !== undefined && feed.productSlug !== null) {
+    const [owner] = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(eq(products.slug, feed.productSlug));
+    productId = owner?.id;
+  }
 
   const rows = parsed.flatMap(({ externalId, payload }) => {
     if (productId === undefined) return [];

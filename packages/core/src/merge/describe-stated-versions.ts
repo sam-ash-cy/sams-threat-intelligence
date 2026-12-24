@@ -172,13 +172,17 @@ const READERS: Record<string, (stated: unknown) => StatedVersions> = {
  * Source not read here that stores text (GitHub's range, a CSAF or MSRC
  * product name) shows that text as affected; any other shape shows nothing.
  */
-export function describeStatedVersions(sourceId: string, stated: unknown): StatedVersions {
+export function describeStatedVersions(
+  sourceId: string,
+  stated: unknown,
+  limit = STATED_VERSIONS_LIMIT,
+): StatedVersions {
   const read = READERS[sourceId];
   const { affected, fixed } = read
     ? read(stated)
     : { affected: isVersion(stated) ? [stated] : [], fixed: [] };
   return {
-    affected: [...new Set(affected)].slice(0, STATED_VERSIONS_LIMIT),
-    fixed: [...new Set(fixed)].slice(0, STATED_VERSIONS_LIMIT),
+    affected: [...new Set(affected)].slice(0, limit),
+    fixed: [...new Set(fixed)].slice(0, limit),
   };
 }

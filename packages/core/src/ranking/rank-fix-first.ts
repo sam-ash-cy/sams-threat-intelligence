@@ -100,7 +100,9 @@ export function osvFixedVersions(affected: unknown, packages: ReadonlySet<string
     const parsed = osvAffectedSchema.safeParse(entry);
     if (!parsed.success || parsed.data.sourceId !== OSV_SOURCE_ID) continue;
     if (!packages.has(matchKey(parsed.data.identifier))) continue;
-    for (const f of describeStatedVersions(OSV_SOURCE_ID, parsed.data.versions).fixed) fixed.add(f);
+    // Uncapped: the reason counts every one in "and N more".
+    const stated = describeStatedVersions(OSV_SOURCE_ID, parsed.data.versions, Infinity);
+    for (const f of stated.fixed) fixed.add(f);
   }
   return [...fixed];
 }

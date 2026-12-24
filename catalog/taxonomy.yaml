@@ -68,7 +68,7 @@ categories:
     slug: zero-day-intelligence
     kind: advisory-filter
     section: true
-    description: Vulnerabilities exploited before a fix was out, as an Admin confirmed with a vendor or CISA link.
+    description: Vulnerabilities exploited before a fix was out. Each is labelled on its Advisory page, with a vendor or CISA link.
   - name: Exploits & Research
     slug: exploits-research
     kind: feed
@@ -90,7 +90,7 @@ categories:
     slug: malware-intelligence
     kind: feed
     section: true
-    description: Malware families and the tools attackers use, from MITRE ATT&CK and the MISP galaxy.
+    description: Malware families and the tools attackers use.
   - name: Ransomware Intelligence
     slug: ransomware-intelligence
     kind: feed
@@ -100,7 +100,7 @@ categories:
     slug: threat-actors-apt-groups
     kind: directory
     section: true
-    description: Named threat groups, their aliases and the techniques they are reported to use.
+    description: Named threat groups and the organisations they are reported to target.
   - name: Data Breaches & Leaks
     slug: data-breaches-leaks
     kind: feed

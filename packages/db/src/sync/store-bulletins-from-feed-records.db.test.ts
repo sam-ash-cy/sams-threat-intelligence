@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, expect, test } from "bun:test";
 import type { FeedBulletinPayload } from "@sti/core";
-import { aCatalog, aProduct } from "@sti/testing";
+import { aCatalog, aCategory, aProduct } from "@sti/testing";
 import { asc, sql } from "drizzle-orm";
 import { loadCatalog } from "../catalog/load-catalog-into-db.ts";
 import { bulletins } from "../schema.ts";
@@ -88,9 +88,10 @@ test("is safe to repeat: updates changed text and keeps when it was first seen",
   expect(rows[0]?.firstSeenAt).toEqual(before?.firstSeenAt ?? new Date(0));
 });
 
-test("skips records whose Product has left the Catalog, and does nothing without records", async () => {
+test("stores nothing for a feed that has left the Catalog, or without records", async () => {
   expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 0, skipped: 0 });
-  await storeRecords([["gone", payload({ productSlug: "removed-product" })]]);
+  await storeRecords([["gone", payload()]]);
+  await loadCatalog(db, aCatalog().withProduct(aProduct().named("PHP")).build());
   expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 0, skipped: 1 });
   expect(await bulletinRows()).toEqual([]);
 });
@@ -100,18 +101,19 @@ test("refuses a record that is not a Bulletin payload", async () => {
   await expect(storeBulletinsFromFeedRecords(db, SOURCE)).rejects.toThrow();
 });
 
-test("a record from a feed Categories own becomes a Bulletin with no Product (ADR-0042)", async () => {
-  await storeRecords([["n", payload({ productSlug: null, title: "CISA news" })]]);
+test("a feed moved to a Category takes its items along without a new fetch (ADR-0042)", async () => {
+  await storeRecords([["old", payload()]]);
+  await storeBulletinsFromFeedRecords(db, SOURCE);
+  const moved = aCatalog()
+    .withProduct(aProduct().named("PHP"))
+    .withCategory(
+      aCategory()
+        .named("News")
+        .ofKind("feed")
+        .withFeeds({ url: FEED, publisher: "PHP", publisherKind: "project", terms: null }),
+    )
+    .build();
+  await loadCatalog(db, moved);
   expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 1, skipped: 0 });
-  expect(await bulletinRows()).toMatchObject([{ productId: null, title: "CISA news" }]);
-});
-
-test("a feed moved from a Product to a Category takes its older items along (ADR-0042)", async () => {
-  await storeRecords([["old", payload()]], new Date("2026-12-01T00:00:00Z"));
-  await storeRecords([["new", payload({ productSlug: null, title: "Now a Category's" })]]);
-  expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 2, skipped: 0 });
-  expect((await bulletinRows()).map((b) => [b.externalId, b.productId])).toEqual([
-    ["new", null],
-    ["old", null],
-  ]);
+  expect(await bulletinRows()).toMatchObject([{ externalId: "old", productId: null }]);
 });

@@ -204,7 +204,7 @@ export const productFixesResponseSchema = z.object({
       ),
       /** Links typed Patch, each once, with the first Source that gave it. */
       patches: z.array(z.object({ url: z.string(), source: z.string() })),
-      /** Vendor fixes, workarounds and mitigations from the CSAF and MSRC records naming this Product, each once. */
+      /** CSAF and MSRC remediations naming this Product, each once, vendor fixes first; at most 10, each with at most 10 product names. */
       remediations: z.array(vendorRemediationSchema),
     }),
   ),
