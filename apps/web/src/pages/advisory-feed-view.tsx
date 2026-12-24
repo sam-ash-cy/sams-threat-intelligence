@@ -15,11 +15,11 @@ import { PageTabs } from "../ui/page-tabs.tsx";
 import { StatTiles } from "../ui/stat-tiles.tsx";
 
 const switchClass = "min-h-control rounded-control px-3 py-1";
-const switchActive = { className: "bg-surface font-medium shadow-sm" };
+const switchActive = { className: "bg-surface font-medium text-text ring-1 ring-border" };
 
 /**
- * The Latest view: the stat tiles, the "Everything | Following" switch, the filtered
- * Advisory list and the newest Bulletins (ADR-0016): beside the list on wide screens, a tab
+ * The Latest view: the stat tiles (Following only since ADR-0068), the "Everything |
+ * Following" switch, the filtered Advisory list and the newest Bulletins as news (ADR-0016): beside the list on wide screens, a tab
  * below that (ADR-0058). With `following` it is limited to those Products and Vendors (the
  * Following page).
  */
@@ -29,13 +29,19 @@ export function AdvisoryFeedView({
   onFiltersChange,
   following,
   overview,
+  after,
+  showStats = true,
 }: {
   filters: AdvisoryFilters;
   tab?: string | undefined;
   onFiltersChange: (next: AdvisoryFilters) => void;
   following?: FollowScope;
-  /** Sections between the stat tiles and the list: Latest's overview (ADR-0059). */
+  /** Sections above the list: the home page's line and search box (ADR-0068). */
   overview?: ReactNode;
+  /** Sections under the list: the home page's Fix this first and ways in (ADR-0068). */
+  after?: ReactNode;
+  /** The four stat tiles; the home page says its numbers in a sentence instead (ADR-0068). */
+  showStats?: boolean;
 }) {
   const params = advisoryListParams(filters, following ?? {});
   const bulletinParams = new URLSearchParams({ limit: "10" });
@@ -46,9 +52,9 @@ export function AdvisoryFeedView({
   const advisories = useAdvisoryList(params);
   const bulletins = useBulletinList(bulletinParams);
   const parts = [
-    { name: "the weekly counts", query: stats },
+    ...(showStats ? [{ name: "the weekly counts", query: stats }] : []),
     { name: "Advisories", query: advisories },
-    { name: "Bulletins", query: bulletins },
+    { name: "News", query: bulletins },
   ].map(({ name, query }) => ({
     name,
     failed: query.isError && query.data === undefined,
@@ -58,7 +64,7 @@ export function AdvisoryFeedView({
   return (
     <div className="space-y-4">
       <PartialNotice parts={parts} />
-      <StatTiles scope={following} />
+      {showStats && <StatTiles scope={following} />}
       {overview}
       <div className="flex flex-wrap items-center gap-3">
         <nav
@@ -101,7 +107,7 @@ export function AdvisoryFeedView({
         <PageTabs
           tabs={[
             { id: "advisories", label: "Advisories" },
-            { id: "bulletins", label: "Bulletins" },
+            { id: "bulletins", label: "News" },
           ]}
           current={tab === "bulletins" ? "bulletins" : "advisories"}
         />
@@ -117,13 +123,17 @@ export function AdvisoryFeedView({
           />
         </div>
         <aside
-          aria-label="Newest Bulletins"
+          aria-label="Latest news"
           className={`min-w-0 flex-1 xl:block xl:w-80 xl:flex-none ${tab === "bulletins" ? "block" : "hidden"}`}
         >
-          <h2 className="mb-2 font-medium">Newest Bulletins</h2>
-          <BulletinList params={bulletinParams} empty="No Bulletins yet." />
+          <h2 className="mb-2 font-medium">Latest news</h2>
+          <BulletinList params={bulletinParams} empty="No news yet." />
+          <Link to="/news" className="mt-2 inline-flex min-h-target items-center text-accent">
+            All news
+          </Link>
         </aside>
       </div>
+      {after}
     </div>
   );
 }

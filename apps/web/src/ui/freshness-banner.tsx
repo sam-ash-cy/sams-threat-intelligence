@@ -11,7 +11,9 @@ export function FreshnessBanner() {
     return null;
   }
   const behind =
-    data.sourcesBehind === 1 ? "1 Source is behind" : `${data.sourcesBehind} Sources are behind`;
+    data.sourcesBehind === 1
+      ? "1 data source is late"
+      : `${data.sourcesBehind} data sources are late`;
   return (
     <p
       role="status"
@@ -19,7 +21,7 @@ export function FreshnessBanner() {
     >
       {data.freshness === "stale" ? `Data may be out of date: ${behind}.` : `${behind}.`}{" "}
       <Link to="/about" hash="sources" className="text-accent">
-        See Sources
+        See data sources
       </Link>
     </p>
   );

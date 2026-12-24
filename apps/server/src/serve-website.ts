@@ -1,15 +1,11 @@
 import { stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { SITE_NAME } from "@sti/core";
 import type { Database } from "@sti/db";
 import type { Hono } from "hono";
 import { serveStatic } from "hono/serve-static";
 import { readPageHead } from "./seo/read-page-head.ts";
-import {
-  renderPageHead,
-  type SearchEngineSettings,
-  SITE_NAME,
-  withPageHead,
-} from "./seo/render-page-head.ts";
+import { renderPageHead, type SearchEngineSettings, withPageHead } from "./seo/render-page-head.ts";
 
 /** Where `bun run web:build` writes the website (apps/web/dist). */
 export const builtWebsiteDir = fileURLToPath(new URL("../../web/dist/", import.meta.url));

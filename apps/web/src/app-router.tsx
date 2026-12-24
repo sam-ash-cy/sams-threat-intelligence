@@ -24,7 +24,10 @@ function SiteLayout() {
   useJkRowKeys();
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--z-dialog) focus:rounded-control focus:bg-surface focus:px-3 focus:py-2 focus:text-accent"
+      >
         Skip to content
       </a>
       <SiteHeader />
@@ -70,6 +73,23 @@ const routes = [
       tab(["advisories", "fix-first", "bulletins"]).shape,
     ),
     component: lazyRouteComponent(() => import("./pages/category-page.tsx"), "CategoryPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/products",
+    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+    component: lazyRouteComponent(() => import("./pages/products-page.tsx"), "ProductsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/vendors",
+    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+    component: lazyRouteComponent(() => import("./pages/vendors-page.tsx"), "VendorsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/news",
+    component: lazyRouteComponent(() => import("./pages/news-page.tsx"), "NewsPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -145,11 +165,6 @@ export function createAppRouter(history?: RouterHistory) {
       <ErrorState what="this page" onRetry={() => window.location.reload()} />
     ),
     ...(history ? { history } : {}),
-  });
-  // The server's <head> titles the first page (ADR-0050); a page opened in the
-  // app gets the site name, so the tab never names the page left behind.
-  router.subscribe("onResolved", (event) => {
-    if (event.fromLocation !== undefined && event.pathChanged) document.title = "Threat Intel";
   });
   return router;
 }

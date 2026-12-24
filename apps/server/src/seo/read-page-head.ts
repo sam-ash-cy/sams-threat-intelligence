@@ -1,5 +1,6 @@
 import {
   advisoryIdSchema,
+  FIXED_PAGE_TITLES,
   slugSchema,
   sourceIdSchema,
   threatProfileExternalIdSchema,
@@ -24,44 +25,59 @@ const NOT_FOUND = (path: string): PageHead => ({
 /** A fixed page's head, by path; `noindex` ones are never indexed (ADR-0050). */
 const FIXED: Record<string, Omit<PageHead, "path">> = {
   "/": {
-    title: "Latest security advisories",
+    title: FIXED_PAGE_TITLES["/"],
     description:
       "The latest published vulnerabilities and security advisories, grouped by Product and Category, from official sources.",
     noindex: false,
   },
   "/categories": {
-    title: "Categories",
+    title: FIXED_PAGE_TITLES["/categories"],
     description:
       "Every Category of watched technologies, with the Products and advisories in each.",
     noindex: false,
   },
   "/about": {
-    title: "About",
+    title: FIXED_PAGE_TITLES["/about"],
     description: "Where the advisories come from, how often each Source syncs, and its terms.",
     noindex: false,
   },
   "/search": {
-    title: "Search",
+    title: FIXED_PAGE_TITLES["/search"],
     description: "Search Products, Vendors and advisories.",
     noindex: true,
   },
   "/threat-profiles": {
-    title: "Threat profiles",
+    title: FIXED_PAGE_TITLES["/threat-profiles"],
     description:
       "Threat actors, malware, tools, campaigns and techniques from MITRE ATT&CK and the MISP galaxy.",
     noindex: false,
   },
   "/following": {
-    title: "Following",
+    title: FIXED_PAGE_TITLES["/following"],
     description: "The Products and Vendors you follow.",
     noindex: true,
   },
   "/suggest": {
-    title: "Suggest a Product",
+    title: FIXED_PAGE_TITLES["/suggest"],
     description: "Suggest a Product to track, or a correction.",
     noindex: true,
   },
-  "/admin": { title: "Admin", description: "The Admin area.", noindex: true },
+  "/products": {
+    title: FIXED_PAGE_TITLES["/products"],
+    description: "Every tracked product, A to Z, with its security advisories.",
+    noindex: false,
+  },
+  "/vendors": {
+    title: FIXED_PAGE_TITLES["/vendors"],
+    description: "Every vendor of a tracked product, A to Z.",
+    noindex: false,
+  },
+  "/news": {
+    title: FIXED_PAGE_TITLES["/news"],
+    description: "Release notes and security news from official and vendor feeds.",
+    noindex: false,
+  },
+  "/admin": { title: FIXED_PAGE_TITLES["/admin"], description: "The Admin area.", noindex: true },
 };
 
 /**

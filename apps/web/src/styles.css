@@ -3,18 +3,14 @@
 /* The visual system of ADR-0016: every value is a CSS variable, light and dark
    both designed. The OS setting is the default; the toggle sets data-theme. */
 
-@font-face {
-  font-family: "Geist";
-  src: url("../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Geist Mono";
-  src: url("../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
+/* IBM Plex Sans and Mono (OFL-1.1), self-hosted from @fontsource: no font CDN
+   (ADR-0068). Each file covers one script through unicode-range, so a page in
+   English downloads only the Latin files. */
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
 :root {
   --page: #f9f9f9;
@@ -24,9 +20,11 @@
   --text: #191919;
   --text-secondary: #666666;
   --accent: #2273ce;
-  --critical: #dc3c3d;
-  --high: #f18a59;
-  --medium: #fbb315;
+  /* Severity shapes reach 3:1 on page and surface; the word beside each shape
+     carries the meaning, so hue is never the only cue (ADR-0016, ADR-0068). */
+  --critical: #c4213f;
+  --high: #b85c00;
+  --medium: #8a6a00;
   color-scheme: light;
 }
 
@@ -39,6 +37,9 @@
     --text: #efefef;
     --text-secondary: #9c9c9c;
     --accent: #338ced;
+    --critical: #e5484d;
+    --high: #f18a59;
+    --medium: #fbb315;
     color-scheme: dark;
   }
 }
@@ -50,6 +51,9 @@
   --text: #efefef;
   --text-secondary: #9c9c9c;
   --accent: #338ced;
+  --critical: #e5484d;
+  --high: #f18a59;
+  --medium: #fbb315;
   color-scheme: dark;
 }
 
@@ -73,8 +77,8 @@
   --color-status-working: var(--text-secondary);
   --color-status-failing: var(--critical);
 
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   /* Type scale: dense rows 13, body 14, then 20, 24 and 32 px headings. */
   --text-dense: 13px;
@@ -120,19 +124,44 @@
   --ease-standard: ease-out;
 }
 
+html {
+  /* Focused or linked content never hides under the sticky 56 px header (WCAG 2.4.11). */
+  scroll-padding-top: 4.5rem;
+}
+
 body {
   background: var(--page);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
+  line-height: 1.5;
   font-variant-numeric: tabular-nums;
+  /* A fallback font keeps Plex's x-height while Plex loads, so text does not jump. */
+  font-size-adjust: from-font;
   accent-color: var(--accent);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 
 /* A visible 2 px focus ring in the accent colour (ADR-0016). */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--accent);
   outline-offset: var(--focus-ring-offset);
+}
+
+/* Windows high contrast and other forced colours: keep focus and severity shapes visible. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

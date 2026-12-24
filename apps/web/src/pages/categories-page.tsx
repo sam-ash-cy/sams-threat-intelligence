@@ -1,9 +1,11 @@
 import type { CategoryListResponse } from "@sti/core";
+import { FIXED_PAGE_TITLES } from "@sti/core";
 import { useCategories } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { CategoryCard } from "../ui/category-card.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { EmptyState, QueryState, SkeletonCards } from "../ui/page-states.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 
 const GRID = "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
 
@@ -14,6 +16,7 @@ const childrenOf = (items: CategoryListResponse["items"], slug: string) =>
 
 /** `/categories`: the sections as cards, each opening to its children (ADR-0040, ADR-0059). */
 export function CategoriesPage() {
+  usePageTitle(FIXED_PAGE_TITLES["/categories"]);
   const categories = useCategories();
   return (
     <div className="space-y-4">

@@ -3,19 +3,19 @@ import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { CategoryMenuList } from "./category-menu-list.tsx";
 import { IconButton } from "./icon-button.tsx";
-import { usePhoneOverlay } from "./use-phone-overlay.ts";
+import { LG_WIDE, usePhoneOverlay } from "./use-phone-overlay.ts";
 
 /**
- * The phone menu (ADR-0057). Radix Dialog keeps focus inside, closes on Escape,
+ * The phone and tablet menu (ADR-0057; below 1024 px since ADR-0068). Radix Dialog keeps focus inside, closes on Escape,
  * returns focus to the button, sets `aria-expanded` and stops the page scrolling.
  */
 export function NavigationDrawer({ links }: { links: (close: () => void) => ReactNode }) {
-  const { open, setOpen, onCloseAutoFocus } = usePhoneOverlay();
+  const { open, setOpen, onCloseAutoFocus } = usePhoneOverlay(LG_WIDE);
   const close = () => setOpen(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <IconButton label="Menu" className="md:hidden">
+        <IconButton label="Menu" className="lg:hidden">
           <Menu size={16} />
         </IconButton>
       </Dialog.Trigger>

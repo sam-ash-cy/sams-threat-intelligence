@@ -19,7 +19,7 @@ export function SiteSearchForm({ defaultValue = "" }: { defaultValue?: string })
           name="q"
           defaultValue={defaultValue}
           aria-label="Search everything"
-          placeholder="Product, CVE ID, words or kev:true cwe:89…"
+          placeholder="WordPress, PHP or CVE-2024-3094"
           className="min-w-0 flex-1"
         />
         <Button type="submit">Search</Button>

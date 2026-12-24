@@ -1,4 +1,5 @@
 import type { Route, SourceListResponse } from "@sti/core";
+import { FIXED_PAGE_TITLES } from "@sti/core";
 import { useState } from "react";
 import { useSources } from "../api/api-queries.ts";
 import { Card } from "../ui/card.tsx";
@@ -6,6 +7,7 @@ import { ExternalLink } from "../ui/external-link.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SearchInput } from "../ui/search-input.tsx";
 import { SectionHeading } from "../ui/section-heading.tsx";
@@ -36,6 +38,7 @@ const GROUPS: readonly { title: string; has: (s: Source) => boolean }[] = [
 
 /** `/about`: the method, then every Source with its terms (ADR-0014, ADR-0043, ADR-0059). */
 export function AboutPage() {
+  usePageTitle(FIXED_PAGE_TITLES["/about"]);
   const sources = useSources();
   return (
     <div className="max-w-3xl space-y-6">

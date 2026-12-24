@@ -19,7 +19,7 @@ const api = {
   "/api/fix-first": fixFirstWire(),
   "/api/sources": sourcesWire(),
   "/api/categories": { items: [] },
-  "/api/products": { items: [{ slug: "php", name: "PHP" }] },
+  "/api/products": { items: [{ slug: "php", name: "PHP", vendor: "The PHP Group" }] },
   "/api/vendors": {
     items: [{ slug: "microsoft", name: "Microsoft", productSlugs: ["edge", "windows"] }],
   },

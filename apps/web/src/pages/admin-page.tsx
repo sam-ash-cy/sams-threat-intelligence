@@ -1,3 +1,4 @@
+import { FIXED_PAGE_TITLES } from "@sti/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useCallback, useRef, useState } from "react";
 import { readAdminSession, signInAsAdmin, signOutAdmin } from "../api/admin-session-requests.ts";
@@ -6,6 +7,7 @@ import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { ErrorState, SkeletonPage } from "../ui/page-states.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { TextInput } from "../ui/text-input.tsx";
 import { AdminCatalogEditor } from "./admin-catalog-editor.tsx";
 import { AdminReviewSections } from "./admin-review-sections.tsx";
@@ -22,6 +24,7 @@ const SESSION_KEY = ["admin-session"];
  * (admin-catalog-editor.tsx).
  */
 export function AdminPage() {
+  usePageTitle(FIXED_PAGE_TITLES["/admin"]);
   const session = useQuery({ queryKey: SESSION_KEY, queryFn: readAdminSession, retry: false });
   if (session.error) {
     return (

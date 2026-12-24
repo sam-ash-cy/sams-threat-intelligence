@@ -10,6 +10,7 @@ import { ExploitedBadge } from "../ui/exploited-badge.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { EmptyState, QueryState, SkeletonPage, SkeletonRows } from "../ui/page-states.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { SectionHeading } from "../ui/section-heading.tsx";
 import { SeverityBadge } from "../ui/severity-badge.tsx";
 import { VendorFixPanel } from "../ui/vendor-fix-panel.tsx";
@@ -23,6 +24,8 @@ export function AdvisoryPage() {
   const { id } = route.useParams();
   const navigate = route.useNavigate();
   const advisory = useAdvisory(id);
+  const a = advisory.data;
+  usePageTitle(a && (a.title === a.id ? a.id : `${a.id}: ${a.title}`));
   const displayId = advisory.data?.id;
 
   useEffect(() => {

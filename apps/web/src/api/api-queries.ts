@@ -59,6 +59,22 @@ export const useProductList = (slugs: readonly string[]) =>
     placeholderData: keepPreviousData,
   });
 
+/** Every Product in the Catalog by name, with its Vendor: the A to Z page. */
+export const useAllProducts = () =>
+  useQuery({
+    queryKey: ["products", "all"],
+    queryFn: () => readApi("/api/products", productListResponseSchema),
+    staleTime: 5 * 60_000,
+  });
+
+/** Every Vendor by name: the A to Z page. */
+export const useAllVendors = () =>
+  useQuery({
+    queryKey: ["vendors", "all"],
+    queryFn: () => readApi("/api/vendors", vendorListResponseSchema),
+    staleTime: 5 * 60_000,
+  });
+
 export const useVendor = (slug: string) =>
   useQuery({
     queryKey: ["vendor", slug],

@@ -47,19 +47,40 @@ const api = {
 };
 
 describe("Latest", () => {
-  test("offers search, the featured Categories and what to fix first (ADR-0059)", async () => {
+  test("says what the site is, then search, the list, and what to fix first under it (ADR-0068)", async () => {
     const app = renderAppAt("/", api);
-    const featured = await app.findByRole("list", { name: "Featured Categories" });
+    expect(
+      await app.findByRole("heading", {
+        level: 1,
+        name: "Security advisories for the software you run",
+      }),
+    ).toBeTruthy();
+    const featured = await app.findByRole("list", { name: "Featured categories" });
     expect(within(featured).getAllByRole("link")).toHaveLength(1);
     expect(app.getByRole("searchbox", { name: "Search everything" })).toBeTruthy();
     expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
     expect(app.requests).toContain("/api/fix-first?catalog=true&limit=5");
+    // The list comes before Fix this first in the page.
+    const row = await app.findByText("CVE-2026-00002");
+    const fixFirst = app.getByRole("heading", { name: "Fix this first" });
+    expect(row.compareDocumentPosition(fixFirst) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(app.queryByRole("region", { name: "Last 7 days" })).toBeNull();
+  });
+
+  test("this week is one sentence, each number a link to its list", async () => {
+    const app = renderAppAt("/", api);
+    const line = (await app.findByText(/In the last 7 days/)).closest("p") as HTMLElement;
+    expect(line.textContent).toBe(
+      "In the last 7 days: 5 new advisories, 1 critical and 0 newly known to be exploited.",
+    );
+    const critical = within(line).getByRole("link", { name: "1 critical" });
+    expect(critical.getAttribute("href")).toBe("/?published=7d&severity=critical");
   });
 
   test("a Breaking strip shows official and vendor items, labelled, only when there are some (ADR-0042)", async () => {
     const quiet = renderAppAt("/", api);
     await quiet.findByRole("list", { name: "Fix this first" });
-    expect(quiet.queryByRole("heading", { name: "Breaking" })).toBeNull();
+    expect(quiet.queryByRole("heading", { name: /Official and vendor news/ })).toBeNull();
     quiet.unmount();
 
     const app = renderAppAt("/", {
@@ -72,7 +93,9 @@ describe("Latest", () => {
         }),
       ]),
     });
-    const strip = (await app.findByRole("heading", { name: "Breaking" })).closest("section");
+    const strip = (
+      await app.findByRole("heading", { name: "Official and vendor news, last 24 hours" })
+    ).closest("section");
     expect(within(strip as HTMLElement).getByText("CISA adds a KEV entry")).toBeTruthy();
     expect(within(strip as HTMLElement).getByText("Official")).toBeTruthy();
   });
@@ -81,7 +104,7 @@ describe("Latest", () => {
     followProduct("php");
     try {
       const app = renderAppAt("/", api);
-      await app.findByText("Across what you Follow.");
+      await app.findByText("Across what you follow.");
       await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=php&limit=5"));
     } finally {
       unfollowProduct("php");
@@ -93,7 +116,7 @@ describe("Latest", () => {
     for (const slug of slugs) followProduct(slug);
     try {
       const app = renderAppAt("/", api);
-      await app.findByText(/the first 200 Products you Follow/);
+      await app.findByText(/the first 200 products you follow/);
       const request = app.requests.find((r) => r.startsWith("/api/fix-first")) ?? "";
       expect(new URL(request, "http://x").searchParams.get("product")?.split(",")).toHaveLength(
         200,
@@ -119,38 +142,47 @@ describe("Latest", () => {
     expect(app.getByRole("searchbox", { name: "Search everything" })).toBeTruthy();
   });
 
-  test("stat tiles show the last 7 days, the change and a 12-week sparkline", async () => {
-    const app = renderAppAt("/", api);
+  test("Following's stat tiles show the last 7 days, the change and a 12-week sparkline", async () => {
+    followProduct("php");
+    const app = renderAppAt("/following", api);
     const tiles = await app.findByRole("region", { name: "Last 7 days" });
     await within(tiles).findByText("+3 vs the 7 days before");
     expect(within(tiles).getAllByText("Same as the 7 days before")).toHaveLength(2);
     const spark = within(tiles).getByRole("img", { name: /^New Advisories per week/ });
     expect(spark.getAttribute("aria-label")).toEndWith("0, 0, 2, 5");
     expect(spark.querySelector("rect:last-of-type title")?.textContent).toBe("Dec 13 – Dec 19: 5");
-    expect(app.requests).toContain("/api/stats");
+    expect(app.requests.some((r) => r.startsWith("/api/stats"))).toBe(true);
+    unfollowProduct("php");
   });
 
-  test("stat tiles stay, marked unavailable with a retry, when /api/stats fails", async () => {
-    const app = renderAppAt("/", { ...api, "/api/stats": new Response("", { status: 500 }) });
+  test("Following's stat tiles stay, marked unavailable with a retry, when /api/stats fails", async () => {
+    followProduct("php");
+    const app = renderAppAt("/following", {
+      ...api,
+      "/api/stats": new Response("", { status: 500 }),
+    });
     const tiles = await app.findByRole("region", { name: "Last 7 days" });
     expect(await within(tiles).findAllByText("Unavailable")).toHaveLength(4);
     expect(within(tiles).getByRole("alert").textContent).toContain("weekly counts");
     fireEvent.click(within(tiles).getByRole("button", { name: "Try again" }));
-    await waitFor(() => expect(app.requests.filter((r) => r === "/api/stats")).toHaveLength(2));
+    await waitFor(() =>
+      expect(app.requests.filter((r) => r.startsWith("/api/stats"))).toHaveLength(2),
+    );
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
+    unfollowProduct("php");
   });
 
   test("names what is missing when only some requests fail", async () => {
     const app = renderAppAt("/", { ...api, "/api/bulletins": new Response("", { status: 500 }) });
-    expect(await app.findByText("Some of this page did not load: Bulletins.")).toBeTruthy();
+    expect(await app.findByText("Some of this page did not load: News.")).toBeTruthy();
   });
 
-  test("the Bulletins tab picks the Bulletins column on narrow screens", async () => {
+  test("the News tab picks the news column on narrow screens", async () => {
     const app = renderAppAt("/?severity=high", api);
     const tabs = await app.findByRole("navigation", { name: "Sections" });
-    const column = app.getByRole("complementary", { name: "Newest Bulletins" });
+    const column = app.getByRole("complementary", { name: "Latest news" });
     expect(column.className).toContain("hidden");
-    fireEvent.click(within(tabs).getByRole("link", { name: "Bulletins" }));
+    fireEvent.click(within(tabs).getByRole("link", { name: "News" }));
     await waitFor(() =>
       expect(app.router.state.location.search).toEqual({ severity: "high", tab: "bulletins" }),
     );
@@ -256,7 +288,7 @@ describe("Latest", () => {
     const app = renderAppAt("/", { ...api, "/api/sources": { not: "the contract" } });
     await app.findByText("CVE-2026-00002");
     expect(app.queryByText(/Not synced yet/)).toBeNull();
-    expect(app.getByText("Sources and terms")).toBeTruthy();
+    expect(app.getByText("Data sources and terms")).toBeTruthy();
   });
 
   test("loads the next page with the cursor", async () => {

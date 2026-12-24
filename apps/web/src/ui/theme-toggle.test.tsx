@@ -16,3 +16,16 @@ test("the theme toggle is a labelled button that remembers the choice", () => {
   applyRememberedTheme();
   expect(document.documentElement.dataset["theme"]).toBe(next);
 });
+
+test("switching back to the system's theme forgets the choice", () => {
+  delete document.documentElement.dataset["theme"];
+  localStorage.removeItem("sti.theme");
+  const view = render(<ThemeToggle />);
+  const button = view.getAllByRole("button", { name: /Switch to (dark|light) theme/ }).at(-1);
+  if (button === undefined) throw new Error("no toggle");
+  fireEvent.click(button);
+  expect(localStorage.getItem("sti.theme")).not.toBeNull();
+  fireEvent.click(button);
+  expect(document.documentElement.dataset["theme"]).toBeUndefined();
+  expect(localStorage.getItem("sti.theme")).toBeNull();
+});

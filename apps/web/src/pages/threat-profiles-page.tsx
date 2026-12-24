@@ -1,10 +1,11 @@
-import { THREAT_PROFILE_KINDS, type ThreatProfileKind } from "@sti/core";
+import { FIXED_PAGE_TITLES, THREAT_PROFILE_KINDS, type ThreatProfileKind } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useThreatProfileList } from "../api/api-queries.ts";
 import { Card } from "../ui/card.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { SearchInput } from "../ui/search-input.tsx";
 import { THREAT_KIND_LABELS, ThreatSourceNotices } from "./threat-profile-page.tsx";
 
@@ -18,6 +19,7 @@ const MAX_SHOWN = 300;
  * name, with each Source's licence notice.
  */
 export function ThreatProfilesPage() {
+  usePageTitle(FIXED_PAGE_TITLES["/threat-profiles"]);
   const { kind, q = "" } = route.useSearch();
   const navigate = route.useNavigate();
   const list = useThreatProfileList(kind);

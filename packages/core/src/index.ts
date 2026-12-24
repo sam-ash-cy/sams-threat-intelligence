@@ -47,6 +47,7 @@ export * from "./merge/merge-advisory-drafts.ts";
 export * from "./ranking/rank-fix-first.ts";
 export * from "./security/check-public-url.ts";
 export * from "./security/is-public-ip-address.ts";
+export * from "./site/page-titles.ts";
 export * from "./sources/adapters/cisa-kev/cisa-kev-advisory-draft-reader.ts";
 export * from "./sources/adapters/cisa-kev/cisa-kev-source.ts";
 export * from "./sources/adapters/csaf/csaf-advisory-draft-reader.ts";

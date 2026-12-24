@@ -1,3 +1,4 @@
+import { fullPageTitle, SITE_NAME } from "@sti/core";
 /** What one page's server-rendered `<head>` says (ADR-0050). */
 export interface PageHead {
   /** The page's own title; the site name is added unless `fullTitle` is set. */
@@ -19,8 +20,6 @@ export interface SearchEngineSettings {
   /** Off until the public launch: then every page is `noindex` and robots.txt disallows all. */
   indexing: boolean;
 }
-
-export const SITE_NAME = "Threat Intel";
 
 const DESCRIPTION_MAX = 160;
 
@@ -53,7 +52,7 @@ export function shortDescription(text: string): string {
 
 /** The `<title>` and every tag after it, each value escaped. */
 export function renderPageHead(head: PageHead, settings: SearchEngineSettings): string {
-  const title = head.fullTitle === true ? head.title : `${head.title} | ${SITE_NAME}`;
+  const title = head.fullTitle === true ? head.title : fullPageTitle(head.title);
   const description = shortDescription(head.description);
   const url = `${settings.siteUrl}${head.path}`;
   const tags = [

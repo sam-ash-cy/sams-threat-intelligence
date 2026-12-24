@@ -1,6 +1,6 @@
 import "../test/register-dom.ts";
 import { expect, test } from "bun:test";
-import { within } from "@testing-library/react";
+import { waitFor, within } from "@testing-library/react";
 import { sourcesWire } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
@@ -57,11 +57,11 @@ test("with more than 20 Sources, a filter narrows the directory", async () => {
   expect(app.getByText("No Source matches “nothing like it”.")).toBeTruthy();
 });
 
-test("a page opened in the app resets the server-rendered title to the site name", async () => {
+test("each page names the tab as the server's head does (ADR-0068)", async () => {
   document.title = "WordPress by Automattic | Threat Intel";
   const app = renderAppAt("/about", { "/api/sources": sourcesWire() });
   await app.findByRole("link", { name: /Terms of use/ });
-  expect(document.title).toBe("WordPress by Automattic | Threat Intel");
+  expect(document.title).toBe("About | Threat Intel");
   await app.router.navigate({ to: "/search" });
-  expect(document.title).toBe("Threat Intel");
+  await waitFor(() => expect(document.title).toBe("Search | Threat Intel"));
 });
