@@ -414,6 +414,29 @@ test("the Admin sets a zero-day label with an https proof, then can undo it", as
   expect(new Headers(removed?.headers).get("x-csrf-token")).toBe(TOKEN);
 });
 
+test("setting a label that already exists replaces it, with no Undo that would remove it", async () => {
+  const existing = {
+    advisoryDisplayId: "CVE-2026-1",
+    proofUrl: "https://vendor.example.com/psirt/old",
+    statedBy: "Vendor",
+    statedOn: "2026-12-01",
+    labelledAt: "2026-12-01T00:00:00.000Z",
+    shownOn: "CVE-2026-1",
+  };
+  const app = renderAppAt("/admin/labels", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/review/zero-days": { items: [existing] },
+  });
+  expect(await app.findByText("CVE-2026-1")).toBeTruthy();
+  typeInto(app.getByLabelText("Advisory ID"), "cve-2026-1");
+  typeInto(app.getByLabelText("Proof link (https)"), "https://vendor.example.com/psirt/new");
+  typeInto(app.getByLabelText("Said by (vendor or CISA)"), "Vendor");
+  typeInto(app.getByLabelText("Said on"), "2026-12-20");
+  fireEvent.click(app.getByRole("button", { name: "Set label" }));
+  const done = await app.findByText(/Labelled cve-2026-1 as exploited before a fix/);
+  expect(within(done.closest("[role=status]") as HTMLElement).queryByText("Undo")).toBeNull();
+});
+
 test("the Catalog editor deletes an entry, with the CSRF token, and shows a refusal", async () => {
   const app = renderAppAt("/admin/catalog", {
     "/api/admin/session": { csrfToken: TOKEN },
@@ -532,4 +555,14 @@ test("the Admin accepts Suggestions into the Catalog editor and rejects one", as
   }
   const reject = await waitForRequest(inits, "/api/admin/review/suggestions", "POST");
   expect(JSON.parse(String(reject?.body))).toEqual({ id: 1, decision: "rejected" });
+});
+
+test("the audit log filter keeps the space being typed", async () => {
+  const app = renderAppAt("/admin/audit", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/audit": { items: [] },
+  });
+  const box = (await app.findByLabelText("Filter the audit log")) as HTMLInputElement;
+  typeInto(box, "zero ");
+  await waitFor(() => expect(box.value).toBe("zero "));
 });

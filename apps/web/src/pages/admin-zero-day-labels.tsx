@@ -40,10 +40,14 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
     mutationFn: (body: typeof EMPTY) => setZeroDayLabel(csrfToken, body),
     onSuccess: (_, body) => {
       setForm(EMPTY);
+      // Set replaces an existing label; Undo (a remove) would lose the old proof, so only a new one gets it.
+      const replaced = labels.data?.items.some(
+        (l) => l.advisoryDisplayId.toUpperCase() === body.advisoryDisplayId.toUpperCase(),
+      );
       setNotice({
         done: true,
         text: `Labelled ${body.advisoryDisplayId} as exploited before a fix. It shows on the Advisory now.`,
-        undo: () => remove.mutate(body.advisoryDisplayId),
+        undo: replaced ? undefined : () => remove.mutate(body.advisoryDisplayId),
       });
     },
     onError: (error) =>

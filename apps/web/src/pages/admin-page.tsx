@@ -1,6 +1,6 @@
 import { ADMIN_PAGE_TITLES, type AdminPagePath } from "@sti/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getRouteApi, Link, useLocation } from "@tanstack/react-router";
+import { getRouteApi, Link, useBlocker, useLocation } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useCallback, useRef, useState } from "react";
 import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import { readAdminSession, signInAsAdmin, signOutAdmin } from "../api/admin-session-requests.ts";
@@ -209,6 +209,13 @@ export function AdminCatalogPage() {
   const keepUnsaved = useCallback((unsaved: boolean) => {
     editorUnsaved.current = unsaved;
   }, []);
+  // Leaving the page (a tab, a link, closing it) would lose the editor's unsaved text.
+  useBlocker({
+    shouldBlockFn: () =>
+      editorUnsaved.current &&
+      !window.confirm("Leave the Catalog editor? Its unsaved text is lost."),
+    enableBeforeUnload: () => editorUnsaved.current,
+  });
   const mayReplaceEditor = () =>
     !editorUnsaved.current ||
     window.confirm("Replace the unsaved text in the Catalog editor with this Suggestion?");

@@ -176,10 +176,16 @@ export function AssessedRelations({ csrfToken }: { csrfToken: string }) {
       setForm({ from: "", type: "", to: "", reason: "" });
       setProblem(null);
       const { reason: _r, ...key } = body;
+      // Saving an existing relation only changes its reason; Undo (a remove) would delete it.
+      const same = (a: ThreatProfileLink, b: typeof body.from) =>
+        a.sourceId === b.sourceId && a.externalId === b.externalId;
+      const replaced = relations.data?.items.some(
+        (r) => r.type === body.type && same(r.from, body.from) && same(r.to, body.to),
+      );
       setNotice({
         done: true,
         text: `Saved: ${body.from.externalId} ${body.type} ${body.to.externalId}.`,
-        undo: () => remove.mutate(key),
+        undo: replaced ? undefined : () => remove.mutate(key),
       });
     },
     onError: (error) =>

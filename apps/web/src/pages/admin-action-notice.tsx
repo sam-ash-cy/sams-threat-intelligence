@@ -1,7 +1,7 @@
 import { Button } from "../ui/button.tsx";
 
 /** What the Admin's last action did: done (with an Undo when it has one) or a problem. */
-export type ActionNotice = { done: boolean; text: string; undo?: () => void };
+export type ActionNotice = { done: boolean; text: string; undo?: (() => void) | undefined };
 
 /**
  * One line under a section's heading after each Admin action. A success is a

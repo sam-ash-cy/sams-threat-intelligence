@@ -43,6 +43,9 @@ const CATEGORY_TEMPLATE = `categories:
  * An accepted Suggestion's `draft` opens its Product, or a new one's YAML.
  * `onUnsavedChange` says whether the text differs from what was last opened or saved.
  */
+/** The first `slug:` in an entry's YAML, or null. */
+const slugIn = (yaml: string) => /^[\s-]*slug:\s*(\S+)/m.exec(yaml)?.[1] ?? null;
+
 export function AdminCatalogEditor({
   csrfToken,
   draft,
@@ -79,7 +82,9 @@ export function AdminCatalogEditor({
     mutationFn: (text: string) => saveCatalogEdit(csrfToken, text),
     onSuccess: (answer, saved) => {
       if (answer.result !== "saved") return;
-      setBeforeSave(kept.trim() === "" || kept === saved ? null : kept);
+      // Undo saves the old text back, so only when the old text is the same entry.
+      const sameEntry = slugIn(kept) !== null && slugIn(kept) === slugIn(saved);
+      setBeforeSave(sameEntry && kept !== saved ? kept : null);
       setKept(saved);
     },
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),

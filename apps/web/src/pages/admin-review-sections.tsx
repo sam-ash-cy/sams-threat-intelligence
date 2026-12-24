@@ -383,7 +383,9 @@ export function AuditLog({ q, onSearch }: { q: string; onSearch: (q: string) => 
   const needle = q.trim().toLowerCase();
   return (
     <PageSection id="audit" title="Audit log">
-      <p className="text-text-secondary">Every change made here, newest first.</p>
+      <p className="text-text-secondary">
+        The latest 100 changes made here, newest first. The filter searches only these.
+      </p>
       <SearchInput
         aria-label="Filter the audit log"
         placeholder="Filter by what or which, e.g. zero-day or CVE-2026"
