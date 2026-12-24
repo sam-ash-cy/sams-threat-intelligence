@@ -69,6 +69,42 @@ describe("nvdAdvisoryDraftReader", () => {
     ]);
   });
 
+  test("reads a CVE that also carries CISA's SSVC metric, as about 41,000 real ones do", () => {
+    const draft = reader.read(
+      record({
+        cve: {
+          id: "CVE-1999-0084",
+          published: "1999-01-01T00:00:00.000",
+          lastModified: "2024-08-01T00:00:00.000",
+          metrics: {
+            // Shape as NVD returned it in a real Sync: no `type`, no `cvssData`.
+            ssvcV203: [
+              {
+                source: "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+                ssvcData: {
+                  id: "CVE-1999-0084",
+                  role: "CISA Coordinator",
+                  options: [{ exploitation: "none" }, { automatable: "no" }],
+                  version: "2.0.3",
+                },
+              },
+            ],
+            cvssMetricV2: [
+              {
+                source: "nvd@nist.gov",
+                type: "Primary",
+                cvssData: { baseScore: 7.2, vectorString: "AV:L/AC:L/Au:N/C:C/I:C/A:C" },
+              },
+            ],
+          },
+        },
+      }),
+    );
+    expect(draft?.scores).toEqual([
+      { version: "2.0", score: 7.2, vector: "AV:L/AC:L/Au:N/C:C/I:C/A:C" },
+    ]);
+  });
+
   test("gives null for a rejected CVE and throws on a record that is not one", () => {
     const rejected = {
       cve: {

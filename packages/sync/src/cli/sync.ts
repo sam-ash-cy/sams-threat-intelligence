@@ -12,6 +12,16 @@ import { resolveHostAddresses } from "../resolve-host-addresses.ts";
 import { runSyncCommand } from "../run-sync-command.ts";
 import { sourceKeysFromEnv } from "../source-keys-from-env.ts";
 
+// A stopped or killed run must free its Sources' leases, or the next run skips
+// them until the leases expire. A second Ctrl-C or SIGTERM quits at once.
+const stopping = new AbortController();
+const stop = () => {
+  console.log("Stopping: each running Sync ends at its next request or record.");
+  stopping.abort();
+};
+process.once("SIGINT", stop);
+process.once("SIGTERM", stop);
+
 const env = loadEnv(process.env);
 const handle = await openDb(dbConfigFromEnv(env));
 try {
@@ -36,6 +46,7 @@ try {
     sources: await readSourcesToRun(handle.db, (line) => console.log(line)),
     runner,
     print: (line) => console.log(line),
+    signal: stopping.signal,
     rebuildAdvisories: async (outcomes) =>
       outcomes.some((o) => syncChangedAdvisoryRecords(o, readers)) ||
       (await hasRecordsToMerge(handle.db, readers))

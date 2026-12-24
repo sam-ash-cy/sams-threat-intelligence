@@ -30,7 +30,15 @@ const nvdSchema = z.looseObject({
     lastModified: z.string(),
     vulnStatus: z.string().optional(),
     descriptions: z.array(z.looseObject({ lang: z.string(), value: z.string() })).optional(),
-    metrics: z.record(z.string(), z.array(nvdMetric)).optional(),
+    // Only CVSS lists are read: other metrics, such as CISA's `ssvcV203`, have another shape.
+    metrics: z
+      .looseObject({
+        cvssMetricV40: z.array(nvdMetric).optional(),
+        cvssMetricV31: z.array(nvdMetric).optional(),
+        cvssMetricV30: z.array(nvdMetric).optional(),
+        cvssMetricV2: z.array(nvdMetric).optional(),
+      })
+      .optional(),
     configurations: z
       .array(
         z.looseObject({
@@ -56,12 +64,12 @@ const nvdSchema = z.looseObject({
   }),
 });
 
-const NVD_METRIC_VERSIONS: Record<string, CvssVersion> = {
+const NVD_METRIC_VERSIONS = {
   cvssMetricV40: "4.0",
   cvssMetricV31: "3.1",
   cvssMetricV30: "3.0",
   cvssMetricV2: "2.0",
-};
+} as const satisfies Record<string, CvssVersion>;
 
 export const nvdAdvisoryDraftReader: AdvisoryDraftReader = {
   sourceId: NVD_SOURCE_ID,
@@ -70,12 +78,8 @@ export const nvdAdvisoryDraftReader: AdvisoryDraftReader = {
     const { cve } = nvdSchema.parse(payload);
     if (cve.vulnStatus === "Rejected") return null;
     const scores: CvssScore[] = [];
-    for (const [key, list] of Object.entries(cve.metrics ?? {})) {
-      const version = Object.hasOwn(NVD_METRIC_VERSIONS, key)
-        ? NVD_METRIC_VERSIONS[key]
-        : undefined;
-      if (version === undefined) continue;
-      for (const m of list) {
+    for (const [key, version] of Object.entries(NVD_METRIC_VERSIONS)) {
+      for (const m of cve.metrics?.[key as keyof typeof NVD_METRIC_VERSIONS] ?? []) {
         scores.push({
           version,
           score: m.cvssData.baseScore,
