@@ -41,6 +41,20 @@ export const envSchema = z.object({
   TRUSTED_PROXY_IP_HEADER: optional(
     z.string().regex(/^[A-Za-z0-9-]{1,100}$/, "must be a header name"),
   ),
+  /**
+   * The site's public address, such as `https://example.org`, that canonical
+   * URLs and sitemaps start with (ADR-0050). Unset, http://localhost and PORT.
+   */
+  SITE_URL: optional(
+    z
+      .url({ protocol: /^https?$/, error: "must be an http(s) URL" })
+      .transform((v) => v.replace(/\/+$/, "")),
+  ),
+  /**
+   * The launch switch (ADR-0050, ADR-0055): `on` lets search engines index the
+   * site. Off by default, so every page is `noindex` and robots.txt disallows all.
+   */
+  SITE_INDEXING: optional(z.enum(["on", "off"]).transform((v) => v === "on")).default(false),
   /** Most /api requests one IP may make per minute (ADR-0015, ADR-0029). */
   API_REQUESTS_PER_MINUTE: optional(z.coerce.number().int().min(1).max(100_000)).default(300),
   NVD_API_KEY: secret(),
@@ -83,6 +97,9 @@ export function loadEnv(source: Readonly<Record<string, string | undefined>>): E
   }
   if (result.data.NODE_ENV === "production" && result.data.DATABASE_URL === undefined) {
     throw new EnvError(["DATABASE_URL: is required when NODE_ENV is production"]);
+  }
+  if (result.data.SITE_INDEXING && result.data.SITE_URL === undefined) {
+    throw new EnvError(["SITE_URL: is required when SITE_INDEXING is on"]);
   }
   return Object.freeze(result.data);
 }

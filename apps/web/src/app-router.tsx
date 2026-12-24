@@ -131,7 +131,7 @@ const routes = [
 ];
 
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({
+  const router = createRouter({
     routeTree: rootRoute.addChildren(routes),
     scrollRestoration: true,
     // A page's code still loading, or failing to load or render: never a blank screen.
@@ -141,6 +141,12 @@ export function createAppRouter(history?: RouterHistory) {
     ),
     ...(history ? { history } : {}),
   });
+  // The server's <head> titles the first page (ADR-0050); a page opened in the
+  // app gets the site name, so the tab never names the page left behind.
+  router.subscribe("onResolved", (event) => {
+    if (event.fromLocation !== undefined && event.pathChanged) document.title = "Threat Intel";
+  });
+  return router;
 }
 
 declare module "@tanstack/react-router" {
