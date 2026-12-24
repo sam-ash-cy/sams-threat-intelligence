@@ -36,7 +36,7 @@ test("Sources are grouped by the data they give, with their route and unknown te
     expect(region.getAllByRole("listitem")).toHaveLength(1);
   }
   expect(app.getByText(/Route: Keyed API/)).toBeTruthy();
-  expect(app.getAllByText(/Licence: unknown/)).toHaveLength(3);
+  expect(app.getAllByText(/Licence: not recorded/)).toHaveLength(3);
   expect(app.getByRole("heading", { name: "Coverage" })).toBeTruthy();
   expect(app.queryByRole("searchbox", { name: "Filter Sources" })).toBeNull();
 });
@@ -52,6 +52,7 @@ test("with more than 20 Sources, a filter narrows the directory", async () => {
   typeInto(box, "example20");
   const list = within(app.getByRole("region", { name: "Feeds (Bulletins)" }));
   expect(list.getAllByRole("listitem")).toHaveLength(1);
+  expect(app.getByText("Sources matching the filter: 1").getAttribute("role")).toBe("status");
   typeInto(box, "nothing like it");
   expect(app.getByText("No Source matches “nothing like it”.")).toBeTruthy();
 });

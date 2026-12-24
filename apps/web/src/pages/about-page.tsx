@@ -92,6 +92,10 @@ function SourceDirectory({ sources }: { sources: readonly Source[] }) {
           onChange={(event) => setFilter(event.target.value)}
         />
       )}
+      {/* Always mounted, so a screen reader hears the count change (WCAG 4.1.3). */}
+      <p role="status" className="sr-only">
+        {wanted && `Sources matching the filter: ${shown.length}`}
+      </p>
       {shown.length === 0 && <EmptyState>No Source matches “{filter.trim()}”.</EmptyState>}
       {GROUPS.map(({ title, has }) => {
         const members = shown.filter(has);
@@ -111,7 +115,7 @@ function SourceDirectory({ sources }: { sources: readonly Source[] }) {
   );
 }
 
-/** One Source: only what our own definition and its Syncs say; what we do not know reads "unknown". */
+/** One Source: only what our own definition and its Syncs say; what we do not know is said so. */
 function SourceEntry({ source: s }: { source: Source }) {
   const terms = s.terms;
   if (terms === null) return null;
@@ -135,7 +139,7 @@ function SourceEntry({ source: s }: { source: Source }) {
       <p>{terms.credit}</p>
       <p className="text-text-secondary">
         <ExternalLink href={s.attribution?.termsUrl ?? ""}>Terms of use</ExternalLink> · Licence:{" "}
-        {s.attribution?.licence ?? "unknown"}
+        {s.attribution?.licence ?? "not recorded, see the terms"}
       </p>
       <p className="text-text-secondary text-xs">
         Terms: {terms.review === "reviewed" ? "reviewed" : "needs review"} on {terms.reviewedAt} ·

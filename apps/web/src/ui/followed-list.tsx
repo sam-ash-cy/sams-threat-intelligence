@@ -65,21 +65,22 @@ function FollowedEntry({
   onUnfollow: (slug: string) => void;
 }) {
   const label = untracked ? (
-    <span className="min-w-0 break-all text-text-secondary text-xs">
+    <span className="min-w-0 wrap-anywhere text-text-secondary text-xs">
       <span className="font-mono">{slug}</span> (no longer tracked)
     </span>
   ) : (
     <Link
       to={kind === "vendors" ? "/vendors/$slug" : "/products/$slug"}
       params={{ slug }}
-      className={`inline-flex min-h-target min-w-0 items-center break-all text-xs ${name ? "" : "font-mono"}`}
+      className={`inline-flex min-h-target min-w-0 items-center wrap-anywhere text-xs ${name ? "" : "font-mono"}`}
     >
       {name ?? slug}
     </Link>
   );
   const remove = (
     <IconButton
-      label={`Unfollow ${name ?? slug}`}
+      // A Vendor and a Product can share a name (Wazuh), so the Vendor's button says which.
+      label={`Unfollow ${kind === "vendors" ? "Vendor " : ""}${name ?? slug}`}
       onClick={() => onUnfollow(slug)}
       className="size-target shrink-0 text-text-secondary"
     >

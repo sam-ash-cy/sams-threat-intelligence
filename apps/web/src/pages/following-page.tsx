@@ -43,8 +43,12 @@ export function FollowingPage() {
   const vendorNameOf = new Map(vendors.data?.items.map((v) => [v.slug, v.name]));
   // Only a slug we asked about and did not get back is known to have left the Catalog.
   const untracked = (slug: string) =>
-    names.data !== undefined && firstSlugs.includes(slug) && !nameOf.has(slug);
-  const untrackedVendor = (slug: string) => vendors.data !== undefined && !vendorNameOf.has(slug);
+    names.data !== undefined &&
+    !names.isPlaceholderData &&
+    firstSlugs.includes(slug) &&
+    !nameOf.has(slug);
+  const untrackedVendor = (slug: string) =>
+    vendors.data !== undefined && !vendors.isPlaceholderData && !vendorNameOf.has(slug);
   const total = slugs.length + followed.vendors.length;
   const [message, setMessage] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -78,32 +82,29 @@ export function FollowingPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Following"
-        actions={
-          <div className="flex gap-2">
-            <Button onClick={download}>Export</Button>
-            <Button onClick={() => fileInput.current?.click()}>Import</Button>
-            <input
-              ref={fileInput}
-              type="file"
-              accept="application/json,.json"
-              aria-label="Following file to import"
-              className="hidden"
-              onChange={(event) => {
-                void upload(event.target.files?.[0]);
-                // So picking the same file again imports it again.
-                event.target.value = "";
-              }}
-            />
-          </div>
-        }
-      >
+      <PageHeader title="Following">
         <p className="text-text-secondary">
           Your list is kept in this browser only, with no account. Export it to keep a copy or move
           it to another browser. Following a Vendor covers every Product it has, also ones added
           later.
         </p>
+        {/* Under the text, not beside it: beside it, the text is squeezed on phones. */}
+        <div className="flex gap-2">
+          <Button onClick={download}>Export</Button>
+          <Button onClick={() => fileInput.current?.click()}>Import</Button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            aria-label="Following file to import"
+            className="hidden"
+            onChange={(event) => {
+              void upload(event.target.files?.[0]);
+              // So picking the same file again imports it again.
+              event.target.value = "";
+            }}
+          />
+        </div>
         {message && <p role="status">{message}</p>}
       </PageHeader>
       {names.isError && !names.data && (

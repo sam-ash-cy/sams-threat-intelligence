@@ -49,6 +49,15 @@ describe("Following", () => {
     expect(app.queryByRole("button", { name: "Unfollow PHP" })).toBeNull();
   });
 
+  test("names stay while the changed list is asked for again", async () => {
+    followProduct("php");
+    followProduct("wordpress");
+    const app = renderAppAt("/following", api);
+    await app.findByRole("link", { name: "PHP" });
+    act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow wordpress" })));
+    expect(app.getByRole("link", { name: "PHP" })).toBeTruthy();
+  });
+
   test("shows followed Products by name, and marks one no longer in the Catalog", async () => {
     followProduct("php");
     followProduct("gone-now");
@@ -71,7 +80,7 @@ describe("Following", () => {
     expect(app.requests).toContain("/api/advisories?product=php&vendor=microsoft");
     expect(app.requests).toContain("/api/stats?product=php&vendor=microsoft");
     expect(app.requests.filter((r) => r.startsWith("/api/advisories"))).toHaveLength(1);
-    act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow Microsoft" })));
+    act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow Vendor Microsoft" })));
     expect(app.queryByRole("link", { name: "Microsoft" })).toBeNull();
   });
 
