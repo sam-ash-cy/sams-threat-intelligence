@@ -1,26 +1,61 @@
-import type { ProductPageResponse } from "@sti/core";
+import { FIX_FIRST_MAX_LIMIT, type ProductPageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useProduct } from "../api/api-queries.ts";
+import { useState } from "react";
+import { useFixFirst, useProduct } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { Button } from "../ui/button.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
-import { LifecycleTab } from "../ui/lifecycle-tab.tsx";
+import { LifecycleSummary, RecentReleases } from "../ui/lifecycle-summary.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
+import { ProductFixesList } from "../ui/product-fixes-list.tsx";
+import { ProductStats } from "../ui/product-stats.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/products/$slug");
 
-/** `/products/:slug`: one Product with Advisories, Fix this first (ADR-0047), Bulletins, Lifecycle (ADR-0045) and Coverage tabs (ADR-0016). */
+/** Fix this first sits above the tabs, so it shows the top of each list until asked for more. */
+const FIX_FIRST_SHOWN = 10;
+
+function FixFirstSection({ product: p }: { product: ProductPageResponse }) {
+  const [limit, setLimit] = useState(FIX_FIRST_SHOWN);
+  const params = new URLSearchParams({ product: p.slug, limit: String(limit) });
+  // The same query FixFirstList runs, so it is read once; a full list may have more.
+  const { data } = useFixFirst(params);
+  const full = data !== undefined && (data.items.length >= limit || data.possible.length >= limit);
+  return (
+    <PageSection title="Fix this first">
+      <FixFirstList params={params} empty={`No Advisories for ${p.name} yet.`} />
+      {full &&
+        (limit < FIX_FIRST_MAX_LIMIT ? (
+          <Button className="w-full bg-surface" onClick={() => setLimit(FIX_FIRST_MAX_LIMIT)}>
+            Show up to {FIX_FIRST_MAX_LIMIT}
+          </Button>
+        ) : (
+          <p className="text-text-secondary">
+            The top {FIX_FIRST_MAX_LIMIT} of each list. The Advisories tab lists every one.
+          </p>
+        ))}
+    </PageSection>
+  );
+}
+
+/**
+ * `/products/:slug` in ADR-0059's order: identity, latest version and
+ * support (ADR-0045) and Fix this first (ADR-0047) always shown, then tabs
+ * for Advisories with their counts, Fixes, Releases and Bulletins, and
+ * Coverage (ADR-0034).
+ */
 export function ProductPage() {
   const { slug } = route.useParams();
   const product = useProduct(slug);
@@ -88,41 +123,48 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
           ))}
         </ul>
       </PageHeader>
+      <LifecycleSummary product={p} />
+      <FixFirstSection product={p} />
       <PageTabs
         tabs={[
           { id: "advisories", label: "Advisories" },
-          { id: "fix-first", label: "Fix this first" },
-          { id: "bulletins", label: "Bulletins" },
-          { id: "lifecycle", label: "Lifecycle" },
+          { id: "fixes", label: "Fixes" },
+          { id: "bulletins", label: "Releases and Bulletins" },
           { id: "coverage", label: "Coverage" },
         ]}
         current={tab}
       />
       {tab === "advisories" && (
-        <FilteredAdvisoryList
-          filters={filters}
-          onChange={(next) => navigate({ search: { ...next, tab } })}
-          params={advisoryListParams({ ...filters, product: undefined }, { products: [p.slug] })}
-          empty={`No Advisories for ${p.name} match these filters.`}
-        />
+        <div className="space-y-4">
+          <ProductStats stats={p.stats} />
+          <FilteredAdvisoryList
+            filters={filters}
+            onChange={(next) => navigate({ search: { ...next, tab } })}
+            params={advisoryListParams({ ...filters, product: undefined }, { products: [p.slug] })}
+            empty={`No Advisories for ${p.name} match these filters.`}
+          />
+        </div>
       )}
-      {tab === "fix-first" && (
-        <FixFirstList
-          params={new URLSearchParams({ product: p.slug })}
-          empty={`No Advisories for ${p.name} yet.`}
-        />
-      )}
+      {tab === "fixes" && <ProductFixesList slug={p.slug} name={p.name} />}
       {tab === "bulletins" && (
-        <BulletinList
-          params={new URLSearchParams({ product: p.slug })}
-          empty={
-            p.feeds.length > 0
-              ? `No Bulletins from ${p.name}'s feeds yet.`
-              : `${p.name} has no feeds in the Catalog.`
-          }
-        />
+        <div className="space-y-4">
+          {p.releases.length > 0 && (
+            <PageSection title="Recent releases">
+              <RecentReleases product={p} />
+            </PageSection>
+          )}
+          <PageSection title="Bulletins">
+            <BulletinList
+              params={new URLSearchParams({ product: p.slug })}
+              empty={
+                p.feeds.length > 0
+                  ? `No Bulletins from ${p.name}'s feeds yet.`
+                  : `${p.name} has no feeds in the Catalog.`
+              }
+            />
+          </PageSection>
+        </div>
       )}
-      {tab === "lifecycle" && <LifecycleTab product={p} />}
       {tab === "coverage" && <CoverageTab product={p} />}
     </div>
   );

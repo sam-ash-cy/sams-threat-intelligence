@@ -18,6 +18,8 @@ import {
   fixFirstQuerySchema,
   fixFirstResponseSchema,
   isSourceBehind,
+  productFixesQuerySchema,
+  productFixesResponseSchema,
   productListQuerySchema,
   productListResponseSchema,
   productPageResponseSchema,
@@ -45,6 +47,7 @@ import {
   readCategoryList,
   readCategoryPage,
   readFixFirstList,
+  readProductFixes,
   readProductList,
   readProductPage,
   readSourceHealth,
@@ -176,6 +179,23 @@ export function createApiRoutes(
     const lifecycleSource =
       page.lifecycle.length === 0 && page.releases.length === 0 ? null : { name, homepage, notice };
     return c.json(productPageResponseSchema.encode({ ...page, coverage, lifecycleSource }));
+  });
+
+  api.get("/products/:slug/fixes", async (c) => {
+    const attributionFor = await readAttributions(db);
+    const page = await readProductFixes(
+      db,
+      readParam(c, "slug", slugSchema),
+      readQuery(c, productFixesQuerySchema),
+      { readers, nameOf: (id) => attributionFor(id)?.name ?? id },
+    );
+    if (page === null) return notFound(c);
+    return c.json(
+      productFixesResponseSchema.encode({
+        items: page.items,
+        nextCursor: page.next === null ? null : encodePageCursor(page.next),
+      }),
+    );
   });
 
   api.get("/vendors", async (c) => {

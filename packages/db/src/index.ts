@@ -15,6 +15,7 @@ export * from "./catalog/load-catalog-into-db.ts";
 export * from "./catalog/read-catalog-file.ts";
 export * from "./catalog/read-catalog-from-db.ts";
 export * from "./catalog/read-catalog-pages.ts";
+export * from "./catalog/read-product-fixes.ts";
 export * from "./catalog/search-catalog-and-advisories.ts";
 export * from "./claim-pglite-data-dir.ts";
 export * from "./open-db.ts";
