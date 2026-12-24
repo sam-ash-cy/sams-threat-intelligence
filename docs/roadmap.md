@@ -62,17 +62,17 @@ Steps 4 to 6 can run in parallel.
 ## Phase 3: Product intelligence and Fix this first
 
 8. **Fix this first** per Product, per Category and over the Following list [0047].
-   - **8a. Filter Categories (follow-up PR, after C1):** rank Categories of kind `advisory-filter` by adding the compiled filter to the Fix this first query.
-   - **8b. "Fixed in … (OSV)" reason (follow-up):** once fixed-version data from OSV is stored per Advisory.
+   - **8a. Filter Categories (follow-up PR, after C1):** rank Categories of kind `advisory-filter` by adding the compiled filter to the Fix this first query. Done: the filter's Advisories Matched to some Product in the Catalog rank, with a Fix this first tab on the Category page.
+   - **8b. "Fixed in … (OSV)" reason (follow-up):** once fixed-version data from OSV is stored per Advisory. Done: read from the OSV ranges already stored in `advisories.affected` (ADR-0045), only for the Matched Products' packages, up to three versions, then "and N more".
    - **8c. "Exploited before a fix" label (follow-up, Wave F):** the zero-day label set by an Admin with a vendor or CISA link [0047].
-   - **8d. Speed check (follow-up):** time the list on a large Category; the EPSS lookup runs once for every Advisory in scope.
+   - **8d. Speed check (follow-up):** time the list on a large Category; the EPSS lookup runs once for every Advisory in scope. Done: on Postgres 17 with 300,000 Advisories, a 600-Product Category (158,000 Advisories in scope) took 5.2 s; EPSS now comes from a lateral join, which Postgres no longer runs twice per row, and it takes 2.3 s; one Product 0.4 s to 0.14 s. `/api/fix-first` reads each scope at most once a minute and shares it. JIT added about 5 s more on large lists, so I2 should turn `jit` off (ADR-0055). Numbers are in the PR.
 9. **endoflife.date** lifecycle and the `endoflife-date` Identifier kind [0045].
 10. **Generic CSAF adapter** (Cisco, Siemens, CISA ICS) and **MSRC** [0046].
 
 - **10a. Cisco (follow-up):** Cisco's `provider-metadata.json` answers 403 to non-browser clients and its openVuln API needs an OAuth client; add it once the owner registers an API client.
 - **10b. Vendor fixes on the Advisory page (follow-up, with 11):** show the stored CSAF and MSRC remediations (vendor fix, workaround, mitigation) per Product, not only as Patch links.
-- **10c. CSAF signatures (follow-up):** check each document's OpenPGP signature against the provider's published keys.
-- **10d. CISA ICS Coverage (follow-up):** choose which CPE vendors CISA ICS counts as covering [0062].
+- **10c. CSAF signatures (follow-up):** check each document's OpenPGP signature against the provider's published keys. Done: keys pinned in `csaf-signing-keys.ts`; unsigned or failing documents are skipped, and a Sync where none verifies fails, as after a key change.
+- **10d. CISA ICS Coverage (follow-up):** choose which CPE vendors CISA ICS counts as covering [0062]. Done: none, since its documents carry no CPEs (ADR-0062); revisit when they do.
 
 11. **Product page rework:** status, fixes, lifecycle, per-Product stats (per year, severity, share Exploited).
 
