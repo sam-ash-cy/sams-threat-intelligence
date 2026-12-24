@@ -81,6 +81,34 @@ export const productPageResponseSchema = productLinkSchema.extend({
   /** RSS or Atom feeds whose posts become this Product's Bulletins. */
   feeds: z.array(z.string()),
   /**
+   * Release cycles with their support dates (ADR-0045), newest first.
+   * `supportUntil` and `eol`: a date, `yes` (ended), `no` (not ended) or null
+   * (not tracked). Version strings are Source text.
+   */
+  lifecycle: z.array(
+    z.object({
+      cycle: z.string(),
+      releasedOn: z.string().nullable(),
+      latestVersion: z.string().nullable(),
+      latestOn: z.string().nullable(),
+      supportUntil: z.string().nullable(),
+      eol: z.string().nullable(),
+      lts: z.boolean(),
+    }),
+  ),
+  /** The newest releases a Source states, at most 10 (ADR-0045). */
+  releases: z.array(
+    z.object({
+      version: z.string(),
+      releasedOn: z.string().nullable(),
+      url: z.string().nullable(),
+    }),
+  ),
+  /** Who said the lifecycle and releases, from our own attribution (ADR-0043); null without data. */
+  lifecycleSource: z
+    .object({ name: z.string(), homepage: z.string(), notice: z.string().nullable() })
+    .nullable(),
+  /**
    * Coverage (ADR-0034): each Source that can report on this Product, from
    * our own Source definitions, with its health. Empty or none working means
    * the Product is not covered.

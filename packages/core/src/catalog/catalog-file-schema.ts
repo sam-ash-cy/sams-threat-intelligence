@@ -23,6 +23,8 @@ const wordpressSlug = z
   .regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/, "must be a WordPress.org slug such as 'elementor'")
   .max(200);
 
+const ENDOFLIFE_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 const nameForCve = text(200).refine((v) => normaliseName(v) !== "", {
   message: "must contain letters or digits",
 });
@@ -55,6 +57,13 @@ const identifierValueSchemas = {
   "cve-name": z
     .strictObject({ vendor: nameForCve, product: nameForCve })
     .transform((v): Identifier[] => [{ kind: "cve-name", vendor: v.vendor, product: v.product }]),
+  "endoflife-date": z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(ENDOFLIFE_NAME_PATTERN, "must be a product name on endoflife.date such as 'nodejs'")
+    .max(100)
+    .transform((product): Identifier[] => [{ kind: "endoflife-date", product }]),
   keywords: z
     .array(
       text(100).refine((v) => normaliseName(v) !== "", {

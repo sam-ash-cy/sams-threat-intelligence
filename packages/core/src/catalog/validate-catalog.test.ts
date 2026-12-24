@@ -138,7 +138,7 @@ describe("parseCatalog: errors point at the bad entry", () => {
 
   test("unknown Identifier kind", () => {
     expect(problems({ products: [{ name: "PHP", identifiers: [{ cpee: "x" }] }] })).toEqual([
-      'products[0] "PHP" > identifiers[0] > cpee: unknown Identifier kind; expected one of package, cpe, wordpress-plugin, wordpress-theme, github-repo, cve-name, keywords',
+      'products[0] "PHP" > identifiers[0] > cpee: unknown Identifier kind; expected one of package, cpe, wordpress-plugin, wordpress-theme, github-repo, cve-name, endoflife-date, keywords',
     ]);
   });
 

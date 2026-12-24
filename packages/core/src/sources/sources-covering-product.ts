@@ -1,3 +1,4 @@
+import { replacesKeywords } from "../domain/identifier.ts";
 import { feedSourceId } from "./adapters/product-feeds/product-feed-source.ts";
 import type { Source } from "./source.ts";
 
@@ -23,7 +24,7 @@ export function sourcesCoveringProduct<S extends Pick<Source, "id" | "matchesOn"
   },
   sources: readonly S[],
 ): CoveringSource<S>[] {
-  const onlyKeywords = product.identifiers.every((i) => i.kind === "keyword");
+  const onlyKeywords = !product.identifiers.some((i) => replacesKeywords(i.kind));
   const used = product.identifiers.filter((i) => onlyKeywords || i.kind !== "keyword");
   const feedById = new Map(product.feeds.map((url) => [feedSourceId(url), url]));
   const covering: CoveringSource<S>[] = [];

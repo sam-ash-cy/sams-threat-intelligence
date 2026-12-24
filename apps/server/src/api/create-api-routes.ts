@@ -11,6 +11,7 @@ import {
   categoryPageResponseSchema,
   createProductFeedSource,
   encodePageCursor,
+  endoflifeDateSource,
   fixFirstQuerySchema,
   fixFirstResponseSchema,
   isSourceBehind,
@@ -165,7 +166,10 @@ export function createApiRoutes(
         lastError: h?.lastError ?? null,
       };
     });
-    return c.json(productPageResponseSchema.encode({ ...page, coverage }));
+    const { name, homepage, notice = null } = endoflifeDateSource.attribution;
+    const lifecycleSource =
+      page.lifecycle.length === 0 && page.releases.length === 0 ? null : { name, homepage, notice };
+    return c.json(productPageResponseSchema.encode({ ...page, coverage, lifecycleSource }));
   });
 
   api.get("/vendors", async (c) => {

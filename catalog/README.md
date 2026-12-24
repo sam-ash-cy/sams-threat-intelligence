@@ -17,6 +17,7 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `wordpress-plugin` / `wordpress-theme`: exact. Wordfence, and the reference links in CVE records.
 - `github-repo`: exact. Repository security advisories and releases.
 - `cve-name: { vendor, product }`: name tier. Must equal the names in CVE records after normalising.
+- `endoflife-date`: the Product's name on [endoflife.date](https://endoflife.date), such as `nodejs`. Lifecycle and release data only (ADR-0045); it finds no Advisories and leaves keyword matching on.
 - `keywords`: last resort, shown only as possible matches.
 
 `feeds` lists the RSS/Atom feeds owned by a Product; their posts become Bulletins (ADR-0012).

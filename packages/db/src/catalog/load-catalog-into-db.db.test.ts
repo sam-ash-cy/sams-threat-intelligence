@@ -91,7 +91,7 @@ describe("loading the starter catalog", () => {
       "Laravel",
       "Drupal",
     ]);
-    expect(rows.identifiers).toHaveLength(10);
+    expect(rows.identifiers).toHaveLength(14);
     expect(rows.feeds).toHaveLength(4);
     expect(rows.links).toHaveLength(5);
   });

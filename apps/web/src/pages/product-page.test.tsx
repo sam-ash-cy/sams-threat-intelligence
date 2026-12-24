@@ -23,6 +23,32 @@ const api = {
     categories: [{ slug: "languages", name: "Languages" }],
     identifiers: [{ kind: "cpe", label: "cpe:2.3:a:php:php" }],
     feeds: ["https://www.php.net/feed.atom"],
+    lifecycle: [
+      {
+        cycle: "8.5",
+        releasedOn: "2025-11-20",
+        latestVersion: "8.5.14",
+        latestOn: "2026-12-17",
+        supportUntil: "2999-12-31",
+        eol: "no",
+        lts: false,
+      },
+      {
+        cycle: "7.4",
+        releasedOn: "2019-11-28",
+        latestVersion: "7.4.33",
+        latestOn: null,
+        supportUntil: null,
+        eol: "2022-11-28",
+        lts: false,
+      },
+    ],
+    releases: [{ version: "8.5.14", releasedOn: "2026-12-17", url: "https://www.php.net/8.5.14" }],
+    lifecycleSource: {
+      name: "endoflife.date",
+      homepage: "https://endoflife.date/",
+      notice: "Dates from endoflife.date.",
+    },
     coverage: [
       {
         sourceId: "nvd",
@@ -95,6 +121,18 @@ describe("Product page", () => {
     }
   });
 
+  test("the Lifecycle tab shows each cycle's support dates, releases and their Source", async () => {
+    const app = renderAppAt("/products/php?tab=lifecycle", api);
+    const old = await app.findByRole("rowheader", { name: /7\.4/ });
+    expect(old.textContent).toContain("End of life");
+    expect(old.closest("tr")?.textContent).toContain("Ended 2022-11-28");
+    expect(app.getByRole("rowheader", { name: /8\.5/ }).textContent).not.toContain("End of life");
+    expect(app.getByRole("link", { name: /8\.5\.14/ }).getAttribute("href")).toBe(
+      "https://www.php.net/8.5.14",
+    );
+    expect(app.getByText("Dates from endoflife.date.", { exact: false })).toBeTruthy();
+  });
+
   test("the Coverage tab lists the Sources that cover this Product, with their health", async () => {
     const app = renderAppAt("/products/php?tab=coverage", api);
     expect(await app.findByRole("columnheader", { name: "Matches on" })).toBeTruthy();
@@ -116,6 +154,9 @@ describe("Product page", () => {
         categories: [],
         identifiers: [],
         feeds: [],
+        lifecycle: [],
+        releases: [],
+        lifecycleSource: null,
         coverage: [],
       }),
     });
@@ -123,6 +164,38 @@ describe("Product page", () => {
       await app.findByText("PHP is not covered: no Source can match its Identifiers."),
     ).toBeTruthy();
     expect(app.queryByRole("table")).toBeNull();
+  });
+
+  test("the Lifecycle tab says why a Product has no lifecycle data", async () => {
+    const app = renderAppAt("/products/php?tab=lifecycle", {
+      ...api,
+      "/api/products/php": {
+        ...api["/api/products/php"],
+        lifecycle: [],
+        releases: [],
+        lifecycleSource: null,
+      },
+    });
+    expect(
+      await app.findByText("PHP has no endoflife.date Identifier in the Catalog."),
+    ).toBeTruthy();
+  });
+
+  test("a working endoflife.date does not count as cover: it reports no Advisories", async () => {
+    const php = api["/api/products/php"];
+    const app = renderAppAt("/products/php?tab=coverage", {
+      ...api,
+      "/api/products/php": {
+        ...php,
+        coverage: [
+          ...php.coverage,
+          { ...php.coverage[0], sourceId: "endoflife-date", status: "working", lastError: null },
+        ],
+      },
+    });
+    expect(
+      await app.findByText("PHP is not covered: none of its Sources is working."),
+    ).toBeTruthy();
   });
 
   test("a slug the API refuses as invalid also shows Not found, not a retry", async () => {

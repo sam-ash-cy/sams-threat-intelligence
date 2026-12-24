@@ -34,6 +34,7 @@ import {
   type StoredRecordCounts,
   storeBulletinsFromFeedRecords,
   storeEpssScores,
+  storeLifecyclesFromRecords,
   storeSourceRecords,
 } from "@sti/db";
 import { DEFAULT_SYNC_SETTINGS, type SyncSettings } from "./sync-settings.ts";
@@ -274,6 +275,8 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     await flush();
     // A feed's items are also Bulletins of the Product that lists it (ADR-0012).
     if (source.route === "feed") await storeBulletinsFromFeedRecords(db, source.id);
+    // Also after a 304, so a newly added Identifier gets its stored data.
+    if (source.builds === "lifecycles") await storeLifecyclesFromRecords(db, source.id);
 
     const saved = await recordSyncSuccess(db, {
       sourceId: source.id,

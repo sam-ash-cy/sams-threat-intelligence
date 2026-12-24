@@ -126,6 +126,11 @@ export interface Source {
    * the runner keeps only the latest per CVE in `epss_scores` (ADR-0044).
    */
   readonly stores?: "epss-scores";
+  /**
+   * Set when the Source's records are endoflife.date products: after a Sync the
+   * runner rebuilds their lifecycle rows (ADR-0045).
+   */
+  readonly builds?: "lifecycles";
   /** How often the schedule runs this Source. Defaults to the server's setting. */
   readonly syncIntervalMinutes?: number;
   /**

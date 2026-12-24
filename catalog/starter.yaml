@@ -40,6 +40,7 @@ products:
       - github-repo: php/php-src
       - cve-name: { vendor: "PHP Group", product: "PHP" }
       - cpe: "cpe:2.3:a:php:php"
+      - endoflife-date: php
     feeds:
       - https://www.php.net/releases/feed.php
 
@@ -48,6 +49,7 @@ products:
     categories: [CMS]
     identifiers:
       - cpe: "cpe:2.3:a:wordpress:wordpress"
+      - endoflife-date: wordpress
       # cve-name to be added from the first WordPress core CVE record we see
     feeds:
       - https://wordpress.org/news/category/security/feed/
@@ -64,6 +66,7 @@ products:
     identifiers:
       - package: { ecosystem: Packagist, name: laravel/framework }
       - github-repo: laravel/framework
+      - endoflife-date: laravel
     feeds:
       - https://github.com/laravel/framework/releases.atom
 
@@ -74,5 +77,6 @@ products:
       - package: { ecosystem: Packagist, name: drupal/core }
       - cve-name: { vendor: "Drupal", product: "Drupal core" }
       - cpe: "cpe:2.3:a:drupal:drupal"
+      - endoflife-date: drupal
     feeds:
       - https://classic.drupal.org/security/rss.xml
