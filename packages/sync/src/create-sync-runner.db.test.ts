@@ -656,6 +656,18 @@ describe("keeping the lease during a long Sync", () => {
   });
 });
 
+test("a Source whose turn comes after the stop is not started and keeps its state", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const { runner, calls } = runnerFor({});
+  const queued: Source = { ...exampleSource, id: "queued" };
+  expect(await runner.runSources([queued], { signal: controller.signal })).toEqual([
+    { sourceId: "queued", result: "not-started" },
+  ]);
+  expect(calls).toHaveLength(0);
+  expect(await cursorRow("queued")).toBeUndefined();
+});
+
 describe("a streamed response when the Sync is stopped", () => {
   test("a stop that arrives with the headers cancels the body at once", async () => {
     const controller = new AbortController();
