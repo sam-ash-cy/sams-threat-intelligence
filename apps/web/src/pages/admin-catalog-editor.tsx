@@ -14,6 +14,7 @@ import { controlBox } from "../ui/control-style.ts";
 import { PageSection } from "../ui/page-section.tsx";
 import { Select } from "../ui/select.tsx";
 import { TextInput } from "../ui/text-input.tsx";
+import type { CatalogDraft } from "./admin-suggestions.tsx";
 
 type Kind = "products" | "categories";
 
@@ -23,18 +24,31 @@ type Kind = "products" | "categories";
  * type (ADR-0041), and saves through the `catalog:load` checks. Leave the
  * text blank and type a new entry to add one. Delete removes the entry named
  * by kind and slug; a Category with child Categories or Products is refused.
+ * An accepted Suggestion's `draft` opens its Product, or a new one's YAML.
  */
-export function AdminCatalogEditor({ csrfToken }: { csrfToken: string }) {
+export function AdminCatalogEditor({
+  csrfToken,
+  draft,
+}: {
+  csrfToken: string;
+  draft?: CatalogDraft | undefined;
+}) {
   const client = useQueryClient();
   const [kind, setKind] = useState<Kind>("products");
-  const [slug, setSlug] = useState("");
-  const [yaml, setYaml] = useState("");
+  const [slug, setSlug] = useState(draft !== undefined && "slug" in draft ? draft.slug : "");
+  const [yaml, setYaml] = useState(draft !== undefined && "yaml" in draft ? draft.yaml : "");
   const [preview, setPreview] = useState<AdminCatalogPreviewResponse | null>(null);
 
   const open = useMutation({
     mutationFn: () => readCatalogEntryYaml(kind, slug.trim()),
     onSuccess: (text) => setYaml(text),
   });
+  // An accepted Suggestion for a tracked Product opens it at once; the parent remounts per draft.
+  const openDraft = draft !== undefined && "slug" in draft;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, on mount
+  useEffect(() => {
+    if (openDraft) open.mutate();
+  }, []);
   const save = useMutation({
     mutationFn: () => saveCatalogEdit(csrfToken, yaml),
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),

@@ -7,6 +7,8 @@ import {
   adminPossibleMatchListSchema,
   adminSourceListSchema,
   adminSourceSkipListSchema,
+  adminSuggestionDecisionRequestSchema,
+  adminSuggestionListSchema,
   adminSyncStartSchema,
   adminZeroDayLabelListSchema,
   adminZeroDayLabelRemoveRequestSchema,
@@ -16,12 +18,14 @@ import {
 import {
   type Database,
   decidePossibleMatch,
+  decideSuggestion,
   readAdminAudit,
   readAllSourceSkips,
   readMatchDecisions,
   readMergeConflicts,
   readPossibleMatches,
   readSourceHealth,
+  readWaitingSuggestions,
   readZeroDayLabels,
   recordAdminAudit,
   recordAdminAuditOutcome,
@@ -53,6 +57,8 @@ export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
  *   GET  /review/zero-days        every zero-day label
  *   POST /review/zero-days        { advisoryDisplayId, proofUrl, statedBy, statedOn }
  *   POST /review/zero-days/remove { advisoryDisplayId }
+ *   GET  /review/suggestions    Visitors' Suggestions waiting, oldest first
+ *   POST /review/suggestions    { id, decision: accepted | rejected }
  *   GET  /sources               each Source's health, with `failingSince` and its terms
  *   POST /sources/:id/sync      starts a Sync, answers { result } at once
  *   GET  /audit                 the latest Admin writes
@@ -109,6 +115,17 @@ export function addAdminReviewRoutes(
     if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
     const removed = await removeZeroDayLabel(db, body.data.advisoryDisplayId, new Date(clock()));
     return removed ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
+  });
+
+  admin.get("/review/suggestions", async (c) =>
+    c.json(adminSuggestionListSchema.encode({ items: await readWaitingSuggestions(db) })),
+  );
+
+  admin.post("/review/suggestions", async (c) => {
+    const body = adminSuggestionDecisionRequestSchema.safeParse(await readJson(c.req.raw));
+    if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+    const decided = await decideSuggestion(db, { ...body.data, now: new Date(clock()) });
+    return decided ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
   });
 
   admin.get("/sources", async (c) => {

@@ -1,0 +1,114 @@
+import { type SuggestionKind, type SuggestionRequest, slugify } from "@sti/core";
+import { and, asc, count, eq, isNull, or, sql } from "drizzle-orm";
+import type { Database } from "../open-db.ts";
+import { products, suggestions } from "../schema.ts";
+import { recordAdminAudit } from "./admin-audit-store.ts";
+
+/**
+ * Visitor Suggestions and the Admin's decisions on them (ADR-0015, ADR-0065).
+ * Saving keeps only the form's fields; each decision is one `admin_audit` row.
+ */
+
+/**
+ * Most Suggestions waiting at once, so a flood cannot fill the database; past
+ * it new ones are refused until the Admin works through the queue.
+ */
+export const MAX_WAITING_SUGGESTIONS = 500;
+
+export type SaveSuggestionResult =
+  | { result: "received" }
+  | { result: "already-tracked"; productSlug: string }
+  | { result: "queue-full" };
+
+/**
+ * Queues a Suggestion. A new Product whose name or slug is already in the
+ * Catalog is not queued: the answer links to it instead (ADR-0016).
+ */
+export async function saveSuggestion(
+  db: Database,
+  suggestion: Omit<SuggestionRequest, "website">,
+  now: Date,
+): Promise<SaveSuggestionResult> {
+  if (suggestion.kind === "product") {
+    const [tracked] = await db
+      .select({ slug: products.slug })
+      .from(products)
+      .where(
+        or(
+          eq(products.slug, slugify(suggestion.productName)),
+          sql`lower(${products.name}) = lower(${suggestion.productName})`,
+        ),
+      )
+      .limit(1);
+    if (tracked !== undefined) return { result: "already-tracked", productSlug: tracked.slug };
+  }
+  const [waiting] = await db
+    .select({ n: count() })
+    .from(suggestions)
+    .where(isNull(suggestions.decision));
+  if ((waiting?.n ?? 0) >= MAX_WAITING_SUGGESTIONS) return { result: "queue-full" };
+  await db.insert(suggestions).values({
+    kind: suggestion.kind,
+    productName: suggestion.productName,
+    productSlug: suggestion.kind === "product" ? null : (suggestion.productSlug ?? null),
+    details: suggestion.details,
+    suggestedAt: now,
+  });
+  return { result: "received" };
+}
+
+/** The Suggestions waiting for the Admin, oldest first. */
+export async function readWaitingSuggestions(db: Database): Promise<
+  {
+    id: number;
+    kind: SuggestionKind;
+    productName: string;
+    productSlug: string | null;
+    details: string;
+    suggestedAt: Date;
+  }[]
+> {
+  const rows = await db
+    .select({
+      id: suggestions.id,
+      kind: suggestions.kind,
+      productName: suggestions.productName,
+      productSlug: suggestions.productSlug,
+      details: suggestions.details,
+      suggestedAt: suggestions.suggestedAt,
+    })
+    .from(suggestions)
+    .where(isNull(suggestions.decision))
+    .orderBy(asc(suggestions.suggestedAt), asc(suggestions.id))
+    .limit(MAX_WAITING_SUGGESTIONS);
+  // The column's check constraint allows only these kinds.
+  return rows.map((r) => ({ ...r, kind: r.kind as SuggestionKind }));
+}
+
+/**
+ * Accepts or rejects a waiting Suggestion, with its audit row. Accepting only
+ * records the decision: the Admin then saves the change in the Catalog editor,
+ * through the `catalog:load` checks. False when none is waiting with that ID.
+ */
+export async function decideSuggestion(
+  db: Database,
+  { id, decision, now }: { id: number; decision: "accepted" | "rejected"; now: Date },
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [decided] = await tx
+      .update(suggestions)
+      .set({ decision, decidedAt: now })
+      .where(and(eq(suggestions.id, id), isNull(suggestions.decision)))
+      .returning({ kind: suggestions.kind, productSlug: suggestions.productSlug });
+    if (decided === undefined) return false;
+    // Our own values only: the Visitor's free text stays out of the audit log.
+    await recordAdminAudit(tx, {
+      at: now,
+      action: "suggestion.decide",
+      target: `suggestion ${id}`,
+      before: { kind: decided.kind, productSlug: decided.productSlug, decision: null },
+      after: { decision },
+    });
+    return true;
+  });
+}

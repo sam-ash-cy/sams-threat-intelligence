@@ -859,3 +859,33 @@ export const adminAudit = pgTable(
   },
   (t) => [index("admin_audit_at_idx").on(t.at.desc())],
 );
+
+/**
+ * A Visitor's Suggestion (ADR-0015, ADR-0065), waiting for the Admin until
+ * `decision` is set. Only what the form asks for: never an IP address, email
+ * or anything else about who sent it.
+ */
+export const suggestions = pgTable(
+  "suggestions",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    /** `product`, `identifier`, `feed` or `correction`. */
+    kind: text("kind").notNull(),
+    productName: text("product_name").notNull(),
+    /** The tracked Product an Identifier, feed or correction is for. */
+    productSlug: text("product_slug"),
+    details: text("details").notNull(),
+    suggestedAt: tsz("suggested_at").notNull().defaultNow(),
+    /** Null while waiting, then `accepted` or `rejected`. */
+    decision: text("decision"),
+    decidedAt: tsz("decided_at"),
+  },
+  (t) => [
+    check(
+      "suggestions_kind_check",
+      sql`kind IN ('product', 'identifier', 'feed', 'correction')`,
+    ),
+    check("suggestions_decision_check", sql`decision IN ('accepted', 'rejected')`),
+    index("suggestions_waiting_idx").on(t.suggestedAt).where(sql`decision IS NULL`),
+  ],
+);
