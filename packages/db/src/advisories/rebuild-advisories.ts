@@ -1,5 +1,6 @@
 import { type AdvisoryDraftReader, matchAdvisoryToProducts, mergeAdvisoryDrafts } from "@sti/core";
 import { and, eq, inArray, isNotNull, notExists, sql } from "drizzle-orm";
+import { applyMatchDecisions } from "../admin/match-decisions-store.ts";
 import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { advisories, aliases, mergeConflicts, sourceRecords } from "../schema.ts";
@@ -18,7 +19,8 @@ import { type SavedAdvisoryCounts, saveMergedAdvisories } from "./save-merged-ad
  *      and every record related to them by an Alias or an Advisory;
  *   2. read each as a checked draft, and merge them by Alias (pure, in
  *      `@sti/core`), Exploited only for CVEs in the latest KEV catalog list;
- *   3. match each of those Advisories to the Catalog's Products;
+ *   3. match each of those Advisories to the Catalog's Products, applying the
+ *      Admin's decisions on possible Matches (`match_decisions`, ADR-0051);
  *   4. write only the differences, and mark the records merged;
  *
  * until no record is pending. Then Advisories no record of a Source with a
@@ -154,7 +156,7 @@ async function rebuildOneBatch(
   });
 
   const index = await readCatalogMatchIndex(db);
-  const wanted: WantedMatch[] = [];
+  const matched: WantedMatch[] = [];
   for (const advisory of merged.advisories) {
     const advisoryId = saved.idByDisplayId.get(advisory.displayId) as number;
     const matches = matchAdvisoryToProducts(
@@ -166,8 +168,11 @@ async function rebuildOneBatch(
       },
       index,
     );
-    for (const m of matches) wanted.push({ advisoryId, ...m });
+    for (const m of matches) matched.push({ advisoryId, ...m });
   }
+  // The Admin's confirmed and rejected possible Matches survive every rebuild (ADR-0051).
+  const displayIdById = new Map([...saved.idByDisplayId].map(([displayId, id]) => [id, displayId]));
+  const wanted = await applyMatchDecisions(db, matched, (id) => displayIdById.get(id));
   // Frozen Advisories (linked to an unreadable record) keep their Matches as they are.
   const frozen = read.frozenAdvisoryIds;
   const matches = await saveMatches(

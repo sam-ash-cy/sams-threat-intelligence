@@ -13,6 +13,7 @@ import {
   saveAdminSession,
   useLiveAdminSession,
 } from "@sti/db";
+import type { ServerSyncs } from "@sti/sync";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
@@ -23,6 +24,7 @@ import {
   type RateLimitSettings,
   rateLimitKey,
 } from "../api/limit-requests-per-ip.ts";
+import { addAdminReviewRoutes } from "./add-admin-review-routes.ts";
 import { checkAdminPassword } from "./check-admin-password.ts";
 import { lockOutFailedLogins } from "./lock-out-failed-logins.ts";
 
@@ -31,6 +33,8 @@ export interface AdminSettings {
   readonly passwordHash?: Secret | undefined;
   /** Send the cookie only over https. Turn off only for a plain-http host that is not localhost. */
   readonly cookieSecure?: boolean;
+  /** The server's Syncs, for "Sync now" (ADR-0063); unset, every Source answers 404. */
+  readonly syncs?: Pick<ServerSyncs, "syncSourceNow"> | undefined;
 }
 
 /** A session ends after 30 minutes unused, or 8 hours after login (ADR-0022). */
@@ -45,7 +49,7 @@ export const ADMIN_LOGINS_PER_MINUTE = 10;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const SAFE_METHOD = /^(GET|HEAD)$/;
 
-type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken: string } } };
+export type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken: string } } };
 
 /**
  * The Admin API under `/api/admin` (ADR-0015, ADR-0022, ADR-0051):
@@ -53,10 +57,11 @@ type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken: string
  *   POST /login    { password } → sets the session cookie, answers { csrfToken }
  *   GET  /session  { csrfToken } while signed in, else 401
  *   POST /logout   deletes the session
+ *   ...            the review queue, Sources and audit log, in add-admin-review-routes.ts
  *
  * Every route after the guard below is Admin-only: it needs a live session,
  * and a state-changing one also needs the session's CSRF token in the
- * `x-csrf-token` header. Wave F2's editors add their routes after it.
+ * `x-csrf-token` header.
  */
 export function createAdminRoutes(
   db: Database,
@@ -169,6 +174,8 @@ export function createAdminRoutes(
     console.info("Admin signed out");
     return c.body(null, 204);
   });
+
+  addAdminReviewRoutes(admin, db, settings.syncs, clock);
 
   // Unknown Admin paths are a 404 for the signed-in Admin, a 401 for anyone else.
   admin.all("*", (c) => apiErrorResponse(c, 404, "not-found"));

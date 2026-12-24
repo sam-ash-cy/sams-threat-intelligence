@@ -13,6 +13,8 @@ export interface SourceHealth {
   readonly lastSuccessAt: Date | null;
   /** The runner's own short summary; never raw upstream text (ADR-0022). */
   readonly lastError: string | null;
+  /** When the current run of failures began; null while working (ADR-0051). */
+  readonly failingSince: Date | null;
   readonly syncing: boolean;
 }
 
@@ -25,6 +27,7 @@ export async function readSourceHealth(db: Database, now = new Date()): Promise<
       lastAttemptAt: syncCursors.lastAttemptAt,
       lastSuccessAt: syncCursors.lastSuccessAt,
       lastError: syncCursors.lastError,
+      failingSince: syncCursors.failingSince,
       lockedUntil: syncCursors.lockedUntil,
     })
     .from(sources)

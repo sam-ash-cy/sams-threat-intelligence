@@ -1,0 +1,223 @@
+import { afterAll, beforeEach, expect, test } from "bun:test";
+import { Secret } from "@sti/core";
+import {
+  acquireSyncLease,
+  loadCatalog,
+  rebuildAdvisories,
+  registerSource,
+  storeSourceRecords,
+} from "@sti/db";
+import { createTestDb } from "@sti/db/testing";
+import type { SyncOutcome } from "@sti/sync";
+import {
+  aCatalog,
+  aProduct,
+  fixtureAdvisoryDraftReaders,
+  keyword,
+  readAdvisoryFixture,
+} from "@sti/testing";
+import { sql } from "drizzle-orm";
+import { createApp } from "../create-app.ts";
+import { SYNC_NOW_PER_SESSION_PER_HOUR } from "./add-admin-review-routes.ts";
+
+const handle = await createTestDb();
+const db = handle.db;
+afterAll(() => handle.close());
+
+const PASSWORD = "correct horse battery staple";
+const passwordHash = new Secret(await Bun.password.hash(PASSWORD, "argon2id"));
+const NOW = new Date("2026-12-19T12:00:00Z");
+const CVE = "CVE-2026-10003";
+
+let time = NOW.getTime();
+let finishSync: (outcome: SyncOutcome) => void = () => {};
+const started: string[] = [];
+const syncs = {
+  async syncSourceNow(sourceId: string) {
+    if (sourceId === "unknown") return undefined;
+    started.push(sourceId);
+    return { done: new Promise<SyncOutcome>((resolve) => (finishSync = resolve)) };
+  },
+};
+
+beforeEach(async () => {
+  await db.execute(
+    sql`TRUNCATE admin_sessions, admin_audit, match_decisions, sources, advisories, products, categories RESTART IDENTITY CASCADE`,
+  );
+  time = NOW.getTime();
+  started.length = 0;
+});
+
+const app = () =>
+  createApp(db, {
+    websiteDir: "/nonexistent",
+    admin: { passwordHash, syncs },
+    rateLimit: { requestsPerMinute: 1000, now: () => time },
+  });
+
+/** Signs in; returns a request function that sends the cookie and, for writes, the CSRF token. */
+async function signIn(site = app()) {
+  const res = await site.request("/api/admin/login", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ password: PASSWORD }),
+  });
+  const cookie = res.headers.get("set-cookie")?.split(";")[0] ?? "";
+  const { csrfToken } = (await res.json()) as { csrfToken: string };
+  return (path: string, body?: unknown) =>
+    site.request(`/api/admin${path}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        cookie,
+        "x-csrf-token": csrfToken,
+        ...(body === undefined ? {} : { "content-type": "application/json" }),
+      },
+      ...(body === undefined || body === null ? {} : { body: JSON.stringify(body) }),
+    });
+}
+
+const auditRows = async (admin: Awaited<ReturnType<typeof signIn>>) =>
+  ((await (await admin("/audit")).json()) as { items: unknown[] }).items;
+
+test("every review route is Admin-only, and writes need the CSRF token", async () => {
+  const site = app();
+  for (const path of ["/review/matches", "/sources", "/audit"]) {
+    expect((await site.request(`/api/admin${path}`)).status).toBe(401);
+  }
+  const admin = await signIn(site);
+  const sources = await admin("/sources");
+  expect(sources.status).toBe(200);
+  expect(sources.headers.get("cache-control")).toBe("no-store");
+  const signedOut = await site.request("/api/admin/sources/osv/sync", { method: "POST" });
+  expect(signedOut.status).toBe(401);
+});
+
+test("the Admin confirms a possible Match from the review queue, and it is audited", async () => {
+  await loadCatalog(
+    db,
+    aCatalog()
+      .withProduct(
+        aProduct().named("Page builders").withIdentifier(keyword("cross-site scripting")),
+      )
+      .build(),
+  );
+  const payload = await readAdvisoryFixture(`cve-list-${CVE}.json`);
+  await registerSource(db, { id: "cve-list", route: "aggregator" });
+  await storeSourceRecords(
+    db,
+    "cve-list",
+    [{ externalId: CVE, payload, payloadJson: JSON.stringify(payload), modifiedAt: null }],
+    NOW,
+  );
+  await rebuildAdvisories(db, { readers: fixtureAdvisoryDraftReaders, now: NOW });
+
+  const admin = await signIn();
+  const queue = (await (await admin("/review/matches")).json()) as { items: unknown[] };
+  expect(queue.items).toMatchObject([{ advisoryDisplayId: CVE, productSlug: "page-builders" }]);
+
+  const decision = { advisoryDisplayId: CVE, productSlug: "page-builders", decision: "confirmed" };
+  expect((await admin("/review/matches", { ...decision, extra: 1 })).status).toBe(400);
+  expect((await admin("/review/matches", decision)).status).toBe(204);
+  expect((await admin("/review/matches", decision)).status).toBe(404);
+  expect(((await (await admin("/review/matches")).json()) as { items: unknown[] }).items).toEqual(
+    [],
+  );
+  expect(await auditRows(admin)).toEqual([
+    {
+      id: 1,
+      at: NOW.toISOString(),
+      action: "match.decide",
+      target: `${CVE} page-builders`,
+      before: { tier: "possible" },
+      after: { decision: "confirmed" },
+    },
+  ]);
+});
+
+test("Sync now starts at once, logs the outcome later, and is rate-limited", async () => {
+  await registerSource(db, { id: "osv", route: "aggregator" });
+  await registerSource(db, { id: "nvd", route: "keyed" });
+  const admin = await signIn();
+
+  const press = await admin("/sources/osv/sync", null);
+  expect(await press.json()).toEqual({ result: "started" });
+  expect(started).toEqual(["osv"]);
+  expect(await auditRows(admin)).toMatchObject([
+    { action: "source.sync", target: "osv", after: { result: "started" } },
+  ]);
+  finishSync({
+    sourceId: "osv",
+    result: "succeeded",
+    records: { inserted: 1, updated: 0, unchanged: 0 },
+    requests: 1,
+  });
+  await Bun.sleep(50);
+  expect(await auditRows(admin)).toMatchObject([{ after: { result: "succeeded" } }]);
+
+  // A second press within the minute fetches nothing.
+  const again = await admin("/sources/osv/sync", null);
+  expect(again.status).toBe(429);
+  expect(started).toEqual(["osv"]);
+
+  // A Sync already holding the lease: answered, logged, nothing started.
+  await acquireSyncLease(db, "nvd", "scheduled", NOW, 60_000);
+  expect(await (await admin("/sources/nvd/sync", null)).json()).toEqual({
+    result: "already-running",
+  });
+  expect(started).toEqual(["osv"]);
+
+  expect((await admin("/sources/unknown/sync", null)).status).toBe(404);
+  // A feed Source's ID holds slashes; the page sends it encoded.
+  const feed = await admin(
+    `/sources/${encodeURIComponent("feed:www.php.net/feed.atom")}/sync`,
+    null,
+  );
+  expect(await feed.json()).toEqual({ result: "started" });
+  expect(started).toEqual(["osv", "feed:www.php.net/feed.atom"]);
+  expect((await admin("/sources/not%20an%20id/sync", null)).status).toBe(400);
+
+  // The minute passed: the same Source may start again.
+  time += 61_000;
+  expect(await (await admin("/sources/osv/sync", null)).json()).toEqual({ result: "started" });
+});
+
+test("presses sent together start one Sync of a Source", async () => {
+  await registerSource(db, { id: "osv", route: "aggregator" });
+  const admin = await signIn();
+  const answers = await Promise.all([
+    admin("/sources/osv/sync", null),
+    admin("/sources/osv/sync", null),
+  ]);
+  expect(answers.map((r) => r.status).sort()).toEqual([200, 429]);
+  expect(started).toEqual(["osv"]);
+});
+
+test("Sync now caps the presses of one session", async () => {
+  const admin = await signIn();
+  for (let i = 0; i < SYNC_NOW_PER_SESSION_PER_HOUR; i += 1) {
+    await registerSource(db, { id: `s${i}`, route: "aggregator" });
+    expect((await admin(`/sources/s${i}/sync`, null)).status).toBe(200);
+  }
+  expect((await admin("/sources/s0b/sync", null)).status).toBe(429);
+});
+
+test("Sources show when their failures began", async () => {
+  await registerSource(db, { id: "osv", route: "aggregator" });
+  await db.execute(
+    sql`UPDATE sync_cursors SET status = 'failing', failing_since = ${NOW.toISOString()}::timestamptz`,
+  );
+  const admin = await signIn();
+  const body = (await (await admin("/sources")).json()) as { items: unknown[] };
+  expect(body.items).toEqual([
+    {
+      id: "osv",
+      route: "aggregator",
+      status: "failing",
+      lastAttemptAt: null,
+      lastSuccessAt: null,
+      lastError: null,
+      failingSince: NOW.toISOString(),
+      syncing: false,
+    },
+  ]);
+});
