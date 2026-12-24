@@ -707,7 +707,10 @@ export const threatProfileAliases = pgTable(
 /**
  * A relation between two threat profiles, such as an actor that `uses` a
  * technique, with who says so: `reported` when the Source states it,
- * `assessed` for the Admin's own curated statement (ADR-0052).
+ * `assessed` for the Admin's own curated statement, with its reason
+ * (ADR-0052). An assessed row's `source_id` is the `from` profile's Source:
+ * it says where the profile is filed, not that the Source states the relation.
+ * Rebuilds replace only `reported` rows.
  */
 export const threatRelations = pgTable(
   "threat_relations",
@@ -723,11 +726,14 @@ export const threatRelations = pgTable(
       .notNull()
       .references(() => sources.id, { onDelete: "cascade" }),
     claim: text("claim", { enum: THREAT_RELATION_CLAIMS }).notNull(),
+    /** The Admin's reason, plain text shown escaped; set exactly when `assessed`. */
+    reason: text("reason"),
   },
   (t) => [
-    primaryKey({ columns: [t.fromId, t.toId, t.type, t.sourceId] }),
+    primaryKey({ columns: [t.fromId, t.toId, t.type, t.sourceId, t.claim] }),
     index("threat_relations_to_idx").on(t.toId),
     check("threat_relations_claim_check", oneOf("claim", THREAT_RELATION_CLAIMS)),
+    check("threat_relations_reason_check", sql`(claim = 'assessed') = (reason IS NOT NULL)`),
   ],
 );
 
@@ -762,6 +768,37 @@ export const bulletins = pgTable(
     index("bulletins_source_published_idx").on(t.sourceId, t.publishedAt.desc().nullsLast()),
     // The search's words in a title (ADR-0048). Queries must repeat this expression.
     index("bulletins_title_search_idx").using("gin", sql`to_tsvector('english', ${t.title})`),
+  ],
+);
+
+/**
+ * The Admin's decision on a threat profile mentioned by an Advisory or a
+ * Bulletin (ADR-0052): only `confirmed` links show on the profile page, and a
+ * decided mention leaves the review queue. The Advisory is keyed by its
+ * display ID, which survives rebuilds (as in `match_decisions`); profiles and
+ * Bulletins keep their row IDs across Syncs.
+ */
+export const threatProfileLinks = pgTable(
+  "threat_profile_links",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    profileId: integer("profile_id")
+      .notNull()
+      .references(() => threatProfiles.id, { onDelete: "cascade" }),
+    advisoryDisplayId: text("advisory_display_id"),
+    bulletinId: integer("bulletin_id").references(() => bulletins.id, { onDelete: "cascade" }),
+    decision: text("decision", { enum: MATCH_DECISIONS }).notNull(),
+    decidedAt: tsz("decided_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("threat_profile_links_advisory_uq").on(t.profileId, t.advisoryDisplayId),
+    uniqueIndex("threat_profile_links_bulletin_uq").on(t.profileId, t.bulletinId),
+    index("threat_profile_links_bulletin_idx").on(t.bulletinId),
+    check("threat_profile_links_decision_check", oneOf("decision", MATCH_DECISIONS)),
+    check(
+      "threat_profile_links_target_check",
+      sql`num_nonnulls(advisory_display_id, bulletin_id) = 1`,
+    ),
   ],
 );
 

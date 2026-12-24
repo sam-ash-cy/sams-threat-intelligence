@@ -27,6 +27,7 @@ import {
 } from "../api/limit-requests-per-ip.ts";
 import { addAdminCatalogRoutes } from "./add-admin-catalog-routes.ts";
 import { addAdminReviewRoutes } from "./add-admin-review-routes.ts";
+import { addAdminThreatRoutes } from "./add-admin-threat-routes.ts";
 import { checkAdminPassword } from "./check-admin-password.ts";
 import { lockOutFailedLogins } from "./lock-out-failed-logins.ts";
 
@@ -182,6 +183,7 @@ export function createAdminRoutes(
   });
 
   addAdminReviewRoutes(admin, db, settings.syncs, clock);
+  addAdminThreatRoutes(admin, db, clock);
   addAdminCatalogRoutes(admin, db, clock);
 
   // Unknown Admin paths are a 404 for the signed-in Admin, a 401 for anyone else.
