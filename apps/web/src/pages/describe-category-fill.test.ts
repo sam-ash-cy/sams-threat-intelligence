@@ -1,12 +1,17 @@
 import { expect, test } from "bun:test";
 import type { CategoryKind } from "@sti/core";
-import { describeCategoryCount, describeCategoryFill } from "./describe-category-fill.ts";
+import {
+  describeCategoryCount,
+  describeCategoryFill,
+  isOnlyAGroup,
+} from "./describe-category-fill.ts";
 
 test("a card counts what its kind holds, else the Categories in it", () => {
-  const none = { totalProductCount: 0, advisoryCount: null, linkCount: 0 };
+  const none = { productCount: 0, totalProductCount: 0, advisoryCount: null, linkCount: 0 };
   const count = (kind: CategoryKind, has: Partial<typeof none> | object, children = 0) =>
     describeCategoryCount({ kind, ...none, ...has }, children);
   expect(count("products", { totalProductCount: 1 }, 2)).toBe("1 Product");
+  expect(count("products", { productCount: 3, totalProductCount: 10 }, 1)).toBe("3 Products");
   expect(count("advisory-filter", { advisoryCount: 3 })).toBe("3 Advisories");
   expect(count("directory", { linkCount: 2 })).toBe("2 official links");
   expect(count("feed", {}, 1)).toBe("1 Category");
@@ -28,4 +33,17 @@ test("a filter Category's fill gives its rule and count", () => {
   expect(filtered(null, null)).toBe(
     "Advisories that pass a saved filter. This Category has no filter yet.",
   );
+});
+
+test("an official link does not turn a section back into empty tabs", () => {
+  const section = (kind: CategoryKind) =>
+    isOnlyAGroup({
+      kind,
+      filterRule: null,
+      children: [{}],
+      products: [],
+      links: [{}],
+    } as unknown as Parameters<typeof isOnlyAGroup>[0]);
+  expect(section("products")).toBe(true);
+  expect(section("directory")).toBe(false);
 });

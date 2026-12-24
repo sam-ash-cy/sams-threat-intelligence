@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 import { useCategories } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
+import { shownProductCount } from "../pages/describe-category-fill.ts";
 import { IconButton } from "./icon-button.tsx";
 import { ErrorState } from "./page-states.tsx";
 
@@ -51,8 +52,8 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
       className={linkClass}
     >
       <span>{c.name}</span>
-      {c.kind === "products" && c.totalProductCount > 0 && (
-        <span className="text-text-secondary tabular-nums">{c.totalProductCount}</span>
+      {c.kind === "products" && shownProductCount(c) > 0 && (
+        <span className="text-text-secondary tabular-nums">{shownProductCount(c)}</span>
       )}
     </Link>
   );

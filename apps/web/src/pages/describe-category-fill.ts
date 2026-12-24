@@ -12,18 +12,26 @@ export const CATEGORY_KIND_LABELS: Record<CategoryKind, string> = {
 };
 
 /**
+ * The Products its page lists; for one with none of its own, those in the
+ * Categories under it.
+ */
+export const shownProductCount = (c: { productCount: number; totalProductCount: number }) =>
+  c.productCount || c.totalProductCount;
+
+/**
  * The real count a card shows for its kind (ADR-0059), or how many Categories it
  * holds when it has nothing of its own to count; null when there is neither.
  */
 export function describeCategoryCount(
   category: Pick<
     CategoryListResponse["items"][number],
-    "kind" | "totalProductCount" | "advisoryCount" | "linkCount"
+    "kind" | "productCount" | "totalProductCount" | "advisoryCount" | "linkCount"
   >,
   childCount: number,
 ): string | null {
-  const { kind, totalProductCount, advisoryCount, linkCount } = category;
-  if (kind === "products" && totalProductCount > 0) return plural(totalProductCount, "Product");
+  const { kind, advisoryCount, linkCount } = category;
+  const products = shownProductCount(category);
+  if (kind === "products" && products > 0) return plural(products, "Product");
   if (kind === "advisory-filter" && advisoryCount !== null) return advisories(advisoryCount);
   // shortcut: feed cards count nothing until the API counts a Category's Bulletins (ADR-0042).
   if (kind === "directory" && linkCount > 0) return plural(linkCount, "official link");
@@ -38,7 +46,8 @@ export function isOnlyAGroup(category: CategoryPageResponse): boolean {
     category.children.length > 0 &&
     category.products.length === 0 &&
     category.filterRule === null &&
-    category.links.length === 0
+    // A directory's links are its own content; other kinds show links apart from the main list.
+    (category.kind !== "directory" || category.links.length === 0)
   );
 }
 

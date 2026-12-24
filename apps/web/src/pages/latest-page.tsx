@@ -14,8 +14,7 @@ export function LatestPage() {
       <AdvisoryFeedView
         filters={filters}
         tab={tab}
-        // A search shows its results straight away, without the overview above them.
-        overview={filters.q ? undefined : <LatestOverview />}
+        overview={<LatestOverview searching={filters.q !== undefined} />}
         onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
       />
     </>

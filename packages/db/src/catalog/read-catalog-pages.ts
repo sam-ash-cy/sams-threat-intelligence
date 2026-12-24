@@ -51,7 +51,11 @@ const labelIdentifier = <K extends Identifier["kind"]>(row: { kind: K; data: unk
  * Every active Category with its kind, active parents, text and counts, by name
  * (ADR-0029, ADR-0039, ADR-0059).
  */
-export async function readCategoryList(db: Database): Promise<CategoryListResponse> {
+export async function readCategoryList(
+  db: Database,
+  /** How a filter's Advisories are counted; the API passes one that shares recent counts. */
+  countPassing = (filter: AdvisoryFilter) => countAdvisories(db, filter),
+): Promise<CategoryListResponse> {
   const [rows, parentRows, productRows] = await Promise.all([
     db
       .select({
@@ -103,7 +107,7 @@ export async function readCategoryList(db: Database): Promise<CategoryListRespon
       rows.map(async (c) => {
         const top = hasSections ? c.section : !parentsOf.has(c.slug);
         const filter = top && c.kind === "advisory-filter" ? c.filter : null;
-        return [c.slug, filter === null ? null : await countAdvisories(db, filter)] as const;
+        return [c.slug, filter === null ? null : await countPassing(filter)] as const;
       }),
     ),
   );
@@ -121,7 +125,7 @@ export async function readCategoryList(db: Database): Promise<CategoryListRespon
 }
 
 /** How many Advisories pass a filter, by the same condition the Advisory list uses (ADR-0041). */
-async function countAdvisories(db: Database, filter: AdvisoryFilter): Promise<number> {
+export async function countAdvisories(db: Database, filter: AdvisoryFilter): Promise<number> {
   const [row] = await db
     .select({ n: count() })
     .from(advisories)

@@ -65,10 +65,36 @@ describe("Latest", () => {
     }
   });
 
+  test("Fix this first asks about at most 200 followed Products", async () => {
+    const slugs = Array.from({ length: 201 }, (_, i) => `p${i + 100}`);
+    for (const slug of slugs) followProduct(slug);
+    try {
+      const app = renderAppAt("/", api);
+      await app.findByText(/the first 200 Products you Follow/);
+      const request = app.requests.find((r) => r.startsWith("/api/fix-first")) ?? "";
+      expect(new URL(request, "http://x").searchParams.get("product")?.split(",")).toHaveLength(
+        200,
+      );
+    } finally {
+      for (const slug of slugs) unfollowProduct(slug);
+    }
+  });
+
+  test("a search keeps the box and its focus", async () => {
+    const app = renderAppAt("/", api);
+    const box = await app.findByRole("searchbox", { name: "Search Advisories" });
+    box.focus();
+    fireEvent.change(box, { target: { value: "php" } });
+    fireEvent.submit(box.closest("form") as HTMLFormElement);
+    await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "php" }));
+    expect(document.activeElement).toBe(box);
+  });
+
   test("a search shows its results without the overview above them", async () => {
     const app = renderAppAt("/?q=php", api);
     await app.findByText("CVE-2026-00001");
     expect(app.queryByRole("heading", { name: "Fix this first" })).toBeNull();
+    expect(app.getByRole("searchbox", { name: "Search Advisories" })).toBeTruthy();
   });
 
   test("stat tiles show the last 7 days, the change and a 12-week sparkline", async () => {
