@@ -69,6 +69,76 @@ describe("Advisory page", () => {
     expect(card.textContent).toContain("Known ransomware use (CISA KEV)Known");
   });
 
+  test("lists each CWE's CAPEC attack patterns with MITRE links", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", api);
+    expect(await app.findByText("1 CAPEC attack pattern")).toBeTruthy();
+    expect(
+      app.getByRole("link", { name: "CAPEC-100 (opens in a new tab)" }).getAttribute("href"),
+    ).toBe("https://capec.mitre.org/data/definitions/100.html");
+    expect(app.getByText("Overflow Buffers")).toBeTruthy();
+  });
+
+  test("shows vendor fixes grouped by kind, with products and Source, only when there are some", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": advisoryPageWire({
+        remediations: [
+          {
+            sourceId: "nvd",
+            kind: "mitigation",
+            details: "Block port 80.",
+            url: null,
+            products: [],
+          },
+          {
+            sourceId: "nvd",
+            kind: "vendor-fix",
+            details: "Update to V2.0 <b>now</b>",
+            url: "https://vendor.test/fix",
+            products: ["Router A", "Router B", "Router C", "Router D"],
+          },
+        ],
+      }),
+    });
+    const panel = (await app.findByRole("heading", { name: "Vendor fixes" }))
+      .parentElement as HTMLElement;
+    const groups = [...panel.querySelectorAll("h3")].map((h) => h.textContent);
+    expect(groups).toEqual(["Vendor fix", "Mitigation"]);
+    expect(panel.textContent).toContain("Update to V2.0 <b>now</b>");
+    expect(panel.querySelector("b")).toBeNull();
+    expect(panel.textContent).toContain("For 4 products");
+    expect(panel.textContent).toContain("From NVD");
+    expect(
+      app.getByRole("link", { name: "https://vendor.test/fix (opens in a new tab)" }),
+    ).toBeTruthy();
+    app.unmount();
+    const none = renderAppAt("/advisories/CVE-2026-00001", api);
+    await none.findByRole("heading", { level: 1 });
+    expect(none.queryByRole("heading", { name: "Vendor fixes" })).toBeNull();
+  });
+
+  test("sections follow ADR-0059's order", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": advisoryPageWire({
+        remediations: [
+          { sourceId: "nvd", kind: "workaround", details: "Turn it off.", url: null, products: [] },
+        ],
+      }),
+    });
+    await app.findByRole("heading", { level: 1 });
+    expect(app.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Description",
+      "Affected Products and versions",
+      "Vendor fixes",
+      "Weaknesses and exploitation",
+      "Exploit prediction (EPSS)",
+      "References",
+      "Sources",
+      "Timeline",
+    ]);
+  });
+
   test("missing enrichment says no data, never zero", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", {
       ...api,

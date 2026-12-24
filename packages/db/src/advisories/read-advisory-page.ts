@@ -13,7 +13,7 @@ import {
   parseAlias,
   type SourceAttribution,
 } from "@sti/core";
-import { asc, desc, eq, or } from "drizzle-orm";
+import { arrayOverlaps, asc, desc, eq, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
@@ -21,6 +21,7 @@ import {
   advisorySsvc,
   advisoryWeaknesses,
   aliases,
+  capecEntries,
   cweEntries,
   epssScores,
   identifiers,
@@ -87,15 +88,35 @@ export async function readAdvisoryPage(
     db.select().from(advisorySsvc).where(eq(advisorySsvc.advisoryId, advisory.id)),
   ]);
   const ssvc = ssvcRows[0];
+  const cweIds = weaknessRows.map((w) => w.cweId);
+  const capecRows =
+    cweIds.length === 0
+      ? []
+      : await db
+          .select({ id: capecEntries.id, name: capecEntries.name, cweIds: capecEntries.cweIds })
+          .from(capecEntries)
+          .where(arrayOverlaps(capecEntries.cweIds, cweIds));
+  const byNumber = (a: string, b: string) =>
+    Number(a.slice(a.indexOf("-") + 1)) - Number(b.slice(b.indexOf("-") + 1));
+  capecRows.sort((a, b) => byNumber(a.id, b.id));
 
   const readers = new Map(sources.readers.map((r) => [r.sourceId, r]));
   const scores: AdvisoryPageResponse["scores"] = [];
+  const remediations: AdvisoryPageResponse["remediations"] = [];
+  const seenRemediations = new Set<string>();
   const referenceLists: AdvisoryReference[][] = [];
   for (const record of recordRows) {
     const draft = readDraft(readers.get(record.sourceId), record);
     if (draft === null) continue;
     for (const s of draft.scores) {
       scores.push({ sourceId: record.sourceId, ...s, fromCveRecord: s.fromCveRecord === true });
+    }
+    for (const r of draft.remediations ?? []) {
+      const remediation = { sourceId: record.sourceId, ...r, products: [...r.products] };
+      // A CVE in two MSRC months or two CSAF documents repeats the same fix.
+      const key = JSON.stringify(remediation);
+      if (!seenRemediations.has(key)) remediations.push(remediation);
+      seenRemediations.add(key);
     }
     // Shown as links, so only http(s): never `javascript:` or `data:` (ADR-0022).
     referenceLists.push(draft.references.filter((r) => /^https?:\/\//i.test(r.url)));
@@ -123,8 +144,11 @@ export async function readAdvisoryPage(
         name: w.name,
         sources: w.sources as string[],
         fromCisaAdp: w.fromCisaAdp,
+        attackPatterns: capecRows
+          .filter((c) => c.cweIds.includes(w.cweId))
+          .map((c) => ({ capecId: c.id, name: c.name })),
       }))
-      .sort((a, b) => Number(a.cweId.slice(4)) - Number(b.cweId.slice(4))),
+      .sort((a, b) => byNumber(a.cweId, b.cweId)),
     ssvc:
       ssvc === undefined
         ? null
@@ -145,6 +169,7 @@ export async function readAdvisoryPage(
     })),
     // Typed as the merge types them: the strongest type any Source gives (ADR-0033).
     references: mergeReferences(...referenceLists),
+    remediations,
     products: productRows.map((p) => ({
       slug: p.slug,
       name: p.name,

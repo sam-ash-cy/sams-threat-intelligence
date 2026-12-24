@@ -2633,7 +2633,8 @@ products:
     description: "Maven package: declarative HTTP clients."
     website: https://central.sonatype.com/artifact/org.springframework.cloud/spring-cloud-starter-openfeign
     identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-starter-openfeign" }
+      - package:
+          { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-starter-openfeign" }
 
   - name: "druid (Maven)"
     slug: maven-druid
@@ -2712,7 +2713,8 @@ products:
     description: "Maven package: an API gateway starter."
     website: https://central.sonatype.com/artifact/org.springframework.cloud/spring-cloud-starter-gateway
     identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-starter-gateway" }
+      - package:
+          { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-starter-gateway" }
 
   - name: "mariadb-java-client (Maven)"
     slug: maven-mariadb-java-client
@@ -2762,7 +2764,8 @@ products:
     description: "Maven package: functions on Spring."
     website: https://central.sonatype.com/artifact/org.springframework.cloud/spring-cloud-function-context
     identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-function-context" }
+      - package:
+          { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-function-context" }
 
   - name: "spring-data-commons (Maven)"
     slug: maven-spring-data-commons
@@ -2802,7 +2805,8 @@ products:
     description: "Maven package: integration patterns."
     website: https://central.sonatype.com/artifact/org.springframework.integration/spring-integration-core
     identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework.integration:spring-integration-core" }
+      - package:
+          { ecosystem: Maven, name: "org.springframework.integration:spring-integration-core" }
 
   - name: "spring-ldap-core (Maven)"
     slug: maven-spring-ldap-core
@@ -2818,7 +2822,8 @@ products:
     description: "Maven package: legacy OAuth 2 support."
     website: https://central.sonatype.com/artifact/org.springframework.security.oauth/spring-security-oauth2
     identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework.security.oauth:spring-security-oauth2" }
+      - package:
+          { ecosystem: Maven, name: "org.springframework.security.oauth:spring-security-oauth2" }
 
   - name: "spring-ws-core (Maven)"
     slug: maven-spring-ws-core
@@ -3035,7 +3040,11 @@ products:
     description: "Maven package: an Elasticsearch client."
     website: https://central.sonatype.com/artifact/org.elasticsearch.client/elasticsearch-rest-high-level-client
     identifiers:
-      - package: { ecosystem: Maven, name: "org.elasticsearch.client:elasticsearch-rest-high-level-client" }
+      - package:
+          {
+            ecosystem: Maven,
+            name: "org.elasticsearch.client:elasticsearch-rest-high-level-client",
+          }
 
   - name: "lucene-core (Maven)"
     slug: maven-lucene-core
@@ -3264,7 +3273,11 @@ products:
     description: "Maven package: HTML sanitising."
     website: https://central.sonatype.com/artifact/com.googlecode.owasp-java-html-sanitizer/owasp-java-html-sanitizer
     identifiers:
-      - package: { ecosystem: Maven, name: "com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer" }
+      - package:
+          {
+            ecosystem: Maven,
+            name: "com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer",
+          }
 
   - name: "esapi (Maven)"
     slug: maven-esapi
@@ -5968,7 +5981,8 @@ products:
     description: "Go package: HTTP telemetry."
     website: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp
     identifiers:
-      - package: { ecosystem: Go, name: "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" }
+      - package:
+          { ecosystem: Go, name: "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" }
 
   - name: "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc (Go)"
     slug: go-go-opentelemetry-io-contrib-instrumentation-google-golang-org-grpc-otelgrpc
@@ -5976,7 +5990,11 @@ products:
     description: "Go package: gRPC telemetry."
     website: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc
     identifiers:
-      - package: { ecosystem: Go, name: "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc" }
+      - package:
+          {
+            ecosystem: Go,
+            name: "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
+          }
 
   - name: "github.com/clbanning/mxj (Go)"
     slug: go-github-com-clbanning-mxj

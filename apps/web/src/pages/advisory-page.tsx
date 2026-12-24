@@ -11,6 +11,7 @@ import { PageHeader } from "../ui/page-header.tsx";
 import { EmptyState, QueryState, SkeletonPage, SkeletonRows } from "../ui/page-states.tsx";
 import { SectionHeading } from "../ui/section-heading.tsx";
 import { SeverityBadge } from "../ui/severity-badge.tsx";
+import { VendorFixPanel } from "../ui/vendor-fix-panel.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/advisories/$id");
@@ -49,6 +50,10 @@ const REFERENCE_GROUPS: readonly { type: ReferenceType; label: string }[] = [
   { type: "other", label: "Other" },
 ];
 
+/**
+ * The page in ADR-0059's order: summary, description, affected Products,
+ * vendor fixes, enrichment, references, Sources, timeline, raw records.
+ */
 function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
   const first = a.products[0];
   const timeline = [
@@ -59,6 +64,8 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
   ]
     .filter((e): e is { label: string; at: Date } => e.at !== null)
     .sort((x, y) => x.at.getTime() - y.at.getTime());
+  const sourceNames = new Map(a.sources.map((s) => [s.sourceId, s.attribution?.name]));
+  const sourceName = (id: string) => sourceNames.get(id) ?? id;
 
   return (
     <article className="space-y-4">
@@ -96,123 +103,126 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
         </div>
       </PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0 space-y-4">
-          <Card as="section">
-            <SectionHeading>Description</SectionHeading>
-            {/* Plain text from Sources; React escapes it (ADR-0022). */}
-            <p className="whitespace-pre-line">{a.description || "No description published."}</p>
-          </Card>
-          <Card as="section">
-            <SectionHeading>Affected versions (as published)</SectionHeading>
-            {a.affected.length === 0 && (
-              <p className="text-text-secondary">No version ranges published.</p>
-            )}
-            <ul className="space-y-2">
-              {a.affected.map((item) => (
-                <li key={`${item.sourceId} ${item.label}`}>
-                  <span className="font-mono">{item.label}</span>{" "}
-                  <span className="text-text-secondary">from {item.sourceId}</span>
-                  <pre className="mt-1 overflow-x-auto whitespace-pre-wrap font-mono text-xs">
-                    {JSON.stringify(item.versions, null, 1)}
-                  </pre>
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card as="section">
-            <SectionHeading>References</SectionHeading>
-            {a.references.length === 0 && (
-              <p className="text-text-secondary">No references published.</p>
-            )}
-            {REFERENCE_GROUPS.map(({ type, label }) => {
-              const links = a.references.filter((r) => r.type === type);
-              if (links.length === 0) return null;
-              return (
-                <div key={type} className="mb-3 last:mb-0">
-                  <SectionHeading level={3}>{label}</SectionHeading>
-                  <ul className="space-y-1">
-                    {links.map((r) => (
-                      <li key={r.url}>
-                        <ExternalLink href={r.url} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </Card>
-          <RawSourceRecords id={a.id} count={a.sources.length} />
-        </div>
-
-        <aside className="min-w-0 space-y-4">
-          <ExploitPrediction epss={a.epss} />
-          <Card as="section">
-            <SectionHeading>Affects</SectionHeading>
-            {a.products.length === 0 && (
-              <p className="text-text-secondary">No Product in the Catalog is matched.</p>
-            )}
-            <ul className="space-y-1">
-              {a.products.map((p) => (
-                <li key={p.slug}>
-                  <Link to="/products/$slug" params={{ slug: p.slug }} className="text-accent">
-                    {p.name}
-                  </Link>{" "}
-                  <span className="text-text-secondary">
-                    ({p.tier}
-                    {p.identifier ? `: ${p.identifier.label}` : ""})
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card as="section">
-            <SectionHeading>Sources</SectionHeading>
-            <ul className="space-y-2">
-              {a.sources.map((s) => (
-                <li key={`${s.sourceId} ${s.externalId}`}>
-                  {s.recordUrl ? (
-                    <ExternalLink href={s.recordUrl}>
-                      {s.attribution?.name ?? s.sourceId}
-                    </ExternalLink>
-                  ) : (
-                    <span>{s.attribution?.name ?? s.sourceId}</span>
-                  )}
-                  {s.attribution?.licence && (
-                    <span className="text-text-secondary">
-                      {" "}
-                      (
-                      <ExternalLink href={s.attribution.termsUrl}>
-                        {s.attribution.licence}
-                      </ExternalLink>
-                      )
-                    </span>
-                  )}
-                  {s.attribution?.notice && (
-                    <p className="text-text-secondary text-xs">{s.attribution.notice}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <EnrichmentCard advisory={a} />
-          <Card as="section">
-            <SectionHeading>Timeline</SectionHeading>
-            {timeline.length === 0 && <p className="text-text-secondary">No dates published.</p>}
-            <ol className="space-y-1">
-              {timeline.map((e) => (
-                <li key={e.label} className="flex justify-between gap-2">
-                  <span>{e.label}</span>
-                  <time dateTime={e.at.toISOString()} className="tabular-nums">
-                    {day(e.at)}
-                  </time>
-                </li>
-              ))}
-            </ol>
-          </Card>
-        </aside>
+      <Card as="section">
+        <SectionHeading>Description</SectionHeading>
+        {/* Plain text from Sources; React escapes it (ADR-0022). */}
+        <p className="whitespace-pre-line">{a.description || "No description published."}</p>
+      </Card>
+      <AffectedProducts advisory={a} />
+      <VendorFixPanel remediations={a.remediations} sourceName={sourceName} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <EnrichmentCard advisory={a} />
+        <ExploitPrediction epss={a.epss} />
       </div>
+      <Card as="section">
+        <SectionHeading>References</SectionHeading>
+        {a.references.length === 0 && (
+          <p className="text-text-secondary">No references published.</p>
+        )}
+        {REFERENCE_GROUPS.map(({ type, label }) => {
+          const links = a.references.filter((r) => r.type === type);
+          if (links.length === 0) return null;
+          return (
+            <div key={type} className="mb-3 last:mb-0">
+              <SectionHeading level={3}>{label}</SectionHeading>
+              <ul className="space-y-1">
+                {links.map((r) => (
+                  <li key={r.url}>
+                    <ExternalLink href={r.url} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card as="section">
+          <SectionHeading>Sources</SectionHeading>
+          <ul className="space-y-2">
+            {a.sources.map((s) => (
+              <li key={`${s.sourceId} ${s.externalId}`}>
+                {s.recordUrl ? (
+                  <ExternalLink href={s.recordUrl}>
+                    {s.attribution?.name ?? s.sourceId}
+                  </ExternalLink>
+                ) : (
+                  <span>{s.attribution?.name ?? s.sourceId}</span>
+                )}
+                {s.attribution?.licence && (
+                  <span className="text-text-secondary">
+                    {" "}
+                    (
+                    <ExternalLink href={s.attribution.termsUrl}>
+                      {s.attribution.licence}
+                    </ExternalLink>
+                    )
+                  </span>
+                )}
+                {s.attribution?.notice && (
+                  <p className="text-text-secondary text-xs">{s.attribution.notice}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card as="section">
+          <SectionHeading>Timeline</SectionHeading>
+          {timeline.length === 0 && <p className="text-text-secondary">No dates published.</p>}
+          <ol className="space-y-1">
+            {timeline.map((e) => (
+              <li key={e.label} className="flex justify-between gap-2">
+                <span>{e.label}</span>
+                <time dateTime={e.at.toISOString()} className="tabular-nums">
+                  {day(e.at)}
+                </time>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      </div>
+      <RawSourceRecords id={a.id} count={a.sources.length} />
     </article>
+  );
+}
+
+/** The matched Catalog Products, then the affected versions exactly as each Source published them. */
+function AffectedProducts({ advisory: a }: { advisory: AdvisoryPageResponse }) {
+  return (
+    <Card as="section">
+      <SectionHeading>Affected Products and versions</SectionHeading>
+      {a.products.length === 0 && (
+        <p className="text-text-secondary">No Product in the Catalog is matched.</p>
+      )}
+      <ul className="mb-3 space-y-1">
+        {a.products.map((p) => (
+          <li key={p.slug}>
+            <Link to="/products/$slug" params={{ slug: p.slug }} className="text-accent">
+              {p.name}
+            </Link>{" "}
+            <span className="text-text-secondary">
+              ({p.tier}
+              {p.identifier ? `: ${p.identifier.label}` : ""})
+            </span>
+          </li>
+        ))}
+      </ul>
+      <SectionHeading level={3}>Versions (as published)</SectionHeading>
+      {a.affected.length === 0 && (
+        <p className="text-text-secondary">No version ranges published.</p>
+      )}
+      <ul className="space-y-2">
+        {a.affected.map((item) => (
+          <li key={`${item.sourceId} ${item.label}`}>
+            <span className="font-mono">{item.label}</span>{" "}
+            <span className="text-text-secondary">from {item.sourceId}</span>
+            <pre className="mt-1 overflow-x-auto whitespace-pre-wrap font-mono text-xs">
+              {JSON.stringify(item.versions, null, 1)}
+            </pre>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
@@ -238,7 +248,8 @@ function ExploitPrediction({ epss }: { epss: AdvisoryPageResponse["epss"] }) {
           </p>
           <p>Percentile: {percent(epss.percentile)} of scored CVEs are at or below this.</p>
           <p className="text-text-secondary text-xs">
-            Scored {epss.scoreDate}, model {epss.modelVersion}. Source:{" "}
+            A model's estimate, not a fact from a Source. Scored {epss.scoreDate}, model{" "}
+            {epss.modelVersion}. Source:{" "}
             <ExternalLink href="https://www.first.org/epss/">FIRST EPSS</ExternalLink>
           </p>
         </>
@@ -277,6 +288,7 @@ function EnrichmentCard({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                       from{" "}
                       {[...w.sources, ...(w.fromCisaAdp ? ["CISA Vulnrichment"] : [])].join(", ")}
                     </span>
+                    <AttackPatterns patterns={w.attackPatterns} />
                   </li>
                 ))}
               </ul>
@@ -315,6 +327,34 @@ function EnrichmentCard({ advisory: a }: { advisory: AdvisoryPageResponse }) {
         )}
       </dl>
     </Card>
+  );
+}
+
+/** The CAPEC attack patterns MITRE relates to one CWE, folded: a broad CWE has dozens. */
+function AttackPatterns({
+  patterns,
+}: {
+  patterns: AdvisoryPageResponse["weaknesses"][number]["attackPatterns"];
+}) {
+  if (patterns.length === 0) return null;
+  return (
+    <details className="text-xs">
+      <summary className="cursor-pointer text-text-secondary">
+        {patterns.length} CAPEC attack {patterns.length === 1 ? "pattern" : "patterns"}
+      </summary>
+      <ul className="mt-1 space-y-1">
+        {patterns.map((c) => (
+          <li key={c.capecId}>
+            <ExternalLink
+              href={`https://capec.mitre.org/data/definitions/${c.capecId.slice(6)}.html`}
+            >
+              {c.capecId}
+            </ExternalLink>{" "}
+            {c.name}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

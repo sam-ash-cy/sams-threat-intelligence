@@ -3,6 +3,7 @@ import { SEVERITIES } from "../domain/advisory.ts";
 import { MATCH_TIERS } from "../domain/identifier.ts";
 import {
   CVSS_VERSIONS,
+  REMEDIATION_KINDS,
   SSVC_EXPLOITATION_VALUES,
   SSVC_TECHNICAL_IMPACT_VALUES,
 } from "../merge/advisory-draft.ts";
@@ -133,6 +134,8 @@ export const advisoryPageResponseSchema = z.object({
       name: z.string().nullable(),
       sources: z.array(z.string()),
       fromCisaAdp: z.boolean(),
+      /** CAPEC attack patterns that MITRE relates to this CWE, by number (ADR-0044). */
+      attackPatterns: z.array(z.object({ capecId: z.string(), name: z.string() })),
     }),
   ),
   /** CISA's SSVC decision from Vulnrichment; null when CISA gave none. Not KEV (ADR-0044). */
@@ -160,6 +163,17 @@ export const advisoryPageResponseSchema = z.object({
   affected: z.array(identifierLabelSchema.extend({ sourceId: z.string(), versions: z.unknown() })),
   /** Reference links from every Source, each once, typed as the merge types them (ADR-0033). */
   references: z.array(z.object({ url: z.string(), type: z.enum(REFERENCE_TYPES) })),
+  /** Vendor fixes, workarounds and mitigations from CSAF and MSRC records (ADR-0046). */
+  remediations: z.array(
+    z.object({
+      sourceId: z.string(),
+      kind: z.enum(REMEDIATION_KINDS),
+      details: z.string().nullable(),
+      url: z.string().nullable(),
+      /** The vendor's own product names, as published; not Catalog Products. */
+      products: z.array(z.string()),
+    }),
+  ),
   /** Every Matched Product, possible ones included; `identifier` is what matched, if still listed. */
   products: z.array(matchedProductSchema.extend({ identifier: identifierLabelSchema.nullable() })),
   /** Each Source Record it was built from, with a link to the original and its terms (ADR-0014). */

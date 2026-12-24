@@ -22,16 +22,25 @@ products:
       - cpe: "cpe:2.3:a:microsoft:sharepoint_enterprise_server"
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2016" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2019" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server Subscription Edition" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft SharePoint Server Subscription Edition" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Enterprise Server 2016" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Foundation 2013 Service Pack 1" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft SharePoint Foundation 2013 Service Pack 1" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Enterprise Server" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Enterprise Server 2013 Service Pack 1" }
+      - cve-name:
+          {
+            vendor: "Microsoft",
+            product: "Microsoft SharePoint Enterprise Server 2013 Service Pack 1",
+          }
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Foundation" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Foundation 2010 Service Pack 2" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2010 Service Pack 2" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2013 Service Pack 1" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft SharePoint Foundation 2010 Service Pack 2" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft SharePoint Server 2010 Service Pack 2" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft SharePoint Server 2013 Service Pack 1" }
 
   - name: "Microsoft Exchange Server"
     slug: exchange-server
@@ -42,50 +51,94 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:microsoft:exchange_server"
       - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 23" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 14" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 15" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition RTM" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 23" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 14" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 15" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition RTM" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2010" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2010 Service Pack 3" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2010 Service Pack 3 Update Rollup 30" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2010 Service Pack 3 Update Rollup 31" }
+      - cve-name:
+          {
+            vendor: "Microsoft",
+            product: "Microsoft Exchange Server 2010 Service Pack 3 Update Rollup 30",
+          }
+      - cve-name:
+          {
+            vendor: "Microsoft",
+            product: "Microsoft Exchange Server 2010 Service Pack 3 Update Rollup 31",
+          }
       - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 21" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 22" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 23" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 21" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 22" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 23" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Service Pack 1" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 10" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 11" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 12" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 13" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 14" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 15" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 16" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 17" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 18" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 19" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 20" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 21" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 22" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 8" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 9" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 10" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 11" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 12" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 13" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 14" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 15" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 16" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 17" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 18" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 19" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 20" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 21" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 22" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 8" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 9" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 1" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 10" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 11" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 12" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 13" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 2" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 3" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 4" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 5" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 6" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 7" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 8" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 9" }
-      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition CU1" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 1" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 10" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 11" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 12" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 13" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 2" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 3" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 4" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 5" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 6" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 7" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 8" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 9" }
+      - cve-name:
+          { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition CU1" }
 
   - name: "Joomla"
     slug: joomla

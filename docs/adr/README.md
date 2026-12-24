@@ -49,6 +49,7 @@ The website pages of 0016 are built; its `/admin` and `/suggest` pages, and 0015
 - [0015](0015-one-shared-catalog-no-accounts.md) Just the Admin at first, then a public site with one shared Catalog and no accounts
 - [0016](0016-website-ui.md) Website UI: a calm, dense advisory reader
 - [0031](0031-open-to-the-public-last.md) Open the site to the public last, after every other decision is built (supersedes the order in 0015, 0017, 0018)
+- [0063](0063-admins-can-start-a-sync-from-admin.md) Admins can start a Sync from /admin (supersedes 0008's "pages never trigger a fetch" for the Admin only, refines 0051)
 
 ## The intelligence platform (after the scale phase, before the public launch)
 
@@ -85,3 +86,4 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 - [0060](0060-vendors.md) Vendors are curated records that own Products (extends 0004, 0036)
 - [0061](0061-catalog-growth.md) Grow the Catalog to thousands of Products, by domain, each with real Identifiers (builds on 0036, 0060)
 - [0062](0062-msrc-matches-by-cpe-and-vendor-scoped-coverage.md) MSRC matches by the CPEs its CVRF carries; vendor Sources cover only their own Products (supersedes part of 0046, refines 0034)
+- [0064](0064-sync-runs-sources-concurrently.md) `runSources` syncs Sources concurrently, never two on one host (supersedes part of 0023)

@@ -9,8 +9,10 @@ import {
   CISA_KEV_CATALOG_LIST_ID,
   feedSourceId,
   fixFirstResponseSchema,
+  type ProductPageResponse,
   type Route,
   statsResponseSchema,
+  type VendorPageResponse,
 } from "@sti/core";
 import {
   acquireSyncLease,
@@ -639,9 +641,63 @@ describe("Vendor routes (ADR-0060)", () => {
       website: "https://www.drupal.org",
       securityUrl: "https://www.drupal.org/security",
       products: [{ slug: "drupal", name: "Drupal" }],
+      coverage: expect.anything(),
     } as never);
     await expectNotFound("/api/vendors/nothing-here");
     await expectInvalid("/api/vendors/%3Cscript%3E", ["slug"]);
+  });
+});
+
+describe("a Vendor's Coverage (ADR-0034, ADR-0060)", () => {
+  test("lists each covering Source once, and the Products no working Source covers", async () => {
+    const vendor = (await get("/api/vendors/php-group")).body as VendorPageResponse;
+    const product = (await get("/api/products/php")).body as ProductPageResponse;
+    const covering = product.coverage.filter((s) => s.sourceId !== "endoflife-date");
+    expect(vendor.coverage.sources).toEqual(
+      covering.map(({ sourceId, name, status, matchesOn }) => ({
+        sourceId,
+        name,
+        status,
+        feedUrl: matchesOn.find((m) => m.startsWith("https://")) ?? null,
+        productCount: 1,
+      })),
+    );
+    expect(vendor.coverage.uncoveredProducts).toEqual(
+      covering.some((s) => s.status === "working") ? [] : ["php"],
+    );
+  });
+});
+
+describe("a Vendor with several Products", () => {
+  test("counts each Source once per Product and names only the uncovered ones", async () => {
+    const { products, vendors } = schema;
+    const [php] = await db.select().from(vendors).where(eq(vendors.slug, "php-group"));
+    const [drupal] = await db.select().from(products).where(eq(products.slug, "drupal"));
+    const move = (vendorId: number | null) =>
+      db.update(products).set({ vendorId }).where(eq(products.slug, "drupal"));
+    await move(php?.id ?? null);
+    try {
+      const coveringOf = async (slug: string) =>
+        ((await get(`/api/products/${slug}`)).body as ProductPageResponse).coverage.filter(
+          (s) => s.sourceId !== "endoflife-date",
+        );
+      const each = { drupal: await coveringOf("drupal"), php: await coveringOf("php") };
+      const vendor = (await get("/api/vendors/php-group")).body as VendorPageResponse;
+      const ids = [...each.drupal, ...each.php].map((s) => s.sourceId);
+      expect(
+        Object.fromEntries(vendor.coverage.sources.map((s) => [s.sourceId, s.productCount])),
+      ).toEqual(
+        Object.fromEntries(ids.map((id) => [id, ids.filter((other) => other === id).length])),
+      );
+      expect(Math.max(...vendor.coverage.sources.map((s) => s.productCount))).toBe(2);
+      expect(vendor.coverage.uncoveredProducts).toEqual(
+        Object.entries(each)
+          .filter(([, covering]) => !covering.some((s) => s.status === "working"))
+          .map(([slug]) => slug),
+      );
+    } finally {
+      await move(drupal?.vendorId ?? null);
+    }
   });
 });
 
@@ -824,4 +880,60 @@ test("a record its reader cannot read is left out of scores and references", asy
   const page = (await get("/api/advisories/CVE-2024-4577")).body as AdvisoryPageResponse;
   expect(page.scores.some((s) => s.sourceId === "nvd")).toBe(false);
   expect(page.sources.map((s) => s.sourceId)).toContain("nvd");
+});
+
+test("the Advisory page lists vendor remediations and each CWE's CAPEC attack patterns", async () => {
+  const [advisory] = await db
+    .select({ id: schema.advisories.id })
+    .from(schema.advisories)
+    .where(eq(schema.advisories.displayId, "S-5"));
+  const advisoryId = advisory?.id ?? 0;
+  await db
+    .insert(schema.advisoryWeaknesses)
+    .values({ advisoryId, cweId: "CWE-79", sources: ["nvd"] });
+  await db.insert(schema.capecEntries).values([
+    { id: "CAPEC-591", name: "Reflected XSS", description: "", cweIds: ["CWE-79"] },
+    { id: "CAPEC-63", name: "Cross-Site Scripting (XSS)", description: "", cweIds: ["CWE-79"] },
+    { id: "CAPEC-66", name: "SQL Injection", description: "", cweIds: ["CWE-89"] },
+  ]);
+  await store("msrc", "CVE-2026-0001", {
+    documentId: "2026-Dec",
+    vulnerability: {
+      CVE: "CVE-2026-0001",
+      Remediations: [
+        { Type: 2, URL: "https://support.microsoft.com/kb", ProductID: ["1"], FixedBuild: "1.2" },
+      ],
+    },
+    products: [{ productId: "1", name: "Windows 11" }],
+  });
+  // The same CVE in a later month repeats the same fix.
+  await store("msrc", "2027-Jan/CVE-2026-0001", {
+    documentId: "2027-Jan",
+    vulnerability: {
+      CVE: "CVE-2026-0001",
+      Remediations: [
+        { Type: 2, URL: "https://support.microsoft.com/kb", ProductID: ["1"], FixedBuild: "1.2" },
+      ],
+    },
+    products: [{ productId: "1", name: "Windows 11" }],
+  });
+  await db
+    .update(schema.sourceRecords)
+    .set({ advisoryId })
+    .where(eq(schema.sourceRecords.sourceId, "msrc"));
+
+  const page = (await get("/api/advisories/S-5")).body as AdvisoryPageResponse;
+  expect(page.weaknesses[0]?.attackPatterns).toEqual([
+    { capecId: "CAPEC-63", name: "Cross-Site Scripting (XSS)" },
+    { capecId: "CAPEC-591", name: "Reflected XSS" },
+  ]);
+  expect(page.remediations).toEqual([
+    {
+      sourceId: "msrc",
+      kind: "vendor-fix",
+      details: "Fixed build 1.2",
+      url: "https://support.microsoft.com/kb",
+      products: ["Windows 11"],
+    },
+  ]);
 });

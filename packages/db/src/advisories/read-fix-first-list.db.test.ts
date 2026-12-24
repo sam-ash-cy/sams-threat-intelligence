@@ -20,6 +20,8 @@ interface Seed {
   cvss?: number;
   vector?: string;
   publishedAt?: Date;
+  /** A version OSV says fixes it. */
+  osvFixed?: string;
 }
 
 /** Every tier, and ties broken by EPSS, CVSS and date, with missing values among them. */
@@ -58,6 +60,9 @@ const SEEDS: Seed[] = [
   // A possible Match beside an exact one ranks with the exact ones only.
   { id: "CVE-2026-0015", matches: { wordpress: "exact", php: "possible" }, cvss: 4 },
   { id: "CVE-2026-0016", matches: { php: "exact" }, cvss: 10 },
+  { id: "CVE-2026-0018", matches: { laravel: "exact" }, cvss: 10, osvFixed: "11.0.3" },
+  // Matched to nothing in the Catalog: nothing to fix here, even when a filter passes it.
+  { id: "CVE-2026-0017", matches: {}, exploitedAt: new Date("2026-12-01") },
 ];
 
 const signalsOf = (s: Seed): FixFirstSignals => ({
@@ -98,6 +103,26 @@ beforeAll(async () => {
         cvssScore: s.cvss === undefined ? null : String(s.cvss),
         cvssVector: s.vector ?? null,
         publishedAt: s.publishedAt ?? null,
+        affected:
+          s.osvFixed === undefined
+            ? []
+            : [
+                {
+                  sourceId: "osv",
+                  identifier: {
+                    kind: "package",
+                    ecosystem: "Packagist",
+                    name: "laravel/framework",
+                  },
+                  versions: { ranges: [{ type: "ECOSYSTEM", events: [{ fixed: s.osvFixed }] }] },
+                },
+                // Another package's fix is not Laravel's.
+                {
+                  sourceId: "osv",
+                  identifier: { kind: "package", ecosystem: "npm", name: "left-pad" },
+                  versions: { ranges: [{ type: "ECOSYSTEM", events: [{ fixed: "9.9.9" }] }] },
+                },
+              ],
       })
       .returning({ id: schema.advisories.id });
     const advisoryId = row?.id ?? 0;
@@ -117,6 +142,12 @@ beforeAll(async () => {
       await db.insert(schema.advisoryProducts).values({ advisoryId, productId, tier });
     }
   }
+  await db.insert(schema.categories).values({
+    slug: "exploited-now",
+    name: "Exploited now",
+    kind: "advisory-filter",
+    filter: { exploited: true },
+  });
 });
 
 test("ranks a Product's sure Matches in the order compareFixFirst gives", async () => {
@@ -148,4 +179,29 @@ test("ranks over a Category's Products and over a Following list of Products and
   });
   expect(following.items.map((i) => i.id)).toEqual(["CVE-2026-0012", "CVE-2026-0016"]);
   expect(following.possible.map((i) => i.id)).toEqual(["CVE-2026-0015"]);
+});
+
+test("names the version OSV says fixes the Product's package among the reasons", async () => {
+  const list = await readFixFirstList(db, { product: ["laravel"], limit: 100 });
+  expect(list.items.find((i) => i.id === "CVE-2026-0018")?.reasons).toEqual([
+    "no EPSS score",
+    "Unscored 10.0",
+    "Fixed in 11.0.3 (OSV)",
+  ]);
+});
+
+test("ranks an advisory-filter Category's Advisories that are Matched to the Catalog", async () => {
+  const exploited = (s: Seed) => s.exploitedAt !== undefined;
+  const all = await readFixFirstList(db, { category: "exploited-now", limit: 100 });
+  expect(all.items.map((i) => i.id)).toEqual(
+    expectedOrder((s) => exploited(s) && sure(["wordpress", "drupal", "php"])(s)),
+  );
+  expect(all.possible.map((i) => i.id)).toEqual(["CVE-2026-0013"]);
+  const drupal = await readFixFirstList(db, {
+    category: "exploited-now",
+    product: ["drupal"],
+    limit: 100,
+  });
+  expect(drupal.items.map((i) => i.id)).toEqual(["CVE-2026-0012"]);
+  expect(drupal.possible).toEqual([]);
 });

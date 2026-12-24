@@ -7,6 +7,8 @@ From a working vulnerability reader to the product-first intelligence platform o
 ## Done
 
 - Foundations, Sources, merging and matching, the read API and website, stats, typed references, Coverage (ADR-0001 to 0035).
+- **Vendor page (D4):** `/vendors/:slug` with the Vendor's Products, Advisories, Fix this first, Bulletins and Coverage summary (ADR-0060, ADR-0059).
+- **Advisory page (D2):** `/advisories/:id` in ADR-0059's order, with each CWE's CAPEC attack patterns and the vendor-fix panel from CSAF and MSRC (ADR-0046, roadmap 10b).
 - **Catalog growth** (ADR-0061): C5, C6 and D3, about 2,000 Products and 390 Vendors in `catalog/`.
 - **Scale phase:** the Catalog in the database (ADR-0036, PR #17) and bulk Syncs (ADR-0037, PR #18).
 
@@ -19,9 +21,9 @@ The phases below say what is built; the waves say when. Sessions in a wave run i
 | **A** (running)  | A1 Category tree [0039, migration 0010] · A2 Source terms [0043] · A3 UI tokens and primitives [0056]                                                                                                                                                                                                                                                                                            | —                                      |
 | **B**            | B1 taxonomy file [0040] · B2 CWE, CVSS vector, SSVC, KEV ransomware use [0044, 0011] · B3 EPSS [0044, 0012] · B4 header, footer freshness, filters [0057] · B5 page states and responsive rules [0058] · **B6 Vendors and `catalog:gaps` [0060]**                                                                                                                                                | A1 for B1; A2 for B3; A3 for B4 and B5 |
 | **C**            | C1 CWE and CAPEC catalogues and the filter compiler [0041, 0044] · C2 Fix this first [0047] · C3 endoflife.date [0045] · C4 CSAF and MSRC [0046] · **C5 Catalog growth 1: vendors, languages, operating systems, databases, web servers, browsers and desktop [0061]** · **C6 Catalog growth 2: cloud and containers, network and infrastructure, security products, IoT and industrial [0061]** | B1, B2, B3; B6 for C5 and C6           |
-| **D**            | D1 Product page [0059] · D2 Advisory page [0059] · **D3 Catalog growth 3 (done): frameworks and libraries, packages by ecosystem, CMS and web apps [0061]** · D4 Vendor page [0060, 0059]                                                                                                                                                                                                        | C                                      |
+| **D**            | D1 Product page [0059] · D2 Advisory page [0059] (done) · **D3 Catalog growth 3 (done): frameworks and libraries, packages by ecosystem, CMS and web apps [0061]** · D4 Vendor page [0060, 0059] (done)                                                                                                                                                                                          | C                                      |
 | **E**            | E1 Category feeds, official first [0042] · E2 Breaking strip, publisher labels, news per CVE [0042] · E3 search [0048] · E4 Latest, Categories and Category pages [0059] · E5 Following (with Vendors) and About pages [0059, 0060]                                                                                                                                                              | D; E1 before E2 and E3                 |
-| **F**            | F1 Admin login → F2 editors, review queue, audit log [0051] → F3 `/suggest`                                                                                                                                                                                                                                                                                                                      | E                                      |
+| **F**            | F1 Admin login → F2 editors, review queue, audit log, Sync now button [0051, 0063] → F3 `/suggest`                                                                                                                                                                                                                                                                                               | E                                      |
 | **G**            | G1 ATT&CK and MISP profiles [0052] → G2 profile pages and reviewed links                                                                                                                                                                                                                                                                                                                         | F2 for G2                              |
 | **H** (optional) | H0 AI provider ADR → H1 AI suggestions [0053]                                                                                                                                                                                                                                                                                                                                                    | E, F                                   |
 | **I**            | I1 SEO [0050] · I2 operations [0055] · I3 launch checklist [0055, 0043] · I4 full UI and site review                                                                                                                                                                                                                                                                                             | everything above                       |
@@ -62,17 +64,17 @@ Steps 4 to 6 can run in parallel.
 ## Phase 3: Product intelligence and Fix this first
 
 8. **Fix this first** per Product, per Category and over the Following list [0047].
-   - **8a. Filter Categories (follow-up PR, after C1):** rank Categories of kind `advisory-filter` by adding the compiled filter to the Fix this first query.
-   - **8b. "Fixed in … (OSV)" reason (follow-up):** once fixed-version data from OSV is stored per Advisory.
+   - **8a. Filter Categories (follow-up PR, after C1):** rank Categories of kind `advisory-filter` by adding the compiled filter to the Fix this first query. Done: the filter's Advisories Matched to some Product in the Catalog rank, with a Fix this first tab on the Category page.
+   - **8b. "Fixed in … (OSV)" reason (follow-up):** once fixed-version data from OSV is stored per Advisory. Done: read from the OSV ranges already stored in `advisories.affected` (ADR-0045), only for the Matched Products' packages, up to three versions, then "and N more".
    - **8c. "Exploited before a fix" label (follow-up, Wave F):** the zero-day label set by an Admin with a vendor or CISA link [0047].
-   - **8d. Speed check (follow-up):** time the list on a large Category; the EPSS lookup runs once for every Advisory in scope.
+   - **8d. Speed check (follow-up):** time the list on a large Category; the EPSS lookup runs once for every Advisory in scope. Done: on Postgres 17 with 300,000 Advisories, a 600-Product Category (158,000 Advisories in scope) took 5.2 s; EPSS now comes from a lateral join, which Postgres no longer runs twice per row, and it takes 2.3 s; one Product 0.4 s to 0.14 s. `/api/fix-first` reads each scope at most once a minute and shares it. JIT added about 5 s more on large lists, so I2 should turn `jit` off (ADR-0055). Numbers are in the PR.
 9. **endoflife.date** lifecycle and the `endoflife-date` Identifier kind [0045].
 10. **Generic CSAF adapter** (Cisco, Siemens, CISA ICS) and **MSRC** [0046].
 
 - **10a. Cisco (follow-up):** Cisco's `provider-metadata.json` answers 403 to non-browser clients and its openVuln API needs an OAuth client; add it once the owner registers an API client.
-- **10b. Vendor fixes on the Advisory page (follow-up, with 11):** show the stored CSAF and MSRC remediations (vendor fix, workaround, mitigation) per Product, not only as Patch links.
-- **10c. CSAF signatures (follow-up):** check each document's OpenPGP signature against the provider's published keys.
-- **10d. CISA ICS Coverage (follow-up):** choose which CPE vendors CISA ICS counts as covering [0062].
+- **10b. Vendor fixes on the Advisory page (follow-up, with 11). Done (D2):** show the stored CSAF and MSRC remediations (vendor fix, workaround, mitigation) per Product, not only as Patch links.
+- **10c. CSAF signatures (follow-up):** check each document's OpenPGP signature against the provider's published keys. Done: keys pinned in `csaf-signing-keys.ts`; unsigned or failing documents are skipped, and a Sync where none verifies fails, as after a key change.
+- **10d. CISA ICS Coverage (follow-up):** choose which CPE vendors CISA ICS counts as covering [0062]. Done: none, since its documents carry no CPEs (ADR-0062); revisit when they do.
 
 11. **Product page rework:** status, fixes, lifecycle, per-Product stats (per year, severity, share Exploited).
 
@@ -90,7 +92,7 @@ Steps 9 and 10 can run beside 8.
 
 ## Phase 6: Admin and Suggestions
 
-16. **Admin login** [0015, 0022], then **editors, review queue, `match_decisions`, `failing_since`, audit log** [0051], then **`/suggest`** [0015, 0016].
+16. **Admin login** [0015, 0022], then **editors, review queue, `match_decisions`, `failing_since`, audit log** [0051], with an Admin-only **Sync now** button per Source [0063], then **`/suggest`** [0015, 0016].
 
 ## Phase 7: Navigation and home page
 

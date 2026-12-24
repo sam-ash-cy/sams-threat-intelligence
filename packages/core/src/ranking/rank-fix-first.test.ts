@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { matchKey } from "../matching/match-advisory-to-products.ts";
 import {
   compareFixFirst,
   epssForDisplay,
@@ -6,6 +7,7 @@ import {
   fixFirstReasons,
   fixFirstTier,
   hasNetworkAttackVector,
+  osvFixedVersions,
 } from "./rank-fix-first.ts";
 
 const none: FixFirstSignals = {
@@ -109,6 +111,47 @@ test("names every signal, and a missing EPSS or CVSS as missing, never zero", ()
   ]);
   expect(fixFirstReasons(signals({ epss: epss(0.00123) }))).toEqual([
     "EPSS 0.0012 (2026-12-19)",
+    "no CVSS score",
+  ]);
+});
+
+test("names the versions OSV says fix the Product's packages, never a commit or another package's", () => {
+  const laravel = { kind: "package", ecosystem: "Packagist", name: "laravel/framework" } as const;
+  const osv = (ranges: unknown, identifier: unknown = laravel) => ({
+    sourceId: "osv",
+    identifier,
+    versions: { ranges },
+  });
+  const affected = [
+    osv([
+      { type: "ECOSYSTEM", events: [{ introduced: "0" }, { fixed: "8.3.4" }] },
+      { type: "GIT", events: [{ introduced: "0" }, { fixed: "a1b2c3d" }] },
+    ]),
+    osv([{ type: "SEMVER", events: [{ introduced: "8.2.0" }, { fixed: "8.2.17" }] }]),
+    osv([{ type: "ECOSYSTEM", events: [{ fixed: "8.3.4" }] }]),
+    // Another package's fix, a distro's build, NVD's ranges and bad shapes add nothing.
+    osv([{ type: "ECOSYSTEM", events: [{ fixed: "2.1.0" }] }], { ...laravel, name: "other/pkg" }),
+    osv([{ type: "ECOSYSTEM", events: [{ fixed: "8.3.4-1+deb12u1" }] }], {
+      ...laravel,
+      ecosystem: "Debian",
+    }),
+    { sourceId: "nvd", identifier: laravel, versions: { versionEndExcluding: "9.0" } },
+    osv(null),
+    osv("not ranges"),
+  ];
+  const keys = new Set([matchKey({ ...laravel, name: "Laravel/Framework" })]);
+  expect(osvFixedVersions(affected, keys)).toEqual(["8.3.4", "8.2.17"]);
+  expect(osvFixedVersions(affected, new Set())).toEqual([]);
+  expect(osvFixedVersions([], keys)).toEqual([]);
+  expect(osvFixedVersions({ not: "a list" }, keys)).toEqual([]);
+  expect(fixFirstReasons(signals({ osvFixedVersions: ["8.3.4", "8.2.17"] })).at(-1)).toBe(
+    "Fixed in 8.3.4, 8.2.17 (OSV)",
+  );
+  expect(fixFirstReasons(signals({ osvFixedVersions: ["1", "2", "3", "4", "5"] })).at(-1)).toBe(
+    "Fixed in 1, 2, 3 and 2 more (OSV)",
+  );
+  expect(fixFirstReasons(signals({ osvFixedVersions: [] }))).toEqual([
+    "no EPSS score",
     "no CVSS score",
   ]);
 });

@@ -772,12 +772,14 @@ products:
     website: https://spring.io/projects/spring-boot
     identifiers:
       - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot" }
-      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-actuator-autoconfigure" }
+      - package:
+          { ecosystem: Maven, name: "org.springframework.boot:spring-boot-actuator-autoconfigure" }
       - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-autoconfigure" }
       - github-repo: spring-projects/spring-boot
       - cpe: "cpe:2.3:a:vmware:spring_boot"
       - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-web" }
-      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-data-redis" }
+      - package:
+          { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-data-redis" }
       - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-tomcat" }
 
   - name: "Spring Security"
