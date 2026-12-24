@@ -144,11 +144,12 @@ const nvdTerms = {
 
 export function sourcesWire(
   items: Partial<SourceListResponse["items"][number]>[] = [{}],
-  summary: Partial<Pick<SourceListResponse, "freshness" | "sourcesBehind">> = {},
+  summary: Partial<Pick<SourceListResponse, "freshness" | "sourcesBehind" | "healthy">> = {},
 ) {
   return sourceListResponseSchema.encode({
     freshness: "current",
     sourcesBehind: 0,
+    healthy: true,
     ...summary,
     items: items.map((s) => ({
       id: "nvd",
@@ -159,6 +160,7 @@ export function sourcesWire(
       status: "working" as const,
       lastAttemptAt: new Date("2026-12-19T11:00:00Z"),
       lastSuccessAt: new Date("2026-12-19T11:00:00Z"),
+      failingSince: null,
       lastError: null,
       syncIntervalMinutes: 60,
       behind: false,

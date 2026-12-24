@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const look =
-  "inline-flex min-h-target items-center rounded-control border border-hairline px-2 text-xs";
+  "inline-flex min-h-target items-center rounded-control border border-hairline px-2 text-dense";
 
 /**
  * A small label. Static by default; give it `onClick` and it is a toggle button

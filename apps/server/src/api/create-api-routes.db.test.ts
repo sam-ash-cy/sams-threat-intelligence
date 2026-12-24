@@ -1028,6 +1028,7 @@ describe("GET /api/sources", () => {
       status: "needs-key",
       lastAttemptAt: NOW.toISOString(),
       lastSuccessAt: null,
+      failingSince: null,
       lastError: "Skipped: this Source needs an API key, and none is set",
       syncIntervalMinutes: 60,
       behind: false,
@@ -1035,6 +1036,8 @@ describe("GET /api/sources", () => {
     } as never);
     // Earlier tests left one Source failing; NVD without a key does not count.
     expect(body).toMatchObject({ freshness: "partial", sourcesBehind: 1 });
+    // The same rule as /health/sync: the failing Source has failed since NOW, over a day ago.
+    expect(body).toMatchObject({ healthy: false });
     expect(items.find((s) => s.id === PHP_FEED)).toMatchObject({
       attribution: { name: "www.php.net feed" },
       terms: { review: "needs-review", display: "link-only", commercial: "unknown" },
@@ -1197,7 +1200,17 @@ describe("GET /api/threat-profiles", () => {
     ]);
     const tools = await get("/api/threat-profiles?kind=tool");
     expect((tools.body as { items: unknown[] }).items).toEqual([
-      { kind: "tool", sourceId: "mitre-attack", externalId: "S0002", name: "Mimikatz" },
+      {
+        kind: "tool",
+        sourceId: "mitre-attack",
+        externalId: "S0002",
+        name: "Mimikatz",
+        aliases: [],
+      },
+    ]);
+    // Aliases come along, so the list can find APT28 by "Fancy Bear".
+    expect((all.body as { items: { aliases: string[] }[] }).items[0]?.aliases).toEqual([
+      "Fancy Bear",
     ]);
     expect((await get("/api/threat-profiles?kind=planet")).status).toBe(400);
   });
@@ -1369,5 +1382,71 @@ categories:
     // An Advisory in a list counts the Bulletins that name it.
     const list = (await get("/api/advisories?product=php")).body as AdvisoryListResponse;
     expect(list.items.find((a) => a.id === "CVE-2024-4577")?.bulletinCount).toBe(2);
+  });
+});
+
+describe("package ecosystems", () => {
+  test("GET /api/ecosystems counts the Advisories naming a package in each", async () => {
+    const { status, body } = await get("/api/ecosystems");
+    expect(status).toBe(200);
+    expect(body as unknown).toEqual({
+      items: [{ name: "Packagist", advisoryCount: 1, exploitedCount: 0 }],
+    });
+  });
+
+  test("?ecosystem= lists its Advisories, alone or with a Product", async () => {
+    expect(await listIds("?ecosystem=Packagist")).toEqual(["CVE-2021-21263"]);
+    expect(await listIds("?ecosystem=Packagist&severity=critical")).toEqual([]);
+    expect(await listIds("?ecosystem=npm")).toEqual([]);
+    await expectInvalid("/api/advisories?ecosystem=pypi", ["ecosystem"]);
+  });
+});
+
+describe("GET /api/bulletins?publisher=", () => {
+  test("keeps only Bulletins from that kind of publisher", async () => {
+    const titles = async (q: string) =>
+      ((await get(`/api/bulletins${q}`)).body as BulletinListResponse).items.map((b) => b.title);
+    expect((await titles("")).length).toBeGreaterThan(0);
+    const official = await titles("?publisher=official");
+    expect(official).toContain("CISA releases a guide");
+    // The php.net feed names no publisher kind, so any kind leaves it out.
+    expect(official).not.toContain("PHP 8.4.1 released");
+    const outlets = await titles("?publisher=outlet");
+    expect(outlets).toContain("An outlet's story");
+    expect(outlets).not.toContain("CISA releases a guide");
+    await expectInvalid("/api/bulletins?publisher=blog", ["publisher"]);
+  });
+});
+
+describe("Atom feeds", () => {
+  const feed = async (path: string) => {
+    const res = await app.request(path);
+    return { status: res.status, type: res.headers.get("content-type"), xml: await res.text() };
+  };
+
+  test("a Product's feed lists its Advisories as escaped Atom entries", async () => {
+    const { status, type, xml } = await feed("/feeds/products/php.atom");
+    expect(status).toBe(200);
+    expect(type).toBe("application/atom+xml; charset=utf-8");
+    expect(xml).toStartWith('<?xml version="1.0" encoding="utf-8"?>');
+    expect(xml).toContain('<title type="text">Advisories for PHP | ');
+    expect(xml).toContain("/advisories/CVE-2024-4577</id>");
+  });
+
+  test("the Exploited feed and a Vendor's feed", async () => {
+    expect((await feed("/feeds/exploited.atom")).xml).toContain("Known to be exploited since");
+    const vendor = await feed("/feeds/vendors/wordpress.atom");
+    expect(vendor.status).toBe(200);
+    expect(vendor.xml).toContain("/advisories/S-1</id>");
+  });
+
+  test("unknown or malformed slugs are 404", async () => {
+    for (const path of [
+      "/feeds/products/nope.atom",
+      "/feeds/products/php",
+      "/feeds/vendors/%3Cx%3E.atom",
+    ]) {
+      expect((await feed(path)).status).toBe(404);
+    }
   });
 });

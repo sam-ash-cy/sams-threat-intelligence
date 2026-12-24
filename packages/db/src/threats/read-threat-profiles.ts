@@ -21,13 +21,28 @@ const linkColumns = {
 export async function readThreatProfileList(
   db: Database,
   query: ThreatProfileListQuery,
-): Promise<{ items: ThreatProfileLink[] }> {
-  const items = await db
-    .select(linkColumns)
-    .from(threatProfiles)
-    .where(query.kind === undefined ? undefined : eq(threatProfiles.kind, query.kind))
-    .orderBy(asc(threatProfiles.name), asc(threatProfiles.id));
-  return { items };
+): Promise<{ items: (ThreatProfileLink & { aliases: string[] })[] }> {
+  const ofKind = query.kind === undefined ? undefined : eq(threatProfiles.kind, query.kind);
+  const [rows, aliasRows] = await Promise.all([
+    db
+      .select({ ...linkColumns, id: threatProfiles.id })
+      .from(threatProfiles)
+      .where(ofKind)
+      .orderBy(asc(threatProfiles.name), asc(threatProfiles.id)),
+    db
+      .select({ profileId: threatProfileAliases.profileId, alias: threatProfileAliases.alias })
+      .from(threatProfileAliases)
+      .innerJoin(threatProfiles, eq(threatProfiles.id, threatProfileAliases.profileId))
+      .where(ofKind)
+      .orderBy(asc(threatProfileAliases.alias)),
+  ]);
+  const aliasesOf = new Map<number, string[]>();
+  for (const { profileId, alias } of aliasRows) {
+    const list = aliasesOf.get(profileId);
+    if (list === undefined) aliasesOf.set(profileId, [alias]);
+    else list.push(alias);
+  }
+  return { items: rows.map(({ id, ...link }) => ({ ...link, aliases: aliasesOf.get(id) ?? [] })) };
 }
 
 /**

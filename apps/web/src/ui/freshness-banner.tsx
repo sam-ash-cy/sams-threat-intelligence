@@ -20,8 +20,8 @@ export function FreshnessBanner() {
       className="border-hairline border-b bg-surface px-4 py-2 text-center text-dense"
     >
       {data.freshness === "stale" ? `Data may be out of date: ${behind}.` : `${behind}.`}{" "}
-      <Link to="/about" hash="sources" className="text-accent">
-        See data sources
+      <Link to="/status" className="text-accent">
+        See data sources and status
       </Link>
     </p>
   );

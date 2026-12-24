@@ -46,6 +46,8 @@ export function serveWebsite(
       );
     },
   });
+  // Browsers and crawlers that skip the <link rel="icon"> still ask for /favicon.ico.
+  app.get("/favicon.ico", (c) => c.redirect("/favicon.svg", 301));
   app.use("*", (c, next) =>
     c.req.path === "/" || c.req.path === "/index.html" ? next() : plainFiles(c, next),
   );

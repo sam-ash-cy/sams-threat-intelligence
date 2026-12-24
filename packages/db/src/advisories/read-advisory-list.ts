@@ -41,7 +41,11 @@ export async function readAdvisoryList(
     query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
   // An advisory-filter Category is its filter, over every Advisory, not only
   // those Matched to the Catalog (ADR-0041); Product or Vendor still narrow it.
-  const filter = query.category === undefined ? null : await readCategoryFilter(db, query.category);
+  // An ecosystem alone reads the same way, over every Advisory naming one of its packages.
+  const ecosystemFilter: AdvisoryFilter | null =
+    query.ecosystem === undefined ? null : { ecosystem: [query.ecosystem] };
+  const filter =
+    query.category === undefined ? ecosystemFilter : await readCategoryFilter(db, query.category);
   const conditions: (SQL | undefined)[] =
     filter === null
       ? [
@@ -58,6 +62,9 @@ export async function readAdvisoryList(
             ? undefined
             : matchedToCatalog(db, { tiers, product: query.product, vendor: query.vendor }),
         ];
+  if (ecosystemFilter !== null && filter !== ecosystemFilter) {
+    conditions.push(advisoryFilterCondition(db, ecosystemFilter));
+  }
   if (query.severity !== undefined) conditions.push(inArray(advisories.severity, query.severity));
   if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
   if (query.exploited === false) conditions.push(sql`${advisories.exploitedAt} IS NULL`);
@@ -335,4 +342,46 @@ async function readZeroDays(
     if (advisoryId !== undefined && !found.has(advisoryId)) found.set(advisoryId, label);
   }
   return found;
+}
+
+/**
+ * The Advisories most recently known to be exploited, matched to the Catalog,
+ * by the date CISA KEV added them, newest first: the Exploited feed. Walks
+ * `advisories_exploited_at_idx`.
+ */
+export async function readNewlyExploitedAdvisories(
+  db: Database,
+  limit: number,
+): Promise<AdvisorySummary[]> {
+  const tiers: MatchTier[] = ["exact", "name"];
+  const rows = await db
+    .select({
+      id: advisories.id,
+      displayId: advisories.displayId,
+      title: advisories.title,
+      severity: advisories.severity,
+      cvssScore: advisories.cvssScore,
+      cvssVersion: advisories.cvssVersion,
+      publishedAt: advisories.publishedAt,
+      exploitedAt: advisories.exploitedAt,
+    })
+    .from(advisories)
+    .where(and(isNotNull(advisories.exploitedAt), matchedToCatalog(db, { tiers })))
+    .orderBy(sql`${advisories.exploitedAt} DESC`, sql`${advisories.id} DESC`)
+    .limit(limit);
+  const productsByAdvisory = await readMatchedProducts(
+    db,
+    rows.map((r) => r.id),
+    tiers,
+  );
+  return rows.map((row) => ({
+    id: row.displayId,
+    title: row.title,
+    severity: row.severity,
+    cvssScore: row.cvssScore === null ? null : Number(row.cvssScore),
+    cvssVersion: row.cvssVersion as CvssVersion | null,
+    publishedAt: row.publishedAt,
+    exploitedAt: row.exploitedAt,
+    products: productsByAdvisory.get(row.id) ?? [],
+  }));
 }

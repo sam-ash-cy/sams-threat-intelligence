@@ -57,7 +57,7 @@ export function describeCategoryFill(category: CategoryPageResponse): string {
   if (isOnlyAGroup(category)) return "Grouped into the Categories below.";
   switch (category.kind) {
     case "products":
-      return `${plural(category.products.length, "Product")}, with their Advisories and Bulletins.`;
+      return `${plural(category.products.length, "Product")}, with their advisories and news.`;
     case "advisory-filter":
       // The rule as saved, no more precise than it is (ADR-0041).
       return category.filterRule === null
@@ -66,8 +66,8 @@ export function describeCategoryFill(category: CategoryPageResponse): string {
     case "feed": {
       const publishers = [...new Set(category.feeds.map((f) => f.publisher))];
       return publishers.length === 0
-        ? "Bulletins from its own news feeds. It has none yet."
-        : `Bulletins from ${plural(category.feeds.length, "feed")}: ${publishers.join(", ")}.`;
+        ? "News from its own feeds. It has none yet."
+        : `News from ${plural(category.feeds.length, "feed")}: ${publishers.join(", ")}.`;
     }
     case "directory":
       return `Curated text and ${plural(category.links.length, "official link")}.`;

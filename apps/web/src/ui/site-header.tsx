@@ -37,6 +37,14 @@ function NavLinks({
       <Link to="/vendors" activeOptions={{ includeSearch: false }} {...shared}>
         Vendors
       </Link>
+      {/* In the bar from 1280 px; below, in the Categories menu. Always in the drawer. */}
+      <Link
+        to="/ecosystems"
+        {...shared}
+        className={withCategories ? `${navClass} hidden xl:flex` : navClass}
+      >
+        Ecosystems
+      </Link>
       {withCategories && <CategoriesMenu className={navClass} />}
       <Link to="/news" {...shared}>
         News

@@ -39,9 +39,9 @@ const api = {
   "/api/sources": sourcesWire([attack, misp]),
   "/api/threat-profiles": threatProfileListResponseSchema.encode({
     items: [
-      profile("actor", "G0007", "APT28"),
-      profile("tool", "S0002", "Mimikatz"),
-      { ...profile("actor", "5e0a", "Sofacy"), sourceId: "misp-galaxy" },
+      { ...profile("actor", "G0007", "APT28"), aliases: ["Fancy Bear", "Sofacy"] },
+      { ...profile("tool", "S0002", "Mimikatz"), aliases: [] },
+      { ...profile("actor", "5e0a", "Sofacy"), sourceId: "misp-galaxy", aliases: [] },
     ],
   }),
   "/api/threat-profiles/mitre-attack/G0007": threatProfilePageResponseSchema.encode({
@@ -105,9 +105,18 @@ describe("the threat profile pages", () => {
     expect(notices).toContain("MITRE ATT&CK® is a registered trademark");
     expect(notices).toContain("CC0-1.0");
 
-    typeInto(app.getByLabelText("Filter profiles by name"), "mimi");
+    // Each row names its Source, not its ID.
+    expect(app.getAllByText("Actor, from MITRE ATT&CK®").length).toBeGreaterThan(0);
+
+    typeInto(app.getByLabelText("Filter profiles by name or alias"), "mimi");
     expect(await app.findByRole("link", { name: "Mimikatz" })).toBeTruthy();
     expect(app.queryByRole("link", { name: "APT28" })).toBeNull();
+
+    // An alias finds the profile and says why it matched.
+    typeInto(app.getByLabelText("Filter profiles by name or alias"), "fancy");
+    expect(await app.findByRole("link", { name: "APT28" })).toBeTruthy();
+    expect(app.getByText("also known as Fancy Bear")).toBeTruthy();
+    typeInto(app.getByLabelText("Filter profiles by name or alias"), "");
 
     fireEvent.click(app.getByRole("button", { name: "Tool" }));
     expect(await app.findByRole("button", { name: "Tool", pressed: true })).toBeTruthy();
@@ -117,7 +126,7 @@ describe("the threat profile pages", () => {
   test("a profile shows aliases, safe links, grouped relations with who states each, and linked items", async () => {
     const app = renderAppAt("/threat-profiles/mitre-attack/G0007", api);
     expect(await app.findByRole("heading", { level: 1, name: "APT28" })).toBeTruthy();
-    expect(app.getByText("Fancy Bear")).toBeTruthy();
+    expect(app.getByText(/Fancy Bear/)).toBeTruthy();
     expect(app.getByRole("link", { name: /the report/ }).getAttribute("href")).toBe(
       "https://example.com/r",
     );
@@ -125,9 +134,9 @@ describe("the threat profile pages", () => {
     expect(app.queryByRole("link", { name: /not this/ })).toBeNull();
 
     for (const name of ["Techniques", "Software", "Actors"]) {
-      expect(app.getByRole("heading", { name })).toBeTruthy();
+      expect(app.getByRole("heading", { name: new RegExp(`^${name} \\(\\d+\\)$`) })).toBeTruthy();
     }
-    expect(app.queryByRole("heading", { name: "Campaigns" })).toBeNull();
+    expect(app.queryByRole("heading", { name: /^Campaigns/ })).toBeNull();
     expect(app.getByRole("link", { name: "Mimikatz" }).getAttribute("href")).toBe(
       "/threat-profiles/mitre-attack/S0002",
     );

@@ -91,6 +91,8 @@ apps/
     src/logging/log-requests.ts     one log line per request with its id, route, status and duration; requestLog(c) for route code (ADR-0072)
     src/logging/send-errors-to-dsn.ts  sends error log entries to a Sentry-compatible DSN, capped and never in the way of a request
     src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
+    src/feeds/create-feed-routes.ts  /feeds/...atom (ADR-0071): Atom feeds per Product, per Vendor and of newly exploited Advisories, rate-limited per IP
+    src/feeds/render-atom-feed.ts   writes one Atom feed with escaped text and dates
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api and pages: a one-minute window per client IP, counted in Postgres
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
@@ -109,6 +111,7 @@ apps/
     src/seo/add-search-engine-routes.ts  /robots.txt, the /sitemap.xml index and its paged /sitemaps/<kind>-<n>.xml (ADR-0050)
   web/                            the website, React + Vite (ADR-0016); reads only our own /api
     index.html, vite.config.ts      the page shell and the build (`bun run web:dev`, `bun run web:build`)
+    public/favicon.svg              the site's icon: three rising severity bars
     playwright.config.ts            browser tests: starts the fixture API and Vite, Chromium, UTC (`bun run web:e2e`)
     e2e/fixture-api-server.ts       a small /api with five Advisories, Products, Vendors and news, for browser tests and screenshots
     e2e/visitor-tasks.e2e.ts        the visitor tasks of docs/ui-design.md in a browser: find a CVE, is my product affected, what is new, keyboard, phone
@@ -137,10 +140,13 @@ apps/
     src/pages/latest-overview.tsx   the home page's line, this week's numbers and search; under the list, Fix this first, categories and today's official news (ADR-0068, ADR-0042)
     src/pages/products-page.tsx     /products: every tracked Product A to Z with its Vendor, filtered by name in the URL
     src/pages/vendors-page.tsx      /vendors: every Vendor A to Z with its Product count, filtered by name in the URL
-    src/pages/news-page.tsx         /news: every Bulletin, newest first; ?published= keeps a window
+    src/pages/news-page.tsx         /news: every Bulletin, newest first, searched by title and filtered by kind of publisher in the URL; ?published= keeps a window
     src/pages/exploited-page.tsx    /exploited: every Advisory in CISA KEV, newest added first, with zero-day marks (ADR-0070)
     src/pages/this-week-page.tsx    /this-week: the last 7 days as three short lists, each linking to its full list (ADR-0070)
     src/pages/fix-first-page.tsx    /fix-first: the whole Fix this first list with its rule in words (ADR-0047, ADR-0070)
+    src/pages/ecosystems-page.tsx   /ecosystems: each package ecosystem (npm, PyPI, ...) with its Advisory and exploited counts
+    src/pages/ecosystem-page.tsx    /ecosystems/:name: one ecosystem's Advisories with the usual filters in the URL
+    src/pages/status-page.tsx       /status: every Source grouped by data, with health (the /health/sync rule), last Sync and terms; never error text (ADR-0071)
     src/pages/products-and-vendors-pages.test.tsx  tests of /products, /vendors, /news and the A to Z helpers
     src/pages/exploited-week-fix-first-pages.test.tsx  tests of /exploited, /this-week, /fix-first and the /news window
     src/pages/admin-page.tsx        /admin and its pages: the Admin sign-in, then the header and tabs, and each page's sections (ADR-0069)
@@ -162,8 +168,8 @@ apps/
     src/pages/product-page.tsx      /products/:slug: header with its Vendor and Follow, latest version and support, Fix this first, then Advisories (with counts), Fixes, Releases and Bulletins, and Coverage tabs (ADR-0059)
     src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
-    src/pages/about-page.tsx        /about: the method, then every Source with its terms, grouped by data, filtered when many
-    src/pages/threat-profiles-page.tsx  /threat-profiles: every threat profile by name, filtered by kind and name, with each Source's licence notice (ADR-0052)
+    src/pages/about-page.tsx        /about: what the site is, how matching works, coverage, who runs it and a link to /status
+    src/pages/threat-profiles-page.tsx  /threat-profiles: every threat profile by name, filtered by kind and by name or alias, with each Source's licence notice (ADR-0052)
     src/pages/threat-profile-page.tsx   /threat-profiles/:sourceId/:externalId: aliases, description, techniques, software, actors and campaigns with who states each, confirmed Advisories and Bulletins, licence notices
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/pages/search-page.tsx       /search?q=: one search across everything, grouped by type; an ID opens its record (ADR-0048)
@@ -180,7 +186,7 @@ apps/
     src/ui/freshness-banner.tsx     the banner on every page when the server says data is partial or stale
     src/ui/site-shell.test.tsx      tests of the drawer, freshness banner, filter chips and filter sheet
     src/ui/search-palette.tsx       ⌘K or / search over /api/search: Advisories, Products, Vendors, Categories (cmdk)
-    src/ui/site-footer.tsx          what the site is, About and Sources links, the freshness line, the NVD notice
+    src/ui/site-footer.tsx          what the site is, About, status and ecosystem links, the freshness line, the NVD notice
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
     src/ui/advisory-row.tsx         one Advisory as one link: severity, ID, title, chips, Exploited, time
     src/ui/fix-first-list.tsx       Fix this first: rows in tiers with their reasons, possible Matches apart, "How this is ranked"
@@ -218,6 +224,7 @@ apps/
     src/ui/badge.tsx                   Badge: the layout shared by severity, Bulletin and Exploited badges
     src/ui/chip.tsx                    Chip: a small label, or a toggle button
     src/ui/page-container.tsx          the page `<main>` and its width
+    src/ui/feed-link.tsx               "Feed": the Atom feed link in a Product or Vendor page header
     src/ui/page-header.tsx             the page title, badges above it, actions beside it
     src/ui/page-section.tsx            a titled block of a page
     src/ui/section-heading.tsx         h2 and h3 headings inside a page
@@ -255,6 +262,7 @@ packages/
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
       threat-profile-api.ts           the threat profile list and page: aliases, relations and who states them (ADR-0052)
+      ecosystem-api.ts                the package ecosystem list: each ecosystem with its Advisory and exploited counts (/api/ecosystems)
     src/category/
       advisory-filter.ts              an advisory-filter Category's closed filter schema, and its rule in words (ADR-0041)
       parse-search-query.ts           a search's words and its field filters (`kev:true cwe:89 epss>0.5`) as that same filter (ADR-0048)
@@ -371,6 +379,7 @@ packages/
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
     src/advisories/mark-records-pending.ts      the rebuild lock, and marking records to merge again
     src/advisories/read-advisory-list.ts        the latest matched Advisories, or an advisory-filter Category's, filtered, by cursor page (/api/advisories)
+    src/advisories/read-ecosystem-list.ts       each package ecosystem in stored Advisories, with counts; whether one has any (/api/ecosystems, ADR-0071)
     src/advisories/compile-advisory-filter.ts   the one place an Advisory filter becomes SQL, with bound values (ADR-0041)
     src/advisories/read-fix-first-list.ts       Fix this first, ranked in SQL by the same tiers (/api/fix-first)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records

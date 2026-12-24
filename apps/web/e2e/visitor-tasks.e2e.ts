@@ -77,6 +77,40 @@ test("what is new today: the week's numbers link to their lists, and News opens"
   await expect(page).toHaveTitle("News | Threat Intel");
 });
 
+test("which advisories hit my package registry: Ecosystems, then one ecosystem", async ({
+  page,
+}) => {
+  await page.goto("/ecosystems");
+  await settled(page);
+  await page.getByRole("link", { name: "PyPI" }).click();
+  await expect(page).toHaveURL(/\/ecosystems\/PyPI$/);
+  await expect(page.getByRole("heading", { level: 1, name: "PyPI advisories" })).toBeVisible();
+  await expect(page).toHaveTitle("PyPI advisories | Threat Intel");
+});
+
+test("is the data fresh: the footer opens the status page, with no error text", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await settled(page);
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Data sources and status" })
+    .click();
+  await expect(page).toHaveURL(/\/status$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Vulnerability data" })).toBeVisible();
+});
+
+test("news from official publishers only: the filter goes in the URL", async ({ page }) => {
+  await page.goto("/news");
+  await settled(page);
+  await page.getByRole("button", { name: "Official" }).click();
+  await expect(page).toHaveURL(/publisher=official/);
+  await page.getByLabel("Search news titles").fill("patch");
+  await expect(page).toHaveURL(/q=patch/);
+});
+
 test("exploited this week: the home number opens /exploited for the same days", async ({
   page,
 }) => {
@@ -147,12 +181,14 @@ test("every page has its own tab title", async ({ page }) => {
     "/exploited",
     "/this-week",
     "/fix-first",
+    "/ecosystems",
+    "/status",
   ]) {
     await page.goto(path);
     await settled(page);
     titles.add(await page.title());
   }
-  expect(titles.size).toBe(10);
+  expect(titles.size).toBe(12);
 });
 
 test.describe("375 px phone", () => {
@@ -175,6 +211,9 @@ test.describe("375 px phone", () => {
       "/fix-first",
       "/advisories/CVE-2026-00001",
       "/products/php",
+      "/ecosystems",
+      "/status",
+      "/about",
     ]) {
       await page.goto(path);
       await settled(page);

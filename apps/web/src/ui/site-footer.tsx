@@ -10,7 +10,7 @@ import { RelativeTime } from "./relative-time.tsx";
 export function SiteFooter() {
   const sources = useSources();
   return (
-    <footer className="mx-auto mt-12 max-w-page space-y-1 border-hairline border-t px-4 py-6 text-text-secondary text-xs">
+    <footer className="mx-auto mt-12 max-w-page space-y-1 border-hairline border-t px-4 py-6 text-dense text-text-secondary">
       <p>
         Published security advisories for a hand-picked list of tracked products, merged from public
         data sources.
@@ -25,12 +25,11 @@ export function SiteFooter() {
         <Link to="/about" className="inline-flex min-h-target items-center text-accent">
           About
         </Link>
-        <Link
-          to="/about"
-          hash="sources"
-          className="inline-flex min-h-target items-center text-accent"
-        >
-          Data sources and terms
+        <Link to="/status" className="inline-flex min-h-target items-center text-accent">
+          Data sources and status
+        </Link>
+        <Link to="/ecosystems" className="inline-flex min-h-target items-center text-accent">
+          Package ecosystems
         </Link>
         <Link to="/threat-profiles" className="inline-flex min-h-target items-center text-accent">
           Threat profiles

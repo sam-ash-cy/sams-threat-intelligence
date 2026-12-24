@@ -21,6 +21,7 @@ beforeAll(async () => {
   await mkdir(join(websiteDir, "assets"));
   await writeFile(join(websiteDir, "index.html"), "<!doctype html><title>Threat Intel</title>");
   await writeFile(join(websiteDir, "assets", "app-abc123.js"), "console.log(1)");
+  await writeFile(join(websiteDir, "favicon.svg"), "<svg/>");
   app = createApp(handle.db, { websiteDir });
 }, 30_000); // PGlite open and migrate, slow under a full parallel run
 // Rate-limit counts are shared through the database, so each test starts with none.
@@ -55,6 +56,15 @@ describe("the website", () => {
     expect(asset.headers.get("content-type")).toContain("javascript");
     expect(asset.headers.get("cache-control")).toContain("immutable");
     expect((await app.request("/assets/missing.js")).status).toBe(404);
+  });
+
+  test("the favicon is served, and /favicon.ico points to it", async () => {
+    const icon = await app.request("/favicon.svg");
+    expect(icon.status).toBe(200);
+    expect(icon.headers.get("content-type")).toContain("svg");
+    const ico = await app.request("/favicon.ico");
+    expect(ico.status).toBe(301);
+    expect(ico.headers.get("location")).toBe("/favicon.svg");
   });
 
   test("never serves files outside its folder", async () => {

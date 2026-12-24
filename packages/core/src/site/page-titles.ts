@@ -20,6 +20,8 @@ export const FIXED_PAGE_TITLES = {
   "/following": "Following",
   "/suggest": "Suggest a product",
   "/admin": "Admin",
+  "/ecosystems": "Package ecosystems",
+  "/status": "Data sources and status",
 } as const;
 
 /** The Admin area's pages (ADR-0051); never indexed, whatever the path (ADR-0050). */
@@ -32,6 +34,9 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/audit": "Admin: audit log",
 } as const;
 export type AdminPagePath = keyof typeof ADMIN_PAGE_TITLES;
+
+/** `/ecosystems/:name`, e.g. "npm advisories". */
+export const ecosystemPageTitle = (name: string) => `${name} advisories`;
 
 /** The whole `<title>`: the page's own title, then the site name. */
 export const fullPageTitle = (title: string) => `${title} | ${SITE_NAME}`;

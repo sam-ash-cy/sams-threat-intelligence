@@ -14,6 +14,7 @@ export * from "./api/api-fields.ts";
 export * from "./api/bulletin-api.ts";
 export * from "./api/catalog-api.ts";
 export * from "./api/client-error-api.ts";
+export * from "./api/ecosystem-api.ts";
 export * from "./api/fix-first-api.ts";
 export * from "./api/page-cursor.ts";
 export * from "./api/search-api.ts";

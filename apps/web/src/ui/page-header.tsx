@@ -27,7 +27,7 @@ export function PageHeader({
         </h1>
         {children}
       </div>
-      {actions}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </header>
   );
 }

@@ -10,6 +10,7 @@ import { createClientErrorRoutes } from "./api/create-client-error-routes.ts";
 import { createSuggestionRoutes } from "./api/create-suggestion-routes.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./api/limit-requests-per-ip.ts";
 import { checkSyncHealth } from "./check-sync-health.ts";
+import { createFeedRoutes } from "./feeds/create-feed-routes.ts";
 import { logRequests, requestLog } from "./logging/log-requests.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
 import { addSearchEngineRoutes } from "./seo/add-search-engine-routes.ts";
@@ -27,6 +28,7 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
  *   GET /health/sync  503 when a Source has failed for a day or the data is stale (ADR-0055)
+ *   GET /feeds/...    Atom feeds of the Exploited list, a Product and a Vendor, in feeds/create-feed-routes.ts
  *   GET /robots.txt, /sitemap.xml, /sitemaps/...  for search engines (ADR-0050)
  *   GET anything else the built website (ADR-0016), from `websiteDir`
  *
@@ -100,7 +102,14 @@ export function createApp(
   // Product, Vendor, Category, Advisory and threat profile pages read the database
   // for their <head>, so they share one per-IP limit like /api (ADR-0029).
   const limitPages = limitRequestsPerIp(db, rateLimit, "pages");
-  for (const section of ["products", "vendors", "categories", "advisories", "threat-profiles"]) {
+  for (const section of [
+    "products",
+    "vendors",
+    "categories",
+    "advisories",
+    "threat-profiles",
+    "ecosystems",
+  ]) {
     app.use(`/${section}/*`, limitPages);
   }
 
@@ -111,6 +120,7 @@ export function createApp(
     c.header("Cache-Control", "no-store");
     return c.json(health, health.healthy ? 200 : 503);
   });
+  app.route("/feeds", createFeedRoutes(db, rateLimit, searchEngines));
   addSearchEngineRoutes(app, db, searchEngines, syncIntervalMinutes);
   serveWebsite(app, websiteDir, db, searchEngines);
 

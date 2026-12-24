@@ -15,6 +15,8 @@ const FIXED_PAGES = [
   "/fix-first",
   "/categories",
   "/threat-profiles",
+  "/ecosystems",
+  "/status",
   "/about",
 ];
 

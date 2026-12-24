@@ -148,6 +148,14 @@ function answer(url: URL): unknown {
   const q = url.searchParams;
   if (path === "/api/stats") return statsWire();
   if (path === "/api/sources") return sourcesWire();
+  if (path === "/api/ecosystems") {
+    return {
+      items: [
+        { name: "npm", advisoryCount: 2, exploitedCount: 1 },
+        { name: "PyPI", advisoryCount: 1, exploitedCount: 0 },
+      ],
+    };
+  }
   if (path === "/api/fix-first") return fixFirstWire();
   if (path === "/api/categories") {
     return categoriesWire([
@@ -159,6 +167,7 @@ function answer(url: URL): unknown {
   if (path === "/api/advisories") {
     let items = advisories;
     if (q.get("exploited") === "true") items = items.filter((a) => a.exploitedAt !== null);
+    if (q.get("ecosystem") === "PyPI") items = items.slice(0, 1);
     const product = q.get("product");
     if (product) items = items.filter((a) => a.products.some((p) => p.slug === product));
     return advisoryListWire(items);

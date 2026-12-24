@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { osvEcosystemNameSchema } from "../category/advisory-filter.ts";
 import { SEVERITIES } from "../domain/advisory.ts";
 import { MATCH_TIERS } from "../domain/identifier.ts";
 import {
@@ -59,6 +60,12 @@ export const advisoryListQuerySchema = z.object({
   vendor: commaList(slugSchema, 200).optional(),
   /** Only Advisories built from a record of this Source. */
   source: sourceIdSchema.optional(),
+  /**
+   * Only Advisories naming a package in this OSV ecosystem, e.g. `npm`. Alone,
+   * it reads every such Advisory, matched to the Catalog or not, like an
+   * advisory-filter Category (ADR-0041).
+   */
+  ecosystem: osvEcosystemNameSchema.optional(),
   /** Published on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */
   publishedFrom: dateOrDateTime(false).optional(),
   /** Published on or before this date (`2026-12-01` includes that whole UTC day) or ISO date-time. */

@@ -50,6 +50,10 @@ describe("the search page", () => {
     );
     expect(app.getByRole("link", { name: "Languages" })).toBeTruthy();
     expect(app.getByText("PHP 8.4.2 released")).toBeTruthy();
+    // Each group says how many it found; products come first.
+    const headings = app.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings.slice(0, 3)).toEqual(["Products (1)", "Vendors (1)", "Advisories (1)"]);
+    expect(headings).toContain("News (1)");
     const profiles = await app.findByRole("list", { name: "Threat profiles found" });
     expect(within(profiles).getByRole("link").getAttribute("href")).toBe(
       "/threat-profiles/mitre-attack/G0007",
@@ -71,12 +75,27 @@ describe("the search page", () => {
     );
   });
 
-  test("says when nothing matches, and explains the syntax with no query", async () => {
+  test("words without fields link to every matching advisory on the list page", async () => {
+    const app = renderAppAt(
+      "/search?q=memory",
+      results({
+        advisories: [{ id: "CVE-2026-00001", title: "Memory corruption", severity: "critical" }],
+      }),
+    );
+    const all = await app.findByRole("link", { name: /See all advisories matching “memory”/ });
+    expect(all.getAttribute("href")).toBe("/?q=memory");
+  });
+
+  test("says when nothing matches, an unknown ID apart, and gives runnable examples", async () => {
     const none = renderAppAt("/search?q=zzz", results());
-    expect(await none.findByText("Nothing matches “zzz”.")).toBeTruthy();
+    expect(await none.findByText(/No matches for “zzz”/)).toBeTruthy();
     none.unmount();
+    const id = renderAppAt("/search?q=CVE-2099-1", results());
+    expect(await id.findByText(/No advisory with the ID CVE-2099-1 is stored yet/)).toBeTruthy();
+    id.unmount();
     const blank = renderAppAt("/search", results());
-    expect(await blank.findByText("kev:true")).toBeTruthy();
+    const example = await blank.findByRole("link", { name: "kev:true php" });
+    expect(example.getAttribute("href")).toBe("/search?q=kev%3Atrue+php");
     expect(blank.requests.some((r) => r.startsWith("/api/search"))).toBe(false);
   });
 });

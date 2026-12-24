@@ -92,7 +92,7 @@ export function SearchPalette() {
         <Command.Input
           value={text}
           onValueChange={setText}
-          placeholder="Product, Category or CVE ID…"
+          placeholder="Product, vendor or CVE ID…"
           className="w-full border-hairline border-b bg-transparent px-3 py-3 outline-none"
         />
         <Command.List className="max-h-96 overflow-y-auto p-1">

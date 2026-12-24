@@ -11,6 +11,8 @@ import {
   categoryListResponseSchema,
   categoryPageResponseSchema,
   createProductFeedSource,
+  type EcosystemListResponse,
+  ecosystemListResponseSchema,
   encodePageCursor,
   endoflifeDateSource,
   FIX_FIRST_MAX_LIMIT,
@@ -53,6 +55,7 @@ import {
   readBulletinList,
   readCategoryList,
   readCategoryPage,
+  readEcosystemList,
   readFixFirstList,
   readProductFixes,
   readProductList,
@@ -68,6 +71,7 @@ import {
 import { readSourcesToRun, registeredAdvisoryDraftReaders, registeredSources } from "@sti/sync";
 import { type Context, Hono } from "hono";
 import type { z } from "zod";
+import { judgeSyncHealth } from "../check-sync-health.ts";
 import { readCatalogOverview } from "../read-catalog-overview.ts";
 import { apiErrorResponse, InvalidRequestError } from "./api-error-response.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per-ip.ts";
@@ -180,7 +184,13 @@ export function createApiRoutes(
               .map((s) => s.id),
             since: new Date(Date.now() - BREAKING_HOURS * 3_600_000),
           };
-    const { items, next } = await readBulletinList(db, query, feedOf, breaking);
+    const fromSources =
+      query.publisher === undefined
+        ? undefined
+        : [...sources.values()]
+            .filter((s) => s.publisherKind != null && query.publisher?.includes(s.publisherKind))
+            .map((s) => s.id);
+    const { items, next } = await readBulletinList(db, query, feedOf, breaking, fromSources);
     return c.json(
       bulletinListResponseSchema.encode({
         items: shown(items),
@@ -197,6 +207,16 @@ export function createApiRoutes(
     );
     return c.json(categoryListResponseSchema.encode(list));
   });
+
+  // Counting every Advisory's packages takes a moment; ecosystems change slowly.
+  const shareEcosystems = shareRecentResults<EcosystemListResponse>(10 * 60_000, 1);
+  api.get("/ecosystems", async (c) =>
+    c.json(
+      ecosystemListResponseSchema.encode(
+        await shareEcosystems("all", async () => ({ items: await readEcosystemList(db) })),
+      ),
+    ),
+  );
 
   api.get("/categories/:slug", async (c) => {
     const page = await readCategoryPage(db, readParam(c, "slug", slugSchema));
@@ -335,9 +355,11 @@ export function createApiRoutes(
     });
     // A retired Source never syncs again, so it must not hold the site "partial".
     const registered = items.filter((s) => sourceFor(s.id) !== undefined);
+    const { healthy } = judgeSyncHealth(registered, now);
     return c.json(
       sourceListResponseSchema.encode({
         ...summarizeSourceFreshness(registered, now),
+        healthy,
         items,
       }),
     );

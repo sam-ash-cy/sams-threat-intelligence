@@ -20,6 +20,14 @@ const PAGES = [
   ["exploited", "/exploited"],
   ["this-week", "/this-week"],
   ["fix-first", "/fix-first"],
+  ["search-empty", "/search?q=CVE-2099-0001"],
+  ["ecosystems", "/ecosystems"],
+  ["ecosystem", "/ecosystems/npm"],
+  ["status", "/status"],
+  ["about", "/about"],
+  ["categories", "/categories"],
+  ["category", "/categories/cms"],
+  ["threat-profiles", "/threat-profiles"],
 ] as const;
 
 test.skip(dir === undefined, "set SCREENSHOT_DIR to take screenshots");
@@ -28,7 +36,7 @@ for (const scheme of ["light", "dark"] as const) {
   for (const width of WIDTHS) {
     test(`screenshots at ${width} px, ${scheme}`, async ({ page }) => {
       if (dir === undefined) return;
-      test.setTimeout(180_000);
+      test.setTimeout(240_000);
       mkdirSync(dir, { recursive: true });
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize({ width, height: 900 });

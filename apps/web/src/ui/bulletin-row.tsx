@@ -25,9 +25,20 @@ export function BulletinRow({ bulletin }: { bulletin: BulletinSummary }) {
       <span className="w-40 shrink-0 truncate text-text-secondary">
         {reported ? `Reported by ${name}` : name}
       </span>
-      <span className="min-w-0 flex-1 basis-full truncate @2xl:basis-auto">{bulletin.title}</span>
+      <span className="min-w-0 flex-1 basis-full truncate @2xl:basis-auto">
+        {bulletin.title}
+        {isWebUrl(bulletin.url) && (
+          <>
+            <span aria-hidden="true" className="text-text-secondary">
+              {" "}
+              ↗
+            </span>
+            <span className="sr-only"> (opens the post on its own site, in a new tab)</span>
+          </>
+        )}
+      </span>
       {bulletin.product !== null && (
-        <span className="shrink-0 rounded-control border border-hairline px-2 text-text-secondary text-xs">
+        <span className="max-w-40 shrink-0 truncate text-text-secondary">
           {bulletin.product.name}
         </span>
       )}

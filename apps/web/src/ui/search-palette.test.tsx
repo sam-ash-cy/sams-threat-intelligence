@@ -28,9 +28,9 @@ const api = {
 describe("the header search", () => {
   test("⌘K opens it; a pasted Alias finds its Advisory and Enter opens it", async () => {
     const app = renderAppAt("/about", api);
-    await app.findByRole("heading", { name: "About and sources" });
+    await app.findByRole("heading", { name: "About" });
     fireEvent.keyDown(document, { key: "k", metaKey: true });
-    const box = await app.findByPlaceholderText("Product, Category or CVE ID…");
+    const box = await app.findByPlaceholderText("Product, vendor or CVE ID…");
     typeInto(box, "CVE-2026-00001");
     const hit = (await app.findByText("Memory corruption")).closest("[cmdk-item]");
     await waitFor(() => expect(hit?.getAttribute("aria-selected")).toBe("true"));
@@ -44,7 +44,7 @@ describe("the header search", () => {
   test("the last item opens the search page", async () => {
     const app = renderAppAt("/about", api);
     fireEvent.click(await app.findByRole("button", { name: /Search/ }));
-    typeInto(await app.findByPlaceholderText("Product, Category or CVE ID…"), "sql injection");
+    typeInto(await app.findByPlaceholderText("Product, vendor or CVE ID…"), "sql injection");
     fireEvent.click(await app.findByText("Search everything for “sql injection”"));
     await waitFor(() => expect(app.router.state.location.pathname).toBe("/search"));
     expect(app.router.state.location.search).toEqual({ q: "sql injection" });
@@ -52,9 +52,9 @@ describe("the header search", () => {
 
   test("/ opens it, but not while typing in a box", async () => {
     const app = renderAppAt("/about", api);
-    await app.findByRole("heading", { name: "About and sources" });
+    await app.findByRole("heading", { name: "About" });
     fireEvent.keyDown(document.body, { key: "/" });
-    expect(await app.findByPlaceholderText("Product, Category or CVE ID…")).toBeTruthy();
+    expect(await app.findByPlaceholderText("Product, vendor or CVE ID…")).toBeTruthy();
   });
 
   test("a 429 says how long to wait", async () => {
@@ -64,7 +64,7 @@ describe("the header search", () => {
     );
     const app = renderAppAt("/about", { ...api, "/api/search": tooMany });
     fireEvent.click(await app.findByRole("button", { name: /Search/ }));
-    typeInto(await app.findByPlaceholderText("Product, Category or CVE ID…"), "php");
+    typeInto(await app.findByPlaceholderText("Product, vendor or CVE ID…"), "php");
     expect(await app.findByText("Too many requests, try again in 30 seconds.")).toBeTruthy();
   });
 });

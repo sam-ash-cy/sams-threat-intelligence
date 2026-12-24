@@ -60,8 +60,14 @@ function scopeOf(
   query: BulletinListQuery,
   breaking: BreakingScope | undefined,
   table: BulletinsTable,
+  fromSources: readonly string[] | undefined,
 ): (SQL | undefined)[] {
   const conditions: (SQL | undefined)[] = [];
+  if (fromSources !== undefined) {
+    conditions.push(
+      fromSources.length === 0 ? sql`false` : inArray(table.sourceId, [...fromSources]),
+    );
+  }
   const chosen = productIdsChosen(db, query);
   if (chosen !== undefined) conditions.push(inArray(table.productId, chosen));
   if (query.category !== undefined) conditions.push(bulletinsInCategory(db, query.category, table));
@@ -102,9 +108,11 @@ export async function readBulletinList(
   query: BulletinListQuery,
   feedOf: (sourceId: string) => { name: string; publisherKind: PublisherKind | null },
   breaking?: BreakingScope,
+  /** Only these feeds: the caller turns `query.publisher` into their Source IDs. */
+  fromSources?: readonly string[],
 ): Promise<{ items: BulletinSummary[]; next: PageCursor | null }> {
   const earlier = alias(bulletins, "earlier");
-  const conditions = scopeOf(db, query, breaking, bulletins);
+  const conditions = scopeOf(db, query, breaking, bulletins, fromSources);
   conditions.push(
     sql`(${bulletins.linkKey} = '' OR NOT EXISTS (${db
       .select({ one: sql`1` })
@@ -113,7 +121,7 @@ export async function readBulletinList(
         and(
           eq(earlier.linkKey, bulletins.linkKey),
           sql`${earlier.id} < ${bulletins.id}`,
-          ...scopeOf(db, query, breaking, earlier),
+          ...scopeOf(db, query, breaking, earlier, fromSources),
         ),
       )}))`,
   );

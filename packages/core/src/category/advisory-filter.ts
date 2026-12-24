@@ -22,6 +22,14 @@ const catalogueNumber = z.number().int().min(1).max(9_999_999);
 const list = <T extends z.ZodType>(item: T) => z.array(item).min(1).max(MAX_FILTER_VALUES);
 const onlyTrue = z.literal(true);
 
+/** OSV's own spelling of an ecosystem, with no `:suffix`, so it equals what the readers store. */
+export const osvEcosystemNameSchema = z
+  .string()
+  .max(40)
+  .refine((name) => !name.includes(":") && osvEcosystemName(name) === name, {
+    message: "not an OSV ecosystem name",
+  });
+
 export const advisoryFilterSchema = z
   .strictObject({
     cwe: list(catalogueNumber).optional(),
@@ -34,15 +42,7 @@ export const advisoryFilterSchema = z
     exploitReference: onlyTrue.optional(),
     maliciousPackage: onlyTrue.optional(),
     zeroDay: onlyTrue.optional(),
-    // OSV's own spelling, with no `:suffix`, so it equals what the readers store.
-    ecosystem: list(
-      z
-        .string()
-        .max(40)
-        .refine((name) => !name.includes(":") && osvEcosystemName(name) === name, {
-          message: "not an OSV ecosystem name",
-        }),
-    ).optional(),
+    ecosystem: list(osvEcosystemNameSchema).optional(),
     publishedWithinDays: z.number().int().min(1).max(3650).optional(),
   })
   .superRefine((filter, ctx) => {
