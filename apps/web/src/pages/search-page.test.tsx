@@ -35,6 +35,9 @@ describe("the search page", () => {
         vendors: [{ slug: "php-group", name: "The PHP Group" }],
         categories: [{ slug: "languages", name: "Languages" }],
         bulletins: [aBulletin({ title: "PHP 8.4.2 released" })],
+        threatProfiles: [
+          { kind: "actor", sourceId: "mitre-attack", externalId: "G0007", name: "APT28" },
+        ],
       }),
     );
     const advisories = await app.findByRole("list", { name: "Advisories found" });
@@ -47,6 +50,10 @@ describe("the search page", () => {
     );
     expect(app.getByRole("link", { name: "Languages" })).toBeTruthy();
     expect(app.getByText("PHP 8.4.2 released")).toBeTruthy();
+    const profiles = await app.findByRole("list", { name: "Threat profiles found" });
+    expect(within(profiles).getByRole("link").getAttribute("href")).toBe(
+      "/threat-profiles/mitre-attack/G0007",
+    );
     expect(app.getByText("Advisories filtered to: Known Exploited (CISA KEV).")).toBeTruthy();
     expect(app.requests).toContain("/api/search?q=php+kev:true");
     expect(
