@@ -19,6 +19,10 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `databases-and-data.yaml`
 - `web-servers-and-proxies.yaml`
 - `browsers-and-desktop.yaml`
+- `network-and-infrastructure.yaml`
+- `cloud-and-containers.yaml`
+- `security-products.yaml`
+- `iot-and-industrial.yaml`
 
 `bun run catalog:load-all` loads every `.yaml` file here (except `export.yaml`) in one transaction. Each file is loaded after the files that declare a Vendor or Category it names, so a new file needs no change to the script. Running it again is safe, but like `catalog:load` it sets what the files list back to what they say.
 

@@ -1,0 +1,793 @@
+# Endpoint security, identity and security tooling. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+categories:
+  - name: "Endpoint Security"
+    parents: [{ name: "Security Products & Vendors", position: 1 }]
+  - name: "Identity & Access Management"
+    parents: [{ name: "Identity, Access & Authentication Security", position: 2 }]
+  - name: "Security Monitoring & Testing"
+    parents: [{ name: "Security Products & Vendors", position: 3 }]
+
+products:
+  - name: "Microsoft Defender"
+    slug: microsoft-defender
+    vendor: microsoft
+    categories: ["Endpoint Security"]
+    description: "Microsoft's anti-malware and endpoint protection."
+    website: https://www.microsoft.com/security/business/microsoft-defender
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:defender_for_endpoint"
+      - cpe: "cpe:2.3:a:microsoft:malware_protection_engine"
+      - cpe: "cpe:2.3:a:microsoft:windows_defender"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Defender Antimalware Platform" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Defender for Endpoint EDR sensor" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Defender for Endpoint for Android" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Defender for Endpoint for Linux" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Defender for Endpoint for Mac" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Defender for Endpoint for Windows" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Defender for Endpoint for iOS" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Malware Protection Engine" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Defender" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Defender Antimalware Platform" }
+
+  - name: "CrowdStrike Falcon sensor"
+    slug: crowdstrike-falcon
+    vendor: crowdstrike
+    categories: ["Endpoint Security"]
+    description: "CrowdStrike's endpoint agent."
+    website: https://www.crowdstrike.com/platform/
+    identifiers:
+      - cpe: "cpe:2.3:a:crowdstrike:falcon"
+      - cve-name: { vendor: "CrowdStrike", product: "Falcon" }
+      - cve-name: { vendor: "CrowdStrike", product: "Falcon sensor for Linux" }
+      - cve-name: { vendor: "CrowdStrike", product: "Falcon sensor for Windows" }
+
+  - name: "Trend Micro Apex One"
+    slug: trend-micro-apex-one
+    vendor: trend-micro
+    categories: ["Endpoint Security"]
+    description: "Endpoint protection."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trend_micro_inc:trend_micro_apex_one"
+      - cpe: "cpe:2.3:a:trendmicro:apex_one"
+      - cpe: "cpe:2.3:a:trendmicro:apexone_op"
+      - cpe: "cpe:2.3:a:trendmicro:apexone_saas"
+      - cpe: "cpe:2.3:a:trendmicro:apexone_server"
+      - cve-name: { vendor: "Trend Micro", product: "Trend Micro Apex One" }
+      - cve-name: { vendor: "Trend Micro, Inc.", product: "Trend Micro Apex One" }
+      - cve-name: { vendor: "Trend Micro, Inc.", product: "Trend Micro Apex One as a Service" }
+      - cve-name: { vendor: "Trend Micro, Inc.", product: "TrendAI Apex One" }
+      - cve-name: { vendor: "Trend Micro, Inc.", product: "TrendAI Apex One as a Service" }
+
+  - name: "Trend Micro Apex Central"
+    slug: trend-micro-apex-central
+    vendor: trend-micro
+    categories: ["Endpoint Security"]
+    description: "Management console for Trend Micro products."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:apex_central"
+      - cpe: "cpe:2.3:a:trendmicro:apexcentral"
+      - cve-name: { vendor: "Trend Micro", product: "Trend Micro Apex Central" }
+      - cve-name: { vendor: "Trend Micro, Inc.", product: "Trend Micro Apex Central" }
+
+  - name: "Trend Micro OfficeScan"
+    slug: trend-micro-officescan
+    vendor: trend-micro
+    categories: ["Endpoint Security"]
+    description: "The predecessor of Apex One."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:officescan"
+      - cve-name: { vendor: "Trend Micro", product: "Trend Micro OfficeScan" }
+
+  - name: "Trend Micro Worry-Free Business Security"
+    slug: trend-micro-worry-free
+    vendor: trend-micro
+    categories: ["Endpoint Security"]
+    description: "Security suite for small businesses."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:wfbs_saas"
+      - cpe: "cpe:2.3:a:trendmicro:worry-free_business_security"
+      - cve-name: { vendor: "Trend Micro", product: "Trend Micro Worry-Free Business Security" }
+      - cve-name:
+          { vendor: "Trend Micro, Inc.", product: "Trend Micro Worry-Free Business Security" }
+      - cve-name: { vendor: "Trend Micro, Inc.", product: "Worry-Free Business Security" }
+
+  - name: "Trend Micro Deep Security"
+    slug: trend-micro-deep-security
+    vendor: trend-micro
+    categories: ["Endpoint Security"]
+    description: "Server and workload protection."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:deep_security"
+      - cpe: "cpe:2.3:a:trendmicro:deep_security_agent"
+      - cve-name: { vendor: "Trend Micro", product: "Trend Micro Deep Security" }
+      - cve-name: { vendor: "Trend Micro, Inc.", product: "Trend Micro Deep Security" }
+      - cve-name: { vendor: "Trend Micro, Inc.", product: "Trend Micro Deep Security Agent" }
+
+  - name: "Sophos Intercept X"
+    slug: sophos-intercept-x
+    vendor: sophos
+    categories: ["Endpoint Security"]
+    description: "Sophos endpoint protection."
+    website: https://www.sophos.com/en-us/products/endpoint-antivirus
+    identifiers:
+      - cpe: "cpe:2.3:a:sophos:intercept_x"
+      - cve-name: { vendor: "Sophos", product: "Intercept X Advanced" }
+      - cve-name: { vendor: "Sophos", product: "Intercept X Advanced for Server" }
+      - cve-name: { vendor: "Sophos", product: "Intercept X for MacOS" }
+      - cve-name: { vendor: "Sophos", product: "Intercept X for MacOS (OPM)" }
+      - cve-name: { vendor: "Sophos", product: "Intercept X for Mobile (Android)" }
+      - cve-name: { vendor: "Sophos", product: "Sophos Intercept X" }
+      - cve-name: { vendor: "Sophos", product: "Sophos Intercept X for Windows" }
+      - cve-name: { vendor: "Sophos", product: "Sophos Intercept X for Windows Core Agent" }
+      - cve-name: { vendor: "Sophos", product: "Sophos Intercept X for Windows Installer" }
+      - cve-name: { vendor: "sophos", product: "intercept_x" }
+
+  - name: "ESET Endpoint Security"
+    slug: eset-endpoint-security
+    vendor: eset
+    categories: ["Endpoint Security"]
+    description: "Business endpoint protection."
+    website: https://www.eset.com
+    identifiers:
+      - cpe: "cpe:2.3:a:eset:endpoint_antivirus"
+      - cpe: "cpe:2.3:a:eset:endpoint_security"
+      - cve-name: { vendor: "ESET, spol. s r.o.", product: "ESET Endpoint Antivirus" }
+      - cve-name: { vendor: "ESET, spol. s r.o.", product: "ESET Endpoint Antivirus for Windows" }
+      - cve-name: { vendor: "ESET, spol. s r.o.", product: "ESET Endpoint Security" }
+      - cve-name: { vendor: "ESET, spol. s r.o.", product: "ESET Endpoint Security for Windows" }
+
+  - name: "Bitdefender GravityZone"
+    slug: bitdefender-gravityzone
+    vendor: bitdefender
+    categories: ["Endpoint Security"]
+    description: "Business security management platform."
+    website: https://www.bitdefender.com/business/
+    identifiers:
+      - cpe: "cpe:2.3:a:bitdefender:gravityzone"
+      - cve-name: { vendor: "BItdefender", product: "GravityZone Business Security" }
+      - cve-name: { vendor: "Bitdefender", product: "GravityZone" }
+      - cve-name: { vendor: "Bitdefender", product: "GravityZone Cloud Console" }
+      - cve-name: { vendor: "Bitdefender", product: "GravityZone Console" }
+      - cve-name: { vendor: "Bitdefender", product: "GravityZone Console On-Premise" }
+      - cve-name: { vendor: "Bitdefender", product: "GravityZone Control Center (On Premises)" }
+      - cve-name: { vendor: "Bitdefender", product: "GravityZone Update Server" }
+
+  - name: "Bitdefender Total Security"
+    slug: bitdefender-total-security
+    vendor: bitdefender
+    categories: ["Endpoint Security"]
+    description: "Consumer security suite."
+    website: https://www.bitdefender.com/en-us/consumer/total-security
+    identifiers:
+      - cpe: "cpe:2.3:a:bitdefender:total_security"
+      - cve-name: { vendor: "Bitdefender", product: "Total Security" }
+
+  - name: "Malwarebytes"
+    slug: malwarebytes
+    vendor: malwarebytes
+    categories: ["Endpoint Security"]
+    description: "Anti-malware software."
+    website: https://www.malwarebytes.com
+    identifiers:
+      - cpe: "cpe:2.3:a:malwarebytes:antimalware"
+      - cpe: "cpe:2.3:a:malwarebytes:malwarebytes"
+      - cpe: "cpe:2.3:a:malwarebytes:malwarebytes_anti-malware"
+      - cpe: "cpe:2.3:a:malwarebytes:premium_security"
+      - cve-name: { vendor: "Malwarebytes", product: "Anti-Malware" }
+      - cve-name: { vendor: "malwarebytes", product: "antimalware" }
+      - cve-name: { vendor: "malwarebytes", product: "malwarebytes" }
+      - cve-name: { vendor: "malwarebytes", product: "premium_security" }
+
+  - name: "Trellix ePolicy Orchestrator"
+    slug: trellix-epolicy-orchestrator
+    vendor: trellix
+    categories: ["Endpoint Security"]
+    description: "Central security management, formerly McAfee ePO."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mcafee:epolicy_orchestrator"
+      - cpe: "cpe:2.3:a:trellix:epolicy_orchestrator"
+      - cve-name: { vendor: "McAfee", product: "ePolicy Orchestrator (ePO)" }
+      - cve-name: { vendor: "Trellix", product: "ePolicy Orchestrator" }
+
+  - name: "Trellix Agent"
+    slug: trellix-agent
+    vendor: trellix
+    categories: ["Endpoint Security"]
+    description: "The management agent, formerly McAfee Agent."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mcafee:agent"
+      - cpe: "cpe:2.3:a:mcafee:mcafee_agent"
+      - cpe: "cpe:2.3:a:trellix:agent"
+      - cve-name: { vendor: "McAfee,LLC", product: "McAfee Agent" }
+      - cve-name: { vendor: "McAfee,LLC", product: "McAfee Agent ePO extension" }
+      - cve-name: { vendor: "McAfee,LLC", product: "McAfee Agent for Windows" }
+      - cve-name: { vendor: "Trellix", product: "Trellix Agent" }
+
+  - name: "ClamAV"
+    slug: clamav
+    vendor: cisco
+    categories: ["Endpoint Security"]
+    description: "Open-source antivirus engine."
+    website: https://www.clamav.net
+    identifiers:
+      - cpe: "cpe:2.3:a:clamav:clamav"
+      - cve-name: { vendor: "Cisco", product: "ClamAV" }
+      - cve-name: { vendor: "ClamAV", product: "ClamAV" }
+      - github-repo: Cisco-Talos/clamav
+
+  - name: "Keycloak"
+    slug: keycloak
+    vendor: red-hat
+    categories: ["Identity & Access Management"]
+    description: "Open-source identity and access management."
+    website: https://www.keycloak.org
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:build_of_keycloak"
+      - cpe: "cpe:2.3:a:redhat:keycloak"
+      - cve-name: { vendor: "Keycloak", product: "keycloak" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat Build of Keycloak" }
+      - cve-name: { vendor: "Red Hat", product: "keycloak" }
+      - package: { ecosystem: Maven, name: "org.keycloak:keycloak-services" }
+      - package: { ecosystem: Maven, name: "org.keycloak:keycloak-core" }
+      - github-repo: keycloak/keycloak
+
+  - name: "authentik"
+    slug: authentik
+    vendor: authentik
+    categories: ["Identity & Access Management"]
+    description: "Open-source identity provider."
+    website: https://goauthentik.io
+    identifiers:
+      - cpe: "cpe:2.3:a:goauthentik:authentik"
+      - cve-name: { vendor: "goauthentik", product: "authentik" }
+      - github-repo: goauthentik/authentik
+
+  - name: "Authelia"
+    slug: authelia
+    vendor: authelia
+    categories: ["Identity & Access Management"]
+    description: "Open-source sign-on and two-factor server."
+    website: https://www.authelia.com
+    identifiers:
+      - cpe: "cpe:2.3:a:authelia:authelia"
+      - cve-name: { vendor: "authelia", product: "authelia" }
+      - package: { ecosystem: Go, name: "github.com/authelia/authelia/v4" }
+      - github-repo: authelia/authelia
+
+  - name: "Microsoft Entra ID"
+    slug: entra-id
+    vendor: microsoft
+    categories: ["Identity & Access Management"]
+    description: "Microsoft's cloud identity service, formerly Azure Active Directory."
+    website: https://www.microsoft.com/security/business/identity-access/microsoft-entra-id
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_active_directory"
+      - cpe: "cpe:2.3:a:microsoft:entra_id"
+      - cve-name: { vendor: "Microsoft", product: "Azure Active Directory" }
+
+  - name: "Active Directory Federation Services"
+    slug: active-directory-federation-services
+    vendor: microsoft
+    categories: ["Identity & Access Management"]
+    description: "Microsoft's on-premises federation server."
+    website: https://learn.microsoft.com/windows-server/identity/ad-fs/ad-fs-overview
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:active_directory_federation_services"
+
+  - name: "Okta Access Gateway"
+    slug: okta-access-gateway
+    vendor: okta
+    categories: ["Identity & Access Management"]
+    description: "Extends Okta sign-on to on-premises applications."
+    website: https://www.okta.com/products/access-gateway/
+    identifiers:
+      - cpe: "cpe:2.3:a:okta:access_gateway"
+      - cve-name: { vendor: "Okta", product: "Okta Access Gateway" }
+
+  - name: "Okta Verify"
+    slug: okta-verify
+    vendor: okta
+    categories: ["Identity & Access Management"]
+    description: "Okta's authenticator app."
+    website: https://help.okta.com
+    identifiers:
+      - cpe: "cpe:2.3:a:okta:verify"
+      - cve-name: { vendor: "Okta", product: "Okta Verify for Windows" }
+      - cve-name: { vendor: "Okta", product: "Okta Verify for iOS" }
+      - cve-name: { vendor: "Okta", product: "Okta Verify for macOS" }
+      - cve-name: { vendor: "okta", product: "verify" }
+
+  - name: "Cisco Duo"
+    slug: duo
+    vendor: cisco
+    categories: ["Identity & Access Management"]
+    description: "Multi-factor authentication."
+    website: https://duo.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cisco:duo"
+      - cpe: "cpe:2.3:a:cisco:duo_authentication_for_epic"
+      - cpe: "cpe:2.3:a:cisco:duo_authentication_for_windows_logon_and_rdp"
+      - cpe: "cpe:2.3:a:cisco:duo_network_gateway"
+      - cve-name: { vendor: "Cisco", product: "Cisco Duo" }
+      - cve-name: { vendor: "Cisco", product: "Cisco Duo Authentication Proxy" }
+      - cve-name: { vendor: "Cisco", product: "Cisco Duo Authentication for Epic" }
+      - cve-name: { vendor: "Cisco", product: "Cisco Duo Device Health Application" }
+
+  - name: "PingFederate"
+    slug: pingfederate
+    vendor: ping-identity
+    categories: ["Identity & Access Management"]
+    description: "Federation server."
+    website: https://www.pingidentity.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ping_identity:pingfederate"
+      - cpe: "cpe:2.3:a:pingidentity:pingfederate"
+      - cve-name: { vendor: "Ping Identity", product: "PingFederate" }
+      - cve-name: { vendor: "pingidentity", product: "pingfederate" }
+
+  - name: "CyberArk Privileged Access Manager"
+    slug: cyberark-pam
+    vendor: cyberark
+    categories: ["Identity & Access Management"]
+    description: "Privileged access management."
+    website: https://www.cyberark.com/products/privileged-access-manager/
+    identifiers:
+      - cpe: "cpe:2.3:a:cyberark:enterprise_password_vault"
+      - cpe: "cpe:2.3:a:cyberark:password_vault"
+      - cpe: "cpe:2.3:a:cyberark:privileged_access_manager"
+      - cve-name: { vendor: "CyberArk", product: "Privileged Access Manager" }
+
+  - name: "CyberArk Endpoint Privilege Manager"
+    slug: cyberark-endpoint-privilege-manager
+    vendor: cyberark
+    categories: ["Identity & Access Management"]
+    description: "Least privilege on endpoints."
+    website: https://www.cyberark.com/products/endpoint-privilege-manager/
+    identifiers:
+      - cpe: "cpe:2.3:a:cyberark:endpoint_privilege_manager"
+      - cve-name: { vendor: "CyberArk", product: "Endpoint Privilege Manager" }
+
+  - name: "Conjur"
+    slug: conjur
+    vendor: cyberark
+    categories: ["Identity & Access Management"]
+    description: "Secrets management for applications."
+    website: https://www.conjur.org
+    identifiers:
+      - cpe: "cpe:2.3:a:cyberark:conjur"
+      - cve-name: { vendor: "cyberark", product: "conjur" }
+      - github-repo: cyberark/conjur
+
+  - name: "Delinea Secret Server"
+    slug: delinea-secret-server
+    vendor: delinea
+    categories: ["Identity & Access Management"]
+    description: "Privileged password vault."
+    website: https://delinea.com/products/secret-server
+    identifiers:
+      - cpe: "cpe:2.3:a:delinea:secret_server"
+      - cpe: "cpe:2.3:a:thycotic:secret_server"
+      - cve-name: { vendor: "Delinea", product: "Secret Server" }
+      - cve-name: { vendor: "Delinea", product: "Secret Server (On-Prem)" }
+
+  - name: "Bitwarden Server"
+    slug: bitwarden-server
+    vendor: bitwarden
+    categories: ["Identity & Access Management"]
+    description: "The server of the Bitwarden password manager."
+    website: https://bitwarden.com
+    identifiers:
+      - cpe: "cpe:2.3:a:bitwarden:server"
+      - cve-name: { vendor: "bitwarden", product: "bitwarden server" }
+      - cve-name: { vendor: "bitwarden", product: "server" }
+      - github-repo: bitwarden/server
+
+  - name: "ManageEngine ADSelfService Plus"
+    slug: manageengine-adselfservice-plus
+    vendor: zoho
+    categories: ["Identity & Access Management"]
+    description: "Self-service password management."
+    website: https://www.manageengine.com/products/self-service-password/
+    identifiers:
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_adselfservice_plus"
+      - cve-name: { vendor: "ManageEngine", product: "ADSelfService Plus" }
+      - cve-name: { vendor: "Zohocorp", product: "ManageEngine ADSelfService Plus" }
+
+  - name: "ManageEngine ADAudit Plus"
+    slug: manageengine-adaudit-plus
+    vendor: zoho
+    categories: ["Security Monitoring & Testing"]
+    description: "Active Directory auditing."
+    website: https://www.manageengine.com/products/active-directory-audit/
+    identifiers:
+      - cpe: "cpe:2.3:a:manageengine:adaudit_plus"
+      - cpe: "cpe:2.3:a:zohocorp:adaudit_plus"
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_adaudit_plus"
+      - cve-name: { vendor: "ManageEngine", product: "ADAudit Plus" }
+      - cve-name: { vendor: "Zohocorp", product: "ADAudit Plus" }
+      - cve-name: { vendor: "Zohocorp", product: "ManageEngine ADAudit Plus" }
+
+  - name: "ManageEngine ADManager Plus"
+    slug: manageengine-admanager-plus
+    vendor: zoho
+    categories: ["Identity & Access Management"]
+    description: "Active Directory management."
+    website: https://www.manageengine.com/products/ad-manager/
+    identifiers:
+      - cpe: "cpe:2.3:a:zohocorp:admanager_plus"
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_admanager_plus"
+      - cve-name: { vendor: "ManageEngine", product: "ADManager Plus" }
+      - cve-name: { vendor: "Zohocorp", product: "ADManager Plus" }
+      - cve-name: { vendor: "Zohocorp", product: "ManageEngine ADManager Plus" }
+
+  - name: "ManageEngine Password Manager Pro"
+    slug: manageengine-password-manager-pro
+    vendor: zoho
+    categories: ["Identity & Access Management"]
+    description: "Privileged password vault."
+    website: https://www.manageengine.com/products/passwordmanagerpro/
+    identifiers:
+      - cpe: "cpe:2.3:a:manageengine:password_manager_pro"
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_password_manager_pro"
+      - cpe: "cpe:2.3:a:zohocorp:password_manager_pro"
+      - cve-name: { vendor: "ManageEngine", product: "Password Manager Pro" }
+      - cve-name: { vendor: "Zohocorp", product: "ManageEngine Password Manager Pro" }
+
+  - name: "ManageEngine PAM360"
+    slug: manageengine-pam360
+    vendor: zoho
+    categories: ["Identity & Access Management"]
+    description: "Privileged access management."
+    website: https://www.manageengine.com/privileged-access-management/
+    identifiers:
+      - cpe: "cpe:2.3:a:manageengine:pam360"
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_pam360"
+      - cve-name: { vendor: "Zohocorp", product: "ManageEngine PAM360" }
+      - cve-name: { vendor: "manageengine", product: "pam360" }
+
+  - name: "ManageEngine OpManager"
+    slug: manageengine-opmanager
+    vendor: zoho
+    categories: ["Security Monitoring & Testing"]
+    description: "Network monitoring."
+    website: https://www.manageengine.com/network-monitoring/
+    identifiers:
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_opmanager"
+      - cve-name: { vendor: "ManageEngine", product: "OpManager" }
+      - cve-name: { vendor: "Zohocorp", product: "ManageEngine OpManager" }
+
+  - name: "ManageEngine Applications Manager"
+    slug: manageengine-applications-manager
+    vendor: zoho
+    categories: ["Security Monitoring & Testing"]
+    description: "Application performance monitoring."
+    website: https://www.manageengine.com/products/applications_manager/
+    identifiers:
+      - cpe: "cpe:2.3:a:zohocorp:applications_manager"
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_applications_manager"
+      - cve-name: { vendor: "ManageEngine", product: "Applications Manager" }
+      - cve-name: { vendor: "Zohocorp", product: "Applications Manager" }
+      - cve-name: { vendor: "Zohocorp", product: "ManageEngine Applications Manager" }
+
+  - name: "ManageEngine Endpoint Central"
+    slug: manageengine-endpoint-central
+    vendor: zoho
+    categories: ["Security Monitoring & Testing"]
+    description: "Endpoint management, formerly Desktop Central."
+    website: https://www.manageengine.com/products/desktop-central/
+    identifiers:
+      - cpe: "cpe:2.3:a:manageengine:desktop_central"
+      - cpe: "cpe:2.3:a:zohocorp:desktop_central"
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_desktop_central"
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_endpoint_central"
+      - cve-name: { vendor: "ManageEngine", product: "Desktop Central" }
+      - cve-name: { vendor: "ManageEngine", product: "Endpoint Central" }
+      - cve-name: { vendor: "Zohocorp", product: "Endpoint Central" }
+      - cve-name: { vendor: "Zohocorp", product: "ManageEngine Endpoint Central" }
+
+  - name: "ManageEngine ServiceDesk Plus"
+    slug: manageengine-servicedesk-plus
+    vendor: zoho
+    categories: ["Security Monitoring & Testing"]
+    description: "Help desk software."
+    website: https://www.manageengine.com/products/service-desk/
+    identifiers:
+      - cpe: "cpe:2.3:a:manageengine:servicedesk_plus"
+      - cpe: "cpe:2.3:a:zohocorp:manageengine_servicedesk_plus"
+      - cpe: "cpe:2.3:a:zohocorp:servicedesk_plus"
+      - cve-name: { vendor: "ManageEngine", product: "ServiceDesk Plus" }
+      - cve-name: { vendor: "Zohocorp", product: "ServiceDesk Plus" }
+
+  - name: "Splunk Enterprise"
+    slug: splunk-enterprise
+    vendor: splunk
+    categories: ["Security Monitoring & Testing"]
+    description: "Log search and analytics platform."
+    website: https://www.splunk.com/en_us/products/splunk-enterprise.html
+    identifiers:
+      - cpe: "cpe:2.3:a:splunk:splunk"
+      - cpe: "cpe:2.3:a:splunk:splunk_enterprise"
+      - cve-name: { vendor: "Splunk", product: "Splunk Enterprise" }
+      - cve-name: { vendor: "splunk", product: "splunk" }
+    feeds:
+      - https://advisory.splunk.com/feed.xml
+
+  - name: "Splunk Cloud Platform"
+    slug: splunk-cloud-platform
+    vendor: splunk
+    categories: ["Security Monitoring & Testing"]
+    description: "Hosted Splunk."
+    website: https://www.splunk.com/en_us/products/splunk-cloud-platform.html
+    identifiers:
+      - cpe: "cpe:2.3:a:splunk:cloud"
+      - cpe: "cpe:2.3:a:splunk:splunk_cloud_platform"
+      - cve-name: { vendor: "Splunk", product: "Splunk Cloud" }
+      - cve-name: { vendor: "Splunk", product: "Splunk Cloud Platform" }
+      - cve-name: { vendor: "Splunk", product: "Splunk Enterprise Cloud" }
+      - cve-name: { vendor: "splunk", product: "cloud" }
+
+  - name: "Splunk SOAR"
+    slug: splunk-soar
+    vendor: splunk
+    categories: ["Security Monitoring & Testing"]
+    description: "Security orchestration and response."
+    website: https://www.splunk.com/en_us/products/splunk-security-orchestration-and-automation.html
+    identifiers:
+      - cpe: "cpe:2.3:a:splunk:soar"
+      - cve-name: { vendor: "Splunk", product: "Splunk SOAR" }
+
+  - name: "Splunk Enterprise Security"
+    slug: splunk-enterprise-security
+    vendor: splunk
+    categories: ["Security Monitoring & Testing"]
+    description: "Splunk's SIEM application."
+    website: https://www.splunk.com/en_us/products/enterprise-security.html
+    identifiers:
+      - cpe: "cpe:2.3:a:splunk:enterprise_security"
+      - cve-name: { vendor: "Splunk", product: "Splunk Enterprise Security" }
+
+  - name: "Wazuh"
+    slug: wazuh
+    vendor: wazuh
+    categories: ["Security Monitoring & Testing"]
+    description: "Open-source security monitoring."
+    website: https://wazuh.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wazuh:wazuh"
+      - cpe: "cpe:2.3:a:wazuh:wazuh-dashboard"
+      - cpe: "cpe:2.3:a:wazuh:wazuh_manager"
+      - cve-name: { vendor: "Wazuh", product: "wazuh-agent" }
+      - cve-name: { vendor: "Wazuh", product: "wazuh-manager" }
+      - cve-name: { vendor: "wazuh", product: "wazuh" }
+      - cve-name: { vendor: "wazuh", product: "wazuh-dashboard" }
+      - github-repo: wazuh/wazuh
+
+  - name: "Graylog"
+    slug: graylog
+    vendor: graylog
+    categories: ["Security Monitoring & Testing"]
+    description: "Log management."
+    website: https://graylog.org
+    identifiers:
+      - cpe: "cpe:2.3:a:graylog:graylog"
+      - cve-name: { vendor: "Graylog2", product: "Graylog" }
+      - cve-name: { vendor: "Graylog2", product: "graylog2-server" }
+      - github-repo: Graylog2/graylog2-server
+
+  - name: "Velociraptor"
+    slug: velociraptor
+    vendor: rapid7
+    categories: ["Security Monitoring & Testing"]
+    description: "Endpoint forensics and hunting."
+    website: https://docs.velociraptor.app
+    identifiers:
+      - cpe: "cpe:2.3:a:rapid7:velociraptor"
+      - cve-name: { vendor: "Rapid7", product: "Velociraptor" }
+      - github-repo: Velocidex/velociraptor
+
+  - name: "Metasploit"
+    slug: metasploit
+    vendor: rapid7
+    categories: ["Security Monitoring & Testing"]
+    description: "Penetration testing framework."
+    website: https://www.metasploit.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rapid7:metasploit"
+      - cve-name: { vendor: "Rapid7", product: "Metasploit" }
+      - cve-name: { vendor: "Rapid7", product: "Metasploit Framework" }
+      - cve-name: { vendor: "Rapid7", product: "Metasploit Pro" }
+      - github-repo: rapid7/metasploit-framework
+
+  - name: "Rapid7 InsightVM and Nexpose"
+    slug: insightvm
+    vendor: rapid7
+    categories: ["Security Monitoring & Testing"]
+    description: "Vulnerability management."
+    website: https://www.rapid7.com/products/insightvm/
+    identifiers:
+      - cpe: "cpe:2.3:a:rapid7:insightvm"
+      - cpe: "cpe:2.3:a:rapid7:nexpose"
+      - cve-name: { vendor: "Rapid7", product: "InsightVM" }
+      - cve-name: { vendor: "Rapid7", product: "Nexpose" }
+
+  - name: "Rapid7 Insight Agent"
+    slug: insight-agent
+    vendor: rapid7
+    categories: ["Security Monitoring & Testing"]
+    description: "Rapid7's endpoint agent."
+    website: https://www.rapid7.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rapid7:insight_agent"
+      - cve-name: { vendor: "Rapid7", product: "Insight Agent" }
+
+  - name: "Nessus"
+    slug: nessus
+    vendor: tenable
+    categories: ["Security Monitoring & Testing"]
+    description: "Vulnerability scanner."
+    website: https://www.tenable.com/products/nessus
+    identifiers:
+      - cpe: "cpe:2.3:a:tenable:nessus"
+      - cpe: "cpe:2.3:a:tenable:nessus_agent"
+      - cpe: "cpe:2.3:a:tenable:nessus_network_monitor"
+      - cve-name: { vendor: "Tenable", product: "Nessus" }
+      - cve-name: { vendor: "Tenable", product: "Nessus Agent" }
+      - cve-name: { vendor: "Tenable", product: "Nessus Network Monitor" }
+      - cve-name: { vendor: "Tenable", product: "Tenable Nessus" }
+      - cve-name: { vendor: "Tenable, Inc.", product: "Nessus" }
+      - cve-name: { vendor: "Tenable, Inc.", product: "Tenable Nessus" }
+    feeds:
+      - https://www.tenable.com/security/feed
+
+  - name: "Tenable Security Center"
+    slug: tenable-security-center
+    vendor: tenable
+    categories: ["Security Monitoring & Testing"]
+    description: "On-premises vulnerability management."
+    website: https://www.tenable.com/products/security-center
+    identifiers:
+      - cpe: "cpe:2.3:a:tenable:security_center"
+      - cpe: "cpe:2.3:a:tenable:tenable.sc"
+      - cve-name: { vendor: "Tenable", product: "Security Center" }
+      - cve-name: { vendor: "Tenable, Inc.", product: "Security Center" }
+
+  - name: "OpenVAS"
+    slug: openvas
+    vendor: greenbone
+    categories: ["Security Monitoring & Testing"]
+    description: "Open-source vulnerability scanner."
+    website: https://www.openvas.org
+    identifiers:
+      - cpe: "cpe:2.3:a:greenbone:openvas-scanner"
+      - cpe: "cpe:2.3:a:openvas:openvas-scanner"
+      - cpe: "cpe:2.3:a:openvas:openvas_scanner"
+      - cve-name: { vendor: "greenbone", product: "openvas-scanner" }
+      - github-repo: greenbone/openvas-scanner
+
+  - name: "Nuclei"
+    slug: nuclei
+    vendor: projectdiscovery
+    categories: ["Security Monitoring & Testing"]
+    description: "Template-based vulnerability scanner."
+    website: https://github.com/projectdiscovery/nuclei
+    identifiers:
+      - cpe: "cpe:2.3:a:projectdiscovery:nuclei"
+      - cve-name: { vendor: "projectdiscovery", product: "nuclei" }
+      - package: { ecosystem: Go, name: "github.com/projectdiscovery/nuclei/v3" }
+      - package: { ecosystem: Go, name: "github.com/projectdiscovery/nuclei/v2" }
+      - github-repo: projectdiscovery/nuclei
+
+  - name: "Zed Attack Proxy (ZAP)"
+    slug: zap
+    vendor: zap
+    categories: ["Security Monitoring & Testing"]
+    description: "Web application security scanner."
+    website: https://www.zaproxy.org
+    identifiers:
+      - cpe: "cpe:2.3:a:owasp:zed_attack_proxy"
+      - github-repo: zaproxy/zaproxy
+
+  - name: "Burp Suite"
+    slug: burp-suite
+    vendor: portswigger
+    categories: ["Security Monitoring & Testing"]
+    description: "Web security testing toolkit."
+    website: https://portswigger.net/burp
+    identifiers:
+      - cpe: "cpe:2.3:a:portswigger:burp_suite"
+      - cve-name: { vendor: "PortSwigger", product: "Burp Suite DAST" }
+
+  - name: "DefectDojo"
+    slug: defectdojo
+    vendor: owasp
+    categories: ["Security Monitoring & Testing"]
+    description: "Vulnerability management application."
+    website: https://www.defectdojo.org
+    identifiers:
+      - cpe: "cpe:2.3:a:owasp:defectdojo"
+      - cve-name: { vendor: "OWASP", product: "DefectDojo" }
+      - github-repo: DefectDojo/django-DefectDojo
+
+  - name: "ModSecurity"
+    slug: modsecurity
+    vendor: owasp
+    categories: ["Security Monitoring & Testing"]
+    description: "Web application firewall engine."
+    website: https://modsecurity.org
+    identifiers:
+      - cpe: "cpe:2.3:a:owasp:modsecurity"
+      - cve-name: { vendor: "owasp-modsecurity", product: "ModSecurity" }
+      - github-repo: owasp-modsecurity/ModSecurity
+
+  - name: "Suricata"
+    slug: suricata
+    vendor: oisf
+    categories: ["Security Monitoring & Testing"]
+    description: "Network intrusion detection engine."
+    website: https://suricata.io
+    identifiers:
+      - cpe: "cpe:2.3:a:oisf:suricata"
+      - cpe: "cpe:2.3:a:suricata-ids:suricata"
+      - cve-name: { vendor: "OISF", product: "suricata" }
+      - github-repo: OISF/suricata
+
+  - name: "Snort"
+    slug: snort
+    vendor: cisco
+    categories: ["Security Monitoring & Testing"]
+    description: "Network intrusion prevention engine."
+    website: https://www.snort.org
+    identifiers:
+      - cpe: "cpe:2.3:a:snort:snort"
+      - github-repo: snort3/snort3
+
+  - name: "Zeek"
+    slug: zeek
+    vendor: zeek
+    categories: ["Security Monitoring & Testing"]
+    description: "Network security monitor."
+    website: https://zeek.org
+    identifiers:
+      - cpe: "cpe:2.3:a:zeek:zeek"
+      - cve-name: { vendor: "zeek", product: "zeek" }
+      - github-repo: zeek/zeek
+
+  - name: "MISP"
+    slug: misp
+    vendor: misp
+    categories: ["Security Monitoring & Testing"]
+    description: "Threat intelligence sharing platform."
+    website: https://www.misp-project.org
+    identifiers:
+      - cpe: "cpe:2.3:a:misp:misp"
+      - cve-name: { vendor: "MISP", product: "MISP" }
+      - github-repo: MISP/MISP
+
+  - name: "OpenCTI"
+    slug: opencti
+    vendor: opencti
+    categories: ["Security Monitoring & Testing"]
+    description: "Cyber threat intelligence platform."
+    website: https://filigran.io/platforms/opencti/
+    identifiers:
+      - cpe: "cpe:2.3:a:opencti-platform:opencti"
+      - cve-name: { vendor: "OpenCTI-Platform", product: "opencti" }
+      - github-repo: OpenCTI-Platform/opencti
+
+  - name: "SonarQube"
+    slug: sonarqube
+    vendor: sonarsource
+    categories: ["Security Monitoring & Testing"]
+    description: "Static code analysis platform."
+    website: https://www.sonarsource.com/products/sonarqube/
+    identifiers:
+      - cpe: "cpe:2.3:a:sonarsource:sonarqube"
+      - cve-name: { vendor: "sonarsource", product: "sonarqube" }
+      - github-repo: SonarSource/sonarqube
