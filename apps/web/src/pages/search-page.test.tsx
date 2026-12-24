@@ -48,8 +48,6 @@ describe("the search page", () => {
     expect(app.getByRole("link", { name: "Languages" })).toBeTruthy();
     expect(app.getByText("PHP 8.4.2 released")).toBeTruthy();
     expect(app.getByText("Advisories filtered to: Known Exploited (CISA KEV).")).toBeTruthy();
-    // The Latest list has no field filters, so a filtered search offers no link to it.
-    expect(app.queryByRole("link", { name: "All Advisories with these words" })).toBeNull();
     expect(app.requests).toContain("/api/search?q=php+kev:true");
     expect(
       (app.getByRole("searchbox", { name: "Search everything" }) as HTMLInputElement).value,

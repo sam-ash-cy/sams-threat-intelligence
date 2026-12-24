@@ -52,8 +52,7 @@ export async function searchEverything(
   const none = Promise.resolve([]);
   const [idHit, advisoryRows, productRows, vendorRows, categoryRows, bulletinList, profileRows] =
     await Promise.all([
-      // With field filters the text is words only, so nothing outside the filter shows.
-      text === "" || filter !== null ? none : findAdvisoryByAlias(db, text),
+      text === "" ? none : findAdvisoryByAlias(db, text, filter),
       text === "" && filter === null ? none : searchAdvisories(db, text, filter),
       text === ""
         ? none
@@ -110,7 +109,7 @@ export async function searchEverything(
   const weaknessCategory = onlyOneCwe ? categoryRows[0] : undefined;
   return {
     idMatch:
-      idHit[0] !== undefined
+      idHit[0] !== undefined && filter === null
         ? { kind: "advisory", id: idHit[0].id }
         : weaknessCategory?.weakness
           ? { kind: "category", slug: weaknessCategory.slug }
@@ -131,14 +130,19 @@ const advisoryColumns = {
   severity: advisories.severity,
 };
 
-/** The Advisory with this display ID or Alias, as a list of zero or one. */
-function findAdvisoryByAlias(db: Database, text: string) {
+/** The Advisory with this display ID or Alias that passes the filter, as a list of zero or one. */
+function findAdvisoryByAlias(db: Database, text: string, filter: AdvisoryFilter | null) {
   const id = parseAlias(text).id;
   return db
     .select(advisoryColumns)
     .from(advisories)
     .leftJoin(aliases, eq(aliases.advisoryId, advisories.id))
-    .where(or(eq(advisories.displayId, id), eq(aliases.alias, id)))
+    .where(
+      and(
+        or(eq(advisories.displayId, id), eq(aliases.alias, id)),
+        filter === null ? undefined : advisoryFilterCondition(db, filter),
+      ),
+    )
     .limit(1);
 }
 

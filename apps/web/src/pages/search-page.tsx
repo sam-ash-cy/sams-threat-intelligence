@@ -82,11 +82,6 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
               </li>
             ))}
           </ul>
-          {data.filter === null && (
-            <Link to="/" search={{ q }} className={linkClass}>
-              All Advisories with these words
-            </Link>
-          )}
         </PageSection>
       )}
       {data.products.length > 0 && (

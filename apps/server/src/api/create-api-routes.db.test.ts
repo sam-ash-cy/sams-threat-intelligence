@@ -862,6 +862,11 @@ describe("GET /api/search", () => {
     expect(await ids("severity:high")).toContain("S-1");
     expect(await ids("severity:low cwe:79")).toEqual([]);
     expect(await ids("kev:true")).toEqual(["CVE-2024-4577"]);
+    // An ID with field filters still finds its Advisory when it passes them, but opens nothing.
+    const named = (await get("/api/search?q=CVE-2024-4577%20kev:true")).body as SearchResponse;
+    expect(named.advisories.map((a) => a.id)).toEqual(["CVE-2024-4577"]);
+    expect(named.idMatch).toBeNull();
+    expect(await ids("CVE-2024-4577 severity:low")).toEqual([]);
     const unknown = (await get("/api/search?q=colour:blue")).body as SearchResponse;
     expect(unknown.filter).toBeNull();
   });
