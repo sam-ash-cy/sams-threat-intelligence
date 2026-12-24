@@ -142,6 +142,20 @@ describe("Advisory page", () => {
     expect(none.queryByRole("heading", { name: "Vendor fixes" })).toBeNull();
   });
 
+  test("an Admin's zero-day label shows with its proof link (ADR-0047)", async () => {
+    const proofUrl = "https://vendor.example.com/psirt/1";
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": advisoryPageWire({
+        zeroDay: { proofUrl, statedBy: "Vendor", statedOn: "2026-12-20" },
+      }),
+    });
+    const link = await app.findByRole("link", {
+      name: /Exploited before a fix \(Vendor, 2026-12-20\)/,
+    });
+    expect(link.getAttribute("href")).toBe(proofUrl);
+  });
+
   test("sections follow ADR-0059's order", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", {
       ...api,

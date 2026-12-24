@@ -166,22 +166,29 @@
     {
       "idx": 23,
       "version": "7",
-      "when": 1798130299694,
-      "tag": "0023_shared_rate_limits",
+      "when": 1798130740915,
+      "tag": "0023_zero_day_labels",
       "breakpoints": true
     },
     {
       "idx": 24,
       "version": "7",
-      "when": 1798130826288,
-      "tag": "0024_rate_limits_unlogged",
+      "when": 1798144042770,
+      "tag": "0024_shared_rate_limits",
       "breakpoints": true
     },
     {
       "idx": 25,
       "version": "7",
-      "when": 1798131617465,
-      "tag": "0025_jit_off",
+      "when": 1798144044555,
+      "tag": "0025_rate_limits_unlogged",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798144046561,
+      "tag": "0026_jit_off",
       "breakpoints": true
     }
   ]

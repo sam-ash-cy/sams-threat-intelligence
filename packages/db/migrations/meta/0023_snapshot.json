@@ -1,5 +1,5 @@
 {
-  "id": "f419017a-4185-4437-824b-7031a7c6fe64",
+  "id": "6c5c4456-4e52-4613-aa57-4d5e50ea94a1",
   "prevId": "a32621c9-7391-4b44-bf2c-cd6e0ac24fdf",
   "version": "7",
   "dialect": "postgresql",
@@ -2318,37 +2318,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.rate_limits": {
-      "name": "rate_limits",
-      "schema": "",
-      "columns": {
-        "key": {
-          "name": "key",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "window_ends_at": {
-          "name": "window_ends_at",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "count": {
-          "name": "count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.source_records": {
       "name": "source_records",
       "schema": "",
@@ -3410,6 +3379,55 @@
       },
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.zero_day_labels": {
+      "name": "zero_day_labels",
+      "schema": "",
+      "columns": {
+        "advisory_display_id": {
+          "name": "advisory_display_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "proof_url": {
+          "name": "proof_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stated_by": {
+          "name": "stated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stated_on": {
+          "name": "stated_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labelled_at": {
+          "name": "labelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "zero_day_labels_proof_url_check": {
+          "name": "zero_day_labels_proof_url_check",
+          "value": "proof_url LIKE 'https://%'"
+        }
+      },
       "isRLSEnabled": false
     }
   },

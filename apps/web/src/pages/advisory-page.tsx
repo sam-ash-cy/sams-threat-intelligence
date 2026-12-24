@@ -86,6 +86,14 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           <p className="flex flex-wrap items-center gap-3">
             <SeverityBadge severity={a.severity} score={a.cvssScore} cvssVersion={a.cvssVersion} />
             {a.exploitedAt && <ExploitedBadge addedOn={a.exploitedAt.toISOString()} />}
+            {a.zeroDay && (
+              // Set by the Admin only, with the statement as proof (ADR-0047).
+              <span>
+                <ExternalLink href={a.zeroDay.proofUrl}>
+                  Exploited before a fix ({a.zeroDay.statedBy}, {a.zeroDay.statedOn})
+                </ExternalLink>
+              </span>
+            )}
           </p>
         }
       >

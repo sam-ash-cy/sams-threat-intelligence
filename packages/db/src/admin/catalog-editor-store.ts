@@ -1,4 +1,6 @@
 import { type Catalog, CatalogError, catalogToFile } from "@sti/core";
+import { eq } from "drizzle-orm";
+import { lockRebuild } from "../advisories/mark-records-pending.ts";
 import {
   CatalogConflictError,
   findProductsByIdentifiers,
@@ -8,6 +10,13 @@ import { parseCatalogYaml } from "../catalog/read-catalog-file.ts";
 import { readCatalogFromDb } from "../catalog/read-catalog-from-db.ts";
 import { countAdvisories } from "../catalog/read-catalog-pages.ts";
 import type { Database } from "../open-db.ts";
+import {
+  categories,
+  categoryParents,
+  matchDecisions,
+  productCategories,
+  products,
+} from "../schema.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
@@ -105,6 +114,67 @@ export async function previewCatalogFilters(
     }
   }
   return { result: "valid", filters };
+}
+
+/**
+ * Deletes one Product or Category, with its audit row holding the entry as it
+ * was, so it can be pasted back. A Product's Identifiers, feeds, Matches and
+ * Match decisions go with it, so a Product added back later under the same
+ * slug starts afresh. A Category that still has child Categories or Products
+ * is refused.
+ */
+export async function deleteCatalogEntry(
+  db: Database,
+  kind: CatalogEntryKind,
+  slug: string,
+  now: Date,
+): Promise<{ result: "deleted" } | { result: "not-found" } | Refused> {
+  const catalog = await readCatalogFromDb(db);
+  const before = kind === "product" ? productFile(catalog, slug) : categoryFile(catalog, slug);
+  if (before === null) return { result: "not-found" };
+  return db.transaction(async (tx) => {
+    // A rebuild batch reads the Products, then writes Matches: never delete in between.
+    await lockRebuild(tx);
+    if (kind === "product") {
+      await tx.delete(products).where(eq(products.slug, slug));
+      await tx.delete(matchDecisions).where(eq(matchDecisions.productSlug, slug));
+    } else {
+      const [category] = await tx
+        .select({ id: categories.id })
+        .from(categories)
+        .where(eq(categories.slug, slug))
+        .for("update");
+      if (category === undefined) return { result: "not-found" as const };
+      const [child] = await tx
+        .select({ id: categoryParents.childId })
+        .from(categoryParents)
+        .where(eq(categoryParents.parentId, category.id))
+        .limit(1);
+      const [product] = await tx
+        .select({ id: productCategories.productId })
+        .from(productCategories)
+        .where(eq(productCategories.categoryId, category.id))
+        .limit(1);
+      const problems = [
+        ...(child === undefined
+          ? []
+          : [`Category "${slug}" still has child Categories; move or delete them first`]),
+        ...(product === undefined
+          ? []
+          : [`Category "${slug}" still has Products; move them to another Category first`]),
+      ];
+      if (problems.length > 0) return { result: "invalid" as const, problems };
+      await tx.delete(categories).where(eq(categories.id, category.id));
+    }
+    await recordAdminAudit(tx, {
+      at: now,
+      action: "catalog.delete",
+      target: `${kind}:${slug}`,
+      before,
+      after: null,
+    });
+    return { result: "deleted" as const };
+  });
 }
 
 function parseEdit(yaml: string): Catalog | Refused {

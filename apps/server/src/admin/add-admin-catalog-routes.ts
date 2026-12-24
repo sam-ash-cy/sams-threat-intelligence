@@ -1,4 +1,5 @@
 import {
+  adminCatalogDeleteResponseSchema,
   adminCatalogEditRequestSchema,
   adminCatalogEntrySchema,
   adminCatalogPreviewResponseSchema,
@@ -8,6 +9,7 @@ import {
 import {
   type CatalogEntryKind,
   type Database,
+  deleteCatalogEntry,
   previewCatalogFilters,
   readCatalogEntryYaml,
   saveCatalogEdit,
@@ -25,6 +27,8 @@ import type { AdminEnv } from "./create-admin-routes.ts";
  *
  *   GET  /catalog/products/:slug     { yaml } of one Product, with its Identifiers
  *   GET  /catalog/categories/:slug   { yaml } of one Category
+ *   DELETE /catalog/products/:slug   deletes it: { result: deleted | invalid }, 404 if none
+ *   DELETE /catalog/categories/:slug refused while it has child Categories or Products
  *   POST /catalog                    { yaml } saves it: { result: saved | invalid }
  *   POST /catalog/preview            { yaml } counts each filter's Advisories, saving nothing
  */
@@ -38,6 +42,16 @@ export function addAdminCatalogRoutes(admin: Hono<AdminEnv>, db: Database, clock
   };
   admin.get("/catalog/products/:slug", entry("product"));
   admin.get("/catalog/categories/:slug", entry("category"));
+
+  const remove = (kind: CatalogEntryKind) => async (c: Context<AdminEnv>) => {
+    const slug = slugSchema.safeParse(c.req.param("slug"));
+    if (!slug.success) return apiErrorResponse(c, 400, "invalid-request");
+    const deleted = await deleteCatalogEntry(db, kind, slug.data, new Date(clock()));
+    if (deleted.result === "not-found") return apiErrorResponse(c, 404, "not-found");
+    return c.json(adminCatalogDeleteResponseSchema.encode(deleted));
+  };
+  admin.delete("/catalog/products/:slug", remove("product"));
+  admin.delete("/catalog/categories/:slug", remove("category"));
 
   admin.post("/catalog", async (c) => {
     const body = adminCatalogEditRequestSchema.safeParse(await readJson(c.req.raw));

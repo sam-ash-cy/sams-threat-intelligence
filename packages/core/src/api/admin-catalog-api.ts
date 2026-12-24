@@ -46,3 +46,13 @@ export const adminCatalogPreviewResponseSchema = z.discriminatedUnion("result", 
   invalid,
 ]);
 export type AdminCatalogPreviewResponse = z.output<typeof adminCatalogPreviewResponseSchema>;
+
+/**
+ * `DELETE /api/admin/catalog/{products,categories}/:slug`: deleted, or refused
+ * (a Category that still has child Categories or Products).
+ */
+export const adminCatalogDeleteResponseSchema = z.discriminatedUnion("result", [
+  z.strictObject({ result: z.literal("deleted") }),
+  invalid,
+]);
+export type AdminCatalogDeleteResponse = z.output<typeof adminCatalogDeleteResponseSchema>;

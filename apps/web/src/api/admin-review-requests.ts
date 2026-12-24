@@ -3,14 +3,21 @@ import {
   type AdminMatchDecisionList,
   type AdminMatchDecisionRequest,
   type AdminMatchDecisionUndoRequest,
+  type AdminMergeConflictList,
   type AdminPossibleMatchList,
   type AdminSourceList,
+  type AdminSourceSkipList,
   type AdminSyncStart,
+  type AdminZeroDayLabelList,
+  type AdminZeroDayLabelRequest,
   adminAuditListSchema,
   adminMatchDecisionListSchema,
+  adminMergeConflictListSchema,
   adminPossibleMatchListSchema,
   adminSourceListSchema,
+  adminSourceSkipListSchema,
   adminSyncStartSchema,
+  adminZeroDayLabelListSchema,
 } from "@sti/core";
 import { sendAdminRequest } from "./admin-session-requests.ts";
 
@@ -38,6 +45,39 @@ export async function undoMatchDecision(
   body: AdminMatchDecisionUndoRequest,
 ): Promise<void> {
   await sendAdminRequest("/api/admin/review/decisions/undo", { method: "POST", csrfToken, body });
+}
+
+export async function readMergeConflicts(): Promise<AdminMergeConflictList> {
+  const response = await sendAdminRequest("/api/admin/review/merge-conflicts");
+  return adminMergeConflictListSchema.parse(await response.json());
+}
+
+export async function readSourceSkips(): Promise<AdminSourceSkipList> {
+  const response = await sendAdminRequest("/api/admin/review/source-skips");
+  return adminSourceSkipListSchema.parse(await response.json());
+}
+
+export async function readZeroDayLabels(): Promise<AdminZeroDayLabelList> {
+  const response = await sendAdminRequest("/api/admin/review/zero-days");
+  return adminZeroDayLabelListSchema.parse(await response.json());
+}
+
+export async function setZeroDayLabel(
+  csrfToken: string,
+  body: AdminZeroDayLabelRequest,
+): Promise<void> {
+  await sendAdminRequest("/api/admin/review/zero-days", { method: "POST", csrfToken, body });
+}
+
+export async function removeZeroDayLabel(
+  csrfToken: string,
+  advisoryDisplayId: string,
+): Promise<void> {
+  await sendAdminRequest("/api/admin/review/zero-days/remove", {
+    method: "POST",
+    csrfToken,
+    body: { advisoryDisplayId },
+  });
 }
 
 export async function readAdminSources(): Promise<AdminSourceList> {

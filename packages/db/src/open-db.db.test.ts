@@ -78,7 +78,7 @@ describe.skipIf(serverUrl === undefined || serverUrl === "")("Postgres server vi
     } finally {
       await handle.close();
     }
-    // Migration 0025 turns JIT off for every new connection to the database.
+    // Migration 0026 turns JIT off for every new connection to the database.
     const fresh = await openDb({ kind: "postgres", url: new Secret(url.toString()) });
     try {
       expect((await fresh.db.execute(sql`SHOW jit`)) as unknown).toEqual([{ jit: "off" }]);

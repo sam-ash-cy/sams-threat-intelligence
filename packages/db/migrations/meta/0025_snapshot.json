@@ -1,6 +1,6 @@
 {
-  "id": "c9dd0074-6377-4fc6-ac9f-964dacdefb78",
-  "prevId": "3838a677-8073-42bf-ba96-3f6eea56a460",
+  "id": "8829f5fe-8c57-4251-9b9b-0a96212858e2",
+  "prevId": "49eac963-faec-46a2-8dd0-059d1856d47e",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3410,6 +3410,55 @@
       },
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.zero_day_labels": {
+      "name": "zero_day_labels",
+      "schema": "",
+      "columns": {
+        "advisory_display_id": {
+          "name": "advisory_display_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "proof_url": {
+          "name": "proof_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stated_by": {
+          "name": "stated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stated_on": {
+          "name": "stated_on",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "labelled_at": {
+          "name": "labelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "zero_day_labels_proof_url_check": {
+          "name": "zero_day_labels_proof_url_check",
+          "value": "proof_url LIKE 'https://%'"
+        }
+      },
       "isRLSEnabled": false
     }
   },
