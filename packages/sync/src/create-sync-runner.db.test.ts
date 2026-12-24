@@ -25,7 +25,7 @@ import {
 } from "@sti/testing";
 import { SQL } from "bun";
 import { eq, sql } from "drizzle-orm";
-import { createSyncRunner, type SyncRunnerDeps } from "./create-sync-runner.ts";
+import { createSyncRunner, groupBySharedHost, type SyncRunnerDeps } from "./create-sync-runner.ts";
 
 const NOW = new Date("2026-12-19T12:00:00Z");
 const FIRST_SINCE = "2025-12-19T12:00:00.000Z"; // 365 days before NOW
@@ -384,6 +384,104 @@ describe("failures", () => {
     ]);
     expect((await cursorRow("broken"))?.status).toBe("failing");
     expect((await cursorRow("example"))?.status).toBe("working");
+  });
+});
+
+describe("several Sources at once", () => {
+  // A Source that fetches nothing and notes how many Syncs, and Syncs per host, overlap.
+  function overlapTracker() {
+    const running: string[] = [];
+    let most = 0;
+    let mostOnOneHost = 0;
+    const source = (id: string, host: string, waitMs = 5): Source => ({
+      ...exampleSource,
+      id,
+      allowedHosts: [host],
+      // biome-ignore lint/correctness/useYield: only waits, stores nothing
+      async *sync() {
+        running.push(host);
+        most = Math.max(most, running.length);
+        mostOnOneHost = Math.max(mostOnOneHost, running.filter((h) => h === host).length);
+        await Bun.sleep(waitMs);
+        running.splice(running.indexOf(host), 1);
+        return undefined;
+      },
+    });
+    return { source, most: () => most, mostOnOneHost: () => mostOnOneHost };
+  }
+
+  test("runs at most `concurrency` Sources at once, and returns outcomes in input order", async () => {
+    const t = overlapTracker();
+    // The first Sources take longest, so they finish last.
+    const sources = [30, 25, 20, 15, 10, 5].map((ms, i) => t.source(`s${i}`, `h${i}.test`, ms));
+    const { runner } = runnerFor({}, { settings: { concurrency: 2 } });
+    const outcomes = await runner.runSources(sources);
+    expect(t.most()).toBe(2);
+    expect(outcomes.map((o) => [o.sourceId, o.result])).toEqual(
+      sources.map((s) => [s.id, "succeeded"]),
+    );
+  });
+
+  test("Sources that share a host never run at the same time", async () => {
+    const t = overlapTracker();
+    const sources = [
+      t.source("a1", "shared.test"),
+      t.source("b", "other.test"),
+      t.source("a2", "shared.test"),
+      t.source("a3", "shared.test"),
+    ];
+    const outcomes = await runnerFor({}).runner.runSources(sources);
+    expect(t.mostOnOneHost()).toBe(1);
+    expect(t.most()).toBe(2);
+    expect(outcomes.map((o) => o.result)).toEqual(Array(4).fill("succeeded"));
+  });
+
+  test("a failing Source among concurrent ones fails alone", async () => {
+    const t = overlapTracker();
+    const broken: Source = {
+      ...t.source("broken", "broken.test"),
+      // biome-ignore lint/correctness/useYield: fails before yielding anything
+      async *sync() {
+        await Bun.sleep(1);
+        throw new Error("boom");
+      },
+    };
+    const outcomes = await runnerFor({}).runner.runSources([
+      t.source("a", "a.test"),
+      broken,
+      t.source("b", "b.test"),
+    ]);
+    expect(outcomes.map((o) => [o.sourceId, o.result])).toEqual([
+      ["a", "succeeded"],
+      ["broken", "failed"],
+      ["b", "succeeded"],
+    ]);
+  });
+
+  test("groups Sources that share a host, even through a third Source", () => {
+    const at = (...allowedHosts: string[]) => ({ ...exampleSource, allowedHosts });
+    expect(
+      groupBySharedHost([at("a"), at("b"), at("c"), at("b", "a"), at("d", "c"), at("e")]),
+    ).toEqual([[0, 1, 3], [2, 4], [5]]);
+  });
+
+  test("a long Sync logs its progress, with counts only", async () => {
+    const clock = clockAt(NOW);
+    const slow = (response: Response) => () => {
+      clock.advance(20_000);
+      return response;
+    };
+    const { runner, lines } = runnerFor(
+      {
+        [exampleChangesUrl(FIRST_SINCE, 1)]: slow(await fixture("changes-page-1.json")),
+        [exampleChangesUrl(FIRST_SINCE, 2)]: slow(await fixture("changes-page-2.json")),
+      },
+      { clock, settings: { progressEveryMs: 30_000 } },
+    );
+    await runner.runSource(exampleSource);
+    expect(lines.filter((l) => l.includes("running"))).toEqual([
+      "example: running, 2 requests, 0 records stored, 40 s",
+    ]);
   });
 });
 
