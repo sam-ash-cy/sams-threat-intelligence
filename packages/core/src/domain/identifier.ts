@@ -29,6 +29,10 @@ export type MatchTier = "exact" | "name" | "possible";
 
 export const MATCH_TIERS = ["exact", "name", "possible"] as const satisfies readonly MatchTier[];
 
+/** The Admin's verdict on a possible Match (ADR-0051). */
+export const MATCH_DECISIONS = ["confirmed", "rejected"] as const;
+export type MatchDecision = (typeof MATCH_DECISIONS)[number];
+
 export type Identifier =
   | { readonly kind: "package"; readonly ecosystem: string; readonly name: string }
   | { readonly kind: "cpe"; readonly cpe: string }

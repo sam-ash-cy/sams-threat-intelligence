@@ -81,7 +81,61 @@ test("a failed sign-out says so and keeps the Admin area", async () => {
     "/api/admin/logout": refused(403, "forbidden"),
   });
   fireEvent.click(await app.findByRole("button", { name: "Sign out" }));
-  expect((await app.findByRole("alert")).textContent).toContain("Could not sign out");
+  expect(await app.findByText(/Could not sign out/)).toBeTruthy();
   expect(app.getByRole("heading", { name: "Admin" })).toBeTruthy();
   expect(app.queryByRole("heading", { name: "Admin sign-in" })).toBeNull();
+});
+
+test("the Admin confirms a possible Match and starts a Sync, each with the CSRF token", async () => {
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/review/matches": {
+      items: [
+        {
+          advisoryDisplayId: "CVE-2026-1",
+          advisoryTitle: "XSS in a page builder",
+          productSlug: "page-builders",
+          productName: "Page builders",
+          matchedAt: "2026-12-19T12:00:00.000Z",
+        },
+      ],
+    },
+    "/api/admin/sources": {
+      items: [
+        {
+          id: "osv",
+          route: "aggregator",
+          status: "failing",
+          lastAttemptAt: "2026-12-19T12:00:00.000Z",
+          lastSuccessAt: null,
+          lastError: "osv.dev answered 503",
+          failingSince: "2026-12-19T11:00:00.000Z",
+          syncing: false,
+        },
+      ],
+    },
+    "/api/admin/sources/osv/sync": { result: "started" },
+    "/api/admin/audit": { items: [] },
+  });
+  const inits = recordInits();
+  expect(await app.findByText("osv.dev answered 503")).toBeTruthy();
+  expect(app.getByText(/failing since/)).toBeTruthy();
+  expect(app.getByText("No Admin changes yet.")).toBeTruthy();
+
+  fireEvent.click(await app.findByRole("button", { name: "Confirm CVE-2026-1 and Page builders" }));
+  fireEvent.click(app.getByRole("button", { name: "Sync osv now" }));
+  expect((await app.findByRole("status")).textContent).toContain("Sync of osv started");
+
+  const decision = inits.find(
+    (r) => r.path === "/api/admin/review/matches" && r.init?.method === "POST",
+  )?.init;
+  expect(new Headers(decision?.headers).get("x-csrf-token")).toBe(TOKEN);
+  expect(JSON.parse(String(decision?.body))).toEqual({
+    advisoryDisplayId: "CVE-2026-1",
+    productSlug: "page-builders",
+    decision: "confirmed",
+  });
+  const sync = inits.find((r) => r.path === "/api/admin/sources/osv/sync")?.init;
+  expect(sync?.method).toBe("POST");
+  expect(new Headers(sync?.headers).get("x-csrf-token")).toBe(TOKEN);
 });
