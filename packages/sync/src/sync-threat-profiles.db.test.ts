@@ -124,6 +124,7 @@ test("a rebuild keeps profile IDs and the Admin's assessed relations, and drops 
     type: "overlaps",
     sourceId: "mitre-attack",
     claim: "assessed",
+    reason: "Shared infrastructure.",
   });
 
   // ATT&CK revokes CHOPSTICK.

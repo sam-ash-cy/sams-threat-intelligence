@@ -1,6 +1,6 @@
 import "../test/register-dom.ts";
 import { expect, test } from "bun:test";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, waitFor } from "@testing-library/react";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
 import { typeInto } from "../test/type-into.ts";
@@ -150,6 +150,57 @@ test("the Admin confirms a possible Match and starts a Sync, each with the CSRF 
   const sync = inits.find((r) => r.path === "/api/admin/sources/osv/sync")?.init;
   expect(sync?.method).toBe("POST");
   expect(new Headers(sync?.headers).get("x-csrf-token")).toBe(TOKEN);
+});
+
+test("the Admin confirms a threat profile mention and adds an assessed relation", async () => {
+  const apt28 = { kind: "actor", sourceId: "mitre-attack", externalId: "G0007", name: "APT28" };
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/review/threat-links": {
+      items: [
+        {
+          profile: apt28,
+          target: { kind: "advisory", displayId: "CVE-2026-1" },
+          title: "Router flaw",
+          publishedAt: null,
+        },
+      ],
+    },
+    "/api/admin/threat-relations": { items: [] },
+  });
+  const inits = recordInits();
+  fireEvent.click(
+    await app.findByRole("button", { name: "Confirm G0007 in CVE-2026-1 Router flaw" }),
+  );
+  await app.findByText("No assessed relations yet.");
+  const decided = inits.find((r) => r.path === "/api/admin/review/threat-links" && r.init?.body);
+  expect(new Headers(decided?.init?.headers).get("x-csrf-token")).toBe(TOKEN);
+  expect(JSON.parse(String(decided?.init?.body))).toEqual({
+    profile: { sourceId: "mitre-attack", externalId: "G0007" },
+    target: { kind: "advisory", displayId: "CVE-2026-1" },
+    decision: "confirmed",
+  });
+
+  typeInto(app.getByLabelText("From profile"), "misp-galaxy/5e0a");
+  typeInto(app.getByLabelText("Relation"), "Same As");
+  typeInto(app.getByLabelText("To profile"), "mitre-attack/G0007");
+  typeInto(app.getByLabelText("Reason"), "Same group per CERT-X.");
+  fireEvent.submit(app.getByRole("form", { name: "Add an assessed relation" }));
+  expect(await app.findByText(/a relation in lower-case words with hyphens/)).toBeTruthy();
+  expect(inits.some((r) => r.path === "/api/admin/threat-relations" && r.init?.body)).toBe(false);
+
+  typeInto(app.getByLabelText("Relation"), "same-as");
+  fireEvent.submit(app.getByRole("form", { name: "Add an assessed relation" }));
+  await waitFor(() =>
+    expect(inits.some((r) => r.path === "/api/admin/threat-relations" && r.init?.body)).toBe(true),
+  );
+  const saved = inits.find((r) => r.path === "/api/admin/threat-relations" && r.init?.body);
+  expect(JSON.parse(String(saved?.init?.body))).toEqual({
+    from: { sourceId: "misp-galaxy", externalId: "5e0a" },
+    to: { sourceId: "mitre-attack", externalId: "G0007" },
+    type: "same-as",
+    reason: "Same group per CERT-X.",
+  });
 });
 
 test("the Admin undoes a decision, with the CSRF token", async () => {

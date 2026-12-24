@@ -29,6 +29,9 @@ export function SiteFooter() {
         >
           Sources and terms
         </Link>
+        <Link to="/threat-profiles" className="inline-flex min-h-target items-center text-accent">
+          Threat profiles
+        </Link>
       </p>
       <p>{NVD_NOTICE}</p>
     </footer>

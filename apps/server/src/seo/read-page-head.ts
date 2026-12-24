@@ -1,0 +1,155 @@
+import { advisoryIdSchema, slugSchema } from "@sti/core";
+import {
+  type Database,
+  readAdvisoryHeadFacts,
+  readCategoryHeadFacts,
+  readProductHeadFacts,
+  readVendorHeadFacts,
+} from "@sti/db";
+import type { PageHead } from "./render-page-head.ts";
+
+const NOT_FOUND = (path: string): PageHead => ({
+  title: "Page not found",
+  description: "This page does not exist.",
+  path,
+  noindex: true,
+});
+
+/** A fixed page's head, by path; `noindex` ones are never indexed (ADR-0050). */
+const FIXED: Record<string, Omit<PageHead, "path">> = {
+  "/": {
+    title: "Latest security advisories",
+    description:
+      "The latest published vulnerabilities and security advisories, grouped by Product and Category, from official sources.",
+    noindex: false,
+  },
+  "/categories": {
+    title: "Categories",
+    description:
+      "Every Category of watched technologies, with the Products and advisories in each.",
+    noindex: false,
+  },
+  "/about": {
+    title: "About",
+    description: "Where the advisories come from, how often each Source syncs, and its terms.",
+    noindex: false,
+  },
+  "/search": {
+    title: "Search",
+    description: "Search Products, Vendors and advisories.",
+    noindex: true,
+  },
+  "/following": {
+    title: "Following",
+    description: "The Products and Vendors you follow.",
+    noindex: true,
+  },
+  "/admin": { title: "Admin", description: "The Admin area.", noindex: true },
+};
+
+/**
+ * The `<head>` for a page path of the website, from our own database only
+ * (ADR-0008, ADR-0050). Unknown paths, and pages whose Product, Vendor,
+ * Category or Advisory does not exist, are `noindex`.
+ */
+export async function readPageHead(db: Database, rawPath: string): Promise<PageHead> {
+  const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
+  const fixed = FIXED[path];
+  if (fixed !== undefined) return { ...fixed, path };
+  // Admin pages are never indexed, whatever their sub-path (ADR-0050).
+  if (path.startsWith("/admin/")) return { ...NOT_FOUND(path), title: "Admin" };
+
+  const [, section, rawKey, ...rest] = path.split("/");
+  if (rest.length > 0 || rawKey === undefined) return NOT_FOUND(path);
+  let key: string;
+  try {
+    key = decodeURIComponent(rawKey);
+  } catch {
+    return NOT_FOUND(path);
+  }
+
+  switch (section) {
+    case "products": {
+      const slug = slugSchema.safeParse(key);
+      const product = slug.success ? await readProductHeadFacts(db, slug.data) : null;
+      if (!slug.success || product === null) return NOT_FOUND(path);
+      return {
+        title: product.vendor === null ? product.name : `${product.name} by ${product.vendor}`,
+        description:
+          product.description ??
+          `Security advisories, fixes and support status for ${product.name}.`,
+        path: `/products/${slug.data}`,
+        noindex: false,
+        jsonLd: {
+          "@type": "Product",
+          name: product.name,
+          ...(product.description === null ? {} : { description: product.description }),
+          ...(product.vendor === null
+            ? {}
+            : { brand: { "@type": "Organization", name: product.vendor } }),
+        },
+      };
+    }
+    case "vendors": {
+      const slug = slugSchema.safeParse(key);
+      const vendor = slug.success ? await readVendorHeadFacts(db, slug.data) : null;
+      if (!slug.success || vendor === null) return NOT_FOUND(path);
+      return {
+        title: vendor.name,
+        description:
+          vendor.description ?? `Security advisories for the Products made by ${vendor.name}.`,
+        path: `/vendors/${slug.data}`,
+        noindex: false,
+      };
+    }
+    case "categories": {
+      const slug = slugSchema.safeParse(key);
+      const category = slug.success ? await readCategoryHeadFacts(db, slug.data) : null;
+      if (!slug.success || category === null) return NOT_FOUND(path);
+      const description =
+        category.seoDescription ??
+        category.description ??
+        `Security advisories for ${category.name}.`;
+      return {
+        title: category.seoTitle ?? category.name,
+        // The Admin's SEO title is the whole title (ADR-0039).
+        fullTitle: category.seoTitle !== null,
+        description,
+        path: `/categories/${slug.data}`,
+        noindex: !category.hasContent,
+        jsonLd: { "@type": "CollectionPage", name: category.name, description },
+      };
+    }
+    case "advisories": {
+      const id = advisoryIdSchema.safeParse(key);
+      const advisory = id.success ? await readAdvisoryHeadFacts(db, id.data) : null;
+      if (!id.success || advisory === null) return NOT_FOUND(path);
+      const title =
+        advisory.title === advisory.displayId
+          ? advisory.displayId
+          : `${advisory.displayId}: ${advisory.title}`;
+      return {
+        title,
+        description: advisory.description === "" ? title : advisory.description,
+        // An Alias's page is the same Advisory: the display ID is canonical.
+        path: `/advisories/${encodeURIComponent(advisory.displayId)}`,
+        noindex: false,
+        ogType: "article",
+        jsonLd: {
+          "@type": "TechArticle",
+          headline: title.slice(0, 110),
+          identifier: advisory.displayId,
+          ...(advisory.publishedAt === null
+            ? {}
+            : { datePublished: advisory.publishedAt.toISOString() }),
+          ...(advisory.modifiedAt === null
+            ? {}
+            : { dateModified: advisory.modifiedAt.toISOString() }),
+        },
+      };
+    }
+    // Threat profile pages (G2) add their case here, from readThreatProfilePage's facts.
+    default:
+      return NOT_FOUND(path);
+  }
+}

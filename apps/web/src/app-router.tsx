@@ -1,3 +1,4 @@
+import { THREAT_PROFILE_KINDS } from "@sti/core";
 import {
   createRootRoute,
   createRoute,
@@ -93,6 +94,26 @@ const routes = [
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/threat-profiles",
+    validateSearch: z.object({
+      kind: z.enum(THREAT_PROFILE_KINDS).optional().catch(undefined),
+      q: z.string().max(200).optional().catch(undefined),
+    }),
+    component: lazyRouteComponent(
+      () => import("./pages/threat-profiles-page.tsx"),
+      "ThreatProfilesPage",
+    ),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/threat-profiles/$sourceId/$externalId",
+    component: lazyRouteComponent(
+      () => import("./pages/threat-profile-page.tsx"),
+      "ThreatProfilePage",
+    ),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/search",
     validateSearch: z.object({ q: z.string().trim().max(200).optional().catch(undefined) }),
     component: lazyRouteComponent(() => import("./pages/search-page.tsx"), "SearchPage"),
@@ -110,7 +131,7 @@ const routes = [
 ];
 
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({
+  const router = createRouter({
     routeTree: rootRoute.addChildren(routes),
     scrollRestoration: true,
     // A page's code still loading, or failing to load or render: never a blank screen.
@@ -120,6 +141,12 @@ export function createAppRouter(history?: RouterHistory) {
     ),
     ...(history ? { history } : {}),
   });
+  // The server's <head> titles the first page (ADR-0050); a page opened in the
+  // app gets the site name, so the tab never names the page left behind.
+  router.subscribe("onResolved", (event) => {
+    if (event.fromLocation !== undefined && event.pathChanged) document.title = "Threat Intel";
+  });
+  return router;
 }
 
 declare module "@tanstack/react-router" {

@@ -1,5 +1,5 @@
 {
-  "id": "cc1e8179-1346-47d5-bc2a-7a516c60a436",
+  "id": "a32621c9-7391-4b44-bf2c-cd6e0ac24fdf",
   "prevId": "2c660cb0-1c7d-4bba-b462-5a95eeed4d82",
   "version": "7",
   "dialect": "postgresql",
@@ -2803,6 +2803,161 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.threat_profile_links": {
+      "name": "threat_profile_links",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "threat_profile_links_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "profile_id": {
+          "name": "profile_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "advisory_display_id": {
+          "name": "advisory_display_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bulletin_id": {
+          "name": "bulletin_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decision": {
+          "name": "decision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "threat_profile_links_advisory_uq": {
+          "name": "threat_profile_links_advisory_uq",
+          "columns": [
+            {
+              "expression": "profile_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "advisory_display_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "threat_profile_links_bulletin_uq": {
+          "name": "threat_profile_links_bulletin_uq",
+          "columns": [
+            {
+              "expression": "profile_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "bulletin_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "threat_profile_links_bulletin_idx": {
+          "name": "threat_profile_links_bulletin_idx",
+          "columns": [
+            {
+              "expression": "bulletin_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "threat_profile_links_profile_id_threat_profiles_id_fk": {
+          "name": "threat_profile_links_profile_id_threat_profiles_id_fk",
+          "tableFrom": "threat_profile_links",
+          "tableTo": "threat_profiles",
+          "columnsFrom": [
+            "profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "threat_profile_links_bulletin_id_bulletins_id_fk": {
+          "name": "threat_profile_links_bulletin_id_bulletins_id_fk",
+          "tableFrom": "threat_profile_links",
+          "tableTo": "bulletins",
+          "columnsFrom": [
+            "bulletin_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "threat_profile_links_decision_check": {
+          "name": "threat_profile_links_decision_check",
+          "value": "decision IN ('confirmed', 'rejected')"
+        },
+        "threat_profile_links_target_check": {
+          "name": "threat_profile_links_target_check",
+          "value": "num_nonnulls(advisory_display_id, bulletin_id) = 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.threat_profiles": {
       "name": "threat_profiles",
       "schema": "",
@@ -2964,6 +3119,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -3025,13 +3186,14 @@
         }
       },
       "compositePrimaryKeys": {
-        "threat_relations_from_id_to_id_type_source_id_pk": {
-          "name": "threat_relations_from_id_to_id_type_source_id_pk",
+        "threat_relations_from_id_to_id_type_source_id_claim_pk": {
+          "name": "threat_relations_from_id_to_id_type_source_id_claim_pk",
           "columns": [
             "from_id",
             "to_id",
             "type",
-            "source_id"
+            "source_id",
+            "claim"
           ]
         }
       },
@@ -3041,6 +3203,10 @@
         "threat_relations_claim_check": {
           "name": "threat_relations_claim_check",
           "value": "claim IN ('reported', 'assessed')"
+        },
+        "threat_relations_reason_check": {
+          "name": "threat_relations_reason_check",
+          "value": "(claim = 'assessed') = (reason IS NOT NULL)"
         }
       },
       "isRLSEnabled": false
@@ -3213,55 +3379,6 @@
       },
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.zero_day_labels": {
-      "name": "zero_day_labels",
-      "schema": "",
-      "columns": {
-        "advisory_display_id": {
-          "name": "advisory_display_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "proof_url": {
-          "name": "proof_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "stated_by": {
-          "name": "stated_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "stated_on": {
-          "name": "stated_on",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "labelled_at": {
-          "name": "labelled_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "zero_day_labels_proof_url_check": {
-          "name": "zero_day_labels_proof_url_check",
-          "value": "proof_url LIKE 'https://%'"
-        }
-      },
       "isRLSEnabled": false
     }
   },

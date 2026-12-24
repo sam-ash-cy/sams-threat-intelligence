@@ -225,7 +225,8 @@ function identifierLabel(identifier: Identifier) {
   return { kind: identifier.kind, label: describeIdentifier(identifier) };
 }
 
-async function findAdvisory(db: Database, idOrAlias: string) {
+/** The Advisory with this display ID or Alias, or null. */
+export async function findAdvisory(db: Database, idOrAlias: string) {
   const id = parseAlias(idOrAlias).id;
   const [row] = await db
     .select({ advisory: advisories })

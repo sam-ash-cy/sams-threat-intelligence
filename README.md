@@ -90,11 +90,15 @@ apps/
     src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login, session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
     src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches and undoing a decision, merge conflicts, skips, zero-day labels), Sources with failing-since, terms and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
     src/admin/add-admin-catalog-routes.ts  Admin-only Catalog editor: one Product or Category as catalog YAML, saved by the catalog:load importer, a filter preview count, and delete (ADR-0051)
+    src/admin/add-admin-threat-routes.ts  Admin-only threat profile work: `assessed` relations with a reason, and the review queue of ATT&CK ID mentions to confirm or reject (ADR-0052)
     src/admin/check-admin-password.ts the password against ADMIN_PASSWORD_HASH (argon2id); refuses all, as slowly, when none is set
     src/admin/lock-out-failed-logins.ts  locks a client out of the login after five wrong passwords in 15 minutes, in memory
     src/admin/print-admin-password-hash.ts  `bun run admin:hash-password`: reads the password from stdin, prints the escaped .env line
     src/read-catalog-overview.ts    database query: each Category with its Products
-    src/serve-website.ts            serves the built website: its files, and index.html for every page path
+    src/serve-website.ts            serves the built website: its files, and index.html with the page's own <head> for every page path
+    src/seo/read-page-head.ts       each page path's <head> facts (title, description, canonical, noindex, JSON-LD) from the database (ADR-0050)
+    src/seo/render-page-head.ts     turns those facts into escaped <head> tags and puts them into index.html; the launch switch's settings
+    src/seo/add-search-engine-routes.ts  /robots.txt, the /sitemap.xml index and its paged /sitemaps/<kind>-<n>.xml (ADR-0050)
   web/                            the website, React + Vite (ADR-0016); reads only our own /api
     index.html, vite.config.ts      the page shell and the build (`bun run web:dev`, `bun run web:build`)
     src/main.tsx                    starts the app: theme, TanStack Query cache, router
@@ -106,6 +110,7 @@ apps/
     src/api/admin-session-requests.ts  /api/admin calls: read the session, sign in, sign out, with the CSRF header on writes
     src/api/admin-review-requests.ts   /api/admin calls for the review queue, Sources, "Sync now" and the audit log
     src/api/admin-catalog-requests.ts  /api/admin calls for the Catalog editor: open an entry, preview its filters, save it
+    src/api/admin-threat-requests.ts   /api/admin calls for assessed threat relations and threat profile mentions
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
@@ -116,6 +121,7 @@ apps/
     src/pages/admin-zero-day-labels.tsx  the Admin area's zero-day labels: set one with its https proof, list and remove them
     src/pages/admin-merge-conflicts-and-skips.tsx  the review queue's read-only lists: merge conflicts and what Syncs skipped
     src/pages/admin-catalog-editor.tsx  the Admin area's Catalog editor: open a Product or Category as YAML, live filter count, save with the importer's problems shown, delete
+    src/pages/admin-threat-sections.tsx  the Admin area's threat profile mentions to review, and assessed relations to add or remove
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
     src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
@@ -126,6 +132,8 @@ apps/
     src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
     src/pages/about-page.tsx        /about: the method, then every Source with its terms, grouped by data, filtered when many
+    src/pages/threat-profiles-page.tsx  /threat-profiles: every threat profile by name, filtered by kind and name, with each Source's licence notice (ADR-0052)
+    src/pages/threat-profile-page.tsx   /threat-profiles/:sourceId/:externalId: aliases, description, techniques, software, actors and campaigns with who states each, confirmed Advisories and Bulletins, licence notices
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/pages/search-page.tsx       /search?q=: one search across everything, grouped by type; an ID opens its record (ADR-0048)
     src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme, phone menu
@@ -200,6 +208,7 @@ packages/
       api-error.ts                    the one JSON error shape
       admin-review-api.ts             the Admin review queue (Matches, merge conflicts, skips, zero-day labels), Sources with terms, "Sync now" answer and audit log
       admin-catalog-api.ts            the Catalog editor's entry YAML, edit body (64 KiB at most), save, filter-preview and delete answers
+      admin-threat-review-api.ts      the Admin's assessed threat relations and threat profile mention review: bodies and answers
       admin-session-api.ts            the Admin login body, the session answer with its CSRF token, the CSRF header name
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
@@ -309,6 +318,8 @@ packages/
     src/sync/delete-unseen-source-records.ts  after a whole-dataset read, deletes the records upstream removed (ATT&CK, MISP)
     src/threats/rebuild-threat-profiles.ts  rebuilds ATT&CK and MISP threat profiles, aliases and reported relations from their records (ADR-0052)
     src/threats/read-threat-profiles.ts   the threat profile list and one profile with its relations (/api/threat-profiles)
+    src/threats/assessed-threat-relations-store.ts  the Admin's `assessed` threat relations: read, save with a reason, remove, each audited
+    src/threats/threat-profile-links-store.ts  Advisories and Bulletins that mention a profile's ATT&CK ID: the review queue, the Admin's decisions (threat_profile_links), confirmed links
     src/sync/read-source-health.ts        each Source's health and failing-since, for /api/sources and /admin
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes
@@ -326,6 +337,8 @@ packages/
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
     src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page with its counts, the Vendor list and page
     src/catalog/read-product-fixes.ts           a Product's Advisories with each Source's stated versions and Patch links (/api/products/:slug/fixes)
+    src/seo/read-page-head-facts.ts             a Product's, Vendor's, Category's (with its SEO fields) or Advisory's facts for its <head>, and which Categories have content
+    src/seo/read-sitemap-urls.ts                each sitemap kind's URLs by page of 50,000, with lastmod
     src/catalog/search-everything.ts            /api/search: an Advisory by Alias, ranked and filtered Advisories, Products, Vendors, Categories, Bulletins, threat profiles
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed: the Product that lists it, or once for the Categories that own it

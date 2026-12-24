@@ -154,6 +154,10 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:3000/api/catalog | grep -q '"WordPress"'
           curl --fail --silent --show-error http://127.0.0.1:3000/ | grep -q '<div id="root"></div>'
           curl --fail --silent --show-error http://127.0.0.1:3000/products/wordpress | grep -q '<div id="root"></div>'
+          curl --fail --silent --show-error http://127.0.0.1:3000/products/wordpress | grep -q '<title>WordPress'
+          curl --fail --silent --show-error http://127.0.0.1:3000/products/wordpress | grep -q '<meta name="robots" content="noindex" />'
+          curl --fail --silent --show-error http://127.0.0.1:3000/robots.txt | grep -q 'Disallow: /'
+          curl --fail --silent --show-error http://127.0.0.1:3000/sitemap.xml | grep -q '<sitemapindex'
           asset=$(curl --fail --silent --show-error http://127.0.0.1:3000/ | grep -o '/assets/index-[A-Za-z0-9_-]*\.js' | head -1)
           curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:3000$asset"
           curl --fail --silent --show-error http://127.0.0.1:3000/api/sources | grep -q '"freshness"'

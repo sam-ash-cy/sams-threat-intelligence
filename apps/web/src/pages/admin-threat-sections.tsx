@@ -1,0 +1,276 @@
+import {
+  type AdminAssessedRelationRemove,
+  type AdminThreatLinkDecisionRequest,
+  adminAssessedRelationRequestSchema,
+  type ThreatProfileLink,
+} from "@sti/core";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { type FormEvent, useState } from "react";
+import {
+  decideThreatLink,
+  readAssessedRelations,
+  readThreatLinkCandidates,
+  removeAssessedRelation,
+  saveAssessedRelation,
+} from "../api/admin-threat-requests.ts";
+import { isNotFound } from "../api/read-api.ts";
+import { Button } from "../ui/button.tsx";
+import { Card } from "../ui/card.tsx";
+import { PageSection } from "../ui/page-section.tsx";
+import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { TextInput } from "../ui/text-input.tsx";
+
+const RELATIONS_KEY = ["admin", "threat-relations"];
+const LINKS_KEY = ["admin", "review", "threat-links"];
+const AUDIT_KEY = ["admin", "audit"];
+
+/**
+ * The Admin's threat profile work (ADR-0052): the review queue of Advisories
+ * and Bulletins that mention a profile's ATT&CK ID, and the Admin's own
+ * `assessed` relations, each with a reason. Every write sends the CSRF token.
+ */
+export function AdminThreatSections({ csrfToken }: { csrfToken: string }) {
+  return (
+    <div className="space-y-6">
+      <ThreatLinkQueue csrfToken={csrfToken} />
+      <AssessedRelations csrfToken={csrfToken} />
+    </div>
+  );
+}
+
+const refOf = (p: ThreatProfileLink) => ({ sourceId: p.sourceId, externalId: p.externalId });
+
+function ProfileLink({ profile: p }: { profile: ThreatProfileLink }) {
+  return (
+    <Link
+      to="/threat-profiles/$sourceId/$externalId"
+      params={refOf(p)}
+      className="font-medium text-accent"
+    >
+      {p.name}
+    </Link>
+  );
+}
+
+function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
+  const client = useQueryClient();
+  const candidates = useQuery({ queryKey: LINKS_KEY, queryFn: readThreatLinkCandidates });
+  const decide = useMutation({
+    mutationFn: (body: AdminThreatLinkDecisionRequest) => decideThreatLink(csrfToken, body),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: LINKS_KEY });
+      void client.invalidateQueries({ queryKey: AUDIT_KEY });
+    },
+  });
+  return (
+    <PageSection title="Review queue: threat profile mentions">
+      <p className="text-text-secondary">
+        Advisories and Bulletins whose text names a profile's ATT&CK ID. Only confirmed links show
+        on the profile.
+      </p>
+      {decide.isError && (
+        <p role="alert" className="text-text-secondary">
+          Could not save that decision. The list is reloaded.
+        </p>
+      )}
+      <QueryState query={candidates} what="the threat profile mentions">
+        {({ items }) =>
+          items.length === 0 ? (
+            <EmptyState>No threat profile mentions to review.</EmptyState>
+          ) : (
+            <Card as="ul" className="divide-y divide-hairline">
+              {items.map((c) => {
+                const where = c.target.kind === "advisory" ? c.target.displayId : "Bulletin";
+                const label = `${c.profile.externalId} in ${where} ${c.title}`;
+                const body = { profile: refOf(c.profile), target: c.target };
+                return (
+                  <li
+                    key={`${c.profile.externalId} ${JSON.stringify(c.target)}`}
+                    className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div>
+                        <ProfileLink profile={c.profile} />{" "}
+                        <span className="font-mono text-text-secondary text-xs">
+                          {c.profile.externalId}
+                        </span>
+                      </div>
+                      <div className="truncate text-text-secondary">
+                        {c.target.kind === "advisory" ? (
+                          <Link
+                            to="/advisories/$id"
+                            params={{ id: c.target.displayId }}
+                            className="font-mono text-accent"
+                          >
+                            {c.target.displayId}
+                          </Link>
+                        ) : (
+                          "Bulletin"
+                        )}{" "}
+                        · {c.title}
+                      </div>
+                    </div>
+                    <Button
+                      disabled={decide.isPending}
+                      aria-label={`Confirm ${label}`}
+                      onClick={() => decide.mutate({ ...body, decision: "confirmed" })}
+                    >
+                      Confirm
+                    </Button>
+                    <Button
+                      disabled={decide.isPending}
+                      aria-label={`Reject ${label}`}
+                      onClick={() => decide.mutate({ ...body, decision: "rejected" })}
+                    >
+                      Reject
+                    </Button>
+                  </li>
+                );
+              })}
+            </Card>
+          )
+        }
+      </QueryState>
+    </PageSection>
+  );
+}
+
+/** `mitre-attack/G0007`, as in the profile's address; the ID never holds a slash. */
+function parseRef(text: string) {
+  const at = text.trim().lastIndexOf("/");
+  return { sourceId: text.trim().slice(0, at), externalId: text.trim().slice(at + 1) };
+}
+
+const FIELDS = [
+  { id: "from", label: "From profile", placeholder: "misp-galaxy/5e0a…" },
+  { id: "type", label: "Relation", placeholder: "same-as" },
+  { id: "to", label: "To profile", placeholder: "mitre-attack/G0007" },
+  { id: "reason", label: "Reason", placeholder: "Why we state it" },
+] as const;
+type Field = (typeof FIELDS)[number]["id"];
+
+function AssessedRelations({ csrfToken }: { csrfToken: string }) {
+  const client = useQueryClient();
+  const relations = useQuery({ queryKey: RELATIONS_KEY, queryFn: readAssessedRelations });
+  const [form, setForm] = useState<Record<Field, string>>({
+    from: "",
+    type: "",
+    to: "",
+    reason: "",
+  });
+  const [problem, setProblem] = useState<string | null>(null);
+  const refresh = () => {
+    void client.invalidateQueries({ queryKey: RELATIONS_KEY });
+    void client.invalidateQueries({ queryKey: AUDIT_KEY });
+  };
+  const save = useMutation({
+    mutationFn: (body: Parameters<typeof saveAssessedRelation>[1]) =>
+      saveAssessedRelation(csrfToken, body),
+    onSuccess: () => {
+      setForm({ from: "", type: "", to: "", reason: "" });
+      setProblem(null);
+    },
+    onError: (error) =>
+      setProblem(
+        isNotFound(error) ? "One of those profiles does not exist." : "Could not save it.",
+      ),
+    onSettled: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: (body: AdminAssessedRelationRemove) => removeAssessedRelation(csrfToken, body),
+    onSettled: refresh,
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    const body = adminAssessedRelationRequestSchema.safeParse({
+      from: parseRef(form.from),
+      to: parseRef(form.to),
+      type: form.type.trim(),
+      reason: form.reason,
+    });
+    if (!body.success) {
+      setProblem(
+        "Give both profiles as source/ID, a relation in lower-case words with hyphens, and a reason.",
+      );
+      return;
+    }
+    save.mutate(body.data);
+  };
+
+  return (
+    <PageSection title="Assessed threat relations">
+      <p className="text-text-secondary">
+        Our own statements, shown on both profiles as assessed, with the reason.
+      </p>
+      <Card as="form" onSubmit={submit} className="space-y-3" aria-label="Add an assessed relation">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FIELDS.map((f) => (
+            <div key={f.id} className="space-y-1">
+              <label htmlFor={`assessed-${f.id}`} className="block font-medium">
+                {f.label}
+              </label>
+              <TextInput
+                id={`assessed-${f.id}`}
+                required
+                placeholder={f.placeholder}
+                value={form[f.id]}
+                invalid={problem !== null}
+                onChange={(e) => setForm({ ...form, [f.id]: e.target.value })}
+              />
+            </div>
+          ))}
+        </div>
+        {problem && (
+          <p role="alert" className="text-text-secondary">
+            {problem}
+          </p>
+        )}
+        <Button type="submit" loading={save.isPending}>
+          Save relation
+        </Button>
+      </Card>
+      {remove.isError && (
+        <p role="alert" className="text-text-secondary">
+          Could not remove it. The list is reloaded.
+        </p>
+      )}
+      <QueryState query={relations} what="the assessed relations">
+        {({ items }) =>
+          items.length === 0 ? (
+            <EmptyState>No assessed relations yet.</EmptyState>
+          ) : (
+            <Card as="ul" className="divide-y divide-hairline">
+              {items.map((r) => {
+                const key = { from: refOf(r.from), to: refOf(r.to), type: r.type };
+                const label = `${r.from.name} ${r.type} ${r.to.name}`;
+                return (
+                  <li
+                    key={`${r.from.sourceId}/${r.from.externalId} ${r.type} ${r.to.sourceId}/${r.to.externalId}`}
+                    className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div>
+                        <ProfileLink profile={r.from} />{" "}
+                        <span className="text-text-secondary">{r.type}</span>{" "}
+                        <ProfileLink profile={r.to} />
+                      </div>
+                      <div className="text-text-secondary">{r.reason}</div>
+                    </div>
+                    <Button
+                      disabled={remove.isPending}
+                      aria-label={`Remove ${label}`}
+                      onClick={() => remove.mutate(key)}
+                    >
+                      Remove
+                    </Button>
+                  </li>
+                );
+              })}
+            </Card>
+          )
+        }
+      </QueryState>
+    </PageSection>
+  );
+}

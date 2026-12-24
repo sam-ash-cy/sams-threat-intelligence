@@ -56,3 +56,12 @@ test("with more than 20 Sources, a filter narrows the directory", async () => {
   typeInto(box, "nothing like it");
   expect(app.getByText("No Source matches “nothing like it”.")).toBeTruthy();
 });
+
+test("a page opened in the app resets the server-rendered title to the site name", async () => {
+  document.title = "WordPress by Automattic | Threat Intel";
+  const app = renderAppAt("/about", { "/api/sources": sourcesWire() });
+  await app.findByRole("link", { name: /Terms of use/ });
+  expect(document.title).toBe("WordPress by Automattic | Threat Intel");
+  await app.router.navigate({ to: "/search" });
+  expect(document.title).toBe("Threat Intel");
+});
