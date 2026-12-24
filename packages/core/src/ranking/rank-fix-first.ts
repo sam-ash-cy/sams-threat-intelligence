@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Severity } from "../domain/advisory.ts";
 import { matchKey } from "../matching/match-advisory-to-products.ts";
 import type { SsvcExploitation } from "../merge/advisory-draft.ts";
+import { describeStatedVersions } from "../merge/describe-stated-versions.ts";
 import { OSV_SOURCE_ID } from "../sources/adapters/osv/osv-source.ts";
 
 /**
@@ -83,38 +84,23 @@ const osvAffectedSchema = z.looseObject({
     ecosystem: z.string(),
     name: z.string(),
   }),
-  versions: z
-    .looseObject({
-      ranges: z
-        .array(
-          z.looseObject({
-            type: z.string(),
-            events: z.array(z.looseObject({ fixed: z.string().max(100).optional() })),
-          }),
-        )
-        .nullish(),
-    })
-    .nullish(),
+  versions: z.unknown(),
 });
 
 /**
  * The `fixed` versions in an Advisory's stored OSV ranges (ADR-0045), in the
  * order published, each once, for the packages in `packages` only (their
  * `matchKey`s): another package's or a distro's fix is not this Product's.
- * GIT ranges name commits, not versions, so they are left out, and so is any
- * entry not in OSV's shape.
+ * Read by `describeStatedVersions`, as the Fixes tab reads them, so GIT
+ * ranges (commits, not versions) and entries not in OSV's shape add nothing.
  */
 export function osvFixedVersions(affected: unknown, packages: ReadonlySet<string>): string[] {
   const fixed = new Set<string>();
   for (const entry of Array.isArray(affected) ? affected : []) {
     const parsed = osvAffectedSchema.safeParse(entry);
     if (!parsed.success || parsed.data.sourceId !== OSV_SOURCE_ID) continue;
-    const a = parsed.data;
-    if (!packages.has(matchKey(a.identifier))) continue;
-    for (const range of a.versions?.ranges ?? []) {
-      if (range.type === "GIT") continue;
-      for (const event of range.events) if (event.fixed !== undefined) fixed.add(event.fixed);
-    }
+    if (!packages.has(matchKey(parsed.data.identifier))) continue;
+    for (const f of describeStatedVersions(OSV_SOURCE_ID, parsed.data.versions).fixed) fixed.add(f);
   }
   return [...fixed];
 }

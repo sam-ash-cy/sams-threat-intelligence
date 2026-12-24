@@ -1,6 +1,6 @@
 import {
+  type AdvisoryListItem,
   type AdvisoryPageResponse,
-  type AdvisorySummary,
   advisoryListResponseSchema,
   advisoryPageResponseSchema,
   type BulletinSummary,
@@ -21,7 +21,7 @@ import {
  * All IDs, scores and dates are made-up examples.
  */
 
-export function anAdvisorySummary(overrides: Partial<AdvisorySummary> = {}): AdvisorySummary {
+export function anAdvisorySummary(overrides: Partial<AdvisoryListItem> = {}): AdvisoryListItem {
   return {
     id: "CVE-2026-00001",
     title: "Memory corruption in the example component",
@@ -31,11 +31,12 @@ export function anAdvisorySummary(overrides: Partial<AdvisorySummary> = {}): Adv
     publishedAt: new Date("2026-12-18T10:00:00Z"),
     exploitedAt: null,
     products: [{ slug: "php", name: "PHP", tier: "exact" }],
+    bulletinCount: 0,
     ...overrides,
   };
 }
 
-export const advisoryListWire = (items: AdvisorySummary[], nextCursor: string | null = null) =>
+export const advisoryListWire = (items: AdvisoryListItem[], nextCursor: string | null = null) =>
   advisoryListResponseSchema.encode({ items, nextCursor });
 
 /** A Fix this first list of one Exploited Advisory, and one possible Match. */

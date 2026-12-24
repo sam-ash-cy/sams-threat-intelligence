@@ -20,11 +20,11 @@ beforeAll(async () => {
   await writeFile(join(websiteDir, "index.html"), "<!doctype html><title>Threat Intel</title>");
   await writeFile(join(websiteDir, "assets", "app-abc123.js"), "console.log(1)");
   app = createApp(handle.db, { websiteDir });
-});
+}, 30_000); // PGlite open and migrate, slow under a full parallel run
 afterAll(async () => {
   await handle.close();
   await rm(websiteDir, { recursive: true });
-});
+}, 30_000); // PGlite open and migrate, slow under a full parallel run
 
 describe("the website", () => {
   test("every page path gets index.html, re-checked each time", async () => {
@@ -78,7 +78,7 @@ describe("with a loaded Catalog", () => {
       )
       .build();
     await loadCatalog(handle.db, catalog);
-  });
+  }, 30_000);
 
   test("GET /health answers ok", async () => {
     const res = await app.request("/health");

@@ -105,3 +105,13 @@ test("a record from a feed Categories own becomes a Bulletin with no Product (AD
   expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 1, skipped: 0 });
   expect(await bulletinRows()).toMatchObject([{ productId: null, title: "CISA news" }]);
 });
+
+test("a feed moved from a Product to a Category takes its older items along (ADR-0042)", async () => {
+  await storeRecords([["old", payload()]], new Date("2026-12-01T00:00:00Z"));
+  await storeRecords([["new", payload({ productSlug: null, title: "Now a Category's" })]]);
+  expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 2, skipped: 0 });
+  expect((await bulletinRows()).map((b) => [b.externalId, b.productId])).toEqual([
+    ["new", null],
+    ["old", null],
+  ]);
+});

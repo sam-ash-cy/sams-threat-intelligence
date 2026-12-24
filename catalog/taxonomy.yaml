@@ -16,6 +16,7 @@ categories:
     slug: cybersecurity-news
     kind: feed
     section: true
+    description: Security news from official agencies and national CERTs, newest first.
     feeds:
       - url: https://www.cisa.gov/news.xml
         publisher: CISA
@@ -51,120 +52,148 @@ categories:
     slug: technology-news
     kind: feed
     section: true
+    description: News about the technologies and Products the site watches.
   - name: Threat Intelligence
     slug: threat-intelligence
     kind: feed
     section: true
+    description: Reports and alerts on who attacks what, and how.
   - name: Vulnerabilities & CVEs
     slug: vulnerabilities-cves
     featured: true
     kind: advisory-filter
     section: true
+    description: Published vulnerabilities by weakness, severity and affected technology.
   - name: Zero-Day Intelligence
     slug: zero-day-intelligence
     kind: advisory-filter
     section: true
+    description: Vulnerabilities exploited before a fix was out, as an Admin confirmed with a vendor or CISA link.
   - name: Exploits & Research
     slug: exploits-research
     kind: feed
     section: true
+    description: Advisories with public exploits or known exploitation, and the research behind them.
   - name: Patches & Security Updates
     slug: patches-security-updates
     featured: true
     kind: products
     section: true
+    description: Vendor fixes, security updates and support status for watched Products.
   - name: Software & Applications
     slug: software-applications
     featured: true
     kind: products
     section: true
+    description: Operating systems, desktop and server software, and the advisories for each.
   - name: Malware Intelligence
     slug: malware-intelligence
     kind: feed
     section: true
+    description: Malware families and the tools attackers use, from MITRE ATT&CK and the MISP galaxy.
   - name: Ransomware Intelligence
     slug: ransomware-intelligence
     kind: feed
     section: true
+    description: Vulnerabilities CISA lists as used in ransomware campaigns.
   - name: Threat Actors & APT Groups
     slug: threat-actors-apt-groups
     kind: directory
     section: true
+    description: Named threat groups, their aliases and the techniques they are reported to use.
   - name: Data Breaches & Leaks
     slug: data-breaches-leaks
     kind: feed
     section: true
+    description: Official reporting on data breaches and leaks.
   - name: Network Security
     slug: network-security
     featured: true
     kind: products
     section: true
+    description: Routers, firewalls, VPNs and other network gear, and their advisories.
   - name: Cloud Security
     slug: cloud-security
     featured: true
     kind: products
     section: true
+    description: Cloud platforms, containers and orchestration, and their advisories.
   - name: AI & Emerging Technology
     slug: ai-emerging-technology
     kind: feed
     section: true
+    description: AI frameworks, models' tooling and other new technology, and their advisories.
   - name: OSINT Intelligence
     slug: osint-intelligence
     kind: directory
     section: true
+    description: Open-source intelligence tools and public reporting.
   - name: Digital Forensics
     slug: digital-forensics
     kind: directory
     section: true
+    description: Forensics and incident response tools and guidance.
   - name: Application Security
     slug: application-security
     featured: true
     kind: advisory-filter
     section: true
+    description: Web applications, frameworks, libraries and packages, by weakness and ecosystem.
   - name: Hardware & Firmware
     slug: hardware-firmware
     kind: products
     section: true
+    description: Processors, firmware and devices, and their advisories.
   - name: IoT & Industrial Security
     slug: iot-industrial-security
     kind: products
     section: true
+    description: IoT devices and industrial control systems, with CISA's ICS advisories.
   - name: Identity & Access Security
     slug: identity-access-security
     kind: products
     section: true
+    description: Identity providers, directories and access management Products.
   - name: Security Tools & Products
     slug: security-tools-products
     kind: products
     section: true
+    description: Security software and appliances, and the advisories for them.
   - name: Security Vendors
     slug: security-vendors
     kind: directory
     section: true
+    description: The companies that make security Products, with each one's advisories.
   - name: Supply Chain Security
     slug: supply-chain-security
     kind: advisory-filter
     section: true
+    description: Open-source packages and the software supply chain.
   - name: Cryptography
     slug: cryptography
     kind: products
     section: true
+    description: Cryptographic libraries, protocols and their weaknesses.
   - name: Critical Infrastructure
     slug: critical-infrastructure
     kind: feed
     section: true
+    description: Energy, water, health and other critical sectors, with official guidance.
   - name: Cybersecurity Standards & Compliance
     slug: cybersecurity-standards-compliance
     kind: directory
     section: true
+    description: Security frameworks, standards and official guidance.
   - name: Research & Whitepapers
     slug: research-whitepapers
     kind: directory
     section: true
+    description: Analysis reports and research papers from official sources.
   - name: Education & Resources
     slug: education-resources
     kind: directory
     section: true
+    description: Guides and learning resources for defenders.
 
   # ---- Requested groups (level 2)
   # Group 1

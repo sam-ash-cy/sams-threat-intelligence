@@ -210,6 +210,7 @@ describe("GET /api/advisories", () => {
         publishedAt: "2024-06-09T19:52:00.000Z" as never,
         exploitedAt: "2024-06-12T00:00:00.000Z" as never,
         products: [{ slug: "php", name: "PHP", tier: "exact" }],
+        bulletinCount: 0,
       },
       expect.objectContaining({ id: "CVE-2021-21263", exploitedAt: null }) as never,
     ]);
@@ -1316,8 +1317,11 @@ categories:
     expect(await titles("?advisory=GHSA-x7p5-p2c9-phvg")).toEqual([]);
     expect(await titles("?advisory=CVE-1999-0001")).toEqual([]);
     await expectInvalid("/api/bulletins?breaking=yes", ["breaking"]);
-    // Its card counts its feeds' Bulletins (ADR-0059).
+    // Its card counts its feeds' Bulletins, the shared link once (ADR-0059).
     const cards = (await get("/api/categories")).body as CategoryListResponse;
-    expect(cards.items.find((c) => c.slug === "gov-news")?.feedItemCount).toBe(5);
+    expect(cards.items.find((c) => c.slug === "gov-news")?.feedItemCount).toBe(4);
+    // An Advisory in a list counts the Bulletins that name it.
+    const list = (await get("/api/advisories?product=php")).body as AdvisoryListResponse;
+    expect(list.items.find((a) => a.id === "CVE-2024-4577")?.bulletinCount).toBe(2);
   });
 });
