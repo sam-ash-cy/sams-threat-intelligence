@@ -41,7 +41,7 @@ One outside provider of vulnerability data, such as OSV, NVD, CISA KEV or a sing
 _Avoid_: Provider, integration, "feed" for anything that is not RSS or Atom
 
 **Route**:
-The kind of access a Source uses: aggregator API, feed, keyed API or scrape.
+The kind of access a Source uses: aggregator API, feed, keyed API, scrape, or dataset (a download of a whole reference dataset, such as ATT&CK).
 _Avoid_: Method, channel
 
 **Sync**:
@@ -111,7 +111,7 @@ What a Source allows us to store, show and reuse, recorded with the Source (ADR-
 _Avoid_: Licence on its own, compliance
 
 **Threat profile**:
-A reference page for a threat actor, malware family, tool, campaign or technique, built from sources such as ATT&CK (ADR-0052). Planned.
+A reference page for a threat actor, malware family, tool, campaign or technique, as one Source describes it, such as ATT&CK or the MISP galaxy (ADR-0052). Stored and served by the API; pages planned.
 _Avoid_: Threat, actor database
 
 **Exploited**:

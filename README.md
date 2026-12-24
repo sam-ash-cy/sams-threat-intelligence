@@ -55,6 +55,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run catalog:export [file]` | Write the Catalog in the database to a catalog YAML file (default `catalog/export.yaml`)                     |
 | `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first                              |
 | `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)                            |
+| `bun run admin:hash-password`   | Ask for the Admin password (never on the command line) and print its `ADMIN_PASSWORD_HASH` line for `.env`   |
 | `bun run db:migrate`            | Apply migrations to the configured database                                                                  |
 | `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration                                         |
 | `bun run db:reset`              | Delete the local PGlite data and reload the catalog files                                                    |
@@ -86,6 +87,10 @@ apps/
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api: a one-minute window per client IP, in memory
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
+    src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login, session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
+    src/admin/check-admin-password.ts the password against ADMIN_PASSWORD_HASH (argon2id); refuses all, as slowly, when none is set
+    src/admin/lock-out-failed-logins.ts  locks a client out of the login after five wrong passwords in 15 minutes, in memory
+    src/admin/print-admin-password-hash.ts  `bun run admin:hash-password`: reads the password from stdin, prints the escaped .env line
     src/read-catalog-overview.ts    database query: each Category with its Products
     src/serve-website.ts            serves the built website: its files, and index.html for every page path
   web/                            the website, React + Vite (ADR-0016); reads only our own /api
@@ -96,11 +101,13 @@ apps/
     src/token-contrast.test.ts      checks the WCAG contrast of the token pairings in both themes
     src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
+    src/api/admin-session-requests.ts  /api/admin calls: read the session, sign in, sign out, with the CSRF header on writes
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
     src/pages/latest-page.tsx       / : the overview, then the latest Advisories with filters
     src/pages/latest-overview.tsx   Latest's search, featured sections, Fix this first and the Breaking strip (ADR-0059, ADR-0042)
+    src/pages/admin-page.tsx        /admin: the Admin sign-in, then the Admin area (F2 adds the editors there)
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
     src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
@@ -152,7 +159,7 @@ apps/
     src/ui/card.tsx                    Card (default, compact, interactive, subtle) and `cardClass` for a link that is the card
     src/ui/button.tsx                  Button: an action, or a link when given `href`; pressed, loading, disabled
     src/ui/icon-button.tsx             IconButton: icon only, the label is required
-    src/ui/text-input.tsx              TextInput, with an invalid state
+    src/ui/text-input.tsx              TextInput (text or password), with an invalid state
     src/ui/search-input.tsx            SearchInput: a search field with a magnifier
     src/ui/select.tsx                  Select: a native select
     src/ui/checkbox.tsx                Checkbox with its visible label
@@ -182,6 +189,7 @@ packages/
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
+      admin-session-api.ts            the Admin login body, the session answer with its CSRF token, the CSRF header name
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
@@ -190,8 +198,10 @@ packages/
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
+      threat-profile-api.ts           the threat profile list and page: aliases, relations and who states them (ADR-0052)
     src/category/
       advisory-filter.ts              an advisory-filter Category's closed filter schema, and its rule in words (ADR-0041)
+    src/domain/threat-profile.ts    threat profile kinds and relation claims; upstream descriptions to plain text (ADR-0052)
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake
@@ -228,6 +238,9 @@ packages/
       adapters/epss/epss-source.ts          FIRST's daily EPSS file: the latest score and percentile per CVE (ADR-0044)
       adapters/cwe-capec/cwe-capec-source.ts  MITRE's CWE and CAPEC catalogues: names, short descriptions, CAPEC's CWEs (ADR-0044)
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
+      adapters/mitre-attack/mitre-attack-source.ts  MITRE ATT&CK Enterprise's STIX bundle: groups, software, campaigns, techniques and their relations, streamed weekly (ADR-0052)
+      adapters/mitre-attack/read-json-array-items.ts  reads the items of one array in a large JSON document (a STIX bundle's `objects`), in flat memory
+      adapters/misp-galaxy/misp-galaxy-source.ts  the MISP galaxy's threat-actor and tool clusters, with the ATT&CK IDs they cite, weekly (ADR-0052)
       adapters/pick-changed-batch.ts       picks the documents changed since the cursor, oldest first, a batch per Sync
       adapters/csaf/csaf-source.ts         generic CSAF 2.0 adapter over a ROLIE feed; Siemens and CISA ICS providers (ADR-0046)
       adapters/csaf/read-csaf-document.ts  validates a CSAF document; one payload per CVE with its affected products
@@ -261,6 +274,7 @@ packages/
     src/open-db.ts                  connects to PGlite or a Postgres server
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
+    src/admin/admin-session-store.ts  Admin sessions by the hash of their ID: save, use while live (idle and absolute expiry), delete
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
     src/catalog/read-catalog-files-in-load-order.ts  every file in catalog/, each after the files it needs
@@ -275,6 +289,9 @@ packages/
     src/sync/store-lifecycles-from-records.ts  rebuilds lifecycles and releases for Products with an endoflife-date Identifier
     src/sync/store-weakness-catalog.ts    keeps MITRE's CWE and CAPEC entries (cwe_entries, capec_entries)
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
+    src/sync/delete-unseen-source-records.ts  after a whole-dataset read, deletes the records upstream removed (ATT&CK, MISP)
+    src/threats/rebuild-threat-profiles.ts  rebuilds ATT&CK and MISP threat profiles, aliases and reported relations from their records (ADR-0052)
+    src/threats/read-threat-profiles.ts   the threat profile list and one profile with its relations (/api/threat-profiles)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes
@@ -308,7 +325,7 @@ packages/
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
-    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS, CWE and CAPEC, endoflife.date)
+    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS, CWE and CAPEC, endoflife.date, CSAF, MSRC, ATT&CK, MISP galaxy)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)

@@ -11,8 +11,10 @@ From a working vulnerability reader to the product-first intelligence platform o
 - **Vendor page (D4):** `/vendors/:slug` with the Vendor's Products, Advisories, Fix this first, Bulletins and Coverage summary (ADR-0060, ADR-0059).
 - **Advisory page (D2):** `/advisories/:id` in ADR-0059's order, with each CWE's CAPEC attack patterns and the vendor-fix panel from CSAF and MSRC (ADR-0046, roadmap 10b).
 - **Category feeds (E1):** `category_feeds` with publisher and terms, nullable Bulletin Product, a Category's news from its own feeds, and seven official CISA and NCSC feeds in `catalog/taxonomy.yaml` (ADR-0042, ADR-0043, migration 0016; roadmap steps 12 and 13).
+- **ATT&CK and MISP profiles (G1):** the `mitre-attack` and `misp-galaxy` `dataset` Sources, threat profiles, aliases and reported relations rebuilt from their records, and `/api/threat-profiles` (ADR-0052, migration 0018; roadmap step 18a).
 - **Catalog growth** (ADR-0061): C5, C6 and D3, about 2,000 Products and 390 Vendors in `catalog/`.
 - **Scale phase:** the Catalog in the database (ADR-0036, PR #17) and bulk Syncs (ADR-0037, PR #18).
+- **Admin login (F1):** `/admin` sign-in with the argon2id hash in `ADMIN_PASSWORD_HASH` (`bun run admin:hash-password`), server-side sessions in `admin_sessions` (migration 0017), CSRF token and cross-site check, login lockout, and the Admin-only guard F2's routes sit behind (ADR-0015, ADR-0022, ADR-0051).
 
 ## Waves
 
@@ -25,8 +27,8 @@ The phases below say what is built; the waves say when. Sessions in a wave run i
 | **C**            | C1 CWE and CAPEC catalogues and the filter compiler [0041, 0044] · C2 Fix this first [0047] · C3 endoflife.date [0045] · C4 CSAF and MSRC [0046] · **C5 Catalog growth 1: vendors, languages, operating systems, databases, web servers, browsers and desktop [0061]** · **C6 Catalog growth 2: cloud and containers, network and infrastructure, security products, IoT and industrial [0061]** | B1, B2, B3; B6 for C5 and C6           |
 | **D**            | D1 Product page [0059] (done) · D2 Advisory page [0059] (done) · **D3 Catalog growth 3 (done): frameworks and libraries, packages by ecosystem, CMS and web apps [0061]** · D4 Vendor page [0060, 0059] (done)                                                                                                                                                                                   | C                                      |
 | **E**            | E1 Category feeds, official first [0042] (done) · E2 Breaking strip, publisher labels, news per CVE [0042] (done) · E3 search [0048] · E4 Latest, Categories and Category pages [0059] (done) · E5 Following (with Vendors) and About pages [0059, 0060] (done)                                                                                                                                  | D; E1 before E2 and E3                 |
-| **F**            | F1 Admin login → F2 editors, review queue, audit log, Sync now button [0051, 0063] → F3 `/suggest`                                                                                                                                                                                                                                                                                               | E                                      |
-| **G**            | G1 ATT&CK and MISP profiles [0052] → G2 profile pages and reviewed links                                                                                                                                                                                                                                                                                                                         | F2 for G2                              |
+| **F**            | F1 Admin login (done) → F2 editors, review queue, audit log, Sync now button [0051, 0063] → F3 `/suggest`                                                                                                                                                                                                                                                                                        | E                                      |
+| **G**            | G1 ATT&CK and MISP profiles [0052] (done) → G2 profile pages and reviewed links                                                                                                                                                                                                                                                                                                                  | F2 for G2                              |
 | **H** (optional) | H0 AI provider ADR → H1 AI suggestions [0053]                                                                                                                                                                                                                                                                                                                                                    | E, F                                   |
 | **I**            | I1 SEO [0050] · I2 operations [0055] · I3 launch checklist [0055, 0043] · I4 full UI and site review                                                                                                                                                                                                                                                                                             | everything above                       |
 | **Launch**       | Switch indexing on, tick the checklist [0031]                                                                                                                                                                                                                                                                                                                                                    | I                                      |
@@ -88,7 +90,7 @@ Steps 9 and 10 can run beside 8.
 13. **Official feeds first:** CISA, national CERTs, vendor PSIRTs, CERT/CC; then outlets whose terms are read [0042, 0043]. Done for CISA (news, alerts, joint advisories, analysis reports, ICS and ICS medical advisories) and the UK NCSC, each with its terms read. Left out by their terms: CERT/CC (commercial use needs SEI's permission) and Microsoft's MSRC RSS (non-commercial). Not yet: CERT-EU and ACSC (feed URLs time out), Cisco PSIRT (terms page not readable without a browser), outlets.
     - **13a. Product feed publisher and terms. Done (E2):** a Product feed may be an object with `publisher`, `publisher-kind` and `terms`; feed terms may name a `licence` and `licence-url` (NCSC links the OGL).
     - **13b. Permission requests (owner):** CERT/CC (permission@sei.cmu.edu) and MSRC, for commercial use of their feeds.
-14. **Breaking strip, publisher labels, per-CVE story gathering** [0042]. Done (E2, migration 0017): Bulletins keep the Aliases they name and a link key; one link from several feeds shows once; an Advisory page lists the Bulletins naming its Aliases; each Bulletin shows "Official", "Vendor" or "Reported by" its publisher; Latest shows the Breaking strip after Fix this first (ADR-0059); feed cards count their feeds' Bulletins. Left: the count of gathered stories under an Advisory's card in lists.
+14. **Breaking strip, publisher labels, per-CVE story gathering** [0042]. Done (E2, migration 0019): Bulletins keep the Aliases they name and a link key; one link from several feeds shows once; an Advisory page lists the Bulletins naming its Aliases; each Bulletin shows "Official", "Vendor" or "Reported by" its publisher; Latest shows the Breaking strip after Fix this first (ADR-0059); feed cards count their feeds' Bulletins. Left: the count of gathered stories under an Advisory's card in lists.
 
 ## Phase 5: Search
 
@@ -96,7 +98,7 @@ Steps 9 and 10 can run beside 8.
 
 ## Phase 6: Admin and Suggestions
 
-16. **Admin login** [0015, 0022], then **editors, review queue, `match_decisions`, `failing_since`, audit log** [0051], with an Admin-only **Sync now** button per Source [0063], then **`/suggest`** [0015, 0016].
+16. **Admin login** [0015, 0022] (done, F1), then **editors, review queue, `match_decisions`, `failing_since`, audit log** [0051], with an Admin-only **Sync now** button per Source [0063], then **`/suggest`** [0015, 0016].
 
 ## Phase 7: Navigation and home page
 
@@ -106,6 +108,8 @@ Steps 9 and 10 can run beside 8.
 ## Phase 8: Threat intelligence reference
 
 18. **ATT&CK and MISP galaxy Sources**, the `dataset` Route, profiles and relations, profile pages, links reviewed in the Admin queue [0052].
+    - **18a. Data and read API (G1). Done:** the `mitre-attack` and `misp-galaxy` Sources (weekly, `dataset` Route), `threat_profiles`, `threat_profile_aliases` and `threat_relations` (migration 0018), rebuilt from stored records after each Sync, and `GET /api/threat-profiles` and `/api/threat-profiles/:sourceId/:externalId`. MISP reads only its threat-actor and tool clusters. Import with `bun run sync mitre-attack` and `bun run sync misp-galaxy`.
+    - **18b. Profile pages and reviewed links (G2):** pages, Admin-assessed relations, links to CAPEC, Bulletins and Advisories through the Admin queue. Needs F2.
 
 ## Deferred
 

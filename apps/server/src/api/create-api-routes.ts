@@ -28,11 +28,16 @@ import {
   searchResponseSchema,
   shownNewsExcerpt,
   slugSchema,
+  sourceIdSchema,
   sourceListResponseSchema,
   sourcesCoveringProduct,
   statsQuerySchema,
   statsResponseSchema,
   summarizeSourceFreshness,
+  threatProfileExternalIdSchema,
+  threatProfileListQuerySchema,
+  threatProfileListResponseSchema,
+  threatProfilePageResponseSchema,
   type VendorPageResponse,
   vendorListQuerySchema,
   vendorListResponseSchema,
@@ -53,6 +58,8 @@ import {
   readProductList,
   readProductPage,
   readSourceHealth,
+  readThreatProfileList,
+  readThreatProfilePage,
   readVendorList,
   readVendorPage,
   readWeeklyStats,
@@ -239,6 +246,31 @@ export function createApiRoutes(
       vendorPageResponseSchema.encode({
         ...page,
         coverage: summarizeVendorCoverage(page.products, await readCoverage(db)),
+      }),
+    );
+  });
+
+  api.get("/threat-profiles", async (c) =>
+    c.json(
+      threatProfileListResponseSchema.encode(
+        await readThreatProfileList(db, readQuery(c, threatProfileListQuerySchema)),
+      ),
+    ),
+  );
+
+  api.get("/threat-profiles/:sourceId/:externalId", async (c) => {
+    const sourceId = readParam(c, "sourceId", sourceIdSchema);
+    const page = await readThreatProfilePage(
+      db,
+      sourceId,
+      readParam(c, "externalId", threatProfileExternalIdSchema),
+    );
+    if (page === null) return notFound(c);
+    const attribution = (await readAttributions(db))(sourceId);
+    return c.json(
+      threatProfilePageResponseSchema.encode({
+        ...page,
+        attribution: attribution === undefined ? null : attributionResponse(attribution),
       }),
     );
   });

@@ -141,9 +141,11 @@ export interface Source {
   readonly stores?: "epss-scores" | "weakness-catalog";
   /**
    * Set when the Source's records are endoflife.date products: after a Sync the
-   * runner rebuilds their lifecycle rows (ADR-0045).
+   * runner rebuilds their lifecycle rows (ADR-0045). `threat-profiles`: the
+   * records are ATT&CK or MISP galaxy data, and the runner rebuilds the threat
+   * profiles and relations of both from them (ADR-0052).
    */
-  readonly builds?: "lifecycles";
+  readonly builds?: "lifecycles" | "threat-profiles";
   /** How often the schedule runs this Source. Defaults to the server's setting. */
   readonly syncIntervalMinutes?: number;
   /**

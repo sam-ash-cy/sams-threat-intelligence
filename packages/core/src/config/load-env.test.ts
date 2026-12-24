@@ -77,6 +77,12 @@ describe("loadEnv", () => {
     );
   });
 
+  test("sends the Admin cookie only over https unless turned off", () => {
+    expect(loadEnv({}).ADMIN_COOKIE_SECURE).toBe(true);
+    expect(loadEnv({ ADMIN_COOKIE_SECURE: "false" }).ADMIN_COOKIE_SECURE).toBe(false);
+    expect(() => loadEnv({ ADMIN_COOKIE_SECURE: "no" })).toThrow(EnvError);
+  });
+
   test("requires a Postgres server in production", () => {
     expect(() => loadEnv({ NODE_ENV: "production" })).toThrow(/DATABASE_URL/);
     const env = loadEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://h/db" });

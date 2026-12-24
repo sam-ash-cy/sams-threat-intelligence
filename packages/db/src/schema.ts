@@ -25,6 +25,8 @@ import {
   SOURCE_SKIP_KINDS,
   SSVC_EXPLOITATION_VALUES,
   SSVC_TECHNICAL_IMPACT_VALUES,
+  THREAT_PROFILE_KINDS,
+  THREAT_RELATION_CLAIMS,
   VENDOR_NAME_KINDS,
   WATCH_ALL_KINDS,
 } from "@sti/core";
@@ -638,6 +640,74 @@ export const capecEntries = pgTable(
   () => [check("capec_entries_id_check", sql`id ~ '^CAPEC-[0-9]{1,7}$'`)],
 );
 
+// ---------------------------------------------------------------- Threat intelligence
+
+/**
+ * A threat profile (ADR-0052): an actor, malware family, tool, campaign or
+ * technique as one Source describes it, rebuilt from that Source's records.
+ * Never merged across Sources; `external_id` is the Source's own ID (an
+ * ATT&CK ID such as `G0007`, a MISP cluster value's UUID).
+ */
+export const threatProfiles = pgTable(
+  "threat_profiles",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    kind: text("kind", { enum: THREAT_PROFILE_KINDS }).notNull(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    externalId: text("external_id").notNull(),
+    name: text("name").notNull(),
+    /** Plain text with https Markdown links only; shown escaped (ADR-0022). */
+    description: text("description").notNull(),
+    sourceModifiedAt: tsz("source_modified_at"),
+  },
+  (t) => [
+    uniqueIndex("threat_profiles_source_external_uq").on(t.sourceId, t.externalId),
+    index("threat_profiles_kind_name_idx").on(t.kind, t.name),
+    check("threat_profiles_kind_check", oneOf("kind", THREAT_PROFILE_KINDS)),
+  ],
+);
+
+/** The other names a Source gives a threat profile. */
+export const threatProfileAliases = pgTable(
+  "threat_profile_aliases",
+  {
+    profileId: integer("profile_id")
+      .notNull()
+      .references(() => threatProfiles.id, { onDelete: "cascade" }),
+    alias: text("alias").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.alias] })],
+);
+
+/**
+ * A relation between two threat profiles, such as an actor that `uses` a
+ * technique, with who says so: `reported` when the Source states it,
+ * `assessed` for the Admin's own curated statement (ADR-0052).
+ */
+export const threatRelations = pgTable(
+  "threat_relations",
+  {
+    fromId: integer("from_id")
+      .notNull()
+      .references(() => threatProfiles.id, { onDelete: "cascade" }),
+    toId: integer("to_id")
+      .notNull()
+      .references(() => threatProfiles.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    claim: text("claim", { enum: THREAT_RELATION_CLAIMS }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.fromId, t.toId, t.type, t.sourceId] }),
+    index("threat_relations_to_idx").on(t.toId),
+    check("threat_relations_claim_check", oneOf("claim", THREAT_RELATION_CLAIMS)),
+  ],
+);
+
 /** A post from a Product's or a Category's feed. Never has a severity (ADR-0012, ADR-0042). */
 export const bulletins = pgTable(
   "bulletins",
@@ -668,4 +738,23 @@ export const bulletins = pgTable(
     index("bulletins_product_published_idx").on(t.productId, t.publishedAt.desc().nullsLast()),
     index("bulletins_source_published_idx").on(t.sourceId, t.publishedAt.desc().nullsLast()),
   ],
+);
+
+/**
+ * Signed-in Admin sessions (ADR-0022). The cookie holds a random ID; only its
+ * SHA-256 is stored, so a copy of this table cannot sign anyone in. A session
+ * ends after inactivity or a fixed lifetime, whichever comes first, and
+ * logging out deletes its row.
+ */
+export const adminSessions = pgTable(
+  "admin_sessions",
+  {
+    /** Hex SHA-256 of the cookie's session ID. */
+    idHash: text("id_hash").primaryKey(),
+    /** Sent back in the `x-csrf-token` header on every state-changing Admin request. */
+    csrfToken: text("csrf_token").notNull(),
+    createdAt: createdAt(),
+    lastSeenAt: tsz("last_seen_at").notNull().defaultNow(),
+  },
+  () => [check("admin_sessions_id_hash_check", sql`id_hash ~ '^[0-9a-f]{64}$'`)],
 );

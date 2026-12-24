@@ -21,6 +21,7 @@ const ROUTE_LABELS: Record<Route, string> = {
   feed: "Feed",
   keyed: "Keyed API",
   scrape: "Scrape",
+  dataset: "Reference dataset",
 };
 
 /** By the data each gives. A feed Source's ID starts `feed:`; its posts become Bulletins. */

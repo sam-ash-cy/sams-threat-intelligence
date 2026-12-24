@@ -6,6 +6,8 @@ import {
   endoflifeDateSource,
   epssSource,
   githubAdvisoriesSource,
+  mispGalaxySource,
+  mitreAttackSource,
   msrcSource,
   nvdSource,
   osvSource,
@@ -35,5 +37,7 @@ export function registeredSources(): readonly Source[] {
     siemensCsafSource,
     cisaIcsCsafSource,
     msrcSource,
+    mitreAttackSource,
+    mispGalaxySource,
   ];
 }

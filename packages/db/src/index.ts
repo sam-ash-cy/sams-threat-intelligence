@@ -1,3 +1,4 @@
+export * from "./admin/admin-session-store.ts";
 export * from "./advisories/compile-advisory-filter.ts";
 export * from "./advisories/read-advisory-list.ts";
 export * from "./advisories/read-advisory-page.ts";
@@ -21,6 +22,7 @@ export * from "./claim-pglite-data-dir.ts";
 export * from "./open-db.ts";
 export * as schema from "./schema.ts";
 export * from "./stats/read-weekly-stats.ts";
+export * from "./sync/delete-unseen-source-records.ts";
 export * from "./sync/read-catalog-feeds.ts";
 export * from "./sync/read-catalog-identifiers.ts";
 export * from "./sync/read-catalog-watch-all.ts";
@@ -32,3 +34,5 @@ export * from "./sync/store-lifecycles-from-records.ts";
 export * from "./sync/store-source-records.ts";
 export * from "./sync/store-weakness-catalog.ts";
 export * from "./sync/sync-state-store.ts";
+export * from "./threats/read-threat-profiles.ts";
+export * from "./threats/rebuild-threat-profiles.ts";

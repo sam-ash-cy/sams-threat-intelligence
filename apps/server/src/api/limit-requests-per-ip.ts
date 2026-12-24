@@ -64,7 +64,7 @@ function evictOldest(windows: Map<string, { startedAt: number }>, time: number) 
   }
 }
 
-function clientIp(c: Context, trustedProxyIpHeader: string | undefined): string {
+export function clientIp(c: Context, trustedProxyIpHeader: string | undefined): string {
   // In a list such as X-Forwarded-For, only the right-most entry was added by
   // the trusted proxy; entries to its left come from the client and can be faked.
   const fromProxy =
