@@ -81,6 +81,8 @@ test("keyboard: the first Tab reaches the skip link, which moves focus to the pa
   page,
 }) => {
   await page.goto("/products");
+  // Tab only once the app has drawn the page, or focus lands on the bare document.
+  await expect(page.getByRole("heading", { level: 1, name: "Products" })).toBeVisible();
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();

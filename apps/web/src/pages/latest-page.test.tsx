@@ -71,8 +71,10 @@ describe("Latest", () => {
     const app = renderAppAt("/", api);
     const line = (await app.findByText(/In the last 7 days/)).closest("p") as HTMLElement;
     expect(line.textContent).toBe(
-      "In the last 7 days: 5 new advisories, 1 critical and 0 newly known to be exploited.",
+      "In the last 7 days: 5 new advisories, 1 critical and 0 newly known to be exploited (see every exploited advisory).",
     );
+    const exploited = within(line).getByRole("link", { name: "see every exploited advisory" });
+    expect(exploited.getAttribute("href")).toBe("/?exploited=true");
     const critical = within(line).getByRole("link", { name: "1 critical" });
     expect(critical.getAttribute("href")).toBe("/?published=7d&severity=critical");
   });

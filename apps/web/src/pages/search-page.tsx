@@ -148,7 +148,7 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
       )}
       {data.bulletins.length > 0 && (
         <PageSection title="Bulletins">
-          <ul aria-label="Bulletins found">
+          <ul aria-label="Bulletins found" className="@container">
             {data.bulletins.map((b) => (
               <li key={`${b.source.id} ${b.url} ${b.title}`}>
                 <BulletinRow bulletin={b} />

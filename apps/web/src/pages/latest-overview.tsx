@@ -31,7 +31,8 @@ function ThisWeekLine() {
   const stats = useStats().data;
   if (stats === undefined) return null;
   const count = (weeks: number[]) => weeks.at(-1) ?? 0;
-  const link = "text-accent underline-offset-2 hover:underline";
+  // Underlined: links inside a sentence must not rely on colour alone (WCAG 1.4.1).
+  const link = "text-accent underline underline-offset-2";
   return (
     <p className="text-text-secondary">
       In the last 7 days:{" "}
@@ -42,11 +43,12 @@ function ThisWeekLine() {
       <Link to="/" search={{ published: "7d", severity: "critical" }} className={link}>
         {count(stats.critical)} critical
       </Link>{" "}
-      and{" "}
+      and {count(stats.exploited)} newly known to be exploited (
+      {/* No list filters by the date KEV added an Advisory, so this links to all of them, not the count. */}
       <Link to="/" search={{ exploited: true }} className={link}>
-        {count(stats.exploited)} newly known to be exploited
+        see every exploited advisory
       </Link>
-      .
+      ).
     </p>
   );
 }
@@ -84,7 +86,7 @@ function BreakingStrip() {
   if (items.length === 0) return null;
   return (
     <PageSection title="Official and vendor news, last 24 hours">
-      <div className="overflow-hidden rounded-control border border-hairline">
+      <div className="@container overflow-hidden rounded-control border border-hairline">
         {items.map((bulletin) => (
           <BulletinRow
             key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
