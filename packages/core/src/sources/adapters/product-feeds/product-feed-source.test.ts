@@ -282,4 +282,20 @@ describe("a feed Categories own (ADR-0042)", () => {
     expect([...payload.summary].length).toBeLessThanOrEqual(MAX_NEWS_SUMMARY_LENGTH);
     expect(payload.summary.endsWith("…")).toBe(true);
   });
+
+  test("keeps no summary when its terms allow metadata only (ADR-0043)", async () => {
+    const source = createProductFeedSource({
+      productSlug: null,
+      url: CISA_ALERTS,
+      publisher: "CISA",
+      terms: { ...terms, store: "metadata-only", display: "link-only" },
+    });
+    const run = await runSourceWithFakeNetwork(source, {
+      routes: { [CISA_ALERTS]: xmlResponse(await fixture("cisa-alerts.rss.xml")) },
+    });
+    const payload = feedBulletinPayloadSchema.parse(run.drafts[0]?.payload);
+    expect(payload.summary).toBe("");
+    // The IDs are metadata: they still come from the item's text.
+    expect(payload.aliases).toContain("CVE-2026-125615");
+  });
 });

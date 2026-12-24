@@ -442,6 +442,7 @@ async function findNamedCategories(tx: Database, catalog: Catalog): Promise<numb
           sql`${categories.filter} IS NULL`,
           sql`NOT (${categories.description} IS NOT NULL AND jsonb_array_length(${categories.links}) > 0)`,
           sql`NOT EXISTS (SELECT 1 FROM product_categories pc WHERE pc.category_id = ${categories.id})`,
+          sql`NOT EXISTS (SELECT 1 FROM category_feeds cf WHERE cf.category_id = ${categories.id})`,
           sql`NOT EXISTS (SELECT 1 FROM category_parents cp JOIN categories kid ON kid.id = cp.child_id WHERE cp.parent_id = ${categories.id} AND kid.active)`,
         ),
       ),
@@ -484,6 +485,13 @@ async function showNamedCategoriesNowFilled(tx: Database, ids: readonly number[]
  * Product owns is refused, and so is one another Category in the database
  * lists with a different publisher or terms: one URL is one Source.
  */
+/** Terms compared by value: jsonb hands keys back in its own order. */
+function sameTerms(a: object | null, b: object | null): boolean {
+  if (a === null || b === null) return a === b;
+  const keys = (o: object) => Object.keys(o).sort();
+  return JSON.stringify(a, keys(a)) === JSON.stringify(b, keys(b));
+}
+
 async function writeCategoryFeeds(
   tx: Database,
   catalog: Catalog,
@@ -516,16 +524,20 @@ async function writeCategoryFeeds(
   const fileCategoryIds = [...idOf.values()];
 
   if (wanted.length > 0) {
-    const [productClash] = await inSlices(
-      wanted.map((f) => f.url),
-      KEYS_PER_LOOKUP,
-      (urls) =>
-        tx
-          .select({ url: productFeeds.url, product: products.name })
-          .from(productFeeds)
-          .innerJoin(products, eq(products.id, productFeeds.productId))
-          .where(inArray(productFeeds.url, urls)),
-    );
+    // By Source ID, as the reverse check does: two spellings of one URL are one Source.
+    // The file's own Products are left out: their feeds follow the file, which
+    // validateCatalog already checked, so one file can move a feed across.
+    const wantedIds = new Set(wanted.map((f) => f.sourceId));
+    const fileProductSlugs = catalog.products.map((p) => p.slug);
+    const productClash = (
+      await tx
+        .select({ url: productFeeds.url, product: products.name })
+        .from(productFeeds)
+        .innerJoin(products, eq(products.id, productFeeds.productId))
+        .where(
+          fileProductSlugs.length > 0 ? notInArray(products.slug, fileProductSlugs) : undefined,
+        )
+    ).find((row) => wantedIds.has(feedSourceId(row.url)));
     if (productClash !== undefined) {
       throw new CatalogConflictError(
         `feed ${productClash.url}: already belongs to Product "${productClash.product}" in the database; a feed is owned by Products or Categories, never both (ADR-0042)`,
@@ -558,7 +570,7 @@ async function writeCategoryFeeds(
         feed !== undefined &&
         (feed.publisher !== other.publisher ||
           feed.publisherKind !== other.publisherKind ||
-          JSON.stringify(feed.terms) !== JSON.stringify(other.terms))
+          !sameTerms(feed.terms, other.terms))
       ) {
         throw new CatalogConflictError(
           `feed ${feed.url}: Category "${other.category}" in the database lists it with another publisher or terms; one feed has one description`,

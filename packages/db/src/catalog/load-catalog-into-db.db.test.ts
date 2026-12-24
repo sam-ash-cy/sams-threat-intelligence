@@ -806,6 +806,75 @@ describe("loading Category feeds (ADR-0042)", () => {
     expect(await feedRows()).toHaveLength(2);
   });
 
+  test("accepts a feed another Category lists with the same terms, whatever their key order", async () => {
+    const terms = {
+      termsUrl: "https://www.cisa.gov/notification",
+      credit: "CISA",
+      store: "full",
+      display: "excerpt",
+      redistribute: "allowed",
+      commercial: "allowed",
+      logos: "not-allowed",
+      reviewedAt: "2026-12-24",
+      review: "reviewed",
+      caveats: "",
+    } as const;
+    const termed = { ...feed(CISA, "CISA"), terms };
+    await loadCatalog(
+      db,
+      aCatalog().withCategory(aCategory().named("A").withFeeds(termed)).build(),
+    );
+    await loadCatalog(
+      db,
+      aCatalog().withCategory(aCategory().named("B").withFeeds(termed)).build(),
+    );
+    expect(await feedRows()).toHaveLength(2);
+  });
+
+  test("refuses a Product's feed spelled another way", async () => {
+    await loadCatalog(
+      db,
+      aCatalog().withProduct(aProduct().named("CISA site").withFeed(CISA)).build(),
+    );
+    await expect(
+      loadCatalog(
+        db,
+        aCatalog()
+          .withCategory(
+            aCategory().named("News").withFeeds(feed("https://WWW.CISA.gov/news.xml", "CISA")),
+          )
+          .build(),
+      ),
+    ).rejects.toThrow('already belongs to Product "CISA site"');
+  });
+
+  test("one file can move a feed from a Product to a Category", async () => {
+    const site = aProduct().named("CISA site");
+    await loadCatalog(db, aCatalog().withProduct(site.withFeed(CISA)).build());
+    const moved = await loadCatalog(db, {
+      vendors: [],
+      categories: [aCategory().named("News").withFeeds(feed(CISA, "CISA")).build()],
+      products: [aProduct().named("CISA site").build()],
+    });
+    expect(moved.categoryFeeds).toEqual({ added: 1, removed: 0 });
+    expect(moved.feeds).toEqual({ added: 0, removed: 1 });
+  });
+
+  test("a Category with feeds hidden on purpose stays hidden when a Product names it", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(aCategory().named("News").active(false).withFeeds(feed(CISA, "CISA")))
+        .build(),
+    );
+    await loadCatalog(db, {
+      vendors: [],
+      categories: [],
+      products: [{ ...aProduct().named("P").build(), categories: ["news"] }],
+    });
+    expect((await snapshot()).categories.map((c) => c.active)).toEqual([false]);
+  });
+
   test("a Category with feeds is not hidden when the file empties it of Products", async () => {
     const news = aCategory().named("News").withFeeds(feed(CISA, "CISA")).build();
     await loadCatalog(db, {

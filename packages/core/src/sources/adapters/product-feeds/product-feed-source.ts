@@ -76,6 +76,7 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
   const url = checkFeedUrl(feed);
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
   const id = feedSourceId(url.href);
+  const terms = sourceTermsOf(feed, host);
   return {
     id,
     route: "feed",
@@ -89,7 +90,7 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
       homepage: `https://${host}/`,
       termsUrl: feed.terms?.termsUrl ?? `https://${host}/`,
     },
-    terms: sourceTermsOf(feed, host),
+    terms,
     async *sync({ request }) {
       const response = await request.fetch(url.href, {
         conditional: true,
@@ -123,10 +124,13 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
           feedUrl: url.href,
           title: item.title || item.url || "Untitled post",
           url: item.url,
+          // Terms that allow metadata only keep no summary at all (ADR-0043).
           summary:
-            feed.productSlug === null
-              ? truncateText(item.summary, MAX_NEWS_SUMMARY_LENGTH)
-              : item.summary,
+            terms.store === "metadata-only"
+              ? ""
+              : feed.productSlug === null
+                ? truncateText(item.summary, MAX_NEWS_SUMMARY_LENGTH)
+                : item.summary,
           publishedAt: item.publishedAt?.toISOString() ?? null,
           aliases: findAliasesInText(`${item.title}\n${item.summary}`),
         });
