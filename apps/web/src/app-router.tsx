@@ -125,6 +125,11 @@ const routes = [
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/suggest",
+    component: lazyRouteComponent(() => import("./pages/suggest-page.tsx"), "SuggestPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/admin",
     component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminPage"),
   }),

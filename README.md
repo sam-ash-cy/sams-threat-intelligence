@@ -91,6 +91,7 @@ apps/
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api and pages: a one-minute window per client IP, counted in Postgres
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
+    src/api/create-suggestion-routes.ts  POST /api/suggestions (ADR-0067): a Visitor's Suggestion, JSON only, small, rate-limited, with a spam trap and a capped queue
     src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login (locked after five wrong passwords in 15 minutes), session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
     src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches and undoing a decision, merge conflicts, skips, zero-day labels), Sources with failing-since, terms and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
     src/admin/add-admin-catalog-routes.ts  Admin-only Catalog editor: one Product or Category as catalog YAML, saved by the catalog:load importer, a filter preview count, and delete (ADR-0051)
@@ -114,6 +115,7 @@ apps/
     src/api/admin-review-requests.ts   /api/admin calls for the review queue, Sources, "Sync now" and the audit log
     src/api/admin-catalog-requests.ts  /api/admin calls for the Catalog editor: open an entry, preview its filters, save it
     src/api/admin-threat-requests.ts   /api/admin calls for assessed threat relations and threat profile mentions
+    src/api/suggestion-requests.ts     POST /api/suggestions: sends a Visitor's Suggestion
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
@@ -124,6 +126,8 @@ apps/
     src/pages/admin-zero-day-labels.tsx  the Admin area's zero-day labels: set one with its https proof, list and remove them
     src/pages/admin-merge-conflicts-and-skips.tsx  the review queue's read-only lists: merge conflicts and what Syncs skipped
     src/pages/admin-catalog-editor.tsx  the Admin area's Catalog editor: open a Product or Category as YAML, live filter count, save with the importer's problems shown, delete
+    src/pages/admin-suggestions.tsx  the review queue's Suggestions: accept (opens the Catalog editor on the Product or a new one's YAML) or reject
+    src/pages/suggest-page.tsx      /suggest: the Suggestion form (a new Product, or an Identifier, feed or correction for a tracked one), asking nothing personal
     src/pages/admin-threat-sections.tsx  the Admin area's threat profile mentions to review, and assessed relations to add or remove
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
@@ -209,6 +213,7 @@ packages/
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
+      suggestion-api.ts               the Suggestion form's body and answer, and the Admin's Suggestion list and decision
       admin-review-api.ts             the Admin review queue (Matches, merge conflicts, skips, zero-day labels), Sources with terms, "Sync now" answer and audit log
       admin-catalog-api.ts            the Catalog editor's entry YAML, edit body (64 KiB at most), save, filter-preview and delete answers
       admin-threat-review-api.ts      the Admin's assessed threat relations and threat profile mention review: bodies and answers
@@ -304,6 +309,7 @@ packages/
     src/rate-limits/rate-limit-store.ts  fixed-window counters every server instance shares (rate_limits, ADR-0055): count a hit, take one back, clear, delete ended
     src/admin/catalog-editor-store.ts  the Catalog editor: one entry as catalog YAML, a save through loadCatalog with its audit row, the filter preview count, deleting an entry (a Category only once empty)
     src/admin/zero-day-labels-store.ts  zero-day labels (zero_day_labels) by display ID: set with proof, remove, read; each write audited
+    src/admin/suggestions-store.ts  Visitor Suggestions (suggestions, ADR-0067): save (a tracked Product is linked instead, the queue is capped), read the waiting ones, accept or reject with an audit row
     src/admin/read-merge-conflicts-and-skips.ts  the review queue's merge conflicts and every Source's skips, read-only
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)

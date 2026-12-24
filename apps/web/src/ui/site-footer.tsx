@@ -18,7 +18,7 @@ export function SiteFooter() {
           <FreshnessLine sources={sources.data} />
         </p>
       )}
-      <p className="flex gap-3">
+      <p className="flex flex-wrap gap-x-3">
         <Link to="/about" className="inline-flex min-h-target items-center text-accent">
           About
         </Link>
@@ -31,6 +31,9 @@ export function SiteFooter() {
         </Link>
         <Link to="/threat-profiles" className="inline-flex min-h-target items-center text-accent">
           Threat profiles
+        </Link>
+        <Link to="/suggest" className="inline-flex min-h-target items-center text-accent">
+          Suggest a Product
         </Link>
       </p>
       <p>{NVD_NOTICE}</p>

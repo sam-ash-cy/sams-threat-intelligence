@@ -5,6 +5,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { type AdminSettings, createAdminRoutes } from "./admin/create-admin-routes.ts";
 import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.ts";
 import { createApiRoutes } from "./api/create-api-routes.ts";
+import { createSuggestionRoutes } from "./api/create-suggestion-routes.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./api/limit-requests-per-ip.ts";
 import { checkSyncHealth } from "./check-sync-health.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
@@ -17,6 +18,7 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  * and never opens one itself, so tests pass a throwaway test database.
  *
  *   /api/admin/...    the Admin login and Admin-only API, in admin/create-admin-routes.ts
+ *   POST /api/suggestions  a Visitor's Suggestion, in api/create-suggestion-routes.ts
  *   GET /api/catalog  each Category with its Products, as JSON
  *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
@@ -80,6 +82,7 @@ export function createApp(
 
   // Before the public API, so its public cache headers never reach an Admin answer.
   app.route("/api/admin", createAdminRoutes(db, admin, rateLimit));
+  app.route("/api/suggestions", createSuggestionRoutes(db, rateLimit));
   app.route(
     "/api",
     createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit, syncIntervalMinutes),

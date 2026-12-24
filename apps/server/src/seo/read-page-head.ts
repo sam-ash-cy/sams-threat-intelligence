@@ -56,6 +56,11 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
     description: "The Products and Vendors you follow.",
     noindex: true,
   },
+  "/suggest": {
+    title: "Suggest a Product",
+    description: "Suggest a Product to track, or a correction.",
+    noindex: true,
+  },
   "/admin": { title: "Admin", description: "The Admin area.", noindex: true },
 };
 

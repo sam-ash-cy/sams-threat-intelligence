@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useCallback, useRef, useState } from "react";
 import { readAdminSession, signInAsAdmin, signOutAdmin } from "../api/admin-session-requests.ts";
 import { ApiRequestError, isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { Button } from "../ui/button.tsx";
@@ -9,6 +9,7 @@ import { ErrorState, SkeletonPage } from "../ui/page-states.tsx";
 import { TextInput } from "../ui/text-input.tsx";
 import { AdminCatalogEditor } from "./admin-catalog-editor.tsx";
 import { AdminReviewSections } from "./admin-review-sections.tsx";
+import { type CatalogDraft, SuggestionQueue } from "./admin-suggestions.tsx";
 import { AdminThreatSections } from "./admin-threat-sections.tsx";
 
 const SESSION_KEY = ["admin-session"];
@@ -16,8 +17,9 @@ const SESSION_KEY = ["admin-session"];
 /**
  * `/admin`: the Admin's sign-in, then the Admin area (ADR-0015, ADR-0051).
  * Not linked from the site. Signed in, it shows the review queue, the
- * Sources with "Sync now" and the audit log (admin-review-sections.tsx), and
- * the Catalog editor (admin-catalog-editor.tsx).
+ * Sources with "Sync now" and the audit log (admin-review-sections.tsx),
+ * Visitors' Suggestions (admin-suggestions.tsx), and the Catalog editor
+ * (admin-catalog-editor.tsx).
  */
 export function AdminPage() {
   const session = useQuery({ queryKey: SESSION_KEY, queryFn: readAdminSession, retry: false });
@@ -81,6 +83,20 @@ function signInProblem(error: unknown): string {
 
 function AdminArea({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
+  // Each accepted Suggestion remounts the editor with its draft.
+  const [draft, setDraft] = useState<{ n: number; draft: CatalogDraft } | null>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
+  const editorUnsaved = useRef(false);
+  const keepUnsaved = useCallback((unsaved: boolean) => {
+    editorUnsaved.current = unsaved;
+  }, []);
+  const mayReplaceEditor = () =>
+    !editorUnsaved.current ||
+    window.confirm("Replace the unsaved text in the Catalog editor with this Suggestion?");
+  const openInEditor = (next: CatalogDraft) => {
+    setDraft((d) => ({ n: (d?.n ?? 0) + 1, draft: next }));
+    editorRef.current?.scrollIntoView?.();
+  };
   const signOut = useMutation({
     mutationFn: () => signOutAdmin(csrfToken),
     onSuccess: () => client.setQueryData(SESSION_KEY, null),
@@ -105,9 +121,21 @@ function AdminArea({ csrfToken }: { csrfToken: string }) {
           </p>
         )}
       </PageHeader>
+      <SuggestionQueue
+        csrfToken={csrfToken}
+        onAccepted={openInEditor}
+        mayReplaceEditor={mayReplaceEditor}
+      />
       <AdminReviewSections csrfToken={csrfToken} />
       <AdminThreatSections csrfToken={csrfToken} />
-      <AdminCatalogEditor csrfToken={csrfToken} />
+      <div ref={editorRef}>
+        <AdminCatalogEditor
+          key={draft?.n ?? 0}
+          csrfToken={csrfToken}
+          draft={draft?.draft}
+          onUnsavedChange={keepUnsaved}
+        />
+      </div>
     </div>
   );
 }

@@ -18,6 +18,7 @@ export * from "./api/page-cursor.ts";
 export * from "./api/search-api.ts";
 export * from "./api/source-api.ts";
 export * from "./api/stats-api.ts";
+export * from "./api/suggestion-api.ts";
 export * from "./api/threat-profile-api.ts";
 export * from "./catalog/catalog-file-schema.ts";
 export * from "./catalog/catalog-to-file.ts";

@@ -88,3 +88,4 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 - [0062](0062-msrc-matches-by-cpe-and-vendor-scoped-coverage.md) MSRC matches by the CPEs its CVRF carries; vendor Sources cover only their own Products (supersedes part of 0046, refines 0034)
 - [0064](0064-sync-runs-sources-concurrently.md) `runSources` syncs Sources concurrently, never two on one host (supersedes part of 0023)
 - [0065](0065-sitemap-lists-vendors-and-threat-profiles.md) The sitemap also lists Vendors and threat profiles (extends 0050)
+- [0067](0067-public-suggestions.md) `/suggest` takes Products, Identifiers, feeds and corrections; nothing kept about the sender; accepted through the Catalog editor (widens 0015, 0016)

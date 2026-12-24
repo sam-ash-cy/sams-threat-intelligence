@@ -7,6 +7,8 @@ import {
   type AdminPossibleMatchList,
   type AdminSourceList,
   type AdminSourceSkipList,
+  type AdminSuggestionDecisionRequest,
+  type AdminSuggestionList,
   type AdminSyncStart,
   type AdminZeroDayLabelList,
   type AdminZeroDayLabelRequest,
@@ -16,6 +18,7 @@ import {
   adminPossibleMatchListSchema,
   adminSourceListSchema,
   adminSourceSkipListSchema,
+  adminSuggestionListSchema,
   adminSyncStartSchema,
   adminZeroDayLabelListSchema,
 } from "@sti/core";
@@ -99,4 +102,16 @@ export async function startSourceSync(
 export async function readAdminAudit(): Promise<AdminAuditList> {
   const response = await sendAdminRequest("/api/admin/audit");
   return adminAuditListSchema.parse(await response.json());
+}
+
+export async function readWaitingSuggestions(): Promise<AdminSuggestionList> {
+  const response = await sendAdminRequest("/api/admin/review/suggestions");
+  return adminSuggestionListSchema.parse(await response.json());
+}
+
+export async function decideSuggestion(
+  csrfToken: string,
+  body: AdminSuggestionDecisionRequest,
+): Promise<void> {
+  await sendAdminRequest("/api/admin/review/suggestions", { method: "POST", csrfToken, body });
 }
