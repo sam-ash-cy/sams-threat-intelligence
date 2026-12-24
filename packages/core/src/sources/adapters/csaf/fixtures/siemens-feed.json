@@ -1,0 +1,83 @@
+{
+  "feed": {
+    "id": "siemens-security-advisories-csaf-feed-tlp-white",
+    "title": "Siemens Security Advisories CSAF feed (TLP:WHITE)",
+    "link": [
+      {
+        "rel": "self",
+        "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-feed-tlp-white.json"
+      }
+    ],
+    "category": [
+      {
+        "scheme": "urn:ietf:params:rolie:category:information-type",
+        "term": "csaf"
+      }
+    ],
+    "updated": "2026-12-21T00:00:00Z",
+    "entry": [
+      {
+        "id": "SSA-810379",
+        "title": "Java4Shell Vulnerability in Siemens Products",
+        "link": [
+          {
+            "rel": "self",
+            "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-810379.json"
+          },
+          {
+            "rel": "hash",
+            "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-810379.json.sha512"
+          },
+          {
+            "rel": "signature",
+            "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-810379.json.asc"
+          }
+        ],
+        "published": "2026-11-19T00:00:00Z",
+        "updated": "2026-12-21T00:00:00Z",
+        "summary": {
+          "content": "On November 17, 2026, the OpenJDK project released security updates addressing a critical vulnerability in the hardware-accelerated Base64 decoder in the OpenJDK HotSpot JVM, commonly referred to as \"Java4Shell\" (tracked as CVE-2026-114938). The vulnerability is a heap-based out-of-bounds write that could allow a remote, unauthenticated attacker to cause memory corruption and potentially execute arbitrary code. \r\n\r\n__For your system to be exposed to this vulnerability, all of the following conditions must be met:__  \r\n\r\n* An affected JVM. Including Java runtimes bundled inside products.\r\n* Intel and AMD chips are affected in case they support a x86-64 CPU architecture with AVX-512 VBMI\r\n* Untrusted Base64 reaching Base64.getDecoded() or getUrlDecoded()\r\n* A JIT-compiled decoder  \r\n\r\nSiemens is preparing fixes and recommends specific mitigations for products where fixes are not or not yet available.  \r\n\r\nThis advisory covers the status of impact of various Siemens products."
+        },
+        "content": {
+          "type": "application/json",
+          "src": "https://cert-portal.siemens.com/productcert/csaf/ssa-810379.json"
+        },
+        "format": {
+          "schema": "https://docs.oasis-open.org/csaf/csaf/v2.0/csaf_json_schema.json",
+          "version": "2.0"
+        }
+      },
+      {
+        "id": "SSA-163226",
+        "title": "SSA-163226: CELL File Parsing Vulnerability in Tecnomatix RobotExpert",
+        "link": [
+          {
+            "rel": "self",
+            "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-163226.json"
+          },
+          {
+            "rel": "hash",
+            "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-163226.json.sha512"
+          },
+          {
+            "rel": "signature",
+            "href": "https://cert-portal.siemens.com/productcert/csaf/ssa-163226.json.asc"
+          }
+        ],
+        "published": "2021-04-13T00:00:00Z",
+        "updated": "2021-04-13T00:00:00Z",
+        "summary": {
+          "content": "Siemens Tecnomatix RobotExpert version V16.1 fixes a vulnerability that could be triggered when the application reads CELL files. If a user is tricked to open a malicious file with the affected application, this could lead to a crash, and potentially also to arbitrary code execution or data extraction on the target host system.\n\nSiemens recommends to update to the latest version and to avoid opening of untrusted files from unknown sources."
+        },
+        "content": {
+          "type": "application/json",
+          "src": "https://cert-portal.siemens.com/productcert/csaf/ssa-163226.json"
+        },
+        "format": {
+          "schema": "https://docs.oasis-open.org/csaf/csaf/v2.0/csaf_json_schema.json",
+          "version": "2.0"
+        }
+      }
+    ]
+  }
+}

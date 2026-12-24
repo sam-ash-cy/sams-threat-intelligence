@@ -24,7 +24,7 @@ test("every registered Source records its terms, with https links and a reviewed
     registeredSources()
       .filter((s) => s.terms.review === "needs-review")
       .map((s) => s.id),
-  ).toEqual(["nvd", "wordfence", "cve-list", "epss"]);
+  ).toEqual(["nvd", "wordfence", "cve-list", "epss", "csaf-siemens", "csaf-cisa-ics", "msrc"]);
 });
 
 test("a feed Source gets the conservative default terms", () => {

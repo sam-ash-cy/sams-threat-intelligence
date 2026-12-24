@@ -212,6 +212,11 @@ packages/
       adapters/osv/osv-upstreams.ts        OSV ID prefix to upstream database and licence; blocks non-commercial upstreams (ADR-0043)
       adapters/epss/epss-source.ts          FIRST's daily EPSS file: the latest score and percentile per CVE (ADR-0044)
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
+      adapters/pick-changed-batch.ts       picks the documents changed since the cursor, oldest first, a batch per Sync
+      adapters/csaf/csaf-source.ts         generic CSAF 2.0 adapter over a ROLIE feed; Siemens and CISA ICS providers (ADR-0046)
+      adapters/csaf/read-csaf-document.ts  validates a CSAF document; one payload per CVE with its affected products
+      adapters/csaf/package-from-purl.ts   a purl as a package Identifier with OSV's ecosystem name
+      adapters/msrc/msrc-source.ts         MSRC's CVRF months: the update list, then only re-released months (ADR-0046, ADR-0062)
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/
         product-feeds/                RSS/Atom feeds from the Catalog, stored as Bulletins (ADR-0012, ADR-0027)

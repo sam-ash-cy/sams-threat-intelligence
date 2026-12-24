@@ -16,7 +16,14 @@ export interface CoveringSource<S> {
  * Source covers the Product that lists the feed. Keywords count only for a
  * Product with no other Identifier, as in matching (ADR-0005).
  */
-export function sourcesCoveringProduct<S extends Pick<Source, "id" | "matchesOn">>(
+/** The vendor of the CPE in an Identifier label such as `cpe cpe:2.3:a:php:php`. */
+function cpeVendorIn(label: string): string | undefined {
+  return /cpe:2\.3:[^:]*:([^:]+)/i.exec(label)?.[1]?.toLowerCase();
+}
+
+export function sourcesCoveringProduct<
+  S extends Pick<Source, "id" | "matchesOn" | "coverageCpeVendors">,
+>(
   product: {
     readonly identifiers: readonly { readonly kind: string; readonly label: string }[];
     readonly feeds: readonly string[];
@@ -29,9 +36,12 @@ export function sourcesCoveringProduct<S extends Pick<Source, "id" | "matchesOn"
   const covering: CoveringSource<S>[] = [];
   for (const source of sources) {
     const kinds: readonly string[] = source.matchesOn ?? [];
+    const vendors = source.coverageCpeVendors;
+    const counts = (i: { kind: string; label: string }) =>
+      kinds.includes(i.kind) &&
+      (vendors === undefined || (i.kind === "cpe" && vendors.includes(cpeVendorIn(i.label) ?? "")));
     const feed = feedById.get(source.id);
-    const matchesOn =
-      feed === undefined ? used.filter((i) => kinds.includes(i.kind)).map((i) => i.label) : [feed];
+    const matchesOn = feed === undefined ? used.filter(counts).map((i) => i.label) : [feed];
     if (matchesOn.length > 0) covering.push({ source, matchesOn });
   }
   return covering;

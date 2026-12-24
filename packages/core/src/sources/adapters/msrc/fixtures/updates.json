@@ -1,0 +1,32 @@
+{
+  "@odata.context": "https://api.msrc.microsoft.com/$metadata#Updates",
+  "value": [
+    {
+      "ID": "2016-Dec",
+      "Alias": "2016-Dec",
+      "DocumentTitle": "December 2016 Security Updates",
+      "Severity": null,
+      "InitialReleaseDate": "2016-12-13T08:00:00Z",
+      "CurrentReleaseDate": "2026-11-14T01:11:19Z",
+      "CvrfUrl": "https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2016-Dec"
+    },
+    {
+      "ID": "2026-Dec",
+      "Alias": "2026-Dec",
+      "DocumentTitle": "December 2026 Security Updates",
+      "Severity": null,
+      "InitialReleaseDate": "2026-12-08T08:00:00Z",
+      "CurrentReleaseDate": "2026-12-23T08:00:00Z",
+      "CvrfUrl": "https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Dec"
+    },
+    {
+      "ID": "2026-Nov",
+      "Alias": "2026-Nov",
+      "DocumentTitle": "November 2026 Security Updates",
+      "Severity": null,
+      "InitialReleaseDate": "2026-11-10T08:00:00Z",
+      "CurrentReleaseDate": "2026-12-23T01:06:53Z",
+      "CvrfUrl": "https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/2026-Nov"
+    }
+  ]
+}

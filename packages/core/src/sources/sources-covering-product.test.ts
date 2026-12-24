@@ -41,6 +41,25 @@ describe("sourcesCoveringProduct", () => {
     expect(ids(covering)).toEqual([["nvd", ['keyword "x"']]]);
   });
 
+  test("a vendor's own Source covers only Products with a CPE of that vendor", () => {
+    const msrc = {
+      id: "msrc",
+      matchesOn: ["cpe", "package"] as const,
+      coverageCpeVendors: ["microsoft"],
+    };
+    const product = (cpe: string) => ({
+      identifiers: [
+        { kind: "cpe", label: `cpe ${cpe}` },
+        { kind: "package", label: "package npm/x" },
+      ],
+      feeds: [],
+    });
+    expect(ids(sourcesCoveringProduct(product("cpe:2.3:o:microsoft:windows_11"), [msrc]))).toEqual([
+      ["msrc", ["cpe cpe:2.3:o:microsoft:windows_11"]],
+    ]);
+    expect(sourcesCoveringProduct(product("cpe:2.3:a:php:php"), [msrc])).toEqual([]);
+  });
+
   test("a Product with no Identifiers or feeds has no covering Source", () => {
     expect(sourcesCoveringProduct({ identifiers: [], feeds: [] }, sources)).toEqual([]);
   });

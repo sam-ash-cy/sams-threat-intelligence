@@ -1,10 +1,13 @@
 import {
   type AdvisoryDraftReader,
+  cisaIcsCsafAdvisoryDraftReader,
   cisaKevAdvisoryDraftReader,
   cveListAdvisoryDraftReader,
   githubAdvisoriesAdvisoryDraftReader,
+  msrcAdvisoryDraftReader,
   nvdAdvisoryDraftReader,
   osvAdvisoryDraftReader,
+  siemensCsafAdvisoryDraftReader,
   wordfenceAdvisoryDraftReader,
 } from "@sti/core";
 
@@ -27,5 +30,8 @@ export function registeredAdvisoryDraftReaders(): readonly AdvisoryDraftReader[]
     wordfenceAdvisoryDraftReader,
     osvAdvisoryDraftReader,
     cisaKevAdvisoryDraftReader,
+    siemensCsafAdvisoryDraftReader,
+    cisaIcsCsafAdvisoryDraftReader,
+    msrcAdvisoryDraftReader,
   ];
 }
