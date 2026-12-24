@@ -88,3 +88,16 @@ describe("createLogger", () => {
     expect(JSON.stringify(redactLogValue(loop))).toContain("[too deep]");
   });
 });
+
+test("an Error whose cause is itself, IPv4 addresses and query parameters never break or leak", () => {
+  const lines: string[] = [];
+  const log = createLogger({ write: (line) => lines.push(line) });
+  const loop = new Error("Failed query: insert into rate_limits\nparams: pages:198.51.100.7,60000");
+  loop.cause = loop;
+  log.error("Request from 203.0.113.9 failed", { error: loop });
+  const line = lines[0] ?? "";
+  expect(line).toContain("[too deep]");
+  expect(line).not.toContain("198.51.100.7");
+  expect(line).not.toContain("203.0.113.9");
+  expect(line).toContain("[ip]");
+});

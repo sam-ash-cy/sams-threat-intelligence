@@ -162,6 +162,8 @@ describe("errors", () => {
     expect(await product.text()).toContain('<meta name="robots" content="noindex" />');
     // Each failure is logged at error level with its stack, for error reporting.
     expect(errors.map((e) => e.message)).toContain("Request failed");
-    expect(errors[0]?.fields["error"]).toHaveProperty("stack");
+    expect(errors.find((e) => e.message === "Request failed")?.fields["error"]).toHaveProperty(
+      "stack",
+    );
   });
 });

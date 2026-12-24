@@ -82,7 +82,8 @@ rotated at 10 MB, 5 files per container.
 
 To have errors sent to you, set `ERROR_REPORTING_DSN` to a Sentry-compatible
 DSN (Sentry, GlitchTip or another that takes Sentry envelopes). Every `error`
-line is then also sent, at most 30 a minute; when the service is down, the
+line is then also sent, at most 30 a minute from the server and 10 from
+visitors' browsers; when the service is down, the
 site carries on and logs one line saying so.
 
 ## Shared rate limits

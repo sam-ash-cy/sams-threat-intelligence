@@ -1,7 +1,7 @@
 // Starts the web server: `bun run dev` locally, or the `site` service in Docker.
 // Reads settings from the environment, applies migrations, starts the Sync
 // schedule, then listens.
-import { createLoggerFromEnv, loadEnv } from "@sti/core";
+import { createLoggerFromEnv, type LogEntry, loadEnv } from "@sti/core";
 import { dbConfigFromEnv, openDb } from "@sti/db";
 import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
@@ -10,24 +10,36 @@ import { createErrorSender } from "./logging/send-errors-to-dsn.ts";
 const env = loadEnv(process.env);
 const quietLog = createLoggerFromEnv(env).child({ component: "error-reporting" });
 // Error reporting is off unless ERROR_REPORTING_DSN is set (ADR-0072).
-const sendError =
+const errorSender = (maxPerMinute: number) =>
   env.ERROR_REPORTING_DSN === undefined
     ? undefined
     : createErrorSender({
         dsn: env.ERROR_REPORTING_DSN,
         environment: env.NODE_ENV,
+        maxPerMinute,
         // Its own failures go to stdout only, never back to the sender.
         onSendFailure: (reason) => quietLog.warn("Error report not sent", { reason }),
       });
+const sendServerError = errorSender(30);
+// Visitors' browser errors get their own small budget, so fake ones cannot crowd out ours.
+const sendWebsiteError = errorSender(10);
+const sendError =
+  sendServerError === undefined
+    ? undefined
+    : (entry: LogEntry) =>
+        (entry.fields["component"] === "website" ? sendWebsiteError : sendServerError)?.(entry);
 const log = createLoggerFromEnv(env, sendError);
 const serverLog = log.child({ component: "server" });
 
+// Exit after a crash, with a moment for its error report to be sent.
+const exitAfterCrash = () => setTimeout(() => process.exit(1), sendError === undefined ? 0 : 2_000);
 process.on("unhandledRejection", (error) => {
-  serverLog.error("Unhandled promise rejection", { error });
+  serverLog.error("Unhandled promise rejection, exiting", { error });
+  exitAfterCrash();
 });
 process.on("uncaughtException", (error) => {
   serverLog.error("Uncaught exception, exiting", { error });
-  process.exit(1);
+  exitAfterCrash();
 });
 
 serverLog.info("Server starting", {
@@ -94,9 +106,14 @@ if (env.ADMIN_PASSWORD_HASH === undefined) {
 
 const shutDown = async (signal: string) => {
   serverLog.info("Shutting down", { signal });
-  await server.stop();
-  await syncs.stop();
-  await handle.close();
+  try {
+    await server.stop();
+    await syncs.stop();
+    await handle.close();
+  } catch (error) {
+    serverLog.error("Shutdown failed", { error });
+    process.exit(1);
+  }
   serverLog.info("Stopped");
   process.exit(0);
 };

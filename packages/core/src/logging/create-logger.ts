@@ -54,16 +54,25 @@ const SENSITIVE_FIELD =
   /token|password|passwd|secret|authorization|cookie|session|dsn|api_?key|^key$|email|^ip$|ip_?address|client_?ip/i;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const URL_PASSWORD = /(\/\/[^/\s:@]+):[^/\s@]+@/g;
+// Drizzle's "Failed query" errors list the bound values, which can hold an IP or a key.
+const QUERY_PARAMS = /params: [^\n]*/g;
+const IPV4 = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
 const MAX_DEPTH = 5;
 
-/** Masks emails and the password in `scheme://user:password@host`. */
+/** Masks emails, IPv4 addresses, query parameters and the password in `scheme://user:password@host`. */
 export function redactLogText(text: string): string {
-  return text.replace(URL_PASSWORD, `$1:${REDACTED}@`).replace(EMAIL, "[email]");
+  return text
+    .replace(URL_PASSWORD, `$1:${REDACTED}@`)
+    .replace(EMAIL, "[email]")
+    .replace(QUERY_PARAMS, `params: ${REDACTED}`)
+    .replace(IPV4, "[ip]");
 }
 
 /** A copy of `value` that is safe to log: see the file comment. */
 export function redactLogValue(value: unknown, depth = 0): unknown {
   if (typeof value === "string") return redactLogText(value);
+  if (value === null || typeof value !== "object") return value;
+  if (depth >= MAX_DEPTH) return "[too deep]";
   if (value instanceof Error) {
     return {
       name: value.name,
@@ -72,8 +81,6 @@ export function redactLogValue(value: unknown, depth = 0): unknown {
       ...(value.cause === undefined ? {} : { cause: redactLogValue(value.cause, depth + 1) }),
     };
   }
-  if (value === null || typeof value !== "object") return value;
-  if (depth >= MAX_DEPTH) return "[too deep]";
   // Secret and anything else that knows how to print itself safely.
   if ("toJSON" in value && typeof value.toJSON === "function") {
     return redactLogValue(value.toJSON(), depth + 1);
@@ -94,11 +101,18 @@ export function createLogger(options: LoggerOptions = {}, fixed: LogFields = {})
 
   const emit = (level: LogLevel, message: string, fields: LogFields = {}) => {
     if (LEVELS[level] < minimum) return;
+    let safeFields: Record<string, unknown>;
+    try {
+      safeFields = redactLogValue({ ...fixed, ...fields }) as Record<string, unknown>;
+    } catch {
+      // A field that cannot be read (a getter that throws) never stops the line.
+      safeFields = { fieldsNotLogged: true };
+    }
     const entry: LogEntry = {
       time: now().toISOString(),
       level,
       message: redactLogText(message),
-      fields: redactLogValue({ ...fixed, ...fields }) as Record<string, unknown>,
+      fields: safeFields,
     };
     try {
       write(format === "json" ? toJsonLine(entry) : toPrettyLine(entry));

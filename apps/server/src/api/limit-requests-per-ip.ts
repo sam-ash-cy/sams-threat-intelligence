@@ -56,7 +56,12 @@ export function limitRequestsPerIp(
       // Fails open: with the database down there is nothing left to protect, and
       // pages still answer (ADR-0050). The Admin lockout counts itself and fails closed.
       if (sampled("failed", time)) {
-        requestLog(c).error("Rate limit not counted, request let through", { limit: name, error });
+        // Only the name: the failed query's parameters hold the client's address.
+        const errorName = error instanceof Error ? error.name : typeof error;
+        requestLog(c).error("Rate limit not counted, request let through", {
+          limit: name,
+          error: { name: errorName },
+        });
       }
       return next();
     }
