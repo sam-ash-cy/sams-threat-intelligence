@@ -1,6 +1,6 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
-import { act, fireEvent } from "@testing-library/react";
+import { act, fireEvent, within } from "@testing-library/react";
 import { follow, followProduct } from "../following/following-store.ts";
 import {
   advisoryListWire,
@@ -44,8 +44,18 @@ describe("Following", () => {
     expect(await app.findByText("CVE-2026-00042")).toBeTruthy();
     expect(app.getByText(/Exploited \(KEV, 2026-11-03\)/)).toBeTruthy();
     expect(app.requests).toContain("/api/fix-first?product=php,wordpress&limit=10");
-    act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow php" })));
-    expect(app.queryByRole("button", { name: "Unfollow php" })).toBeNull();
+    const unfollowPhp = await app.findByRole("button", { name: "Unfollow PHP" });
+    act(() => fireEvent.click(unfollowPhp));
+    expect(app.queryByRole("button", { name: "Unfollow PHP" })).toBeNull();
+  });
+
+  test("names stay while the changed list is asked for again", async () => {
+    followProduct("php");
+    followProduct("wordpress");
+    const app = renderAppAt("/following", api);
+    await app.findByRole("link", { name: "PHP" });
+    act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow wordpress" })));
+    expect(app.getByRole("link", { name: "PHP" })).toBeTruthy();
   });
 
   test("shows followed Products by name, and marks one no longer in the Catalog", async () => {
@@ -64,14 +74,34 @@ describe("Following", () => {
     follow("vendors", "microsoft");
     followProduct("php");
     const app = renderAppAt("/following", api);
-    expect(await app.findByRole("link", { name: "Microsoft (Vendor)" })).toBeTruthy();
+    expect(await app.findByRole("link", { name: "Microsoft" })).toBeTruthy();
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/vendors?slug=microsoft");
     expect(app.requests).toContain("/api/advisories?product=php&vendor=microsoft");
     expect(app.requests).toContain("/api/stats?product=php&vendor=microsoft");
     expect(app.requests.filter((r) => r.startsWith("/api/advisories"))).toHaveLength(1);
-    act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow microsoft" })));
-    expect(app.queryByRole("link", { name: "Microsoft (Vendor)" })).toBeNull();
+    act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow Vendor Microsoft" })));
+    expect(app.queryByRole("link", { name: "Microsoft" })).toBeNull();
+  });
+
+  test("says the list stays in this browser, and heads Vendors and Products apart", async () => {
+    follow("vendors", "microsoft");
+    followProduct("php");
+    const app = renderAppAt("/following", api);
+    expect(await app.findByRole("heading", { name: "Vendors (1)" })).toBeTruthy();
+    expect(app.getByRole("heading", { name: "Products (1)" })).toBeTruthy();
+    expect(app.getByText(/kept in this browser only/)).toBeTruthy();
+  });
+
+  test("more than 20 followed Products become a compact list, each still removable", async () => {
+    for (let i = 10; i < 31; i++) followProduct(`p${i}`);
+    const app = renderAppAt("/following", api);
+    const list = await app.findByRole("list", { name: "Followed Products" });
+    expect(list.className).toContain("grid");
+    expect(within(list).getAllByRole("button")).toHaveLength(21);
+    act(() => fireEvent.click(within(list).getByRole("button", { name: "Unfollow p30" })));
+    expect(within(list).getAllByRole("button")).toHaveLength(20);
+    expect(list.className).not.toContain("grid");
   });
 
   test("still lists a followed Vendor's Advisories when its name cannot be read", async () => {
