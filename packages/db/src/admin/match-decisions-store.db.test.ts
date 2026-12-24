@@ -14,7 +14,12 @@ import { storeSourceRecords } from "../sync/store-source-records.ts";
 import { registerSource } from "../sync/sync-state-store.ts";
 import { createTestDb } from "../test-database.ts";
 import { readAdminAudit } from "./admin-audit-store.ts";
-import { decidePossibleMatch, readPossibleMatches } from "./match-decisions-store.ts";
+import {
+  decidePossibleMatch,
+  readMatchDecisions,
+  readPossibleMatches,
+  undoMatchDecision,
+} from "./match-decisions-store.ts";
 
 const handle = await createTestDb();
 const db = handle.db;
@@ -97,5 +102,40 @@ test("a decision applies at once, survives a full rebuild, and is audited", asyn
       before: { tier: "possible" },
       after: { decision: "confirmed" },
     },
+  ]);
+});
+
+test("undoing a decision makes the Match possible again at the next rebuild, and is audited", async () => {
+  const decide = (productSlug: string, decision: "confirmed" | "rejected") =>
+    decidePossibleMatch(db, { advisoryDisplayId: CVE, productSlug, decision, now: NOW });
+  const undo = (productSlug: string) =>
+    undoMatchDecision(db, { advisoryDisplayId: CVE, productSlug, now: NOW });
+  await decide("page-builders", "confirmed");
+  await decide("form-plugins", "rejected");
+  expect((await readMatchDecisions(db)).map((d) => [d.productSlug, d.decision]).sort()).toEqual([
+    ["form-plugins", "rejected"],
+    ["page-builders", "confirmed"],
+  ]);
+
+  expect(await undo("page-builders")).toBeTrue();
+  expect(await undo("form-plugins")).toBeTrue();
+  // Unchanged until the rebuild, which matches the pending Advisory afresh.
+  expect(await tiers()).toEqual({ "page-builders": "name" });
+  expect(await readMatchDecisions(db)).toEqual([]);
+  const pending = await db
+    .select({ pending: schema.sourceRecords.mergePending })
+    .from(schema.sourceRecords);
+  expect(pending).toEqual([{ pending: true }]);
+
+  await rebuild();
+  expect(await tiers()).toEqual({ "form-plugins": "possible", "page-builders": "possible" });
+  // Nothing left to undo: nothing changes, nothing logged.
+  expect(await undo("page-builders")).toBeFalse();
+  const audit = await readAdminAudit(db);
+  expect(audit.map((a) => [a.action, a.target, a.before])).toEqual([
+    ["match.undo", `${CVE} form-plugins`, { decision: "rejected" }],
+    ["match.undo", `${CVE} page-builders`, { decision: "confirmed" }],
+    ["match.decide", `${CVE} form-plugins`, { tier: "possible" }],
+    ["match.decide", `${CVE} page-builders`, { tier: "possible" }],
   ]);
 });

@@ -190,3 +190,64 @@ test("the Admin confirms a threat profile mention and adds an assessed relation"
     reason: "Same group per CERT-X.",
   });
 });
+
+test("the Admin undoes a decision, with the CSRF token", async () => {
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/review/decisions": {
+      items: [
+        {
+          advisoryDisplayId: "CVE-2026-1",
+          productSlug: "page-builders",
+          decision: "rejected",
+          decidedAt: "2026-12-19T12:00:00.000Z",
+        },
+      ],
+    },
+    "/api/admin/review/decisions/undo": new Response(null, { status: 204 }),
+  });
+  const inits = recordInits();
+  fireEvent.click(await app.findByRole("button", { name: "Undo CVE-2026-1 and page-builders" }));
+  const undo = await waitForRequest(inits, "/api/admin/review/decisions/undo");
+  expect(undo?.method).toBe("POST");
+  expect(new Headers(undo?.headers).get("x-csrf-token")).toBe(TOKEN);
+  expect(JSON.parse(String(undo?.body))).toEqual({
+    advisoryDisplayId: "CVE-2026-1",
+    productSlug: "page-builders",
+  });
+});
+
+test("the Catalog editor opens an entry, previews its filter and shows the save's problems", async () => {
+  const yaml =
+    "categories:\n  - name: Critical\n    kind: advisory-filter\n    filter: { severity: [critical] }\n";
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/catalog/categories/critical": { yaml },
+    "/api/admin/catalog/preview": {
+      result: "valid",
+      filters: [{ slug: "critical", advisoryCount: 12 }],
+    },
+    "/api/admin/catalog": { result: "invalid", problems: ["categories[0]: a problem"] },
+  });
+  const inits = recordInits();
+  fireEvent.change(await app.findByLabelText("Kind"), { target: { value: "categories" } });
+  typeInto(app.getByLabelText("Slug"), "critical");
+  fireEvent.click(app.getByRole("button", { name: "Open" }));
+  expect(
+    await app.findByText("critical: 12 Advisories match this filter.", {}, { timeout: 2000 }),
+  ).toBeTruthy();
+  expect((app.getByLabelText("Catalog YAML") as HTMLTextAreaElement).value).toBe(yaml);
+
+  fireEvent.click(app.getByRole("button", { name: "Save" }));
+  expect(await app.findByText("categories[0]: a problem")).toBeTruthy();
+  const save = inits.find((r) => r.path === "/api/admin/catalog")?.init;
+  expect(new Headers(save?.headers).get("x-csrf-token")).toBe(TOKEN);
+  expect(JSON.parse(String(save?.body))).toEqual({ yaml });
+});
+
+async function waitForRequest(inits: ReturnType<typeof recordInits>, path: string) {
+  for (let i = 0; i < 50 && !inits.some((r) => r.path === path); i++) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  return inits.find((r) => r.path === path)?.init;
+}

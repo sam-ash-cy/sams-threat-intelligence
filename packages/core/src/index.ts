@@ -4,6 +4,7 @@
  * website and a future native app can import it too.
  */
 
+export * from "./api/admin-catalog-api.ts";
 export * from "./api/admin-review-api.ts";
 export * from "./api/admin-session-api.ts";
 export * from "./api/admin-threat-review-api.ts";

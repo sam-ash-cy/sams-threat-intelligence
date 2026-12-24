@@ -6,6 +6,7 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 
 - `bun run catalog:load [file]` imports a file. Importing it again is safe: a Product is found by its slug, or else by its exact or name Identifiers, and updated instead of duplicated. A Product found by its Identifiers keeps the slug it has in the database.
 - `bun run catalog:export [file]` writes the database's Catalog as one file.
+- The Catalog editor on `/admin` opens one Product or Category in this format and saves it into the database with the same checks as `catalog:load` (ADR-0051). It never writes these files: export first if a file should keep an edit, since loading a file again sets what it lists back to what it says.
 - `bun run catalog:gaps [--days N]` lists CVEs of the last N days (default 90) whose CPE or CVE vendor belongs to a known Vendor but which matched none of its Products: add the Product, or an Identifier (ADR-0060).
 - `taxonomy.yaml` is the navigation tree of ADR-0040: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; it also gives the starter Categories a parent.
 - `starter.yaml` is the small set used for testing. The server's start-up seeds every file here, only into an empty database (`--if-empty`), so a restart never overwrites the Catalog. A database seeded earlier gets new files with `bun run catalog:load-all`.

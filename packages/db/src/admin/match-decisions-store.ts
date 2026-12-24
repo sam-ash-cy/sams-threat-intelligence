@@ -4,7 +4,13 @@ import { lockRebuild } from "../advisories/mark-records-pending.ts";
 import type { WantedMatch } from "../advisories/save-matches.ts";
 import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
-import { advisories, advisoryProducts, matchDecisions, products } from "../schema.ts";
+import {
+  advisories,
+  advisoryProducts,
+  matchDecisions,
+  products,
+  sourceRecords,
+} from "../schema.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
@@ -98,6 +104,68 @@ export async function decidePossibleMatch(
       target: `${input.advisoryDisplayId} ${input.productSlug}`,
       before: { tier: "possible" },
       after: { decision: input.decision },
+    });
+    return true;
+  });
+}
+
+/** The latest decisions, newest first, so the Admin can undo one. */
+export async function readMatchDecisions(db: Database, limit = 100) {
+  return db
+    .select({
+      advisoryDisplayId: matchDecisions.advisoryDisplayId,
+      productSlug: matchDecisions.productSlug,
+      decision: matchDecisions.decision,
+      decidedAt: matchDecisions.decidedAt,
+    })
+    .from(matchDecisions)
+    .orderBy(desc(matchDecisions.decidedAt), matchDecisions.advisoryDisplayId)
+    .limit(limit);
+}
+
+/**
+ * Undoes one decision, with its audit entry, under the rebuild lock: the
+ * decision is forgotten and the Advisory's records are marked pending, so the
+ * next rebuild matches it afresh and the Match is back at the tier the matcher
+ * gives it, a possible one back in the queue.
+ * Returns false, changing nothing, when there is no such decision.
+ */
+export async function undoMatchDecision(
+  db: Database,
+  input: { readonly advisoryDisplayId: string; readonly productSlug: string; readonly now: Date },
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    await lockRebuild(tx);
+    const [undone] = await tx
+      .delete(matchDecisions)
+      .where(
+        and(
+          eq(matchDecisions.advisoryDisplayId, input.advisoryDisplayId),
+          eq(matchDecisions.productSlug, input.productSlug),
+        ),
+      )
+      .returning({ decision: matchDecisions.decision });
+    if (undone === undefined) return false;
+
+    const [advisory] = await tx
+      .select({ id: advisories.id })
+      .from(advisories)
+      .where(eq(advisories.displayId, input.advisoryDisplayId));
+    // Only the matcher knows the Match's tier without the decision, so the next
+    // rebuild matches this Advisory again instead of guessing it here.
+    if (advisory !== undefined) {
+      await tx
+        .update(sourceRecords)
+        .set({ mergePending: true })
+        .where(eq(sourceRecords.advisoryId, advisory.id));
+    }
+
+    await recordAdminAudit(tx, {
+      at: input.now,
+      action: "match.undo",
+      target: `${input.advisoryDisplayId} ${input.productSlug}`,
+      before: { decision: undone.decision },
+      after: null,
     });
     return true;
   });

@@ -1,10 +1,13 @@
 import {
   type AdminAuditList,
+  type AdminMatchDecisionList,
   type AdminMatchDecisionRequest,
+  type AdminMatchDecisionUndoRequest,
   type AdminPossibleMatchList,
   type AdminSourceList,
   type AdminSyncStart,
   adminAuditListSchema,
+  adminMatchDecisionListSchema,
   adminPossibleMatchListSchema,
   adminSourceListSchema,
   adminSyncStartSchema,
@@ -23,6 +26,18 @@ export async function decidePossibleMatch(
   body: AdminMatchDecisionRequest,
 ): Promise<void> {
   await sendAdminRequest("/api/admin/review/matches", { method: "POST", csrfToken, body });
+}
+
+export async function readMatchDecisions(): Promise<AdminMatchDecisionList> {
+  const response = await sendAdminRequest("/api/admin/review/decisions");
+  return adminMatchDecisionListSchema.parse(await response.json());
+}
+
+export async function undoMatchDecision(
+  csrfToken: string,
+  body: AdminMatchDecisionUndoRequest,
+): Promise<void> {
+  await sendAdminRequest("/api/admin/review/decisions/undo", { method: "POST", csrfToken, body });
 }
 
 export async function readAdminSources(): Promise<AdminSourceList> {
