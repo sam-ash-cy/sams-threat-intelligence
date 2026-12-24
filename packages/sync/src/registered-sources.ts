@@ -1,13 +1,16 @@
 import {
+  cisaIcsCsafSource,
   cisaKevSource,
   cveListSource,
   cweCapecSource,
   endoflifeDateSource,
   epssSource,
   githubAdvisoriesSource,
+  msrcSource,
   nvdSource,
   osvSource,
   type Source,
+  siemensCsafSource,
   wordfenceSource,
 } from "@sti/core";
 
@@ -29,5 +32,8 @@ export function registeredSources(): readonly Source[] {
     epssSource,
     endoflifeDateSource,
     cweCapecSource,
+    siemensCsafSource,
+    cisaIcsCsafSource,
+    msrcSource,
   ];
 }

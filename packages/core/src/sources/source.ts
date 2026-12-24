@@ -111,6 +111,13 @@ export interface Source {
    */
   readonly matchesOn?: readonly IdentifierKind[];
   /**
+   * For a vendor's own Source (MSRC, a vendor's CSAF): it covers a Product
+   * only through a CPE naming one of these CPE vendors, such as "microsoft".
+   * Other Identifier kinds do not count. Missing means every Identifier of a
+   * `matchesOn` kind counts. Coverage only (ADR-0034); matching is unchanged.
+   */
+  readonly coverageCpeVendors?: readonly string[];
+  /**
    * The largest response this Source accepts, in bytes. Defaults to the
    * runner's limit (20 MiB). A Source that needs more says so here, and a
    * smaller one can ask for less (ADR-0022).
