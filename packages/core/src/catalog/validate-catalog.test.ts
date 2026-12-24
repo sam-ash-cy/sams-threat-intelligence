@@ -591,6 +591,16 @@ describe("parseCatalog: Category feeds (ADR-0042, ADR-0043)", () => {
         ],
       }),
     ).toEqual([expect.stringContaining("commercial use is non-commercial")]);
+    expect(
+      problems({
+        products: [
+          {
+            name: "P",
+            feeds: [CISA, { url: CISA, terms: { ...terms, commercial: "non-commercial" } }],
+          },
+        ],
+      }),
+    ).toEqual([expect.stringContaining("is listed twice, described two ways")]);
   });
 
   test("two Categories may share a feed described alike, but not a Product too", () => {

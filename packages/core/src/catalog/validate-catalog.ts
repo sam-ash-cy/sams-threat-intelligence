@@ -346,8 +346,17 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
               publisherKind: raw["publisher-kind"] ?? null,
               terms: raw.terms ?? null,
             };
-      // The same URL twice in one entry is one feed.
-      if (feeds.some((f) => f.url === feed.url)) continue;
+      // The same entry twice is one feed; the same URL described two ways is a mistake.
+      const earlier = feeds.find((f) => f.url === feed.url);
+      if (earlier !== undefined) {
+        if (JSON.stringify(earlier) !== JSON.stringify(feed)) {
+          issues.push({
+            at: at(index, entry.name, "feeds"),
+            message: `feed ${feed.url} is listed twice, described two ways; one feed has one description`,
+          });
+        }
+        continue;
+      }
       feeds.push(feed);
       if (feed.terms !== null && blocksCommercialUse(feed.terms)) {
         issues.push({

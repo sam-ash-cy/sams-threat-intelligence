@@ -161,12 +161,12 @@ export function createApiRoutes(
     );
     return c.json(
       bulletinListResponseSchema.encode({
-        // A Category feed's item shows only the excerpt its feed's terms allow (ADR-0042, ADR-0043).
-        items: items.map((b) =>
-          b.product !== null
-            ? b
-            : { ...b, summary: shownNewsExcerpt(b.summary, sources.get(b.source.id)?.terms) },
-        ),
+        // Every feed's item shows only the excerpt its feed's terms allow, Product feeds'
+        // too; a feed whose terms are not written gets title and link only (ADR-0042, ADR-0043).
+        items: items.map((b) => ({
+          ...b,
+          summary: shownNewsExcerpt(b.summary, sources.get(b.source.id)?.terms),
+        })),
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
     );

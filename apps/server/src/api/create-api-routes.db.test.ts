@@ -151,6 +151,8 @@ beforeAll(async () => {
       externalId: "b",
       title: "PHP 8.4.2 released",
       url: "https://www.php.net/b",
+      // Not shown: the php.net feed's terms are not written (ADR-0043).
+      summary: "Release notes.",
       publishedAt: new Date("2026-12-15T00:00:00Z"),
     },
     {

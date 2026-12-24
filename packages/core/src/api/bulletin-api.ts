@@ -33,8 +33,8 @@ export const bulletinSummarySchema = z.object({
   /** The post's link (http or https), or "" when the feed gave none. */
   url: z.string(),
   /**
-   * Plain text; feed HTML was stripped before storing. For a Category feed's
-   * Bulletin, only the excerpt its terms allow, often "" (ADR-0042, ADR-0043).
+   * Plain text; feed HTML was stripped before storing. Only the excerpt its
+   * feed's terms allow, often "": "" until the terms are written (ADR-0042, ADR-0043).
    */
   summary: z.string(),
   publishedAt: isoDateTime.nullable(),
