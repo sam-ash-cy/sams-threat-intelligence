@@ -18,7 +18,7 @@ import {
  *   GET /api/products?slug=      some Products by slug, with their names (ADR-0032)
  *   GET /api/products/:slug      one Product: its Vendor, Categories, Identifiers, feeds and Coverage
  *   GET /api/vendors?slug=       every Vendor, or some by slug, with their Products' slugs (ADR-0060)
- *   GET /api/vendors/:slug       one Vendor: its text, links and Products
+ *   GET /api/vendors/:slug       one Vendor: its text, links, Products and their Coverage
  *
  * A Category's or Product's Advisories come from
  * `GET /api/advisories?category=` or `?product=`, and Bulletins from
@@ -165,5 +165,22 @@ export const vendorPageResponseSchema = vendorLinkSchema.extend({
   securityUrl: z.string().nullable(),
   /** Its Products, by name. */
   products: z.array(productLinkSchema),
+  /** The Coverage of its Products together (ADR-0034, ADR-0060). */
+  coverage: z.object({
+    /** Slugs of the Products that no working Source can report on. */
+    uncoveredProducts: z.array(z.string()),
+    /** Each Source that can report on any of them, its feeds included. */
+    sources: z.array(
+      z.object({
+        sourceId: z.string(),
+        /** The Source's name from our own attribution (ADR-0014). */
+        name: z.string(),
+        /** Null until its first Sync. */
+        status: z.enum(COVERAGE_STATUSES).nullable(),
+        /** How many of the Vendor's Products it can report on. */
+        productCount: z.number().int(),
+      }),
+    ),
+  }),
 });
 export type VendorPageResponse = z.output<typeof vendorPageResponseSchema>;

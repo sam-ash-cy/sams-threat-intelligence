@@ -7,6 +7,7 @@ import {
   advisorySourceRecordsResponseSchema,
   bulletinListQuerySchema,
   bulletinListResponseSchema,
+  type CoverageStatus,
   categoryListResponseSchema,
   categoryPageResponseSchema,
   createProductFeedSource,
@@ -146,26 +147,16 @@ export function createApiRoutes(
   api.get("/products/:slug", async (c) => {
     const page = await readProductPage(db, readParam(c, "slug", slugSchema));
     if (page === null) return notFound(c);
-    // Only this Product's own feeds, not every feed in the Catalog. The Catalog
-    // loader already refused any feed URL that would throw here.
-    const sources = [
-      ...registeredSources(),
-      ...page.feeds.map((url) => createProductFeedSource({ productSlug: page.slug, url })),
-    ];
-    const health = await readSourceHealth(db);
-    const healthById = new Map(health.map((h) => [h.sourceId, h]));
-    const coverage = sourcesCoveringProduct(page, sources).map(({ source, matchesOn }) => {
-      const h = healthById.get(source.id);
-      return {
-        sourceId: source.id,
-        name: source.attribution.name,
-        matchesOn,
-        status: h?.status ?? null,
-        lastAttemptAt: h?.lastAttemptAt ?? null,
-        lastSuccessAt: h?.lastSuccessAt ?? null,
-        lastError: h?.lastError ?? null,
-      };
-    });
+    const coveringSourcesOf = await readCoverage(db);
+    const coverage = coveringSourcesOf(page).map(({ source, matchesOn, health }) => ({
+      sourceId: source.id,
+      name: source.attribution.name,
+      matchesOn,
+      status: health?.status ?? null,
+      lastAttemptAt: health?.lastAttemptAt ?? null,
+      lastSuccessAt: health?.lastSuccessAt ?? null,
+      lastError: health?.lastError ?? null,
+    }));
     const { name, homepage, notice = null } = endoflifeDateSource.attribution;
     const lifecycleSource =
       page.lifecycle.length === 0 && page.releases.length === 0 ? null : { name, homepage, notice };
@@ -179,7 +170,13 @@ export function createApiRoutes(
 
   api.get("/vendors/:slug", async (c) => {
     const page = await readVendorPage(db, readParam(c, "slug", slugSchema));
-    return page === null ? notFound(c) : c.json(vendorPageResponseSchema.encode(page));
+    if (page === null) return notFound(c);
+    return c.json(
+      vendorPageResponseSchema.encode({
+        ...page,
+        coverage: summarizeVendorCoverage(page.products, await readCoverage(db)),
+      }),
+    );
   });
 
   api.get("/search", async (c) => {
@@ -256,6 +253,59 @@ function readParam<T extends z.ZodType>(c: Context, name: string, schema: T): z.
 const fieldsOf = (error: z.ZodError) => [
   ...new Set(error.issues.map((i) => String(i.path[0] ?? "query"))),
 ];
+
+/**
+ * The Sources that cover a Product, each with its Sync health (ADR-0034). Only
+ * that Product's own feeds, not every feed in the Catalog. The Catalog loader
+ * already refused any feed URL that would throw here.
+ */
+async function readCoverage(db: Database) {
+  const healthById = new Map((await readSourceHealth(db)).map((h) => [h.sourceId, h]));
+  const registered = registeredSources();
+  return (product: Parameters<typeof sourcesCoveringProduct>[0] & { slug: string }) => {
+    const feeds = product.feeds.map((url) =>
+      createProductFeedSource({ productSlug: product.slug, url }),
+    );
+    return sourcesCoveringProduct(product, [...registered, ...feeds]).map((covering) => ({
+      ...covering,
+      health: healthById.get(covering.source.id),
+    }));
+  };
+}
+
+/** Each Source that covers any of a Vendor's Products, and the Products none working covers. */
+function summarizeVendorCoverage(
+  products: NonNullable<Awaited<ReturnType<typeof readVendorPage>>>["products"],
+  coveringSourcesOf: Awaited<ReturnType<typeof readCoverage>>,
+) {
+  const sources = new Map<
+    string,
+    { sourceId: string; name: string; status: CoverageStatus | null; productCount: number }
+  >();
+  const uncoveredProducts: string[] = [];
+  for (const product of products) {
+    // endoflife.date gives support dates, never Advisories, so it covers nothing by itself.
+    const reporting = coveringSourcesOf(product).filter(
+      (c) => c.source.id !== endoflifeDateSource.id,
+    );
+    if (!reporting.some((c) => c.health?.status === "working")) {
+      uncoveredProducts.push(product.slug);
+    }
+    for (const { source, health } of reporting) {
+      const counted = sources.get(source.id);
+      if (counted) counted.productCount += 1;
+      else {
+        sources.set(source.id, {
+          sourceId: source.id,
+          name: source.attribution.name,
+          status: health?.status ?? null,
+          productCount: 1,
+        });
+      }
+    }
+  }
+  return { uncoveredProducts, sources: [...sources.values()] };
+}
 
 /** Each Source's attribution, from our own Source definitions (ADR-0014), feeds included. */
 async function readAttributions(db: Database) {

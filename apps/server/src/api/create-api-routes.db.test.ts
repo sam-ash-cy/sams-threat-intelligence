@@ -9,8 +9,10 @@ import {
   CISA_KEV_CATALOG_LIST_ID,
   feedSourceId,
   fixFirstResponseSchema,
+  type ProductPageResponse,
   type Route,
   statsResponseSchema,
+  type VendorPageResponse,
 } from "@sti/core";
 import {
   acquireSyncLease,
@@ -639,9 +641,24 @@ describe("Vendor routes (ADR-0060)", () => {
       website: "https://www.drupal.org",
       securityUrl: "https://www.drupal.org/security",
       products: [{ slug: "drupal", name: "Drupal" }],
+      coverage: expect.anything(),
     } as never);
     await expectNotFound("/api/vendors/nothing-here");
     await expectInvalid("/api/vendors/%3Cscript%3E", ["slug"]);
+  });
+});
+
+describe("a Vendor's Coverage (ADR-0034, ADR-0060)", () => {
+  test("lists each covering Source once, and the Products no working Source covers", async () => {
+    const vendor = (await get("/api/vendors/php-group")).body as VendorPageResponse;
+    const product = (await get("/api/products/php")).body as ProductPageResponse;
+    const covering = product.coverage.filter((s) => s.sourceId !== "endoflife-date");
+    expect(vendor.coverage.sources).toEqual(
+      covering.map(({ sourceId, name, status }) => ({ sourceId, name, status, productCount: 1 })),
+    );
+    expect(vendor.coverage.uncoveredProducts).toEqual(
+      covering.some((s) => s.status === "working") ? [] : ["php"],
+    );
   });
 });
 

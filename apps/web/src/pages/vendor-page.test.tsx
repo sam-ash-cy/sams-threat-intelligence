@@ -2,7 +2,12 @@ import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { vendorPageResponseSchema } from "@sti/core";
 import { act, fireEvent } from "@testing-library/react";
-import { advisoryListWire, anAdvisorySummary, sourcesWire } from "../test/api-fixtures.ts";
+import {
+  advisoryListWire,
+  anAdvisorySummary,
+  fixFirstWire,
+  sourcesWire,
+} from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
 
@@ -19,6 +24,10 @@ const api = {
       { slug: "edge", name: "Edge" },
       { slug: "windows", name: "Windows" },
     ],
+    coverage: {
+      uncoveredProducts: ["edge"],
+      sources: [{ sourceId: "nvd", name: "NVD", status: "working", productCount: 1 }],
+    },
   }),
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
   "/api/bulletins": { items: [], nextCursor: null },
@@ -39,6 +48,21 @@ describe("the Vendor page", () => {
     );
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/advisories?vendor=microsoft");
+  });
+
+  test("shows Fix this first across its Products", async () => {
+    const app = renderAppAt("/vendors/microsoft?tab=fix-first", {
+      ...api,
+      "/api/fix-first": fixFirstWire(),
+    });
+    expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
+    expect(app.requests).toContain("/api/fix-first?vendor=microsoft");
+  });
+
+  test("sums up the Coverage of its Products", async () => {
+    const app = renderAppAt("/vendors/microsoft?tab=coverage", api);
+    expect(await app.findByText("1 of 2 Products is not covered: Edge.")).toBeTruthy();
+    expect(app.getByRole("row", { name: /NVD/ }).textContent).toContain("1 of 2");
   });
 
   test("can be followed", async () => {

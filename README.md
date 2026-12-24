@@ -106,7 +106,7 @@ apps/
     src/pages/category-icon.tsx     the Lucide icons a Category may name, and only those bundled
     src/pages/describe-category-fill.ts  what a Category card and page say the Category holds, by kind
     src/pages/product-page.tsx      /products/:slug: header with its Vendor, Follow, Advisories, Bulletins and Coverage (its Sources and their health) tabs
-    src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories and Bulletins (basic, ADR-0060)
+    src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
@@ -176,7 +176,7 @@ packages/
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
       fix-first-api.ts                the Fix this first query (a Category, Products or Vendors) and ranked rows
-      catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage, the Vendor list and page
+      catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage, the Vendor list and page with its Coverage
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
