@@ -11,7 +11,8 @@ Coverage (ADR-0034) lists every Source whose `matchesOn` includes a kind of the 
 ## Decision
 
 - **MSRC matches on `cpe`**, through the existing exact tier (ADR-0005). No `msrc-product` Identifier kind, no Catalog change, no migration. If MSRC drops the CPEs, ADR-0046's plan comes back.
-- **A Source may list `coverageCpeVendors`.** It then covers a Product only through a CPE naming one of those CPE vendors; other Identifier kinds do not count. MSRC lists `microsoft`, Siemens `siemens`. CISA ICS republishes many vendors' advisories, so it lists none and Coverage shows it for no Product until a vendor list is chosen. Matching itself is unchanged.
+- **A Source may list `coverageCpeVendors`.** It then covers a Product only through a CPE naming one of those CPE vendors; other Identifier kinds do not count. MSRC lists `microsoft`, Siemens `siemens`. CISA ICS republishes many vendors' advisories, so it lists none and Coverage shows it for no Product. Matching itself is unchanged.
+- **CISA ICS stays at no vendors** (roadmap 10d, checked 2026-12-24): none of its 39 latest documents carries a CPE or purl, so it can Match no Product of its own, and listing vendors would claim Coverage it cannot give. Revisit when its documents carry CPEs; then list the CPE vendors they name.
 
 ## Consequences
 

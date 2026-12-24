@@ -22,6 +22,8 @@ try {
     resolveHostAddresses,
     clock: systemClock,
     keys: sourceKeysFromEnv(env),
+    // Progress while Sources run, then the summary below once all are done.
+    log: (line) => console.log(line),
   });
   const readers = registeredAdvisoryDraftReaders();
   const rebuilder = createAdvisoryRebuilder({

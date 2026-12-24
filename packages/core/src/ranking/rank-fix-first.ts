@@ -1,5 +1,8 @@
+import { z } from "zod";
 import type { Severity } from "../domain/advisory.ts";
+import { matchKey } from "../matching/match-advisory-to-products.ts";
 import type { SsvcExploitation } from "../merge/advisory-draft.ts";
+import { OSV_SOURCE_ID } from "../sources/adapters/osv/osv-source.ts";
 
 /**
  * "Fix this first" (ADR-0047): ranked tiers with the reasons shown, no hidden
@@ -33,6 +36,8 @@ export interface FixFirstSignals {
   readonly cvssScore: number | null;
   readonly cvssVector: string | null;
   readonly publishedAt: Date | null;
+  /** The versions OSV says fix it: a reason shown, never a tier input (ADR-0047). */
+  readonly osvFixedVersions?: readonly string[];
 }
 
 /** `AV:N` in a CVSS 2, 3 or 4 vector. */
@@ -71,6 +76,52 @@ export function compareFixFirst(a: FixFirstSignals, b: FixFirstSignals): number 
   );
 }
 
+const osvAffectedSchema = z.looseObject({
+  sourceId: z.string(),
+  identifier: z.looseObject({
+    kind: z.literal("package"),
+    ecosystem: z.string(),
+    name: z.string(),
+  }),
+  versions: z
+    .looseObject({
+      ranges: z
+        .array(
+          z.looseObject({
+            type: z.string(),
+            events: z.array(z.looseObject({ fixed: z.string().max(100).optional() })),
+          }),
+        )
+        .nullish(),
+    })
+    .nullish(),
+});
+
+/**
+ * The `fixed` versions in an Advisory's stored OSV ranges (ADR-0045), in the
+ * order published, each once, for the packages in `packages` only (their
+ * `matchKey`s): another package's or a distro's fix is not this Product's.
+ * GIT ranges name commits, not versions, so they are left out, and so is any
+ * entry not in OSV's shape.
+ */
+export function osvFixedVersions(affected: unknown, packages: ReadonlySet<string>): string[] {
+  const fixed = new Set<string>();
+  for (const entry of Array.isArray(affected) ? affected : []) {
+    const parsed = osvAffectedSchema.safeParse(entry);
+    if (!parsed.success || parsed.data.sourceId !== OSV_SOURCE_ID) continue;
+    const a = parsed.data;
+    if (!packages.has(matchKey(a.identifier))) continue;
+    for (const range of a.versions?.ranges ?? []) {
+      if (range.type === "GIT") continue;
+      for (const event of range.events) if (event.fixed !== undefined) fixed.add(event.fixed);
+    }
+  }
+  return [...fixed];
+}
+
+/** How many fixed versions a reason names before "and N more". */
+const FIXED_VERSIONS_SHOWN = 3;
+
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
@@ -93,8 +144,10 @@ const SEVERITY_WORDS: Record<Severity, string> = {
 
 /**
  * Why it ranks where it does, in the words of ADR-0047, e.g. "Exploited
- * (KEV, 2026-11-03)", "EPSS 0.94 (2026-12-19)", "Critical 9.8". EPSS and CVSS
- * are always named, so a missing one reads "no EPSS score", never zero.
+ * (KEV, 2026-11-03)", "EPSS 0.94 (2026-12-19)", "Critical 9.8", "Fixed in
+ * 8.3.4 (OSV)". EPSS and CVSS are always named, so a missing one reads "no
+ * EPSS score", never zero. A fix is named only when OSV states one: its
+ * absence says nothing, since a vendor may still have one.
  */
 export function fixFirstReasons(s: FixFirstSignals): string[] {
   const reasons: string[] = [];
@@ -115,6 +168,12 @@ export function fixFirstReasons(s: FixFirstSignals): string[] {
   else {
     const network = hasNetworkAttackVector(s.cvssVector) ? ", network" : "";
     reasons.push(`${SEVERITY_WORDS[s.severity]} ${s.cvssScore.toFixed(1)}${network}`);
+  }
+  const fixed = s.osvFixedVersions ?? [];
+  if (fixed.length > 0) {
+    const more = fixed.length - FIXED_VERSIONS_SHOWN;
+    const named = fixed.slice(0, FIXED_VERSIONS_SHOWN).join(", ");
+    reasons.push(`Fixed in ${named}${more > 0 ? ` and ${more} more` : ""} (OSV)`);
   }
   return reasons;
 }

@@ -1,6 +1,6 @@
 # Sources are fetched on a schedule, never when a page loads
 
-Status: Accepted. Partly superseded by ADR-0023: timers are plain per-Source `setTimeout`s, not `croner`.
+Status: Accepted. Partly superseded by ADR-0023: timers are plain per-Source `setTimeout`s, not `croner`. ADR-0063 lets the Admin, and only the Admin, start a Sync from `/admin`.
 
 A worker inside `apps/server` runs a Sync for each Source on its own timer; the API only reads the database. Outside Sources are slow (1 to 7 seconds per request when tested) and rate-limited (NVD: 5 requests per 30 seconds without a key; GitHub: 60 per hour). Fetching on page load would make pages slow and use up the limits, and on a public site every visitor would multiply the calls.
 
