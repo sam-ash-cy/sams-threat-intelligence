@@ -21,9 +21,19 @@ name: sams-threat-intelligence
 services:
   site:
     build: .
+    # Optional settings for the site, such as ADMIN_PASSWORD_HASH or
+    # TRUSTED_PROXY_IP_HEADER, from a git-ignored .env.site (ADR-0022). Compose
+    # expands $NAME there, so wrap an argon2id hash in single quotes:
+    #   ADMIN_PASSWORD_HASH='$argon2id$v=19$...'
+    env_file:
+      - path: .env.site
+        required: false
     environment:
       # Talks to the postgres service below over Docker's private network.
       DATABASE_URL: postgres://sti:sti@postgres:5432/sti
+      # The public address and the launch switch (ADR-0050), from the shell or .env.
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      SITE_INDEXING: ${SITE_INDEXING:-off}
     ports:
       # Bound to loopback only, so the site is reachable from this machine but
       # not from the rest of the network.

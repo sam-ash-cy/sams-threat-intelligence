@@ -1,11 +1,16 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { createTestDb } from "@sti/db/testing";
+import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import {
   limitRequestsPerIp,
-  MAX_TRACKED_IPS,
   type RateLimitSettings,
   rateLimitKey,
 } from "./limit-requests-per-ip.ts";
+
+const handle = await createTestDb();
+afterAll(() => handle.close());
+beforeEach(() => handle.db.execute(sql`TRUNCATE rate_limits`));
 
 /** A clock tests move by hand. */
 function testClock() {
@@ -14,7 +19,7 @@ function testClock() {
 }
 
 function appWith(settings: RateLimitSettings) {
-  return new Hono().use(limitRequestsPerIp(settings)).get("/", (c) => c.text("ok"));
+  return new Hono().use(limitRequestsPerIp(handle.db, settings)).get("/", (c) => c.text("ok"));
 }
 
 const get = (app: Hono, headers: Record<string, string> = {}) => app.request("/", { headers });
@@ -86,24 +91,30 @@ describe("limitRequestsPerIp", () => {
     expect((await get(app, { "X-Forwarded-For": "203.0.113.2" })).status).toBe(429);
   });
 
-  test("tracks at most MAX_TRACKED_IPS addresses, dropping the oldest", async () => {
+  test("shares counts between instances and keeps named limits apart", async () => {
+    const now = testClock().now;
+    const first = appWith({ requestsPerMinute: 1, now });
+    const second = appWith({ requestsPerMinute: 1, now });
+    expect((await get(first)).status).toBe(200);
+    expect((await get(second)).status).toBe(429);
+    const login = new Hono()
+      .use(limitRequestsPerIp(handle.db, { requestsPerMinute: 1, now }, "admin-login"))
+      .get("/", (c) => c.text("ok"));
+    expect((await get(login)).status).toBe(200);
+  });
+
+  test("deletes ended windows once a minute", async () => {
     const clock = testClock();
-    const tracked = new Map<string, unknown>();
     const app = appWith({
-      requestsPerMinute: 1,
+      requestsPerMinute: 5,
       trustedProxyIpHeader: "CF-Connecting-IP",
       now: clock.now,
-      windows: tracked,
     });
-    for (let i = 0; i <= MAX_TRACKED_IPS; i++) {
-      await get(app, { "CF-Connecting-IP": `ip-${i}` });
-      clock.advance(1);
-    }
-    expect(tracked.size).toBe(MAX_TRACKED_IPS);
-    expect(tracked.has("ip-0")).toBeFalse();
-    // The evicted IP starts again with a fresh window.
-    expect((await get(app, { "CF-Connecting-IP": "ip-0" })).status).toBe(200);
-    expect(tracked.size).toBe(MAX_TRACKED_IPS);
+    await get(app, { "CF-Connecting-IP": "203.0.113.1" });
+    clock.advance(60_000);
+    await get(app, { "CF-Connecting-IP": "203.0.113.2" });
+    const result = await handle.db.execute(sql`SELECT key FROM rate_limits`);
+    expect((result as unknown as { rows: unknown[] }).rows).toEqual([{ key: "api:203.0.113.2" }]);
   });
 });
 

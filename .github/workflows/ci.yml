@@ -170,6 +170,10 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:3000/vendors/php-group | grep -q '<div id="root"></div>'
           curl --fail --silent --show-error http://127.0.0.1:3000/api/advisories | grep -q '"nextCursor"'
           curl --fail --silent --show-error http://127.0.0.1:3000/api/stats | grep -q '"newAdvisories"'
+          # 503 is fine here (a Source may be failing); the answer must still come.
+          curl --silent --show-error http://127.0.0.1:3000/health/sync | grep -q '"healthy"'
+      - name: A backup restores into a fresh database
+        run: sh scripts/test-backup-restore.sh
       - name: Show logs on failure
         if: failure()
         run: docker compose logs

@@ -4,6 +4,7 @@
 .claude
 **/node_modules
 data
+backups
 coverage
 docs
 .env
