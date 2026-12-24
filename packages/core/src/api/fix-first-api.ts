@@ -8,8 +8,8 @@ export const FIX_FIRST_MAX_LIMIT = 100;
 
 /**
  * `GET /api/fix-first`: the Advisories to fix first in one Category, some
- * Products or some Vendors (the Following list), ranked in tiers with their
- * reasons (ADR-0047).
+ * Products, some Vendors (the Following list) or the whole Catalog, ranked in
+ * tiers with their reasons (ADR-0047, ADR-0059).
  */
 export const fixFirstQuerySchema = z
   .object({
@@ -18,12 +18,14 @@ export const fixFirstQuerySchema = z
     product: commaList(slugSchema, 200).optional(),
     /** A Product of one of these Vendors; with `product`, either one counts (ADR-0060). */
     vendor: commaList(slugSchema, 200).optional(),
+    /** The whole Catalog, for the Latest page (ADR-0059). */
+    catalog: z.literal("true").optional(),
     /** How many of each list: 20 unless asked, never more than 100. */
     limit: z.coerce.number().int().min(1).max(FIX_FIRST_MAX_LIMIT).default(20),
   })
-  // Ranking the whole Catalog would read every Advisory: a scope is required.
-  .refine((q) => q.category !== undefined || q.product !== undefined || q.vendor !== undefined, {
-    message: "Give a category, product or vendor.",
+  // Ranking the whole Catalog reads every Matched Advisory, so it must be asked for.
+  .refine((q) => [q.catalog, q.category, q.product, q.vendor].some((s) => s !== undefined), {
+    message: "Give a category, product, vendor or catalog=true.",
     path: ["product"],
   });
 export type FixFirstQuery = z.output<typeof fixFirstQuerySchema>;

@@ -99,20 +99,24 @@ apps/
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
-    src/pages/latest-page.tsx       / : the latest Advisories with filters
+    src/pages/latest-page.tsx       / : the overview, then the latest Advisories with filters
+    src/pages/latest-overview.tsx   Latest's search, featured sections and Fix this first (ADR-0059)
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
-    src/pages/following-page.tsx    /following: the followed Vendors and Products by name, export/import, and their Advisories
-    src/pages/categories-page.tsx   /categories: the top-level Categories as cards, with their children
+    src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
+    src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
     src/pages/category-page.tsx     /categories/:slug: text, how it is filled, by kind (Product chips, Advisories and Bulletins tabs), links, children, related
     src/pages/category-icon.tsx     the Lucide icons a Category may name, and only those bundled
     src/pages/describe-category-fill.ts  what a Category card and page say the Category holds, by kind
     src/pages/product-page.tsx      /products/:slug: header with its Vendor and Follow, latest version and support, Fix this first, then Advisories (with counts), Fixes, Releases and Bulletins, and Coverage tabs (ADR-0059)
     src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
-    src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
+    src/pages/about-page.tsx        /about: the method, then every Source with its terms, grouped by data, filtered when many
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme, phone menu
     src/ui/categories-menu.tsx      "Categories ▾" in the desktop header
+    src/ui/advisory-search-form.tsx the Advisory search box of Latest and the not-found state
+    src/ui/category-card.tsx        CategoryCard: kind, description, real count and children
+    src/ui/category-links.tsx       Categories as a row of links: featured, child and related
     src/ui/category-menu-list.tsx   the Category tree of that menu and the drawer: filter box, two levels, Product counts
     src/ui/navigation-drawer.tsx    the phone menu drawer: focus kept inside, Escape, focus back to its button
     src/ui/use-phone-overlay.ts     open state of the drawer and sheet: shut on a new address or a wide window
@@ -139,6 +143,7 @@ apps/
     src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
     src/ui/follow-button.tsx        Follow / Unfollow, also on the `f` key
+    src/ui/followed-list.tsx        the Followed Products or Vendors with unfollow buttons: chips, or a compact list past 20
     src/ui/page-tabs.tsx            tabs kept in the URL's `tab` field
     src/ui/page-states.tsx          loading, empty, error, not found, partial and outdated states (ADR-0058)
     src/ui/relative-time.tsx        "2 hr. ago", with the exact date on hover
@@ -180,7 +185,7 @@ packages/
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
-      fix-first-api.ts                the Fix this first query (a products or filter Category, Products or Vendors) and ranked rows
+      fix-first-api.ts                the Fix this first query (a products or filter Category, Products, Vendors or the whole Catalog) and ranked rows
       catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage, the Vendor list and page with its Coverage
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health

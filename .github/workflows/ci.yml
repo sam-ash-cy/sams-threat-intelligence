@@ -157,7 +157,11 @@ jobs:
           asset=$(curl --fail --silent --show-error http://127.0.0.1:3000/ | grep -o '/assets/index-[A-Za-z0-9_-]*\.js' | head -1)
           curl --fail --silent --show-error --output /dev/null "http://127.0.0.1:3000$asset"
           curl --fail --silent --show-error http://127.0.0.1:3000/api/sources | grep -q '"freshness"'
-          curl --fail --silent --show-error http://127.0.0.1:3000/api/categories | grep -q '"productCount"'
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/categories | grep -q '"totalProductCount"'
+          curl --fail --silent --show-error http://127.0.0.1:3000/categories | grep -q '<div id="root"></div>'
+          curl --fail --silent --show-error http://127.0.0.1:3000/api/categories/cms | grep -q '"Drupal"'
+          curl --fail --silent --show-error http://127.0.0.1:3000/categories/cms | grep -q '<div id="root"></div>'
+          curl --fail --silent --show-error 'http://127.0.0.1:3000/api/fix-first?catalog=true' | grep -q '"method"'
           curl --fail --silent --show-error http://127.0.0.1:3000/api/vendors/php-group | grep -q '"The PHP Group"'
           curl --fail --silent --show-error http://127.0.0.1:3000/vendors/php-group | grep -q '<div id="root"></div>'
           curl --fail --silent --show-error http://127.0.0.1:3000/api/advisories | grep -q '"nextCursor"'
