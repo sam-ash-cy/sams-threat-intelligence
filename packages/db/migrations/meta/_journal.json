@@ -120,6 +120,13 @@
       "when": 1798116666646,
       "tag": "0016_category_feeds",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798125553161,
+      "tag": "0017_admin_sessions",
+      "breakpoints": true
     }
   ]
 }

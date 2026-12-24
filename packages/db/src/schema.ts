@@ -663,3 +663,22 @@ export const bulletins = pgTable(
     index("bulletins_source_published_idx").on(t.sourceId, t.publishedAt.desc().nullsLast()),
   ],
 );
+
+/**
+ * Signed-in Admin sessions (ADR-0022). The cookie holds a random ID; only its
+ * SHA-256 is stored, so a copy of this table cannot sign anyone in. A session
+ * ends after inactivity or a fixed lifetime, whichever comes first, and
+ * logging out deletes its row.
+ */
+export const adminSessions = pgTable(
+  "admin_sessions",
+  {
+    /** Hex SHA-256 of the cookie's session ID. */
+    idHash: text("id_hash").primaryKey(),
+    /** Sent back in the `x-csrf-token` header on every state-changing Admin request. */
+    csrfToken: text("csrf_token").notNull(),
+    createdAt: createdAt(),
+    lastSeenAt: tsz("last_seen_at").notNull().defaultNow(),
+  },
+  () => [check("admin_sessions_id_hash_check", sql`id_hash ~ '^[0-9a-f]{64}$'`)],
+);

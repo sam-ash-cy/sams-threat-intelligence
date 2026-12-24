@@ -22,6 +22,8 @@ export function apiErrorResponse(
     "not-found": "Not found.",
     "rate-limited": "Too many requests. Try again later.",
     "internal-error": "Internal server error.",
+    unauthorized: "Sign in as the Admin first.",
+    forbidden: "This request was refused.",
   }[code];
   c.header("Cache-Control", "no-store");
   return c.json({ error: { code, message, ...(fields === undefined ? {} : { fields }) } }, status);
