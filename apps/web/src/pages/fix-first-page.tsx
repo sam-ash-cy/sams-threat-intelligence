@@ -62,7 +62,7 @@ export function FixFirstPage() {
         </p>
       </PageHeader>
       {named ? (
-        <Link to="/fix-first" className={tabLink}>
+        <Link to="/fix-first" search={{ scope: "everything" }} className={scopeLink}>
           Show every tracked product instead
         </Link>
       ) : (
@@ -71,6 +71,7 @@ export function FixFirstPage() {
             <Link
               to="/fix-first"
               search={{ scope: "following" }}
+              activeOptions={{ exact: true, includeSearch: true }}
               aria-current={scope === "following" ? "page" : undefined}
               className={tabLink}
             >
@@ -79,6 +80,7 @@ export function FixFirstPage() {
             <Link
               to="/fix-first"
               search={{ scope: "everything" }}
+              activeOptions={{ exact: true, includeSearch: true }}
               aria-current={scope === "everything" ? "page" : undefined}
               className={tabLink}
             >
