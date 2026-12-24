@@ -8,6 +8,7 @@ import { PageHeader } from "../ui/page-header.tsx";
 import { ErrorState, SkeletonPage } from "../ui/page-states.tsx";
 import { TextInput } from "../ui/text-input.tsx";
 import { AdminReviewSections } from "./admin-review-sections.tsx";
+import { AdminThreatSections } from "./admin-threat-sections.tsx";
 
 const SESSION_KEY = ["admin-session"];
 
@@ -103,6 +104,7 @@ function AdminArea({ csrfToken }: { csrfToken: string }) {
         )}
       </PageHeader>
       <AdminReviewSections csrfToken={csrfToken} />
+      <AdminThreatSections csrfToken={csrfToken} />
     </div>
   );
 }

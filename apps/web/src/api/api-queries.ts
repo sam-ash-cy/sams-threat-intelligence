@@ -12,6 +12,9 @@ import {
   searchResponseSchema,
   sourceListResponseSchema,
   statsResponseSchema,
+  type ThreatProfileKind,
+  threatProfileListResponseSchema,
+  threatProfilePageResponseSchema,
   vendorListResponseSchema,
   vendorPageResponseSchema,
 } from "@sti/core";
@@ -75,6 +78,28 @@ export const useVendorList = (slugs: readonly string[]) =>
     enabled: slugs.length > 0,
     // Names already shown stay while a changed list is asked for again.
     placeholderData: keepPreviousData,
+  });
+
+/** Every threat profile of one kind, or all, by name (ADR-0052). */
+export const useThreatProfileList = (kind: ThreatProfileKind | undefined) =>
+  useQuery({
+    queryKey: ["threat-profiles", kind ?? "all"],
+    queryFn: () =>
+      readApi(
+        "/api/threat-profiles",
+        threatProfileListResponseSchema,
+        kind === undefined ? undefined : new URLSearchParams({ kind }),
+      ),
+  });
+
+export const useThreatProfile = (sourceId: string, externalId: string) =>
+  useQuery({
+    queryKey: ["threat-profile", sourceId, externalId],
+    queryFn: () =>
+      readApi(
+        `/api/threat-profiles/${seg(sourceId)}/${seg(externalId)}`,
+        threatProfilePageResponseSchema,
+      ),
   });
 
 export const useAdvisory = (id: string) =>

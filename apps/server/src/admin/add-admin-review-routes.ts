@@ -140,7 +140,7 @@ function adminSourceRow(h: Awaited<ReturnType<typeof readSourceHealth>>[number])
 }
 
 /** A JSON body, or null for any other content type or broken JSON. */
-async function readJson(request: Request): Promise<unknown> {
+export async function readJson(request: Request): Promise<unknown> {
   const isJson = request.headers.get("content-type")?.split(";")[0]?.trim() === "application/json";
   return isJson ? await request.json().catch(() => null) : null;
 }

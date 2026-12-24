@@ -1,3 +1,4 @@
+import { THREAT_PROFILE_KINDS } from "@sti/core";
 import {
   createRootRoute,
   createRoute,
@@ -90,6 +91,26 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: "/advisories/$id",
     component: lazyRouteComponent(() => import("./pages/advisory-page.tsx"), "AdvisoryPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/threat-profiles",
+    validateSearch: z.object({
+      kind: z.enum(THREAT_PROFILE_KINDS).optional().catch(undefined),
+      q: z.string().max(200).optional().catch(undefined),
+    }),
+    component: lazyRouteComponent(
+      () => import("./pages/threat-profiles-page.tsx"),
+      "ThreatProfilesPage",
+    ),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/threat-profiles/$sourceId/$externalId",
+    component: lazyRouteComponent(
+      () => import("./pages/threat-profile-page.tsx"),
+      "ThreatProfilePage",
+    ),
   }),
   createRoute({
     getParentRoute: () => rootRoute,

@@ -111,7 +111,7 @@ What a Source allows us to store, show and reuse, recorded with the Source (ADR-
 _Avoid_: Licence on its own, compliance
 
 **Threat profile**:
-A reference page for a threat actor, malware family, tool, campaign or technique, as one Source describes it, such as ATT&CK or the MISP galaxy (ADR-0052). Stored and served by the API; pages planned.
+A reference page for a threat actor, malware family, tool, campaign or technique, as one Source describes it, such as ATT&CK or the MISP galaxy (ADR-0052), at `/threat-profiles`. Each relation is `reported` by a Source or `assessed` by the Admin with a reason; an Advisory or Bulletin is linked only after the Admin confirms it mentions the profile's ATT&CK ID.
 _Avoid_: Threat, actor database
 
 **Exploited**:

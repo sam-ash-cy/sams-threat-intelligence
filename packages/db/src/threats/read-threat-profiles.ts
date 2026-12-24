@@ -8,6 +8,7 @@ import {
 import { aliasedTable, and, asc, eq, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { threatProfileAliases, threatProfiles, threatRelations } from "../schema.ts";
+import { readConfirmedThreatLinks } from "./threat-profile-links-store.ts";
 
 const linkColumns = {
   kind: threatProfiles.kind,
@@ -30,7 +31,8 @@ export async function readThreatProfileList(
 }
 
 /**
- * One threat profile with its aliases and every relation either way, or null.
+ * One threat profile with its aliases, every relation either way, and the
+ * Advisories and Bulletins the Admin confirmed mention it, or null.
  * Attribution is added by the caller, from our own Source definitions.
  */
 export async function readThreatProfilePage(
@@ -62,6 +64,7 @@ export async function readThreatProfilePage(
       type: threatRelations.type,
       claim: threatRelations.claim,
       sourceId: threatRelations.sourceId,
+      reason: threatRelations.reason,
       profile: {
         kind: other.kind,
         sourceId: other.sourceId,
@@ -91,5 +94,6 @@ export async function readThreatProfilePage(
       ...r,
       direction: fromId === id ? ("out" as const) : ("in" as const),
     })),
+    ...(await readConfirmedThreatLinks(db, id)),
   };
 }

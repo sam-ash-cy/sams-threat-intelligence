@@ -54,7 +54,20 @@ export const threatProfilePageResponseSchema = threatProfileLinkSchema.extend({
       /** Who states it (ADR-0052): `reported` by the Source, or `assessed` by the Admin. */
       claim: z.enum(THREAT_RELATION_CLAIMS),
       sourceId: sourceIdSchema,
+      /** The Admin's reason, for an `assessed` relation only; plain text shown escaped. */
+      reason: z.string().nullable(),
       profile: threatProfileLinkSchema,
+    }),
+  ),
+  /** Advisories that mention this profile, linked once the Admin confirmed it (ADR-0052). */
+  advisories: z.array(z.object({ displayId: z.string(), title: z.string() })),
+  /** Bulletins that mention this profile, linked once the Admin confirmed it. */
+  bulletins: z.array(
+    z.object({
+      title: z.string(),
+      url: z.string(),
+      sourceId: sourceIdSchema,
+      publishedAt: isoDateTime.nullable(),
     }),
   ),
 });

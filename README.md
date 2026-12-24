@@ -89,6 +89,7 @@ apps/
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
     src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login, session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
     src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches), Sources with failing-since and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
+    src/admin/add-admin-threat-routes.ts  Admin-only threat profile work: `assessed` relations with a reason, and the review queue of ATT&CK ID mentions to confirm or reject (ADR-0052)
     src/admin/check-admin-password.ts the password against ADMIN_PASSWORD_HASH (argon2id); refuses all, as slowly, when none is set
     src/admin/lock-out-failed-logins.ts  locks a client out of the login after five wrong passwords in 15 minutes, in memory
     src/admin/print-admin-password-hash.ts  `bun run admin:hash-password`: reads the password from stdin, prints the escaped .env line
@@ -104,6 +105,7 @@ apps/
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
     src/api/admin-session-requests.ts  /api/admin calls: read the session, sign in, sign out, with the CSRF header on writes
     src/api/admin-review-requests.ts   /api/admin calls for the review queue, Sources, "Sync now" and the audit log
+    src/api/admin-threat-requests.ts   /api/admin calls for assessed threat relations and threat profile mentions
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
@@ -111,6 +113,7 @@ apps/
     src/pages/latest-overview.tsx   Latest's search, featured sections, Fix this first and the Breaking strip (ADR-0059, ADR-0042)
     src/pages/admin-page.tsx        /admin: the Admin sign-in, then the Admin area
     src/pages/admin-review-sections.tsx  the Admin area's review queue, Sources with "Sync now", and audit log
+    src/pages/admin-threat-sections.tsx  the Admin area's threat profile mentions to review, and assessed relations to add or remove
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
     src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
@@ -121,6 +124,8 @@ apps/
     src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
     src/pages/about-page.tsx        /about: the method, then every Source with its terms, grouped by data, filtered when many
+    src/pages/threat-profiles-page.tsx  /threat-profiles: every threat profile by name, filtered by kind and name, with each Source's licence notice (ADR-0052)
+    src/pages/threat-profile-page.tsx   /threat-profiles/:sourceId/:externalId: aliases, description, techniques, software, actors and campaigns with who states each, confirmed Advisories and Bulletins, licence notices
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme, phone menu
     src/ui/categories-menu.tsx      "Categories ▾" in the desktop header
@@ -193,6 +198,7 @@ packages/
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
       admin-review-api.ts             the Admin review queue, match decision, Sources, "Sync now" answer and audit log
+      admin-threat-review-api.ts      the Admin's assessed threat relations and threat profile mention review: bodies and answers
       admin-session-api.ts            the Admin login body, the session answer with its CSRF token, the CSRF header name
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
@@ -298,6 +304,8 @@ packages/
     src/sync/delete-unseen-source-records.ts  after a whole-dataset read, deletes the records upstream removed (ATT&CK, MISP)
     src/threats/rebuild-threat-profiles.ts  rebuilds ATT&CK and MISP threat profiles, aliases and reported relations from their records (ADR-0052)
     src/threats/read-threat-profiles.ts   the threat profile list and one profile with its relations (/api/threat-profiles)
+    src/threats/assessed-threat-relations-store.ts  the Admin's `assessed` threat relations: read, save with a reason, remove, each audited
+    src/threats/threat-profile-links-store.ts  Advisories and Bulletins that mention a profile's ATT&CK ID: the review queue, the Admin's decisions (threat_profile_links), confirmed links
     src/sync/read-source-health.ts        each Source's health and failing-since, for /api/sources and /admin
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes

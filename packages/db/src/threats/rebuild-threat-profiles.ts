@@ -15,7 +15,7 @@ import { sourceRecords, threatProfileAliases, threatProfiles, threatRelations } 
 
 const ROWS_PER_INSERT = 500;
 /** An arbitrary constant naming the threat profile rebuild lock: "STIT" in ASCII. */
-const THREAT_REBUILD_LOCK_KEY = 0x53544954;
+export const THREAT_REBUILD_LOCK_KEY = 0x53544954;
 const THREAT_SOURCES = [MITRE_ATTACK_SOURCE_ID, MISP_GALAXY_SOURCE_ID];
 
 export interface RebuiltThreatProfiles {

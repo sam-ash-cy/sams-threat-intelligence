@@ -36,5 +36,7 @@ export * from "./sync/store-lifecycles-from-records.ts";
 export * from "./sync/store-source-records.ts";
 export * from "./sync/store-weakness-catalog.ts";
 export * from "./sync/sync-state-store.ts";
+export * from "./threats/assessed-threat-relations-store.ts";
 export * from "./threats/read-threat-profiles.ts";
 export * from "./threats/rebuild-threat-profiles.ts";
+export * from "./threats/threat-profile-links-store.ts";
