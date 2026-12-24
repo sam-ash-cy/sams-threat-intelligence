@@ -32,7 +32,9 @@ export function NewsPage() {
   const { q = "", publisher, published } = route.useSearch();
   const navigate = route.useNavigate();
   const [typed, setTyped] = useState(q);
-  useEffect(() => setTyped(q), [q]);
+  // Only a URL change from elsewhere (Back, "Clear the filters") resets the box:
+  // the trimmed q we wrote ourselves must not eat a space the reader just typed.
+  useEffect(() => setTyped((t) => (t.trim() === q.trim() ? t : q)), [q]);
   useEffect(() => {
     if (typed.trim() === q.trim()) return;
     const timer = setTimeout(

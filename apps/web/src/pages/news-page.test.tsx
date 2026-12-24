@@ -20,6 +20,14 @@ test("the publisher filter and search words go to the API and stay in the URL", 
   await waitFor(() => expect(app.router.state.location.search).toEqual({}));
 });
 
+test("a pause after a space keeps the space in the box", async () => {
+  const app = renderAppAt("/news", api);
+  const box = (await app.findByLabelText("Search news titles")) as HTMLInputElement;
+  typeInto(box, "php ");
+  await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "php" }));
+  expect(box.value).toBe("php ");
+});
+
 test("a filter with no news offers to clear the filters", async () => {
   const app = renderAppAt("/news?publisher=research", { "/api/bulletins": bulletinListWire([]) });
   fireEvent.click(await app.findByRole("button", { name: "Clear the filters" }));

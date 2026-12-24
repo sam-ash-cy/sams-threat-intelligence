@@ -117,11 +117,6 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
   },
 };
 
-/** Fixed pages with an Atom feed of their own. */
-const FIXED_FEEDS: Record<string, PageHead["feed"]> = {
-  "/exploited": { title: "Newly known to be exploited", path: feedPaths.exploited },
-};
-
 /**
  * The `<head>` for a page path of the website, from our own database only
  * (ADR-0008, ADR-0050). Unknown paths, and pages whose Product, Vendor,
@@ -131,8 +126,7 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
   const fixed = FIXED[path];
   if (fixed !== undefined) {
-    const feed = FIXED_FEEDS[path];
-    return { ...fixed, path, ...(feed === undefined ? {} : { feed }) };
+    return { ...fixed, path };
   }
   // Admin pages are never indexed, whatever their sub-path (ADR-0050).
   if (path.startsWith("/admin/")) {

@@ -129,6 +129,14 @@ describe("with a loaded Catalog", () => {
     expect((await limited.request("/api/catalog")).status).toBe(429);
   });
 
+  test("feeds count apart from pages, with five times their limit", async () => {
+    const limited = createApp(handle.db, { websiteDir, rateLimit: { requestsPerMinute: 1 } });
+    for (let i = 0; i < 5; i++) {
+      expect((await limited.request("/feeds/products/nope.atom")).status).toBe(404);
+    }
+    expect((await limited.request("/feeds/products/nope.atom")).status).toBe(429);
+  });
+
   test("pages that read the database for their <head> are rate limited per IP", async () => {
     const limited = createApp(handle.db, { websiteDir, rateLimit: { requestsPerMinute: 1 } });
     expect((await limited.request("/products/wordpress")).status).toBe(200);
