@@ -32,6 +32,8 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:cisco:ios_xe"
       - cve-name: { vendor: "Cisco", product: "Cisco IOS XE Software" }
+    feeds:
+      - https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml
 
   - name: "Cisco IOS XR"
     slug: cisco-ios-xr
@@ -307,6 +309,8 @@ products:
       - cpe: "cpe:2.3:o:fortinet:fortios"
       - cve-name: { vendor: "Fortinet", product: "FortiOS" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiOS" }
+    feeds:
+      - https://filestore.fortinet.com/fortiguard/rss/ir.xml
 
   - name: "FortiProxy"
     slug: fortiproxy
@@ -518,6 +522,8 @@ products:
       - cve-name: { vendor: "Palo Alto Networks", product: "PAN-OS" }
       - cve-name: { vendor: "Palo Alto Networks", product: "Palo Alto Networks PAN-OS" }
       - cve-name: { vendor: "paloaltonetworks", product: "pan-os" }
+    feeds:
+      - https://security.paloaltonetworks.com/rss.xml
 
   - name: "Prisma Access"
     slug: prisma-access
@@ -579,6 +585,8 @@ products:
       - cve-name: { vendor: "Juniper Networks, Inc.", product: "Junos OS" }
       - cve-name: { vendor: "juniper", product: "junos" }
       - cve-name: { vendor: "juniper", product: "junos_os" }
+    feeds:
+      - https://supportportal.juniper.net/knowledgerss?type=Security
 
   - name: "Junos OS Evolved"
     slug: junos-os-evolved
@@ -965,6 +973,8 @@ products:
       - cpe: "cpe:2.3:a:mikrotik:routeros"
       - cpe: "cpe:2.3:o:mikrotik:routeros"
       - cve-name: { vendor: "MikroTik", product: "RouterOS" }
+    feeds:
+      - https://cdn.mikrotik.com/web-assets/supportsec/rss.xml
 
   - name: "ArubaOS"
     slug: arubaos
@@ -1287,6 +1297,8 @@ products:
       - cpe: "cpe:2.3:o:sophos:sfos"
       - cpe: "cpe:2.3:o:sophos:xg_firewall_firmware"
       - cve-name: { vendor: "Sophos", product: "Sophos Firewall" }
+    feeds:
+      - https://www.sophos.com/en-us/security-advisories/feed
 
   - name: "Sophos UTM"
     slug: sophos-utm
@@ -1749,6 +1761,8 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:connectwise:screenconnect"
       - cve-name: { vendor: "ConnectWise", product: "ScreenConnect" }
+    feeds:
+      - https://www.connectwise.com/company/trust/security-bulletins/rss
 
   - name: "SimpleHelp"
     slug: simplehelp
@@ -1866,3 +1880,5 @@ products:
       - cve-name: { vendor: "Acronis", product: "Acronis Cyber Protect 17" }
       - cve-name: { vendor: "Acronis", product: "Acronis Cyber Protect Cloud Agent" }
       - cve-name: { vendor: "Acronis", product: "Acronis Cyber Protect Home Office" }
+    feeds:
+      - https://security-advisory.acronis.com/feed

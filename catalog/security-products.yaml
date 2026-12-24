@@ -516,6 +516,8 @@ products:
       - cpe: "cpe:2.3:a:splunk:splunk_enterprise"
       - cve-name: { vendor: "Splunk", product: "Splunk Enterprise" }
       - cve-name: { vendor: "splunk", product: "splunk" }
+    feeds:
+      - https://advisory.splunk.com/feed.xml
 
   - name: "Splunk Cloud Platform"
     slug: splunk-cloud-platform
@@ -641,6 +643,8 @@ products:
       - cve-name: { vendor: "Tenable", product: "Tenable Nessus" }
       - cve-name: { vendor: "Tenable, Inc.", product: "Nessus" }
       - cve-name: { vendor: "Tenable, Inc.", product: "Tenable Nessus" }
+    feeds:
+      - https://www.tenable.com/security/feed
 
   - name: "Tenable Security Center"
     slug: tenable-security-center

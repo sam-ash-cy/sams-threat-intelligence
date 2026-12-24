@@ -2363,6 +2363,8 @@ products:
       - cpe: "cpe:2.3:o:qnap:qts"
       - cve-name: { vendor: "QNAP Systems Inc.", product: "QTS" }
       - cve-name: { vendor: "qnap", product: "qts" }
+    feeds:
+      - https://www.qnap.com/en/security-advisory/feed
 
   - name: "QNAP QuTS hero"
     slug: qnap-quts-hero
@@ -2398,6 +2400,8 @@ products:
       - cpe: "cpe:2.3:o:synology:diskstation_manager"
       - cve-name: { vendor: "Synology", product: "DiskStation Manager (DSM)" }
       - cve-name: { vendor: "Synology", product: "Synology DiskStation Manager (DSM)" }
+    feeds:
+      - https://www.synology.com/api/rssfeed/security/en-global
 
   - name: "Synology Router Manager"
     slug: synology-srm
@@ -4365,6 +4369,8 @@ products:
       - cve-name:
           { vendor: "Siemens", product: "SIPLUS S7-1500 CPU 1518HF-4 PN (6AG1518-4JP00-4AB0)" }
       - cve-name: { vendor: "siemens", product: "simatic_s7-1500_controller" }
+    feeds:
+      - https://cert-portal.siemens.com/productcert/rss/advisories.atom
 
   - name: "Siemens SIMATIC S7-1200"
     slug: siemens-simatic-s7-1200

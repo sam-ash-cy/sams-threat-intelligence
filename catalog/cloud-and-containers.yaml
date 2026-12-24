@@ -21,6 +21,8 @@ products:
       - cve-name: { vendor: "Kubernetes", product: "kubelet" }
       - package: { ecosystem: Go, name: "k8s.io/kubernetes" }
       - github-repo: kubernetes/kubernetes
+    feeds:
+      - https://kubernetes.io/docs/reference/issues-security/official-cve-feed/feed.xml
 
   - name: "ingress-nginx"
     slug: ingress-nginx
@@ -76,6 +78,8 @@ products:
       - cpe: "cpe:2.3:a:docker:docker_desktop"
       - cve-name: { vendor: "Docker", product: "Docker Desktop" }
       - cve-name: { vendor: "docker", product: "desktop" }
+    feeds:
+      - https://docs.docker.com/security/security-announcements/index.xml
 
   - name: "Docker Compose"
     slug: docker-compose
@@ -334,6 +338,8 @@ products:
       - cve-name: { vendor: "HashiCorp", product: "Vault Enterprise" }
       - package: { ecosystem: Go, name: "github.com/hashicorp/vault" }
       - github-repo: hashicorp/vault
+    feeds:
+      - https://discuss.hashicorp.com/c/security/52.rss
 
   - name: "HashiCorp Consul"
     slug: consul
