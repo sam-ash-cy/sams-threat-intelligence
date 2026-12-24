@@ -64,12 +64,20 @@ test("a Suggestion is received, never cached, and waits in the Admin's queue", a
 
   const queue = await adminRequest("/review/suggestions");
   const { items } = (await queue.json()) as { items: { id: number; productName: string }[] };
-  expect(items).toMatchObject([{ id: 1, kind: "product", productName: "Acme Router", details: "a\nb" }]);
+  expect(items).toMatchObject([
+    { id: 1, kind: "product", productName: "Acme Router", details: "a\nb" },
+  ]);
 
-  expect((await adminRequest("/review/suggestions", { id: 1, decision: "accepted" })).status).toBe(204);
-  expect((await adminRequest("/review/suggestions", { id: 1, decision: "rejected" })).status).toBe(404);
+  expect((await adminRequest("/review/suggestions", { id: 1, decision: "accepted" })).status).toBe(
+    204,
+  );
+  expect((await adminRequest("/review/suggestions", { id: 1, decision: "rejected" })).status).toBe(
+    404,
+  );
   expect((await readAdminAudit(db)).map((e) => e.action)).toEqual(["suggestion.decide"]);
-  expect((await (await adminRequest("/review/suggestions")).json()) as unknown).toEqual({ items: [] });
+  expect((await (await adminRequest("/review/suggestions")).json()) as unknown).toEqual({
+    items: [],
+  });
 });
 
 test("the queue is Admin-only", async () => {

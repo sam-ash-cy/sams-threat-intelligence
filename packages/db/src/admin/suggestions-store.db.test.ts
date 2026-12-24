@@ -55,7 +55,9 @@ test("a Suggestion waits in the queue until the Admin decides it, with one audit
 
 test("a new Product already tracked by name or slug is linked, not queued", async () => {
   for (const productName of ["NGINX", "nginx", " Nginx"]) {
-    expect(await saveSuggestion(db, { ...NEW_PRODUCT, productName: productName.trim() }, NOW)).toEqual({
+    expect(
+      await saveSuggestion(db, { ...NEW_PRODUCT, productName: productName.trim() }, NOW),
+    ).toEqual({
       result: "already-tracked",
       productSlug: "nginx",
     });

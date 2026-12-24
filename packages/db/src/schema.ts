@@ -881,10 +881,7 @@ export const suggestions = pgTable(
     decidedAt: tsz("decided_at"),
   },
   (t) => [
-    check(
-      "suggestions_kind_check",
-      sql`kind IN ('product', 'identifier', 'feed', 'correction')`,
-    ),
+    check("suggestions_kind_check", sql`kind IN ('product', 'identifier', 'feed', 'correction')`),
     check("suggestions_decision_check", sql`decision IN ('accepted', 'rejected')`),
     index("suggestions_waiting_idx").on(t.suggestedAt).where(sql`decision IS NULL`),
   ],

@@ -69,7 +69,10 @@ export function SuggestionQueue({
           ) : (
             <Card as="ul" className="divide-y divide-hairline">
               {items.map((s) => (
-                <li key={s.id} className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0">
+                <li
+                  key={s.id}
+                  className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
+                >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div>
                       <span className="font-medium">{KIND_LABELS[s.kind]}:</span> {s.productName}

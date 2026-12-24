@@ -137,5 +137,5 @@ A Visitor's choice to keep a Product or a Vendor (every Product it has) in their
 _Avoid_: Subscribe, watch, star
 
 **Suggestion**:
-A Visitor's request to add a Product to the Catalog, waiting for the Admin.
+A Visitor's request to add a Product to the Catalog, or an Identifier, feed or correction to a tracked one, waiting for the Admin (ADR-0065).
 _Avoid_: Request, submission

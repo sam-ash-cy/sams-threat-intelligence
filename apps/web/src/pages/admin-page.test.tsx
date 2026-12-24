@@ -349,3 +349,57 @@ async function waitForRequest(
   }
   return inits.find(sent)?.init;
 }
+
+test("the Admin accepts Suggestions into the Catalog editor and rejects one", async () => {
+  const suggestion = (
+    id: number,
+    kind: string,
+    productName: string,
+    productSlug: string | null,
+  ) => ({
+    id,
+    kind,
+    productName,
+    productSlug,
+    details: id === 1 ? "<b>not html</b>" : "",
+    suggestedAt: "2026-12-24T12:00:00.000Z",
+  });
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    // The fake answers GET and POST alike; the decision ignores its body.
+    "/api/admin/review/suggestions": {
+      items: [
+        suggestion(1, "product", 'Acme "Router"', null),
+        suggestion(2, "identifier", "nginx", "nginx"),
+      ],
+    },
+    "/api/admin/catalog/products/nginx": { yaml: "products:\n  - name: nginx\n" },
+  });
+  const inits = recordInits();
+  // Visitor text is plain text, never markup.
+  expect(await app.findByText("<b>not html</b>")).toBeTruthy();
+
+  const [acceptNew, acceptTracked] = app.getAllByRole("button", { name: "Accept and edit" });
+  fireEvent.click(acceptNew as HTMLElement);
+  const decide = await waitForRequest(inits, "/api/admin/review/suggestions", "POST");
+  expect(new Headers(decide?.headers).get("x-csrf-token")).toBe(TOKEN);
+  expect(JSON.parse(String(decide?.body))).toEqual({ id: 1, decision: "accepted" });
+  await waitFor(() =>
+    expect((app.getByLabelText("Catalog YAML") as HTMLTextAreaElement).value).toBe(
+      'products:\n  - name: "Acme \\"Router\\""\n    categories: []\n    identifiers: []\n',
+    ),
+  );
+
+  fireEvent.click(acceptTracked as HTMLElement);
+  await waitFor(() =>
+    expect((app.getByLabelText("Catalog YAML") as HTMLTextAreaElement).value).toBe(
+      "products:\n  - name: nginx\n",
+    ),
+  );
+  expect((app.getByLabelText("Slug") as HTMLInputElement).value).toBe("nginx");
+
+  inits.length = 0;
+  fireEvent.click(app.getAllByRole("button", { name: "Reject" })[0] as HTMLElement);
+  const reject = await waitForRequest(inits, "/api/admin/review/suggestions", "POST");
+  expect(JSON.parse(String(reject?.body))).toEqual({ id: 1, decision: "rejected" });
+});

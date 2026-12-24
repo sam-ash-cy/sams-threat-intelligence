@@ -23,11 +23,13 @@ export function createSuggestionRoutes(db: Database, rateLimit: RateLimitSetting
     await next();
     c.header("Cache-Control", "no-store");
   });
-  routes.use(limitRequestsPerIp(
+  routes.use(
+    limitRequestsPerIp(
       db,
       { ...rateLimit, requestsPerMinute: SUGGESTIONS_PER_MINUTE },
       "suggestions",
-    ));
+    ),
+  );
   routes.use(
     bodyLimit({ maxSize: 8192, onError: (c) => apiErrorResponse(c, 400, "invalid-request") }),
   );

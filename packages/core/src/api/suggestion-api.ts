@@ -23,7 +23,7 @@ const plainText = (max: number) =>
     .trim()
     .min(1)
     .max(max)
-    .regex(/^[^\p{Cc}]*$/u, "must have no control characters");
+    .regex(/^\P{Cc}*$/u, "must have no control characters");
 
 /**
  * `POST /api/suggestions`. `productSlug` names the tracked Product an
@@ -40,7 +40,7 @@ export const suggestionRequestSchema = z
       .trim()
       .max(MAX_SUGGESTION_DETAILS)
       // Tabs and newlines are fine in free text; other control characters are not.
-      .regex(/^[^\0-\x08\x0b-\x1f\x7f-\x9f]*$/, "must have no control characters")
+      .regex(/^(?:[\t\n]|\P{Cc})*$/u, "must have no control characters")
       .default(""),
     website: z.string().max(200).default(""),
   })
