@@ -1,0 +1,740 @@
+# Cloud services, containers, DevOps and virtualisation. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+categories:
+  - name: "Containers & Orchestration"
+    parents: [{ name: "Cloud Security & Infrastructure", position: 1 }]
+  - name: "Cloud Infrastructure & DevOps"
+    parents: [{ name: "Cloud Security & Infrastructure", position: 2 }]
+
+products:
+  - name: "Kubernetes"
+    slug: kubernetes
+    vendor: kubernetes
+    categories: ["Containers & Orchestration"]
+    description: "The container orchestration system."
+    website: https://kubernetes.io
+    identifiers:
+      - cpe: "cpe:2.3:a:kubernetes:apiserver"
+      - cpe: "cpe:2.3:a:kubernetes:kubelet"
+      - cpe: "cpe:2.3:a:kubernetes:kubernetes"
+      - cve-name: { vendor: "Kubernetes", product: "Kubernetes" }
+      - cve-name: { vendor: "Kubernetes", product: "kube-apiserver" }
+      - cve-name: { vendor: "Kubernetes", product: "kubelet" }
+      - package: { ecosystem: Go, name: "k8s.io/kubernetes" }
+      - github-repo: kubernetes/kubernetes
+
+  - name: "ingress-nginx"
+    slug: ingress-nginx
+    vendor: kubernetes
+    categories: ["Containers & Orchestration"]
+    description: "The nginx ingress controller for Kubernetes."
+    website: https://kubernetes.github.io/ingress-nginx/
+    identifiers:
+      - cpe: "cpe:2.3:a:kubernetes:ingress-nginx"
+      - cpe: "cpe:2.3:a:kubernetes:nginx_ingress_controller"
+      - cve-name: { vendor: "Kubernetes", product: "Kubernetes ingress-nginx" }
+      - cve-name: { vendor: "Kubernetes", product: "ingress-nginx" }
+      - package: { ecosystem: Go, name: "k8s.io/ingress-nginx" }
+      - github-repo: kubernetes/ingress-nginx
+
+  - name: "minikube"
+    slug: minikube
+    vendor: kubernetes
+    categories: ["Containers & Orchestration"]
+    description: "A local Kubernetes cluster for development."
+    website: https://minikube.sigs.k8s.io
+    identifiers:
+      - cpe: "cpe:2.3:a:kubernetes:minikube"
+      - cve-name: { vendor: "Kubernetes", product: "minikube" }
+      - package: { ecosystem: Go, name: "k8s.io/minikube" }
+      - github-repo: kubernetes/minikube
+
+  - name: "Docker Engine"
+    slug: docker-engine
+    vendor: docker
+    categories: ["Containers & Orchestration"]
+    description: "The Docker container engine (Moby)."
+    website: https://docs.docker.com/engine/
+    identifiers:
+      - cpe: "cpe:2.3:a:docker:docker"
+      - cpe: "cpe:2.3:a:docker:engine"
+      - cpe: "cpe:2.3:a:mobyproject:moby"
+      - cve-name: { vendor: "Docker", product: "Docker Engine" }
+      - cve-name: { vendor: "moby", product: "moby" }
+      - package: { ecosystem: Go, name: "github.com/docker/docker" }
+      - package: { ecosystem: Go, name: "github.com/moby/moby" }
+      - github-repo: moby/moby
+
+  - name: "Docker Desktop"
+    slug: docker-desktop
+    vendor: docker
+    categories: ["Containers & Orchestration"]
+    description: "Docker's desktop application for containers."
+    website: https://www.docker.com/products/docker-desktop/
+    identifiers:
+      - cpe: "cpe:2.3:a:docker:desktop"
+      - cpe: "cpe:2.3:a:docker:docker_desktop"
+      - cve-name: { vendor: "Docker", product: "Docker Desktop" }
+      - cve-name: { vendor: "docker", product: "desktop" }
+
+  - name: "Docker Compose"
+    slug: docker-compose
+    vendor: docker
+    categories: ["Containers & Orchestration"]
+    description: "Tool for defining multi-container applications."
+    website: https://docs.docker.com/compose/
+    identifiers:
+      - cve-name: { vendor: "Docker", product: "Compose" }
+      - package: { ecosystem: Go, name: "github.com/docker/compose/v2" }
+      - github-repo: docker/compose
+
+  - name: "containerd"
+    slug: containerd
+    vendor: containerd
+    categories: ["Containers & Orchestration"]
+    description: "A container runtime."
+    website: https://containerd.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:containerd"
+      - cve-name: { vendor: "containerd", product: "containerd" }
+      - package: { ecosystem: Go, name: "github.com/containerd/containerd" }
+      - package: { ecosystem: Go, name: "github.com/containerd/containerd/v2" }
+      - github-repo: containerd/containerd
+
+  - name: "runc"
+    slug: runc
+    vendor: opencontainers
+    categories: ["Containers & Orchestration"]
+    description: "The reference OCI container runtime."
+    website: https://github.com/opencontainers/runc
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:runc"
+      - cve-name: { vendor: "opencontainers", product: "runc" }
+      - package: { ecosystem: Go, name: "github.com/opencontainers/runc" }
+      - github-repo: opencontainers/runc
+
+  - name: "CRI-O"
+    slug: cri-o
+    vendor: kubernetes
+    categories: ["Containers & Orchestration"]
+    description: "A container runtime for Kubernetes."
+    website: https://cri-o.io
+    identifiers:
+      - cpe: "cpe:2.3:a:kubernetes:cri-o"
+      - package: { ecosystem: Go, name: "github.com/cri-o/cri-o" }
+      - github-repo: cri-o/cri-o
+
+  - name: "Podman"
+    slug: podman
+    vendor: red-hat
+    categories: ["Containers & Orchestration"]
+    description: "A daemonless container engine."
+    website: https://podman.io
+    identifiers:
+      - cpe: "cpe:2.3:a:podman_project:podman"
+      - cve-name: { vendor: "containers", product: "podman" }
+      - cve-name: { vendor: "podman-container-tools", product: "podman" }
+      - package: { ecosystem: Go, name: "github.com/containers/podman/v5" }
+      - package: { ecosystem: Go, name: "github.com/containers/podman/v4" }
+      - github-repo: podman-container-tools/podman
+
+  - name: "Helm"
+    slug: helm
+    vendor: helm
+    categories: ["Containers & Orchestration"]
+    description: "The package manager for Kubernetes."
+    website: https://helm.sh
+    identifiers:
+      - cpe: "cpe:2.3:a:helm:helm"
+      - cve-name: { vendor: "helm", product: "helm" }
+      - package: { ecosystem: Go, name: "helm.sh/helm/v3" }
+      - package: { ecosystem: Go, name: "helm.sh/helm/v4" }
+      - github-repo: helm/helm
+
+  - name: "Argo CD"
+    slug: argo-cd
+    vendor: argo
+    categories: ["Containers & Orchestration"]
+    description: "GitOps continuous delivery for Kubernetes."
+    website: https://argo-cd.readthedocs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:argoproj:argo-cd"
+      - cpe: "cpe:2.3:a:argoproj:argo_cd"
+      - cpe: "cpe:2.3:a:linuxfoundation:argo-cd"
+      - cve-name: { vendor: "argoproj", product: "argo-cd" }
+      - package: { ecosystem: Go, name: "github.com/argoproj/argo-cd/v2" }
+      - package: { ecosystem: Go, name: "github.com/argoproj/argo-cd/v3" }
+      - github-repo: argoproj/argo-cd
+
+  - name: "Argo Workflows"
+    slug: argo-workflows
+    vendor: argo
+    categories: ["Containers & Orchestration"]
+    description: "A workflow engine for Kubernetes."
+    website: https://argoproj.github.io/workflows/
+    identifiers:
+      - cpe: "cpe:2.3:a:argoproj:argo-workflows"
+      - cpe: "cpe:2.3:a:argoproj:argo_workflows"
+      - cve-name: { vendor: "argoproj", product: "argo-workflows" }
+      - package: { ecosystem: Go, name: "github.com/argoproj/argo-workflows/v3" }
+      - package: { ecosystem: Go, name: "github.com/argoproj/argo-workflows/v4" }
+      - github-repo: argoproj/argo-workflows
+
+  - name: "Flux"
+    slug: flux
+    vendor: fluxcd
+    categories: ["Containers & Orchestration"]
+    description: "GitOps tools for Kubernetes."
+    website: https://fluxcd.io
+    identifiers:
+      - cpe: "cpe:2.3:a:fluxcd:flux2"
+      - cve-name: { vendor: "fluxcd", product: "flux2" }
+      - package: { ecosystem: Go, name: "github.com/fluxcd/flux2/v2" }
+      - github-repo: fluxcd/flux2
+
+  - name: "Istio"
+    slug: istio
+    vendor: istio
+    categories: ["Containers & Orchestration"]
+    description: "A service mesh."
+    website: https://istio.io
+    identifiers:
+      - cpe: "cpe:2.3:a:istio:istio"
+      - cve-name: { vendor: "istio", product: "istio" }
+      - package: { ecosystem: Go, name: "istio.io/istio" }
+      - github-repo: istio/istio
+
+  - name: "Cilium"
+    slug: cilium
+    vendor: cilium
+    categories: ["Containers & Orchestration"]
+    description: "eBPF-based networking and security for Kubernetes."
+    website: https://cilium.io
+    identifiers:
+      - cpe: "cpe:2.3:a:cilium:cilium"
+      - cve-name: { vendor: "cilium", product: "cilium" }
+      - package: { ecosystem: Go, name: "github.com/cilium/cilium" }
+      - github-repo: cilium/cilium
+
+  - name: "Harbor"
+    slug: harbor
+    vendor: harbor
+    categories: ["Containers & Orchestration"]
+    description: "A container image registry."
+    website: https://goharbor.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:harbor"
+      - cve-name: { vendor: "Harbor", product: "Harbor" }
+      - cve-name: { vendor: "goharbor", product: "harbor" }
+      - package: { ecosystem: Go, name: "github.com/goharbor/harbor" }
+      - github-repo: goharbor/harbor
+
+  - name: "Rancher"
+    slug: rancher
+    vendor: suse
+    categories: ["Containers & Orchestration"]
+    description: "A platform for managing Kubernetes clusters."
+    website: https://www.rancher.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rancher:rancher"
+      - cpe: "cpe:2.3:a:suse:rancher"
+      - cve-name: { vendor: "SUSE", product: "Rancher" }
+      - package: { ecosystem: Go, name: "github.com/rancher/rancher" }
+      - github-repo: rancher/rancher
+
+  - name: "NeuVector"
+    slug: neuvector
+    vendor: suse
+    categories: ["Containers & Orchestration"]
+    description: "A container security platform."
+    website: https://open-docs.neuvector.com
+    identifiers:
+      - cpe: "cpe:2.3:a:suse:neuvector"
+      - cve-name: { vendor: "SUSE", product: "neuvector" }
+      - package: { ecosystem: Go, name: "github.com/neuvector/neuvector" }
+      - github-repo: neuvector/neuvector
+
+  - name: "Red Hat OpenShift Container Platform"
+    slug: openshift
+    vendor: red-hat
+    categories: ["Containers & Orchestration"]
+    description: "Red Hat's Kubernetes platform."
+    website: https://www.redhat.com/en/technologies/cloud-computing/openshift
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:openshift_container_platform"
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 3.11" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.10" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.11" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.12" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.13" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.14" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.15" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.16" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.17" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.18" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.19" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.20" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.21" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.22" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 5" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 5.0" }
+
+  - name: "Portainer"
+    slug: portainer
+    vendor: portainer
+    categories: ["Containers & Orchestration"]
+    description: "A web interface for managing containers."
+    website: https://www.portainer.io
+    identifiers:
+      - cpe: "cpe:2.3:a:portainer:portainer"
+      - cve-name: { vendor: "Portainer", product: "Portainer CE" }
+      - cve-name: { vendor: "Portainer", product: "Portainer Community Edition" }
+      - cve-name: { vendor: "portainer", product: "portainer" }
+      - package: { ecosystem: Go, name: "github.com/portainer/portainer" }
+      - github-repo: portainer/portainer
+
+  - name: "Trivy"
+    slug: trivy
+    vendor: aqua-security
+    categories: ["Containers & Orchestration"]
+    description: "A scanner for container images and code."
+    website: https://trivy.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:aquasec:trivy"
+      - cve-name: { vendor: "aquasec", product: "Trivy" }
+      - cve-name: { vendor: "aquasecurity", product: "trivy" }
+      - package: { ecosystem: Go, name: "github.com/aquasecurity/trivy" }
+      - github-repo: aquasecurity/trivy
+
+  - name: "Open Policy Agent"
+    slug: open-policy-agent
+    vendor: open-policy-agent
+    categories: ["Containers & Orchestration"]
+    description: "A general-purpose policy engine."
+    website: https://www.openpolicyagent.org
+    identifiers:
+      - cpe: "cpe:2.3:a:openpolicyagent:open_policy_agent"
+      - cve-name: { vendor: "open-policy-agent", product: "opa" }
+      - package: { ecosystem: Go, name: "github.com/open-policy-agent/opa" }
+      - github-repo: open-policy-agent/opa
+
+  - name: "HashiCorp Vault"
+    slug: vault
+    vendor: hashicorp
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Secrets management."
+    website: https://developer.hashicorp.com/vault
+    identifiers:
+      - cpe: "cpe:2.3:a:hashicorp:vault"
+      - cpe: "cpe:2.3:a:hashicorp:vault_community_edition"
+      - cpe: "cpe:2.3:a:hashicorp:vault_enterprise"
+      - cve-name: { vendor: "HashiCorp", product: "Vault" }
+      - cve-name: { vendor: "HashiCorp", product: "Vault Enterprise" }
+      - package: { ecosystem: Go, name: "github.com/hashicorp/vault" }
+      - github-repo: hashicorp/vault
+
+  - name: "HashiCorp Consul"
+    slug: consul
+    vendor: hashicorp
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Service discovery and service mesh."
+    website: https://developer.hashicorp.com/consul
+    identifiers:
+      - cpe: "cpe:2.3:a:hashicorp:consul"
+      - cve-name: { vendor: "HashiCorp", product: "Consul" }
+      - cve-name: { vendor: "HashiCorp", product: "Consul Enterprise" }
+      - package: { ecosystem: Go, name: "github.com/hashicorp/consul" }
+      - github-repo: hashicorp/consul
+
+  - name: "HashiCorp Nomad"
+    slug: nomad
+    vendor: hashicorp
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "A workload orchestrator."
+    website: https://developer.hashicorp.com/nomad
+    identifiers:
+      - cpe: "cpe:2.3:a:hashicorp:nomad"
+      - cve-name: { vendor: "HashiCorp", product: "Nomad" }
+      - cve-name: { vendor: "HashiCorp", product: "Nomad Enterprise" }
+      - package: { ecosystem: Go, name: "github.com/hashicorp/nomad" }
+      - github-repo: hashicorp/nomad
+
+  - name: "Terraform"
+    slug: terraform
+    vendor: hashicorp
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Infrastructure as code."
+    website: https://developer.hashicorp.com/terraform
+    identifiers:
+      - cpe: "cpe:2.3:a:hashicorp:terraform"
+      - cve-name: { vendor: "HashiCorp", product: "Terraform" }
+      - cve-name: { vendor: "HashiCorp", product: "Terraform Enterprise" }
+      - package: { ecosystem: Go, name: "github.com/hashicorp/terraform" }
+      - github-repo: hashicorp/terraform
+
+  - name: "HashiCorp Boundary"
+    slug: boundary
+    vendor: hashicorp
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Identity-based access to hosts and services."
+    website: https://developer.hashicorp.com/boundary
+    identifiers:
+      - cpe: "cpe:2.3:a:hashicorp:boundary"
+      - cpe: "cpe:2.3:a:hashicorp:boundary_enterprise"
+      - cve-name: { vendor: "HashiCorp", product: "Boundary" }
+      - cve-name: { vendor: "HashiCorp", product: "Boundary Enterprise" }
+      - package: { ecosystem: Go, name: "github.com/hashicorp/boundary" }
+      - github-repo: hashicorp/boundary
+
+  - name: "Vagrant"
+    slug: vagrant
+    vendor: hashicorp
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Builds development virtual machines."
+    website: https://developer.hashicorp.com/vagrant
+    identifiers:
+      - cpe: "cpe:2.3:a:hashicorp:vagrant"
+      - cve-name: { vendor: "HashiCorp", product: "Vagrant" }
+      - github-repo: hashicorp/vagrant
+
+  - name: "OpenStack Keystone"
+    slug: openstack-keystone
+    vendor: openstack
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The OpenStack identity service."
+    website: https://docs.openstack.org/keystone/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:keystone"
+      - cve-name: { vendor: "OpenStack", product: "Keystone" }
+      - package: { ecosystem: PyPI, name: "keystone" }
+      - github-repo: openstack/keystone
+
+  - name: "OpenStack Nova"
+    slug: openstack-nova
+    vendor: openstack
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The OpenStack compute service."
+    website: https://docs.openstack.org/nova/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:nova"
+      - cve-name: { vendor: "OpenStack", product: "Nova" }
+      - package: { ecosystem: PyPI, name: "nova" }
+      - github-repo: openstack/nova
+
+  - name: "OpenStack Neutron"
+    slug: openstack-neutron
+    vendor: openstack
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The OpenStack networking service."
+    website: https://docs.openstack.org/neutron/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:neutron"
+      - cve-name: { vendor: "OpenStack", product: "Neutron" }
+      - package: { ecosystem: PyPI, name: "neutron" }
+      - github-repo: openstack/neutron
+
+  - name: "OpenStack Horizon"
+    slug: openstack-horizon
+    vendor: openstack
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The OpenStack dashboard."
+    website: https://docs.openstack.org/horizon/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:horizon"
+      - cve-name: { vendor: "OpenStack", product: "Horizon" }
+      - package: { ecosystem: PyPI, name: "horizon" }
+      - github-repo: openstack/horizon
+
+  - name: "OpenStack Glance"
+    slug: openstack-glance
+    vendor: openstack
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The OpenStack image service."
+    website: https://docs.openstack.org/glance/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:glance"
+      - cve-name: { vendor: "OpenStack", product: "Glance" }
+      - package: { ecosystem: PyPI, name: "glance" }
+      - github-repo: openstack/glance
+
+  - name: "OpenStack Swift"
+    slug: openstack-swift
+    vendor: openstack
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The OpenStack object store."
+    website: https://docs.openstack.org/swift/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:swift"
+      - cve-name: { vendor: "OpenStack", product: "Swift" }
+      - package: { ecosystem: PyPI, name: "swift" }
+      - github-repo: openstack/swift
+
+  - name: "OpenStack Ironic"
+    slug: openstack-ironic
+    vendor: openstack
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The OpenStack bare metal service."
+    website: https://docs.openstack.org/ironic/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:ironic"
+      - cve-name: { vendor: "OpenStack", product: "Ironic" }
+      - package: { ecosystem: PyPI, name: "ironic" }
+      - github-repo: openstack/ironic
+
+  - name: "MinIO"
+    slug: minio
+    vendor: minio
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "An S3-compatible object store."
+    website: https://www.min.io
+    identifiers:
+      - cpe: "cpe:2.3:a:minio:minio"
+      - cve-name: { vendor: "minio", product: "minio" }
+      - package: { ecosystem: Go, name: "github.com/minio/minio" }
+      - github-repo: minio/minio
+
+  - name: "Ceph"
+    slug: ceph
+    vendor: ceph
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "A distributed storage system."
+    website: https://ceph.io
+    identifiers:
+      - cpe: "cpe:2.3:a:ceph:ceph"
+      - cpe: "cpe:2.3:a:linuxfoundation:ceph"
+      - cpe: "cpe:2.3:a:redhat:ceph"
+      - cve-name: { vendor: "ceph", product: "ceph" }
+      - github-repo: ceph/ceph
+
+  - name: "Proxmox Virtual Environment"
+    slug: proxmox-ve
+    vendor: proxmox
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "A virtualisation platform for virtual machines and containers."
+    website: https://www.proxmox.com/en/proxmox-virtual-environment
+    identifiers:
+      - cpe: "cpe:2.3:a:proxmox:virtual_environment"
+      - cve-name:
+          { vendor: "Proxmox Server Solutions GmbH", product: "Proxmox Virtual Environment (VE)" }
+      - cve-name: { vendor: "proxmox", product: "virtual_environment" }
+
+  - name: "AWS CLI"
+    slug: aws-cli
+    vendor: amazon
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The command line for Amazon Web Services."
+    website: https://aws.amazon.com/cli/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:aws_command_line_interface"
+      - cve-name: { vendor: "AWS", product: "aws-cli" }
+      - package: { ecosystem: PyPI, name: "awscli" }
+      - github-repo: aws/aws-cli
+
+  - name: "AWS Cloud Development Kit"
+    slug: aws-cdk
+    vendor: amazon
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Defines AWS infrastructure in code."
+    website: https://aws.amazon.com/cdk/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:aws_cloud_development_kit"
+      - cve-name: { vendor: "AWS", product: "AWS CDK" }
+      - cve-name: { vendor: "AWS", product: "AWS Cloud Development Kit library" }
+      - cve-name: { vendor: "AWS", product: "Cloud Development Kit Command Line Interface" }
+      - package: { ecosystem: npm, name: "aws-cdk" }
+      - package: { ecosystem: npm, name: "aws-cdk-lib" }
+      - github-repo: aws/aws-cdk
+
+  - name: "AWS SAM CLI"
+    slug: aws-sam-cli
+    vendor: amazon
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Builds and tests serverless AWS applications."
+    website: https://aws.amazon.com/serverless/sam/
+    identifiers:
+      - package: { ecosystem: PyPI, name: "aws-sam-cli" }
+      - github-repo: aws/aws-sam-cli
+
+  - name: "Amazon OpenSearch Service"
+    slug: amazon-opensearch-service
+    vendor: amazon
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "AWS's managed OpenSearch."
+    website: https://aws.amazon.com/opensearch-service/
+    identifiers:
+      - cpe: "cpe:2.3:a:aws:amazon_opensearch_service"
+      - cve-name: { vendor: "AWS", product: "Amazon OpenSearch Service" }
+      - cve-name: { vendor: "Amazon", product: "Amazon OpenSearch Service" }
+
+  - name: "Azure Kubernetes Service"
+    slug: azure-kubernetes-service
+    vendor: microsoft
+    categories: ["Containers & Orchestration"]
+    description: "Microsoft's managed Kubernetes."
+    website: https://azure.microsoft.com/products/kubernetes-service
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_kubernetes_service"
+      - cve-name: { vendor: "Microsoft", product: "Azure Kubernetes Service" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Azure Kubernetes Service" }
+
+  - name: "Azure CLI"
+    slug: azure-cli
+    vendor: microsoft
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "The command line for Microsoft Azure."
+    website: https://learn.microsoft.com/cli/azure/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_cli"
+      - cpe: "cpe:2.3:a:microsoft:azure_command-line_interface"
+      - cve-name: { vendor: "Microsoft", product: "Azure CLI" }
+      - package: { ecosystem: PyPI, name: "azure-cli" }
+      - github-repo: Azure/azure-cli
+
+  - name: "Azure DevOps Server"
+    slug: azure-devops-server
+    vendor: microsoft
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Self-hosted source control and pipelines."
+    website: https://azure.microsoft.com/products/devops/server
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_devops_server"
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2019" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2019 Update 1" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2019 Update 1.1" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2019.0.1" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2020" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2020.0.1" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2020.0.2" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2020.1.2" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2022" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2022.0.1" }
+      - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2025" }
+
+  - name: "Azure API Management"
+    slug: azure-api-management
+    vendor: microsoft
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Microsoft's API gateway service."
+    website: https://azure.microsoft.com/products/api-management
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_api_management"
+      - cve-name: { vendor: "Microsoft", product: "Azure API Management (APIM)" }
+
+  - name: "Google Kubernetes Engine"
+    slug: google-kubernetes-engine
+    vendor: google
+    categories: ["Containers & Orchestration"]
+    description: "Google's managed Kubernetes."
+    website: https://cloud.google.com/kubernetes-engine
+    identifiers:
+      - cpe: "cpe:2.3:a:google:kubernetes_engine"
+
+  - name: "VMware ESXi"
+    slug: vmware-esxi
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "A bare-metal hypervisor."
+    website: https://www.vmware.com/products/cloud-infrastructure/vsphere
+    identifiers:
+      - cpe: "cpe:2.3:o:vmware:esxi"
+      - cve-name: { vendor: "VMware", product: "ESX" }
+      - cve-name: { vendor: "VMware", product: "ESXi" }
+      - cve-name: { vendor: "VMware", product: "VMware ESX" }
+      - cve-name: { vendor: "VMware", product: "VMware ESXi" }
+
+  - name: "VMware vCenter Server"
+    slug: vmware-vcenter
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Central management for vSphere."
+    website: https://www.vmware.com/products/cloud-infrastructure/vsphere
+    identifiers:
+      - cpe: "cpe:2.3:a:broadcom:vmware_center_server"
+      - cpe: "cpe:2.3:a:vmware:vcenter_server"
+      - cve-name: { vendor: "VMware", product: "VMware vCenter" }
+      - cve-name: { vendor: "VMware", product: "VMware vCenter Server" }
+      - cve-name: { vendor: "VMware", product: "vCenter" }
+      - cve-name: { vendor: "VMware", product: "vCenter Server" }
+
+  - name: "VMware Cloud Foundation"
+    slug: vmware-cloud-foundation
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "VMware's private cloud platform."
+    website: https://www.vmware.com/products/cloud-infrastructure/vmware-cloud-foundation
+    identifiers:
+      - cpe: "cpe:2.3:a:broadcom:vmware_cloud_foundation"
+      - cpe: "cpe:2.3:a:vmware:cloud_foundation"
+      - cve-name: { vendor: "VMware", product: "Cloud Foundation" }
+      - cve-name: { vendor: "VMware", product: "VMware Cloud Foundation" }
+
+  - name: "VMware Workstation"
+    slug: vmware-workstation
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Desktop virtualisation for Windows and Linux."
+    website: https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion
+    identifiers:
+      - cpe: "cpe:2.3:a:vmware:vmware_workstation"
+      - cpe: "cpe:2.3:a:vmware:workstation"
+      - cpe: "cpe:2.3:a:vmware:workstation_pro"
+      - cve-name: { vendor: "VMware", product: "VMware Workstation" }
+      - cve-name: { vendor: "VMware", product: "Workstation" }
+
+  - name: "VMware Fusion"
+    slug: vmware-fusion
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Desktop virtualisation for macOS."
+    website: https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion
+    identifiers:
+      - cpe: "cpe:2.3:a:vmware:fusion"
+      - cve-name: { vendor: "VMware", product: "Fusion" }
+      - cve-name: { vendor: "VMware", product: "VMware Fusion" }
+
+  - name: "VMware Tools"
+    slug: vmware-tools
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Guest utilities for VMware virtual machines."
+    website: https://www.vmware.com/products/cloud-infrastructure/vsphere
+    identifiers:
+      - cpe: "cpe:2.3:a:vmware:tools"
+      - cve-name: { vendor: "VMware", product: "Tools" }
+      - cve-name: { vendor: "VMware", product: "VMware Tools" }
+
+  - name: "VMware NSX"
+    slug: vmware-nsx
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Network virtualisation and security."
+    website: https://www.vmware.com/products/cloud-infrastructure/nsx
+    identifiers:
+      - cpe: "cpe:2.3:a:vmware:nsx"
+      - cpe: "cpe:2.3:a:vmware:nsx-t"
+      - cpe: "cpe:2.3:a:vmware:nsx_data_center"
+      - cve-name: { vendor: "VMware", product: "VMware NSX" }
+      - cve-name: { vendor: "vmware", product: "nsx" }
+      - cve-name: { vendor: "vmware", product: "nsx-t" }
+
+  - name: "VMware Aria Operations"
+    slug: vmware-aria-operations
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "Operations monitoring for VMware estates."
+    website: https://www.vmware.com/products/cloud-infrastructure/vcf-operations
+    identifiers:
+      - cpe: "cpe:2.3:a:vmware:aria_operations"
+      - cpe: "cpe:2.3:a:vmware:vrealize_operations"
+      - cve-name: { vendor: "VMware", product: "VMware Aria Operations" }
+
+  - name: "VMware Avi Load Balancer"
+    slug: vmware-avi-load-balancer
+    vendor: broadcom
+    categories: ["Cloud Infrastructure & DevOps"]
+    description: "A software load balancer."
+    website: https://www.vmware.com/products/cloud-infrastructure/avi-load-balancer
+    identifiers:
+      - cve-name: { vendor: "VMware", product: "Avi Load Balancer" }
+      - cve-name: { vendor: "VMware", product: "VMware Avi Load Balancer" }

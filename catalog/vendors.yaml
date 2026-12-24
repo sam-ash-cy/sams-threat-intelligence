@@ -1,6 +1,22 @@
 # Vendors of every domain file (ADR-0060, ADR-0061), in slug order. PHP's and the CMS
 # vendors are in starter.yaml. Load after taxonomy.yaml and before the domain files.
 vendors:
+  - name: "ABB"
+    slug: abb
+    description: "Maker of industrial automation and electrification equipment."
+    website: https://global.abb
+    security-url: https://global.abb/group/en/technology/cyber-security/alerts-and-notifications
+    cpe-vendors: [abb]
+    cve-vendors: ["ABB"]
+
+  - name: "Acronis"
+    slug: acronis
+    description: "Maker of backup and endpoint protection software."
+    website: https://www.acronis.com
+    security-url: https://security-advisory.acronis.com
+    cpe-vendors: [acronis]
+    cve-vendors: ["Acronis"]
+
   - name: "Adobe"
     slug: adobe
     description: "Maker of Acrobat, Photoshop and other creative software."
@@ -8,6 +24,13 @@ vendors:
     security-url: https://helpx.adobe.com/security.html
     cpe-vendors: [adobe]
     cve-vendors: ["Adobe"]
+
+  - name: "Advantech"
+    slug: advantech
+    description: "Maker of industrial computers and automation software."
+    website: https://www.advantech.com
+    cpe-vendors: [advantech]
+    cve-vendors: ["Advantech"]
 
   - name: "Alpine Linux"
     slug: alpine-linux
@@ -46,6 +69,13 @@ vendors:
     cpe-vendors: [apple]
     cve-vendors: ["Apple"]
 
+  - name: "Aqua Security"
+    slug: aqua-security
+    description: "Cloud security company that develops Trivy."
+    website: https://www.aquasec.com
+    cpe-vendors: [aquasec]
+    cve-vendors: ["aquasec", "aquasecurity"]
+
   - name: "Arch Linux"
     slug: arch-linux
     description: "The community that builds Arch Linux."
@@ -53,12 +83,102 @@ vendors:
     security-url: https://security.archlinux.org
     cpe-vendors: [archlinux]
 
+  - name: "Argo Project"
+    slug: argo
+    description: "The project behind Argo CD and Argo Workflows."
+    website: https://argoproj.github.io
+    cpe-vendors: [argoproj]
+    cve-vendors: ["argoproj"]
+
+  - name: "Arista Networks"
+    slug: arista
+    description: "Maker of data centre switches and the EOS operating system."
+    website: https://www.arista.com
+    security-url: https://www.arista.com/en/support/advisories-notices
+    cpe-vendors: [arista, arista_networks]
+    cve-vendors: ["Arista Networks"]
+
+  - name: "Array Networks"
+    slug: array-networks
+    description: "Maker of application delivery and VPN appliances."
+    website: https://arraynetworks.com
+    cpe-vendors: [arraynetworks]
+    cve-vendors: ["Array Networks", "arraynetworks"]
+
+  - name: "ASUS"
+    slug: asus
+    description: "Maker of computers, motherboards and routers."
+    website: https://www.asus.com
+    security-url: https://www.asus.com/content/asus-product-security-advisory/
+    cpe-vendors: [asus]
+    cve-vendors: ["ASUS"]
+
+  - name: "Authelia"
+    slug: authelia
+    description: "The project behind the Authelia authentication server."
+    website: https://www.authelia.com
+    cpe-vendors: [authelia]
+    cve-vendors: ["authelia"]
+
+  - name: "Authentik Security"
+    slug: authentik
+    description: "The company behind the authentik identity provider."
+    website: https://goauthentik.io
+    cpe-vendors: [goauthentik]
+    cve-vendors: ["goauthentik"]
+
+  - name: "Axis Communications"
+    slug: axis
+    description: "Maker of network cameras and video software."
+    website: https://www.axis.com
+    security-url: https://www.axis.com/support/cybersecurity/vulnerability-management
+    cpe-vendors: [axis, axis_communications_ab]
+    cve-vendors: ["Axis Communications AB", "axis"]
+
+  - name: "Barracuda Networks"
+    slug: barracuda
+    description: "Maker of email and network security products."
+    website: https://www.barracuda.com
+    cpe-vendors: [barracuda]
+    cve-vendors: ["Barracuda Networks", "Barracuda Networks Inc."]
+
+  - name: "BeyondTrust"
+    slug: beyondtrust
+    description: "Maker of privileged access and remote support software."
+    website: https://www.beyondtrust.com
+    security-url: https://www.beyondtrust.com/trust-center/security-advisories
+    cpe-vendors: [beyondtrust]
+    cve-vendors: ["BeyondTrust"]
+
+  - name: "Bitdefender"
+    slug: bitdefender
+    description: "Maker of antivirus and endpoint security software."
+    website: https://www.bitdefender.com
+    security-url: https://www.bitdefender.com/support/security-advisories/
+    cpe-vendors: [bitdefender]
+    cve-vendors: ["BItdefender"]
+
+  - name: "Bitwarden"
+    slug: bitwarden
+    description: "Maker of the Bitwarden password manager."
+    website: https://bitwarden.com
+    cpe-vendors: [bitwarden]
+    cve-vendors: ["bitwarden"]
+
   - name: "Brave Software"
     slug: brave
     description: "Maker of the Brave browser."
     website: https://brave.com
     cpe-vendors: [brave]
     cve-vendors: ["Brave"]
+
+  - name: "Broadcom"
+    slug: broadcom
+    description: "Chip and software company that owns VMware."
+    website: https://www.broadcom.com
+    security-url: https://support.broadcom.com/web/ecx/security-advisory
+    cpe-vendors: [broadcom, vmware]
+    cve-vendors: ["VMware"]
 
   - name: "Caddy project"
     slug: caddy
@@ -74,6 +194,51 @@ vendors:
     security-url: https://ubuntu.com/security
     cpe-vendors: [canonical]
     cve-vendors: ["Canonical"]
+
+  - name: "Ceph"
+    slug: ceph
+    description: "The project behind the Ceph distributed storage system."
+    website: https://ceph.io
+    cpe-vendors: [ceph]
+    cve-vendors: ["ceph"]
+
+  - name: "Check Point"
+    slug: checkpoint
+    description: "Maker of firewalls and security management software."
+    website: https://www.checkpoint.com
+    security-url: https://advisories.checkpoint.com
+    cpe-vendors: [checkpoint]
+    cve-vendors: ["checkpoint"]
+
+  - name: "Cilium"
+    slug: cilium
+    description: "The project behind the Cilium container networking layer."
+    website: https://cilium.io
+    cpe-vendors: [cilium]
+    cve-vendors: ["cilium"]
+
+  - name: "Cisco"
+    slug: cisco
+    description: "Maker of networking, security and collaboration products."
+    website: https://www.cisco.com
+    security-url: https://sec.cloudapps.cisco.com/security/center/publicationListing.x
+    cpe-vendors: [cisco, clamav, snort]
+    cve-vendors: ["Cisco", "ClamAV"]
+
+  - name: "Citrix"
+    slug: citrix
+    description: "Maker of NetScaler and virtual desktop software."
+    website: https://www.citrix.com
+    security-url: https://support.citrix.com/securitybulletins
+    cpe-vendors: [citrix, netscaler]
+    cve-vendors: ["Citrix", "Cloud Software Group", "NetScaler"]
+
+  - name: "Cleo"
+    slug: cleo
+    description: "Maker of managed file transfer software."
+    website: https://www.cleo.com
+    cpe-vendors: [cleo]
+    cve-vendors: ["Cleo"]
 
   - name: "ClickHouse"
     slug: clickhouse
@@ -93,6 +258,34 @@ vendors:
     description: "Maker of CockroachDB."
     website: https://www.cockroachlabs.com
 
+  - name: "CODESYS"
+    slug: codesys
+    description: "Maker of the CODESYS industrial controller software."
+    website: https://www.codesys.com
+    cpe-vendors: [codesys]
+    cve-vendors: ["CODESYS"]
+
+  - name: "Commvault"
+    slug: commvault
+    description: "Maker of backup and data protection software."
+    website: https://www.commvault.com
+    cpe-vendors: [commvault]
+    cve-vendors: ["Commvault"]
+
+  - name: "ConnectWise"
+    slug: connectwise
+    description: "Maker of remote management software for IT providers."
+    website: https://www.connectwise.com
+    security-url: https://www.connectwise.com/company/trust/security-bulletins
+    cpe-vendors: [connectwise]
+    cve-vendors: ["ConnectWise"]
+
+  - name: "containerd"
+    slug: containerd
+    description: "The project behind the containerd container runtime."
+    website: https://containerd.io
+    cve-vendors: ["containerd"]
+
   - name: "Couchbase"
     slug: couchbase
     description: "Maker of Couchbase Server."
@@ -100,6 +293,34 @@ vendors:
     security-url: https://www.couchbase.com/alerts/
     cpe-vendors: [couchbase]
     cve-vendors: ["couchbase"]
+
+  - name: "CrowdStrike"
+    slug: crowdstrike
+    description: "Maker of the Falcon endpoint security platform."
+    website: https://www.crowdstrike.com
+    cpe-vendors: [crowdstrike]
+    cve-vendors: ["CrowdStrike"]
+
+  - name: "CrushFTP"
+    slug: crushftp
+    description: "Maker of the CrushFTP file transfer server."
+    website: https://www.crushftp.com
+    cpe-vendors: [crushftp]
+    cve-vendors: ["CrushFTP"]
+
+  - name: "CyberArk"
+    slug: cyberark
+    description: "Maker of privileged access management software."
+    website: https://www.cyberark.com
+    cpe-vendors: [cyberark]
+    cve-vendors: ["CyberArk"]
+
+  - name: "Dahua Technology"
+    slug: dahua
+    description: "Maker of cameras and video recorders."
+    website: https://www.dahuasecurity.com
+    cpe-vendors: [dahuasecurity]
+    cve-vendors: ["Dahua", "Dahua Technology", "dahuasecurity"]
 
   - name: "Dart project"
     slug: dart
@@ -114,6 +335,28 @@ vendors:
     security-url: https://www.debian.org/security/
     cpe-vendors: [debian]
 
+  - name: "Delinea"
+    slug: delinea
+    description: "Maker of privileged access management software."
+    website: https://delinea.com
+    cpe-vendors: [delinea, thycotic]
+    cve-vendors: ["Delinea"]
+
+  - name: "Dell"
+    slug: dell
+    description: "Maker of computers, servers and storage."
+    website: https://www.dell.com
+    security-url: https://www.dell.com/support/security/
+    cpe-vendors: [dell]
+    cve-vendors: ["Dell"]
+
+  - name: "Delta Electronics"
+    slug: delta-electronics
+    description: "Maker of power and industrial automation products."
+    website: https://www.deltaww.com
+    cpe-vendors: [delta_electronics, deltaww]
+    cve-vendors: ["Delta Electronics", "delta_electronics"]
+
   - name: "Deno Land"
     slug: deno-land
     description: "Company behind the Deno JavaScript runtime."
@@ -127,6 +370,27 @@ vendors:
     website: https://discord.com
     cpe-vendors: [discord]
 
+  - name: "D-Link"
+    slug: dlink
+    description: "Maker of routers, access points, storage and cameras."
+    website: https://www.dlink.com
+    cpe-vendors: [dlink]
+    cve-vendors: ["D-Link", "dlink"]
+
+  - name: "dnsmasq"
+    slug: dnsmasq
+    description: "The project behind the dnsmasq DNS and DHCP server."
+    website: https://thekelleys.org.uk/dnsmasq/doc.html
+    cpe-vendors: [thekelleys]
+    cve-vendors: ["dnsmasq", "thekelleys"]
+
+  - name: "Docker"
+    slug: docker
+    description: "Maker of Docker container tools."
+    website: https://www.docker.com
+    cpe-vendors: [docker, mobyproject]
+    cve-vendors: ["Docker", "moby"]
+
   - name: "The Document Foundation"
     slug: document-foundation
     description: "Foundation behind LibreOffice."
@@ -134,6 +398,13 @@ vendors:
     security-url: https://www.libreoffice.org/about-us/security/
     cpe-vendors: [libreoffice]
     cve-vendors: ["The Document Foundation"]
+
+  - name: "DrayTek"
+    slug: draytek
+    description: "Maker of Vigor routers and network equipment."
+    website: https://www.draytek.com
+    cpe-vendors: [draytek]
+    cve-vendors: ["DrayTek"]
 
   - name: "DuckDB Foundation"
     slug: duckdb
@@ -178,6 +449,13 @@ vendors:
     cpe-vendors: [erlang]
     cve-vendors: ["erlang"]
 
+  - name: "ESET"
+    slug: eset
+    description: "Maker of antivirus and endpoint security software."
+    website: https://www.eset.com
+    cpe-vendors: [eset]
+    cve-vendors: ["ESET, spol. s r.o."]
+
   - name: "etcd project"
     slug: etcd
     description: "The project that develops the etcd key-value store."
@@ -205,6 +483,28 @@ vendors:
     description: "The project that develops FileZilla."
     website: https://filezilla-project.org
     cpe-vendors: [filezilla-project]
+
+  - name: "Flux"
+    slug: fluxcd
+    description: "The project behind the Flux GitOps tool."
+    website: https://fluxcd.io
+    cpe-vendors: [fluxcd]
+    cve-vendors: ["fluxcd"]
+
+  - name: "Fortinet"
+    slug: fortinet
+    description: "Maker of FortiGate firewalls and other security products."
+    website: https://www.fortinet.com
+    security-url: https://www.fortiguard.com/psirt
+    cpe-vendors: [fortinet]
+    cve-vendors: ["Fortinet"]
+
+  - name: "Fortra"
+    slug: fortra
+    description: "Maker of security and file transfer software."
+    website: https://www.fortra.com
+    cpe-vendors: [fortra]
+    cve-vendors: ["Fortra"]
 
   - name: "Foxit"
     slug: foxit
@@ -259,6 +559,20 @@ vendors:
     cpe-vendors: [google]
     cve-vendors: ["Google"]
 
+  - name: "Graylog"
+    slug: graylog
+    description: "Maker of the Graylog log management platform."
+    website: https://graylog.org
+    cpe-vendors: [graylog]
+    cve-vendors: ["Graylog2"]
+
+  - name: "Greenbone"
+    slug: greenbone
+    description: "The company behind the OpenVAS vulnerability scanner."
+    website: https://www.greenbone.net
+    cpe-vendors: [greenbone, openvas]
+    cve-vendors: ["greenbone"]
+
   - name: "Gunicorn project"
     slug: gunicorn
     description: "The project that develops the Gunicorn application server."
@@ -272,10 +586,51 @@ vendors:
     cpe-vendors: [haproxy]
     cve-vendors: ["HAProxy"]
 
+  - name: "Harbor"
+    slug: harbor
+    description: "The project behind the Harbor container registry."
+    website: https://goharbor.io
+    cve-vendors: ["Harbor", "goharbor"]
+
+  - name: "HashiCorp"
+    slug: hashicorp
+    description: "Maker of Vault, Consul and Terraform."
+    website: https://www.hashicorp.com
+    cpe-vendors: [hashicorp]
+    cve-vendors: ["HashiCorp"]
+
   - name: "Haskell project"
     slug: haskell
     description: "The community behind the Glasgow Haskell Compiler."
     website: https://www.haskell.org
+
+  - name: "Helm"
+    slug: helm
+    description: "The project behind the Helm package manager for Kubernetes."
+    website: https://helm.sh
+    cpe-vendors: [helm]
+    cve-vendors: ["helm"]
+
+  - name: "Hikvision"
+    slug: hikvision
+    description: "Maker of cameras and video recorders."
+    website: https://www.hikvision.com
+    cpe-vendors: [hikvision]
+    cve-vendors: ["Hikvision"]
+
+  - name: "Honeywell"
+    slug: honeywell
+    description: "Maker of industrial control and building systems."
+    website: https://www.honeywell.com
+    cpe-vendors: [honeywell]
+    cve-vendors: ["Honeywell"]
+
+  - name: "Hewlett Packard Enterprise"
+    slug: hpe
+    description: "Maker of servers, storage and Aruba network equipment."
+    website: https://www.hpe.com
+    cpe-vendors: [arubanetworks, hpe]
+    cve-vendors: ["Hewlett Packard Enterprise", "Hewlett Packard Enterprise (HPE)", "arubanetworks"]
 
   - name: "IBM"
     slug: ibm
@@ -291,6 +646,13 @@ vendors:
     website: https://illumos.org
     cpe-vendors: [illumos]
 
+  - name: "Inductive Automation"
+    slug: inductive-automation
+    description: "Maker of the Ignition industrial platform."
+    website: https://inductiveautomation.com
+    cpe-vendors: [inductiveautomation]
+    cve-vendors: ["Inductive Automation", "inductiveautomation"]
+
   - name: "InfluxData"
     slug: influxdata
     description: "Maker of InfluxDB."
@@ -302,6 +664,27 @@ vendors:
     description: "The project that develops the Inkscape vector editor."
     website: https://inkscape.org
     cpe-vendors: [inkscape]
+
+  - name: "Internet Systems Consortium"
+    slug: isc
+    description: "Maintainer of BIND 9 and Kea."
+    website: https://www.isc.org
+    cpe-vendors: [isc]
+    cve-vendors: ["ISC"]
+
+  - name: "Istio"
+    slug: istio
+    description: "The project behind the Istio service mesh."
+    website: https://istio.io
+    cpe-vendors: [istio]
+    cve-vendors: ["istio"]
+
+  - name: "Ivanti"
+    slug: ivanti
+    description: "Maker of VPN and device management software."
+    website: https://www.ivanti.com
+    cpe-vendors: [ivanti, mobileiron, pulsesecure]
+    cve-vendors: ["Ivanti"]
 
   - name: "JetBrains"
     slug: jetbrains
@@ -317,11 +700,25 @@ vendors:
     website: https://julialang.org
     cpe-vendors: [julialang]
 
+  - name: "Juniper Networks"
+    slug: juniper
+    description: "Maker of routers, switches, firewalls and Junos OS."
+    website: https://www.juniper.net
+    cpe-vendors: [juniper, juniper_networks]
+    cve-vendors: ["Juniper Networks", "Juniper Networks, Inc.", "juniper"]
+
   - name: "KeePass project"
     slug: keepass
     description: "The project that develops KeePass Password Safe."
     website: https://keepass.info
     cpe-vendors: [keepass]
+
+  - name: "Kubernetes"
+    slug: kubernetes
+    description: "The project behind the Kubernetes container orchestrator."
+    website: https://kubernetes.io
+    cpe-vendors: [kubernetes]
+    cve-vendors: ["Kubernetes"]
 
   - name: "lighttpd project"
     slug: lighttpd
@@ -329,6 +726,13 @@ vendors:
     website: https://www.lighttpd.net
     cpe-vendors: [lighttpd]
     cve-vendors: ["lighttpd"]
+
+  - name: "Linksys"
+    slug: linksys
+    description: "Maker of home routers and network equipment."
+    website: https://www.linksys.com
+    cpe-vendors: [linksys]
+    cve-vendors: ["Linksys"]
 
   - name: "Linux kernel project"
     slug: linux-kernel
@@ -349,6 +753,13 @@ vendors:
     description: "The team at PUC-Rio that develops Lua."
     website: https://www.lua.org
     cpe-vendors: [lua]
+
+  - name: "Malwarebytes"
+    slug: malwarebytes
+    description: "Maker of anti-malware software."
+    website: https://www.malwarebytes.com
+    cpe-vendors: [malwarebytes]
+    cve-vendors: ["Malwarebytes"]
 
   - name: "MariaDB"
     slug: mariadb
@@ -373,6 +784,47 @@ vendors:
     cpe-vendors: [microsoft]
     cve-vendors: ["Microsoft"]
 
+  - name: "MikroTik"
+    slug: mikrotik
+    description: "Maker of routers and the RouterOS operating system."
+    website: https://mikrotik.com
+    security-url: https://mikrotik.com/supportsec
+    cpe-vendors: [mikrotik]
+    cve-vendors: ["MikroTik"]
+
+  - name: "MinIO"
+    slug: minio
+    description: "Maker of the MinIO object storage server."
+    website: https://www.min.io
+    cpe-vendors: [minio]
+    cve-vendors: ["minio"]
+
+  - name: "MISP Project"
+    slug: misp
+    description: "The project behind the MISP threat intelligence platform."
+    website: https://www.misp-project.org
+    cpe-vendors: [misp]
+    cve-vendors: ["MISP"]
+
+  - name: "Mitel"
+    slug: mitel
+    description: "Maker of business phone and collaboration systems."
+    website: https://www.mitel.com
+    cpe-vendors: [mitel]
+    cve-vendors: ["Mitel"]
+
+  - name: "Mitsubishi Electric"
+    slug: mitsubishi-electric
+    description: "Maker of industrial automation equipment."
+    website: https://www.mitsubishielectric.com
+    cpe-vendors: [iconics, mitsubishielectric]
+    cve-vendors:
+      [
+        "Mitsubishi Electric Corporation",
+        "Mitsubishi Electric Iconics Digital Solutions",
+        "iconics",
+      ]
+
   - name: "MongoDB"
     slug: mongodb
     description: "Maker of the MongoDB database."
@@ -381,6 +833,13 @@ vendors:
     cpe-vendors: [mongodb]
     cve-vendors: ["MongoDB", "MongoDB Inc"]
 
+  - name: "Moxa"
+    slug: moxa
+    description: "Maker of industrial networking equipment."
+    website: https://www.moxa.com
+    cpe-vendors: [moxa]
+    cve-vendors: ["Moxa"]
+
   - name: "Mozilla"
     slug: mozilla
     description: "Organisation behind Firefox and Thunderbird."
@@ -388,6 +847,13 @@ vendors:
     security-url: https://www.mozilla.org/en-US/security/
     cpe-vendors: [mozilla]
     cve-vendors: ["Mozilla"]
+
+  - name: "Nagios"
+    slug: nagios
+    description: "Maker of Nagios monitoring software."
+    website: https://www.nagios.com
+    cpe-vendors: [nagios]
+    cve-vendors: ["Nagios"]
 
   - name: "Neo4j"
     slug: neo4j
@@ -403,6 +869,27 @@ vendors:
     cpe-vendors: [netbsd]
     cve-vendors: ["The NetBSD Foundation"]
 
+  - name: "Netgate"
+    slug: netgate
+    description: "The company behind the pfSense firewall."
+    website: https://www.netgate.com
+    cpe-vendors: [netgate, pfsense]
+    cve-vendors: ["Netgate", "pfSense"]
+
+  - name: "NETGEAR"
+    slug: netgear
+    description: "Maker of home and business network equipment."
+    website: https://www.netgear.com
+    cpe-vendors: [netgear]
+    cve-vendors: ["NETGEAR"]
+
+  - name: "NLnet Labs"
+    slug: nlnet-labs
+    description: "Maker of the Unbound and NSD DNS servers."
+    website: https://nlnetlabs.nl
+    cpe-vendors: [nlnetlabs]
+    cve-vendors: ["nlnetlabs"]
+
   - name: "Notepad++ project"
     slug: notepad-plus-plus
     description: "The project that develops Notepad++."
@@ -415,6 +902,34 @@ vendors:
     description: "The project that develops OBS Studio."
     website: https://obsproject.com
 
+  - name: "Open Information Security Foundation"
+    slug: oisf
+    description: "The foundation that develops Suricata."
+    website: https://oisf.net
+    cpe-vendors: [oisf, suricata-ids]
+    cve-vendors: ["OISF"]
+
+  - name: "Okta"
+    slug: okta
+    description: "Maker of identity and access management services."
+    website: https://www.okta.com
+    cpe-vendors: [okta]
+    cve-vendors: ["Okta"]
+
+  - name: "OMRON"
+    slug: omron
+    description: "Maker of industrial automation equipment."
+    website: https://www.omron.com
+    cpe-vendors: [omron]
+    cve-vendors: ["OMRON"]
+
+  - name: "Open Policy Agent"
+    slug: open-policy-agent
+    description: "The project behind the Open Policy Agent policy engine."
+    website: https://www.openpolicyagent.org
+    cpe-vendors: [openpolicyagent]
+    cve-vendors: ["open-policy-agent"]
+
   - name: "OpenBSD project"
     slug: openbsd
     description: "The project that builds OpenBSD."
@@ -423,12 +938,32 @@ vendors:
     cpe-vendors: [openbsd]
     cve-vendors: ["OpenBSD"]
 
+  - name: "Open Container Initiative"
+    slug: opencontainers
+    description: "The project that maintains runc and container standards."
+    website: https://opencontainers.org
+    cve-vendors: ["opencontainers"]
+
+  - name: "OpenCTI Platform"
+    slug: opencti
+    description: "The project behind the OpenCTI threat intelligence platform."
+    website: https://filigran.io
+    cpe-vendors: [opencti-platform]
+    cve-vendors: ["OpenCTI-Platform"]
+
   - name: "OpenJS Foundation"
     slug: openjs-foundation
     description: "Foundation that hosts Node.js and other JavaScript projects."
     website: https://openjsf.org
     cpe-vendors: [nodejs]
     cve-vendors: ["nodejs"]
+
+  - name: "OpenPLC"
+    slug: openplc
+    description: "The project behind the OpenPLC programmable controller runtime."
+    website: https://autonomylogic.com
+    cpe-vendors: [openplcproject]
+    cve-vendors: ["OpenPLC", "OpenPLC_V3", "openplcproject", "thiagoralves"]
 
   - name: "OpenResty"
     slug: openresty
@@ -441,11 +976,40 @@ vendors:
     description: "The project that develops OpenSearch."
     website: https://opensearch.org
 
+  - name: "OpenStack"
+    slug: openstack
+    description: "The project behind the OpenStack cloud platform."
+    website: https://www.openstack.org
+    security-url: https://security.openstack.org
+    cpe-vendors: [openstack]
+    cve-vendors: ["OpenStack"]
+
+  - name: "OpenVPN"
+    slug: openvpn
+    description: "Maker of OpenVPN software."
+    website: https://openvpn.net
+    cpe-vendors: [openvpn]
+    cve-vendors: ["OpenVPN"]
+
+  - name: "OpenWrt"
+    slug: openwrt
+    description: "The project behind the OpenWrt router operating system."
+    website: https://openwrt.org
+    cpe-vendors: [openwrt]
+    cve-vendors: ["openwrt"]
+
   - name: "Opera"
     slug: opera
     description: "Maker of the Opera browser."
     website: https://www.opera.com
     cpe-vendors: [opera]
+
+  - name: "OPNsense"
+    slug: opnsense
+    description: "The project behind the OPNsense firewall."
+    website: https://opnsense.org
+    cpe-vendors: [opnsense]
+    cve-vendors: ["Deciso", "OPNsense"]
 
   - name: "Oracle"
     slug: oracle
@@ -460,6 +1024,28 @@ vendors:
     description: "Company behind the Bun JavaScript runtime."
     website: https://bun.sh
 
+  - name: "OWASP"
+    slug: owasp
+    description: "Foundation that hosts open-source application security projects."
+    website: https://owasp.org
+    cpe-vendors: [owasp]
+    cve-vendors: ["OWASP", "owasp-modsecurity"]
+
+  - name: "Paessler"
+    slug: paessler
+    description: "Maker of PRTG Network Monitor."
+    website: https://www.paessler.com
+    cpe-vendors: [paessler]
+    cve-vendors: ["Paessler"]
+
+  - name: "Palo Alto Networks"
+    slug: palo-alto-networks
+    description: "Maker of firewalls and security software."
+    website: https://www.paloaltonetworks.com
+    security-url: https://security.paloaltonetworks.com
+    cpe-vendors: [palo_alto_networks, paloaltonetworks]
+    cve-vendors: ["Palo Alto", "Palo Alto Networks", "paloaltonetworks"]
+
   - name: "Percona"
     slug: percona
     description: "Maker of open-source database distributions and tools."
@@ -473,11 +1059,25 @@ vendors:
     cpe-vendors: [perl]
     cve-vendors: ["perl"]
 
+  - name: "Phoenix Contact"
+    slug: phoenix-contact
+    description: "Maker of industrial automation and connection technology."
+    website: https://www.phoenixcontact.com
+    cpe-vendors: [phoenix_contact, phoenixcontact]
+    cve-vendors: ["Phoenix Contact"]
+
   - name: "Phusion"
     slug: phusion
     description: "Maker of the Passenger application server."
     website: https://www.phusionpassenger.com
     cpe-vendors: [phusion]
+
+  - name: "Ping Identity"
+    slug: ping-identity
+    description: "Maker of identity and single sign-on software."
+    website: https://www.pingidentity.com
+    cpe-vendors: [ping_identity, pingidentity]
+    cve-vendors: ["Ping Identity", "pingidentity"]
 
   - name: "PingCAP"
     slug: pingcap
@@ -486,6 +1086,20 @@ vendors:
     cpe-vendors: [pingcap]
     cve-vendors: ["pingcap"]
 
+  - name: "Portainer"
+    slug: portainer
+    description: "Maker of the Portainer container management interface."
+    website: https://www.portainer.io
+    cpe-vendors: [portainer]
+    cve-vendors: ["Portainer"]
+
+  - name: "PortSwigger"
+    slug: portswigger
+    description: "Maker of the Burp Suite web security tools."
+    website: https://portswigger.net
+    cpe-vendors: [portswigger]
+    cve-vendors: ["PortSwigger"]
+
   - name: "PostgreSQL Global Development Group"
     slug: postgresql
     description: "The group that develops PostgreSQL."
@@ -493,6 +1107,41 @@ vendors:
     security-url: https://www.postgresql.org/support/security/
     cpe-vendors: [postgresql]
     cve-vendors: ["PostgreSQL"]
+
+  - name: "PowerDNS"
+    slug: powerdns
+    description: "Maker of PowerDNS servers and DNSdist."
+    website: https://www.powerdns.com
+    cpe-vendors: [powerdns]
+    cve-vendors: ["PowerDNS"]
+
+  - name: "Progress Software"
+    slug: progress
+    description: "Maker of MOVEit, WS_FTP and other business software."
+    website: https://www.progress.com
+    cpe-vendors: [kemptechnologies, progress]
+    cve-vendors: ["Progress Software", "Progress Software Corporation", "progress"]
+
+  - name: "ProjectDiscovery"
+    slug: projectdiscovery
+    description: "Maker of the Nuclei vulnerability scanner."
+    website: https://projectdiscovery.io
+    cpe-vendors: [projectdiscovery]
+    cve-vendors: ["projectdiscovery"]
+
+  - name: "Proxmox"
+    slug: proxmox
+    description: "Maker of Proxmox virtualisation software."
+    website: https://www.proxmox.com
+    cpe-vendors: [proxmox]
+    cve-vendors: ["Proxmox Server Solutions GmbH", "proxmox"]
+
+  - name: "PTC"
+    slug: ptc
+    description: "Maker of engineering and industrial connectivity software."
+    website: https://www.ptc.com
+    cpe-vendors: [ptc]
+    cve-vendors: ["PTC"]
 
   - name: "PuTTY project"
     slug: putty
@@ -509,12 +1158,27 @@ vendors:
     cpe-vendors: [python]
     cve-vendors: ["Python Software Foundation", "python"]
 
+  - name: "QNAP"
+    slug: qnap
+    description: "Maker of network storage devices."
+    website: https://www.qnap.com
+    security-url: https://www.qnap.com/en/security-advisories
+    cpe-vendors: [qnap, qnap_systems_inc.]
+    cve-vendors: ["QNAP Systems Inc.", "qnap"]
+
   - name: "R Project"
     slug: r-project
     description: "The project that develops the R language."
     website: https://www.r-project.org
     cpe-vendors: [r-project]
     cve-vendors: ["r_project"]
+
+  - name: "Rapid7"
+    slug: rapid7
+    description: "Maker of vulnerability management and testing tools."
+    website: https://www.rapid7.com
+    cpe-vendors: [rapid7]
+    cve-vendors: ["Rapid7"]
 
   - name: "RARLAB"
     slug: rarlab
@@ -537,6 +1201,20 @@ vendors:
     website: https://redis.io
     cpe-vendors: [redis, redislabs]
     cve-vendors: ["redis"]
+
+  - name: "Reolink"
+    slug: reolink
+    description: "Maker of security cameras."
+    website: https://reolink.com
+    cpe-vendors: [reolink]
+    cve-vendors: ["Reolink"]
+
+  - name: "Rockwell Automation"
+    slug: rockwell-automation
+    description: "Maker of industrial controllers and software."
+    website: https://www.rockwellautomation.com
+    cpe-vendors: [rockwellautomation]
+    cve-vendors: ["Rockwell Automation"]
 
   - name: "Ruby project"
     slug: ruby-community
@@ -567,6 +1245,13 @@ vendors:
     website: https://www.scala-lang.org
     cpe-vendors: [scala-lang]
 
+  - name: "Schneider Electric"
+    slug: schneider-electric
+    description: "Maker of energy management and industrial automation products."
+    website: https://www.se.com
+    cpe-vendors: [schneider-electric]
+    cve-vendors: ["Schneider Electric", "Schneider Electric SE"]
+
   - name: "7-Zip project"
     slug: seven-zip
     description: "The project that develops the 7-Zip archiver."
@@ -574,11 +1259,64 @@ vendors:
     cpe-vendors: [7-zip]
     cve-vendors: ["7-Zip"]
 
+  - name: "Siemens"
+    slug: siemens
+    description: "Maker of industrial automation equipment and engineering software."
+    website: https://www.siemens.com
+    security-url: https://www.siemens.com/cert
+    cpe-vendors: [siemens]
+    cve-vendors: ["Siemens"]
+
   - name: "Signal Foundation"
     slug: signal
     description: "Foundation behind the Signal messenger."
     website: https://signal.org
     cpe-vendors: [signal]
+
+  - name: "SimpleHelp"
+    slug: simplehelp
+    description: "Maker of SimpleHelp remote support software."
+    website: https://simple-help.com
+    cpe-vendors: [simple-help]
+    cve-vendors: ["Simplehelp"]
+
+  - name: "SolarWinds"
+    slug: solarwinds
+    description: "Maker of IT monitoring and management software."
+    website: https://www.solarwinds.com
+    security-url: https://www.solarwinds.com/trust-center/security-advisories
+    cpe-vendors: [solarwinds]
+    cve-vendors: ["SolarWinds"]
+
+  - name: "SonarSource"
+    slug: sonarsource
+    description: "Maker of the SonarQube code analysis platform."
+    website: https://www.sonarsource.com
+    cpe-vendors: [sonarsource]
+    cve-vendors: ["sonarsource"]
+
+  - name: "SonicWall"
+    slug: sonicwall
+    description: "Maker of firewalls and secure access appliances."
+    website: https://www.sonicwall.com
+    security-url: https://psirt.global.sonicwall.com
+    cpe-vendors: [sonicwall]
+    cve-vendors: ["SonicWall"]
+
+  - name: "Sophos"
+    slug: sophos
+    description: "Maker of firewalls and endpoint security software."
+    website: https://www.sophos.com
+    cpe-vendors: [sophos]
+    cve-vendors: ["Sophos"]
+
+  - name: "Splunk"
+    slug: splunk
+    description: "Maker of log analysis and security monitoring software."
+    website: https://www.splunk.com
+    security-url: https://advisory.splunk.com
+    cpe-vendors: [splunk]
+    cve-vendors: ["Splunk"]
 
   - name: "SQLite"
     slug: sqlite
@@ -594,12 +1332,27 @@ vendors:
     cpe-vendors: [squid-cache]
     cve-vendors: ["squid-cache"]
 
+  - name: "strongSwan"
+    slug: strongswan
+    description: "The project behind the strongSwan IPsec VPN."
+    website: https://strongswan.org
+    cpe-vendors: [strongswan]
+    cve-vendors: ["strongSwan"]
+
   - name: "SUSE"
     slug: suse
     description: "Maker of SUSE Linux Enterprise."
     website: https://www.suse.com
     security-url: https://www.suse.com/support/security/
     cpe-vendors: [opensuse, suse]
+
+  - name: "Synology"
+    slug: synology
+    description: "Maker of network storage devices and routers."
+    website: https://www.synology.com
+    security-url: https://www.synology.com/en-global/security/advisory
+    cpe-vendors: [synology]
+    cve-vendors: ["Synology"]
 
   - name: "TeamViewer"
     slug: teamviewer
@@ -616,6 +1369,21 @@ vendors:
     cpe-vendors: [telegram]
     cve-vendors: ["Telegram"]
 
+  - name: "Tenable"
+    slug: tenable
+    description: "Maker of Nessus and other vulnerability management tools."
+    website: https://www.tenable.com
+    security-url: https://www.tenable.com/security
+    cpe-vendors: [tenable]
+    cve-vendors: ["Tenable", "Tenable, Inc."]
+
+  - name: "Tenda"
+    slug: tenda
+    description: "Maker of home routers and network equipment."
+    website: https://www.tendacn.com
+    cpe-vendors: [tenda]
+    cve-vendors: ["Tenda"]
+
   - name: "Timescale"
     slug: timescale
     description: "Maker of the TimescaleDB extension."
@@ -629,12 +1397,54 @@ vendors:
     website: https://www.torproject.org
     cpe-vendors: [torproject]
 
+  - name: "TP-Link"
+    slug: tp-link
+    description: "Maker of routers and smart home devices."
+    website: https://www.tp-link.com
+    cpe-vendors: [tp-link, tp_link]
+    cve-vendors: ["TP-LINK", "TP-Link Systems Inc.", "tplink"]
+
   - name: "Traefik Labs"
     slug: traefik-labs
     description: "Maker of the Traefik proxy."
     website: https://traefik.io
     cpe-vendors: [traefik]
     cve-vendors: ["traefik"]
+
+  - name: "Trellix"
+    slug: trellix
+    description: "Security software company formed from McAfee Enterprise."
+    website: https://www.trellix.com
+    cpe-vendors: [mcafee, trellix]
+    cve-vendors: ["McAfee", "McAfee,LLC", "Trellix"]
+
+  - name: "Trend Micro"
+    slug: trend-micro
+    description: "Maker of endpoint and server security software."
+    website: https://www.trendmicro.com
+    cpe-vendors: [trend_micro_inc, trendmicro]
+    cve-vendors: ["Trend Micro", "Trend Micro, Inc."]
+
+  - name: "Tridium"
+    slug: tridium
+    description: "Maker of the Niagara building automation framework."
+    website: https://www.tridium.com
+    cpe-vendors: [tridium]
+    cve-vendors: ["Tridium"]
+
+  - name: "Ubiquiti"
+    slug: ubiquiti
+    description: "Maker of UniFi network equipment and software."
+    website: https://www.ui.com
+    cpe-vendors: [ubiquiti]
+    cve-vendors: ["Ubiquiti Inc"]
+
+  - name: "Unitronics"
+    slug: unitronics
+    description: "Maker of programmable controllers."
+    website: https://www.unitronicsplc.com
+    cpe-vendors: [unitronics]
+    cve-vendors: ["Unitronics"]
 
   - name: "Valkey project"
     slug: valkey
@@ -649,6 +1459,20 @@ vendors:
     cpe-vendors: [varnish-software, varnish_cache_project]
     cve-vendors: ["varnish-software"]
 
+  - name: "Veeam"
+    slug: veeam
+    description: "Maker of backup and recovery software."
+    website: https://www.veeam.com
+    cpe-vendors: [veeam]
+    cve-vendors: ["Veeam"]
+
+  - name: "Veritas"
+    slug: veritas
+    description: "Maker of backup and archiving software."
+    website: https://www.veritas.com
+    cpe-vendors: [veritas]
+    cve-vendors: ["veritas"]
+
   - name: "VideoLAN"
     slug: videolan
     description: "Organisation behind VLC media player."
@@ -656,6 +1480,41 @@ vendors:
     security-url: https://www.videolan.org/security/
     cpe-vendors: [videolan]
     cve-vendors: ["VideoLAN"]
+
+  - name: "WAGO"
+    slug: wago
+    description: "Maker of industrial automation components."
+    website: https://www.wago.com
+    cpe-vendors: [wago]
+    cve-vendors: ["WAGO"]
+
+  - name: "WatchGuard"
+    slug: watchguard
+    description: "Maker of firewalls and network security products."
+    website: https://www.watchguard.com
+    cpe-vendors: [watchguard]
+    cve-vendors: ["WatchGuard"]
+
+  - name: "Wazuh"
+    slug: wazuh
+    description: "Maker of the Wazuh security monitoring platform."
+    website: https://wazuh.com
+    cpe-vendors: [wazuh]
+    cve-vendors: ["Wazuh"]
+
+  - name: "Western Digital"
+    slug: western-digital
+    description: "Maker of storage drives and My Cloud devices."
+    website: https://www.westerndigital.com
+    cpe-vendors: [westerndigital]
+    cve-vendors: ["Western Digital", "westerndigital"]
+
+  - name: "Wing FTP Software"
+    slug: wing-ftp
+    description: "Maker of Wing FTP Server."
+    website: https://www.wftpserver.com
+    cpe-vendors: [wftpserver]
+    cve-vendors: ["Wing FTP Server", "Wing FTP Software"]
 
   - name: "WinSCP"
     slug: winscp
@@ -671,6 +1530,39 @@ vendors:
     cpe-vendors: [wireshark]
     cve-vendors: ["Wireshark Foundation", "wireshark"]
 
+  - name: "Yokogawa"
+    slug: yokogawa
+    description: "Maker of industrial control systems."
+    website: https://www.yokogawa.com
+    cpe-vendors: [yokogawa]
+    cve-vendors: ["Yokogawa", "Yokogawa Electric Corporation"]
+
+  - name: "Zabbix"
+    slug: zabbix
+    description: "Maker of the Zabbix monitoring platform."
+    website: https://www.zabbix.com
+    cpe-vendors: [zabbix]
+    cve-vendors: ["Zabbix"]
+
+  - name: "ZAP"
+    slug: zap
+    description: "The project behind the Zed Attack Proxy web scanner."
+    website: https://www.zaproxy.org
+
+  - name: "Zeek"
+    slug: zeek
+    description: "The project behind the Zeek network security monitor."
+    website: https://zeek.org
+    cpe-vendors: [zeek]
+    cve-vendors: ["zeek"]
+
+  - name: "Zoho"
+    slug: zoho
+    description: "Company behind the ManageEngine IT management software."
+    website: https://www.zoho.com
+    cpe-vendors: [manageengine, zohocorp]
+    cve-vendors: ["ManageEngine", "Zohocorp"]
+
   - name: "Zoom"
     slug: zoom
     description: "Maker of the Zoom meeting software."
@@ -678,3 +1570,10 @@ vendors:
     security-url: https://www.zoom.com/en/trust/security-bulletin/
     cpe-vendors: [zoom]
     cve-vendors: ["Zoom Communications", "zoom"]
+
+  - name: "Zyxel"
+    slug: zyxel
+    description: "Maker of firewalls, storage and broadband equipment."
+    website: https://www.zyxel.com
+    cpe-vendors: [zyxel]
+    cve-vendors: ["Zyxel"]

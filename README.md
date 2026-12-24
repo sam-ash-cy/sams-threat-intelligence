@@ -309,7 +309,9 @@ catalog/starter.yaml              the starting Vendors, Categories and Products,
 catalog/taxonomy.yaml             the navigation tree: 29 sections, the requested groups (ADR-0040) and the filter Categories (ADR-0041)
 catalog/vendors.yaml              the Vendors of the domain files (ADR-0061)
 catalog/languages-and-runtimes.yaml, operating-systems.yaml, databases-and-data.yaml,
-  web-servers-and-proxies.yaml, browsers-and-desktop.yaml   the Products by domain, loaded with `catalog:load-all`
+  web-servers-and-proxies.yaml, browsers-and-desktop.yaml, network-and-infrastructure.yaml,
+  cloud-and-containers.yaml, security-products.yaml, iot-and-industrial.yaml
+                                    the Products by domain, loaded with `catalog:load-all`
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds
