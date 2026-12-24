@@ -51,8 +51,8 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
       className={linkClass}
     >
       <span>{c.name}</span>
-      {c.kind === "products" && (
-        <span className="text-text-secondary tabular-nums">{c.productCount}</span>
+      {c.kind === "products" && c.totalProductCount > 0 && (
+        <span className="text-text-secondary tabular-nums">{c.totalProductCount}</span>
       )}
     </Link>
   );

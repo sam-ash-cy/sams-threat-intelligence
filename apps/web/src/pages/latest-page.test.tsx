@@ -1,12 +1,14 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { fireEvent, waitFor, within } from "@testing-library/react";
+import { followProduct, unfollowProduct } from "../following/following-store.ts";
 import {
   aBulletin,
   advisoryListWire,
   anAdvisorySummary,
   bulletinListWire,
   categoriesWire,
+  fixFirstWire,
   sourcesWire,
   statsWire,
 } from "../test/api-fixtures.ts";
@@ -33,12 +35,42 @@ const api = {
     }),
   ]),
   "/api/bulletins": bulletinListWire([aBulletin()]),
-  "/api/categories": categoriesWire([{ slug: "cms", name: "CMS", productCount: 2 }]),
+  "/api/categories": categoriesWire([
+    { slug: "cms", name: "CMS", productCount: 2, featured: true },
+    { slug: "languages", name: "Languages", productCount: 1 },
+  ]),
+  "/api/fix-first": fixFirstWire(),
   "/api/sources": sourcesWire(),
   "/api/stats": statsWire(),
 };
 
 describe("Latest", () => {
+  test("offers search, the featured Categories and what to fix first (ADR-0059)", async () => {
+    const app = renderAppAt("/", api);
+    const featured = await app.findByRole("list", { name: "Featured Categories" });
+    expect(within(featured).getAllByRole("link")).toHaveLength(1);
+    expect(app.getByRole("searchbox", { name: "Search Advisories" })).toBeTruthy();
+    expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
+    expect(app.requests).toContain("/api/fix-first?catalog=true&limit=5");
+  });
+
+  test("Fix this first is over what the Visitor Follows, when they Follow something", async () => {
+    followProduct("php");
+    try {
+      const app = renderAppAt("/", api);
+      await app.findByText("Across what you Follow.");
+      await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=php&limit=5"));
+    } finally {
+      unfollowProduct("php");
+    }
+  });
+
+  test("a search shows its results without the overview above them", async () => {
+    const app = renderAppAt("/?q=php", api);
+    await app.findByText("CVE-2026-00001");
+    expect(app.queryByRole("heading", { name: "Fix this first" })).toBeNull();
+  });
+
   test("stat tiles show the last 7 days, the change and a 12-week sparkline", async () => {
     const app = renderAppAt("/", api);
     const tiles = await app.findByRole("region", { name: "Last 7 days" });

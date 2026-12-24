@@ -1,24 +1,50 @@
-import type { CategoryKind, CategoryPageResponse } from "@sti/core";
+import type { CategoryKind, CategoryListResponse, CategoryPageResponse } from "@sti/core";
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const advisories = (n: number) => `${n} ${n === 1 ? "Advisory" : "Advisories"}`;
 
-/** What a card says a Category holds, from the list's fields (ADR-0039). */
-export function describeCategoryCard(kind: CategoryKind, productCount: number): string {
-  switch (kind) {
-    case "products":
-      return plural(productCount, "Product");
-    case "advisory-filter":
-      return "Advisories by filter";
-    case "feed":
-      return "News feeds";
-    case "directory":
-      return "Directory";
-  }
+/** A Category's kind in a word or two, on its card. */
+export const CATEGORY_KIND_LABELS: Record<CategoryKind, string> = {
+  products: "Products",
+  "advisory-filter": "Advisory filter",
+  feed: "News feeds",
+  directory: "Directory",
+};
+
+/**
+ * The real count a card shows for its kind (ADR-0059), or how many Categories it
+ * holds when it has nothing of its own to count; null when there is neither.
+ */
+export function describeCategoryCount(
+  category: Pick<
+    CategoryListResponse["items"][number],
+    "kind" | "totalProductCount" | "advisoryCount" | "linkCount"
+  >,
+  childCount: number,
+): string | null {
+  const { kind, totalProductCount, advisoryCount, linkCount } = category;
+  if (kind === "products" && totalProductCount > 0) return plural(totalProductCount, "Product");
+  if (kind === "advisory-filter" && advisoryCount !== null) return advisories(advisoryCount);
+  // shortcut: feed cards count nothing until the API counts a Category's Bulletins (ADR-0042).
+  if (kind === "directory" && linkCount > 0) return plural(linkCount, "official link");
+  if (childCount === 0) return null;
+  return childCount === 1 ? "1 Category" : `${childCount} Categories`;
+}
+
+/** Has nothing of its own to list, only Categories under it, as most sections do (ADR-0040). */
+export function isOnlyAGroup(category: CategoryPageResponse): boolean {
+  return (
+    category.kind !== "feed" &&
+    category.children.length > 0 &&
+    category.products.length === 0 &&
+    category.filterRule === null &&
+    category.links.length === 0
+  );
 }
 
 /** How a Category page is filled, said plainly (ADR-0039). */
 export function describeCategoryFill(category: CategoryPageResponse): string {
+  if (isOnlyAGroup(category)) return "Grouped into the Categories below.";
   switch (category.kind) {
     case "products":
       return `${plural(category.products.length, "Product")}, with their Advisories and Bulletins.`;

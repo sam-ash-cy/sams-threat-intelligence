@@ -23,6 +23,7 @@ categories:
     section: true
   - name: Vulnerabilities & CVEs
     slug: vulnerabilities-cves
+    featured: true
     kind: advisory-filter
     section: true
   - name: Zero-Day Intelligence
@@ -35,10 +36,12 @@ categories:
     section: true
   - name: Patches & Security Updates
     slug: patches-security-updates
+    featured: true
     kind: products
     section: true
   - name: Software & Applications
     slug: software-applications
+    featured: true
     kind: products
     section: true
   - name: Malware Intelligence
@@ -59,10 +62,12 @@ categories:
     section: true
   - name: Network Security
     slug: network-security
+    featured: true
     kind: products
     section: true
   - name: Cloud Security
     slug: cloud-security
+    featured: true
     kind: products
     section: true
   - name: AI & Emerging Technology
@@ -79,6 +84,7 @@ categories:
     section: true
   - name: Application Security
     slug: application-security
+    featured: true
     kind: advisory-filter
     section: true
   - name: Hardware & Firmware

@@ -442,6 +442,10 @@ describe("Catalog routes", () => {
         { slug: "wordpress-plugins", name: "WordPress plugins", productCount: 1 },
       ].map((c) => ({
         ...c,
+        totalProductCount: c.productCount,
+        advisoryCount: null,
+        linkCount: 0,
+        description: null,
         kind: "products",
         parents: [],
         icon: null,
@@ -473,6 +477,10 @@ categories:
         slug: "nist-csf",
         name: "NIST CSF",
         productCount: 0,
+        totalProductCount: 0,
+        advisoryCount: null,
+        linkCount: 1,
+        description: "The NIST Cybersecurity Framework.",
         kind: "directory",
         // Standards is inactive, so only CMS is listed.
         parents: [{ slug: "cms", position: 1 }],
@@ -504,6 +512,33 @@ categories:
       await db
         .delete(schema.categories)
         .where(inArray(schema.categories.slug, ["standards", "nist-csf", "seeded-later"]));
+    }
+  });
+
+  test("GET /api/categories counts down the tree, and a top-level filter's Advisories", async () => {
+    const tree = parseCatalogYaml(`
+categories:
+  - { name: Software, section: true }
+  - { name: Groups, parents: [{ name: Software }] }
+  - { name: CMS, parents: [{ name: Groups }] }
+  - { name: Languages & runtimes, parents: [{ name: Groups }] }
+  - { name: PHP frameworks, parents: [{ name: Software }] }
+  - { name: WordPress plugins, parents: [{ name: Software }] }
+  - { name: Exploited, kind: advisory-filter, section: true, filter: { exploited: true } }
+`);
+    await loadCatalog(db, tree);
+    try {
+      const list = (await get("/api/categories")).body as CategoryListResponse;
+      const bySlug = new Map(list.items.map((c) => [c.slug, c]));
+      expect(bySlug.get("software")).toMatchObject({ productCount: 0, totalProductCount: 5 });
+      expect(bySlug.get("groups")).toMatchObject({ totalProductCount: 3 });
+      const exploited = (await get("/api/categories/exploited")).body as CategoryPageResponse;
+      expect(exploited.advisoryCount).toBeGreaterThan(0);
+      expect(bySlug.get("exploited")?.advisoryCount).toBe(exploited.advisoryCount as number);
+    } finally {
+      await db
+        .delete(schema.categories)
+        .where(inArray(schema.categories.slug, ["software", "groups", "exploited"]));
     }
   });
 
@@ -772,8 +807,16 @@ describe("GET /api/fix-first", () => {
     expect(list.items[0]?.reasons[0]).toStartWith("Exploited (KEV, ");
   });
 
+  test("ranks the whole Catalog only when asked to (ADR-0059)", async () => {
+    const { status, body } = await get("/api/fix-first?catalog=true");
+    expect(status).toBe(200);
+    const list = fixFirstResponseSchema.parse(body);
+    expect(list.items[0]).toMatchObject({ id: "CVE-2024-4577", tier: 1 });
+  });
+
   test("refuses a request without a scope, or with a bad one", async () => {
     expect((await get("/api/fix-first")).status).toBe(400);
+    expect((await get("/api/fix-first?catalog=false")).status).toBe(400);
     expect((await get("/api/fix-first?product=Not%20A%20Slug")).status).toBe(400);
     expect((await get("/api/fix-first?category=cms&limit=101")).status).toBe(400);
   });

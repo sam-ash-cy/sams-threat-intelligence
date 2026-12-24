@@ -1,4 +1,5 @@
 import {
+  type AdvisoryFilter,
   type CategoryListResponse,
   type CategoryPageResponse,
   describeAdvisoryFilter,
@@ -44,40 +45,86 @@ const labelIdentifier = <K extends Identifier["kind"]>(row: { kind: K; data: unk
   label: describeIdentifier({ ...(row.data as object), kind: row.kind } as Identifier),
 });
 
-/** Every active Category with its kind, active parents and Product count, by name (ADR-0029, ADR-0039). */
+/**
+ * Every active Category with its kind, active parents, text and counts, by name
+ * (ADR-0029, ADR-0039, ADR-0059).
+ */
 export async function readCategoryList(db: Database): Promise<CategoryListResponse> {
-  const [rows, parentRows] = await Promise.all([
+  const [rows, parentRows, productRows] = await Promise.all([
     db
       .select({
         slug: categories.slug,
         name: categories.name,
-        productCount: count(productCategories.productId),
+        description: categories.description,
         kind: categories.kind,
         icon: categories.icon,
         featured: categories.featured,
         section: categories.section,
+        links: categories.links,
+        filter: categories.filter,
       })
       .from(categories)
-      .leftJoin(productCategories, eq(productCategories.categoryId, categories.id))
       .where(eq(categories.active, true))
-      .groupBy(categories.id)
       .orderBy(asc(categories.name)),
     db
       .select({ child: categories.slug, slug: other.slug, position: categoryParents.position })
       .from(categoryParents)
       .innerJoin(categories, eq(categories.id, categoryParents.childId))
       .innerJoin(other, eq(other.id, categoryParents.parentId))
-      .where(eq(other.active, true))
+      .where(and(eq(categories.active, true), eq(other.active, true)))
       .orderBy(asc(other.slug)),
+    db
+      .select({ slug: categories.slug, productId: productCategories.productId })
+      .from(productCategories)
+      .innerJoin(categories, eq(categories.id, productCategories.categoryId))
+      .where(eq(categories.active, true)),
   ]);
   const parentsOf = Map.groupBy(parentRows, (p) => p.child);
+  const own = Map.groupBy(productRows, (p) => p.slug);
+  // Each Category's Products count for it and every Category above; the tree has no cycles.
+  const under = new Map<string, Set<number>>();
+  const countUnder = (slug: string, ids: readonly number[]) => {
+    const set = under.get(slug) ?? new Set<number>();
+    under.set(slug, set);
+    for (const id of ids) set.add(id);
+    for (const parent of parentsOf.get(slug) ?? []) countUnder(parent.slug, ids);
+  };
+  for (const [slug, products] of own)
+    countUnder(
+      slug,
+      products.map((p) => p.productId),
+    );
+  // Only the cards show a count, and only the top level has cards (ADR-0040).
+  const hasSections = rows.some((c) => c.section);
+  const advisoryCounts = new Map(
+    await Promise.all(
+      rows.map(async (c) => {
+        const top = hasSections ? c.section : !parentsOf.has(c.slug);
+        const filter = top && c.kind === "advisory-filter" ? c.filter : null;
+        return [c.slug, filter === null ? null : await countAdvisories(db, filter)] as const;
+      }),
+    ),
+  );
   return {
-    items: rows.map((row) => ({
+    items: rows.map(({ links, filter: _filter, ...row }) => ({
       ...row,
       icon: knownCategoryIcon(row.icon),
+      productCount: own.get(row.slug)?.length ?? 0,
+      totalProductCount: under.get(row.slug)?.size ?? 0,
+      advisoryCount: advisoryCounts.get(row.slug) ?? null,
+      linkCount: links.length,
       parents: (parentsOf.get(row.slug) ?? []).map(({ slug, position }) => ({ slug, position })),
     })),
   };
+}
+
+/** How many Advisories pass a filter, by the same condition the Advisory list uses (ADR-0041). */
+async function countAdvisories(db: Database, filter: AdvisoryFilter): Promise<number> {
+  const [row] = await db
+    .select({ n: count() })
+    .from(advisories)
+    .where(advisoryFilterCondition(db, filter));
+  return row?.n ?? 0;
 }
 
 /**
@@ -120,10 +167,7 @@ export async function readCategoryPage(
       .innerJoin(other, eq(other.id, categoryRelated.relatedId))
       .where(and(eq(categoryRelated.categoryId, category.id), eq(other.active, true)))
       .orderBy(asc(other.name)),
-    // The same condition the Advisory list uses, so the count is the list's (ADR-0041).
-    filter === null
-      ? Promise.resolve(null)
-      : db.select({ n: count() }).from(advisories).where(advisoryFilterCondition(db, filter)),
+    filter === null ? Promise.resolve(null) : countAdvisories(db, filter),
   ]);
   return {
     slug: category.slug,
@@ -140,7 +184,7 @@ export async function readCategoryPage(
     links: category.links,
     products: items,
     filterRule: filter === null ? null : describeAdvisoryFilter(filter),
-    advisoryCount: counted?.[0]?.n ?? null,
+    advisoryCount: counted,
   };
 }
 
