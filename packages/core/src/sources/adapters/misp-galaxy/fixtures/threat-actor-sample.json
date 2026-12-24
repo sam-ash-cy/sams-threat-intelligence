@@ -1,0 +1,111 @@
+{
+  "authors": ["Alexandre Dulaunoy", "Florian Roth", "Thomas Schreck", "Timo Steffens", "Various"],
+  "category": "actor",
+  "description": "Known or estimated adversary groups targeting organizations and employees. Adversary groups are regularly confused with their initial operation or campaign. threat-actor-classification meta can be used to clarify the understanding of the threat-actor if also considered as operation, campaign or activity group.",
+  "name": "Threat Actor",
+  "source": "MISP Project",
+  "type": "threat-actor",
+  "uuid": "7cdff317-a673-4474-84ec-4f1754947823",
+  "values": [
+    {
+      "description": "PLA Unit 61398 (Chinese: 61398部队, Pinyin: 61398 bùduì) is the Military Unit Cover Designator (MUCD)[1] of a People's Liberation Army advanced persistent threat unit that has been alleged to be a source of Chinese computer hacking attacks",
+      "meta": {
+        "refs": [
+          "https://en.wikipedia.org/wiki/PLA_Unit_61398",
+          "http://intelreport.mandiant.com/Mandiant_APT1_Report.pdf",
+          "https://www.cfr.org/cyber-operations/pla-unit-61398"
+        ],
+        "synonyms": [
+          "COMMENT PANDA",
+          "PLA Unit 61398",
+          "Comment Crew",
+          "Byzantine Candor",
+          "Group 3",
+          "TG-8223",
+          "Comment Group",
+          "Brown Fox",
+          "GIF89a",
+          "ShadyRAT",
+          "G0006"
+        ],
+        "country": "CN"
+      },
+      "related": [
+        {
+          "dest-uuid": "6a2e693f-24e5-451a-9f88-b36a108e5662",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        }
+      ],
+      "uuid": "1cb7e1cc-d695-42b1-92f4-fd0112a3c9be",
+      "value": "APT1"
+    },
+    {
+      "description": "The Sofacy Group (also known as APT28, Pawn Storm, Fancy Bear and Sednit) is a cyber espionage group believed to have ties to the Russian government. Likely operating since 2007, the group is known to target government, military, and security organizations. It has been characterized as an advanced persistent threat.",
+      "meta": {
+        "refs": [
+          "https://attack.mitre.org/groups/G0007/",
+          "https://en.wikipedia.org/wiki/Fancy_Bear",
+          "https://en.wikipedia.org/wiki/Sofacy_Group"
+        ],
+        "synonyms": [
+          "Pawn Storm",
+          "FANCY BEAR",
+          "Sednit",
+          "SNAKEMACKEREL",
+          "Tsar Team",
+          "TG-4127",
+          "STRONTIUM",
+          "Swallowtail",
+          "IRON TWILIGHT",
+          "Group 74",
+          "SIG40",
+          "Grizzly Steppe",
+          "G0007",
+          "ATK5",
+          "Fighting Ursa",
+          "ITG05",
+          "Blue Athena",
+          "TA422",
+          "T-APT-12",
+          "APT-C-20",
+          "UAC-0028",
+          "UAC-0001",
+          "FROZENLAKE",
+          "Sofacy",
+          "Forest Blizzard",
+          "BlueDelta",
+          "Fancy Bear",
+          "GruesomeLarch",
+          "LAKE RELIC"
+        ],
+        "country": "RU"
+      },
+      "related": [
+        {
+          "dest-uuid": "bef4c620-0787-42a8-a96d-b7eb6e85917c",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "213cdde9-c11a-4ea9-8ce0-c868e9826fec",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "8d84d7b0-7716-5ab3-a3a4-f373dd148347",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "3d9f700c-5eb5-5d36-a6e7-47b55f2844cd",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        }
+      ],
+      "uuid": "5b4ee3ea-eee3-4c8e-8323-85ae32658754",
+      "value": "APT28"
+    }
+  ],
+  "version": 365
+}

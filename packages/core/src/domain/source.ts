@@ -1,5 +1,5 @@
-/** The kind of access a Source uses, in order of preference (ADR-0006). */
-export const ROUTES = ["aggregator", "feed", "keyed", "scrape"] as const;
+/** The kind of access a Source uses, in order of preference (ADR-0006); `dataset` downloads a whole reference dataset (ADR-0052). */
+export const ROUTES = ["aggregator", "feed", "keyed", "scrape", "dataset"] as const;
 export type Route = (typeof ROUTES)[number];
 
 /** One item exactly as a Source returned it, before merging (ADR-0007, ADR-0013). */

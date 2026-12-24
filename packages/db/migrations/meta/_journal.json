@@ -127,6 +127,13 @@
       "when": 1798125553161,
       "tag": "0017_admin_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798126301471,
+      "tag": "0018_threat_profiles",
+      "breakpoints": true
     }
   ]
 }
