@@ -1,9 +1,53 @@
 {
-  "id": "d4cfeb15-3a24-4bba-8a7c-4b72a64834d8",
+  "id": "ea1ac989-9c75-4f65-89ba-552c3a8fca39",
   "prevId": "d3134aa0-b80b-4dd2-a0c5-94f8c7cc3cbb",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
+    "public.admin_sessions": {
+      "name": "admin_sessions",
+      "schema": "",
+      "columns": {
+        "id_hash": {
+          "name": "id_hash",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "csrf_token": {
+          "name": "csrf_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "admin_sessions_id_hash_check": {
+          "name": "admin_sessions_id_hash_check",
+          "value": "id_hash ~ '^[0-9a-f]{64}$'"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.advisories": {
       "name": "advisories",
       "schema": "",
@@ -2415,7 +2459,7 @@
       "checkConstraints": {
         "sources_route_check": {
           "name": "sources_route_check",
-          "value": "route IN ('aggregator', 'feed', 'keyed', 'scrape', 'dataset')"
+          "value": "route IN ('aggregator', 'feed', 'keyed', 'scrape')"
         }
       },
       "isRLSEnabled": false
@@ -2515,295 +2559,6 @@
         "sync_cursors_status_check": {
           "name": "sync_cursors_status_check",
           "value": "status IS NULL OR status IN ('working', 'failing', 'needs-key')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.threat_profile_aliases": {
-      "name": "threat_profile_aliases",
-      "schema": "",
-      "columns": {
-        "profile_id": {
-          "name": "profile_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "alias": {
-          "name": "alias",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "threat_profile_aliases_profile_id_threat_profiles_id_fk": {
-          "name": "threat_profile_aliases_profile_id_threat_profiles_id_fk",
-          "tableFrom": "threat_profile_aliases",
-          "tableTo": "threat_profiles",
-          "columnsFrom": [
-            "profile_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "threat_profile_aliases_profile_id_alias_pk": {
-          "name": "threat_profile_aliases_profile_id_alias_pk",
-          "columns": [
-            "profile_id",
-            "alias"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.threat_profiles": {
-      "name": "threat_profiles",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "threat_profiles_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "2147483647",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source_id": {
-          "name": "source_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "external_id": {
-          "name": "external_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source_modified_at": {
-          "name": "source_modified_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "threat_profiles_source_external_uq": {
-          "name": "threat_profiles_source_external_uq",
-          "columns": [
-            {
-              "expression": "source_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "external_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "threat_profiles_kind_name_idx": {
-          "name": "threat_profiles_kind_name_idx",
-          "columns": [
-            {
-              "expression": "kind",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "name",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "threat_profiles_source_id_sources_id_fk": {
-          "name": "threat_profiles_source_id_sources_id_fk",
-          "tableFrom": "threat_profiles",
-          "tableTo": "sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "threat_profiles_kind_check": {
-          "name": "threat_profiles_kind_check",
-          "value": "kind IN ('actor', 'malware', 'tool', 'campaign', 'technique')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.threat_relations": {
-      "name": "threat_relations",
-      "schema": "",
-      "columns": {
-        "from_id": {
-          "name": "from_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "to_id": {
-          "name": "to_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "type": {
-          "name": "type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "source_id": {
-          "name": "source_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "claim": {
-          "name": "claim",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "threat_relations_to_idx": {
-          "name": "threat_relations_to_idx",
-          "columns": [
-            {
-              "expression": "to_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "threat_relations_from_id_threat_profiles_id_fk": {
-          "name": "threat_relations_from_id_threat_profiles_id_fk",
-          "tableFrom": "threat_relations",
-          "tableTo": "threat_profiles",
-          "columnsFrom": [
-            "from_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "threat_relations_to_id_threat_profiles_id_fk": {
-          "name": "threat_relations_to_id_threat_profiles_id_fk",
-          "tableFrom": "threat_relations",
-          "tableTo": "threat_profiles",
-          "columnsFrom": [
-            "to_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "threat_relations_source_id_sources_id_fk": {
-          "name": "threat_relations_source_id_sources_id_fk",
-          "tableFrom": "threat_relations",
-          "tableTo": "sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "threat_relations_from_id_to_id_type_source_id_pk": {
-          "name": "threat_relations_from_id_to_id_type_source_id_pk",
-          "columns": [
-            "from_id",
-            "to_id",
-            "type",
-            "source_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "threat_relations_claim_check": {
-          "name": "threat_relations_claim_check",
-          "value": "claim IN ('reported', 'assessed')"
         }
       },
       "isRLSEnabled": false

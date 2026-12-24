@@ -55,6 +55,14 @@ export const envSchema = z.object({
         "must be an argon2id hash from Bun.password.hash; in a .env file write each $ as \\$, because Bun expands $NAME there",
       ),
   ),
+  /**
+   * Whether the Admin session cookie is sent only over https (ADR-0022).
+   * Browsers treat http://localhost as secure, so keep it on unless the site
+   * is served over plain http from another host.
+   */
+  ADMIN_COOKIE_SECURE: optional(z.enum(["true", "false"]).transform((v) => v === "true")).default(
+    true,
+  ),
 });
 
 export type Env = z.output<typeof envSchema>;

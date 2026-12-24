@@ -5,11 +5,16 @@ import { controlBox } from "./control-style.ts";
 export function TextInput({
   invalid,
   className,
+  type = "text",
   ...rest
-}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { invalid?: boolean }) {
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
+  invalid?: boolean;
+  /** `password` hides what is typed. */
+  type?: "text" | "password";
+}) {
   return (
     <input
-      type="text"
+      type={type}
       {...rest}
       aria-invalid={invalid || undefined}
       className={`${controlBox} w-full ${className ?? ""}`.trim()}

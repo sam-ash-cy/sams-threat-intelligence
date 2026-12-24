@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { SourceRecordDraft } from "../../../domain/source.ts";
 import {
+  cleanThreatName,
   MAX_THREAT_ALIASES,
   MAX_THREAT_DESCRIPTION_CHARACTERS,
   MAX_THREAT_NAME_CHARACTERS,
@@ -118,7 +119,7 @@ export function readAttackObject(value: unknown): SourceRecordDraft | "skip" | "
   } else if (Object.hasOwn(STIX_TYPE_TO_KIND, o.type)) {
     const kind = STIX_TYPE_TO_KIND[o.type as keyof typeof STIX_TYPE_TO_KIND];
     const attackId = o.external_references?.find((r) => r.source_name === "mitre-attack");
-    const name = (o.name ?? "").trim().slice(0, MAX_THREAT_NAME_CHARACTERS);
+    const name = cleanThreatName(o.name ?? "");
     externalId = attackId?.external_id ?? "";
     record = {
       record: "profile",

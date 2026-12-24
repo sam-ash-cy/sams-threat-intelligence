@@ -2,6 +2,7 @@ import type { Database } from "@sti/db";
 import { registeredAdvisoryDraftReaders } from "@sti/sync";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
+import { type AdminSettings, createAdminRoutes } from "./admin/create-admin-routes.ts";
 import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.ts";
 import { createApiRoutes } from "./api/create-api-routes.ts";
 import type { RateLimitSettings } from "./api/limit-requests-per-ip.ts";
@@ -12,6 +13,7 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  * Builds the web app with all its routes. It takes the database as a parameter
  * and never opens one itself, so tests pass a throwaway test database.
  *
+ *   /api/admin/...    the Admin login and Admin-only API, in admin/create-admin-routes.ts
  *   GET /api/catalog  each Category with its Products, as JSON
  *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
@@ -19,6 +21,7 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  *
  * `rateLimit` caps /api requests per client IP; tests pass their own.
  * `syncIntervalMinutes` is the schedule's default, for /api/sources' freshness.
+ * `admin` holds the Admin's password hash; with none, the Admin login refuses everyone.
  */
 export function createApp(
   db: Database,
@@ -26,7 +29,13 @@ export function createApp(
     websiteDir = builtWebsiteDir,
     rateLimit = { requestsPerMinute: 300 },
     syncIntervalMinutes = 60,
-  }: { websiteDir?: string; rateLimit?: RateLimitSettings; syncIntervalMinutes?: number } = {},
+    admin = {},
+  }: {
+    websiteDir?: string;
+    rateLimit?: RateLimitSettings;
+    syncIntervalMinutes?: number;
+    admin?: AdminSettings;
+  } = {},
 ) {
   const app = new Hono();
 
@@ -53,6 +62,8 @@ export function createApp(
     return c.text("ok");
   });
 
+  // Before the public API, so its public cache headers never reach an Admin answer.
+  app.route("/api/admin", createAdminRoutes(db, admin, rateLimit));
   app.route(
     "/api",
     createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit, syncIntervalMinutes),

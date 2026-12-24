@@ -14,6 +14,8 @@ import type { Database } from "../open-db.ts";
 import { sourceRecords, threatProfileAliases, threatProfiles, threatRelations } from "../schema.ts";
 
 const ROWS_PER_INSERT = 500;
+/** An arbitrary constant naming the threat profile rebuild lock: "STIT" in ASCII. */
+const THREAT_REBUILD_LOCK_KEY = 0x53544954;
 const THREAT_SOURCES = [MITRE_ATTACK_SOURCE_ID, MISP_GALAXY_SOURCE_ID];
 
 export interface RebuiltThreatProfiles {
@@ -48,114 +50,117 @@ const keyOf = (sourceId: string, externalId: string) => `${sourceId} ${externalI
  * transaction. Both together, because a MISP value links to ATT&CK profiles:
  * a fresh ATT&CK Sync keeps MISP's links, and the other way round. Profiles
  * keep their IDs; one no record names any more is deleted with its relations.
- * The Admin's `assessed` relations are never touched.
+ * The Admin's `assessed` relations are never touched. Records upstream removed
+ * are already gone: the runner deletes them after a whole read
+ * (`deleteUnseenSourceRecords`). Rebuilds take a lock, so two never overlap.
  *
  * A MISP value links to an ATT&CK profile only when it cites it: an
  * attack.mitre.org link in its refs (`cites`) or the ATT&CK object's UUID in
  * its `related` (MISP's own relation type). Never by name.
  */
-// shortcut: an object upstream deletes outright keeps its last record; delete unseen records if ATT&CK or MISP ever do.
 export async function rebuildThreatProfiles(db: Database): Promise<RebuiltThreatProfiles> {
-  const records = await db
-    .select({
-      sourceId: sourceRecords.sourceId,
-      externalId: sourceRecords.externalId,
-      payload: sourceRecords.payload,
-      modifiedAt: sourceRecords.modifiedAt,
-    })
-    .from(sourceRecords)
-    .where(inArray(sourceRecords.sourceId, THREAT_SOURCES));
+  return db.transaction(async (tx) => {
+    // One rebuild at a time, in this process or another: a second would delete what the first just wrote.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${THREAT_REBUILD_LOCK_KEY})`);
+    const records = await tx
+      .select({
+        sourceId: sourceRecords.sourceId,
+        externalId: sourceRecords.externalId,
+        payload: sourceRecords.payload,
+        modifiedAt: sourceRecords.modifiedAt,
+      })
+      .from(sourceRecords)
+      .where(inArray(sourceRecords.sourceId, THREAT_SOURCES));
 
-  let unreadable = 0;
-  const profiles = new Map<string, ProfileRow>();
-  // ATT&CK relations name STIX IDs; MISP names UUIDs, of its own values or of ATT&CK objects.
-  const attackKeyByStixId = new Map<string, string>();
-  const attackKeyByUuid = new Map<string, string>();
-  const attackRelations: Extract<AttackRecord, { record: "relation" }>[] = [];
-  const mispValues: { key: string; record: MispClusterRecord }[] = [];
+    let unreadable = 0;
+    const profiles = new Map<string, ProfileRow>();
+    // ATT&CK relations name STIX IDs; MISP names UUIDs, of its own values or of ATT&CK objects.
+    const attackKeyByStixId = new Map<string, string>();
+    const attackKeyByUuid = new Map<string, string>();
+    const attackRelations: Extract<AttackRecord, { record: "relation" }>[] = [];
+    const mispValues: { key: string; record: MispClusterRecord }[] = [];
 
-  for (const r of records) {
-    const key = keyOf(r.sourceId, r.externalId);
-    if (r.sourceId === MITRE_ATTACK_SOURCE_ID) {
-      const parsed = attackRecordSchema.safeParse(r.payload);
-      if (!parsed.success) {
-        unreadable += 1;
-        continue;
-      }
-      const record = parsed.data;
-      if (record.retired) continue;
-      if (record.record === "relation") {
-        attackRelations.push(record);
-        continue;
-      }
-      attackKeyByStixId.set(record.stixId, key);
-      attackKeyByUuid.set(record.stixId.split("--")[1] as string, key);
-      profiles.set(key, {
-        key,
-        sourceId: r.sourceId,
-        externalId: r.externalId,
-        kind: record.kind,
-        name: record.name,
-        description: record.description,
-        sourceModifiedAt: r.modifiedAt,
-        aliases: record.aliases,
-      });
-    } else {
-      const parsed = mispClusterRecordSchema.safeParse(r.payload);
-      if (!parsed.success) {
-        unreadable += 1;
-        continue;
-      }
-      const record = parsed.data;
-      mispValues.push({ key, record });
-      profiles.set(key, {
-        key,
-        sourceId: r.sourceId,
-        externalId: r.externalId,
-        kind: MISP_GALAXY_CLUSTERS[record.cluster].kind,
-        name: record.name,
-        description: record.description,
-        sourceModifiedAt: r.modifiedAt,
-        aliases: record.aliases,
-      });
-    }
-  }
-
-  const relations = new Map<string, RelationRow>();
-  const addRelation = (relation: RelationRow) => {
-    if (relation.from === relation.to) return;
-    relations.set(`${relation.from}|${relation.to}|${relation.type}`, relation);
-  };
-  for (const r of attackRelations) {
-    const from = attackKeyByStixId.get(r.from);
-    const to = attackKeyByStixId.get(r.to);
-    // A relation to a retired or unknown object is left out.
-    if (from && to) addRelation({ from, to, type: r.type, sourceId: MITRE_ATTACK_SOURCE_ID });
-  }
-  const attackKeyById = (id: string) => {
-    const key = keyOf(MITRE_ATTACK_SOURCE_ID, id);
-    return profiles.has(key) ? key : undefined;
-  };
-  for (const { key, record } of mispValues) {
-    const linked = new Set<string>();
-    for (const related of record.related) {
-      const to =
-        (profiles.has(keyOf(MISP_GALAXY_SOURCE_ID, related.uuid))
-          ? keyOf(MISP_GALAXY_SOURCE_ID, related.uuid)
-          : undefined) ?? attackKeyByUuid.get(related.uuid);
-      if (to === undefined) continue;
-      linked.add(to);
-      addRelation({ from: key, to, type: related.type, sourceId: MISP_GALAXY_SOURCE_ID });
-    }
-    for (const attackId of record.attackIds) {
-      const to = attackKeyById(attackId);
-      if (to !== undefined && !linked.has(to)) {
-        addRelation({ from: key, to, type: "cites", sourceId: MISP_GALAXY_SOURCE_ID });
+    for (const r of records) {
+      const key = keyOf(r.sourceId, r.externalId);
+      if (r.sourceId === MITRE_ATTACK_SOURCE_ID) {
+        const parsed = attackRecordSchema.safeParse(r.payload);
+        if (!parsed.success) {
+          unreadable += 1;
+          continue;
+        }
+        const record = parsed.data;
+        if (record.retired) continue;
+        if (record.record === "relation") {
+          attackRelations.push(record);
+          continue;
+        }
+        attackKeyByStixId.set(record.stixId, key);
+        attackKeyByUuid.set(record.stixId.split("--")[1] as string, key);
+        profiles.set(key, {
+          key,
+          sourceId: r.sourceId,
+          externalId: r.externalId,
+          kind: record.kind,
+          name: record.name,
+          description: record.description,
+          sourceModifiedAt: r.modifiedAt,
+          aliases: record.aliases,
+        });
+      } else {
+        const parsed = mispClusterRecordSchema.safeParse(r.payload);
+        if (!parsed.success) {
+          unreadable += 1;
+          continue;
+        }
+        const record = parsed.data;
+        mispValues.push({ key, record });
+        profiles.set(key, {
+          key,
+          sourceId: r.sourceId,
+          externalId: r.externalId,
+          kind: MISP_GALAXY_CLUSTERS[record.cluster].kind,
+          name: record.name,
+          description: record.description,
+          sourceModifiedAt: r.modifiedAt,
+          aliases: record.aliases,
+        });
       }
     }
-  }
 
-  await db.transaction(async (tx) => {
+    const relations = new Map<string, RelationRow>();
+    const addRelation = (relation: RelationRow) => {
+      if (relation.from === relation.to) return;
+      relations.set(`${relation.from}|${relation.to}|${relation.type}`, relation);
+    };
+    for (const r of attackRelations) {
+      const from = attackKeyByStixId.get(r.from);
+      const to = attackKeyByStixId.get(r.to);
+      // A relation to a retired or unknown object is left out.
+      if (from && to) addRelation({ from, to, type: r.type, sourceId: MITRE_ATTACK_SOURCE_ID });
+    }
+    const attackKeyById = (id: string) => {
+      const key = keyOf(MITRE_ATTACK_SOURCE_ID, id);
+      return profiles.has(key) ? key : undefined;
+    };
+    for (const { key, record } of mispValues) {
+      const linked = new Set<string>();
+      for (const related of record.related) {
+        const to =
+          (profiles.has(keyOf(MISP_GALAXY_SOURCE_ID, related.uuid))
+            ? keyOf(MISP_GALAXY_SOURCE_ID, related.uuid)
+            : undefined) ?? attackKeyByUuid.get(related.uuid);
+        if (to === undefined) continue;
+        linked.add(to);
+        addRelation({ from: key, to, type: related.type, sourceId: MISP_GALAXY_SOURCE_ID });
+      }
+      for (const attackId of record.attackIds) {
+        const to = attackKeyById(attackId);
+        if (to !== undefined && !linked.has(to)) {
+          addRelation({ from: key, to, type: "cites", sourceId: MISP_GALAXY_SOURCE_ID });
+        }
+      }
+    }
+
     const idByKey = new Map<string, number>();
     for (const batch of splitIntoBatches([...profiles.values()], ROWS_PER_INSERT)) {
       const saved = await tx
@@ -215,7 +220,7 @@ export async function rebuildThreatProfiles(db: Database): Promise<RebuiltThreat
     for (const batch of splitIntoBatches(relationRows, ROWS_PER_INSERT)) {
       await tx.insert(threatRelations).values(batch).onConflictDoNothing();
     }
-  });
 
-  return { profiles: profiles.size, relations: relations.size, unreadable };
+    return { profiles: profiles.size, relations: relations.size, unreadable };
+  });
 }

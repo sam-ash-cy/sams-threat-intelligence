@@ -23,6 +23,7 @@ import {
   acquireSyncLease,
   type CheckedSourceRecord,
   type Database,
+  deleteUnseenSourceRecords,
   extendSyncLease,
   readCatalogIdentifiers,
   readCatalogWatchAll,
@@ -268,6 +269,8 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       skips.push(skip);
     };
 
+    // A threat dataset is read whole or not at all (a 304): what a whole read left out was removed upstream.
+    const seen = source.builds === "threat-profiles" ? new Set<string>() : undefined;
     const generator = source.sync({
       cursor: state.cursor,
       identifiers,
@@ -289,6 +292,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
         }
         if (signal?.aborted === true) throw new SyncCancelledError(source.id);
         const payloadJson = checkSourceRecordDraft(next.value, source.id);
+        seen?.add(next.value.externalId);
         batch.push({
           externalId: next.value.externalId,
           payload: next.value.payload,
@@ -315,6 +319,10 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     }
     // ATT&CK and MISP profiles are rebuilt together, so links between them survive either Sync (ADR-0052).
     if (source.builds === "threat-profiles") {
+      if (seen !== undefined && seen.size > 0) {
+        const removed = await deleteUnseenSourceRecords(db, source.id, seen);
+        if (removed > 0) log(`${source.id}: removed ${removed} record(s) no longer in the dataset`);
+      }
       const built = await rebuildThreatProfiles(db);
       log(`${source.id}: ${built.profiles} threat profiles, ${built.relations} relations`);
       if (built.unreadable > 0)

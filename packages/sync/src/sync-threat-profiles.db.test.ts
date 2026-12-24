@@ -145,3 +145,27 @@ test("a rebuild keeps profile IDs and the Admin's assessed relations, and drops 
   expect(await rebuildThreatProfiles(db)).toMatchObject({ unreadable: 0 });
   expect(await readThreatProfileList(db, {})).toEqual(before);
 });
+
+test("a value MISP removes from its file goes, with its relations; rebuilds never overlap", async () => {
+  const trimmed = JSON.parse(tools);
+  trimmed.values = trimmed.values.filter((v: { value: string }) => v.value !== "Mimikatz");
+  expect(
+    await sync(mispGalaxySource, {
+      [MISP_GALAXY_CLUSTERS["threat-actor"].url]: new Response(actors),
+      [MISP_GALAXY_CLUSTERS.tool.url]: new Response(JSON.stringify(trimmed)),
+    }),
+  ).toMatchObject({ result: "succeeded" });
+  const tools2 = await readThreatProfileList(db, { kind: "tool" });
+  expect(tools2.items.map((t) => `${t.sourceId} ${t.name}`)).toEqual([
+    "mitre-attack Mimikatz",
+    "misp-galaxy Tinba",
+  ]);
+  expect(
+    (await page("mitre-attack", "S0002"))?.relations.map((r) => r.profile.sourceId),
+  ).not.toContain("misp-galaxy");
+
+  // Two at once, as two Sources' Syncs can: the second waits, and nothing is lost.
+  const before = await readThreatProfileList(db, {});
+  await Promise.all([rebuildThreatProfiles(db), rebuildThreatProfiles(db)]);
+  expect(await readThreatProfileList(db, {})).toEqual(before);
+});

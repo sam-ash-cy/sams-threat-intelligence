@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { SourceRecordDraft } from "../../../domain/source.ts";
 import {
+  cleanThreatName,
   MAX_THREAT_ALIASES,
   MAX_THREAT_DESCRIPTION_CHARACTERS,
   MAX_THREAT_NAME_CHARACTERS,
@@ -84,7 +85,7 @@ export function readMispClusterValue(
   const parsed = clusterValueSchema.safeParse(value);
   if (!parsed.success) return { bad: "unknown" };
   const v = parsed.data;
-  const name = v.value.trim().slice(0, MAX_THREAT_NAME_CHARACTERS);
+  const name = cleanThreatName(v.value);
   const attackIds = new Set<string>();
   for (const ref of v.meta?.refs ?? []) {
     const id = ATTACK_LINK.exec(ref)?.[1];

@@ -1,0 +1,109 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, useState } from "react";
+import { readAdminSession, signInAsAdmin, signOutAdmin } from "../api/admin-session-requests.ts";
+import { ApiRequestError, isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
+import { Button } from "../ui/button.tsx";
+import { Card } from "../ui/card.tsx";
+import { PageHeader } from "../ui/page-header.tsx";
+import { ErrorState, SkeletonPage } from "../ui/page-states.tsx";
+import { TextInput } from "../ui/text-input.tsx";
+
+const SESSION_KEY = ["admin-session"];
+
+/**
+ * `/admin`: the Admin's sign-in, then the Admin area (ADR-0015, ADR-0051).
+ * Not linked from the site. Wave F2 adds the editors, review queue and
+ * Sources here, behind the same session.
+ */
+export function AdminPage() {
+  const session = useQuery({ queryKey: SESSION_KEY, queryFn: readAdminSession, retry: false });
+  if (session.error) {
+    return (
+      <ErrorState what="the Admin area" error={session.error} onRetry={() => session.refetch()} />
+    );
+  }
+  if (session.data === undefined) return <SkeletonPage count={1} />;
+  return session.data === null ? <AdminSignIn /> : <AdminArea csrfToken={session.data.csrfToken} />;
+}
+
+function AdminSignIn() {
+  const client = useQueryClient();
+  const [password, setPassword] = useState("");
+  const signIn = useMutation({
+    mutationFn: signInAsAdmin,
+    onSuccess: (session) => client.setQueryData(SESSION_KEY, session),
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (password !== "") signIn.mutate(password);
+  };
+  const problem = signIn.error ? signInProblem(signIn.error) : null;
+  return (
+    <div className="mx-auto max-w-sm space-y-4">
+      <PageHeader title="Admin sign-in" />
+      <Card as="form" onSubmit={submit} className="space-y-3" aria-label="Admin sign-in">
+        <label htmlFor="admin-password" className="block font-medium">
+          Password
+        </label>
+        <TextInput
+          id="admin-password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          invalid={problem !== null}
+          {...(problem ? { "aria-describedby": "admin-sign-in-problem" } : {})}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        {problem && (
+          <p id="admin-sign-in-problem" role="alert" className="text-text-secondary">
+            {problem}
+          </p>
+        )}
+        <Button type="submit" loading={signIn.isPending}>
+          Sign in
+        </Button>
+      </Card>
+    </div>
+  );
+}
+
+function signInProblem(error: unknown): string {
+  if (isRateLimited(error)) return rateLimitedMessage(error);
+  if (error instanceof ApiRequestError && error.status === 401)
+    return "That password is not right.";
+  return "Could not sign in. Try again.";
+}
+
+function AdminArea({ csrfToken }: { csrfToken: string }) {
+  const client = useQueryClient();
+  const signOut = useMutation({
+    mutationFn: () => signOutAdmin(csrfToken),
+    onSuccess: () => client.setQueryData(SESSION_KEY, null),
+    // Never show the sign-in form while the session may still be live: re-read
+    // it, which also picks up a newer CSRF token from a sign-in in another tab.
+    onError: () => client.invalidateQueries({ queryKey: SESSION_KEY }),
+  });
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="Admin"
+        actions={
+          <Button loading={signOut.isPending} onClick={() => signOut.mutate()}>
+            Sign out
+          </Button>
+        }
+      >
+        <p className="text-text-secondary">You are signed in as the Admin.</p>
+        {signOut.isError && (
+          <p role="alert" className="text-text-secondary">
+            Could not sign out. You are still signed in; try again.
+          </p>
+        )}
+      </PageHeader>
+      <Card>
+        <p>The Catalog editors, the review queue and Source health come here next.</p>
+      </Card>
+    </div>
+  );
+}
