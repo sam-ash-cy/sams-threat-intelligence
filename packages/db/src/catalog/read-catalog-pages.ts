@@ -7,14 +7,16 @@ import {
   knownCategoryIcon,
   type ProductListResponse,
   type ProductPageResponse,
+  SEVERITIES,
   type VendorListResponse,
 } from "@sti/core";
-import { and, asc, count, eq, inArray } from "drizzle-orm";
+import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { advisoryFilterCondition } from "../advisories/compile-advisory-filter.ts";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
+  advisoryProducts,
   categories,
   categoryParents,
   categoryRelated,
@@ -179,7 +181,7 @@ export async function readProductPage(
     .leftJoin(vendors, eq(vendors.id, products.vendorId))
     .where(eq(products.slug, slug));
   if (product === undefined) return null;
-  const [categoryRows, identifierRows, feedRows, lifecycle, releases] = await Promise.all([
+  const [categoryRows, identifierRows, feedRows, lifecycle, releases, stats] = await Promise.all([
     db
       .select({ slug: categories.slug, name: categories.name })
       .from(productCategories)
@@ -216,6 +218,7 @@ export async function readProductPage(
       })
       .from(productReleases)
       .where(eq(productReleases.productId, product.id)),
+    readProductStats(db, product.id),
   ]);
   return {
     slug: product.slug,
@@ -231,6 +234,56 @@ export async function readProductPage(
     feeds: feedRows.map((f) => f.url),
     lifecycle: lifecycle.sort(newestFirst((c) => c.cycle)),
     releases: releases.sort(newestFirst((r) => r.version)).slice(0, RECENT_RELEASES),
+    stats,
+  };
+}
+
+/**
+ * A Product's Advisories counted, from exact and name Matches only, as Fix
+ * this first ranks them: possible (keyword) Matches may not affect it.
+ */
+async function readProductStats(
+  db: Database,
+  productId: number,
+): Promise<ProductPageResponse["stats"]> {
+  const year = sql<number>`extract(year from coalesce(${advisories.publishedAt}, ${advisories.firstSeenAt}))::int`;
+  const rows = await db
+    .select({
+      year,
+      severity: advisories.severity,
+      advisories: count(),
+      exploited: count(advisories.exploitedAt),
+    })
+    .from(advisoryProducts)
+    .innerJoin(advisories, eq(advisories.id, advisoryProducts.advisoryId))
+    .where(
+      and(
+        eq(advisoryProducts.productId, productId),
+        inArray(advisoryProducts.tier, ["exact", "name"]),
+      ),
+    )
+    .groupBy(year, advisories.severity);
+  const bySeverity = Object.fromEntries(SEVERITIES.map((s) => [s, 0])) as Record<
+    (typeof SEVERITIES)[number],
+    number
+  >;
+  const byYear = new Map<number, { year: number; advisories: number; exploited: number }>();
+  let total = 0;
+  let exploited = 0;
+  for (const r of rows) {
+    total += r.advisories;
+    exploited += r.exploited;
+    bySeverity[r.severity] += r.advisories;
+    const y = byYear.get(r.year) ?? { year: r.year, advisories: 0, exploited: 0 };
+    y.advisories += r.advisories;
+    y.exploited += r.exploited;
+    byYear.set(r.year, y);
+  }
+  return {
+    advisories: total,
+    exploited,
+    bySeverity,
+    byYear: [...byYear.values()].sort((a, b) => a.year - b.year),
   };
 }
 

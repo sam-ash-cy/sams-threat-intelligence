@@ -217,7 +217,8 @@ function readLinkedRecords(db: Database, advisoryId: number) {
     .orderBy(asc(sourceRecords.sourceId), asc(sourceRecords.externalId));
 }
 
-function readDraft(
+/** A record read again by its Source's reader, as the rebuild reads it; null if refused. */
+export function readDraft(
   reader: AdvisoryDraftReader | undefined,
   record: { sourceId: string; externalId: string; payload: unknown; modifiedAt: Date | null },
 ) {

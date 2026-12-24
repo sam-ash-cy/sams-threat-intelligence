@@ -1,14 +1,18 @@
 import { z } from "zod";
+import { SEVERITIES } from "../domain/advisory.ts";
 import { CATEGORY_ICONS, CATEGORY_KINDS } from "../domain/catalog.ts";
 import { COVERAGE_STATUSES } from "../domain/source.ts";
+import { advisorySummarySchema } from "./advisory-api.ts";
 import {
   categoryLinkSchema,
   commaList,
   identifierLabelSchema,
   isoDateTime,
+  pageLimitSchema,
   productLinkSchema,
   slugSchema,
 } from "./api-fields.ts";
+import { pageCursorSchema } from "./page-cursor.ts";
 
 /**
  * The Catalog routes (ADR-0029):
@@ -16,7 +20,8 @@ import {
  *   GET /api/categories          every active Category with its kind, parents and Product count
  *   GET /api/categories/:slug    one active Category with its Products, children, text and links
  *   GET /api/products?slug=      some Products by slug, with their names (ADR-0032)
- *   GET /api/products/:slug      one Product: its Vendor, Categories, Identifiers, feeds and Coverage
+ *   GET /api/products/:slug      one Product: its Vendor, Categories, Identifiers, feeds, lifecycle, stats and Coverage
+ *   GET /api/products/:slug/fixes  its Advisories, newest first, with the versions and Patch links Sources state
  *   GET /api/vendors?slug=       every Vendor, or some by slug, with their Products' slugs (ADR-0060)
  *   GET /api/vendors/:slug       one Vendor: its text, links, Products and their Coverage
  *
@@ -113,6 +118,23 @@ export const productPageResponseSchema = productLinkSchema.extend({
     .object({ name: z.string(), homepage: z.string(), notice: z.string().nullable() })
     .nullable(),
   /**
+   * Its Advisories counted (exact and name Matches, as Fix this first ranks):
+   * in all, Exploited (in CISA KEV), by severity, and per year published
+   * (first seen when no date is published), oldest year first.
+   */
+  stats: z.object({
+    advisories: z.number().int(),
+    exploited: z.number().int(),
+    bySeverity: z.record(z.enum(SEVERITIES), z.number().int()),
+    byYear: z.array(
+      z.object({
+        year: z.number().int(),
+        advisories: z.number().int(),
+        exploited: z.number().int(),
+      }),
+    ),
+  }),
+  /**
    * Coverage (ADR-0034): each Source that can report on this Product, from
    * our own Source definitions, with its health. Empty or none working means
    * the Product is not covered.
@@ -134,6 +156,42 @@ export const productPageResponseSchema = productLinkSchema.extend({
   ),
 });
 export type ProductPageResponse = z.output<typeof productPageResponseSchema>;
+
+/** `GET /api/products/:slug/fixes` query: pages like the Advisory list. */
+export const productFixesQuerySchema = z.object({
+  cursor: pageCursorSchema.optional(),
+  limit: pageLimitSchema,
+});
+export type ProductFixesQuery = z.output<typeof productFixesQuerySchema>;
+
+/**
+ * A Product's Advisories (exact and name Matches), newest first, each with
+ * what its Sources state for this Product: affected versions and the
+ * versions they say fix it, per Source, and Patch links
+ * (ADR-0045, ADR-0033). Computed when read; ranges are never evaluated
+ * against a version (ADR-0011). Version strings are Source text.
+ */
+export const productFixesResponseSchema = z.object({
+  items: z.array(
+    advisorySummarySchema.extend({
+      /** One per Source that names this Product, its entries together, each list at most 10. */
+      versions: z.array(
+        z.object({
+          sourceId: z.string(),
+          /** The Source's name from our own attribution (ADR-0014). */
+          source: z.string(),
+          affected: z.array(z.string()),
+          fixed: z.array(z.string()),
+        }),
+      ),
+      /** Links typed Patch, each once, with the first Source that gave it. */
+      patches: z.array(z.object({ url: z.string(), source: z.string() })),
+    }),
+  ),
+  /** Pass as `cursor` for the next page; null on the last page. */
+  nextCursor: z.string().nullable(),
+});
+export type ProductFixesResponse = z.output<typeof productFixesResponseSchema>;
 
 /** `GET /api/products` query: up to 200 slugs, so the Following list is one request. */
 export const productListQuerySchema = z.object({ slug: commaList(slugSchema, 200) });
