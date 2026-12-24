@@ -1,12 +1,13 @@
-import type { Env, Source } from "@sti/core";
+import { blocksCommercialUse, type Env, type Source } from "@sti/core";
 import { sourceKeysFromEnv } from "./source-keys-from-env.ts";
 
 /**
  * What still stops the public launch in these settings and Sources
  * (`docs/launch-checklist.md`, ADR-0055): the hosted database, the public
  * https address, the indexing switch, the Admin login, and every Source that
- * will run whose terms still need review (ADR-0043). Names settings and Source
- * IDs only, never a value.
+ * will run whose terms still need review or do not allow commercial use
+ * (ADR-0043: the site is treated as possibly commercial, and unknown is not
+ * permission). Names settings and Source IDs only, never a value.
  */
 export function findLaunchProblems(env: Env, sources: readonly Source[]): string[] {
   const problems: string[] = [];
@@ -29,6 +30,8 @@ export function findLaunchProblems(env: Env, sources: readonly Source[]): string
     if (source.key === "required" && !keys.has(source.id)) continue;
     if (source.terms.review === "needs-review") {
       problems.push(`Source ${source.id}: terms need review (ADR-0043)`);
+    } else if (blocksCommercialUse(source.terms) || source.terms.commercial === "unknown") {
+      problems.push(`Source ${source.id}: terms do not allow commercial use (ADR-0043)`);
     }
   }
   return problems;

@@ -7,8 +7,8 @@ header work is in `docs/operations.md`.
 
 `bun run launch:check` checks the parts a program can check: the settings
 below, and every Source that will run whose terms still need review
-(ADR-0043). It names settings and Source IDs, never their values, and exits 1
-while anything is left. Run it where the site runs, with the site's own
+(ADR-0043) or whose `commercial` value is not `allowed`. It names settings
+and Source IDs, never their values, and exits 1 while anything is left. Run it where the site runs, with the site's own
 environment:
 
 ```sh
@@ -122,10 +122,14 @@ the host's settings, never a committed file, a command line or a log.
       cron or a systemd timer, for example:
 
   ```cron
-  30 3 * * * cd /srv/sams-threat-intelligence && sh scripts/back-up-database.sh /var/backups/sti && rclone sync /var/backups/sti remote:sti-backups
+  30 3 * * * cd /srv/sams-threat-intelligence && sh scripts/back-up-database.sh /var/backups/sti && rclone copy /var/backups/sti remote:sti-backups
   ```
 
-  With a managed Postgres, also turn on the provider's daily backups.
+  `rclone copy` only adds files, so a lost or emptied backup folder never
+  deletes the remote dumps (`rclone sync` would). Expire remote dumps after 30
+  days on the remote side, such as a bucket lifecycle rule, or with
+  `rclone delete --min-age 30d remote:sti-backups`. With a managed Postgres,
+  also turn on the provider's daily backups.
 
 - [ ] **Restore test before launch**, then each quarter (put a reminder in the
       calendar):

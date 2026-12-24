@@ -26,7 +26,7 @@ the folder somewhere that is not the host (another machine or object storage),
 for example:
 
 ```cron
-30 3 * * * cd /srv/sams-threat-intelligence && sh scripts/back-up-database.sh /var/backups/sti && rclone sync /var/backups/sti remote:sti-backups
+30 3 * * * cd /srv/sams-threat-intelligence && sh scripts/back-up-database.sh /var/backups/sti && rclone copy /var/backups/sti remote:sti-backups
 ```
 
 With a managed Postgres instead of the compose service, the same dump is

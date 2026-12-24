@@ -47,3 +47,18 @@ test("Sources needing review block the launch, unless a missing key keeps them f
     "Source wordfence: terms need review (ADR-0043)",
   );
 });
+
+test("a reviewed Source whose terms do not allow commercial use blocks the launch", () => {
+  const msrc = registeredSources().find((s) => s.id === "msrc");
+  if (msrc === undefined) throw new Error("msrc is registered");
+  const reviewed = (commercial: "permission-required" | "unknown" | "allowed") => ({
+    ...msrc,
+    terms: { ...msrc.terms, review: "reviewed" as const, commercial },
+  });
+  const blocked = "Source msrc: terms do not allow commercial use (ADR-0043)";
+  expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("permission-required")])).toEqual([
+    blocked,
+  ]);
+  expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("unknown")])).toEqual([blocked]);
+  expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("allowed")])).toEqual([]);
+});
