@@ -40,6 +40,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save                                  |
 | `bun run web:dev`               | Run the website with live reload on http://localhost:5173, using `bun run dev`'s API                         |
 | `bun run web:build`             | Build the website into apps/web/dist, which `bun run dev` then serves                                        |
+| `bun run web:e2e`               | Browser tests (Playwright) of the visitor tasks and axe checks, against a fixture API; no database           |
 | `bun run site:up` / `site:down` | Start / stop the site and Postgres in Docker on http://localhost:3000                                        |
 | `bun run site:logs`             | Follow the Docker site's output                                                                              |
 | `bun run check`                 | Lint + typecheck + all tests (what CI checks)                                                                |
@@ -105,6 +106,11 @@ apps/
     src/seo/add-search-engine-routes.ts  /robots.txt, the /sitemap.xml index and its paged /sitemaps/<kind>-<n>.xml (ADR-0050)
   web/                            the website, React + Vite (ADR-0016); reads only our own /api
     index.html, vite.config.ts      the page shell and the build (`bun run web:dev`, `bun run web:build`)
+    playwright.config.ts            browser tests: starts the fixture API and Vite, Chromium, UTC (`bun run web:e2e`)
+    e2e/fixture-api-server.ts       a small /api with five Advisories, Products, Vendors and news, for browser tests and screenshots
+    e2e/visitor-tasks.e2e.ts        the visitor tasks of docs/ui-design.md in a browser: find a CVE, is my product affected, what is new, keyboard, phone
+    e2e/accessibility-checks.e2e.ts axe-core WCAG 2.2 AA checks of the main pages in light and dark
+    e2e/take-screenshots.e2e.ts     full-page screenshots at 375, 768 and 1440 px, light and dark (`bun run --cwd apps/web e2e:screenshots`)
     src/main.tsx                    starts the app: theme, TanStack Query cache, router
     src/app-router.tsx              every page and its URL filters (TanStack Router), each page's code loaded on first visit, the layout and j/k keys
     src/styles.css                  the visual system (ADR-0016, ADR-0056): colour, type, radius, width, breakpoint, layer and motion tokens for light and dark, fonts, focus ring
@@ -119,8 +125,12 @@ apps/
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
-    src/pages/latest-page.tsx       / : the overview, then the latest Advisories with filters
-    src/pages/latest-overview.tsx   Latest's search, featured sections, Fix this first and the Breaking strip (ADR-0059, ADR-0042)
+    src/pages/latest-page.tsx       / : what the site is and the search box, the latest Advisories with filters, then Fix this first (ADR-0068)
+    src/pages/latest-overview.tsx   the home page's line, this week's numbers and search; under the list, Fix this first, categories and today's official news (ADR-0068, ADR-0042)
+    src/pages/products-page.tsx     /products: every tracked Product A to Z with its Vendor, filtered by name in the URL
+    src/pages/vendors-page.tsx      /vendors: every Vendor A to Z with its Product count, filtered by name in the URL
+    src/pages/news-page.tsx         /news: every Bulletin, newest first
+    src/pages/products-and-vendors-pages.test.tsx  tests of /products, /vendors, /news and the A to Z helpers
     src/pages/admin-page.tsx        /admin: the Admin sign-in, then the Admin area
     src/pages/admin-review-sections.tsx  the Admin area's review queue, decided Matches with Undo, Sources with "Sync now" and their terms review, and audit log
     src/pages/admin-zero-day-labels.tsx  the Admin area's zero-day labels: set one with its https proof, list and remove them
@@ -129,7 +139,7 @@ apps/
     src/pages/admin-suggestions.tsx  the review queue's Suggestions: accept (opens the Catalog editor on the Product or a new one's YAML) or reject
     src/pages/suggest-page.tsx      /suggest: the Suggestion form (a new Product, or an Identifier, feed or correction for a tracked one), asking nothing personal
     src/pages/admin-threat-sections.tsx  the Admin area's threat profile mentions to review, and assessed relations to add or remove
-    src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
+    src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: stat tiles (Following), switch, filters, list, news
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
     src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
     src/pages/category-page.tsx     /categories/:slug: text, how it is filled, by kind (Product chips, Advisories and Bulletins tabs), links, children, related
@@ -143,7 +153,9 @@ apps/
     src/pages/threat-profile-page.tsx   /threat-profiles/:sourceId/:externalId: aliases, description, techniques, software, actors and campaigns with who states each, confirmed Advisories and Bulletins, licence notices
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/pages/search-page.tsx       /search?q=: one search across everything, grouped by type; an ID opens its record (ADR-0048)
-    src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme, phone menu
+    src/ui/site-header.tsx          the sticky top bar: Advisories, Products, Vendors, Categories, News, Following, About, search, theme, menu below 1024 px
+    src/ui/page-title.ts            usePageTitle: names the browser tab as the server's <head> does
+    src/ui/a-to-z-directory.tsx     the A to Z list of /products and /vendors: name filter, letter jumps, "search everything" when nothing matches
     src/ui/categories-menu.tsx      "Categories ▾" in the desktop header
     src/ui/site-search-form.tsx     the search box of Latest, the search page and the not-found state; opens /search
     src/ui/category-card.tsx        CategoryCard: kind, description, real count and children
@@ -209,6 +221,7 @@ packages/
       slug.ts                         turns a name into a URL-safe slug
     src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
     src/merge/describe-stated-versions.ts  one Source's stored versions in words: affected ranges and the versions it says fix them (ADR-0045)
+    src/site/page-titles.ts           the site name and the fixed pages' titles, shared by the server's <head> and the browser tab (ADR-0068)
     src/ranking/rank-fix-first.ts     Fix this first's tiers, order and reasons ("Fixed in … (OSV)"), method fix-first-1 (ADR-0047)
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
@@ -399,6 +412,7 @@ docs/roadmap.md                   the order of the remaining work, phase by phas
 docs/operations.md                backups and restore, monitoring, shared rate limits, the proxy header (ADR-0055)
 docs/launch-checklist.md          every owner step before the public launch, each with its command or setting (ADR-0055, ADR-0043)
 docs/ui/component-catalog.md        every shared UI component: purpose, variants, where used
+docs/ui-design.md                   the website's design direction, tokens, severity scale, planned pages and nav slots, and the visitor-task walkthrough
 docs/research/                    research notes: the requested categories and brief, data sources, competitors, and the brief against the plan
 Dockerfile, compose.yaml          run the site and Postgres in Docker, restarted after a crash or reboot
 .github/workflows/                CI (tests, Docker site), CodeQL, secret and dependency scans

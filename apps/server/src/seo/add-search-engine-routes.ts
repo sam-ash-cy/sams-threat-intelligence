@@ -5,7 +5,15 @@ import { shareRecentResults } from "../api/share-recent-results.ts";
 import { escapeHtml, type SearchEngineSettings } from "./render-page-head.ts";
 
 /** The fixed pages worth indexing; search and Following are `noindex` (ADR-0050). */
-const FIXED_PAGES = ["/", "/categories", "/threat-profiles", "/about"];
+const FIXED_PAGES = [
+  "/",
+  "/products",
+  "/vendors",
+  "/news",
+  "/categories",
+  "/threat-profiles",
+  "/about",
+];
 
 const URL_PATH = {
   products: "/products/",

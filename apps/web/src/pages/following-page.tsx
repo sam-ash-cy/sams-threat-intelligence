@@ -1,3 +1,4 @@
+import { FIXED_PAGE_TITLES } from "@sti/core";
 import { getRouteApi } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
@@ -19,6 +20,7 @@ import { FollowedList } from "../ui/followed-list.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, ErrorState } from "../ui/page-states.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 const route = getRouteApi("/following");
@@ -35,6 +37,7 @@ const fixFirstParams = (products: readonly string[], vendors: readonly string[])
  * Latest view for followed Products and every Product of a followed Vendor (ADR-0059, ADR-0060).
  */
 export function FollowingPage() {
+  usePageTitle(FIXED_PAGE_TITLES["/following"]);
   const { tab, ...filters } = route.useSearch();
   const navigate = route.useNavigate();
   const followed = useFollowed();

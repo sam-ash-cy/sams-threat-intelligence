@@ -220,16 +220,17 @@ export async function readCategoryPage(
   };
 }
 
-/** The Products with these slugs, by name. Slugs not in the Catalog are left out. */
+/** Every Product, or those with these slugs, by name. Slugs not in the Catalog are left out. */
 export async function readProductList(
   db: Database,
-  slugs: readonly string[],
+  slugs?: readonly string[],
 ): Promise<ProductListResponse> {
   const items = await db
-    .select({ slug: products.slug, name: products.name })
+    .select({ slug: products.slug, name: products.name, vendor: vendors.name })
     .from(products)
-    .where(inArray(products.slug, [...slugs]))
-    .orderBy(asc(products.name));
+    .leftJoin(vendors, eq(vendors.id, products.vendorId))
+    .where(slugs === undefined ? undefined : inArray(products.slug, [...slugs]))
+    .orderBy(asc(products.name), asc(products.slug));
   return { items };
 }
 

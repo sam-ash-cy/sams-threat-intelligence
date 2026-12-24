@@ -36,7 +36,10 @@ export function PagedList({
   return (
     <section aria-label={label} className="space-y-3">
       {outdated}
-      <div className="overflow-hidden rounded-control border border-hairline">{children}</div>
+      {/* A container, so a row lays out by the list's width, not the window's (a narrow aside). */}
+      <div className="@container overflow-hidden rounded-control border border-hairline">
+        {children}
+      </div>
       {query.isFetchNextPageError ? (
         <ErrorState
           what={`more ${label}`}
@@ -71,11 +74,11 @@ export function AdvisoryList({ params, empty }: { params: URLSearchParams; empty
   );
 }
 
-/** Bulletins, newest first, paged by cursor. */
+/** Bulletins (shown as News), newest first, paged by cursor. */
 export function BulletinList({ params, empty }: { params: URLSearchParams; empty: ReactNode }) {
   const query = useBulletinList(params);
   return (
-    <PagedList query={query} label="Bulletins" empty={empty}>
+    <PagedList query={query} label="News" empty={empty}>
       {query.data?.pages.flatMap((page) =>
         page.items.map((bulletin) => (
           <BulletinRow

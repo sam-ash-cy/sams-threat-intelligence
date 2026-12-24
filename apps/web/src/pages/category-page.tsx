@@ -13,6 +13,7 @@ import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { CategoryIcon } from "./category-icon.tsx";
 import { describeCategoryFill, isOnlyAGroup } from "./describe-category-fill.ts";
 import { NotFoundPage } from "./not-found-page.tsx";
@@ -30,6 +31,9 @@ const route = getRouteApi("/categories/$slug");
 export function CategoryPage() {
   const { slug } = route.useParams();
   const category = useCategory(slug);
+  const c = category.data;
+  // The Admin's SEO title is the whole title, as on the server (ADR-0039).
+  usePageTitle(c && (c.seoTitle ?? c.name), c?.seoTitle != null);
 
   return (
     <QueryState

@@ -36,9 +36,9 @@ describe("phone menu drawer", () => {
     const drawer = await app.findByRole("dialog", { name: "Menu" });
     expect(button.getAttribute("aria-expanded")).toBe("true");
     await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
-    expect(within(drawer).getByRole("link", { name: "Latest" }).getAttribute("aria-current")).toBe(
-      "page",
-    );
+    expect(
+      within(drawer).getByRole("link", { name: "Advisories" }).getAttribute("aria-current"),
+    ).toBe("page");
     fireEvent.keyDown(document.activeElement as Element, { key: "Escape" });
     await waitFor(() => expect(app.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(button));
@@ -122,8 +122,8 @@ describe("failed filter lists", () => {
 describe("freshness", () => {
   test("no banner while every Source is current", async () => {
     const app = renderAppAt("/", api);
-    expect(await app.findByText(/No Sources are behind/)).toBeTruthy();
-    expect(app.queryByRole("link", { name: "See Sources" })).toBeNull();
+    expect(await app.findByText(/Every data source is up to date/)).toBeTruthy();
+    expect(app.queryByRole("link", { name: "See data sources" })).toBeNull();
   });
 
   test("partial data shows the banner and never claims all is current", async () => {
@@ -131,9 +131,9 @@ describe("freshness", () => {
       ...api,
       "/api/sources": sourcesWire([{}], { freshness: "partial", sourcesBehind: 2 }),
     });
-    const link = await app.findByRole("link", { name: "See Sources" });
-    expect(link.closest("[role=status]")?.textContent).toContain("2 Sources are behind.");
-    expect(app.queryByText(/No Sources are behind/)).toBeNull();
+    const link = await app.findByRole("link", { name: "See data sources" });
+    expect(link.closest("[role=status]")?.textContent).toContain("2 data sources are late.");
+    expect(app.queryByText(/Every data source is up to date/)).toBeNull();
   });
 
   test("stale data says so", async () => {
@@ -141,9 +141,9 @@ describe("freshness", () => {
       ...api,
       "/api/sources": sourcesWire([{}], { freshness: "stale", sourcesBehind: 1 }),
     });
-    const link = await app.findByRole("link", { name: "See Sources" });
+    const link = await app.findByRole("link", { name: "See data sources" });
     expect(link.closest("[role=status]")?.textContent).toContain(
-      "Data may be out of date: 1 Source is behind.",
+      "Data may be out of date: 1 data source is late.",
     );
   });
 });

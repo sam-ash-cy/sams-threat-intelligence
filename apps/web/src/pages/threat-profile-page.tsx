@@ -9,6 +9,7 @@ import { ExternalLink } from "../ui/external-link.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -42,6 +43,8 @@ const RELATION_GROUPS: { title: string; kinds: ThreatProfileKind[] }[] = [
 export function ThreatProfilePage() {
   const { sourceId, externalId } = route.useParams();
   const profile = useThreatProfile(sourceId, externalId);
+  const t = profile.data;
+  usePageTitle(t && `${t.name} (${THREAT_KIND_LABELS[t.kind]})`);
   return (
     <QueryState
       query={profile}

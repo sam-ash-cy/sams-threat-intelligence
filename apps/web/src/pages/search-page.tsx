@@ -1,4 +1,5 @@
 import type { SearchResponse } from "@sti/core";
+import { FIXED_PAGE_TITLES } from "@sti/core";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useSearch } from "../api/api-queries.ts";
@@ -7,6 +8,7 @@ import { CategoryLinks } from "../ui/category-links.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { SeverityBadge } from "../ui/severity-badge.tsx";
 import { SiteSearchForm } from "../ui/site-search-form.tsx";
 import { THREAT_KIND_LABELS } from "./threat-profile-page.tsx";
@@ -20,6 +22,7 @@ const linkClass = "inline-flex min-h-target items-center text-accent";
  */
 export function SearchPage() {
   const { q = "" } = route.useSearch();
+  usePageTitle(q === "" ? FIXED_PAGE_TITLES["/search"] : `Search: ${q}`);
   const results = useSearch(q);
   const navigate = useNavigate();
   const idMatch = results.data?.idMatch ?? null;
@@ -145,7 +148,7 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
       )}
       {data.bulletins.length > 0 && (
         <PageSection title="Bulletins">
-          <ul aria-label="Bulletins found">
+          <ul aria-label="Bulletins found" className="@container">
             {data.bulletins.map((b) => (
               <li key={`${b.source.id} ${b.url} ${b.title}`}>
                 <BulletinRow bulletin={b} />

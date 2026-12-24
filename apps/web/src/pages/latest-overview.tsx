@@ -4,6 +4,7 @@ import {
   scopeParams,
   useBulletinList,
   useCategories,
+  useStats,
 } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { useFollowed } from "../following/following-store.ts";
@@ -20,6 +21,62 @@ const FIX_FIRST_SHOWN = "5";
 const BREAKING_SHOWN = "5";
 const BREAKING_PARAMS = new URLSearchParams({ breaking: "true", limit: BREAKING_SHOWN });
 
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * This week in one sentence, each number a link to the list it counts. Nothing
+ * while the counts load or after they fail: the list below still answers.
+ */
+function ThisWeekLine() {
+  const stats = useStats().data;
+  if (stats === undefined) return null;
+  const count = (weeks: number[]) => weeks.at(-1) ?? 0;
+  // Underlined: links inside a sentence must not rely on colour alone (WCAG 1.4.1).
+  const link = "text-accent underline underline-offset-2";
+  return (
+    <p className="text-text-secondary">
+      In the last 7 days:{" "}
+      <Link to="/" search={{ published: "7d" }} className={link}>
+        {plural(count(stats.newAdvisories), "new advisory", "new advisories")}
+      </Link>
+      ,{" "}
+      <Link to="/" search={{ published: "7d", severity: "critical" }} className={link}>
+        {count(stats.critical)} critical
+      </Link>{" "}
+      and {count(stats.exploited)} newly known to be exploited (
+      {/* No list filters by the date KEV added an Advisory, so this links to all of them, not the count. */}
+      <Link to="/" search={{ exploited: true }} className={link}>
+        see every exploited advisory
+      </Link>
+      ).
+    </p>
+  );
+}
+
+/**
+ * The top of the home page (ADR-0068): what the site is in one line, this week
+ * in one sentence, and the one search box. While the list shows an Advisory
+ * search (`?q=`) only the box stays, so the results are not pushed down.
+ */
+export function HomeIntro({ searching }: { searching: boolean }) {
+  return (
+    <div className="space-y-3">
+      {!searching && (
+        <>
+          <h1 className="font-semibold text-title">Security advisories for the software you run</h1>
+          <p className="max-w-prose text-text-secondary">
+            Published vulnerabilities for every tracked product, merged from public data sources and
+            marked when they are known to be exploited.
+          </p>
+          <ThisWeekLine />
+        </>
+      )}
+      {searching && <h1 className="sr-only">Latest security advisories</h1>}
+      <SiteSearchForm />
+    </div>
+  );
+}
+
 /**
  * Official and vendor items of the last 24 hours (ADR-0042). Shown only when
  * there are some: a quiet day, a slow request or a failed one leaves no strip.
@@ -28,8 +85,8 @@ function BreakingStrip() {
   const items = useBulletinList(BREAKING_PARAMS).data?.pages[0]?.items ?? [];
   if (items.length === 0) return null;
   return (
-    <PageSection title="Breaking">
-      <div className="overflow-hidden rounded-control border border-hairline">
+    <PageSection title="Official and vendor news, last 24 hours">
+      <div className="@container overflow-hidden rounded-control border border-hairline">
         {items.map((bulletin) => (
           <BulletinRow
             key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
@@ -42,17 +99,16 @@ function BreakingStrip() {
 }
 
 /**
- * Latest's ways in and what to fix first (ADR-0059): search, the featured
- * sections, then Fix this first for the Following list, or else the Catalog.
- * The box searches everything (`/search`); while the list shows an Advisory
- * search (`?q=`), only the box stays, so the results are not buried.
+ * Under the home page's list (ADR-0068): Fix this first for the Following list,
+ * or else every tracked product, the featured Categories and today's official
+ * news. Hidden while the list shows an Advisory search.
  */
-export function LatestOverview({ searching }: { searching: boolean }) {
+export function HomeMore({ searching }: { searching: boolean }) {
+  if (searching) return null;
   return (
-    <div className="space-y-4">
-      <SiteSearchForm />
-      {!searching && <WaysInAndFixFirst />}
-      {!searching && <BreakingStrip />}
+    <div className="space-y-6 pt-4">
+      <WaysInAndFixFirst />
+      <BreakingStrip />
     </div>
   );
 }
@@ -69,29 +125,33 @@ function WaysInAndFixFirst() {
   params.set("limit", FIX_FIRST_SHOWN);
   return (
     <>
-      {/* A failed Categories request leaves the link; the header menu says why (ADR-0058). */}
-      <div className="flex flex-wrap items-center gap-2">
-        {featured.length > 0 && <CategoryLinks label="Featured Categories" categories={featured} />}
-        <Link to="/categories" className="inline-flex min-h-target items-center text-accent">
-          All Categories
-        </Link>
-      </div>
       <PageSection title="Fix this first">
         <p className="text-text-secondary text-xs">
-          {!following && "Across every Product in the Catalog."}
+          {!following && "Across every tracked product."}
           {following &&
             (followed.products.length > products.length
-              ? `Across your Vendors and the first ${MAX_PRODUCTS_PER_REQUEST} Products you Follow.`
-              : "Across what you Follow.")}
+              ? `Across your vendors and the first ${MAX_PRODUCTS_PER_REQUEST} products you follow.`
+              : "Across what you follow.")}
         </p>
         <FixFirstList
           params={params}
           empty={
             following
-              ? "No Advisories affect what you Follow yet."
-              : "No Advisories affect a Product in the Catalog yet."
+              ? "No advisories affect what you follow yet."
+              : "No advisories affect a tracked product yet."
           }
         />
+      </PageSection>
+      {/* A failed Categories request leaves the link; the header menu says why (ADR-0058). */}
+      <PageSection title="Browse by category">
+        <div className="flex flex-wrap items-center gap-2">
+          {featured.length > 0 && (
+            <CategoryLinks label="Featured categories" categories={featured} />
+          )}
+          <Link to="/categories" className="inline-flex min-h-target items-center text-accent">
+            All categories
+          </Link>
+        </div>
       </PageSection>
     </>
   );

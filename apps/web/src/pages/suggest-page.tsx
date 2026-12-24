@@ -1,4 +1,5 @@
 import {
+  FIXED_PAGE_TITLES,
   MAX_SUGGESTION_DETAILS,
   SUGGESTION_KINDS,
   type SuggestionKind,
@@ -13,6 +14,7 @@ import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { controlBox } from "../ui/control-style.ts";
 import { PageHeader } from "../ui/page-header.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { Select } from "../ui/select.tsx";
 import { TextInput } from "../ui/text-input.tsx";
 
@@ -32,6 +34,7 @@ const EMPTY = { kind: "product" as SuggestionKind, productName: "", productSlug:
  * spam trap: people never see it, bots fill it.
  */
 export function SuggestPage() {
+  usePageTitle(FIXED_PAGE_TITLES["/suggest"]);
   const [form, setForm] = useState(EMPTY);
   const [trap, setTrap] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -70,13 +73,13 @@ export function SuggestPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <PageHeader title="Suggest a Product">
+      <PageHeader title="Suggest a product">
         <p className="text-text-secondary">
           Tell us what to track, or what to fix. The Admin reviews every Suggestion before anything
           changes. We ask for nothing about you.
         </p>
       </PageHeader>
-      <Card as="form" onSubmit={submit} className="space-y-3" aria-label="Suggest a Product">
+      <Card as="form" onSubmit={submit} className="space-y-3" aria-label="Suggest a product">
         <label className="block space-y-1">
           <span className="block font-medium">What are you suggesting?</span>
           <Select

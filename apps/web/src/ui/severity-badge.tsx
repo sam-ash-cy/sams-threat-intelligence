@@ -42,7 +42,7 @@ export function BulletinLabel({ kind = null }: { kind?: PublisherKind | null }) 
   return (
     <Badge variant="muted">
       <span aria-hidden="true">▣</span>
-      <span>{kind === "official" ? "Official" : kind === "vendor" ? "Vendor" : "Bulletin"}</span>
+      <span>{kind === "official" ? "Official" : kind === "vendor" ? "Vendor" : "News"}</span>
     </Badge>
   );
 }

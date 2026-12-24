@@ -89,3 +89,7 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 - [0064](0064-sync-runs-sources-concurrently.md) `runSources` syncs Sources concurrently, never two on one host (supersedes part of 0023)
 - [0065](0065-sitemap-lists-vendors-and-threat-profiles.md) The sitemap also lists Vendors and threat profiles (extends 0050)
 - [0067](0067-public-suggestions.md) `/suggest` takes Products, Identifiers, feeds and corrections; nothing kept about the sender; accepted through the Catalog editor (widens 0015, 0016)
+
+## The website after the UI review
+
+- [0068](0068-home-order-plex-and-plain-words.md) Home page order, IBM Plex, plain words on screen, and the Zero-Day rule stated (supersedes part of 0059 and 0016's font)

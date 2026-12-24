@@ -16,6 +16,7 @@ import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { ProductFixesList } from "../ui/product-fixes-list.tsx";
 import { ProductStats } from "../ui/product-stats.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
@@ -59,6 +60,8 @@ function FixFirstSection({ product: p }: { product: ProductPageResponse }) {
 export function ProductPage() {
   const { slug } = route.useParams();
   const product = useProduct(slug);
+  const p = product.data;
+  usePageTitle(p && (p.vendor === null ? p.name : `${p.name} by ${p.vendor.name}`));
 
   return (
     <QueryState
@@ -102,14 +105,18 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
           </p>
         )}
         {p.description && <p className="text-text-secondary">{p.description}</p>}
-        {p.website && <ExternalLink href={p.website}>Website</ExternalLink>}
+        {p.website && (
+          <p className="flex min-h-target items-center">
+            <ExternalLink href={p.website}>Website</ExternalLink>
+          </p>
+        )}
         <p className="flex flex-wrap gap-2 text-text-secondary">
           {p.categories.map((c) => (
             <Link
               key={c.slug}
               to="/categories/$slug"
               params={{ slug: c.slug }}
-              className="hover:underline"
+              className="inline-flex min-h-target items-center hover:underline"
             >
               {c.name}
             </Link>

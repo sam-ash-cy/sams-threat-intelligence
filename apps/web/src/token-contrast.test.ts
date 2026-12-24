@@ -50,7 +50,13 @@ const PAIRS: [string, string, number, string][] = [
   // WCAG 1.4.11: control borders need 3:1 (ADR-0016's amended greys).
   ["border", "surface", NON_TEXT, "control borders on cards"],
   ["border", "page", NON_TEXT, "control borders on the page"],
-  ["critical", "surface", NON_TEXT, "Critical shape"],
+  // Severity shapes are graphics beside their word (WCAG 1.4.11, ADR-0068).
+  ["critical", "surface", NON_TEXT, "Critical shape on cards"],
+  ["critical", "page", NON_TEXT, "Critical shape on the page"],
+  ["high", "surface", NON_TEXT, "High shape on cards"],
+  ["high", "page", NON_TEXT, "High shape on the page"],
+  ["medium", "surface", NON_TEXT, "Medium shape on cards"],
+  ["medium", "page", NON_TEXT, "Medium shape on the page"],
 ];
 
 describe("theme tokens", () => {
@@ -80,15 +86,5 @@ describe("theme tokens", () => {
 
   test("the dark blocks agree", () => {
     expect(osDark).toEqual({ ...light, ...dark });
-  });
-
-  // Severity colours are decoration beside the label (ADR-0016), so they only need
-  // to be visible; the word carries the meaning and is checked as text above.
-  test("severity shapes are visible against the surface in both themes", () => {
-    for (const theme of [light, dark])
-      for (const colour of ["critical", "high", "medium"])
-        expect(
-          contrast(theme[colour] as string, theme["surface"] as string),
-        ).toBeGreaterThanOrEqual(1.5);
   });
 });

@@ -13,6 +13,7 @@ import { FollowButton } from "../ui/follow-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
+import { usePageTitle } from "../ui/page-title.ts";
 import { SourceStatus } from "../ui/source-status.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -26,6 +27,7 @@ const route = getRouteApi("/vendors/$slug");
 export function VendorPage() {
   const { slug } = route.useParams();
   const vendor = useVendor(slug);
+  usePageTitle(vendor.data?.name);
 
   return (
     <QueryState

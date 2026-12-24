@@ -70,12 +70,14 @@ export function SearchPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Search"
         className="flex min-h-control items-center gap-2 rounded-control border border-border bg-surface px-2 text-text-secondary md:w-56"
       >
         <Search size={16} aria-hidden="true" />
-        <span className="hidden flex-1 text-left md:inline">Search…</span>
-        <kbd className="hidden font-mono text-xs md:inline">⌘K</kbd>
+        {/* The visible word is the name, so a voice command "click Search" finds it (WCAG 2.5.3). */}
+        <span className="sr-only md:not-sr-only md:flex-1 md:text-left">Search</span>
+        <span aria-hidden="true" className="hidden md:inline">
+          <kbd className="font-mono text-xs">⌘K</kbd>
+        </span>
       </button>
       <Command.Dialog
         open={open}

@@ -11,7 +11,10 @@ export function SiteFooter() {
   const sources = useSources();
   return (
     <footer className="mx-auto mt-12 max-w-page space-y-1 border-hairline border-t px-4 py-6 text-text-secondary text-xs">
-      <p>Published vulnerability information for a curated Catalog of Products.</p>
+      <p>
+        Published security advisories for a hand-picked list of tracked products, merged from public
+        data sources.
+      </p>
       {/* Say nothing while loading or after a failed request, not a false "Not synced yet". */}
       {sources.data && (
         <p>
@@ -27,13 +30,13 @@ export function SiteFooter() {
           hash="sources"
           className="inline-flex min-h-target items-center text-accent"
         >
-          Sources and terms
+          Data sources and terms
         </Link>
         <Link to="/threat-profiles" className="inline-flex min-h-target items-center text-accent">
           Threat profiles
         </Link>
         <Link to="/suggest" className="inline-flex min-h-target items-center text-accent">
-          Suggest a Product
+          Suggest a product
         </Link>
       </p>
       <p>{NVD_NOTICE}</p>
@@ -54,10 +57,10 @@ function FreshnessLine({
   return (
     <>
       Last synced <RelativeTime iso={newest.toISOString()} />.{" "}
-      {freshness === "current" && "No Sources are behind."}
+      {freshness === "current" && "Every data source is up to date."}
       {freshness === "stale" && "Data may be out of date."}
       {freshness === "partial" &&
-        `${sourcesBehind} ${sourcesBehind === 1 ? "Source is" : "Sources are"} behind.`}
+        `${sourcesBehind} ${sourcesBehind === 1 ? "data source is" : "data sources are"} late.`}
       {freshness === "unknown" && "Freshness unknown."}
     </>
   );

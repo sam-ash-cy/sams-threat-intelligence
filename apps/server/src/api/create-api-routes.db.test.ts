@@ -671,14 +671,22 @@ describe("GET /api/products", () => {
     expect(headers.get("Cache-Control")).toContain("max-age=60");
     expect(body).toEqual({
       items: [
-        { slug: "php", name: "PHP" },
-        { slug: "wordpress", name: "WordPress" },
+        { slug: "php", name: "PHP", vendor: "The PHP Group" },
+        { slug: "wordpress", name: "WordPress", vendor: "WordPress" },
       ],
     } as never);
   });
 
-  test("needs 1 to 200 valid slugs", async () => {
-    await expectInvalid("/api/products", ["slug"]);
+  test("lists every Product by name when no slug is given (the A to Z page)", async () => {
+    const { status, body } = await get("/api/products");
+    expect(status).toBe(200);
+    const items = (body as { items: { slug: string; name: string }[] }).items;
+    expect(items.length).toBeGreaterThan(2);
+    const names = items.map((p) => p.name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  });
+
+  test("needs up to 200 valid slugs", async () => {
     await expectInvalid("/api/products?slug=Not%20A%20Slug", ["slug"]);
     const tooMany = Array.from({ length: 201 }, (_, i) => `p${i}`).join(",");
     await expectInvalid(`/api/products?slug=${tooMany}`, ["slug"]);

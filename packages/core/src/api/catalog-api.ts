@@ -213,12 +213,14 @@ export const productFixesResponseSchema = z.object({
 });
 export type ProductFixesResponse = z.output<typeof productFixesResponseSchema>;
 
-/** `GET /api/products` query: up to 200 slugs, so the Following list is one request. */
-export const productListQuerySchema = z.object({ slug: commaList(slugSchema, 200) });
+/** `GET /api/products` query: left out, every Product (the A to Z page); else up to 200 slugs (the Following list). */
+export const productListQuerySchema = z.object({ slug: commaList(slugSchema, 200).optional() });
 export type ProductListQuery = z.output<typeof productListQuerySchema>;
 
-/** The Products found for those slugs, by name. A slug not in the Catalog is left out. */
-export const productListResponseSchema = z.object({ items: z.array(productLinkSchema) });
+/** The Products found, by name, each with its Vendor's name. A slug not in the Catalog is left out. */
+export const productListResponseSchema = z.object({
+  items: z.array(productLinkSchema.extend({ vendor: z.string().nullable() })),
+});
 export type ProductListResponse = z.output<typeof productListResponseSchema>;
 
 /** `GET /api/vendors` query: left out, every Vendor; else up to 200 slugs (the Following list). */

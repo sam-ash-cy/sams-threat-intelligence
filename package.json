@@ -13,6 +13,7 @@
     "dev": "bun run catalog:load-all --if-empty && bun --watch apps/server/src/start-server.ts",
     "web:dev": "bun run --cwd apps/web dev",
     "web:build": "bun run --cwd apps/web build",
+    "web:e2e": "bun run --cwd apps/web e2e",
     "check": "bun run lint && bun run typecheck && bun run test",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
