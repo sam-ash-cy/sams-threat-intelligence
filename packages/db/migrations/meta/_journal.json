@@ -176,6 +176,13 @@
       "when": 1798130826288,
       "tag": "0024_rate_limits_unlogged",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798131617465,
+      "tag": "0025_jit_off",
+      "breakpoints": true
     }
   ]
 }

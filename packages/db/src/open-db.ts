@@ -68,11 +68,7 @@ export async function openDb(config: DbConfig): Promise<DbHandle> {
     };
   }
   // The URL is revealed only here, never logged (ADR-0022).
-  const client = new SQL(config.url.reveal(), {
-    max: config.maxConnections ?? 10,
-    // JIT compiling added about 5 s to large Advisory lists and saves nothing on this workload (ADR-0055).
-    connection: { jit: "off" },
-  });
+  const client = new SQL(config.url.reveal(), { max: config.maxConnections ?? 10 });
   const db = drizzleBunSql({ client, schema });
   return {
     kind: "postgres",

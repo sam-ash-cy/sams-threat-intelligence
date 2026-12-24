@@ -81,5 +81,9 @@ in single quotes: `ADMIN_PASSWORD_HASH='$argon2id$v=19$...'`. `SITE_URL` and
 
 ## Postgres settings
 
-The server turns `jit` off on every connection: on large Advisory lists JIT
-compiling added about 5 s and saved nothing (roadmap step 8d).
+Migration 0025 turns `jit` off for the database (`ALTER DATABASE ... SET jit = off`):
+on large Advisory lists JIT compiling added about 5 s and saved nothing (roadmap
+step 8d). It is a database setting, not a connection parameter, so poolers such
+as PgBouncer need no change. Only the database owner may set it: if the site's
+role is not the owner, the migration skips it with a notice, and the owner runs
+that statement once by hand. Check with `SHOW jit;`.
