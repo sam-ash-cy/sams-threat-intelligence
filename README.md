@@ -107,7 +107,7 @@ apps/
     src/pages/describe-category-fill.ts  what a Category card and page say the Category holds, by kind
     src/pages/product-page.tsx      /products/:slug: header with its Vendor, Follow, Advisories, Bulletins and Coverage (its Sources and their health) tabs
     src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
-    src/pages/advisory-page.tsx     /advisories/:id: one Advisory, its Sources, timeline and raw records
+    src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme, phone menu
@@ -132,6 +132,7 @@ apps/
     src/ui/exploited-badge.tsx      the Exploited pill
     src/ui/source-status.tsx        a Source's health as a shape and a word
     src/ui/lifecycle-tab.tsx           a Product's release cycles, support dates and recent releases
+    src/ui/vendor-fix-panel.tsx     VendorFixPanel: CSAF and MSRC fixes, workarounds and mitigations with product names and Source
     src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
     src/ui/follow-button.tsx        Follow / Unfollow, also on the `f` key

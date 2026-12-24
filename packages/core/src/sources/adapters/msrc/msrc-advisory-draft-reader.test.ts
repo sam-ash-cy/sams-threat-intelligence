@@ -59,6 +59,19 @@ test("takes published and modified from the revision history, and skips empty li
   ]);
 });
 
+test("reads the vendor fix with its build and product names, and not MSRC's release notes", () => {
+  expect(draftOf(0).remediations).toEqual([
+    {
+      kind: "vendor-fix",
+      details: "Release Notes. Fixed build 16.0.20625.20014",
+      url: "https://support.microsoft.com/en-us/microsoft-365",
+      products: ["Microsoft Office for Android"],
+    },
+  ]);
+  // An empty URL is no link.
+  expect(draftOf(1).remediations?.[0]?.url).toBeNull();
+});
+
 test("refuses a payload of the wrong shape", () => {
   expect(() =>
     reader.read({
