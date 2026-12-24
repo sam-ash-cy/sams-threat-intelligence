@@ -1,7 +1,7 @@
 import type { Catalog, Category, Product, Vendor, VendorName } from "../domain/catalog.ts";
 import { vendorNameKey } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
-import { describeIdentifier, identifierKey } from "../domain/identifier.ts";
+import { describeIdentifier, identifierKey, replacesKeywords } from "../domain/identifier.ts";
 import { slugify } from "../domain/slug.ts";
 import { feedSourceId } from "../sources/adapters/product-feeds/product-feed-source.ts";
 import { catalogFileSchema } from "./catalog-file-schema.ts";
@@ -241,7 +241,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
 
     // ADR-0005: keywords are only for a Product with no other Identifier.
     const kinds = new Set(entry.identifiers.map((i) => i.kind));
-    if (kinds.has("keyword") && kinds.size > 1) {
+    if (kinds.has("keyword") && [...kinds].some(replacesKeywords)) {
       issues.push({
         at: at(index, entry.name, "identifiers"),
         message: "keywords are only allowed on a Product with no other Identifier (ADR-0005)",
@@ -276,6 +276,14 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       }
       return true;
     });
+
+    // Two names would mix two products' cycles in one unlabelled table (ADR-0045).
+    if (identifiers.filter((i) => i.kind === "endoflife-date").length > 1) {
+      issues.push({
+        at: at(index, entry.name, "identifiers"),
+        message: "a Product may have only one endoflife-date Identifier",
+      });
+    }
 
     const feeds = [...new Set(entry.feeds)];
     for (const feed of feeds) {

@@ -27,7 +27,7 @@ The company or project that makes a Product, such as Microsoft, Cisco or the PHP
 _Avoid_: Manufacturer, publisher (a publisher is who wrote a Bulletin or feed)
 
 **Identifier**:
-A precise name for a Product in an outside system: a package (ecosystem plus name), a CPE, a WordPress plugin or theme slug, a GitHub repository, or a vendor and product name pair as written in CVE records.
+A precise name for a Product in an outside system: a package (ecosystem plus name), a CPE, a WordPress plugin or theme slug, a GitHub repository, a name on endoflife.date, or a vendor and product name pair as written in CVE records.
 _Avoid_: Key, ID on its own
 
 **Coverage**:
@@ -79,11 +79,11 @@ A top-level Category, marked as a section, shown in the top bar's Categories men
 _Avoid_: Division, menu
 
 **Release**:
-A published version of a Product, with its date and link, as a Source states it (ADR-0045). Planned.
+A published version of a Product, with its date and link, as a Source states it (ADR-0045).
 _Avoid_: Update, build
 
 **Lifecycle**:
-A Product's release cycles and their support and end-of-life dates, as a Source states them (ADR-0045). Planned.
+A Product's release cycles and their support and end-of-life dates, as a Source states them (ADR-0045).
 _Avoid_: Support status, EOL on its own
 
 **Fix**:

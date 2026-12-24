@@ -74,7 +74,7 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: "/products/$slug",
     validateSearch: advisoryFiltersSchema.extend(
-      tab(["advisories", "fix-first", "bulletins", "coverage"]).shape,
+      tab(["advisories", "fix-first", "bulletins", "lifecycle", "coverage"]).shape,
     ),
     component: lazyRouteComponent(() => import("./pages/product-page.tsx"), "ProductPage"),
   }),

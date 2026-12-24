@@ -14,6 +14,8 @@ function identifierEntry(identifier: Exclude<Identifier, { kind: "keyword" }>): 
       return { [identifier.kind]: identifier.slug };
     case "github-repo":
       return { "github-repo": identifier.repo };
+    case "endoflife-date":
+      return { "endoflife-date": identifier.product };
     case "cve-name":
       return { "cve-name": { vendor: identifier.vendor, product: identifier.product } };
   }

@@ -12,7 +12,7 @@ export function PageTabs<T extends string>({
   current: T;
 }) {
   return (
-    <nav aria-label="Sections" className="flex gap-1 border-hairline border-b">
+    <nav aria-label="Sections" className="flex flex-wrap gap-1 border-hairline border-b">
       {tabs.map((t) => (
         <Link
           key={t.id}

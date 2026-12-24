@@ -516,6 +516,59 @@ export const epssScores = pgTable(
   ],
 );
 
+// ---------------------------------------------------------------- Lifecycle
+
+/** `yes`, `no` or `YYYY-MM-DD`, or null when the Source does not track it. */
+const endedOrDate = (column: string) =>
+  sql.raw(`${column} IS NULL OR ${column} ~ '^(yes|no|[0-9]{4}-[0-9]{2}-[0-9]{2})$'`);
+
+/**
+ * A release cycle (branch) of a Product and its support dates (ADR-0045),
+ * rebuilt from the Source's records. `support_until` and `eol` say when active
+ * support and all support end: a date, `yes` (ended) or `no` (not ended).
+ */
+export const productLifecycles = pgTable(
+  "product_lifecycles",
+  {
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    cycle: text("cycle").notNull(),
+    releasedOn: date("released_on", { mode: "string" }),
+    latestVersion: text("latest_version"),
+    latestOn: date("latest_on", { mode: "string" }),
+    supportUntil: text("support_until"),
+    eol: text("eol"),
+    lts: boolean("lts").notNull().default(false),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    observedAt: tsz("observed_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.cycle] }),
+    check("product_lifecycles_support_until_check", endedOrDate("support_until")),
+    check("product_lifecycles_eol_check", endedOrDate("eol")),
+  ],
+);
+
+/** A published version with its date and link, only from Sources that state them (ADR-0045). */
+export const productReleases = pgTable(
+  "product_releases",
+  {
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    version: text("version").notNull(),
+    releasedOn: date("released_on", { mode: "string" }),
+    url: text("url"),
+    sourceId: text("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.version] })],
+);
+
 /** MITRE's CWE catalogue: each weakness's name and short description (ADR-0044). */
 export const cweEntries = pgTable(
   "cwe_entries",

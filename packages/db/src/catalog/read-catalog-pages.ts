@@ -22,9 +22,20 @@ import {
   identifiers,
   productCategories,
   productFeeds,
+  productLifecycles,
+  productReleases,
   products,
   vendors,
 } from "../schema.ts";
+
+const RECENT_RELEASES = 10;
+
+/** By release date, undated last; then by version as numbers, so 26 comes before 9. */
+const newestFirst =
+  <T extends { releasedOn: string | null }>(version: (row: T) => string) =>
+  (a: T, b: T) =>
+    (b.releasedOn ?? "").localeCompare(a.releasedOn ?? "") ||
+    version(b).localeCompare(version(a), "en", { numeric: true });
 
 /** The other end of a Category-to-Category link: a parent, child or related Category. */
 const other = alias(categories, "other");
@@ -149,7 +160,7 @@ export async function readProductList(
 export async function readProductPage(
   db: Database,
   slug: string,
-): Promise<Omit<ProductPageResponse, "coverage"> | null> {
+): Promise<Omit<ProductPageResponse, "coverage" | "lifecycleSource"> | null> {
   const [product] = await db
     .select({
       id: products.id,
@@ -164,7 +175,7 @@ export async function readProductPage(
     .leftJoin(vendors, eq(vendors.id, products.vendorId))
     .where(eq(products.slug, slug));
   if (product === undefined) return null;
-  const [categoryRows, identifierRows, feedRows] = await Promise.all([
+  const [categoryRows, identifierRows, feedRows, lifecycle, releases] = await Promise.all([
     db
       .select({ slug: categories.slug, name: categories.name })
       .from(productCategories)
@@ -181,6 +192,26 @@ export async function readProductPage(
       .from(productFeeds)
       .where(eq(productFeeds.productId, product.id))
       .orderBy(asc(productFeeds.url)),
+    db
+      .select({
+        cycle: productLifecycles.cycle,
+        releasedOn: productLifecycles.releasedOn,
+        latestVersion: productLifecycles.latestVersion,
+        latestOn: productLifecycles.latestOn,
+        supportUntil: productLifecycles.supportUntil,
+        eol: productLifecycles.eol,
+        lts: productLifecycles.lts,
+      })
+      .from(productLifecycles)
+      .where(eq(productLifecycles.productId, product.id)),
+    db
+      .select({
+        version: productReleases.version,
+        releasedOn: productReleases.releasedOn,
+        url: productReleases.url,
+      })
+      .from(productReleases)
+      .where(eq(productReleases.productId, product.id)),
   ]);
   return {
     slug: product.slug,
@@ -197,6 +228,8 @@ export async function readProductPage(
       label: describeIdentifier({ ...(i.data as object), kind: i.kind } as Identifier),
     })),
     feeds: feedRows.map((f) => f.url),
+    lifecycle: lifecycle.sort(newestFirst((c) => c.cycle)),
+    releases: releases.sort(newestFirst((r) => r.version)).slice(0, RECENT_RELEASES),
   };
 }
 

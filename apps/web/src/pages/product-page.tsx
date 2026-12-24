@@ -9,6 +9,7 @@ import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
+import { LifecycleTab } from "../ui/lifecycle-tab.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
@@ -19,7 +20,7 @@ import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/products/$slug");
 
-/** `/products/:slug`: one Product with Advisories, Fix this first (ADR-0047), Bulletins and Coverage tabs (ADR-0016). */
+/** `/products/:slug`: one Product with Advisories, Fix this first (ADR-0047), Bulletins, Lifecycle (ADR-0045) and Coverage tabs (ADR-0016). */
 export function ProductPage() {
   const { slug } = route.useParams();
   const product = useProduct(slug);
@@ -92,6 +93,7 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
           { id: "advisories", label: "Advisories" },
           { id: "fix-first", label: "Fix this first" },
           { id: "bulletins", label: "Bulletins" },
+          { id: "lifecycle", label: "Lifecycle" },
           { id: "coverage", label: "Coverage" },
         ]}
         current={tab}
@@ -120,6 +122,7 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
           }
         />
       )}
+      {tab === "lifecycle" && <LifecycleTab product={p} />}
       {tab === "coverage" && <CoverageTab product={p} />}
     </div>
   );
@@ -127,10 +130,12 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
 
 function CoverageTab({ product }: { product: ProductPageResponse }) {
   const { coverage, feeds, name } = product;
+  // endoflife.date gives support dates, never Advisories, so it covers nothing by itself.
+  const reporting = coverage.filter((s) => s.sourceId !== "endoflife-date");
   const why =
-    coverage.length === 0
+    reporting.length === 0
       ? "no Source can match its Identifiers."
-      : coverage.every((s) => s.status !== "working")
+      : reporting.every((s) => s.status !== "working")
         ? "none of its Sources is working."
         : null;
   return (

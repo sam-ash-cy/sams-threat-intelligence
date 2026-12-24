@@ -67,10 +67,12 @@ Steps 4 to 6 can run in parallel.
    - **8d. Speed check (follow-up):** time the list on a large Category; the EPSS lookup runs once for every Advisory in scope.
 9. **endoflife.date** lifecycle and the `endoflife-date` Identifier kind [0045].
 10. **Generic CSAF adapter** (Cisco, Siemens, CISA ICS) and **MSRC** [0046].
-   - **10a. Cisco (follow-up):** Cisco's `provider-metadata.json` answers 403 to non-browser clients and its openVuln API needs an OAuth client; add it once the owner registers an API client.
-   - **10b. Vendor fixes on the Advisory page (follow-up, with 11):** show the stored CSAF and MSRC remediations (vendor fix, workaround, mitigation) per Product, not only as Patch links.
-   - **10c. CSAF signatures (follow-up):** check each document's OpenPGP signature against the provider's published keys.
-   - **10d. CISA ICS Coverage (follow-up):** choose which CPE vendors CISA ICS counts as covering [0062].
+
+- **10a. Cisco (follow-up):** Cisco's `provider-metadata.json` answers 403 to non-browser clients and its openVuln API needs an OAuth client; add it once the owner registers an API client.
+- **10b. Vendor fixes on the Advisory page (follow-up, with 11):** show the stored CSAF and MSRC remediations (vendor fix, workaround, mitigation) per Product, not only as Patch links.
+- **10c. CSAF signatures (follow-up):** check each document's OpenPGP signature against the provider's published keys.
+- **10d. CISA ICS Coverage (follow-up):** choose which CPE vendors CISA ICS counts as covering [0062].
+
 11. **Product page rework:** status, fixes, lifecycle, per-Product stats (per year, severity, share Exploited).
 
 Steps 9 and 10 can run beside 8.

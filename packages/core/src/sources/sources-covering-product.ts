@@ -1,3 +1,4 @@
+import { replacesKeywords } from "../domain/identifier.ts";
 import { feedSourceId } from "./adapters/product-feeds/product-feed-source.ts";
 import type { Source } from "./source.ts";
 
@@ -8,6 +9,11 @@ export interface CoveringSource<S> {
   readonly matchesOn: string[];
 }
 
+/** The vendor of the CPE in an Identifier label such as `cpe cpe:2.3:a:php:php`. */
+function cpeVendorIn(label: string): string | undefined {
+  return /cpe:2\.3:[^:]*:([^:]+)/i.exec(label)?.[1]?.toLowerCase();
+}
+
 /**
  * The Sources that can find Advisories or Bulletins for one Product, in the
  * order given (ADR-0034). Derived from our own Source definitions
@@ -16,11 +22,6 @@ export interface CoveringSource<S> {
  * Source covers the Product that lists the feed. Keywords count only for a
  * Product with no other Identifier, as in matching (ADR-0005).
  */
-/** The vendor of the CPE in an Identifier label such as `cpe cpe:2.3:a:php:php`. */
-function cpeVendorIn(label: string): string | undefined {
-  return /cpe:2\.3:[^:]*:([^:]+)/i.exec(label)?.[1]?.toLowerCase();
-}
-
 export function sourcesCoveringProduct<
   S extends Pick<Source, "id" | "matchesOn" | "coverageCpeVendors">,
 >(
@@ -30,7 +31,7 @@ export function sourcesCoveringProduct<
   },
   sources: readonly S[],
 ): CoveringSource<S>[] {
-  const onlyKeywords = product.identifiers.every((i) => i.kind === "keyword");
+  const onlyKeywords = !product.identifiers.some((i) => replacesKeywords(i.kind));
   const used = product.identifiers.filter((i) => onlyKeywords || i.kind !== "keyword");
   const feedById = new Map(product.feeds.map((url) => [feedSourceId(url), url]));
   const covering: CoveringSource<S>[] = [];

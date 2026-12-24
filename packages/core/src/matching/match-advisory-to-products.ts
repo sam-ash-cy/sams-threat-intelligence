@@ -1,5 +1,10 @@
 import type { Identifier, MatchTier } from "../domain/identifier.ts";
-import { identifierKey, matchTierFor, normaliseName } from "../domain/identifier.ts";
+import {
+  identifierKey,
+  matchTierFor,
+  normaliseName,
+  replacesKeywords,
+} from "../domain/identifier.ts";
 import { cpeComponents, cpePrefixCovers } from "./cpe-prefix-covers.ts";
 import { wordpressSlugsFromReferences } from "./wordpress-slugs-from-references.ts";
 
@@ -81,7 +86,7 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V): void {
 export function buildCatalogMatchIndex(entries: readonly CatalogIdentifier[]): CatalogMatchIndex {
   const sorted = [...entries].sort((a, b) => a.identifierId - b.identifierId);
   const productsWithOtherIdentifiers = new Set(
-    sorted.filter((e) => e.identifier.kind !== "keyword").map((e) => e.productId),
+    sorted.filter((e) => replacesKeywords(e.identifier.kind)).map((e) => e.productId),
   );
   const byKey = new Map<string, CatalogIdentifier[]>();
   const cpesByProduct = new Map<string, CatalogIdentifier[]>();

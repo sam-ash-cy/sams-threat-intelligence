@@ -551,7 +551,11 @@ categories:
         { kind: "github-repo", label: "github-repo php/php-src" },
         { kind: "cve-name", label: "cve-name PHP Group / PHP" },
         { kind: "cpe", label: "cpe cpe:2.3:a:php:php" },
+        { kind: "endoflife-date", label: "endoflife-date php" },
       ],
+      lifecycle: [],
+      releases: [],
+      lifecycleSource: null,
       feeds: ["https://www.php.net/releases/feed.php"],
       // From our Source definitions: OSV, Wordfence and CISA KEV match none of PHP's Identifiers.
       coverage: [
@@ -569,6 +573,12 @@ categories:
           sourceId: "cve-list",
           name: "CVE List (CVE Program)",
           matchesOn: ["cve-name PHP Group / PHP", "cpe cpe:2.3:a:php:php"],
+          ...never,
+        },
+        {
+          sourceId: "endoflife-date",
+          name: "endoflife.date",
+          matchesOn: ["endoflife-date php"],
           ...never,
         },
         {
@@ -729,9 +739,12 @@ describe("GET /api/sources", () => {
       "osv",
       "retired-source",
     ]);
+    // A feed posts Bulletins, never Advisories.
+    expect(items.find((s) => s.id === PHP_FEED)).toMatchObject({ reportsAdvisories: false });
     expect(items.find((s) => s.id === "nvd")).toEqual({
       id: "nvd",
       route: "keyed",
+      reportsAdvisories: true,
       attribution: {
         name: "NVD",
         homepage: "https://nvd.nist.gov/",

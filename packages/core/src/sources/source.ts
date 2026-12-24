@@ -135,6 +135,11 @@ export interface Source {
    * kept in `cwe_entries` and `capec_entries`.
    */
   readonly stores?: "epss-scores" | "weakness-catalog";
+  /**
+   * Set when the Source's records are endoflife.date products: after a Sync the
+   * runner rebuilds their lifecycle rows (ADR-0045).
+   */
+  readonly builds?: "lifecycles";
   /** How often the schedule runs this Source. Defaults to the server's setting. */
   readonly syncIntervalMinutes?: number;
   /**
