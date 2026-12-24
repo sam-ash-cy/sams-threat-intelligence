@@ -21,6 +21,8 @@ name: sams-threat-intelligence
 services:
   site:
     build: .
+    # Comes back after a crash or a host reboot, unless stopped by hand.
+    restart: unless-stopped
     # Optional settings for the site, such as ADMIN_PASSWORD_HASH or
     # TRUSTED_PROXY_IP_HEADER, from a git-ignored .env.site (ADR-0022). Compose
     # expands $NAME there, so wrap an argon2id hash in single quotes:
@@ -47,6 +49,7 @@ services:
 
   postgres:
     # Pinned by digest so every machine and CI run the same image (ADR-0022).
+    restart: unless-stopped
     image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     environment:
       POSTGRES_USER: sti

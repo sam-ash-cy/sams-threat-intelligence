@@ -64,6 +64,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run pg:psql`               | Open `psql` in that server                                                                                   |
 | `bun run db:back-up [folder]`   | Dump the Docker site's database into `backups/`, keeping 30 days (docs/operations.md)                        |
 | `bun run db:test-restore`       | Restore a fresh dump into a throwaway database and check it against the live one                             |
+| `bun run launch:check`          | List what still stops the public launch in this environment and database (docs/launch-checklist.md)          |
 
 ### Using a real Postgres server locally
 
@@ -358,6 +359,8 @@ packages/
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
+    src/find-launch-problems.ts     what still stops the launch: settings, and Sources whose terms need review (ADR-0043, ADR-0055)
+    src/cli/check-launch-readiness.ts  the `bun run launch:check` command
     src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS, CWE and CAPEC, endoflife.date, CSAF, MSRC, ATT&CK, MISP galaxy)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
@@ -388,9 +391,10 @@ scripts/test-backup-restore.sh    `bun run db:test-restore`: restores a dump int
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds
 docs/operations.md                backups and restore, monitoring, shared rate limits, the proxy header (ADR-0055)
+docs/launch-checklist.md          every owner step before the public launch, each with its command or setting (ADR-0055, ADR-0043)
 docs/ui/component-catalog.md        every shared UI component: purpose, variants, where used
 docs/research/                    research notes: the requested categories and brief, data sources, competitors, and the brief against the plan
-Dockerfile, compose.yaml          run the site and Postgres locally in Docker
+Dockerfile, compose.yaml          run the site and Postgres in Docker, restarted after a crash or reboot
 .github/workflows/                CI (tests, Docker site), CodeQL, secret and dependency scans
 ```
 

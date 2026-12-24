@@ -43,7 +43,8 @@
     "pg:down": "docker compose down",
     "pg:psql": "docker compose exec postgres psql -U sti -d sti",
     "db:back-up": "sh scripts/back-up-database.sh",
-    "db:test-restore": "sh scripts/test-backup-restore.sh"
+    "db:test-restore": "sh scripts/test-backup-restore.sh",
+    "launch:check": "bun packages/sync/src/cli/check-launch-readiness.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
