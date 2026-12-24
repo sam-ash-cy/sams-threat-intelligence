@@ -1,1 +1,0 @@
-CREATE INDEX "bulletins_title_search_idx" ON "bulletins" USING gin (to_tsvector('english', "title"));

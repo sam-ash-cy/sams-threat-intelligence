@@ -134,13 +134,6 @@
       "when": 1798126301471,
       "tag": "0018_threat_profiles",
       "breakpoints": true
-    },
-    {
-      "idx": 19,
-      "version": "7",
-      "when": 1798127159952,
-      "tag": "0019_bulletin_title_search",
-      "breakpoints": true
     }
   ]
 }
