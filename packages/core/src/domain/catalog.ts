@@ -1,3 +1,4 @@
+import type { AdvisoryFilter } from "../category/advisory-filter.ts";
 import type { Identifier } from "./identifier.ts";
 import { normaliseName } from "./identifier.ts";
 
@@ -96,7 +97,7 @@ export interface Category {
   /** A top-level section of the navigation (ADR-0040). A section has no parent. */
   readonly section: boolean;
   /** The saved Advisory filter, `advisory-filter` kind only. Its closed schema is ADR-0041. */
-  readonly filter: Readonly<Record<string, unknown>> | null;
+  readonly filter: AdvisoryFilter | null;
   readonly links: readonly CategoryLink[];
   /** Once sections exist, every active Category other than a section has at least one. */
   readonly parents: readonly CategoryParent[];

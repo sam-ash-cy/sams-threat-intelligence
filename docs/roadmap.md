@@ -52,9 +52,9 @@ Only the web app changes, so this runs in parallel with phase 1.
 ## Phase 2: Advisory enrichment and filter Categories
 
 4. **CWE, CVSS vector, Vulnrichment SSVC, KEV ransomware use, and `has_exploit_reference`,** from records already stored, via rebuild [0044, 0047].
-5. **CWE and CAPEC catalogues** as a reference Source [0044].
+5. **CWE and CAPEC catalogues** as a reference Source [0044]. Done (C1): checked weekly, the runner's longest interval.
 6. **EPSS daily file** as a new Source [0044].
-7. **Advisory-filter compiler** and the weakness, exploitation and severity Categories switched on [0041].
+7. **Advisory-filter compiler** and the weakness, exploitation and severity Categories switched on [0041]. Done (C1, migration 0014); `zeroDay` waits for the Admin labels (ADR-0047).
 
 Steps 4 to 6 can run in parallel.
 

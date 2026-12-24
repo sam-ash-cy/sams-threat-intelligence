@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { advisoryFilterSchema } from "../category/advisory-filter.ts";
 import { CATEGORY_ICONS, CATEGORY_KINDS, WATCH_ALL_KINDS } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { normaliseName } from "../domain/identifier.ts";
@@ -147,8 +148,8 @@ export const categoryEntrySchema = z.strictObject({
   active: z.boolean().optional(),
   featured: z.boolean().default(false),
   section: z.boolean().default(false),
-  // shortcut: any object for now; ADR-0041 gives it a closed schema and a compiler.
-  filter: z.record(z.string(), z.unknown()).optional(),
+  /** The closed Advisory filter of ADR-0041; unknown fields are refused. */
+  filter: advisoryFilterSchema.optional(),
   links: z
     .array(z.strictObject({ label: text(200), url: httpsUrl("link URL") }))
     .max(100)
