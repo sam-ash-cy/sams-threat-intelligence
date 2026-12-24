@@ -143,6 +143,7 @@ export function sourcesWire(
     items: items.map((s) => ({
       id: "nvd",
       route: "keyed" as const,
+      reportsAdvisories: true,
       attribution: nvdAttribution,
       terms: nvdTerms,
       status: "working" as const,

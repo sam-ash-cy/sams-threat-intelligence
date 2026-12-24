@@ -49,7 +49,7 @@ import {
   readWeeklyStats,
   searchCatalogAndAdvisories,
 } from "@sti/db";
-import { readSourcesToRun, registeredSources } from "@sti/sync";
+import { readSourcesToRun, registeredAdvisoryDraftReaders, registeredSources } from "@sti/sync";
 import { type Context, Hono } from "hono";
 import type { z } from "zod";
 import { readCatalogOverview } from "../read-catalog-overview.ts";
@@ -211,11 +211,13 @@ export function createApiRoutes(
       return source.syncIntervalMinutes ?? syncIntervalMinutes;
     };
     const now = new Date();
+    const advisorySources = new Set(registeredAdvisoryDraftReaders().map((r) => r.sourceId));
     const items = health.map(({ sourceId, ...h }) => {
       const attribution = sourceFor(sourceId)?.attribution;
       return {
         id: sourceId,
         ...h,
+        reportsAdvisories: advisorySources.has(sourceId),
         attribution: attribution === undefined ? null : attributionResponse(attribution),
         terms: termsFor(sourceId) ?? null,
         syncIntervalMinutes: intervalFor(sourceId),

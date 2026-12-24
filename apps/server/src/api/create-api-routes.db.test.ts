@@ -739,9 +739,12 @@ describe("GET /api/sources", () => {
       "osv",
       "retired-source",
     ]);
+    // A feed posts Bulletins, never Advisories.
+    expect(items.find((s) => s.id === PHP_FEED)).toMatchObject({ reportsAdvisories: false });
     expect(items.find((s) => s.id === "nvd")).toEqual({
       id: "nvd",
       route: "keyed",
+      reportsAdvisories: true,
       attribution: {
         name: "NVD",
         homepage: "https://nvd.nist.gov/",

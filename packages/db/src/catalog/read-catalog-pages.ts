@@ -10,7 +10,7 @@ import {
   type VendorListResponse,
   type VendorPageResponse,
 } from "@sti/core";
-import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { advisoryFilterCondition } from "../advisories/compile-advisory-filter.ts";
 import type { Database } from "../open-db.ts";
@@ -29,6 +29,13 @@ import {
 } from "../schema.ts";
 
 const RECENT_RELEASES = 10;
+
+/** By release date, undated last; then by version as numbers, so 26 comes before 9. */
+const newestFirst =
+  <T extends { releasedOn: string | null }>(version: (row: T) => string) =>
+  (a: T, b: T) =>
+    (b.releasedOn ?? "").localeCompare(a.releasedOn ?? "") ||
+    version(b).localeCompare(version(a), "en", { numeric: true });
 
 /** The other end of a Category-to-Category link: a parent, child or related Category. */
 const other = alias(categories, "other");
@@ -196,8 +203,7 @@ export async function readProductPage(
         lts: productLifecycles.lts,
       })
       .from(productLifecycles)
-      .where(eq(productLifecycles.productId, product.id))
-      .orderBy(sql`${productLifecycles.releasedOn} DESC NULLS LAST`, desc(productLifecycles.cycle)),
+      .where(eq(productLifecycles.productId, product.id)),
     db
       .select({
         version: productReleases.version,
@@ -205,9 +211,7 @@ export async function readProductPage(
         url: productReleases.url,
       })
       .from(productReleases)
-      .where(eq(productReleases.productId, product.id))
-      .orderBy(sql`${productReleases.releasedOn} DESC NULLS LAST`, desc(productReleases.version))
-      .limit(RECENT_RELEASES),
+      .where(eq(productReleases.productId, product.id)),
   ]);
   return {
     slug: product.slug,
@@ -224,8 +228,8 @@ export async function readProductPage(
       label: describeIdentifier({ ...(i.data as object), kind: i.kind } as Identifier),
     })),
     feeds: feedRows.map((f) => f.url),
-    lifecycle,
-    releases,
+    lifecycle: lifecycle.sort(newestFirst((c) => c.cycle)),
+    releases: releases.sort(newestFirst((r) => r.version)).slice(0, RECENT_RELEASES),
   };
 }
 

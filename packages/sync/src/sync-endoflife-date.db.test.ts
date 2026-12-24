@@ -19,7 +19,7 @@ const recorded = await Bun.file(
   ),
 ).text();
 
-function sync(response: Response) {
+function sync(response: Response, log?: (message: string) => void) {
   const { fetch } = createFakeFetch({ [ENDOFLIFE_DATE_URL]: response });
   return createSyncRunner({
     db,
@@ -27,6 +27,7 @@ function sync(response: Response) {
     resolveHostAddresses: fakeResolveHostAddresses(),
     clock,
     keys: new Map(),
+    ...(log && { log }),
   }).runSource(endoflifeDateSource);
 }
 
@@ -61,8 +62,28 @@ test("builds lifecycles for Products with the Identifier, also after an unchange
   });
   expect(built?.identifiers.map((i) => i.label)).toContain("endoflife-date php");
 
-  // A removed Identifier leaves nothing behind.
+  // A Catalog load applies a removed, then restored, Identifier without a Sync.
   await load([cpe]);
-  await sync(new Response(null, { status: 304 }));
   expect(await page()).toMatchObject({ lifecycle: [], releases: [] });
+  await load([cpe, { "endoflife-date": "php" }]);
+  expect((await page())?.lifecycle).toHaveLength(3);
+});
+
+test("orders same-day releases by version number, and names an unknown product", async () => {
+  await load([cpe, { "endoflife-date": "node" }]);
+  const release = (name: string) => ({
+    name,
+    releaseDate: "2026-01-01",
+    isLts: false,
+    isEol: false,
+    latest: { name: `${name}.0`, date: "2026-02-01" },
+  });
+  const body = JSON.stringify({ result: [{ name: "x", releases: [release("9"), release("26")] }] });
+  const logged: string[] = [];
+  await sync(new Response(body), (message) => logged.push(message));
+  expect(logged.join("\n")).toContain('no product named "node"');
+
+  await load([cpe, { "endoflife-date": "x" }]);
+  expect((await page())?.lifecycle.map((c) => c.cycle)).toEqual(["26", "9"]);
+  expect((await page())?.releases.map((r) => r.version)).toEqual(["26.0", "9.0"]);
 });

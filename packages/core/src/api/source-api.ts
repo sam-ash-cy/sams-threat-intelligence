@@ -37,6 +37,8 @@ export const sourceListResponseSchema = z.object({
       route: z.enum(ROUTES),
       /** Null for a Source no longer registered. */
       attribution: sourceAttributionSchema.nullable(),
+      /** Whether it reports Advisories, so the Advisory list can filter by it. */
+      reportsAdvisories: z.boolean(),
       /** Null for a Source no longer registered. */
       terms: sourceTermsSchema.nullable(),
       /** Null until its first Sync. */

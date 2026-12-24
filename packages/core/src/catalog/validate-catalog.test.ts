@@ -483,3 +483,21 @@ describe("parseCatalog: Vendors (ADR-0060)", () => {
     expect(problems({ vendors: [{ name: "A", "cpe-vendors": ["*"] }] })).toHaveLength(1);
   });
 });
+
+describe("endoflife-date Identifiers (ADR-0045)", () => {
+  const catalogWith = (identifiers: object[]) => ({
+    categories: [{ name: "Languages" }],
+    products: [{ name: "X", categories: ["Languages"], identifiers }],
+  });
+
+  test("may sit beside keywords, as it finds no Advisories", () => {
+    const catalog = parseCatalog(catalogWith([{ keywords: ["x"] }, { "endoflife-date": "x" }]));
+    expect(catalog.products[0]?.identifiers).toHaveLength(2);
+  });
+
+  test("a Product has only one", () => {
+    expect(() =>
+      parseCatalog(catalogWith([{ "endoflife-date": "x" }, { "endoflife-date": "y" }])),
+    ).toThrow("only one endoflife-date");
+  });
+});

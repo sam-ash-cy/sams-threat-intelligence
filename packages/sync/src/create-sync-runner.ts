@@ -283,7 +283,11 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     // A feed's items are also Bulletins of the Product that lists it (ADR-0012).
     if (source.route === "feed") await storeBulletinsFromFeedRecords(db, source.id);
     // Also after a 304, so a newly added Identifier gets its stored data.
-    if (source.builds === "lifecycles") await storeLifecyclesFromRecords(db, source.id);
+    if (source.builds === "lifecycles") {
+      for (const name of await storeLifecyclesFromRecords(db, source.id)) {
+        log(`${source.id}: no product named "${name}", check that Identifier in the Catalog`);
+      }
+    }
 
     const saved = await recordSyncSuccess(db, {
       sourceId: source.id,

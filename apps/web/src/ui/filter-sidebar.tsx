@@ -108,11 +108,13 @@ export function FilterSidebar({
             onChange={(event) => set({ source: event.target.value || undefined })}
           >
             <option value="">All Sources</option>
-            {sources.data?.items.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.attribution?.name ?? s.id}
-              </option>
-            ))}
+            {sources.data?.items
+              .filter((s) => s.reportsAdvisories)
+              .map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.attribution?.name ?? s.id}
+                </option>
+              ))}
           </Select>
         </label>
       )}
