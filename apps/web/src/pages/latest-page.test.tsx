@@ -50,7 +50,7 @@ describe("Latest", () => {
     const app = renderAppAt("/", api);
     const featured = await app.findByRole("list", { name: "Featured Categories" });
     expect(within(featured).getAllByRole("link")).toHaveLength(1);
-    expect(app.getByRole("searchbox", { name: "Search Advisories" })).toBeTruthy();
+    expect(app.getByRole("searchbox", { name: "Search everything" })).toBeTruthy();
     expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
     expect(app.requests).toContain("/api/fix-first?catalog=true&limit=5");
   });
@@ -102,21 +102,20 @@ describe("Latest", () => {
     }
   });
 
-  test("a search keeps the box and its focus", async () => {
+  test("the search box opens the search page", async () => {
     const app = renderAppAt("/", api);
-    const box = await app.findByRole("searchbox", { name: "Search Advisories" });
-    box.focus();
+    const box = await app.findByRole("searchbox", { name: "Search everything" });
     fireEvent.change(box, { target: { value: "php" } });
     fireEvent.submit(box.closest("form") as HTMLFormElement);
-    await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "php" }));
-    expect(document.activeElement).toBe(box);
+    await waitFor(() => expect(app.router.state.location.pathname).toBe("/search"));
+    expect(app.router.state.location.search).toEqual({ q: "php" });
   });
 
   test("a search shows its results without the overview above them", async () => {
     const app = renderAppAt("/?q=php", api);
     await app.findByText("CVE-2026-00001");
     expect(app.queryByRole("heading", { name: "Fix this first" })).toBeNull();
-    expect(app.getByRole("searchbox", { name: "Search Advisories" })).toBeTruthy();
+    expect(app.getByRole("searchbox", { name: "Search everything" })).toBeTruthy();
   });
 
   test("stat tiles show the last 7 days, the change and a 12-week sparkline", async () => {
@@ -183,11 +182,11 @@ describe("Latest", () => {
 
   test("an unknown address offers search and Categories", async () => {
     const app = renderAppAt("/nowhere", api);
-    const box = await app.findByRole("searchbox", { name: "Search Advisories" });
+    const box = await app.findByRole("searchbox", { name: "Search everything" });
     expect(app.getByRole("link", { name: "Browse Categories" })).toBeTruthy();
     fireEvent.change(box, { target: { value: "php" } });
     fireEvent.submit(box.closest("form") as HTMLFormElement);
-    await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "php" }));
+    await waitFor(() => expect(app.router.state.location.pathname).toBe("/search"));
   });
 
   test("shows each Advisory as one row link, in the fixed order", async () => {

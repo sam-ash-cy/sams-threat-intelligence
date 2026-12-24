@@ -7,11 +7,11 @@ import {
 } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { useFollowed } from "../following/following-store.ts";
-import { AdvisorySearchForm } from "../ui/advisory-search-form.tsx";
 import { BulletinRow } from "../ui/bulletin-row.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { PageSection } from "../ui/page-section.tsx";
+import { SiteSearchForm } from "../ui/site-search-form.tsx";
 
 /** How many Advisories of each Fix this first list the overview shows. */
 const FIX_FIRST_SHOWN = "5";
@@ -44,13 +44,13 @@ function BreakingStrip() {
 /**
  * Latest's ways in and what to fix first (ADR-0059): search, the featured
  * sections, then Fix this first for the Following list, or else the Catalog.
- * While searching only the box stays, so it keeps the focus and the results
- * are not buried.
+ * The box searches everything (`/search`); while the list shows an Advisory
+ * search (`?q=`), only the box stays, so the results are not buried.
  */
 export function LatestOverview({ searching }: { searching: boolean }) {
   return (
     <div className="space-y-4">
-      <AdvisorySearchForm />
+      <SiteSearchForm />
       {!searching && <WaysInAndFixFirst />}
       {!searching && <BreakingStrip />}
     </div>

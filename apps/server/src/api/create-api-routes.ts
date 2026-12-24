@@ -5,6 +5,7 @@ import {
   advisoryListResponseSchema,
   advisoryPageResponseSchema,
   advisorySourceRecordsResponseSchema,
+  type BulletinSummary,
   bulletinListQuerySchema,
   bulletinListResponseSchema,
   type CoverageStatus,
@@ -63,7 +64,7 @@ import {
   readVendorList,
   readVendorPage,
   readWeeklyStats,
-  searchCatalogAndAdvisories,
+  searchEverything,
 } from "@sti/db";
 import { readSourcesToRun, registeredAdvisoryDraftReaders, registeredSources } from "@sti/sync";
 import { type Context, Hono } from "hono";
@@ -145,8 +146,27 @@ export function createApiRoutes(
     );
   });
 
-  api.get("/bulletins", async (c) => {
+  /** Each feed's name and publisher kind, and its Bulletins with only the excerpt their terms allow. */
+  const readFeedSources = async () => {
     const sources = new Map((await readSourcesToRun(db)).map((s) => [s.id, s]));
+    return {
+      sources,
+      feedOf: (id: string) => ({
+        name: sources.get(id)?.attribution.name ?? id,
+        publisherKind: sources.get(id)?.publisherKind ?? null,
+      }),
+      // Every feed's item shows only the excerpt its feed's terms allow, Product feeds'
+      // too; a feed whose terms are not written gets title and link only (ADR-0042, ADR-0043).
+      shown: (items: BulletinSummary[]) =>
+        items.map((b) => ({
+          ...b,
+          summary: shownNewsExcerpt(b.summary, sources.get(b.source.id)?.terms),
+        })),
+    };
+  };
+
+  api.get("/bulletins", async (c) => {
+    const { sources, feedOf, shown } = await readFeedSources();
     const query = readQuery(c, bulletinListQuerySchema);
     const breaking =
       query.breaking === undefined
@@ -157,23 +177,10 @@ export function createApiRoutes(
               .map((s) => s.id),
             since: new Date(Date.now() - BREAKING_HOURS * 3_600_000),
           };
-    const { items, next } = await readBulletinList(
-      db,
-      query,
-      (id) => ({
-        name: sources.get(id)?.attribution.name ?? id,
-        publisherKind: sources.get(id)?.publisherKind ?? null,
-      }),
-      breaking,
-    );
+    const { items, next } = await readBulletinList(db, query, feedOf, breaking);
     return c.json(
       bulletinListResponseSchema.encode({
-        // Every feed's item shows only the excerpt its feed's terms allow, Product feeds'
-        // too; a feed whose terms are not written gets title and link only (ADR-0042, ADR-0043).
-        items: items.map((b) => ({
-          ...b,
-          summary: shownNewsExcerpt(b.summary, sources.get(b.source.id)?.terms),
-        })),
+        items: shown(items),
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
     );
@@ -277,7 +284,11 @@ export function createApiRoutes(
 
   api.get("/search", async (c) => {
     const { q } = readQuery(c, searchQuerySchema);
-    return c.json(searchResponseSchema.encode(await searchCatalogAndAdvisories(db, q)));
+    const feeds = await readFeedSources();
+    const found = await searchEverything(db, q, feeds.feedOf);
+    return c.json(
+      searchResponseSchema.encode({ ...found, bulletins: feeds.shown(found.bulletins) }),
+    );
   });
 
   api.get("/stats", async (c) =>

@@ -7,7 +7,10 @@ import type { Database } from "../open-db.ts";
 import { advisories, aliases, bulletins, categories, categoryFeeds, products } from "../schema.ts";
 
 /** `bulletins` or an alias of it: the columns a filter reads. */
-type BulletinsTable = Record<"productId" | "sourceId" | "aliases" | "publishedAt", AnyPgColumn>;
+type BulletinsTable = Record<
+  "productId" | "sourceId" | "aliases" | "publishedAt" | "title",
+  AnyPgColumn
+>;
 
 /**
  * The Bulletins of a Category: its Products' and its own feeds' (ADR-0042).
@@ -64,6 +67,12 @@ function scopeOf(
   if (query.category !== undefined) conditions.push(bulletinsInCategory(db, query.category, table));
   if (query.advisory !== undefined) {
     conditions.push(bulletinsAboutAdvisory(db, query.advisory, table));
+  }
+  if (query.q !== undefined) {
+    // Must repeat the expression of `bulletins_title_search_idx` to use it.
+    conditions.push(
+      sql`to_tsvector('english', ${table.title}) @@ websearch_to_tsquery('english', ${query.q})`,
+    );
   }
   if (breaking !== undefined) {
     conditions.push(

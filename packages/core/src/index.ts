@@ -23,6 +23,7 @@ export * from "./catalog/check-category-rules.ts";
 export * from "./catalog/validate-catalog.ts";
 export * from "./catalog/vendors-named-in-affected.ts";
 export * from "./category/advisory-filter.ts";
+export * from "./category/parse-search-query.ts";
 export * from "./config/load-env.ts";
 export * from "./config/secret.ts";
 export * from "./domain/advisory.ts";
