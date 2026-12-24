@@ -1,0 +1,267 @@
+# Programming languages and runtimes (PHP is in starter.yaml). ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+products:
+  - name: "Python"
+    slug: python
+    vendor: python-software-foundation
+    categories: [Languages & runtimes]
+    description: "The Python language and its CPython interpreter."
+    website: https://www.python.org
+    identifiers:
+      - cpe: "cpe:2.3:a:python:python"
+      - cve-name: { vendor: "Python Software Foundation", product: "CPython" }
+      - github-repo: python/cpython
+      - cve-name: { vendor: "python", product: "cpython" }
+
+  - name: "Node.js"
+    slug: nodejs
+    vendor: openjs-foundation
+    categories: [Languages & runtimes]
+    description: "A JavaScript runtime for servers and tools."
+    website: https://nodejs.org
+    identifiers:
+      - cpe: "cpe:2.3:a:nodejs:node.js"
+      - cve-name: { vendor: "nodejs", product: "node" }
+      - github-repo: nodejs/node
+
+  - name: "Oracle Java SE"
+    slug: oracle-java-se
+    vendor: oracle
+    categories: [Languages & runtimes]
+    description: "Oracle's distribution of the Java platform."
+    website: https://www.oracle.com/java/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:jdk"
+      - cpe: "cpe:2.3:a:oracle:jre"
+      - cpe: "cpe:2.3:a:oracle:java_se"
+      - cve-name: { vendor: "Oracle Corporation", product: "Java SE JDK and JRE" }
+      - cve-name: { vendor: "Oracle Corporation", product: "Oracle Java SE" }
+
+  - name: "OpenJDK"
+    slug: openjdk
+    vendor: oracle
+    categories: [Languages & runtimes]
+    description: "The open-source implementation of the Java platform."
+    website: https://openjdk.org
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:openjdk"
+
+  - name: "Go"
+    slug: go
+    vendor: go-project
+    categories: [Languages & runtimes]
+    description: "The Go language, its toolchain and standard library."
+    website: https://go.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:golang:go"
+      - package: { ecosystem: Go, name: "stdlib" }
+      - package: { ecosystem: Go, name: "toolchain" }
+      - github-repo: golang/go
+      - cve-name: { vendor: "golang", product: "go" }
+
+  - name: "Rust"
+    slug: rust
+    vendor: rust-project
+    categories: [Languages & runtimes]
+    description: "The Rust language, compiler and standard library."
+    website: https://www.rust-lang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:rust-lang:rust"
+      - github-repo: rust-lang/rust
+      - cve-name: { vendor: "rust-lang", product: "rust" }
+
+  - name: ".NET"
+    slug: dotnet
+    vendor: microsoft
+    categories: [Languages & runtimes]
+    description: "Microsoft's cross-platform development platform."
+    website: https://dotnet.microsoft.com
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:.net"
+      - cpe: "cpe:2.3:a:microsoft:.net_core"
+      - github-repo: dotnet/runtime
+
+  - name: ".NET Framework"
+    slug: dotnet-framework
+    vendor: microsoft
+    categories: [Languages & runtimes]
+    description: "The Windows-only predecessor of .NET."
+    website: https://dotnet.microsoft.com
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:.net_framework"
+
+  - name: "PowerShell"
+    slug: powershell
+    vendor: microsoft
+    categories: [Languages & runtimes]
+    description: "A shell and scripting language from Microsoft."
+    website: https://learn.microsoft.com/powershell/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:powershell"
+      - github-repo: PowerShell/PowerShell
+
+  - name: "Ruby"
+    slug: ruby
+    vendor: ruby-community
+    categories: [Languages & runtimes]
+    description: "The Ruby language."
+    website: https://www.ruby-lang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ruby-lang:ruby"
+      - github-repo: ruby/ruby
+      - cve-name: { vendor: "ruby-lang", product: "Ruby" }
+
+  - name: "Perl"
+    slug: perl
+    vendor: perl-community
+    categories: [Languages & runtimes]
+    description: "The Perl language."
+    website: https://www.perl.org
+    identifiers:
+      - cpe: "cpe:2.3:a:perl:perl"
+      - github-repo: Perl/perl5
+      - cve-name: { vendor: "perl", product: "perl" }
+
+  - name: "Swift"
+    slug: swift
+    vendor: apple
+    categories: [Languages & runtimes]
+    description: "A compiled language started by Apple."
+    website: https://www.swift.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apple:swift"
+      - github-repo: swiftlang/swift
+
+  - name: "Kotlin"
+    slug: kotlin
+    vendor: jetbrains
+    categories: [Languages & runtimes]
+    description: "A language for the Java platform and beyond."
+    website: https://kotlinlang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:kotlin"
+      - github-repo: JetBrains/kotlin
+      - cve-name: { vendor: "JetBrains", product: "Kotlin" }
+
+  - name: "Erlang/OTP"
+    slug: erlang-otp
+    vendor: erlang-ecosystem
+    categories: [Languages & runtimes]
+    description: "The Erlang language and its OTP libraries."
+    website: https://www.erlang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:erlang:erlang\\/otp"
+      - cve-name: { vendor: "erlang", product: "otp" }
+      - github-repo: erlang/otp
+
+  - name: "Elixir"
+    slug: elixir
+    vendor: elixir
+    categories: [Languages & runtimes]
+    description: "A language that runs on the Erlang virtual machine."
+    website: https://elixir-lang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:elixir-lang:elixir"
+      - github-repo: elixir-lang/elixir
+      - cve-name: { vendor: "elixir-lang", product: "elixir" }
+
+  - name: "Lua"
+    slug: lua
+    vendor: lua
+    categories: [Languages & runtimes]
+    description: "A small embeddable scripting language."
+    website: https://www.lua.org
+    identifiers:
+      - cpe: "cpe:2.3:a:lua:lua"
+      - github-repo: lua/lua
+
+  - name: "R"
+    slug: r-language
+    vendor: r-project
+    categories: [Languages & runtimes]
+    description: "A language for statistics and graphics."
+    website: https://www.r-project.org
+    identifiers:
+      - cpe: "cpe:2.3:a:r-project:r"
+      - cve-name: { vendor: "r_project", product: "r" }
+
+  - name: "Julia"
+    slug: julia
+    vendor: julia
+    categories: [Languages & runtimes]
+    description: "A language for numerical computing."
+    website: https://julialang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:julialang:julia"
+      - github-repo: JuliaLang/julia
+
+  - name: "GHC (Haskell)"
+    slug: ghc
+    vendor: haskell
+    categories: [Languages & runtimes]
+    description: "The Glasgow Haskell Compiler."
+    website: https://www.haskell.org/ghc/
+    identifiers:
+      - github-repo: ghc/ghc
+
+  - name: "Scala"
+    slug: scala
+    vendor: scala
+    categories: [Languages & runtimes]
+    description: "A language for the Java platform."
+    website: https://www.scala-lang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:scala-lang:scala"
+      - github-repo: scala/scala
+
+  - name: "Clojure"
+    slug: clojure
+    vendor: clojure
+    categories: [Languages & runtimes]
+    description: "A Lisp for the Java platform."
+    website: https://clojure.org
+    identifiers:
+      - cpe: "cpe:2.3:a:clojure:clojure"
+      - package: { ecosystem: Maven, name: "org.clojure:clojure" }
+      - github-repo: clojure/clojure
+
+  - name: "Dart"
+    slug: dart
+    vendor: dart
+    categories: [Languages & runtimes]
+    description: "A language for web, mobile and desktop apps."
+    website: https://dart.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:dart:dart_software_development_kit"
+      - github-repo: dart-lang/sdk
+
+  - name: "Deno"
+    slug: deno
+    vendor: deno-land
+    categories: [Languages & runtimes]
+    description: "A JavaScript and TypeScript runtime."
+    website: https://deno.com
+    identifiers:
+      - cpe: "cpe:2.3:a:deno:deno"
+      - cve-name: { vendor: "denoland", product: "deno" }
+      - github-repo: denoland/deno
+      - cve-name: { vendor: "deno", product: "deno" }
+
+  - name: "Bun"
+    slug: bun
+    vendor: oven
+    categories: [Languages & runtimes]
+    description: "A JavaScript runtime and toolkit."
+    website: https://bun.sh
+    identifiers:
+      - github-repo: oven-sh/bun
+
+  - name: "GraalVM"
+    slug: graalvm
+    vendor: oracle
+    categories: [Languages & runtimes]
+    description: "Oracle's high-performance Java runtime."
+    website: https://www.graalvm.org
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:graalvm"
+      - github-repo: oracle/graal
+      - cve-name: { vendor: "Oracle Corporation", product: "GraalVM" }

@@ -1,0 +1,460 @@
+# Databases, data stores and data platforms. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+categories:
+  - name: Database Software
+    parents: [{ name: Software Intelligence & Applications, position: 7 }]
+
+products:
+  - name: "PostgreSQL"
+    slug: postgresql
+    vendor: postgresql
+    categories: [Database Software]
+    description: "An open-source relational database."
+    website: https://www.postgresql.org
+    identifiers:
+      - cpe: "cpe:2.3:a:postgresql:postgresql"
+      - github-repo: postgres/postgres
+      - cve-name: { vendor: "PostgreSQL", product: "postgresql" }
+
+  - name: "MySQL"
+    slug: mysql
+    vendor: oracle
+    categories: [Database Software]
+    description: "A widely used relational database owned by Oracle."
+    website: https://www.mysql.com
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:mysql"
+      - cpe: "cpe:2.3:a:oracle:mysql_server"
+      - cpe: "cpe:2.3:a:mysql:mysql"
+      - cve-name: { vendor: "Oracle Corporation", product: "MySQL Server" }
+      - github-repo: mysql/mysql-server
+
+  - name: "MariaDB Server"
+    slug: mariadb
+    vendor: mariadb
+    categories: [Database Software]
+    description: "A relational database forked from MySQL."
+    website: https://mariadb.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mariadb:mariadb"
+      - cve-name: { vendor: "MariaDB", product: "server" }
+      - github-repo: MariaDB/server
+      - cve-name: { vendor: "MariaDB", product: "MariaDB" }
+
+  - name: "Microsoft SQL Server"
+    slug: sql-server
+    vendor: microsoft
+    categories: [Database Software]
+    description: "Microsoft's relational database."
+    website: https://www.microsoft.com/sql-server
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:sql_server"
+      - cpe: "cpe:2.3:a:microsoft:sql_server_2016"
+      - cpe: "cpe:2.3:a:microsoft:sql_server_2017"
+      - cpe: "cpe:2.3:a:microsoft:sql_server_2019"
+      - cpe: "cpe:2.3:a:microsoft:sql_server_2022"
+      - cpe: "cpe:2.3:a:microsoft:sql_server_2025"
+
+  - name: "Oracle Database"
+    slug: oracle-database
+    vendor: oracle
+    categories: [Database Software]
+    description: "Oracle's relational database."
+    website: https://www.oracle.com/database/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:database_server"
+      - cpe: "cpe:2.3:a:oracle:database"
+      - cve-name: { vendor: "Oracle Corporation", product: "Oracle Database Server" }
+
+  - name: "IBM Db2"
+    slug: ibm-db2
+    vendor: ibm
+    categories: [Database Software]
+    description: "IBM's relational database."
+    website: https://www.ibm.com/products/db2
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:db2"
+      - cve-name: { vendor: "IBM", product: "Db2" }
+      - cve-name: { vendor: "IBM", product: "Db2 for Linux, UNIX and Windows" }
+
+  - name: "SQLite"
+    slug: sqlite
+    vendor: sqlite
+    categories: [Database Software]
+    description: "An embedded relational database library."
+    website: https://sqlite.org
+    identifiers:
+      - cpe: "cpe:2.3:a:sqlite:sqlite"
+      - github-repo: sqlite/sqlite
+      - cve-name: { vendor: "SQLite", product: "SQLite" }
+
+  - name: "MongoDB Server"
+    slug: mongodb
+    vendor: mongodb
+    categories: [Database Software]
+    description: "A document database."
+    website: https://www.mongodb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mongodb:mongodb"
+      - cve-name: { vendor: "MongoDB", product: "MongoDB Server" }
+      - github-repo: mongodb/mongo
+      - cve-name: { vendor: "MongoDB Inc", product: "MongoDB Server" }
+
+  - name: "Redis"
+    slug: redis
+    vendor: redis
+    categories: [Database Software]
+    description: "An in-memory data store."
+    website: https://redis.io
+    identifiers:
+      - cpe: "cpe:2.3:a:redis:redis"
+      - cpe: "cpe:2.3:a:redislabs:redis"
+      - github-repo: redis/redis
+      - cve-name: { vendor: "redis", product: "redis" }
+
+  - name: "Valkey"
+    slug: valkey
+    vendor: valkey
+    categories: [Database Software]
+    description: "A fork of Redis run by the Linux Foundation."
+    website: https://valkey.io
+    identifiers:
+      - cpe: "cpe:2.3:a:lfprojects:valkey"
+      - github-repo: valkey-io/valkey
+      - cve-name: { vendor: "Valkey", product: "Valkey" }
+      - cve-name: { vendor: "valkey-io", product: "valkey" }
+
+  - name: "Memcached"
+    slug: memcached
+    vendor: memcached
+    categories: [Database Software]
+    description: "An in-memory object cache."
+    website: https://memcached.org
+    identifiers:
+      - cpe: "cpe:2.3:a:memcached:memcached"
+      - github-repo: memcached/memcached
+      - cve-name: { vendor: "memcached", product: "memcached" }
+
+  - name: "Elasticsearch"
+    slug: elasticsearch
+    vendor: elastic
+    categories: [Database Software]
+    description: "A distributed search and analytics engine."
+    website: https://www.elastic.co/elasticsearch
+    identifiers:
+      - cpe: "cpe:2.3:a:elastic:elasticsearch"
+      - cve-name: { vendor: "Elastic", product: "Elasticsearch" }
+      - package: { ecosystem: Maven, name: "org.elasticsearch:elasticsearch" }
+      - github-repo: elastic/elasticsearch
+
+  - name: "Kibana"
+    slug: kibana
+    vendor: elastic
+    categories: [Database Software]
+    description: "The web interface for Elasticsearch data."
+    website: https://www.elastic.co/kibana
+    identifiers:
+      - cpe: "cpe:2.3:a:elastic:kibana"
+      - cve-name: { vendor: "Elastic", product: "Kibana" }
+      - github-repo: elastic/kibana
+
+  - name: "OpenSearch"
+    slug: opensearch
+    vendor: opensearch
+    categories: [Database Software]
+    description: "A search engine forked from Elasticsearch."
+    website: https://opensearch.org
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:opensearch"
+      - package: { ecosystem: Maven, name: "org.opensearch:opensearch" }
+      - github-repo: opensearch-project/OpenSearch
+
+  - name: "Apache Cassandra"
+    slug: apache-cassandra
+    vendor: apache
+    categories: [Database Software]
+    description: "A distributed wide-column database."
+    website: https://cassandra.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:cassandra"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Cassandra" }
+      - package: { ecosystem: Maven, name: "org.apache.cassandra:cassandra-all" }
+      - github-repo: apache/cassandra
+
+  - name: "Apache CouchDB"
+    slug: apache-couchdb
+    vendor: apache
+    categories: [Database Software]
+    description: "A document database with an HTTP interface."
+    website: https://couchdb.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:couchdb"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache CouchDB" }
+      - github-repo: apache/couchdb
+
+  - name: "Apache HBase"
+    slug: apache-hbase
+    vendor: apache
+    categories: [Database Software]
+    description: "A column-oriented database on Hadoop."
+    website: https://hbase.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:hbase"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache HBase" }
+      - github-repo: apache/hbase
+
+  - name: "Apache Hadoop"
+    slug: apache-hadoop
+    vendor: apache
+    categories: [Database Software]
+    description: "A framework for distributed storage and processing."
+    website: https://hadoop.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:hadoop"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Hadoop" }
+      - github-repo: apache/hadoop
+
+  - name: "Apache Hive"
+    slug: apache-hive
+    vendor: apache
+    categories: [Database Software]
+    description: "A data warehouse on Hadoop."
+    website: https://hive.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:hive"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Hive" }
+      - github-repo: apache/hive
+
+  - name: "Apache Kafka"
+    slug: apache-kafka
+    vendor: apache
+    categories: [Database Software]
+    description: "A distributed event streaming platform."
+    website: https://kafka.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:kafka"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Kafka" }
+      - github-repo: apache/kafka
+
+  - name: "Apache ActiveMQ"
+    slug: apache-activemq
+    vendor: apache
+    categories: [Database Software]
+    description: "A message broker."
+    website: https://activemq.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:activemq"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache ActiveMQ" }
+      - github-repo: apache/activemq
+
+  - name: "Apache Solr"
+    slug: apache-solr
+    vendor: apache
+    categories: [Database Software]
+    description: "A search server built on Lucene."
+    website: https://solr.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:solr"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Solr" }
+      - github-repo: apache/solr
+      - cve-name: { vendor: "apache", product: "solr" }
+
+  - name: "Apache Spark"
+    slug: apache-spark
+    vendor: apache
+    categories: [Database Software]
+    description: "An engine for large-scale data processing."
+    website: https://spark.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:spark"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Spark" }
+      - github-repo: apache/spark
+
+  - name: "Apache Druid"
+    slug: apache-druid
+    vendor: apache
+    categories: [Database Software]
+    description: "A real-time analytics database."
+    website: https://druid.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:druid"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Druid" }
+      - github-repo: apache/druid
+
+  - name: "Apache ZooKeeper"
+    slug: apache-zookeeper
+    vendor: apache
+    categories: [Database Software]
+    description: "A coordination service for distributed systems."
+    website: https://zookeeper.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:zookeeper"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache ZooKeeper" }
+      - github-repo: apache/zookeeper
+
+  - name: "Apache Superset"
+    slug: apache-superset
+    vendor: apache
+    categories: [Database Software]
+    description: "A data exploration and dashboard platform."
+    website: https://superset.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:superset"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Superset" }
+      - package: { ecosystem: PyPI, name: "apache-superset" }
+      - github-repo: apache/superset
+
+  - name: "Apache Airflow"
+    slug: apache-airflow
+    vendor: apache
+    categories: [Database Software]
+    description: "A platform for scheduling data workflows."
+    website: https://airflow.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:airflow"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Airflow" }
+      - package: { ecosystem: PyPI, name: "apache-airflow" }
+      - github-repo: apache/airflow
+      - cve-name: { vendor: "apache", product: "airflow" }
+
+  - name: "Neo4j"
+    slug: neo4j
+    vendor: neo4j
+    categories: [Database Software]
+    description: "A graph database."
+    website: https://neo4j.com
+    identifiers:
+      - cpe: "cpe:2.3:a:neo4j:neo4j"
+      - github-repo: neo4j/neo4j
+
+  - name: "InfluxDB"
+    slug: influxdb
+    vendor: influxdata
+    categories: [Database Software]
+    description: "A time series database."
+    website: https://www.influxdata.com
+    identifiers:
+      - cpe: "cpe:2.3:a:influxdata:influxdb"
+      - github-repo: influxdata/influxdb
+
+  - name: "ClickHouse"
+    slug: clickhouse
+    vendor: clickhouse
+    categories: [Database Software]
+    description: "A column-oriented analytics database."
+    website: https://clickhouse.com
+    identifiers:
+      - cpe: "cpe:2.3:a:clickhouse:clickhouse"
+      - cve-name: { vendor: "ClickHouse", product: "ClickHouse" }
+      - github-repo: ClickHouse/ClickHouse
+
+  - name: "CockroachDB"
+    slug: cockroachdb
+    vendor: cockroach-labs
+    categories: [Database Software]
+    description: "A distributed SQL database."
+    website: https://www.cockroachlabs.com
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/cockroachdb/cockroach" }
+      - github-repo: cockroachdb/cockroach
+
+  - name: "TiDB"
+    slug: tidb
+    vendor: pingcap
+    categories: [Database Software]
+    description: "A distributed SQL database compatible with MySQL."
+    website: https://www.pingcap.com/tidb/
+    identifiers:
+      - cpe: "cpe:2.3:a:pingcap:tidb"
+      - package: { ecosystem: Go, name: "github.com/pingcap/tidb" }
+      - github-repo: pingcap/tidb
+      - cve-name: { vendor: "pingcap", product: "tidb" }
+
+  - name: "Couchbase Server"
+    slug: couchbase-server
+    vendor: couchbase
+    categories: [Database Software]
+    description: "A distributed document database."
+    website: https://www.couchbase.com
+    identifiers:
+      - cpe: "cpe:2.3:a:couchbase:couchbase_server"
+      - cve-name: { vendor: "couchbase", product: "couchbase_server" }
+
+  - name: "TimescaleDB"
+    slug: timescaledb
+    vendor: timescale
+    categories: [Database Software]
+    description: "A time series extension for PostgreSQL."
+    website: https://github.com/timescale/timescaledb
+    identifiers:
+      - cpe: "cpe:2.3:a:timescale:timescaledb"
+      - github-repo: timescale/timescaledb
+      - cve-name: { vendor: "timescale", product: "timescaledb" }
+
+  - name: "Percona Server"
+    slug: percona-server
+    vendor: percona
+    categories: [Database Software]
+    description: "Percona's distribution of MySQL."
+    website: https://www.percona.com/mysql/software/percona-server-for-mysql
+    identifiers:
+      - cpe: "cpe:2.3:a:percona:percona_server"
+      - github-repo: percona/percona-server
+
+  - name: "SAP HANA"
+    slug: sap-hana
+    vendor: sap
+    categories: [Database Software]
+    description: "SAP's in-memory database."
+    website: https://www.sap.com/products/data-cloud/hana.html
+    identifiers:
+      - cpe: "cpe:2.3:a:sap:hana"
+      - cpe: "cpe:2.3:a:sap:hana_database"
+      - cve-name: { vendor: "SAP_SE", product: "SAP HANA Database" }
+
+  - name: "DuckDB"
+    slug: duckdb
+    vendor: duckdb
+    categories: [Database Software]
+    description: "An embedded analytics database."
+    website: https://duckdb.org
+    identifiers:
+      - cpe: "cpe:2.3:a:duckdb:duckdb"
+      - package: { ecosystem: PyPI, name: "duckdb" }
+      - github-repo: duckdb/duckdb
+
+  - name: "etcd"
+    slug: etcd
+    vendor: etcd
+    categories: [Database Software]
+    description: "A distributed key-value store."
+    website: https://etcd.io
+    identifiers:
+      - cpe: "cpe:2.3:a:etcd:etcd"
+      - cpe: "cpe:2.3:a:redhat:etcd"
+      - package: { ecosystem: Go, name: "go.etcd.io/etcd/v3" }
+      - github-repo: etcd-io/etcd
+      - cve-name: { vendor: "etcd-io", product: "etcd" }
+
+  - name: "phpMyAdmin"
+    slug: phpmyadmin
+    categories: [Database Software]
+    description: "A web interface for MySQL and MariaDB."
+    website: https://www.phpmyadmin.net
+    identifiers:
+      - cpe: "cpe:2.3:a:phpmyadmin:phpmyadmin"
+      - package: { ecosystem: Packagist, name: "phpmyadmin/phpmyadmin" }
+      - github-repo: phpmyadmin/phpmyadmin
+      - cve-name: { vendor: "phpMyAdmin", product: "phpMyAdmin" }
+
+  - name: "pgAdmin 4"
+    slug: pgadmin
+    categories: [Database Software]
+    description: "A management tool for PostgreSQL."
+    website: https://www.pgadmin.org
+    identifiers:
+      - cpe: "cpe:2.3:a:pgadmin:pgadmin_4"
+      - cpe: "cpe:2.3:a:postgresql:pgadmin_4"
+      - cve-name: { vendor: "pgadmin.org", product: "pgAdmin 4" }
+      - package: { ecosystem: PyPI, name: "pgadmin4" }
+      - github-repo: pgadmin-org/pgadmin4
+      - cve-name: { vendor: "postgresql", product: "pgadmin_4" }

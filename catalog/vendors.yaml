@@ -1,0 +1,680 @@
+# Vendors of every domain file (ADR-0060, ADR-0061), in slug order. PHP's and the CMS
+# vendors are in starter.yaml. Load after taxonomy.yaml and before the domain files.
+vendors:
+  - name: "Adobe"
+    slug: adobe
+    description: "Maker of Acrobat, Photoshop and other creative software."
+    website: https://www.adobe.com
+    security-url: https://helpx.adobe.com/security.html
+    cpe-vendors: [adobe]
+    cve-vendors: ["Adobe"]
+
+  - name: "Alpine Linux"
+    slug: alpine-linux
+    description: "The project that builds Alpine Linux."
+    website: https://alpinelinux.org
+    security-url: https://security.alpinelinux.org
+    cpe-vendors: [alpinelinux]
+
+  - name: "Amazon Web Services"
+    slug: amazon
+    description: "Amazon's cloud company."
+    website: https://aws.amazon.com
+    security-url: https://aws.amazon.com/security/
+    cpe-vendors: [amazon]
+
+  - name: "AnyDesk"
+    slug: anydesk
+    description: "Maker of AnyDesk remote access software."
+    website: https://anydesk.com
+    cpe-vendors: [anydesk]
+    cve-vendors: ["AnyDesk"]
+
+  - name: "Apache Software Foundation"
+    slug: apache
+    description: "Foundation that hosts the Apache open-source projects."
+    website: https://www.apache.org
+    security-url: https://www.apache.org/security/
+    cpe-vendors: [apache]
+    cve-vendors: ["Apache Software Foundation", "apache"]
+
+  - name: "Apple"
+    slug: apple
+    description: "Maker of macOS, iOS, Safari and Swift."
+    website: https://www.apple.com
+    security-url: https://support.apple.com/en-us/100100
+    cpe-vendors: [apple]
+    cve-vendors: ["Apple"]
+
+  - name: "Arch Linux"
+    slug: arch-linux
+    description: "The community that builds Arch Linux."
+    website: https://archlinux.org
+    security-url: https://security.archlinux.org
+    cpe-vendors: [archlinux]
+
+  - name: "Brave Software"
+    slug: brave
+    description: "Maker of the Brave browser."
+    website: https://brave.com
+    cpe-vendors: [brave]
+    cve-vendors: ["Brave"]
+
+  - name: "Caddy project"
+    slug: caddy
+    description: "The project that develops the Caddy web server."
+    website: https://caddyserver.com
+    cpe-vendors: [caddyserver]
+    cve-vendors: ["caddyserver"]
+
+  - name: "Canonical"
+    slug: canonical
+    description: "Company behind Ubuntu."
+    website: https://canonical.com
+    security-url: https://ubuntu.com/security
+    cpe-vendors: [canonical]
+    cve-vendors: ["Canonical"]
+
+  - name: "ClickHouse"
+    slug: clickhouse
+    description: "Company behind the ClickHouse database."
+    website: https://clickhouse.com
+    cpe-vendors: [clickhouse]
+    cve-vendors: ["ClickHouse"]
+
+  - name: "Clojure project"
+    slug: clojure
+    description: "The project that develops the Clojure language."
+    website: https://clojure.org
+    cpe-vendors: [clojure]
+
+  - name: "Cockroach Labs"
+    slug: cockroach-labs
+    description: "Maker of CockroachDB."
+    website: https://www.cockroachlabs.com
+
+  - name: "Couchbase"
+    slug: couchbase
+    description: "Maker of Couchbase Server."
+    website: https://www.couchbase.com
+    security-url: https://www.couchbase.com/alerts/
+    cpe-vendors: [couchbase]
+    cve-vendors: ["couchbase"]
+
+  - name: "Dart project"
+    slug: dart
+    description: "The Google-led project that develops the Dart language."
+    website: https://dart.dev
+    cpe-vendors: [dart]
+
+  - name: "Debian project"
+    slug: debian
+    description: "The community that builds the Debian operating system."
+    website: https://www.debian.org
+    security-url: https://www.debian.org/security/
+    cpe-vendors: [debian]
+
+  - name: "Deno Land"
+    slug: deno-land
+    description: "Company behind the Deno JavaScript runtime."
+    website: https://deno.com
+    cpe-vendors: [deno]
+    cve-vendors: ["deno", "denoland"]
+
+  - name: "Discord"
+    slug: discord
+    description: "Maker of the Discord chat application."
+    website: https://discord.com
+    cpe-vendors: [discord]
+
+  - name: "The Document Foundation"
+    slug: document-foundation
+    description: "Foundation behind LibreOffice."
+    website: https://www.documentfoundation.org
+    security-url: https://www.libreoffice.org/about-us/security/
+    cpe-vendors: [libreoffice]
+    cve-vendors: ["The Document Foundation"]
+
+  - name: "DuckDB Foundation"
+    slug: duckdb
+    description: "Foundation behind the DuckDB database."
+    website: https://duckdb.org
+    cpe-vendors: [duckdb]
+
+  - name: "Eclipse Foundation"
+    slug: eclipse-foundation
+    description: "Foundation that hosts Jetty, Mosquitto, the Eclipse IDE and other projects."
+    website: https://www.eclipse.org
+    security-url: https://www.eclipse.org/security/
+    cpe-vendors: [eclipse]
+    cve-vendors: ["Eclipse Foundation"]
+
+  - name: "Elastic"
+    slug: elastic
+    description: "Maker of Elasticsearch and Kibana."
+    website: https://www.elastic.co
+    security-url: https://www.elastic.co/community/security
+    cpe-vendors: [elastic]
+    cve-vendors: ["Elastic"]
+
+  - name: "Elixir project"
+    slug: elixir
+    description: "The project that develops the Elixir language."
+    website: https://elixir-lang.org
+    cpe-vendors: [elixir-lang]
+    cve-vendors: ["elixir-lang"]
+
+  - name: "Envoy project"
+    slug: envoy-proxy
+    description: "CNCF project that develops the Envoy proxy."
+    website: https://www.envoyproxy.io
+    cpe-vendors: [envoyproxy]
+    cve-vendors: ["envoyproxy"]
+
+  - name: "Erlang/OTP project"
+    slug: erlang-ecosystem
+    description: "The project that develops Erlang/OTP."
+    website: https://www.erlang.org
+    cpe-vendors: [erlang]
+    cve-vendors: ["erlang"]
+
+  - name: "etcd project"
+    slug: etcd
+    description: "The project that develops the etcd key-value store."
+    website: https://etcd.io
+    cpe-vendors: [etcd]
+    cve-vendors: ["etcd-io"]
+
+  - name: "F5"
+    slug: f5
+    description: "Owner of NGINX and maker of application delivery products."
+    website: https://www.f5.com
+    security-url: https://my.f5.com
+    cpe-vendors: [f5]
+    cve-vendors: ["f5"]
+
+  - name: "Fedora Project"
+    slug: fedora-project
+    description: "The community that builds Fedora Linux."
+    website: https://fedoraproject.org
+    cpe-vendors: [fedoraproject]
+    cve-vendors: ["Fedora", "fedoraproject"]
+
+  - name: "FileZilla project"
+    slug: filezilla
+    description: "The project that develops FileZilla."
+    website: https://filezilla-project.org
+    cpe-vendors: [filezilla-project]
+
+  - name: "Foxit"
+    slug: foxit
+    description: "Maker of Foxit PDF software."
+    website: https://www.foxit.com
+    security-url: https://www.foxit.com/support/security-bulletins.html
+    cpe-vendors: [foxit, foxitsoftware]
+    cve-vendors: ["Foxit", "Foxit Software Inc."]
+
+  - name: "FreeBSD Project"
+    slug: freebsd
+    description: "The project that builds FreeBSD."
+    website: https://www.freebsd.org
+    security-url: https://www.freebsd.org/security/
+    cpe-vendors: [freebsd]
+    cve-vendors: ["FreeBSD"]
+
+  - name: "Gentoo Foundation"
+    slug: gentoo
+    description: "The project that builds Gentoo Linux."
+    website: https://www.gentoo.org
+    security-url: https://security.gentoo.org
+    cpe-vendors: [gentoo]
+
+  - name: "GIMP project"
+    slug: gimp
+    description: "The project that develops the GIMP image editor."
+    website: https://www.gimp.org
+    cpe-vendors: [gimp]
+    cve-vendors: ["GIMP"]
+
+  - name: "Git project"
+    slug: git-project
+    description: "The community that develops Git."
+    website: https://git-scm.com
+    cpe-vendors: [git, git-scm]
+    cve-vendors: ["git"]
+
+  - name: "Go project"
+    slug: go-project
+    description: "The team and community behind the Go language."
+    website: https://go.dev
+    security-url: https://go.dev/doc/security/
+    cpe-vendors: [golang]
+    cve-vendors: ["golang"]
+
+  - name: "Google"
+    slug: google
+    description: "Maker of Chrome, Android and ChromeOS."
+    website: https://www.google.com
+    security-url: https://bughunters.google.com
+    cpe-vendors: [google]
+    cve-vendors: ["Google"]
+
+  - name: "Gunicorn project"
+    slug: gunicorn
+    description: "The project that develops the Gunicorn application server."
+    website: https://gunicorn.org
+    cpe-vendors: [gunicorn]
+
+  - name: "HAProxy"
+    slug: haproxy
+    description: "The project and company behind the HAProxy load balancer."
+    website: https://www.haproxy.org
+    cpe-vendors: [haproxy]
+    cve-vendors: ["HAProxy"]
+
+  - name: "Haskell project"
+    slug: haskell
+    description: "The community behind the Glasgow Haskell Compiler."
+    website: https://www.haskell.org
+
+  - name: "IBM"
+    slug: ibm
+    description: "Maker of AIX, z/OS, Db2 and WebSphere."
+    website: https://www.ibm.com
+    security-url: https://www.ibm.com/support/pages/bulletin/
+    cpe-vendors: [ibm]
+    cve-vendors: ["IBM"]
+
+  - name: "illumos project"
+    slug: illumos
+    description: "The community that develops the illumos operating system."
+    website: https://illumos.org
+    cpe-vendors: [illumos]
+
+  - name: "InfluxData"
+    slug: influxdata
+    description: "Maker of InfluxDB."
+    website: https://www.influxdata.com
+    cpe-vendors: [influxdata]
+
+  - name: "Inkscape project"
+    slug: inkscape
+    description: "The project that develops the Inkscape vector editor."
+    website: https://inkscape.org
+    cpe-vendors: [inkscape]
+
+  - name: "JetBrains"
+    slug: jetbrains
+    description: "Maker of Kotlin and developer tools."
+    website: https://www.jetbrains.com
+    security-url: https://www.jetbrains.com/privacy-security/issues-fixed/
+    cpe-vendors: [jetbrains]
+    cve-vendors: ["JetBrains"]
+
+  - name: "Julia project"
+    slug: julia
+    description: "The project that develops the Julia language."
+    website: https://julialang.org
+    cpe-vendors: [julialang]
+
+  - name: "KeePass project"
+    slug: keepass
+    description: "The project that develops KeePass Password Safe."
+    website: https://keepass.info
+    cpe-vendors: [keepass]
+
+  - name: "lighttpd project"
+    slug: lighttpd
+    description: "The project that develops lighttpd."
+    website: https://www.lighttpd.net
+    cpe-vendors: [lighttpd]
+    cve-vendors: ["lighttpd"]
+
+  - name: "Linux kernel project"
+    slug: linux-kernel
+    description: "The community that develops the Linux kernel."
+    website: https://www.kernel.org
+    cpe-vendors: [linux]
+    cve-vendors: ["linux"]
+
+  - name: "LiteSpeed Technologies"
+    slug: litespeed
+    description: "Maker of LiteSpeed Web Server."
+    website: https://www.litespeedtech.com
+    cpe-vendors: [litespeedtech]
+    cve-vendors: ["litespeedtech"]
+
+  - name: "Lua team"
+    slug: lua
+    description: "The team at PUC-Rio that develops Lua."
+    website: https://www.lua.org
+    cpe-vendors: [lua]
+
+  - name: "MariaDB"
+    slug: mariadb
+    description: "The company and foundation behind MariaDB Server."
+    website: https://mariadb.org
+    security-url: https://mariadb.com/kb/en/security/
+    cpe-vendors: [mariadb]
+    cve-vendors: ["MariaDB"]
+
+  - name: "Memcached project"
+    slug: memcached
+    description: "The project that develops memcached."
+    website: https://memcached.org
+    cpe-vendors: [memcached]
+    cve-vendors: ["memcached"]
+
+  - name: "Microsoft"
+    slug: microsoft
+    description: "Maker of Windows, Office, Edge, SQL Server and .NET."
+    website: https://www.microsoft.com
+    security-url: https://msrc.microsoft.com
+    cpe-vendors: [microsoft]
+    cve-vendors: ["Microsoft"]
+
+  - name: "MongoDB"
+    slug: mongodb
+    description: "Maker of the MongoDB database."
+    website: https://www.mongodb.com
+    security-url: https://www.mongodb.com/alerts
+    cpe-vendors: [mongodb]
+    cve-vendors: ["MongoDB", "MongoDB Inc"]
+
+  - name: "Mozilla"
+    slug: mozilla
+    description: "Organisation behind Firefox and Thunderbird."
+    website: https://www.mozilla.org
+    security-url: https://www.mozilla.org/en-US/security/
+    cpe-vendors: [mozilla]
+    cve-vendors: ["Mozilla"]
+
+  - name: "Neo4j"
+    slug: neo4j
+    description: "Maker of the Neo4j graph database."
+    website: https://neo4j.com
+    cpe-vendors: [neo4j]
+
+  - name: "NetBSD Foundation"
+    slug: netbsd
+    description: "The project that builds NetBSD."
+    website: https://www.netbsd.org
+    security-url: https://www.netbsd.org/support/security/
+    cpe-vendors: [netbsd]
+    cve-vendors: ["The NetBSD Foundation"]
+
+  - name: "Notepad++ project"
+    slug: notepad-plus-plus
+    description: "The project that develops Notepad++."
+    website: https://notepad-plus-plus.org
+    cpe-vendors: [notepad-plus-plus]
+    cve-vendors: ["notepad-plus-plus"]
+
+  - name: "OBS project"
+    slug: obsproject
+    description: "The project that develops OBS Studio."
+    website: https://obsproject.com
+
+  - name: "OpenBSD project"
+    slug: openbsd
+    description: "The project that builds OpenBSD."
+    website: https://www.openbsd.org
+    security-url: https://www.openbsd.org/security.html
+    cpe-vendors: [openbsd]
+    cve-vendors: ["OpenBSD"]
+
+  - name: "OpenJS Foundation"
+    slug: openjs-foundation
+    description: "Foundation that hosts Node.js and other JavaScript projects."
+    website: https://openjsf.org
+    cpe-vendors: [nodejs]
+    cve-vendors: ["nodejs"]
+
+  - name: "OpenResty"
+    slug: openresty
+    description: "The project that develops the OpenResty web platform."
+    website: https://openresty.org
+    cpe-vendors: [openresty]
+
+  - name: "OpenSearch project"
+    slug: opensearch
+    description: "The project that develops OpenSearch."
+    website: https://opensearch.org
+
+  - name: "Opera"
+    slug: opera
+    description: "Maker of the Opera browser."
+    website: https://www.opera.com
+    cpe-vendors: [opera]
+
+  - name: "Oracle"
+    slug: oracle
+    description: "Maker of Oracle Database, Java SE, MySQL and Solaris."
+    website: https://www.oracle.com
+    security-url: https://www.oracle.com/security-alerts/
+    cpe-vendors: [mysql, oracle]
+    cve-vendors: ["Oracle Corporation", "oracle"]
+
+  - name: "Oven"
+    slug: oven
+    description: "Company behind the Bun JavaScript runtime."
+    website: https://bun.sh
+
+  - name: "Percona"
+    slug: percona
+    description: "Maker of open-source database distributions and tools."
+    website: https://www.percona.com
+    cpe-vendors: [percona]
+
+  - name: "Perl project"
+    slug: perl-community
+    description: "The community that develops Perl."
+    website: https://www.perl.org
+    cpe-vendors: [perl]
+    cve-vendors: ["perl"]
+
+  - name: "Phusion"
+    slug: phusion
+    description: "Maker of the Passenger application server."
+    website: https://www.phusionpassenger.com
+    cpe-vendors: [phusion]
+
+  - name: "PingCAP"
+    slug: pingcap
+    description: "Company behind the TiDB database."
+    website: https://www.pingcap.com
+    cpe-vendors: [pingcap]
+    cve-vendors: ["pingcap"]
+
+  - name: "PostgreSQL Global Development Group"
+    slug: postgresql
+    description: "The group that develops PostgreSQL."
+    website: https://www.postgresql.org
+    security-url: https://www.postgresql.org/support/security/
+    cpe-vendors: [postgresql]
+    cve-vendors: ["PostgreSQL"]
+
+  - name: "PuTTY project"
+    slug: putty
+    description: "The team that develops PuTTY."
+    website: https://www.chiark.greenend.org.uk/~sgtatham/putty/
+    cpe-vendors: [putty]
+    cve-vendors: ["PuTTY"]
+
+  - name: "Python Software Foundation"
+    slug: python-software-foundation
+    description: "Foundation behind the Python language."
+    website: https://www.python.org
+    security-url: https://www.python.org/dev/security/
+    cpe-vendors: [python]
+    cve-vendors: ["Python Software Foundation", "python"]
+
+  - name: "R Project"
+    slug: r-project
+    description: "The project that develops the R language."
+    website: https://www.r-project.org
+    cpe-vendors: [r-project]
+    cve-vendors: ["r_project"]
+
+  - name: "RARLAB"
+    slug: rarlab
+    description: "Maker of WinRAR."
+    website: https://www.rarlab.com
+    cpe-vendors: [rarlab]
+    cve-vendors: ["RARLAB"]
+
+  - name: "Red Hat"
+    slug: red-hat
+    description: "Maker of Red Hat Enterprise Linux and sponsor of many open-source projects."
+    website: https://www.redhat.com
+    security-url: https://access.redhat.com/security/
+    cpe-vendors: [redhat]
+    cve-vendors: ["Red Hat"]
+
+  - name: "Redis"
+    slug: redis
+    description: "Company behind the Redis data store."
+    website: https://redis.io
+    cpe-vendors: [redis, redislabs]
+    cve-vendors: ["redis"]
+
+  - name: "Ruby project"
+    slug: ruby-community
+    description: "The community that develops the Ruby language."
+    website: https://www.ruby-lang.org
+    security-url: https://www.ruby-lang.org/en/security/
+    cpe-vendors: [ruby-lang]
+    cve-vendors: ["ruby-lang"]
+
+  - name: "Rust Project"
+    slug: rust-project
+    description: "The project that develops the Rust language."
+    website: https://www.rust-lang.org
+    security-url: https://www.rust-lang.org/policies/security
+    cpe-vendors: [rust-lang]
+    cve-vendors: ["rust-lang"]
+
+  - name: "SAP"
+    slug: sap
+    description: "Maker of enterprise software and databases."
+    website: https://www.sap.com
+    cpe-vendors: [sap]
+    cve-vendors: ["SAP_SE"]
+
+  - name: "Scala project"
+    slug: scala
+    description: "The project that develops the Scala language."
+    website: https://www.scala-lang.org
+    cpe-vendors: [scala-lang]
+
+  - name: "7-Zip project"
+    slug: seven-zip
+    description: "The project that develops the 7-Zip archiver."
+    website: https://www.7-zip.org
+    cpe-vendors: [7-zip]
+    cve-vendors: ["7-Zip"]
+
+  - name: "Signal Foundation"
+    slug: signal
+    description: "Foundation behind the Signal messenger."
+    website: https://signal.org
+    cpe-vendors: [signal]
+
+  - name: "SQLite"
+    slug: sqlite
+    description: "The team that develops SQLite."
+    website: https://sqlite.org
+    cpe-vendors: [sqlite]
+    cve-vendors: ["SQLite"]
+
+  - name: "Squid project"
+    slug: squid-cache
+    description: "The project that develops the Squid caching proxy."
+    website: https://www.squid-cache.org
+    cpe-vendors: [squid-cache]
+    cve-vendors: ["squid-cache"]
+
+  - name: "SUSE"
+    slug: suse
+    description: "Maker of SUSE Linux Enterprise."
+    website: https://www.suse.com
+    security-url: https://www.suse.com/support/security/
+    cpe-vendors: [opensuse, suse]
+
+  - name: "TeamViewer"
+    slug: teamviewer
+    description: "Maker of TeamViewer remote access software."
+    website: https://www.teamviewer.com
+    security-url: https://www.teamviewer.com/en/resources/trust-center/security-bulletins/
+    cpe-vendors: [teamviewer]
+    cve-vendors: ["TeamViewer"]
+
+  - name: "Telegram"
+    slug: telegram
+    description: "Maker of the Telegram messenger."
+    website: https://telegram.org
+    cpe-vendors: [telegram]
+    cve-vendors: ["Telegram"]
+
+  - name: "Timescale"
+    slug: timescale
+    description: "Maker of the TimescaleDB extension."
+    website: https://www.tigerdata.com
+    cpe-vendors: [timescale]
+    cve-vendors: ["timescale"]
+
+  - name: "The Tor Project"
+    slug: tor-project
+    description: "Organisation behind Tor and Tor Browser."
+    website: https://www.torproject.org
+    cpe-vendors: [torproject]
+
+  - name: "Traefik Labs"
+    slug: traefik-labs
+    description: "Maker of the Traefik proxy."
+    website: https://traefik.io
+    cpe-vendors: [traefik]
+    cve-vendors: ["traefik"]
+
+  - name: "Valkey project"
+    slug: valkey
+    description: "Linux Foundation project that develops Valkey."
+    website: https://valkey.io
+    cve-vendors: ["Valkey", "valkey-io"]
+
+  - name: "Varnish Software"
+    slug: varnish
+    description: "Company behind the Varnish HTTP cache."
+    website: https://www.varnish-software.com
+    cpe-vendors: [varnish-software, varnish_cache_project]
+    cve-vendors: ["varnish-software"]
+
+  - name: "VideoLAN"
+    slug: videolan
+    description: "Organisation behind VLC media player."
+    website: https://www.videolan.org
+    security-url: https://www.videolan.org/security/
+    cpe-vendors: [videolan]
+    cve-vendors: ["VideoLAN"]
+
+  - name: "WinSCP"
+    slug: winscp
+    description: "The project that develops WinSCP."
+    website: https://winscp.net
+    cpe-vendors: [winscp]
+
+  - name: "Wireshark Foundation"
+    slug: wireshark
+    description: "Foundation behind the Wireshark protocol analyser."
+    website: https://www.wireshark.org
+    security-url: https://www.wireshark.org/security/
+    cpe-vendors: [wireshark]
+    cve-vendors: ["Wireshark Foundation", "wireshark"]
+
+  - name: "Zoom"
+    slug: zoom
+    description: "Maker of the Zoom meeting software."
+    website: https://www.zoom.com
+    security-url: https://www.zoom.com/en/trust/security-bulletin/
+    cpe-vendors: [zoom]
+    cve-vendors: ["Zoom Communications", "zoom"]
