@@ -5,7 +5,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { type AdminSettings, createAdminRoutes } from "./admin/create-admin-routes.ts";
 import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.ts";
 import { createApiRoutes } from "./api/create-api-routes.ts";
-import type { RateLimitSettings } from "./api/limit-requests-per-ip.ts";
+import { limitRequestsPerIp, type RateLimitSettings } from "./api/limit-requests-per-ip.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
 import { addSearchEngineRoutes } from "./seo/add-search-engine-routes.ts";
 import type { SearchEngineSettings } from "./seo/render-page-head.ts";
@@ -83,6 +83,12 @@ export function createApp(
     createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit, syncIntervalMinutes),
   );
 
+  // Product, Vendor, Category and Advisory pages read the database for their
+  // <head>, so they share one per-IP limit like /api (ADR-0029).
+  const limitPages = limitRequestsPerIp(rateLimit);
+  for (const section of ["products", "vendors", "categories", "advisories"]) {
+    app.use(`/${section}/*`, limitPages);
+  }
   addSearchEngineRoutes(app, db, searchEngines, syncIntervalMinutes);
   serveWebsite(app, websiteDir, db, searchEngines);
 

@@ -4,7 +4,12 @@ import type { Database } from "@sti/db";
 import type { Hono } from "hono";
 import { serveStatic } from "hono/serve-static";
 import { readPageHead } from "./seo/read-page-head.ts";
-import { renderPageHead, type SearchEngineSettings, withPageHead } from "./seo/render-page-head.ts";
+import {
+  renderPageHead,
+  type SearchEngineSettings,
+  SITE_NAME,
+  withPageHead,
+} from "./seo/render-page-head.ts";
 
 /** Where `bun run web:build` writes the website (apps/web/dist). */
 export const builtWebsiteDir = fileURLToPath(new URL("../../web/dist/", import.meta.url));
@@ -49,7 +54,18 @@ export function serveWebsite(
     if (!(await index.exists())) {
       return c.text("The website is not built yet: run `bun run web:build`.", 503);
     }
-    const head = renderPageHead(await readPageHead(db, c.req.path), searchEngines);
+    // The page still loads when the database fails: then a generic noindex head.
+    const facts = await readPageHead(db, c.req.path).catch((error: unknown) => {
+      console.error(error);
+      return {
+        title: SITE_NAME,
+        fullTitle: true,
+        description: "",
+        path: c.req.path,
+        noindex: true,
+      };
+    });
+    const head = renderPageHead(facts, searchEngines);
     c.header("Cache-Control", "no-cache");
     return c.html(withPageHead(await index.text(), head));
   });

@@ -106,6 +106,13 @@ describe("with a loaded Catalog", () => {
     expect((await limited.request("/api/catalog")).status).toBe(429);
   });
 
+  test("pages that read the database for their <head> are rate limited per IP", async () => {
+    const limited = createApp(handle.db, { websiteDir, rateLimit: { requestsPerMinute: 1 } });
+    expect((await limited.request("/products/wordpress")).status).toBe(200);
+    expect((await limited.request("/advisories/CVE-2026-00001")).status).toBe(429);
+    expect((await limited.request("/about")).status).toBe(200);
+  });
+
   test("every response carries strict security headers", async () => {
     const res = await app.request("/");
     const csp = res.headers.get("content-security-policy");
@@ -133,6 +140,10 @@ describe("errors", () => {
       const page = await brokenApp.request("/health");
       expect(page.status).toBe(500);
       expect(await page.text()).toBe("Internal server error");
+      // A website page still loads, with a generic noindex <head>.
+      const product = await brokenApp.request("/products/php");
+      expect(product.status).toBe(200);
+      expect(await product.text()).toContain('<meta name="robots" content="noindex" />');
     } finally {
       console.error = quiet;
     }
