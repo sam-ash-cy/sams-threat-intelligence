@@ -18,6 +18,7 @@ import {
   type CategoryLink,
   COVERAGE_STATUSES,
   IDENTIFIER_KINDS,
+  MATCH_DECISIONS,
   MATCH_TIERS,
   PUBLISHER_KINDS,
   ROUTES,
@@ -306,6 +307,8 @@ export const syncCursors = pgTable(
     lastSuccessAt: tsz("last_success_at"),
     /** A short summary written by the runner, never a raw upstream message (ADR-0022). */
     lastError: text("last_error"),
+    /** When the current run of failures began; null while working (ADR-0051). */
+    failingSince: tsz("failing_since"),
     /** Sync lease: a run holds it until this time, so overlapping runs never double-sync. */
     lockedUntil: tsz("locked_until"),
     /** Random token of the run holding the lease, so only that run releases it. */
@@ -516,7 +519,27 @@ export const advisoryProducts = pgTable(
 );
 
 /**
- * Source Records that would have merged two different CVE IDs into one
+ * The Admin's verdict on a possible Match (ADR-0051), kept across rebuilds and
+ * read by the matcher: `rejected` drops the Match, `confirmed` keeps it at the
+ * name tier. Keyed by display ID and slug, not row IDs, because a rebuild can
+ * recreate an Advisory row with a new ID.
+ */
+export const matchDecisions = pgTable(
+  "match_decisions",
+  {
+    advisoryDisplayId: text("advisory_display_id").notNull(),
+    productSlug: text("product_slug").notNull(),
+    decision: text("decision", { enum: MATCH_DECISIONS }).notNull(),
+    decidedAt: tsz("decided_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.advisoryDisplayId, t.productSlug] }),
+    check("match_decisions_decision_check", oneOf("decision", MATCH_DECISIONS)),
+  ],
+);
+
+/**
+ two different CVE IDs into one
  * Advisory, flagged for the Admin instead (ADR-0007, ADR-0026). Rebuilt with
  * the Advisories: a row disappears once the Sources stop disagreeing.
  */
@@ -681,4 +704,23 @@ export const adminSessions = pgTable(
     lastSeenAt: tsz("last_seen_at").notNull().defaultNow(),
   },
   () => [check("admin_sessions_id_hash_check", sql`id_hash ~ '^[0-9a-f]{64}$'`)],
+);
+
+/**
+ * Every Admin write (ADR-0051): what was done, to what, and the values before
+ * and after. Never personal data, keys, session IDs or upstream text.
+ */
+export const adminAudit = pgTable(
+  "admin_audit",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    at: tsz("at").notNull().defaultNow(),
+    /** E.g. `match.decide` or `source.sync`. */
+    action: text("action").notNull(),
+    /** What it acted on, e.g. a Source ID or `CVE-2026-1 page-builders`. */
+    target: text("target").notNull(),
+    before: jsonb("before"),
+    after: jsonb("after"),
+  },
+  (t) => [index("admin_audit_at_idx").on(t.at.desc())],
 );

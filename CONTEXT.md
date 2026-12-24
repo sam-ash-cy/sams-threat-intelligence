@@ -63,7 +63,7 @@ One of the IDs an Advisory is known by, such as a CVE, GHSA or PKSA ID.
 _Avoid_: Reference
 
 **Match**:
-The link between an Advisory and a Product it affects, with its tier: exact (by package, CPE, slug or repository), name (by vendor and product name) or possible (by keyword).
+The link between an Advisory and a Product it affects, with its tier: exact (by package, CPE, slug or repository), name (by vendor and product name) or possible (by keyword). The Admin confirms or rejects possible Matches in the review queue; a confirmed one is kept at the name tier, a rejected one is dropped, across rebuilds (ADR-0051).
 _Avoid_: Hit, mapping
 
 **Bulletin**:

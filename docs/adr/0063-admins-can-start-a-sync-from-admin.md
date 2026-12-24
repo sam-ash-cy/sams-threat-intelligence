@@ -1,6 +1,6 @@
 # Admins can start a Sync from /admin
 
-Status: Accepted by the owner (one Source per press; no "Sync everything" button). Supersedes, for the Admin only, ADR-0008's rule that pages never trigger a fetch. Refines ADR-0051's "button to start a Sync" on the Sources page. To be built in Wave F2; nothing is built yet.
+Status: Accepted by the owner (one Source per press; no "Sync everything" button). Supersedes, for the Admin only, ADR-0008's rule that pages never trigger a fetch. Refines ADR-0051's "button to start a Sync" on the Sources page. Built in Wave F2.
 
 ## Context
 

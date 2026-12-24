@@ -7,13 +7,14 @@ import { Card } from "../ui/card.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { ErrorState, SkeletonPage } from "../ui/page-states.tsx";
 import { TextInput } from "../ui/text-input.tsx";
+import { AdminReviewSections } from "./admin-review-sections.tsx";
 
 const SESSION_KEY = ["admin-session"];
 
 /**
  * `/admin`: the Admin's sign-in, then the Admin area (ADR-0015, ADR-0051).
- * Not linked from the site. Wave F2 adds the editors, review queue and
- * Sources here, behind the same session.
+ * Not linked from the site. Signed in, it shows the review queue, the
+ * Sources with "Sync now" and the audit log (admin-review-sections.tsx).
  */
 export function AdminPage() {
   const session = useQuery({ queryKey: SESSION_KEY, queryFn: readAdminSession, retry: false });
@@ -101,9 +102,7 @@ function AdminArea({ csrfToken }: { csrfToken: string }) {
           </p>
         )}
       </PageHeader>
-      <Card>
-        <p>The Catalog editors, the review queue and Source health come here next.</p>
-      </Card>
+      <AdminReviewSections csrfToken={csrfToken} />
     </div>
   );
 }

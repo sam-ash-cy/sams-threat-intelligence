@@ -1,0 +1,199 @@
+import type { MatchDecision } from "@sti/core";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import {
+  decidePossibleMatch,
+  readAdminAudit,
+  readAdminSources,
+  readPossibleMatches,
+  startSourceSync,
+} from "../api/admin-review-requests.ts";
+import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
+import { Button } from "../ui/button.tsx";
+import { Card } from "../ui/card.tsx";
+import { PageSection } from "../ui/page-section.tsx";
+import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { RelativeTime } from "../ui/relative-time.tsx";
+import { SourceStatus } from "../ui/source-status.tsx";
+
+const MATCHES_KEY = ["admin", "review", "matches"];
+const SOURCES_KEY = ["admin", "sources"];
+const AUDIT_KEY = ["admin", "audit"];
+
+/**
+ * The Admin area's review queue, Sources with "Sync now", and audit log
+ * (ADR-0051, ADR-0063). Every write sends the session's CSRF token.
+ */
+export function AdminReviewSections({ csrfToken }: { csrfToken: string }) {
+  return (
+    <div className="space-y-6">
+      <PossibleMatchQueue csrfToken={csrfToken} />
+      <SourceHealthList csrfToken={csrfToken} />
+      <AuditLog />
+    </div>
+  );
+}
+
+function PossibleMatchQueue({ csrfToken }: { csrfToken: string }) {
+  const client = useQueryClient();
+  const matches = useQuery({ queryKey: MATCHES_KEY, queryFn: readPossibleMatches });
+  const decide = useMutation({
+    mutationFn: (body: {
+      advisoryDisplayId: string;
+      productSlug: string;
+      decision: MatchDecision;
+    }) => decidePossibleMatch(csrfToken, body),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: MATCHES_KEY });
+      void client.invalidateQueries({ queryKey: AUDIT_KEY });
+    },
+  });
+  return (
+    <PageSection title="Review queue: possible Matches">
+      {decide.isError && (
+        <p role="alert" className="text-text-secondary">
+          Could not save that decision. It may already be decided; the list is reloaded.
+        </p>
+      )}
+      <QueryState query={matches} what="the review queue">
+        {({ items }) =>
+          items.length === 0 ? (
+            <EmptyState>No possible Matches to review.</EmptyState>
+          ) : (
+            <Card as="ul" className="divide-y divide-hairline">
+              {items.map((m) => {
+                const key = { advisoryDisplayId: m.advisoryDisplayId, productSlug: m.productSlug };
+                const label = `${m.advisoryDisplayId} and ${m.productName}`;
+                return (
+                  <li
+                    key={`${m.advisoryDisplayId} ${m.productSlug}`}
+                    className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium">
+                        {m.advisoryDisplayId} · {m.productName}
+                      </div>
+                      <div className="truncate text-text-secondary">{m.advisoryTitle}</div>
+                    </div>
+                    <Button
+                      disabled={decide.isPending}
+                      aria-label={`Confirm ${label}`}
+                      onClick={() => decide.mutate({ ...key, decision: "confirmed" })}
+                    >
+                      Confirm
+                    </Button>
+                    <Button
+                      disabled={decide.isPending}
+                      aria-label={`Reject ${label}`}
+                      onClick={() => decide.mutate({ ...key, decision: "rejected" })}
+                    >
+                      Reject
+                    </Button>
+                  </li>
+                );
+              })}
+            </Card>
+          )
+        }
+      </QueryState>
+    </PageSection>
+  );
+}
+
+function SourceHealthList({ csrfToken }: { csrfToken: string }) {
+  const client = useQueryClient();
+  const sources = useQuery({ queryKey: SOURCES_KEY, queryFn: readAdminSources });
+  const [notice, setNotice] = useState<string | null>(null);
+  const sync = useMutation({
+    mutationFn: (sourceId: string) => startSourceSync(csrfToken, sourceId),
+    onSuccess: ({ result }, sourceId) =>
+      setNotice(
+        result === "started"
+          ? `Sync of ${sourceId} started. Its health updates here when it ends.`
+          : `${sourceId} is already syncing.`,
+      ),
+    onError: (error, sourceId) =>
+      setNotice(
+        isRateLimited(error) ? rateLimitedMessage(error) : `Could not start a Sync of ${sourceId}.`,
+      ),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: SOURCES_KEY });
+      void client.invalidateQueries({ queryKey: AUDIT_KEY });
+    },
+  });
+  return (
+    <PageSection title="Sources">
+      {notice && (
+        <p role="status" className="text-text-secondary">
+          {notice}
+        </p>
+      )}
+      <QueryState query={sources} what="the Sources">
+        {({ items }) => (
+          <Card as="ul" className="divide-y divide-hairline">
+            {items.map((s) => (
+              <li
+                key={s.id}
+                className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="font-medium">{s.id}</div>
+                  <div className="flex flex-wrap gap-x-3 text-text-secondary">
+                    <SourceStatus status={s.status} />
+                    {s.failingSince && (
+                      <span>
+                        failing since <RelativeTime iso={s.failingSince.toISOString()} />
+                      </span>
+                    )}
+                    {s.lastSuccessAt && (
+                      <span>
+                        last success <RelativeTime iso={s.lastSuccessAt.toISOString()} />
+                      </span>
+                    )}
+                  </div>
+                  {s.status === "failing" && s.lastError !== null && (
+                    <div className="text-text-secondary">{s.lastError}</div>
+                  )}
+                </div>
+                <Button
+                  loading={sync.isPending && sync.variables === s.id}
+                  disabled={s.syncing}
+                  aria-label={`Sync ${s.id} now`}
+                  onClick={() => sync.mutate(s.id)}
+                >
+                  {s.syncing ? "Syncing" : "Sync now"}
+                </Button>
+              </li>
+            ))}
+          </Card>
+        )}
+      </QueryState>
+    </PageSection>
+  );
+}
+
+function AuditLog() {
+  const audit = useQuery({ queryKey: AUDIT_KEY, queryFn: readAdminAudit });
+  return (
+    <PageSection title="Audit log">
+      <QueryState query={audit} what="the audit log">
+        {({ items }) =>
+          items.length === 0 ? (
+            <EmptyState>No Admin changes yet.</EmptyState>
+          ) : (
+            <Card as="ul" className="divide-y divide-hairline">
+              {items.map((entry) => (
+                <li key={entry.id} className="flex flex-wrap gap-3 py-3 first:pt-0 last:pb-0">
+                  <RelativeTime iso={entry.at.toISOString()} />
+                  <span className="font-medium">{entry.action}</span>
+                  <span>{entry.target}</span>
+                  <span className="text-text-secondary">{JSON.stringify(entry.after)}</span>
+                </li>
+              ))}
+            </Card>
+          )
+        }
+      </QueryState>
+    </PageSection>
+  );
+}
