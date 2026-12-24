@@ -85,8 +85,22 @@ const api = {
           { sourceId: "nvd", source: "NVD", affected: ["8.4.0"], fixed: [] },
         ],
         patches: [{ url: "https://github.com/php/php-src/commit/abc", source: "NVD" }],
+        remediations: [
+          {
+            sourceId: "osv",
+            kind: "workaround",
+            details: "Turn off CGI mode.",
+            url: null,
+            products: ["PHP 8.4"],
+          },
+        ],
       },
-      { ...anAdvisorySummary({ id: "CVE-2026-00002" }), versions: [], patches: [] },
+      {
+        ...anAdvisorySummary({ id: "CVE-2026-00002" }),
+        versions: [],
+        patches: [],
+        remediations: [],
+      },
     ],
     nextCursor: null,
   }),
@@ -186,6 +200,9 @@ describe("Product page", () => {
       "https://github.com/php/php-src/commit/abc",
     );
     expect(app.getByText("No Source states a fix yet.")).toBeTruthy();
+    // The vendor's own remediations, with the Source's name from the same item.
+    expect(app.getByText("Turn off CGI mode.")).toBeTruthy();
+    expect(app.getByText("From OSV")).toBeTruthy();
     expect(app.requests).toContain("/api/products/php/fixes");
   });
 

@@ -27,7 +27,7 @@ test("no Vendor, Product, Identifier or feed is listed twice across the files", 
     products.push(...(raw.products ?? []));
   }
   expect(() => parseCatalog({ vendors, products }, "catalog/*.yaml")).not.toThrow();
-});
+}, 30_000); // reads every domain file, slow under a full parallel run
 
 test("every domain Product has a description, website, Category and an exact or name Identifier", async () => {
   for (const { catalog } of domainFiles) {
@@ -42,7 +42,7 @@ test("every domain Product has a description, website, Category and an exact or 
       expect(product.categories.length).toBeGreaterThan(0);
     }
   }
-});
+}, 30_000); // reads every domain file, slow under a full parallel run
 
 test("the load order takes every file, each after the files it needs", () => {
   const all = [...new Bun.Glob("*.yaml").scanSync(folder)].filter((name) => name !== "export.yaml");

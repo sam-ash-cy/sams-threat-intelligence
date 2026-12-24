@@ -1,7 +1,8 @@
-import { feedBulletinPayloadSchema, newsLinkKey } from "@sti/core";
-import { eq, inArray, sql } from "drizzle-orm";
+import { feedBulletinPayloadSchema, feedSourceId, newsLinkKey } from "@sti/core";
+import { eq, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { bulletins, products, sourceRecords } from "../schema.ts";
+import { readCatalogFeeds } from "./read-catalog-feeds.ts";
 
 /**
  * Builds the Bulletins of one feed Source from its stored Source Records
@@ -9,9 +10,11 @@ import { bulletins, products, sourceRecords } from "../schema.ts";
  * again at any time: Bulletins are upserted by (Source, external ID), and the
  * first time a Bulletin was seen is kept.
  *
- * A record whose Product has left the Catalog is skipped; a record from a feed
- * Categories own has no Product and is kept (ADR-0042). A payload that is not
- * a Bulletin fails, because only the feed adapter writes these records.
+ * Every record goes to the feed's owner in the Catalog now: the Product that
+ * lists it, or none for a feed Categories own, so a moved feed takes its older
+ * items along, even after a 304 (ADR-0042). A feed no longer in the Catalog
+ * stores nothing. A payload that is not a Bulletin fails, because only the
+ * feed adapter writes these records.
  */
 
 export interface StoredBulletinCounts {
@@ -35,22 +38,17 @@ export async function storeBulletinsFromFeedRecords(
     externalId: r.externalId,
     payload: feedBulletinPayloadSchema.parse(r.payload),
   }));
-  const slugs = [
-    ...new Set(
-      parsed.flatMap((r) => (r.payload.productSlug === null ? [] : [r.payload.productSlug])),
-    ),
-  ];
-  const productRows =
-    slugs.length === 0
-      ? []
-      : await db
-          .select({ id: products.id, slug: products.slug })
-          .from(products)
-          .where(inArray(products.slug, slugs));
-  const productIds = new Map(productRows.map((p) => [p.slug, p.id]));
+  const feed = (await readCatalogFeeds(db)).find((f) => feedSourceId(f.url) === sourceId);
+  let productId: number | null | undefined = feed === undefined ? undefined : null;
+  if (feed !== undefined && feed.productSlug !== null) {
+    const [owner] = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(eq(products.slug, feed.productSlug));
+    productId = owner?.id;
+  }
 
   const rows = parsed.flatMap(({ externalId, payload }) => {
-    const productId = payload.productSlug === null ? null : productIds.get(payload.productSlug);
     if (productId === undefined) return [];
     return [
       {

@@ -86,10 +86,13 @@ export async function readCategoryList(
       .from(productCategories)
       .innerJoin(categories, eq(categories.id, productCategories.categoryId))
       .where(eq(categories.active, true)),
-    // A feed card's count: the Bulletins of its own feeds (ADR-0042, ADR-0059).
-    // shortcut: one link from two of its feeds counts twice; dedupe here if cards look inflated.
+    // A feed card's count: the Bulletins of its own feeds, one link from two
+    // of them once, as the list shows it (ADR-0042, ADR-0059).
     db
-      .select({ slug: categories.slug, n: count(bulletins.id) })
+      .select({
+        slug: categories.slug,
+        n: sql<number>`count(distinct coalesce(nullif(${bulletins.linkKey}, ''), 'id:' || ${bulletins.id}))::int`,
+      })
       .from(categoryFeeds)
       .innerJoin(categories, eq(categories.id, categoryFeeds.categoryId))
       .innerJoin(bulletins, eq(bulletins.sourceId, categoryFeeds.sourceId))

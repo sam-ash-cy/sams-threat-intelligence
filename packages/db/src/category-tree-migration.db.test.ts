@@ -54,7 +54,7 @@ describe("migration 0010: the Category tree", () => {
       },
     ]);
     await client.close();
-  });
+  }, 60_000); // PGlite migrations, slow under a full parallel run
 
   test("from 0009: existing Categories become products, active, parentless and not sections", async () => {
     const client = new PGlite();
@@ -84,5 +84,5 @@ describe("migration 0010: the Category tree", () => {
       { slug: "wp", kind: "products", active: true, section: false, parents: 0 },
     ]);
     await client.close();
-  });
+  }, 60_000); // PGlite migrations, slow under a full parallel run
 });

@@ -144,6 +144,8 @@ test("names the versions OSV says fix the Product's packages, never a commit or 
   expect(osvFixedVersions(affected, new Set())).toEqual([]);
   expect(osvFixedVersions([], keys)).toEqual([]);
   expect(osvFixedVersions({ not: "a list" }, keys)).toEqual([]);
+  const events = Array.from({ length: 14 }, (_, n) => ({ fixed: `1.${n}` }));
+  expect(osvFixedVersions([osv([{ type: "SEMVER", events }])], keys)).toHaveLength(14);
   expect(fixFirstReasons(signals({ osvFixedVersions: ["8.3.4", "8.2.17"] })).at(-1)).toBe(
     "Fixed in 8.3.4, 8.2.17 (OSV)",
   );

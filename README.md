@@ -164,7 +164,7 @@ apps/
     src/ui/source-status.tsx        a Source's health as a shape and a word
     src/ui/lifecycle-summary.tsx    a Product's latest version, supported cycles, every cycle's dates on request, and recent releases
     src/ui/product-stats.tsx        a Product's Advisories counted: share Exploited, by severity, per year
-    src/ui/product-fixes-list.tsx   a Product's Advisories with each Source's affected and fixed versions and Patch links
+    src/ui/product-fixes-list.tsx   a Product's Advisories with each Source's affected and fixed versions, Patch links and vendor fixes
     src/ui/vendor-fix-panel.tsx     VendorFixPanel: CSAF and MSRC fixes, workarounds and mitigations with product names and Source
     src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
@@ -346,7 +346,7 @@ packages/
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed: the Product that lists it, or once for the Categories that own it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
-    src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
+    src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records, for the feed's current owner
     src/cli/                        the `db:migrate`, `catalog:load`, `catalog:export` and `catalog:gaps` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)

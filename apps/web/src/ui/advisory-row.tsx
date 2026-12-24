@@ -9,9 +9,15 @@ const MAX_CHIPS = 2;
 
 /**
  * One Advisory as one line, in the fixed order: severity, ID, title, Product
- * chips, Exploited badge, time. The whole row is one link (ADR-0016).
+ * chips, Exploited badge, Bulletins that name it (lists only), time. The
+ * whole row is one link (ADR-0016, ADR-0042).
  */
-export function AdvisoryRow({ advisory }: { advisory: AdvisorySummary }) {
+export function AdvisoryRow({
+  advisory,
+}: {
+  advisory: AdvisorySummary & { bulletinCount?: number };
+}) {
+  const named = advisory.bulletinCount ?? 0;
   const shown = advisory.products.slice(0, MAX_CHIPS);
   const more = advisory.products.length - shown.length;
   return (
@@ -38,6 +44,11 @@ export function AdvisoryRow({ advisory }: { advisory: AdvisorySummary }) {
         {more > 0 && <span className="text-text-secondary text-xs">+{more}</span>}
       </span>
       {advisory.exploitedAt && <ExploitedBadge />}
+      {named > 0 && (
+        <span className="shrink-0 text-text-secondary text-xs">
+          {named === 1 ? "1 Bulletin" : `${named} Bulletins`}
+        </span>
+      )}
       <span className="ml-auto shrink-0 text-text-secondary">
         <RelativeTime iso={advisory.publishedAt?.toISOString() ?? null} />
       </span>

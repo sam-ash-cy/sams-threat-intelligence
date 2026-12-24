@@ -92,12 +92,28 @@ export const advisorySummarySchema = z.object({
 });
 export type AdvisorySummary = z.output<typeof advisorySummarySchema>;
 
+/** An Advisory in a list, with how many Bulletins name it, one link from several feeds once (ADR-0042). */
+export const advisoryListItemSchema = advisorySummarySchema.extend({
+  bulletinCount: z.number().int(),
+});
+export type AdvisoryListItem = z.output<typeof advisoryListItemSchema>;
+
 export const advisoryListResponseSchema = z.object({
-  items: z.array(advisorySummarySchema),
+  items: z.array(advisoryListItemSchema),
   /** Pass as `cursor` for the next page; null on the last page. */
   nextCursor: z.string().nullable(),
 });
 export type AdvisoryListResponse = z.output<typeof advisoryListResponseSchema>;
+
+/** One vendor fix, workaround or mitigation from a CSAF or MSRC record (ADR-0046). */
+export const vendorRemediationSchema = z.object({
+  sourceId: z.string(),
+  kind: z.enum(REMEDIATION_KINDS),
+  details: z.string().nullable(),
+  url: z.string().nullable(),
+  /** The vendor's own product names, as published; not Catalog Products. */
+  products: z.array(z.string()),
+});
 
 /** `GET /api/advisories/:id`: everything the Advisory page shows (ADR-0016). */
 export const advisoryPageResponseSchema = z.object({
@@ -168,16 +184,7 @@ export const advisoryPageResponseSchema = z.object({
   /** Reference links from every Source, each once, typed as the merge types them (ADR-0033). */
   references: z.array(z.object({ url: z.string(), type: z.enum(REFERENCE_TYPES) })),
   /** Vendor fixes, workarounds and mitigations from CSAF and MSRC records (ADR-0046). */
-  remediations: z.array(
-    z.object({
-      sourceId: z.string(),
-      kind: z.enum(REMEDIATION_KINDS),
-      details: z.string().nullable(),
-      url: z.string().nullable(),
-      /** The vendor's own product names, as published; not Catalog Products. */
-      products: z.array(z.string()),
-    }),
-  ),
+  remediations: z.array(vendorRemediationSchema),
   /** Every Matched Product, possible ones included; `identifier` is what matched, if still listed. */
   products: z.array(matchedProductSchema.extend({ identifier: identifierLabelSchema.nullable() })),
   /** Each Source Record it was built from, with a link to the original and its terms (ADR-0014). */

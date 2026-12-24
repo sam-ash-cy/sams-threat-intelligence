@@ -2,7 +2,7 @@ import { z } from "zod";
 import { SEVERITIES } from "../domain/advisory.ts";
 import { CATEGORY_ICONS, CATEGORY_KINDS, PUBLISHER_KINDS } from "../domain/catalog.ts";
 import { COVERAGE_STATUSES } from "../domain/source.ts";
-import { advisorySummarySchema } from "./advisory-api.ts";
+import { advisoryListItemSchema, vendorRemediationSchema } from "./advisory-api.ts";
 import {
   categoryLinkSchema,
   commaList,
@@ -191,7 +191,7 @@ export type ProductFixesQuery = z.output<typeof productFixesQuerySchema>;
  */
 export const productFixesResponseSchema = z.object({
   items: z.array(
-    advisorySummarySchema.extend({
+    advisoryListItemSchema.extend({
       /** One per Source that names this Product, its entries together, each list at most 10. */
       versions: z.array(
         z.object({
@@ -204,6 +204,8 @@ export const productFixesResponseSchema = z.object({
       ),
       /** Links typed Patch, each once, with the first Source that gave it. */
       patches: z.array(z.object({ url: z.string(), source: z.string() })),
+      /** CSAF and MSRC remediations naming this Product, each once, vendor fixes first; at most 10, each with at most 10 product names. */
+      remediations: z.array(vendorRemediationSchema),
     }),
   ),
   /** Pass as `cursor` for the next page; null on the last page. */
