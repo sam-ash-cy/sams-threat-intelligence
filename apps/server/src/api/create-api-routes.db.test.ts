@@ -8,6 +8,7 @@ import {
   type CategoryPageResponse,
   CISA_KEV_CATALOG_LIST_ID,
   feedSourceId,
+  fixFirstResponseSchema,
   type Route,
   statsResponseSchema,
 } from "@sti/core";
@@ -491,6 +492,8 @@ categories:
         related: [{ slug: "languages-runtimes", name: "Languages & runtimes" }],
         links: [{ label: "NIST", url: "https://www.nist.gov/cyberframework" }],
         products: [],
+        filterRule: null,
+        advisoryCount: null,
       } as never);
       const cms = (await get("/api/categories/cms")).body as CategoryPageResponse;
       expect(cms.children).toEqual([{ slug: "nist-csf", name: "NIST CSF", kind: "directory" }]);
@@ -520,6 +523,8 @@ categories:
         { slug: "drupal", name: "Drupal" },
         { slug: "wordpress", name: "WordPress" },
       ],
+      filterRule: null,
+      advisoryCount: null,
     } as never);
     await expectNotFound("/api/categories/nothing-here");
     await expectInvalid("/api/categories/Not_A_Slug", ["slug"]);
@@ -688,6 +693,23 @@ describe("GET /api/stats", () => {
     const byProduct = statsResponseSchema.parse((await get("/api/stats?product=php")).body);
     expect(byVendor.newAdvisories).toEqual(byProduct.newAdvisories);
     expect(byVendor.bulletins).toEqual(byProduct.bulletins);
+  });
+});
+
+describe("GET /api/fix-first", () => {
+  test("ranks a scope's Advisories with the method and reasons (ADR-0047)", async () => {
+    const { status, body } = await get("/api/fix-first?product=php,wordpress");
+    expect(status).toBe(200);
+    const list = fixFirstResponseSchema.parse(body);
+    expect(list.method).toBe("fix-first-1");
+    expect(list.items[0]).toMatchObject({ id: "CVE-2024-4577", tier: 1, tierLabel: "Exploited" });
+    expect(list.items[0]?.reasons[0]).toStartWith("Exploited (KEV, ");
+  });
+
+  test("refuses a request without a scope, or with a bad one", async () => {
+    expect((await get("/api/fix-first")).status).toBe(400);
+    expect((await get("/api/fix-first?product=Not%20A%20Slug")).status).toBe(400);
+    expect((await get("/api/fix-first?category=cms&limit=101")).status).toBe(400);
   });
 });
 

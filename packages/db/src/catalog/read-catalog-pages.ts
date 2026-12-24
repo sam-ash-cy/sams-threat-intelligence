@@ -1,6 +1,7 @@
 import {
   type CategoryListResponse,
   type CategoryPageResponse,
+  describeAdvisoryFilter,
   describeIdentifier,
   type Identifier,
   knownCategoryIcon,
@@ -11,8 +12,10 @@ import {
 } from "@sti/core";
 import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { advisoryFilterCondition } from "../advisories/compile-advisory-filter.ts";
 import type { Database } from "../open-db.ts";
 import {
+  advisories,
   categories,
   categoryParents,
   categoryRelated,
@@ -76,7 +79,8 @@ export async function readCategoryPage(
     .from(categories)
     .where(and(eq(categories.slug, slug), eq(categories.active, true)));
   if (category === undefined) return null;
-  const [items, parents, children, related] = await Promise.all([
+  const filter = category.kind === "advisory-filter" ? category.filter : null;
+  const [items, parents, children, related, counted] = await Promise.all([
     db
       .select({ slug: products.slug, name: products.name })
       .from(productCategories)
@@ -101,6 +105,10 @@ export async function readCategoryPage(
       .innerJoin(other, eq(other.id, categoryRelated.relatedId))
       .where(and(eq(categoryRelated.categoryId, category.id), eq(other.active, true)))
       .orderBy(asc(other.name)),
+    // The same condition the Advisory list uses, so the count is the list's (ADR-0041).
+    filter === null
+      ? Promise.resolve(null)
+      : db.select({ n: count() }).from(advisories).where(advisoryFilterCondition(db, filter)),
   ]);
   return {
     slug: category.slug,
@@ -116,6 +124,8 @@ export async function readCategoryPage(
     related,
     links: category.links,
     products: items,
+    filterRule: filter === null ? null : describeAdvisoryFilter(filter),
+    advisoryCount: counted?.[0]?.n ?? null,
   };
 }
 

@@ -1,6 +1,8 @@
+export * from "./advisories/compile-advisory-filter.ts";
 export * from "./advisories/read-advisory-list.ts";
 export * from "./advisories/read-advisory-page.ts";
 export * from "./advisories/read-catalog-match-index.ts";
+export * from "./advisories/read-fix-first-list.ts";
 export * from "./advisories/read-latest-kev-catalog.ts";
 export * from "./advisories/read-records-to-merge.ts";
 export * from "./advisories/rebuild-advisories.ts";
@@ -26,4 +28,5 @@ export * from "./sync/record-source-skips.ts";
 export * from "./sync/store-bulletins-from-feed-records.ts";
 export * from "./sync/store-epss-scores.ts";
 export * from "./sync/store-source-records.ts";
+export * from "./sync/store-weakness-catalog.ts";
 export * from "./sync/sync-state-store.ts";

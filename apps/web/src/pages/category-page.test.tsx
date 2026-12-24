@@ -8,6 +8,7 @@ import {
   bulletinListWire,
   categoriesWire,
   categoryWire,
+  fixFirstWire,
   sourcesWire,
 } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
@@ -31,10 +32,19 @@ const api = {
   }),
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
   "/api/bulletins": bulletinListWire([aBulletin()]),
+  "/api/fix-first": fixFirstWire(),
   "/api/sources": sourcesWire(),
 };
 
 describe("Categories", () => {
+  test("Fix this first ranks the Category's Products, or the one chip pressed", async () => {
+    const app = renderAppAt("/categories/cms?tab=fix-first", api);
+    expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
+    expect(app.requests).toContain("/api/fix-first?category=cms");
+    fireEvent.click(app.getByRole("button", { name: "Drupal" }));
+    await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=drupal"));
+  });
+
   test("the index is a grid of Category cards with Product counts", async () => {
     const app = renderAppAt("/categories", api);
     const card = (await app.findByRole("heading", { name: "CMS" })).closest("a");
@@ -54,6 +64,22 @@ describe("Categories", () => {
     expect(app.getByRole("button", { name: "WordPress" }).getAttribute("aria-pressed")).toBe(
       "true",
     );
+  });
+
+  test("a filter Category says its rule and count and lists the Advisories it passes", async () => {
+    const app = renderAppAt("/categories/sql-injection", {
+      ...api,
+      "/api/categories/sql-injection": categoryWire({
+        slug: "sql-injection",
+        name: "SQL Injection",
+        kind: "advisory-filter",
+        filterRule: "CWE-89",
+        advisoryCount: 12,
+      }),
+    });
+    await app.findByText("CVE-2026-00001");
+    expect(app.getByText("12 Advisories from every Source with CWE-89.")).toBeTruthy();
+    expect(app.requests).toContain("/api/advisories?category=sql-injection");
   });
 
   test("the Bulletins tab lists the Category's Bulletins, linking to the post", async () => {

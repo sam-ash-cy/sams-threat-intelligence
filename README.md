@@ -121,6 +121,7 @@ apps/
     src/ui/site-footer.tsx          what the site is, About and Sources links, the freshness line, the NVD notice
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
     src/ui/advisory-row.tsx         one Advisory as one link: severity, ID, title, chips, Exploited, time
+    src/ui/fix-first-list.tsx       Fix this first: rows in tiers with their reasons, possible Matches apart, "How this is ranked"
     src/ui/bulletin-row.tsx         one Bulletin in the same layout, linking to the post
     src/ui/filter-sidebar.tsx       severity, Exploited, published, Category, Source and possible-match filters
     src/ui/filtered-advisory-list.tsx  an Advisory list with its sidebar or phone sheet and active-filter chips
@@ -166,16 +167,20 @@ packages/
       source.ts                       Source Routes, Source Records, Coverage
       slug.ts                         turns a name into a URL-safe slug
     src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
+    src/ranking/rank-fix-first.ts     Fix this first's tiers, order and reasons, method fix-first-1 (ADR-0047)
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
+      fix-first-api.ts                the Fix this first query (a Category, Products or Vendors) and ranked rows
       catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage, the Vendor list and page
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
+    src/category/
+      advisory-filter.ts              an advisory-filter Category's closed filter schema, and its rule in words (ADR-0041)
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake
@@ -209,6 +214,7 @@ packages/
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
       adapters/osv/osv-upstreams.ts        OSV ID prefix to upstream database and licence; blocks non-commercial upstreams (ADR-0043)
       adapters/epss/epss-source.ts          FIRST's daily EPSS file: the latest score and percentile per CVE (ADR-0044)
+      adapters/cwe-capec/cwe-capec-source.ts  MITRE's CWE and CAPEC catalogues: names, short descriptions, CAPEC's CWEs (ADR-0044)
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/
@@ -246,6 +252,7 @@ packages/
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
     src/sync/store-epss-scores.ts         keeps the latest EPSS score of each CVE
+    src/sync/store-weakness-catalog.ts    keeps MITRE's CWE and CAPEC entries (cwe_entries, capec_entries)
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
@@ -256,7 +263,9 @@ packages/
     src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
     src/advisories/mark-records-pending.ts      the rebuild lock, and marking records to merge again
-    src/advisories/read-advisory-list.ts        the latest matched Advisories, filtered, by cursor page (/api/advisories)
+    src/advisories/read-advisory-list.ts        the latest matched Advisories, or an advisory-filter Category's, filtered, by cursor page (/api/advisories)
+    src/advisories/compile-advisory-filter.ts   the one place an Advisory filter becomes SQL, with bound values (ADR-0041)
+    src/advisories/read-fix-first-list.ts       Fix this first, ranked in SQL by the same tiers (/api/fix-first)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
@@ -277,7 +286,7 @@ packages/
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
-    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS)
+    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS, CWE and CAPEC)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)
@@ -294,7 +303,7 @@ packages/
     src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
 
 catalog/starter.yaml              the starting Vendors, Categories and Products, for testing
-catalog/taxonomy.yaml             the navigation tree: 29 sections and the requested groups (ADR-0040)
+catalog/taxonomy.yaml             the navigation tree: 29 sections, the requested groups (ADR-0040) and the filter Categories (ADR-0041)
 catalog/vendors.yaml              the Vendors of the domain files (ADR-0061)
 catalog/languages-and-runtimes.yaml, operating-systems.yaml, databases-and-data.yaml,
   web-servers-and-proxies.yaml, browsers-and-desktop.yaml   the Products by domain, loaded with `catalog:load-all`

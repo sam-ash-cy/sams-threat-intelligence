@@ -1,6 +1,6 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { useProductList, useVendorList } from "../api/api-queries.ts";
+import { scopeParams, useProductList, useVendorList } from "../api/api-queries.ts";
 import {
   exportFollowing,
   type FollowKind,
@@ -10,8 +10,10 @@ import {
 } from "../following/following-store.ts";
 import { Button } from "../ui/button.tsx";
 import { Chip } from "../ui/chip.tsx";
+import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { IconButton } from "../ui/icon-button.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
+import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, ErrorState } from "../ui/page-states.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
@@ -19,9 +21,16 @@ const route = getRouteApi("/following");
 /** The API takes at most 200 Products in one list request (ADR-0029). */
 const MAX_PRODUCTS = 200;
 
+/** The top of the Following list's ranking: a short list above the feed (ADR-0047). */
+const fixFirstParams = (products: readonly string[], vendors: readonly string[]) => {
+  const params = scopeParams({ products, vendors });
+  params.set("limit", "10");
+  return params;
+};
+
 /**
  * `/following`: the Latest view for followed Products and every Product of a
- * followed Vendor (ADR-0060), and the lists to manage (ADR-0015).
+ * followed Vendor (ADR-0060), its Fix this first (ADR-0047), and the lists to manage (ADR-0015).
  */
 export function FollowingPage() {
   const { tab, ...filters } = route.useSearch();
@@ -167,13 +176,21 @@ export function FollowingPage() {
           list.
         </EmptyState>
       ) : (
-        // A followed Vendor means every Product it has, also ones added later (`vendor=`, ADR-0060).
-        <AdvisoryFeedView
-          filters={filters}
-          tab={tab}
-          onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
-          following={{ products: firstSlugs, vendors: followed.vendors }}
-        />
+        <>
+          <PageSection title="Fix this first">
+            <FixFirstList
+              params={fixFirstParams(firstSlugs, followed.vendors)}
+              empty="Nothing you follow has an Advisory yet."
+            />
+          </PageSection>
+          {/* A followed Vendor means every Product it has, also ones added later (`vendor=`, ADR-0060). */}
+          <AdvisoryFeedView
+            filters={filters}
+            tab={tab}
+            onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
+            following={{ products: firstSlugs, vendors: followed.vendors }}
+          />
+        </>
       )}
     </div>
   );
