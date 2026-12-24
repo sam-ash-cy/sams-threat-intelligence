@@ -178,3 +178,33 @@ describe("weaknesses and SSVC in a draft (ADR-0044)", () => {
     ]);
   });
 });
+
+describe("vendor remediations in a draft (ADR-0046)", () => {
+  test("fitting keeps only web links, cuts long details and drops blank product names", () => {
+    const draft = {
+      ...valid(),
+      remediations: [
+        {
+          kind: "vendor-fix" as const,
+          details: "x".repeat(6_000),
+          url: "javascript:alert(1)",
+          products: ["Router X", " ", "Router X"],
+        },
+      ],
+    };
+    const [fitted] = fitAdvisoryDraftToLimits(draft).remediations ?? [];
+    expect(fitted?.url).toBeNull();
+    expect(fitted?.details?.length).toBe(5_000);
+    expect(fitted?.products).toEqual(["Router X"]);
+    expect(checkAdvisoryDraft(fitAdvisoryDraftToLimits(draft), "msrc").remediations).toHaveLength(
+      1,
+    );
+  });
+
+  test("refuses an unknown remediation kind", () => {
+    const remediations = [{ kind: "pray", details: null, url: null, products: [] }];
+    expect(() => checkAdvisoryDraft({ ...valid(), remediations }, "msrc")).toThrow(
+      InvalidAdvisoryDraftError,
+    );
+  });
+});

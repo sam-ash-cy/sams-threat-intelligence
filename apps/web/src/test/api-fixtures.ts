@@ -189,6 +189,7 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
         name: "Out-of-bounds Write",
         sources: ["cve-list", "nvd"],
         fromCisaAdp: true,
+        attackPatterns: [{ capecId: "CAPEC-100", name: "Overflow Buffers" }],
       },
     ],
     ssvc: {
@@ -212,6 +213,7 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
       { url: "https://example.com/fix", type: "patch" },
       { url: "javascript:alert(1)", type: "other" },
     ],
+    remediations: [],
     products: [{ slug: "php", name: "PHP", tier: "exact", identifier: null }],
     sources: [
       {
