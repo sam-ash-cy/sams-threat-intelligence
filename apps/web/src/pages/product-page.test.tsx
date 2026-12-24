@@ -1,6 +1,6 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
-import { productPageResponseSchema } from "@sti/core";
+import { productFixesResponseSchema, productPageResponseSchema } from "@sti/core";
 import { fireEvent, waitFor } from "@testing-library/react";
 import {
   advisoryListWire,
@@ -49,6 +49,15 @@ const api = {
       homepage: "https://endoflife.date/",
       notice: "Dates from endoflife.date.",
     },
+    stats: {
+      advisories: 40,
+      exploited: 3,
+      bySeverity: { critical: 2, high: 10, medium: 20, low: 5, unscored: 3 },
+      byYear: [
+        { year: 2025, advisories: 15, exploited: 0 },
+        { year: 2026, advisories: 25, exploited: 3 },
+      ],
+    },
     coverage: [
       {
         sourceId: "nvd",
@@ -62,6 +71,25 @@ const api = {
     ],
   }),
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
+  "/api/products/php/fixes": productFixesResponseSchema.encode({
+    items: [
+      {
+        ...anAdvisorySummary(),
+        versions: [
+          {
+            sourceId: "osv",
+            source: "OSV",
+            affected: [">= 8.4.0, < 8.4.9"],
+            fixed: ["8.4.9"],
+          },
+          { sourceId: "nvd", source: "NVD", affected: ["8.4.0"], fixed: [] },
+        ],
+        patches: [{ url: "https://github.com/php/php-src/commit/abc", source: "NVD" }],
+      },
+      { ...anAdvisorySummary({ id: "CVE-2026-00002" }), versions: [], patches: [] },
+    ],
+    nextCursor: null,
+  }),
   "/api/fix-first": fixFirstWire(),
   "/api/sources": sourcesWire([{}, { id: "osv", attribution: null, status: "failing" }]),
   "/api/categories": { items: [] },
@@ -79,15 +107,15 @@ describe("Product page", () => {
     expect(app.requests).toContain("/api/advisories?product=php");
   });
 
-  test("Fix this first ranks this Product's Advisories in tiers, with reasons and a note", async () => {
-    const app = renderAppAt("/products/php?tab=fix-first", api);
+  test("Fix this first is always shown, in tiers, with reasons and a note", async () => {
+    const app = renderAppAt("/products/php?tab=coverage", api);
     const ranked = await app.findByRole("list", { name: "Fix this first" });
     expect(ranked.textContent).toContain("1 · Exploited");
     expect(ranked.textContent).toContain("Exploited (KEV, 2026-11-03) · EPSS 0.94 (2026-12-19)");
     const possible = app.getByRole("list", { name: "Possibly affects" });
     expect(possible.textContent).toContain("CVE-2026-00043");
     expect(app.getByText("How this is ranked")).toBeTruthy();
-    expect(app.requests).toContain("/api/fix-first?product=php");
+    expect(app.requests).toContain("/api/fix-first?product=php&limit=10");
   });
 
   test("Follow is remembered in this browser, by button or by pressing f", async () => {
@@ -121,16 +149,44 @@ describe("Product page", () => {
     }
   });
 
-  test("the Lifecycle tab shows each cycle's support dates, releases and their Source", async () => {
-    const app = renderAppAt("/products/php?tab=lifecycle", api);
-    const old = await app.findByRole("rowheader", { name: /7\.4/ });
+  test("the latest version, supported cycles and every cycle's dates are shown above the tabs", async () => {
+    const app = renderAppAt("/products/php?tab=coverage", api);
+    const support = await app.findByRole("region", { name: "Versions and support" });
+    expect(support.textContent).toContain("Latest version 8.5.14, released 2026-12-17");
+    expect(support.textContent).toContain("Supported: 8.5 · 1 cycle has reached end of life");
+    const old = app.getByRole("rowheader", { name: /7\.4/ });
     expect(old.textContent).toContain("End of life");
     expect(old.closest("tr")?.textContent).toContain("Ended 2022-11-28");
     expect(app.getByRole("rowheader", { name: /8\.5/ }).textContent).not.toContain("End of life");
-    expect(app.getByRole("link", { name: /8\.5\.14/ }).getAttribute("href")).toBe(
-      "https://www.php.net/8.5.14",
-    );
     expect(app.getByText("Dates from endoflife.date.", { exact: false })).toBeTruthy();
+  });
+
+  test("the Releases and Bulletins tab lists the recent releases with their links", async () => {
+    const app = renderAppAt("/products/php?tab=bulletins", api);
+    const releases = await app.findByRole("list", { name: "Recent releases" });
+    expect(releases.querySelector("a")?.getAttribute("href")).toBe("https://www.php.net/8.5.14");
+    expect(app.requests).toContain("/api/bulletins?product=php");
+  });
+
+  test("the Advisories tab counts them: in all, share Exploited, by severity and per year", async () => {
+    const app = renderAppAt("/products/php", api);
+    const counts = await app.findByRole("region", { name: "Advisory counts" });
+    expect(counts.textContent).toContain("40 Advisories · 3 Exploited (8%, in CISA KEV)");
+    expect(app.getByRole("list", { name: "By severity" }).textContent).toContain("Critical2");
+    const years = app.getAllByRole("rowheader").map((r) => r.textContent);
+    expect(years).toEqual(expect.arrayContaining(["2026", "2025"]));
+    expect(years.indexOf("2026")).toBeLessThan(years.indexOf("2025"));
+  });
+
+  test("the Fixes tab shows each Source's affected and fixed versions and Patch links", async () => {
+    const app = renderAppAt("/products/php?tab=fixes", api);
+    expect(await app.findByText("fixed in 8.4.9")).toBeTruthy();
+    expect(app.getByText("affected >= 8.4.0, < 8.4.9", { exact: false })).toBeTruthy();
+    expect(app.getByRole("link", { name: /php-src\/commit\/abc/ }).getAttribute("href")).toBe(
+      "https://github.com/php/php-src/commit/abc",
+    );
+    expect(app.getByText("No Source states a fix yet.")).toBeTruthy();
+    expect(app.requests).toContain("/api/products/php/fixes");
   });
 
   test("the Coverage tab lists the Sources that cover this Product, with their health", async () => {
@@ -157,6 +213,18 @@ describe("Product page", () => {
         lifecycle: [],
         releases: [],
         lifecycleSource: null,
+        stats: {
+          advisories: 0,
+          exploited: 0,
+          bySeverity: {
+            critical: 0,
+            high: 0,
+            medium: 0,
+            low: 0,
+            unscored: 0,
+          },
+          byYear: [],
+        },
         coverage: [],
       }),
     });
@@ -166,19 +234,20 @@ describe("Product page", () => {
     expect(app.queryByRole("table")).toBeNull();
   });
 
-  test("the Lifecycle tab says why a Product has no lifecycle data", async () => {
-    const app = renderAppAt("/products/php?tab=lifecycle", {
+  test("without lifecycle data or Advisories, those parts are left out", async () => {
+    const app = renderAppAt("/products/php", {
       ...api,
       "/api/products/php": {
         ...api["/api/products/php"],
         lifecycle: [],
         releases: [],
         lifecycleSource: null,
+        stats: { ...api["/api/products/php"].stats, advisories: 0 },
       },
     });
-    expect(
-      await app.findByText("PHP has no endoflife.date Identifier in the Catalog."),
-    ).toBeTruthy();
+    expect(await app.findByRole("heading", { level: 1, name: "PHP" })).toBeTruthy();
+    expect(app.queryByRole("region", { name: "Versions and support" })).toBeNull();
+    expect(app.queryByRole("region", { name: "Advisory counts" })).toBeNull();
   });
 
   test("a working endoflife.date does not count as cover: it reports no Advisories", async () => {
@@ -214,6 +283,41 @@ describe("Product page", () => {
     const vendor = await app.findByRole("link", { name: "The PHP Group" });
     expect(vendor.getAttribute("href")).toBe("/vendors/php-group");
     expect(app.getByText("A language for the web.")).toBeTruthy();
+  });
+
+  test("a full Fix this first list offers more, and asks for up to 100", async () => {
+    const one = fixFirstWire().items[0];
+    const ten = Array.from({ length: 10 }, (_, i) => ({ ...one, id: `CVE-2026-1000${i}` }));
+    const app = renderAppAt("/products/php?tab=coverage", {
+      ...api,
+      "/api/fix-first": { ...fixFirstWire(), items: ten },
+    });
+    fireEvent.click(await app.findByRole("button", { name: "Show up to 100" }));
+    await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=php&limit=100"));
+  });
+
+  test("a cycle with no stated end of life is not called supported", async () => {
+    const php = api["/api/products/php"];
+    const app = renderAppAt("/products/php?tab=coverage", {
+      ...api,
+      "/api/products/php": {
+        ...php,
+        lifecycle: [...php.lifecycle, { ...php.lifecycle[1], cycle: "9.0", eol: null }],
+      },
+    });
+    const support = await app.findByRole("region", { name: "Versions and support" });
+    expect(support.textContent).toContain("Supported: 8.5 ·");
+    expect(support.textContent).toContain("end of life not stated for 1");
+  });
+
+  test("releases without cycles still credit their Source", async () => {
+    const app = renderAppAt("/products/php?tab=bulletins", {
+      ...api,
+      "/api/products/php": { ...api["/api/products/php"], lifecycle: [] },
+    });
+    expect(await app.findByRole("list", { name: "Recent releases" })).toBeTruthy();
+    expect(app.queryByRole("region", { name: "Versions and support" })).toBeNull();
+    expect(app.getByText("Dates from endoflife.date.", { exact: false })).toBeTruthy();
   });
 
   test("an unknown Product shows Not found", async () => {

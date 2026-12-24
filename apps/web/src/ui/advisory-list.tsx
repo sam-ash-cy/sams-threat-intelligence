@@ -1,13 +1,17 @@
 import type { ReactNode } from "react";
-import { useAdvisoryList, useBulletinList } from "../api/api-queries.ts";
+import { useAdvisoryList, useBulletinList, type useProductFixes } from "../api/api-queries.ts";
 import { AdvisoryRow } from "./advisory-row.tsx";
 import { BulletinRow } from "./bulletin-row.tsx";
 import { Button } from "./button.tsx";
 import { EmptyState, ErrorState, OutdatedNotice, SkeletonRows } from "./page-states.tsx";
 
-type ListQuery = ReturnType<typeof useAdvisoryList> | ReturnType<typeof useBulletinList>;
+type ListQuery =
+  | ReturnType<typeof useAdvisoryList>
+  | ReturnType<typeof useBulletinList>
+  | ReturnType<typeof useProductFixes>;
 
-function PagedList({
+/** A list paged by cursor, with loading, empty, error and "Show more" states (ADR-0058). */
+export function PagedList({
   query,
   label,
   empty,
