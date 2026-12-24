@@ -124,7 +124,7 @@ function SourceEntry({ source: s }: { source: Source }) {
       <p className="text-text-secondary text-xs">
         Route: {ROUTE_LABELS[s.route]} ·{" "}
         {s.lastSuccessAt === null ? (
-          "Never synced"
+          <span>Never synced</span>
         ) : (
           <>
             Last synced <RelativeTime iso={s.lastSuccessAt.toISOString()} />
