@@ -15,7 +15,7 @@ import {
   vendorListResponseSchema,
   vendorPageResponseSchema,
 } from "@sti/core";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { z } from "zod";
 import { readApi } from "./read-api.ts";
 
@@ -52,6 +52,8 @@ export const useProductList = (slugs: readonly string[]) =>
         new URLSearchParams({ slug: slugs.join(",") }),
       ),
     enabled: slugs.length > 0,
+    // Names already shown stay while a changed list is asked for again.
+    placeholderData: keepPreviousData,
   });
 
 export const useVendor = (slug: string) =>
@@ -71,6 +73,8 @@ export const useVendorList = (slugs: readonly string[]) =>
         new URLSearchParams({ slug: slugs.join(",") }),
       ),
     enabled: slugs.length > 0,
+    // Names already shown stay while a changed list is asked for again.
+    placeholderData: keepPreviousData,
   });
 
 export const useAdvisory = (id: string) =>
