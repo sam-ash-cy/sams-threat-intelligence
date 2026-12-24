@@ -72,6 +72,17 @@ export function compareFixFirst(a: FixFirstSignals, b: FixFirstSignals): number 
 }
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
+
+/**
+ * Two significant digits, so a tiny score never reads as 0.00, cut down rather
+ * than rounded, so a score below the 0.1 threshold never reads as 0.1.
+ */
+export function epssForDisplay(score: number): number {
+  if (score <= 0) return 0;
+  const scale = 10 ** (1 - Math.floor(Math.log10(score)));
+  // The tiny nudge stops float error turning 0.29 * 100 into 28.999...
+  return Math.floor(score * scale * (1 + 1e-12)) / scale;
+}
 const SEVERITY_WORDS: Record<Severity, string> = {
   critical: "Critical",
   high: "High",
@@ -98,8 +109,7 @@ export function fixFirstReasons(s: FixFirstSignals): string[] {
   reasons.push(
     s.epss === null
       ? "no EPSS score"
-      : // Two significant digits, so a tiny score never reads as 0.00.
-        `EPSS ${Number(s.epss.score.toPrecision(2))} (${s.epss.scoreDate})`,
+      : `EPSS ${epssForDisplay(s.epss.score)} (${s.epss.scoreDate})`,
   );
   if (s.cvssScore === null) reasons.push("no CVSS score");
   else {

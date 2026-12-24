@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import {
   compareFixFirst,
+  epssForDisplay,
   type FixFirstSignals,
   fixFirstReasons,
   fixFirstTier,
@@ -110,4 +111,17 @@ test("names every signal, and a missing EPSS or CVSS as missing, never zero", ()
     "EPSS 0.0012 (2026-12-19)",
     "no CVSS score",
   ]);
+});
+
+test("EPSS is cut to two digits, never rounded up past the threshold or to 1", () => {
+  // A tier 5 row must never read "EPSS 0.1", the tier 3 threshold.
+  expect(fixFirstTier(signals({ epss: epss(0.0997) }))).toBe(5);
+  expect(epssForDisplay(0.0997)).toBe(0.099);
+  expect(epssForDisplay(0.997)).toBe(0.99);
+  expect(epssForDisplay(0.1)).toBe(0.1);
+  expect(epssForDisplay(0.29)).toBe(0.29);
+  expect(epssForDisplay(0.94)).toBe(0.94);
+  expect(epssForDisplay(0.12345)).toBe(0.12);
+  expect(epssForDisplay(1)).toBe(1);
+  expect(epssForDisplay(0)).toBe(0);
 });
