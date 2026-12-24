@@ -1,0 +1,495 @@
+# Browsers and desktop software. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+categories:
+  - name: Desktop Applications
+    parents: [{ name: Software Intelligence & Applications, position: 10 }]
+
+products:
+  - name: "Google Chrome"
+    slug: chrome
+    vendor: google
+    categories: [Browser Intelligence]
+    description: "Google's web browser."
+    website: https://www.google.com/chrome/
+    identifiers:
+      - cpe: "cpe:2.3:a:google:chrome"
+      - cve-name: { vendor: "Google", product: "Chrome" }
+
+  - name: "Microsoft Edge"
+    slug: microsoft-edge
+    vendor: microsoft
+    categories: [Browser Intelligence]
+    description: "Microsoft's web browser."
+    website: https://www.microsoft.com/edge
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:edge_chromium"
+      - cpe: "cpe:2.3:a:microsoft:edge"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Edge (Chromium-based)" }
+
+  - name: "Internet Explorer"
+    slug: internet-explorer
+    vendor: microsoft
+    categories: [Browser Intelligence]
+    description: "Microsoft's retired web browser."
+    website: https://www.microsoft.com/windows
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:internet_explorer"
+      - cve-name: { vendor: "Microsoft", product: "Internet Explorer 9" }
+      - cve-name: { vendor: "Microsoft", product: "Internet Explorer 10" }
+      - cve-name: { vendor: "Microsoft", product: "Internet Explorer 11" }
+
+  - name: "Mozilla Firefox"
+    slug: firefox
+    vendor: mozilla
+    categories: [Browser Intelligence]
+    description: "Mozilla's web browser."
+    website: https://www.firefox.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mozilla:firefox"
+      - cpe: "cpe:2.3:a:mozilla:firefox_esr"
+      - cve-name: { vendor: "Mozilla", product: "Firefox" }
+      - cve-name: { vendor: "Mozilla", product: "Firefox ESR" }
+
+  - name: "Safari"
+    slug: safari
+    vendor: apple
+    categories: [Browser Intelligence]
+    description: "Apple's web browser."
+    website: https://www.apple.com/safari/
+    identifiers:
+      - cpe: "cpe:2.3:a:apple:safari"
+      - cve-name: { vendor: "Apple", product: "Safari" }
+
+  - name: "Brave"
+    slug: brave
+    vendor: brave
+    categories: [Browser Intelligence]
+    description: "A Chromium-based browser."
+    website: https://brave.com
+    identifiers:
+      - cpe: "cpe:2.3:a:brave:brave"
+      - github-repo: brave/brave-browser
+      - cve-name: { vendor: "Brave", product: "Brave" }
+
+  - name: "Opera"
+    slug: opera
+    vendor: opera
+    categories: [Browser Intelligence]
+    description: "A Chromium-based browser."
+    website: https://www.opera.com
+    identifiers:
+      - cpe: "cpe:2.3:a:opera:opera_browser"
+
+  - name: "Tor Browser"
+    slug: tor-browser
+    vendor: tor-project
+    categories: [Browser Intelligence]
+    description: "A browser that routes traffic through Tor."
+    website: https://www.torproject.org
+    identifiers:
+      - cpe: "cpe:2.3:a:torproject:tor_browser"
+
+  - name: "Mozilla Thunderbird"
+    slug: thunderbird
+    vendor: mozilla
+    categories: [Desktop Applications]
+    description: "An email client."
+    website: https://www.thunderbird.net
+    identifiers:
+      - cpe: "cpe:2.3:a:mozilla:thunderbird"
+      - cve-name: { vendor: "Mozilla", product: "Thunderbird" }
+
+  - name: "Microsoft Office"
+    slug: microsoft-office
+    vendor: microsoft
+    categories: [Desktop Applications]
+    description: "Word, Excel, PowerPoint and the other Office applications."
+    website: https://www.microsoft.com/microsoft-365
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:office"
+      - cpe: "cpe:2.3:a:microsoft:365_apps"
+      - cpe: "cpe:2.3:a:microsoft:office_long_term_servicing_channel"
+      - cpe: "cpe:2.3:a:microsoft:word"
+      - cpe: "cpe:2.3:a:microsoft:excel"
+      - cpe: "cpe:2.3:a:microsoft:powerpoint"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Excel 2016" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Word 2016" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Office 2016" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Office 2019" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Office LTSC 2021" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Office LTSC 2024" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft 365 Apps for Enterprise" }
+
+  - name: "Microsoft Outlook"
+    slug: microsoft-outlook
+    vendor: microsoft
+    categories: [Desktop Applications]
+    description: "Microsoft's email and calendar client."
+    website: https://www.microsoft.com/microsoft-365/outlook
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:outlook"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Outlook 2016" }
+
+  - name: "Microsoft Teams"
+    slug: microsoft-teams
+    vendor: microsoft
+    categories: [Desktop Applications]
+    description: "Microsoft's chat and meeting application."
+    website: https://www.microsoft.com/microsoft-teams
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:teams"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Teams" }
+
+  - name: "Visual Studio Code"
+    slug: visual-studio-code
+    vendor: microsoft
+    categories: [Desktop Applications]
+    description: "A source code editor."
+    website: https://code.visualstudio.com
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_code"
+      - cve-name: { vendor: "Microsoft", product: "Visual Studio Code" }
+      - github-repo: microsoft/vscode
+
+  - name: "Visual Studio"
+    slug: visual-studio
+    vendor: microsoft
+    categories: [Desktop Applications]
+    description: "Microsoft's development environment."
+    website: https://visualstudio.microsoft.com
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_2017"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_2019"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_2022"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Visual Studio 2022 version 17.14" }
+
+  - name: "IntelliJ IDEA"
+    slug: intellij-idea
+    vendor: jetbrains
+    categories: [Desktop Applications]
+    description: "JetBrains' Java and Kotlin development environment."
+    website: https://www.jetbrains.com/idea/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:intellij_idea"
+      - cve-name: { vendor: "JetBrains", product: "IntelliJ IDEA" }
+
+  - name: "PyCharm"
+    slug: pycharm
+    vendor: jetbrains
+    categories: [Desktop Applications]
+    description: "JetBrains' Python development environment."
+    website: https://www.jetbrains.com/pycharm/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:pycharm"
+      - cve-name: { vendor: "JetBrains", product: "PyCharm" }
+
+  - name: "Eclipse IDE"
+    slug: eclipse-ide
+    vendor: eclipse-foundation
+    categories: [Desktop Applications]
+    description: "An extensible development environment."
+    website: https://eclipseide.org
+    identifiers:
+      - cpe: "cpe:2.3:a:eclipse:eclipse_ide"
+
+  - name: "Xcode"
+    slug: xcode
+    vendor: apple
+    categories: [Desktop Applications]
+    description: "Apple's development environment."
+    website: https://developer.apple.com/xcode/
+    identifiers:
+      - cpe: "cpe:2.3:a:apple:xcode"
+      - cve-name: { vendor: "Apple", product: "Xcode" }
+
+  - name: "Adobe Acrobat and Reader"
+    slug: adobe-acrobat-reader
+    vendor: adobe
+    categories: [Desktop Applications]
+    description: "Adobe's PDF software."
+    website: https://www.adobe.com/acrobat.html
+    identifiers:
+      - cpe: "cpe:2.3:a:adobe:acrobat"
+      - cpe: "cpe:2.3:a:adobe:acrobat_reader"
+      - cpe: "cpe:2.3:a:adobe:acrobat_dc"
+      - cpe: "cpe:2.3:a:adobe:acrobat_reader_dc"
+      - cve-name: { vendor: "Adobe", product: "Acrobat Reader" }
+      - cve-name: { vendor: "adobe", product: "acrobat_reader_dc" }
+      - cve-name: { vendor: "adobe", product: "acrobat_dc" }
+      - cve-name: { vendor: "adobe", product: "acrobat" }
+
+  - name: "Adobe Photoshop"
+    slug: adobe-photoshop
+    vendor: adobe
+    categories: [Desktop Applications]
+    description: "An image editor."
+    website: https://www.adobe.com/products/photoshop.html
+    identifiers:
+      - cpe: "cpe:2.3:a:adobe:photoshop"
+      - cve-name: { vendor: "Adobe", product: "Photoshop Desktop" }
+      - cve-name: { vendor: "Adobe", product: "Photoshop" }
+
+  - name: "Adobe Illustrator"
+    slug: adobe-illustrator
+    vendor: adobe
+    categories: [Desktop Applications]
+    description: "A vector graphics editor."
+    website: https://www.adobe.com/products/illustrator.html
+    identifiers:
+      - cpe: "cpe:2.3:a:adobe:illustrator"
+      - cve-name: { vendor: "Adobe", product: "Illustrator" }
+
+  - name: "Adobe InDesign"
+    slug: adobe-indesign
+    vendor: adobe
+    categories: [Desktop Applications]
+    description: "A page layout application."
+    website: https://www.adobe.com/products/indesign.html
+    identifiers:
+      - cpe: "cpe:2.3:a:adobe:indesign"
+      - cve-name: { vendor: "Adobe", product: "InDesign Desktop" }
+      - cve-name: { vendor: "Adobe", product: "InDesign" }
+
+  - name: "Foxit PDF Reader"
+    slug: foxit-pdf-reader
+    vendor: foxit
+    categories: [Desktop Applications]
+    description: "A PDF reader."
+    website: https://www.foxit.com/pdf-reader/
+    identifiers:
+      - cpe: "cpe:2.3:a:foxit:pdf_reader"
+      - cpe: "cpe:2.3:a:foxitsoftware:foxit_reader"
+      - cpe: "cpe:2.3:a:foxit:reader"
+      - cve-name: { vendor: "Foxit", product: "PDF Reader" }
+      - cve-name: { vendor: "Foxit Software Inc.", product: "Foxit PDF Reader" }
+      - cve-name: { vendor: "Foxit", product: "Foxit Reader" }
+
+  - name: "LibreOffice"
+    slug: libreoffice
+    vendor: document-foundation
+    categories: [Desktop Applications]
+    description: "An open-source office suite."
+    website: https://www.libreoffice.org
+    identifiers:
+      - cpe: "cpe:2.3:a:libreoffice:libreoffice"
+      - cve-name: { vendor: "The Document Foundation", product: "LibreOffice" }
+      - github-repo: LibreOffice/core
+
+  - name: "Zoom Workplace"
+    slug: zoom-workplace
+    vendor: zoom
+    categories: [Desktop Applications]
+    description: "Zoom's meeting and chat client."
+    website: https://www.zoom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:zoom:workplace_desktop"
+      - cpe: "cpe:2.3:a:zoom:workplace"
+      - cpe: "cpe:2.3:a:zoom:meetings"
+      - cpe: "cpe:2.3:a:zoom:zoom"
+      - cve-name: { vendor: "zoom", product: "workplace_desktop" }
+      - cve-name: { vendor: "Zoom Communications", product: "Zoom Workplace" }
+
+  - name: "Discord"
+    slug: discord
+    vendor: discord
+    categories: [Desktop Applications]
+    description: "A voice and text chat application."
+    website: https://discord.com
+    identifiers:
+      - cpe: "cpe:2.3:a:discord:discord"
+
+  - name: "Signal Desktop"
+    slug: signal-desktop
+    vendor: signal
+    categories: [Desktop Applications]
+    description: "The desktop client of the Signal messenger."
+    website: https://signal.org
+    identifiers:
+      - cpe: "cpe:2.3:a:signal:signal-desktop"
+      - github-repo: signalapp/Signal-Desktop
+
+  - name: "Telegram Desktop"
+    slug: telegram-desktop
+    vendor: telegram
+    categories: [Desktop Applications]
+    description: "The desktop client of Telegram."
+    website: https://desktop.telegram.org
+    identifiers:
+      - cpe: "cpe:2.3:a:telegram:telegram_desktop"
+      - github-repo: telegramdesktop/tdesktop
+      - cve-name: { vendor: "Telegram", product: "Telegram Desktop" }
+
+  - name: "VLC media player"
+    slug: vlc
+    vendor: videolan
+    categories: [Desktop Applications]
+    description: "A cross-platform media player."
+    website: https://www.videolan.org/vlc/
+    identifiers:
+      - cpe: "cpe:2.3:a:videolan:vlc_media_player"
+      - github-repo: videolan/vlc
+      - cve-name: { vendor: "VideoLAN", product: "VLC media player" }
+
+  - name: "OBS Studio"
+    slug: obs-studio
+    vendor: obsproject
+    categories: [Desktop Applications]
+    description: "Recording and live streaming software."
+    website: https://obsproject.com
+    identifiers:
+      - github-repo: obsproject/obs-studio
+
+  - name: "GIMP"
+    slug: gimp
+    vendor: gimp
+    categories: [Desktop Applications]
+    description: "An image editor."
+    website: https://www.gimp.org
+    identifiers:
+      - cpe: "cpe:2.3:a:gimp:gimp"
+      - cve-name: { vendor: "GIMP", product: "GIMP" }
+      - github-repo: GNOME/gimp
+      - cve-name: { vendor: "GNOME", product: "GIMP" }
+
+  - name: "Inkscape"
+    slug: inkscape
+    vendor: inkscape
+    categories: [Desktop Applications]
+    description: "A vector graphics editor."
+    website: https://inkscape.org
+    identifiers:
+      - cpe: "cpe:2.3:a:inkscape:inkscape"
+
+  - name: "Adobe Flash Player"
+    slug: adobe-flash-player
+    vendor: adobe
+    categories: [Desktop Applications]
+    description: "A retired plug-in for interactive web content."
+    website: https://www.adobe.com/products/flashplayer/end-of-life.html
+    identifiers:
+      - cpe: "cpe:2.3:a:adobe:flash_player"
+
+  - name: "WinRAR"
+    slug: winrar
+    vendor: rarlab
+    categories: [Desktop Applications]
+    description: "A file archiver for Windows."
+    website: https://www.rarlab.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rarlab:winrar"
+      - cve-name: { vendor: "RARLAB", product: "WinRAR" }
+
+  - name: "7-Zip"
+    slug: 7-zip
+    vendor: seven-zip
+    categories: [Desktop Applications]
+    description: "A file archiver."
+    website: https://www.7-zip.org
+    identifiers:
+      - cpe: "cpe:2.3:a:7-zip:7-zip"
+      - cve-name: { vendor: "7-Zip", product: "7-Zip" }
+
+  - name: "Notepad++"
+    slug: notepad-plus-plus
+    vendor: notepad-plus-plus
+    categories: [Desktop Applications]
+    description: "A text editor for Windows."
+    website: https://notepad-plus-plus.org
+    identifiers:
+      - cpe: "cpe:2.3:a:notepad-plus-plus:notepad\\+\\+"
+      - cve-name: { vendor: "notepad-plus-plus", product: "notepad-plus-plus" }
+      - github-repo: notepad-plus-plus/notepad-plus-plus
+
+  - name: "PuTTY"
+    slug: putty
+    vendor: putty
+    categories: [Desktop Applications]
+    description: "An SSH and terminal client."
+    website: https://www.chiark.greenend.org.uk/~sgtatham/putty/
+    identifiers:
+      - cpe: "cpe:2.3:a:putty:putty"
+      - cve-name: { vendor: "PuTTY", product: "PuTTY" }
+
+  - name: "WinSCP"
+    slug: winscp
+    vendor: winscp
+    categories: [Desktop Applications]
+    description: "A file transfer client for Windows."
+    website: https://winscp.net
+    identifiers:
+      - cpe: "cpe:2.3:a:winscp:winscp"
+      - github-repo: winscp/winscp
+
+  - name: "FileZilla Client"
+    slug: filezilla-client
+    vendor: filezilla
+    categories: [Desktop Applications]
+    description: "A file transfer client."
+    website: https://filezilla-project.org
+    identifiers:
+      - cpe: "cpe:2.3:a:filezilla-project:filezilla_client"
+
+  - name: "TeamViewer"
+    slug: teamviewer
+    vendor: teamviewer
+    categories: [Desktop Applications]
+    description: "Remote access and support software."
+    website: https://www.teamviewer.com
+    identifiers:
+      - cpe: "cpe:2.3:a:teamviewer:teamviewer"
+      - cve-name: { vendor: "TeamViewer", product: "Remote" }
+      - cve-name: { vendor: "TeamViewer", product: "Full Client" }
+
+  - name: "AnyDesk"
+    slug: anydesk
+    vendor: anydesk
+    categories: [Desktop Applications]
+    description: "Remote access software."
+    website: https://anydesk.com
+    identifiers:
+      - cpe: "cpe:2.3:a:anydesk:anydesk"
+      - cve-name: { vendor: "AnyDesk", product: "AnyDesk" }
+
+  - name: "Wireshark"
+    slug: wireshark
+    vendor: wireshark
+    categories: [Desktop Applications]
+    description: "A network protocol analyser."
+    website: https://www.wireshark.org
+    identifiers:
+      - cpe: "cpe:2.3:a:wireshark:wireshark"
+      - cve-name: { vendor: "Wireshark Foundation", product: "Wireshark" }
+      - github-repo: wireshark/wireshark
+      - cve-name: { vendor: "wireshark", product: "wireshark" }
+
+  - name: "KeePass"
+    slug: keepass
+    vendor: keepass
+    categories: [Desktop Applications]
+    description: "A password manager."
+    website: https://keepass.info
+    identifiers:
+      - cpe: "cpe:2.3:a:keepass:keepass"
+
+  - name: "Oracle VirtualBox"
+    slug: virtualbox
+    vendor: oracle
+    categories: [Desktop Applications]
+    description: "Desktop virtualisation software."
+    website: https://www.virtualbox.org
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:vm_virtualbox"
+      - cve-name: { vendor: "Oracle Corporation", product: "VM VirtualBox" }
+      - cve-name: { vendor: "Oracle Corporation", product: "Oracle VM VirtualBox" }
+      - github-repo: VirtualBox/virtualbox
+
+  - name: "Git"
+    slug: git
+    vendor: git-project
+    categories: [Desktop Applications]
+    description: "A distributed version control system."
+    website: https://git-scm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:git-scm:git"
+      - cpe: "cpe:2.3:a:git:git"
+      - cve-name: { vendor: "git", product: "git" }
+      - github-repo: git/git

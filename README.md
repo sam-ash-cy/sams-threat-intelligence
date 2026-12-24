@@ -9,7 +9,7 @@ Status: **testing phase, Wave 4 done.** Real Sources (CVE List, OSV, NVD, GitHub
 You need [Bun](https://bun.com) 1.5 (the exact version is in `package.json` → `packageManager`). Nothing else: the database is PGlite, Postgres running inside Bun.
 
 ```sh
-bun run setup     # install dependencies, create ./data/pglite, seed catalog/starter.yaml
+bun run setup     # install dependencies, create ./data/pglite, seed every file in catalog/
 bun run check     # lint, typecheck and every test: run this before pushing
 ```
 
@@ -26,7 +26,7 @@ bun run site:down   # stop it; the data is kept for next time
 
 Run `bun run site:up` again after changing code: it rebuilds the image. The site is only reachable from your own machine.
 
-**Without Docker (fastest while coding).** `bun run dev` seeds the starter catalog into an empty PGlite database and serves on http://localhost:3000, restarting whenever you save a file. It serves the website from `apps/web/dist`, so run `bun run web:build` once first; or, while working on the website, run `bun run web:dev` beside it and open http://localhost:5173 for live reload.
+**Without Docker (fastest while coding).** `bun run dev` seeds the catalog files into an empty PGlite database and serves on http://localhost:3000, restarting whenever you save a file. It serves the website from `apps/web/dist`, so run `bun run web:build` once first; or, while working on the website, run `bun run web:dev` beside it and open http://localhost:5173 for live reload.
 
 What you will see: the website (ADR-0016) with Latest, Categories, Products, Advisories, Following and About, reading the public API under `/api` (ADR-0029), and `/health`. Advisories appear once Sources have synced.
 
@@ -36,7 +36,7 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 
 | Command                         | What it does                                                                                                 |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `bun run setup`                 | Install with the frozen lockfile and seed the starter catalog once                                           |
+| `bun run setup`                 | Install with the frozen lockfile and seed the catalog files once                                             |
 | `bun run dev`                   | Run the site on http://localhost:3000 with PGlite, restarting on every save                                  |
 | `bun run web:dev`               | Run the website with live reload on http://localhost:5173, using `bun run dev`'s API                         |
 | `bun run web:build`             | Build the website into apps/web/dist, which `bun run dev` then serves                                        |
@@ -50,13 +50,14 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`                           |
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                                        |
 | `bun run catalog:load [file]`   | Validate a catalog file and import it into the database (idempotent; `--if-empty` seeds a new database only) |
+| `bun run catalog:load-all`      | Load every file in `catalog/`, in dependency order (`--if-empty` seeds a new database only)                  |
 | `bun run catalog:seed-taxonomy` | Load the navigation taxonomy, `catalog/taxonomy.yaml` (ADR-0040), into the database; safe to repeat          |
 | `bun run catalog:export [file]` | Write the Catalog in the database to a catalog YAML file (default `catalog/export.yaml`)                     |
 | `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first                              |
 | `bun run rebuild-advisories`    | Merge stored Source Records into Advisories and match them to Products (ADR-0026)                            |
 | `bun run db:migrate`            | Apply migrations to the configured database                                                                  |
 | `bun run db:generate`           | After editing `packages/db/src/schema.ts`: write a new SQL migration                                         |
-| `bun run db:reset`              | Delete the local PGlite data and reload the starter catalog                                                  |
+| `bun run db:reset`              | Delete the local PGlite data and reload the catalog files                                                    |
 | `bun run pg:up` / `pg:down`     | Start / stop an optional local Postgres server (Docker Compose)                                              |
 | `bun run test:pg`               | Run the DB tests' Postgres-server checks against it                                                          |
 | `bun run pg:psql`               | Open `psql` in that server                                                                                   |
@@ -178,6 +179,8 @@ packages/
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
+    src/category/
+      advisory-filter.ts              an advisory-filter Category's closed filter schema, and its rule in words (ADR-0041)
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake
@@ -211,6 +214,7 @@ packages/
       adapters/github-advisories/github-advisories-source.ts  GitHub's reviewed global advisories, oldest change first
       adapters/osv/osv-upstreams.ts        OSV ID prefix to upstream database and licence; blocks non-commercial upstreams (ADR-0043)
       adapters/epss/epss-source.ts          FIRST's daily EPSS file: the latest score and percentile per CVE (ADR-0044)
+      adapters/cwe-capec/cwe-capec-source.ts  MITRE's CWE and CAPEC catalogues: names, short descriptions, CAPEC's CWEs (ADR-0044)
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
       adapters/pick-changed-batch.ts       picks the documents changed since the cursor, oldest first, a batch per Sync
       adapters/csaf/csaf-source.ts         generic CSAF 2.0 adapter over a ROLIE feed; Siemens and CISA ICS providers (ADR-0046)
@@ -244,6 +248,8 @@ packages/
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
+    src/catalog/read-catalog-files-in-load-order.ts  every file in catalog/, each after the files it needs
+    src/catalog/load-catalog-domain-files.db.test.ts  every file in catalog/ loads, with no duplicates (ADR-0061)
     src/catalog/read-catalog-from-db.ts   reads the whole Catalog back from the database, and whether it is empty
     src/catalog/find-catalog-gaps.ts      recent CVEs from known Vendors that matched none of their Products (`catalog:gaps`)
     src/catalog/format-catalog-yaml.ts    writes a Catalog as catalog YAML, for `catalog:export`
@@ -251,6 +257,7 @@ packages/
     src/sync/sync-state-store.ts          each Source's cursor, health and Sync lease
     src/sync/store-source-records.ts      saves raw Source Records (safe to repeat)
     src/sync/store-epss-scores.ts         keeps the latest EPSS score of each CVE
+    src/sync/store-weakness-catalog.ts    keeps MITRE's CWE and CAPEC entries (cwe_entries, capec_entries)
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
@@ -261,7 +268,8 @@ packages/
     src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
     src/advisories/mark-records-pending.ts      the rebuild lock, and marking records to merge again
-    src/advisories/read-advisory-list.ts        the latest matched Advisories, filtered, by cursor page (/api/advisories)
+    src/advisories/read-advisory-list.ts        the latest matched Advisories, or an advisory-filter Category's, filtered, by cursor page (/api/advisories)
+    src/advisories/compile-advisory-filter.ts   the one place an Advisory filter becomes SQL, with bound values (ADR-0041)
     src/advisories/read-fix-first-list.ts       Fix this first, ranked in SQL by the same tiers (/api/fix-first)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
@@ -283,7 +291,7 @@ packages/
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
-    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS)
+    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS, CWE and CAPEC)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)
@@ -299,8 +307,11 @@ packages/
     src/sync-source-with-fakes.ts   runs one adapter through the real fetch layer with a fake network and clock
     src/run-source-with-fake-network.ts  runs one adapter through the real fetch layer and a fake network
 
-catalog/starter.yaml              the starting Vendors, Categories and Products, seeded into a new database
-catalog/taxonomy.yaml             the navigation tree: 29 sections and the requested groups (ADR-0040)
+catalog/starter.yaml              the starting Vendors, Categories and Products, for testing
+catalog/taxonomy.yaml             the navigation tree: 29 sections, the requested groups (ADR-0040) and the filter Categories (ADR-0041)
+catalog/vendors.yaml              the Vendors of the domain files (ADR-0061)
+catalog/languages-and-runtimes.yaml, operating-systems.yaml, databases-and-data.yaml,
+  web-servers-and-proxies.yaml, browsers-and-desktop.yaml   the Products by domain, loaded with `catalog:load-all`
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds

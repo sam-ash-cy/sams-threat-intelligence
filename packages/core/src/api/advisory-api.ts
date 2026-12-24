@@ -127,7 +127,13 @@ export const advisoryPageResponseSchema = z.object({
   cvssVector: z.string().nullable(),
   /** The CWEs it is classified under, with the Sources that gave each (ADR-0044). */
   weaknesses: z.array(
-    z.object({ cweId: z.string(), sources: z.array(z.string()), fromCisaAdp: z.boolean() }),
+    z.object({
+      cweId: z.string(),
+      /** MITRE's name for it; null until the CWE catalogue lists it. */
+      name: z.string().nullable(),
+      sources: z.array(z.string()),
+      fromCisaAdp: z.boolean(),
+    }),
   ),
   /** CISA's SSVC decision from Vulnrichment; null when CISA gave none. Not KEV (ADR-0044). */
   ssvc: z

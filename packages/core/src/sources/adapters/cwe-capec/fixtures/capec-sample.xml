@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Attack_Pattern_Catalog xmlns="http://capec.mitre.org/capec-3"
+                        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                        xmlns:capec="http://capec.mitre.org/capec-3"
+                        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+                        Name="CAPEC"
+                        Version="3.9"
+                        Date="2023-01-24"
+                        xsi:schemaLocation="http://capec.mitre.org/capec-3 http://capec.mitre.org/data/xsd/ap_schema_v3.5.xsd">
+   <Attack_Patterns>
+      <Attack_Pattern ID="66" Name="SQL Injection" Abstraction="Standard" Status="Draft">
+         <Description>This attack exploits target software that constructs SQL statements based on user input. An attacker crafts input strings so that when the target software constructs SQL statements based on the input, the resulting SQL statement performs actions other than those the application intended. SQL Injection results from failure of the application to appropriately validate input.</Description>
+         <Related_Attack_Patterns>
+            <Related_Attack_Pattern Nature="ChildOf" CAPEC_ID="248"/>
+         </Related_Attack_Patterns>
+         <Related_Weaknesses>
+            <Related_Weakness CWE_ID="89"/>
+            <Related_Weakness CWE_ID="1286"/>
+         </Related_Weaknesses>
+      </Attack_Pattern>
+      <Attack_Pattern ID="63" Name="Cross-Site Scripting (XSS)" Abstraction="Standard" Status="Draft">
+         <Description>An adversary embeds malicious scripts in content that will be served to web browsers. The goal of the attack is for the target software, the client-side browser, to execute the script with the users' privilege level. An attack of this type exploits a programs' vulnerabilities that are brought on by allowing remote hosts to execute code and scripts. Web browsers, for example, have some simple security controls in place, but if a remote attacker is allowed to execute scripts (through injecting them in to user-generated content like bulletin boards) then these controls may be bypassed. Further, these attacks are very difficult for an end user to detect.</Description>
+         <Related_Weaknesses>
+            <Related_Weakness CWE_ID="79"/>
+            <Related_Weakness CWE_ID="20"/>
+         </Related_Weaknesses>
+      </Attack_Pattern>
+   </Attack_Patterns>
+</Attack_Pattern_Catalog>

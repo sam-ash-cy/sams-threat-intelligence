@@ -1,0 +1,284 @@
+# Web servers, proxies and application servers. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+categories:
+  - name: Web Servers
+    parents: [{ name: Software Intelligence & Applications, position: 8 }]
+  - name: Application Servers
+    parents: [{ name: Software Intelligence & Applications, position: 9 }]
+
+products:
+  - name: "Apache HTTP Server"
+    slug: apache-http-server
+    vendor: apache
+    categories: [Web Servers]
+    description: "The Apache web server, httpd."
+    website: https://httpd.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:http_server"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache HTTP Server" }
+      - github-repo: apache/httpd
+      - cve-name: { vendor: "apache", product: "http_server" }
+
+  - name: "nginx"
+    slug: nginx
+    vendor: f5
+    categories: [Web Servers]
+    description: "A web server and reverse proxy."
+    website: https://nginx.org
+    identifiers:
+      - cpe: "cpe:2.3:a:f5:nginx"
+      - cpe: "cpe:2.3:a:f5:nginx_open_source"
+      - cpe: "cpe:2.3:a:f5:nginx_plus"
+      - cve-name: { vendor: "F5", product: "NGINX Open Source" }
+      - cve-name: { vendor: "F5", product: "NGINX Plus" }
+      - github-repo: nginx/nginx
+      - cve-name: { vendor: "f5", product: "nginx" }
+
+  - name: "Microsoft IIS"
+    slug: microsoft-iis
+    vendor: microsoft
+    categories: [Web Servers]
+    description: "Internet Information Services, the Windows web server."
+    website: https://www.iis.net
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:internet_information_services"
+      - cpe: "cpe:2.3:a:microsoft:internet_information_server"
+
+  - name: "Apache Tomcat"
+    slug: apache-tomcat
+    vendor: apache
+    categories: [Application Servers]
+    description: "A Java servlet container."
+    website: https://tomcat.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:tomcat"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Tomcat" }
+      - package: { ecosystem: Maven, name: "org.apache.tomcat:tomcat-catalina" }
+      - package: { ecosystem: Maven, name: "org.apache.tomcat.embed:tomcat-embed-core" }
+      - github-repo: apache/tomcat
+      - cve-name: { vendor: "apache", product: "tomcat" }
+
+  - name: "Eclipse Jetty"
+    slug: eclipse-jetty
+    vendor: eclipse-foundation
+    categories: [Application Servers]
+    description: "A Java web server and servlet container."
+    website: https://jetty.org
+    identifiers:
+      - cpe: "cpe:2.3:a:eclipse:jetty"
+      - cve-name: { vendor: "Eclipse Foundation", product: "Jetty" }
+      - package: { ecosystem: Maven, name: "org.eclipse.jetty:jetty-server" }
+      - github-repo: jetty/jetty.project
+      - cve-name: { vendor: "Eclipse Foundation", product: "Eclipse Jetty" }
+
+  - name: "WildFly"
+    slug: wildfly
+    vendor: red-hat
+    categories: [Application Servers]
+    description: "A Java application server."
+    website: https://www.wildfly.org
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:wildfly"
+      - github-repo: wildfly/wildfly
+
+  - name: "Undertow"
+    slug: undertow
+    vendor: red-hat
+    categories: [Application Servers]
+    description: "A Java web server used by WildFly."
+    website: https://undertow.io
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:undertow"
+      - package: { ecosystem: Maven, name: "io.undertow:undertow-core" }
+      - github-repo: undertow-io/undertow
+
+  - name: "Adobe ColdFusion"
+    slug: adobe-coldfusion
+    vendor: adobe
+    categories: [Application Servers]
+    description: "Adobe's web application server."
+    website: https://www.adobe.com/products/coldfusion-family.html
+    identifiers:
+      - cpe: "cpe:2.3:a:adobe:coldfusion"
+      - cve-name: { vendor: "Adobe", product: "ColdFusion" }
+      - cve-name: { vendor: "Adobe", product: "ColdFusion 2023" }
+      - cve-name: { vendor: "Adobe", product: "ColdFusion 2025" }
+
+  - name: "Oracle WebLogic Server"
+    slug: oracle-weblogic
+    vendor: oracle
+    categories: [Application Servers]
+    description: "Oracle's Java application server."
+    website: https://www.oracle.com/java/weblogic/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:weblogic_server"
+      - cve-name: { vendor: "Oracle Corporation", product: "WebLogic Server" }
+      - cve-name: { vendor: "Oracle Corporation", product: "Oracle WebLogic Server" }
+      - cve-name: { vendor: "oracle", product: "weblogic_server" }
+
+  - name: "IBM WebSphere Application Server"
+    slug: ibm-websphere
+    vendor: ibm
+    categories: [Application Servers]
+    description: "IBM's Java application server."
+    website: https://www.ibm.com/products/websphere-application-server
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:websphere_application_server"
+      - cve-name: { vendor: "IBM", product: "WebSphere Application Server" }
+      - cve-name: { vendor: "IBM", product: "WebSphere Application Server Liberty" }
+
+  - name: "Apache Traffic Server"
+    slug: apache-traffic-server
+    vendor: apache
+    categories: [Web Servers]
+    description: "A caching proxy server."
+    website: https://trafficserver.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:traffic_server"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Traffic Server" }
+      - github-repo: apache/trafficserver
+      - cve-name: { vendor: "apache", product: "traffic_server" }
+
+  - name: "HAProxy"
+    slug: haproxy
+    vendor: haproxy
+    categories: [Web Servers]
+    description: "A TCP and HTTP load balancer."
+    website: https://www.haproxy.org
+    identifiers:
+      - cpe: "cpe:2.3:a:haproxy:haproxy"
+      - github-repo: haproxy/haproxy
+      - cve-name: { vendor: "HAProxy", product: "HAProxy" }
+
+  - name: "Envoy"
+    slug: envoy
+    vendor: envoy-proxy
+    categories: [Web Servers]
+    description: "A proxy for service meshes and edges."
+    website: https://www.envoyproxy.io
+    identifiers:
+      - cpe: "cpe:2.3:a:envoyproxy:envoy"
+      - cve-name: { vendor: "envoyproxy", product: "envoy" }
+      - github-repo: envoyproxy/envoy
+
+  - name: "Traefik"
+    slug: traefik
+    vendor: traefik-labs
+    categories: [Web Servers]
+    description: "A reverse proxy and load balancer."
+    website: https://traefik.io/traefik
+    identifiers:
+      - cpe: "cpe:2.3:a:traefik:traefik"
+      - cve-name: { vendor: "traefik", product: "traefik" }
+      - package: { ecosystem: Go, name: "github.com/traefik/traefik" }
+      - package: { ecosystem: Go, name: "github.com/traefik/traefik/v2" }
+      - package: { ecosystem: Go, name: "github.com/traefik/traefik/v3" }
+      - github-repo: traefik/traefik
+
+  - name: "Caddy"
+    slug: caddy
+    vendor: caddy
+    categories: [Web Servers]
+    description: "A web server with automatic HTTPS."
+    website: https://caddyserver.com
+    identifiers:
+      - cpe: "cpe:2.3:a:caddyserver:caddy"
+      - cve-name: { vendor: "caddyserver", product: "caddy" }
+      - package: { ecosystem: Go, name: "github.com/caddyserver/caddy/v2" }
+      - github-repo: caddyserver/caddy
+
+  - name: "lighttpd"
+    slug: lighttpd
+    vendor: lighttpd
+    categories: [Web Servers]
+    description: "A lightweight web server."
+    website: https://www.lighttpd.net
+    identifiers:
+      - cpe: "cpe:2.3:a:lighttpd:lighttpd"
+      - github-repo: lighttpd/lighttpd1.4
+      - cve-name: { vendor: "lighttpd", product: "lighttpd" }
+
+  - name: "OpenResty"
+    slug: openresty
+    vendor: openresty
+    categories: [Web Servers]
+    description: "A web platform built on nginx and LuaJIT."
+    website: https://openresty.org
+    identifiers:
+      - cpe: "cpe:2.3:a:openresty:openresty"
+      - github-repo: openresty/openresty
+
+  - name: "LiteSpeed Web Server"
+    slug: litespeed-web-server
+    vendor: litespeed
+    categories: [Web Servers]
+    description: "A commercial web server."
+    website: https://www.litespeedtech.com
+    identifiers:
+      - cpe: "cpe:2.3:a:litespeedtech:litespeed_web_server"
+
+  - name: "OpenLiteSpeed"
+    slug: openlitespeed
+    vendor: litespeed
+    categories: [Web Servers]
+    description: "The open-source edition of LiteSpeed Web Server."
+    website: https://openlitespeed.org
+    identifiers:
+      - cpe: "cpe:2.3:a:litespeedtech:openlitespeed"
+      - github-repo: litespeedtech/openlitespeed
+      - cve-name: { vendor: "litespeedtech", product: "openlitespeed" }
+
+  - name: "Varnish Cache"
+    slug: varnish-cache
+    vendor: varnish
+    categories: [Web Servers]
+    description: "An HTTP cache and accelerator."
+    website: https://varnish-cache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:varnish_cache_project:varnish_cache"
+      - github-repo: varnishcache/varnish-cache
+      - cve-name: { vendor: "varnish-software", product: "Varnish Cache" }
+      - cpe: "cpe:2.3:a:varnish-software:varnish_cache"
+
+  - name: "Squid"
+    slug: squid
+    vendor: squid-cache
+    categories: [Web Servers]
+    description: "A caching and forwarding web proxy."
+    website: https://www.squid-cache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:squid-cache:squid"
+      - cve-name: { vendor: "squid-cache", product: "squid" }
+      - github-repo: squid-cache/squid
+
+  - name: "Gunicorn"
+    slug: gunicorn
+    vendor: gunicorn
+    categories: [Application Servers]
+    description: "A Python WSGI HTTP server."
+    website: https://gunicorn.org
+    identifiers:
+      - cpe: "cpe:2.3:a:gunicorn:gunicorn"
+      - package: { ecosystem: PyPI, name: "gunicorn" }
+      - github-repo: benoitc/gunicorn
+
+  - name: "Phusion Passenger"
+    slug: passenger
+    vendor: phusion
+    categories: [Application Servers]
+    description: "An application server for Ruby, Python and Node.js."
+    website: https://www.phusionpassenger.com
+    identifiers:
+      - cpe: "cpe:2.3:a:phusion:passenger"
+      - package: { ecosystem: RubyGems, name: "passenger" }
+      - github-repo: phusion/passenger
+
+  - name: "Puma"
+    slug: puma
+    categories: [Application Servers]
+    description: "A Ruby web server."
+    website: https://puma.io
+    identifiers:
+      - cpe: "cpe:2.3:a:puma:puma"
+      - cve-name: { vendor: "puma", product: "puma" }
+      - package: { ecosystem: RubyGems, name: "puma" }
+      - github-repo: puma/puma

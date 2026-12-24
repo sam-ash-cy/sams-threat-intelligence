@@ -23,7 +23,7 @@ The phases below say what is built; the waves say when. Sessions in a wave run i
 | **F**            | F1 Admin login → F2 editors, review queue, audit log [0051] → F3 `/suggest`                                                                                                                                                                                                                                                                                                                      | E                                      |
 | **G**            | G1 ATT&CK and MISP profiles [0052] → G2 profile pages and reviewed links                                                                                                                                                                                                                                                                                                                         | F2 for G2                              |
 | **H** (optional) | H0 AI provider ADR → H1 AI suggestions [0053]                                                                                                                                                                                                                                                                                                                                                    | E, F                                   |
-| **I**            | I1 SEO [0050] · I2 operations [0055] · I3 launch checklist [0055, 0043]                                                                                                                                                                                                                                                                                                                          | everything above                       |
+| **I**            | I1 SEO [0050] · I2 operations [0055] · I3 launch checklist [0055, 0043] · I4 full UI and site review                                                                                                                                                                                                                                                                                             | everything above                       |
 | **Launch**       | Switch indexing on, tick the checklist [0031]                                                                                                                                                                                                                                                                                                                                                    | I                                      |
 
 The longest chain is A1 → B1 and B2 → C1 and C2 → D1 → E → F → I → launch. Catalog growth (C5, C6, D3) is what turns the site from 9 Products into about 2,000, so it starts as soon as Vendors exist.
@@ -52,15 +52,19 @@ Only the web app changes, so this runs in parallel with phase 1.
 ## Phase 2: Advisory enrichment and filter Categories
 
 4. **CWE, CVSS vector, Vulnrichment SSVC, KEV ransomware use, and `has_exploit_reference`,** from records already stored, via rebuild [0044, 0047].
-5. **CWE and CAPEC catalogues** as a reference Source [0044].
+5. **CWE and CAPEC catalogues** as a reference Source [0044]. Done (C1): checked weekly, the runner's longest interval.
 6. **EPSS daily file** as a new Source [0044].
-7. **Advisory-filter compiler** and the weakness, exploitation and severity Categories switched on [0041].
+7. **Advisory-filter compiler** and the weakness, exploitation and severity Categories switched on [0041]. Done (C1, migration 0014); `zeroDay` waits for the Admin labels (ADR-0047).
 
 Steps 4 to 6 can run in parallel.
 
 ## Phase 3: Product intelligence and Fix this first
 
 8. **Fix this first** per Product, per Category and over the Following list [0047].
+   - **8a. Filter Categories (follow-up PR, after C1):** rank Categories of kind `advisory-filter` by adding the compiled filter to the Fix this first query.
+   - **8b. "Fixed in … (OSV)" reason (follow-up):** once fixed-version data from OSV is stored per Advisory.
+   - **8c. "Exploited before a fix" label (follow-up, Wave F):** the zero-day label set by an Admin with a vendor or CISA link [0047].
+   - **8d. Speed check (follow-up):** time the list on a large Category; the EPSS lookup runs once for every Advisory in scope.
 9. **endoflife.date** lifecycle and the `endoflife-date` Identifier kind [0045].
 10. **Generic CSAF adapter** (Cisco, Siemens, CISA ICS) and **MSRC** [0046].
 11. **Product page rework:** status, fixes, lifecycle, per-Product stats (per year, severity, share Exploited).
@@ -101,7 +105,8 @@ Steps 9 and 10 can run beside 8.
 
 19. **SEO** [0050]: server-rendered `<head>`, sitemaps, `noindex` until launch.
 20. **Operations** [0055]: shared rate limits in Postgres, trusted proxy header, backups and a restore test, monitoring, the launch checklist.
-21. **Public launch** [0031]: flip indexing on, tick the checklist.
+21. **Full UI and site review**: every page, at phone, tablet and desktop widths, in light and dark modes. For each page, check the design, where each element sits, what information is shown and whether any is missing, wrong or confusing, the empty, loading and error states, and keyboard and screen-reader use. The owner walks through it with the findings; fixes land before the launch. It also covers the pages no session could open in a browser while they were built (Waves B onward).
+22. **Public launch** [0031]: flip indexing on, tick the checklist. The checklist also needs EPSS confirmed with FIRST and shown with FIRST's credit [0044].
 
 ## Decisions the owner made (2026-12-20)
 

@@ -3,8 +3,9 @@
 # Additional categories. Load it with `bun run catalog:seed-taxonomy`.
 #
 # Every entry is seeded inactive: `active` is left out, so a Category shows once it
-# has content (ADR-0039). Filters come with ADR-0041 (roadmap step 7) and feeds with
-# ADR-0042 (step 12). Level 3, the requested items, is not seeded yet.
+# has content (ADR-0039). Feeds come with ADR-0042 (step 12). Level 3, the requested
+# items, is not seeded yet, except the weakness, exploitation and severity items that
+# a filter fills (ADR-0041, roadmap step 7): they are active from the first load.
 # A concept is one entry; one asked for under two sections has two parents.
 categories:
   # ---- Sections, in the brief's order (the Intelligence Dashboard is the home page)
@@ -331,6 +332,104 @@ categories:
     slug: cybersecurity-market-intelligence
     kind: feed
     parents: [{ name: Security Vendors, position: 2 }]
+
+  # ---- Requested items a filter fills (level 3, ADR-0041). The CWE sets are our
+  # reading of each topic; the page shows the rule in words.
+  - name: Known Exploited Vulnerabilities (KEV)
+    slug: known-exploited-vulnerabilities
+    kind: advisory-filter
+    filter: { exploited: true }
+    parents: [{ name: Vulnerabilities, position: 1 }]
+  - name: Critical Vulnerabilities
+    slug: critical-vulnerabilities
+    kind: advisory-filter
+    filter: { severity: [critical] }
+    parents: [{ name: Vulnerabilities, position: 2 }]
+  - name: High-Severity Vulnerabilities
+    slug: high-severity-vulnerabilities
+    kind: advisory-filter
+    filter: { severity: [high] }
+    parents: [{ name: Vulnerabilities, position: 3 }]
+  - name: Remote Code Execution (RCE)
+    slug: remote-code-execution
+    kind: advisory-filter
+    filter: { cwe: [94, 77, 78, 502], attackVector: [network] }
+    parents: [{ name: Vulnerabilities, position: 4 }]
+  - name: Local Privilege Escalation (LPE)
+    slug: local-privilege-escalation
+    kind: advisory-filter
+    filter: { cwe: [269], attackVector: [local] }
+    parents: [{ name: Vulnerabilities, position: 5 }]
+  - name: SQL Injection
+    slug: sql-injection
+    kind: advisory-filter
+    filter: { cwe: [89] }
+    parents: [{ name: Vulnerabilities, position: 6 }]
+  - name: Cross-Site Scripting (XSS)
+    slug: cross-site-scripting
+    kind: advisory-filter
+    filter: { cwe: [79] }
+    parents: [{ name: Vulnerabilities, position: 7 }]
+  - name: Cross-Site Request Forgery (CSRF)
+    slug: cross-site-request-forgery
+    kind: advisory-filter
+    filter: { cwe: [352] }
+    parents: [{ name: Vulnerabilities, position: 8 }]
+  - name: Server-Side Request Forgery (SSRF)
+    slug: server-side-request-forgery
+    kind: advisory-filter
+    filter: { cwe: [918] }
+    parents: [{ name: Vulnerabilities, position: 9 }]
+  - name: Authentication Bypass
+    slug: authentication-bypass
+    kind: advisory-filter
+    filter: { cwe: [287, 288, 290, 294, 302, 306, 1390] }
+    parents: [{ name: Vulnerabilities, position: 10 }]
+  - name: Directory Traversal
+    slug: directory-traversal
+    kind: advisory-filter
+    filter: { cwe: [22, 23, 36] }
+    parents: [{ name: Vulnerabilities, position: 11 }]
+  - name: Buffer Overflow
+    slug: buffer-overflow
+    kind: advisory-filter
+    filter: { cwe: [119, 120, 121, 122, 787] }
+    parents: [{ name: Vulnerabilities, position: 12 }]
+  - name: Memory Corruption
+    slug: memory-corruption
+    kind: advisory-filter
+    filter: { cwe: [119, 121, 122, 125, 415, 416, 787, 824] }
+    parents: [{ name: Vulnerabilities, position: 13 }]
+  - name: Insecure Deserialization
+    slug: insecure-deserialization
+    kind: advisory-filter
+    filter: { cwe: [502] }
+    parents: [{ name: Vulnerabilities, position: 14 }]
+  - name: Command Injection
+    slug: command-injection
+    kind: advisory-filter
+    filter: { cwe: [77, 78] }
+    parents: [{ name: Vulnerabilities, position: 15 }]
+  - name: Denial of Service (DoS)
+    slug: denial-of-service
+    kind: advisory-filter
+    filter: { cwe: [400, 770, 835, 1333] }
+    parents: [{ name: Vulnerabilities, position: 16 }]
+  - name: Exploit Proof-of-Concept (PoC) Advisories
+    slug: exploit-proof-of-concept-advisories
+    kind: advisory-filter
+    filter: { exploitReference: true }
+    parents: [{ name: Exploits & Research, position: 2 }]
+  - name: Ransomware-Exploited Vulnerabilities
+    slug: ransomware-exploited-vulnerabilities
+    kind: advisory-filter
+    filter: { ransomwareUse: true }
+    parents: [{ name: Ransomware & Data Breaches, position: 1 }]
+  - name: Malicious Package Detection
+    slug: malicious-package-detection
+    kind: advisory-filter
+    filter: { maliciousPackage: true }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 1 }]
 
   # ---- The starter Catalog's Categories (catalog/starter.yaml), given a parent so they
   # still show once sections exist. Their slugs are the ones already in the database.
