@@ -7,8 +7,8 @@ import { osvEcosystemName } from "../sources/adapters/osv/osv-source.ts";
  * list clause passes when any of its values matches. The one compiler in
  * `packages/db` (`advisoryFilterCondition`) turns it into a bound query.
  *
- * `zeroDay` waits for the Admin's labels (ADR-0047): until they exist it is
- * refused like any unknown key. A new field is a code change with a test.
+ * `zeroDay` passes the Advisories the Admin labelled "exploited before a
+ * fix", each with its proof (ADR-0047). A new field is a code change with a test.
  */
 
 export const ADVISORY_FILTER_SEVERITIES = ["critical", "high", "medium", "low"] as const;
@@ -33,6 +33,7 @@ export const advisoryFilterSchema = z
     attackVector: list(z.enum(ATTACK_VECTORS)).optional(),
     exploitReference: onlyTrue.optional(),
     maliciousPackage: onlyTrue.optional(),
+    zeroDay: onlyTrue.optional(),
     // OSV's own spelling, with no `:suffix`, so it equals what the readers store.
     ecosystem: list(
       z
@@ -89,6 +90,9 @@ export function describeAdvisoryFilter(filter: AdvisoryFilter): string {
   }
   if (filter.exploitReference) parts.push("a reference typed Exploit");
   if (filter.maliciousPackage) parts.push("a malicious package report (OSV MAL-)");
+  if (filter.zeroDay) {
+    parts.push("exploited before a fix was out, as the vendor or CISA stated, labelled by hand");
+  }
   if (filter.ecosystem) parts.push(`a package in ${either(filter.ecosystem)}`);
   if (filter.publishedWithinDays !== undefined) {
     parts.push(

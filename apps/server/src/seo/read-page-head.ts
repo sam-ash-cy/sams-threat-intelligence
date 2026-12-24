@@ -79,6 +79,24 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
     description: "Release notes and security news from official and vendor feeds.",
     noindex: false,
   },
+  "/exploited": {
+    title: FIXED_PAGE_TITLES["/exploited"],
+    description:
+      "Advisories CISA lists as known to be exploited, newest added first, with zero-day labels.",
+    noindex: false,
+  },
+  "/this-week": {
+    title: FIXED_PAGE_TITLES["/this-week"],
+    description:
+      "The last 7 days: newly exploited and new critical advisories, and the latest security news.",
+    noindex: false,
+  },
+  "/fix-first": {
+    title: FIXED_PAGE_TITLES["/fix-first"],
+    description:
+      "Advisories for tracked products, most urgent first, with the rule in plain words.",
+    noindex: false,
+  },
   "/admin": { title: ADMIN_PAGE_TITLES["/admin"], description: "The Admin area.", noindex: true },
 };
 

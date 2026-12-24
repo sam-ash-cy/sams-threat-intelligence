@@ -4,22 +4,34 @@ import { ExploitedBadge } from "./exploited-badge.tsx";
 import { RelativeTime } from "./relative-time.tsx";
 import { SeverityBadge } from "./severity-badge.tsx";
 
-/** Chips shown before "+N" (ADR-0016). */
-const MAX_CHIPS = 2;
+/** Product names shown before "and N more" (ADR-0016). */
+const MAX_PRODUCTS = 2;
+
+type RowAdvisory = AdvisorySummary & {
+  bulletinCount?: number;
+  /** Lists only: whether a Source states a fixed version. */
+  fixStated?: boolean;
+  zeroDay?: { statedBy: string; statedOn: string } | null;
+};
 
 /**
- * One Advisory as one line, in the fixed order: severity, ID, title, Product
- * chips, Exploited badge, Bulletins that name it (lists only), time. The
- * whole row is one link (ADR-0016, ADR-0042).
+ * One Advisory as one line, in the fixed order: severity, ID, title, the
+ * Products it affects, Exploited and zero-day, whether a fix is stated, news
+ * that names it, then the date. The whole row is one link (ADR-0016,
+ * ADR-0042). `date="exploited"` shows the day CISA KEV added it instead of
+ * the published time: the Exploited page's order.
  */
 export function AdvisoryRow({
   advisory,
+  date = "published",
 }: {
-  advisory: AdvisorySummary & { bulletinCount?: number };
+  advisory: RowAdvisory;
+  date?: "published" | "exploited";
 }) {
   const named = advisory.bulletinCount ?? 0;
-  const shown = advisory.products.slice(0, MAX_CHIPS);
+  const shown = advisory.products.slice(0, MAX_PRODUCTS).map((p) => p.name);
   const more = advisory.products.length - shown.length;
+  const kevDay = advisory.exploitedAt?.toISOString().slice(0, 10);
   return (
     <Link
       to="/advisories/$id"
@@ -31,26 +43,36 @@ export function AdvisoryRow({
         <SeverityBadge severity={advisory.severity} score={advisory.cvssScore} />
       </span>
       <span className="w-40 shrink-0 truncate font-mono">{advisory.id}</span>
-      <span className="min-w-0 flex-1 basis-full truncate md:basis-auto">{advisory.title}</span>
-      <span className="flex shrink-0 gap-1">
-        {shown.map((p) => (
-          <span
-            key={p.slug}
-            className="rounded-control border border-hairline px-2 text-text-secondary text-xs"
-          >
-            {p.name}
-          </span>
-        ))}
-        {more > 0 && <span className="text-text-secondary text-xs">+{more}</span>}
-      </span>
+      <span className="line-clamp-2 min-w-0 flex-1 basis-full md:basis-auto">{advisory.title}</span>
+      {shown.length > 0 && (
+        <span className="max-w-48 shrink-0 truncate text-text-secondary">
+          {shown.join(", ")}
+          {more > 0 && ` and ${more} more`}
+        </span>
+      )}
       {advisory.exploitedAt && <ExploitedBadge />}
+      {advisory.zeroDay && <span className="shrink-0 font-medium">Zero-day</span>}
+      {advisory.fixStated !== undefined && (
+        <span className="shrink-0 text-text-secondary">
+          {advisory.fixStated ? "Fix stated" : "No fix stated"}
+        </span>
+      )}
       {named > 0 && (
-        <span className="shrink-0 text-text-secondary text-xs">
-          {named === 1 ? "1 Bulletin" : `${named} Bulletins`}
+        <span className="shrink-0 text-text-secondary">
+          {named === 1 ? "1 news item" : `${named} news items`}
         </span>
       )}
       <span className="ml-auto shrink-0 text-text-secondary">
-        <RelativeTime iso={advisory.publishedAt?.toISOString() ?? null} />
+        {date === "exploited" && kevDay ? (
+          <>
+            Added to KEV{" "}
+            <time dateTime={kevDay} className="tabular-nums">
+              {kevDay}
+            </time>
+          </>
+        ) : (
+          <RelativeTime iso={advisory.publishedAt?.toISOString() ?? null} />
+        )}
       </span>
     </Link>
   );

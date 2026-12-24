@@ -1,4 +1,4 @@
-import { SEVERITIES, type Severity, slugSchema, sourceIdSchema } from "@sti/core";
+import { ADVISORY_SORTS, SEVERITIES, type Severity, slugSchema, sourceIdSchema } from "@sti/core";
 import { z } from "zod";
 
 /**
@@ -26,6 +26,13 @@ export const advisoryFiltersSchema = z.object({
   source: sourceIdSchema.optional().catch(undefined),
   q: z.string().trim().min(1).max(200).optional().catch(undefined),
   possible: z.boolean().optional().catch(undefined),
+  /** Added to CISA KEV in this window: the Exploited page and the home sentence. */
+  added: z
+    .enum(Object.keys(PUBLISHED_WINDOWS) as [PublishedWindow, ...PublishedWindow[]])
+    .optional()
+    .catch(undefined),
+  /** Left out: newest published first. */
+  sort: z.enum(ADVISORY_SORTS).optional().catch(undefined),
 });
 export type AdvisoryFilters = z.output<typeof advisoryFiltersSchema>;
 
@@ -49,10 +56,44 @@ export function clearFilters(filters: AdvisoryFilters): AdvisoryFilters {
     severity: undefined,
     exploited: undefined,
     published: undefined,
+    added: undefined,
     category: undefined,
     source: undefined,
     possible: undefined,
   };
+}
+
+/** The sort's words, beside the result count. */
+export const SORT_LABELS = {
+  published: "Newest published first",
+  exploited: "Newest added to CISA KEV first",
+} as const;
+
+/** "Last 7 days" for a window key. */
+export const windowLabel = (window: PublishedWindow) =>
+  window === "24h" ? "last 24 hours" : `last ${PUBLISHED_WINDOWS[window]} days`;
+
+const DAY = 86_400_000;
+const HOUR = 3_600_000;
+
+/**
+ * The start of a published window, rounded down to the hour, so re-renders
+ * keep the same query (and cache key) and a list grown with "Show more" is
+ * not reset. Bulletin lists use it too.
+ */
+// shortcut: the key still changes once an hour, resetting a long-open list; keep the
+// window's start in the URL if that bites.
+export function publishedSince(window: PublishedWindow, now = Date.now()): Date {
+  return new Date(Math.floor(now / HOUR) * HOUR - PUBLISHED_WINDOWS[window] * DAY);
+}
+
+/**
+ * The first UTC day of a KEV window: KEV dates are whole days, so "last 7
+ * days" is today and the 6 before, the days the home sentence counts.
+ */
+export function addedSince(window: PublishedWindow, now = Date.now()): Date {
+  const days = PUBLISHED_WINDOWS[window];
+  return new Date(Math.floor(now / DAY) * DAY - (days - 1) * DAY);
 }
 
 /** One entry per filter that is on, with the filters left once it is removed. */
@@ -75,7 +116,8 @@ export function describeActiveFilters(
   const add = (key: keyof AdvisoryFilters, label: string) =>
     active.push({ key, label, without: { ...filters, [key]: undefined } });
   if (filters.exploited) add("exploited", "Exploited only");
-  if (filters.published) add("published", `Published: last ${filters.published}`);
+  if (filters.published) add("published", `Published: ${windowLabel(filters.published)}`);
+  if (filters.added) add("added", `Added to CISA KEV: ${windowLabel(filters.added)}`);
   if (filters.category) {
     add("category", `Category: ${nameOf.category(filters.category) ?? filters.category}`);
   }
@@ -102,15 +144,10 @@ export function advisoryListParams(
   if (severities.length > 0) params.set("severity", severities.join(","));
   if (filters.exploited) params.set("exploited", "true");
   if (filters.published) {
-    const days = PUBLISHED_WINDOWS[filters.published];
-    // Rounded down to the hour, so re-renders keep the same query (and cache key)
-    // and a list grown with "Show more" is not reset.
-    // shortcut: the key still changes once an hour, resetting a long-open list; keep the
-    // window's start in the URL if that bites.
-    const hour = 3_600_000;
-    const from = Math.floor(now / hour) * hour - days * 24 * hour;
-    params.set("publishedFrom", new Date(from).toISOString());
+    params.set("publishedFrom", publishedSince(filters.published, now).toISOString());
   }
+  if (filters.added) params.set("exploitedFrom", addedSince(filters.added, now).toISOString());
+  if (filters.sort === "exploited") params.set("sort", "exploited");
   if (filters.category) params.set("category", filters.category);
   const productList = filters.product ? [filters.product] : products;
   if (productList.length > 0) params.set("product", productList.join(","));

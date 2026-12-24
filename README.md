@@ -132,8 +132,12 @@ apps/
     src/pages/latest-overview.tsx   the home page's line, this week's numbers and search; under the list, Fix this first, categories and today's official news (ADR-0068, ADR-0042)
     src/pages/products-page.tsx     /products: every tracked Product A to Z with its Vendor, filtered by name in the URL
     src/pages/vendors-page.tsx      /vendors: every Vendor A to Z with its Product count, filtered by name in the URL
-    src/pages/news-page.tsx         /news: every Bulletin, newest first
+    src/pages/news-page.tsx         /news: every Bulletin, newest first; ?published= keeps a window
+    src/pages/exploited-page.tsx    /exploited: every Advisory in CISA KEV, newest added first, with zero-day marks (ADR-0070)
+    src/pages/this-week-page.tsx    /this-week: the last 7 days as three short lists, each linking to its full list (ADR-0070)
+    src/pages/fix-first-page.tsx    /fix-first: the whole Fix this first list with its rule in words (ADR-0047, ADR-0070)
     src/pages/products-and-vendors-pages.test.tsx  tests of /products, /vendors, /news and the A to Z helpers
+    src/pages/exploited-week-fix-first-pages.test.tsx  tests of /exploited, /this-week, /fix-first and the /news window
     src/pages/admin-page.tsx        /admin and its pages: the Admin sign-in, then the header and tabs, and each page's sections (ADR-0069)
     src/pages/admin-needs-attention.tsx  /admin: counts of what waits for the Admin, each a link to its queue
     src/pages/admin-action-notice.tsx  the success or problem line after an Admin action, with Undo where the API allows it

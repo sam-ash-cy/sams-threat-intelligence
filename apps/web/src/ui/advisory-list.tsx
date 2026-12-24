@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useAdvisoryList, useBulletinList, type useProductFixes } from "../api/api-queries.ts";
+import { SORT_LABELS } from "../filters/advisory-filters.ts";
 import { AdvisoryRow } from "./advisory-row.tsx";
 import { BulletinRow } from "./bulletin-row.tsx";
 import { Button } from "./button.tsx";
@@ -10,16 +11,22 @@ type ListQuery =
   | ReturnType<typeof useBulletinList>
   | ReturnType<typeof useProductFixes>;
 
-/** A list paged by cursor, with loading, empty, error and "Show more" states (ADR-0058). */
+/**
+ * A list paged by cursor, with loading, empty, error and "Show more" states
+ * (ADR-0058). `more` replaces "Show more", for a short list that links to its
+ * full one.
+ */
 export function PagedList({
   query,
   label,
   empty,
+  more,
   children,
 }: {
   query: ListQuery;
   label: string;
   empty: ReactNode;
+  more?: ReactNode;
   children: ReactNode;
 }) {
   if (query.isPending) return <SkeletonRows />;
@@ -40,7 +47,9 @@ export function PagedList({
       <div className="@container overflow-hidden rounded-control border border-hairline">
         {children}
       </div>
-      {query.isFetchNextPageError ? (
+      {more !== undefined ? (
+        more
+      ) : query.isFetchNextPageError ? (
         <ErrorState
           what={`more ${label}`}
           error={query.error}
@@ -62,23 +71,62 @@ export function PagedList({
   );
 }
 
-/** Advisories, newest first, paged by cursor, with loading, empty and error states. */
-export function AdvisoryList({ params, empty }: { params: URLSearchParams; empty: ReactNode }) {
+/**
+ * Advisories in the query's sort, paged by cursor, with loading, empty and
+ * error states, and the result count with the sort above them.
+ */
+export function AdvisoryList({
+  params,
+  empty,
+  more,
+}: {
+  params: URLSearchParams;
+  empty: ReactNode;
+  more?: ReactNode;
+}) {
   const query = useAdvisoryList(params);
+  const byExploited = params.get("sort") === "exploited";
+  const total = query.data?.pages[0]?.total;
   return (
-    <PagedList query={query} label="Advisories" empty={empty}>
-      {query.data?.pages.flatMap((page) =>
-        page.items.map((advisory) => <AdvisoryRow key={advisory.id} advisory={advisory} />),
+    <>
+      {total !== undefined && total > 0 && (
+        <p aria-live="polite" className="text-dense text-text-secondary">
+          {resultCount(total)}, {lowerFirst(SORT_LABELS[byExploited ? "exploited" : "published"])}
+        </p>
       )}
-    </PagedList>
+      <PagedList query={query} label="Advisories" empty={empty} more={more}>
+        {query.data?.pages.flatMap((page) =>
+          page.items.map((advisory) => (
+            <AdvisoryRow
+              key={advisory.id}
+              advisory={advisory}
+              date={byExploited ? "exploited" : "published"}
+            />
+          )),
+        )}
+      </PagedList>
+    </>
   );
 }
 
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
+export const resultCount = (n: number) =>
+  `${n.toLocaleString("en")} ${n === 1 ? "advisory" : "advisories"}`;
+
 /** Bulletins (shown as News), newest first, paged by cursor. */
-export function BulletinList({ params, empty }: { params: URLSearchParams; empty: ReactNode }) {
+export function BulletinList({
+  params,
+  empty,
+  more,
+}: {
+  params: URLSearchParams;
+  empty: ReactNode;
+  more?: ReactNode;
+}) {
   const query = useBulletinList(params);
   return (
-    <PagedList query={query} label="News" empty={empty}>
+    <PagedList query={query} label="News" empty={empty} more={more}>
       {query.data?.pages.flatMap((page) =>
         page.items.map((bulletin) => (
           <BulletinRow

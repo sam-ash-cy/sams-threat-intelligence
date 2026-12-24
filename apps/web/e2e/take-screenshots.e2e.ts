@@ -17,6 +17,9 @@ const PAGES = [
   ["product", "/products/php"],
   ["advisory", "/advisories/CVE-2026-00001"],
   ["search", "/search?q=php"],
+  ["exploited", "/exploited"],
+  ["this-week", "/this-week"],
+  ["fix-first", "/fix-first"],
 ] as const;
 
 test.skip(dir === undefined, "set SCREENSHOT_DIR to take screenshots");
@@ -25,6 +28,7 @@ for (const scheme of ["light", "dark"] as const) {
   for (const width of WIDTHS) {
     test(`screenshots at ${width} px, ${scheme}`, async ({ page }) => {
       if (dir === undefined) return;
+      test.setTimeout(180_000);
       mkdirSync(dir, { recursive: true });
       await page.emulateMedia({ colorScheme: scheme });
       await page.setViewportSize({ width, height: 900 });

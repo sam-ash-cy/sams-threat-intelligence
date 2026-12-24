@@ -26,6 +26,8 @@ export const bulletinListQuerySchema = z.object({
   advisory: advisoryIdSchema.optional(),
   /** Only the Breaking strip: official and vendor items of the last 24 hours (ADR-0042). */
   breaking: z.literal("true").optional(),
+  /** Published on or after this ISO date-time: the This week page's news. */
+  publishedFrom: z.iso.datetime({ offset: true }).pipe(z.coerce.date()).optional(),
   cursor: pageCursorSchema.optional(),
   limit: pageLimitSchema,
 });

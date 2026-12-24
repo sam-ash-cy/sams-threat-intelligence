@@ -21,7 +21,7 @@ export function ExternalLink({ href, children }: { href: string; children?: Reac
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="break-all text-accent underline-offset-2 hover:underline"
+      className="text-accent underline underline-offset-2 [overflow-wrap:anywhere]"
     >
       {children ?? href}
       <span aria-hidden="true"> ↗</span>

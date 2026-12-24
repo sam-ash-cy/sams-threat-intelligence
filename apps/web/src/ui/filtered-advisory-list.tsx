@@ -4,6 +4,7 @@ import {
   type AdvisoryFilters,
   clearFilters,
   describeActiveFilters,
+  SORT_LABELS,
 } from "../filters/advisory-filters.ts";
 import { AdvisoryList } from "./advisory-list.tsx";
 import { Button } from "./button.tsx";
@@ -76,6 +77,26 @@ export function FilteredAdvisoryList({
             </Button>
           </div>
         )}
+        <label className="flex flex-wrap items-center gap-2 text-dense">
+          <span className="text-text-secondary">Sort</span>
+          <select
+            value={filters.sort ?? "published"}
+            onChange={(e) =>
+              onChange({
+                ...filters,
+                sort: e.currentTarget.value === "exploited" ? "exploited" : undefined,
+              })
+            }
+            className="min-h-target rounded-control border border-border bg-surface px-2"
+          >
+            {Object.entries(SORT_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+                {value === "exploited" ? " (exploited only)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
         <AdvisoryList params={params} empty={empty} />
       </section>
     </div>

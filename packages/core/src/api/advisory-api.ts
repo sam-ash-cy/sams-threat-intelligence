@@ -37,6 +37,10 @@ const dateOrDateTime = (endOfDay: boolean) =>
       endOfDay && text.length === 10 ? new Date(`${text}T23:59:59.999Z`) : new Date(text),
     );
 
+/** The orders of `GET /api/advisories`. */
+export const ADVISORY_SORTS = ["published", "exploited"] as const;
+export type AdvisorySort = (typeof ADVISORY_SORTS)[number];
+
 /** `GET /api/advisories` query. Every filter is optional; together they all apply. */
 export const advisoryListQuerySchema = z.object({
   /** Severities to show, e.g. `critical,high`. */
@@ -61,9 +65,18 @@ export const advisoryListQuerySchema = z.object({
   publishedTo: dateOrDateTime(true).optional(),
   /** Words in the title or description, or an exact Alias. */
   q: searchTextSchema.optional(),
+  /** Added to CISA KEV on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */
+  exploitedFrom: dateOrDateTime(false).optional(),
+  /** `true`: only Advisories the Admin labelled zero-day (ADR-0047). */
+  zeroDay: queryBoolean.optional(),
   /** `true`: also count possible (keyword) Matches, hidden by default (ADR-0005). */
   possible: queryBoolean.optional(),
-  /** `nextCursor` from the previous page. */
+  /**
+   * `published` (default): newest published first. `exploited`: newest added
+   * to CISA KEV first, so only Exploited Advisories.
+   */
+  sort: z.enum(ADVISORY_SORTS).optional(),
+  /** `nextCursor` from the previous page, from a list in the same sort. */
   cursor: pageCursorSchema.optional(),
   limit: pageLimitSchema,
 });
@@ -92,14 +105,30 @@ export const advisorySummarySchema = z.object({
 });
 export type AdvisorySummary = z.output<typeof advisorySummarySchema>;
 
-/** An Advisory in a list, with how many Bulletins name it, one link from several feeds once (ADR-0042). */
+/** The Admin's zero-day label: "Exploited before a fix", with its proof (ADR-0047). */
+export const zeroDayLabelSchema = z.object({
+  proofUrl: z.string(),
+  statedBy: z.string(),
+  statedOn: z.iso.date(),
+});
+
+/**
+ * An Advisory in a list, with how many Bulletins name it, one link from
+ * several feeds once (ADR-0042), whether a Source states a fixed version
+ * (ADR-0045), and its zero-day label.
+ */
 export const advisoryListItemSchema = advisorySummarySchema.extend({
   bulletinCount: z.number().int(),
+  /** Some Source states a version that fixes it; false is "no fixed version stated", not "unfixed". */
+  fixStated: z.boolean(),
+  zeroDay: zeroDayLabelSchema.nullable(),
 });
 export type AdvisoryListItem = z.output<typeof advisoryListItemSchema>;
 
 export const advisoryListResponseSchema = z.object({
   items: z.array(advisoryListItemSchema),
+  /** How many Advisories pass the filters, over every page. */
+  total: z.number().int().min(0),
   /** Pass as `cursor` for the next page; null on the last page. */
   nextCursor: z.string().nullable(),
 });
@@ -166,9 +195,7 @@ export const advisoryPageResponseSchema = z.object({
   /** Some reference is typed Exploit: a link, not exploitation in the wild (ADR-0047). */
   hasExploitReference: z.boolean(),
   /** The Admin's zero-day label: "Exploited before a fix", with its proof; null when unset (ADR-0047). */
-  zeroDay: z
-    .object({ proofUrl: z.string(), statedBy: z.string(), statedOn: z.iso.date() })
-    .nullable(),
+  zeroDay: zeroDayLabelSchema.nullable(),
   /** Every Source's CVSS scores; `cvssScore` above is the one chosen (ADR-0026). */
   scores: z.array(
     z.object({

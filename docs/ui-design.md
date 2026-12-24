@@ -46,21 +46,23 @@ Each shape reaches 3:1 against `page` and `surface` in its theme; the word besid
 
 ## Pages and navigation
 
-Header, left to right at 1024 px and wider: **Advisories** (`/`), **Products**, **Vendors**, **Categories** (menu), **News**, **Following**, **About**; then search (`/` or ⌘K), theme. Below 1024 px all of these move into the menu drawer.
+Header, left to right at 1024 px and wider: **Advisories** (`/`), **Exploited**, **Products**, **Vendors**, **Categories** (menu), **News**, **Following**, **About**; then search (`/` or ⌘K), theme. Below 1024 px all of these move into the menu drawer.
 
 | Page                                    | Status                 | Nav slot                                                                                  |
 | --------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- |
 | `/` Advisories                          | built, reordered       | header, first                                                                             |
 | `/products`, `/vendors`                 | built (stage 1)        | header, after Advisories                                                                  |
 | `/news`                                 | built (stage 1)        | header, after Categories                                                                  |
-| `/exploited`                            | planned, stage 2       | header, second (after Advisories); the home page's "newly known to be exploited" link     |
-| `/this-week`                            | planned, stage 2       | not in the header; the home page's "In the last 7 days" sentence links to it              |
+| `/exploited`                            | built (stage 2a)       | header, second (after Advisories); the home page's "newly known to be exploited" link     |
+| `/this-week`                            | built (stage 2a)       | not in the header; the home page's "In the last 7 days" sentence links to it              |
 | `/ecosystems`, `/ecosystems/:name`      | planned, stage 2/3     | header, next to Vendors at 1280 px and wider, otherwise in the Categories menu and drawer |
 | `/watchlist`                            | exists as `/following` | header "Following"; no new page, `/watchlist` may redirect to it                          |
 | `/status`                               | planned, stage 3       | footer, beside "Data sources and terms"; the freshness banner links to it                 |
 | Atom feeds (product, vendor, exploited) | planned, stage 3       | a "Feed" link in each page's header actions, and `<link rel="alternate">`                 |
+| `/fix-first`                            | built (stage 2a)       | not in the header; linked from the home page, product pages and Following                 |
 
 - **`/exploited`**: known-exploited Advisories, newest first, by the date CISA KEV added them, with the Admin's zero-day labels and their proof. Its rule is stated in one sentence above the list.
+- **`/fix-first`**: the whole Fix this first list, for what the visitor follows or every tracked product, or one product, vendor or category from the URL, with the ranking rule in words above it (ADR-0070).
 - **`/this-week`**: the last 7 days in three short lists (newly exploited, new critical, new news), each linking to its full filtered list.
 - **`/ecosystems/:name`**: npm, PyPI, Maven, Go, crates.io and the rest from OSV data; the latest Advisories for packages in that ecosystem.
 - **`/status`**: every Source with its last Sync, health (shape and word) and terms. No secrets and no internal error text.
@@ -101,8 +103,6 @@ Pages each later stage walks, with the tasks that apply:
 
 - Replace Tailwind's `text-xs` and `text-sm` (about 27 files) with `text-dense` and `text-body`.
 - Replace the `·` meta strings and pill badges with plain text and the severity shape.
-- The Advisory page answer block, the product page body, Zero-Day and Fix-this-first copy.
-- `/exploited` and `/this-week`; then `/ecosystems`, `/status` and feeds.
+- Done in stage 2a (ADR-0070): the Advisory page answer block, the product page body, Zero-Day and Fix-this-first copy, `/exploited`, `/this-week`, `/fix-first`, and the Advisory list's count and sort. Left: `text-xs` and `·` outside those pages; `/ecosystems`, `/status` and feeds.
 - A favicon (the site has none; browsers ask for `/favicon.ico` and get 404).
 - Every Admin screen: done in stage 3 (ADR-0069): six tabbed pages, Needs attention first.
-- Fix this first's "Possibly affects" note shows "(ADR-0005)" to visitors; say it in plain words.

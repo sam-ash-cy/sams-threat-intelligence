@@ -71,10 +71,13 @@ describe("Latest", () => {
     const app = renderAppAt("/", api);
     const line = (await app.findByText(/In the last 7 days/)).closest("p") as HTMLElement;
     expect(line.textContent).toBe(
-      "In the last 7 days: 5 new advisories, 1 critical and 0 newly known to be exploited (see every exploited advisory).",
+      "In the last 7 days: 5 new advisories, 1 critical and 0 newly known to be exploited.",
     );
-    const exploited = within(line).getByRole("link", { name: "see every exploited advisory" });
-    expect(exploited.getAttribute("href")).toBe("/?exploited=true");
+    // The exploited count opens the exact set it counts; the opening words open This week.
+    const exploited = within(line).getByRole("link", { name: "0 newly known to be exploited" });
+    expect(exploited.getAttribute("href")).toBe("/exploited?added=7d");
+    const week = within(line).getByRole("link", { name: "In the last 7 days" });
+    expect(week.getAttribute("href")).toBe("/this-week");
     const critical = within(line).getByRole("link", { name: "1 critical" });
     expect(critical.getAttribute("href")).toBe("/?published=7d&severity=critical");
   });
@@ -191,10 +194,10 @@ describe("Latest", () => {
     expect(column.className).not.toMatch(/(^| )hidden/);
   });
 
-  test("an Advisory row says how many Bulletins name it, only when some do", async () => {
+  test("an Advisory row says how many news items name it, only when some do", async () => {
     const app = renderAppAt("/", api);
-    expect(await app.findByText("3 Bulletins")).toBeTruthy();
-    expect(app.queryByText(/^0 Bulletins$/)).toBeNull();
+    expect(await app.findByText("3 news items")).toBeTruthy();
+    expect(app.queryByText(/^0 news items$/)).toBeNull();
   });
 
   test("a failed next page keeps the rows and offers a retry", async () => {
@@ -238,9 +241,10 @@ describe("Latest", () => {
     expect(text).toContain("High8.1");
     expect(text.indexOf("High")).toBeLessThan(text.indexOf("CVE-2026-00002"));
     expect(text.indexOf("SQL injection")).toBeLessThan(text.indexOf("Exploited"));
-    // At most two Product chips, then "+N".
-    expect(text).toContain("AB+2");
-    expect(within(row as HTMLElement).queryByText("C")).toBeNull();
+    // At most two Product names, then "and N more"; whether a fix is stated, in words.
+    expect(text).toContain("A, B and 2 more");
+    expect(text).not.toContain("C,");
+    expect(text).toContain("No fix stated");
   });
 
   test("a severity filter goes into the URL and the API query", async () => {

@@ -1,6 +1,6 @@
 import type { AdvisoryPageResponse, RemediationKind } from "@sti/core";
-import { Card } from "./card.tsx";
 import { ExternalLink } from "./external-link.tsx";
+import { PageSection } from "./page-section.tsx";
 import { SectionHeading } from "./section-heading.tsx";
 
 export type VendorRemediation = AdvisoryPageResponse["remediations"][number];
@@ -32,8 +32,7 @@ export function VendorFixPanel({
 }) {
   if (remediations.length === 0) return null;
   return (
-    <Card as="section">
-      <SectionHeading>Vendor fixes</SectionHeading>
+    <PageSection title="Vendor fixes">
       {GROUPS.map(({ kind, label }) => {
         const items = remediations.filter((r) => r.kind === kind);
         if (items.length === 0) return null;
@@ -47,14 +46,14 @@ export function VendorFixPanel({
                   {r.details !== null && <p className="whitespace-pre-line">{r.details}</p>}
                   {r.url !== null && <ExternalLink href={r.url} />}
                   <AppliesTo products={r.products} />
-                  <p className="text-text-secondary text-xs">From {sourceName(r.sourceId)}</p>
+                  <p className="text-dense text-text-secondary">From {sourceName(r.sourceId)}</p>
                 </li>
               ))}
             </ul>
           </div>
         );
       })}
-    </Card>
+    </PageSection>
   );
 }
 

@@ -32,12 +32,14 @@ export function anAdvisorySummary(overrides: Partial<AdvisoryListItem> = {}): Ad
     exploitedAt: null,
     products: [{ slug: "php", name: "PHP", tier: "exact" }],
     bulletinCount: 0,
+    fixStated: false,
+    zeroDay: null,
     ...overrides,
   };
 }
 
 export const advisoryListWire = (items: AdvisoryListItem[], nextCursor: string | null = null) =>
-  advisoryListResponseSchema.encode({ items, nextCursor });
+  advisoryListResponseSchema.encode({ items, total: items.length, nextCursor });
 
 /** A Fix this first list of one Exploited Advisory, and one possible Match. */
 export const fixFirstWire = () =>
@@ -208,13 +210,15 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
     },
     hasExploitReference: false,
     zeroDay: null,
-    scores: [],
+    scores: [{ sourceId: "nvd", version: "3.1", score: 9.8, vector: null, fromCveRecord: false }],
     affected: [
       {
         kind: "package",
         label: "package Packagist/php/php-src",
         sourceId: "osv",
-        versions: [">=8.4.0 <8.4.9"],
+        versions: {
+          ranges: [{ type: "ECOSYSTEM", events: [{ introduced: "8.4.0" }, { fixed: "8.4.9" }] }],
+        },
       },
     ],
     references: [

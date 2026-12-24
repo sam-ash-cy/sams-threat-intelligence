@@ -65,7 +65,7 @@ describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
       .map((c) => c.slug)
       .sort();
     const filtered = taxonomy.categories.filter((c) => c.filter !== null).map((c) => c.slug);
-    expect(filtered).toHaveLength(19);
+    expect(filtered).toHaveLength(20);
     expect(active).toEqual(
       [
         ...filtered,
