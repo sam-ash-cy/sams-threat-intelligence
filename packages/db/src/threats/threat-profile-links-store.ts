@@ -42,7 +42,7 @@ export async function readThreatLinkCandidates(db: Database): Promise<ThreatLink
       publishedAt: advisories.publishedAt,
     })
     .from(advisories)
-    .orderBy(desc(advisories.publishedAt), desc(advisories.id))
+    .orderBy(sql`${advisories.publishedAt} DESC NULLS LAST`, desc(advisories.id))
     .limit(RECENT_ROWS_SCANNED)
     .as("recent_advisories");
   const recentBulletins = db
@@ -53,7 +53,7 @@ export async function readThreatLinkCandidates(db: Database): Promise<ThreatLink
       publishedAt: bulletins.publishedAt,
     })
     .from(bulletins)
-    .orderBy(desc(bulletins.publishedAt), desc(bulletins.id))
+    .orderBy(sql`${bulletins.publishedAt} DESC NULLS LAST`, desc(bulletins.id))
     .limit(RECENT_ROWS_SCANNED)
     .as("recent_bulletins");
   const advisoryRows = await db
@@ -206,7 +206,7 @@ export async function readConfirmedThreatLinks(db: Database, profileId: number) 
     .from(threatProfileLinks)
     .innerJoin(advisories, eq(advisories.displayId, threatProfileLinks.advisoryDisplayId))
     .where(and(confirmed, isNotNull(threatProfileLinks.advisoryDisplayId)))
-    .orderBy(desc(advisories.publishedAt), advisories.displayId);
+    .orderBy(sql`${advisories.publishedAt} DESC NULLS LAST`, advisories.displayId);
   const linkedBulletins = await db
     .select({
       title: bulletins.title,
@@ -217,6 +217,6 @@ export async function readConfirmedThreatLinks(db: Database, profileId: number) 
     .from(threatProfileLinks)
     .innerJoin(bulletins, eq(bulletins.id, threatProfileLinks.bulletinId))
     .where(confirmed)
-    .orderBy(desc(bulletins.publishedAt), desc(bulletins.id));
+    .orderBy(sql`${bulletins.publishedAt} DESC NULLS LAST`, desc(bulletins.id));
   return { advisories: linkedAdvisories, bulletins: linkedBulletins };
 }
