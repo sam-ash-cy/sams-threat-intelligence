@@ -9,8 +9,8 @@ import { WORDFENCE_SOURCE_ID } from "../sources/adapters/wordfence/wordfence-sou
  * words: the affected ranges and the versions it says fix them (ADR-0045).
  * Read from the versions stored exactly as published; nothing is evaluated
  * against a version (ADR-0011), and nothing is called a fix unless the
- * Source says so: OSV `fixed` events, CVE `lessThan` and `changes` to
- * unaffected, Wordfence's patched versions. NVD's end of range and GitHub's
+ * Source says so: OSV `fixed` events, CVE `lessThan`, `changes` to
+ * unaffected and ranges marked unaffected from a version, Wordfence's patched versions. NVD's end of range and GitHub's
  * range text say what is affected, never what fixes it.
  */
 export interface StatedVersions {
@@ -109,7 +109,15 @@ function cveVersions(stated: unknown): StatedVersions {
   const affected: string[] = [];
   const fixed: string[] = [];
   for (const v of parsed.data) {
-    if (v.status !== "affected" || v.versionType === "git") continue;
+    if (v.versionType === "git") continue;
+    // `defaultStatus: affected` records (the Linux kernel CNA's, for one) list
+    // each fixed branch as "unaffected from X": X is where the fix lands.
+    if (v.status === "unaffected") {
+      const ranged = v.lessThan !== undefined || v.lessThanOrEqual !== undefined;
+      if (ranged && !fromStart(v.version) && isVersion(v.version)) fixed.push(v.version);
+      continue;
+    }
+    if (v.status !== "affected") continue;
     const from = fromStart(v.version) ? undefined : v.version;
     const upTo = (op: string, to: string) =>
       to === "*"

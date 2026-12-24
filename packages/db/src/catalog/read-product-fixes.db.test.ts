@@ -28,6 +28,7 @@ async function store(sourceId: string, externalId: string, payload: unknown) {
 }
 
 const PATCH = "https://github.com/php/php-src/commit/4dd9a36";
+const OTHER_PATCH = "https://github.com/someone/else/commit/1";
 
 beforeAll(async () => {
   await loadCatalog(db, await readCatalogFile(STARTER));
@@ -51,6 +52,34 @@ beforeAll(async () => {
     "GHSA-x7p5-p2c9-phvg",
     await readAdvisoryFixture("osv-GHSA-x7p5-p2c9-phvg.json"),
   );
+  // An NVD record for Laravel's CVE that names only another Product: its Patch link is not Laravel's.
+  const other = structuredClone(nvd) as unknown as {
+    cve: {
+      id: string;
+      references: { url: string; tags?: string[] }[];
+      configurations: unknown[];
+    };
+  };
+  other.cve.id = "CVE-2021-21263";
+  other.cve.references = [{ url: OTHER_PATCH, tags: ["Patch"] }];
+  other.cve.configurations = [
+    {
+      nodes: [
+        {
+          operator: "OR",
+          negate: false,
+          cpeMatch: [
+            {
+              vulnerable: true,
+              criteria: "cpe:2.3:a:someone:else:1.0:*:*:*:*:*:*:*",
+              matchCriteriaId: "00000000-0000-0000-0000-000000000000",
+            },
+          ],
+        },
+      ],
+    },
+  ];
+  await store("nvd", "CVE-2021-21263", other);
   await rebuildAdvisories(db, { readers: fixtureAdvisoryDraftReaders, now: NOW });
 });
 
@@ -82,10 +111,11 @@ test("each Source's stated versions for this Product, and its Patch links once, 
   expect(item?.patches).toEqual([{ url: PATCH, source: "name of nvd" }]);
 });
 
-test("OSV's fixed version for a package Product", async () => {
+test("OSV's fixed version for a package Product, without another Product's Patch link", async () => {
   const [item] = (await read("laravel"))?.items ?? [];
   expect(item?.versions.map((v) => v.sourceId)).toEqual(["osv"]);
   expect(item?.versions[0]?.fixed.length).toBeGreaterThan(0);
+  expect(item?.patches).toEqual([]);
 });
 
 test("pages like the Advisory list, and a Product not in the Catalog is null", async () => {

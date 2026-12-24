@@ -53,6 +53,20 @@ describe("describeStatedVersions", () => {
     });
   });
 
+  test("CVE ranges marked unaffected from a version name that version as the fix", () => {
+    const stated = [
+      { version: "6.8", status: "affected" },
+      { version: "0", lessThan: "6.8", status: "unaffected" },
+      { version: "6.6.21", lessThanOrEqual: "6.6.*", status: "unaffected" },
+      { version: "6.1.80", lessThanOrEqual: "6.1.*", status: "unaffected" },
+      { version: "7.0", status: "unaffected" },
+    ];
+    expect(describeStatedVersions("cve-list", stated)).toEqual({
+      affected: ["6.8"],
+      fixed: ["6.6.21", "6.1.80"],
+    });
+  });
+
   test("NVD's range is affected only: its end is never called a fix", () => {
     expect(
       describeStatedVersions("nvd", {

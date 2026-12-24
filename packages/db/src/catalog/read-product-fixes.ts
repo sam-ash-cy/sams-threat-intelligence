@@ -22,8 +22,8 @@ type FixItem = ProductFixesResponse["items"][number];
  * A Product's Advisories, newest first and paged as the Advisory list pages
  * them, each with what its Sources state for this Product (ADR-0045): the
  * stored affected entries whose Identifier matches one of the Product's,
- * read into affected and fixed versions, and the Patch links each Source's
- * record types (ADR-0033). Null when there is no such Product.
+ * read into affected and fixed versions, and the Patch links typed in each
+ * Source's record that names this Product (ADR-0033). Null when there is no such Product.
  */
 export async function readProductFixes(
   db: Database,
@@ -90,7 +90,8 @@ export async function readProductFixes(
   for (const record of records) {
     if (record.advisoryId === null) continue;
     const draft = readDraft(readers.get(record.sourceId), record);
-    if (draft === null) continue;
+    // Another Product's record may link its own commit: only records naming this Product count.
+    if (draft === null || !draft.affected.some((a) => isThisProduct(a.identifier))) continue;
     const patches = patchesById.get(record.advisoryId) ?? new Map<string, string>();
     for (const r of draft.references) {
       // Shown as links, so only http(s) (ADR-0022).

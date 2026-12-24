@@ -1,9 +1,11 @@
-import type { ProductPageResponse } from "@sti/core";
+import { FIX_FIRST_MAX_LIMIT, type ProductPageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useProduct } from "../api/api-queries.ts";
+import { useState } from "react";
+import { useFixFirst, useProduct } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { Button } from "../ui/button.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
@@ -22,8 +24,31 @@ import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/products/$slug");
 
-/** Fix this first sits above the tabs, so it shows the top of each list only. */
+/** Fix this first sits above the tabs, so it shows the top of each list until asked for more. */
 const FIX_FIRST_SHOWN = 10;
+
+function FixFirstSection({ product: p }: { product: ProductPageResponse }) {
+  const [limit, setLimit] = useState(FIX_FIRST_SHOWN);
+  const params = new URLSearchParams({ product: p.slug, limit: String(limit) });
+  // The same query FixFirstList runs, so it is read once; a full list may have more.
+  const { data } = useFixFirst(params);
+  const full = data !== undefined && (data.items.length >= limit || data.possible.length >= limit);
+  return (
+    <PageSection title="Fix this first">
+      <FixFirstList params={params} empty={`No Advisories for ${p.name} yet.`} />
+      {full &&
+        (limit < FIX_FIRST_MAX_LIMIT ? (
+          <Button className="w-full bg-surface" onClick={() => setLimit(FIX_FIRST_MAX_LIMIT)}>
+            Show up to {FIX_FIRST_MAX_LIMIT}
+          </Button>
+        ) : (
+          <p className="text-text-secondary">
+            The top {FIX_FIRST_MAX_LIMIT} of each list. The Advisories tab lists every one.
+          </p>
+        ))}
+    </PageSection>
+  );
+}
 
 /**
  * `/products/:slug` in ADR-0059's order: identity, latest version and
@@ -99,12 +124,7 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
         </ul>
       </PageHeader>
       <LifecycleSummary product={p} />
-      <PageSection title="Fix this first">
-        <FixFirstList
-          params={new URLSearchParams({ product: p.slug, limit: String(FIX_FIRST_SHOWN) })}
-          empty={`No Advisories for ${p.name} yet.`}
-        />
-      </PageSection>
+      <FixFirstSection product={p} />
       <PageTabs
         tabs={[
           { id: "advisories", label: "Advisories" },
