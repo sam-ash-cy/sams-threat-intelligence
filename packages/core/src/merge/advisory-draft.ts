@@ -77,6 +77,26 @@ export interface SsvcDecision {
   readonly assessedAt: Date | null;
 }
 
+/** What a vendor tells users to do, as CSAF names its remediation categories (ADR-0046). */
+export const REMEDIATION_KINDS = [
+  "vendor-fix",
+  "workaround",
+  "mitigation",
+  "no-fix-planned",
+  "none-available",
+] as const;
+export type RemediationKind = (typeof REMEDIATION_KINDS)[number];
+
+/** One vendor remediation from a CSAF or MSRC record, read at page time, never merged (ADR-0046). */
+export interface DraftRemediation {
+  readonly kind: RemediationKind;
+  /** The vendor's own words, as plain text; null when it gave none. */
+  readonly details: string | null;
+  readonly url: string | null;
+  /** The vendor's names for the products it applies to, as published. */
+  readonly products: readonly string[];
+}
+
 /** A CWE ID as stored: `CWE-` and digits. */
 export const CWE_ID_PATTERN = /^CWE-\d{1,7}$/;
 
@@ -117,6 +137,8 @@ export interface AdvisoryDraft {
   readonly ssvc?: SsvcDecision | null;
   /** KEV's `knownRansomwareCampaignUse`: true for "Known", false for "Unknown". Read only from `kev` readers. */
   readonly knownRansomwareUse?: boolean | null;
+  /** Vendor remediations (CSAF, MSRC); shown on the Advisory page only. Left out means none. */
+  readonly remediations?: readonly DraftRemediation[];
 }
 
 /** A stored Source Record, as a reader receives it. */
@@ -163,6 +185,10 @@ export const ADVISORY_DRAFT_LIMITS = {
   references: 1_000,
   referenceLength: 2_000,
   weaknesses: 50,
+  remediations: 200,
+  remediationDetailsLength: 5_000,
+  remediationProducts: 200,
+  remediationProductLength: 1_000,
 } as const;
 
 const L = ADVISORY_DRAFT_LIMITS;
@@ -244,6 +270,17 @@ const advisoryDraftSchema = z.strictObject({
     .nullable()
     .optional(),
   knownRansomwareUse: z.boolean().nullable().optional(),
+  remediations: z
+    .array(
+      z.strictObject({
+        kind: z.enum(REMEDIATION_KINDS),
+        details: z.string().max(L.remediationDetailsLength).nullable(),
+        url: z.string().max(L.referenceLength).nullable(),
+        products: z.array(shortText(L.remediationProductLength)).max(L.remediationProducts),
+      }),
+    )
+    .max(L.remediations)
+    .optional(),
 });
 
 export class InvalidAdvisoryDraftError extends Error {
@@ -311,6 +348,23 @@ export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
             draft.weaknesses.filter((w) => CWE_ID_PATTERN.test(w.cweId)),
             (w) => `${w.cweId} ${w.fromCisaAdp === true}`,
           ).slice(0, L.weaknesses),
+        }),
+    ...(draft.remediations === undefined
+      ? {}
+      : {
+          remediations: draft.remediations.slice(0, L.remediations).map((r) => ({
+            ...r,
+            details:
+              r.details === null
+                ? null
+                : r.details.slice(0, L.remediationDetailsLength).toWellFormed(),
+            // Shown as a link, so only http(s) (ADR-0022).
+            url:
+              r.url !== null && /^https?:\/\//i.test(r.url) && r.url.length <= L.referenceLength
+                ? r.url
+                : null,
+            products: shortStrings(r.products, L.remediationProductLength, L.remediationProducts),
+          })),
         }),
     ...(draft.ssvc == null
       ? {}

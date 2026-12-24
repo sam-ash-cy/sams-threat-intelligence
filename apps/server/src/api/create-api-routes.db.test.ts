@@ -905,3 +905,59 @@ test("a record its reader cannot read is left out of scores and references", asy
   expect(page.scores.some((s) => s.sourceId === "nvd")).toBe(false);
   expect(page.sources.map((s) => s.sourceId)).toContain("nvd");
 });
+
+test("the Advisory page lists vendor remediations and each CWE's CAPEC attack patterns", async () => {
+  const [advisory] = await db
+    .select({ id: schema.advisories.id })
+    .from(schema.advisories)
+    .where(eq(schema.advisories.displayId, "S-5"));
+  const advisoryId = advisory?.id ?? 0;
+  await db
+    .insert(schema.advisoryWeaknesses)
+    .values({ advisoryId, cweId: "CWE-79", sources: ["nvd"] });
+  await db.insert(schema.capecEntries).values([
+    { id: "CAPEC-591", name: "Reflected XSS", description: "", cweIds: ["CWE-79"] },
+    { id: "CAPEC-63", name: "Cross-Site Scripting (XSS)", description: "", cweIds: ["CWE-79"] },
+    { id: "CAPEC-66", name: "SQL Injection", description: "", cweIds: ["CWE-89"] },
+  ]);
+  await store("msrc", "CVE-2026-0001", {
+    documentId: "2026-Dec",
+    vulnerability: {
+      CVE: "CVE-2026-0001",
+      Remediations: [
+        { Type: 2, URL: "https://support.microsoft.com/kb", ProductID: ["1"], FixedBuild: "1.2" },
+      ],
+    },
+    products: [{ productId: "1", name: "Windows 11" }],
+  });
+  // The same CVE in a later month repeats the same fix.
+  await store("msrc", "2027-Jan/CVE-2026-0001", {
+    documentId: "2027-Jan",
+    vulnerability: {
+      CVE: "CVE-2026-0001",
+      Remediations: [
+        { Type: 2, URL: "https://support.microsoft.com/kb", ProductID: ["1"], FixedBuild: "1.2" },
+      ],
+    },
+    products: [{ productId: "1", name: "Windows 11" }],
+  });
+  await db
+    .update(schema.sourceRecords)
+    .set({ advisoryId })
+    .where(eq(schema.sourceRecords.sourceId, "msrc"));
+
+  const page = (await get("/api/advisories/S-5")).body as AdvisoryPageResponse;
+  expect(page.weaknesses[0]?.attackPatterns).toEqual([
+    { capecId: "CAPEC-63", name: "Cross-Site Scripting (XSS)" },
+    { capecId: "CAPEC-591", name: "Reflected XSS" },
+  ]);
+  expect(page.remediations).toEqual([
+    {
+      sourceId: "msrc",
+      kind: "vendor-fix",
+      details: "Fixed build 1.2",
+      url: "https://support.microsoft.com/kb",
+      products: ["Windows 11"],
+    },
+  ]);
+});

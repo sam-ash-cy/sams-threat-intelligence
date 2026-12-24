@@ -4,6 +4,8 @@ import type {
   AffectedProduct,
   CvssScore,
   CvssVersion,
+  DraftRemediation,
+  RemediationKind,
 } from "../../../merge/advisory-draft.ts";
 import type { AdvisoryReference } from "../../../merge/advisory-reference.ts";
 import { CVE_ID_PATTERN, cweIdsIn, parseSourceDate } from "../read-source-fields.ts";
@@ -20,9 +22,18 @@ import { packageFromPurl } from "./package-from-purl.ts";
  *   `product_identification_helper`; a product with only a name gives none.
  * - CVSS scores are kept; they rank last, after every other Source (ADR-0007).
  * - The document's own links are Advisory references; vendor-fix remediation
- *   links are Patch references (ADR-0033). The remediations themselves stay in
- *   the stored record.
+ *   links are Patch references (ADR-0033). The remediations themselves, with
+ *   the names of the affected products they name, are read for the page.
  */
+
+/** CSAF 2.0's remediation categories; any other is left out. */
+const REMEDIATION_KIND: Record<string, RemediationKind> = {
+  vendor_fix: "vendor-fix",
+  workaround: "workaround",
+  mitigation: "mitigation",
+  no_fix_planned: "no-fix-planned",
+  none_available: "none-available",
+};
 
 const text = z.string();
 const score = (version: z.ZodType<string>) =>
@@ -57,7 +68,14 @@ const csafPayloadSchema = z.looseObject({
       .optional()
       .catch(undefined),
     remediations: z
-      .array(z.looseObject({ category: text, url: text.optional() }))
+      .array(
+        z.looseObject({
+          category: text,
+          details: text.optional().catch(undefined),
+          url: text.optional().catch(undefined),
+          product_ids: z.array(text).optional().catch(undefined),
+        }),
+      )
       .optional()
       .catch(undefined),
     references: z
@@ -113,6 +131,20 @@ export function createCsafAdvisoryDraftReader(sourceId: string): AdvisoryDraftRe
         ),
         ...(v.references ?? []).map((r): AdvisoryReference => ({ url: r.url, type: "other" })),
       ].filter((r) => r.url.startsWith("https://") || r.url.startsWith("http://"));
+      const names = new Map(products.map((p) => [p.productId, p.name]));
+      const remediations = (v.remediations ?? []).flatMap((r): DraftRemediation[] => {
+        const kind = REMEDIATION_KIND[r.category];
+        if (kind === undefined) return [];
+        return [
+          {
+            kind,
+            details: r.details ?? null,
+            url: r.url ?? null,
+            // Only affected products are stored, so an unaffected ID has no name here.
+            products: (r.product_ids ?? []).flatMap((id) => names.get(id) ?? []),
+          },
+        ];
+      });
       const note = (category: string) => v.notes?.find((n) => n.category === category)?.text;
       return {
         aliases: [v.cve],
@@ -129,6 +161,7 @@ export function createCsafAdvisoryDraftReader(sourceId: string): AdvisoryDraftRe
         weaknesses: cweIdsIn([v.cwe?.id, ...(v.cwes ?? []).map((c) => c.id)]).map((cweId) => ({
           cweId,
         })),
+        remediations,
       };
     },
   };

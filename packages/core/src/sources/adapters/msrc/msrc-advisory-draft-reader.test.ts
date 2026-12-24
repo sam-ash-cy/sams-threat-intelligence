@@ -59,6 +59,59 @@ test("takes published and modified from the revision history, and skips empty li
   ]);
 });
 
+test("reads the vendor fix with its build and product names, and not MSRC's release notes", () => {
+  expect(draftOf(0).remediations).toEqual([
+    {
+      kind: "vendor-fix",
+      details: "Release Notes. Fixed build 16.0.20625.20014",
+      url: "https://support.microsoft.com/en-us/microsoft-365",
+      products: ["Microsoft Office for Android"],
+    },
+  ]);
+  // An empty URL is no link.
+  expect(draftOf(1).remediations?.[0]?.url).toBeNull();
+});
+
+test("reads a workaround's HTML as plain text, and lists a repeated fix once", () => {
+  const fix = {
+    Type: 2,
+    URL: "https://support.microsoft.com/kb",
+    Description: { Value: "5048661" },
+  };
+  const draft = reader.read({
+    sourceId: reader.sourceId,
+    externalId: "x",
+    payload: {
+      documentId: "2026-Dec",
+      vulnerability: {
+        CVE: "CVE-2026-0001",
+        Remediations: [
+          {
+            Type: 0,
+            Description: { Value: "<p>Disable the <strong>WebDAV</strong> service.</p>" },
+          },
+          { ...fix, ProductID: ["1"] },
+          { ...fix, ProductID: ["2"] },
+        ],
+      },
+      products: [
+        { productId: "1", name: "Windows 10" },
+        { productId: "2", name: "Windows 11" },
+      ],
+    },
+    modifiedAt: null,
+  });
+  expect(draft?.remediations).toEqual([
+    { kind: "workaround", details: "Disable the WebDAV service.", url: null, products: [] },
+    {
+      kind: "vendor-fix",
+      details: "KB5048661",
+      url: "https://support.microsoft.com/kb",
+      products: ["Windows 10", "Windows 11"],
+    },
+  ]);
+});
+
 test("refuses a payload of the wrong shape", () => {
   expect(() =>
     reader.read({

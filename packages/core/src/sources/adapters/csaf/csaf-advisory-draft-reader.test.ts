@@ -54,6 +54,20 @@ test("reads a CISA ICS advisory with its remediation links", () => {
   expect(draft.weaknesses).toEqual([{ cweId: "CWE-288" }]);
 });
 
+test("reads each remediation with its kind, details, link and affected product names", () => {
+  const reader = cisaIcsCsafAdvisoryDraftReader;
+  const [record] = recordsOf(icsa, reader.sourceId);
+  const draft = checkAdvisoryDraft(reader.read(record as StoredSourceRecord), reader.sourceId);
+  const kinds = draft.remediations?.map((r) => r.kind);
+  expect(kinds?.slice(0, 3)).toEqual(["no-fix-planned", "workaround", "mitigation"]);
+  const [first] = draft.remediations ?? [];
+  expect(first?.details).toStartWith("There are no plans to release fixed version");
+  expect(first?.url).toBe(
+    "https://www.mitsubishielectric.com/psirt/vulnerability/pdf/2026-008_en.pdf",
+  );
+  expect(first?.products.length).toBeGreaterThan(0);
+});
+
 test("turns CPEs and purls into Identifiers, and vendor-fix links into Patch references", () => {
   const reader = cisaIcsCsafAdvisoryDraftReader;
   const payload = {
@@ -88,6 +102,9 @@ test("turns CPEs and purls into Identifiers, and vendor-fix links into Patch ref
     { identifier: { kind: "package", ecosystem: "PyPI", name: "lib" }, versions: "lib 2" },
   ]);
   expect(draft?.references).toEqual([{ url: "https://vendor.test/fix", type: "patch" }]);
+  expect(draft?.remediations).toEqual([
+    { kind: "vendor-fix", details: null, url: "https://vendor.test/fix", products: ["App 1"] },
+  ]);
   // A score out of range is not read.
   expect(draft?.scores).toEqual([]);
   expect(draft?.title).toBe("Doc");
