@@ -7,8 +7,8 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `bun run catalog:load [file]` imports a file. Importing it again is safe: a Product is found by its slug, or else by its exact or name Identifiers, and updated instead of duplicated. A Product found by its Identifiers keeps the slug it has in the database.
 - `bun run catalog:export [file]` writes the database's Catalog as one file.
 - `bun run catalog:gaps [--days N]` lists CVEs of the last N days (default 90) whose CPE or CVE vendor belongs to a known Vendor but which matched none of its Products: add the Product, or an Identifier (ADR-0060).
-- `taxonomy.yaml` is the navigation tree of ADR-0040: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; the server's start-up seed loads only `starter.yaml`; it also gives the starter Categories a parent.
-- `starter.yaml` is the small set used for testing. The server seeds it only into an empty database (`--if-empty`), so a restart never overwrites the Catalog.
+- `taxonomy.yaml` is the navigation tree of ADR-0040: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; it also gives the starter Categories a parent.
+- `starter.yaml` is the small set used for testing. The server's start-up seeds every file here, only into an empty database (`--if-empty`), so a restart never overwrites the Catalog. A database seeded earlier gets new files with `bun run catalog:load-all`.
 
 ## Domain files (ADR-0061)
 
@@ -20,13 +20,7 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `web-servers-and-proxies.yaml`
 - `browsers-and-desktop.yaml`
 
-A file refers to Categories and Vendors that earlier files create, so load them in this order (safe to repeat):
-
-```sh
-for f in taxonomy starter vendors languages-and-runtimes operating-systems databases-and-data web-servers-and-proxies browsers-and-desktop; do
-  bun run catalog:load "catalog/$f.yaml" || break
-done
-```
+`bun run catalog:load-all` loads every `.yaml` file here (except `export.yaml`) in one transaction. Each file is loaded after the files that declare a Vendor or Category it names, so a new file needs no change to the script. Running it again is safe, but like `catalog:load` it sets what the files list back to what they say.
 
 `load-catalog-domain-files.db.test.ts` checks every `.yaml` file here; a new domain file needs no change to it.
 

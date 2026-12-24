@@ -3,15 +3,13 @@ import { afterAll, expect, test } from "bun:test";
 import { matchTierFor, parseCatalog } from "@sti/core";
 import { createTestDb } from "../test-database.ts";
 import { loadCatalog } from "./load-catalog-into-db.ts";
-import { readCatalogFile } from "./read-catalog-file.ts";
+import { readCatalogFilesInLoadOrder } from "./read-catalog-files-in-load-order.ts";
 
-const folder = `${import.meta.dir}/../../../../catalog/`;
-// Categories first, then the starter set, then the Vendors the domain files name.
-const first = ["taxonomy.yaml", "starter.yaml", "vendors.yaml"];
-const domainFiles = [...new Bun.Glob("*.yaml").scanSync(folder)]
-  .filter((file) => !first.includes(file) && file !== "export.yaml")
-  .sort();
-const files = [...first, ...domainFiles];
+const folder = `${import.meta.dir}/../../../../catalog`;
+const ordered = await readCatalogFilesInLoadOrder(folder);
+const files = ordered.map((one) => one.file);
+// taxonomy.yaml and starter.yaml are older than the ADR-0061 rules for a domain file.
+const domainFiles = ordered.filter((one) => !/(taxonomy|starter|vendors)\.yaml$/.test(one.file));
 
 const handle = await createTestDb();
 afterAll(() => handle.close());
@@ -21,7 +19,7 @@ test("no Vendor, Product, Identifier or feed is listed twice across the files", 
   const vendors: unknown[] = [];
   const products: unknown[] = [];
   for (const file of files) {
-    const raw = Bun.YAML.parse(await Bun.file(folder + file).text()) as {
+    const raw = Bun.YAML.parse(await Bun.file(file).text()) as {
       vendors?: unknown[];
       products?: unknown[];
     };
@@ -32,8 +30,8 @@ test("no Vendor, Product, Identifier or feed is listed twice across the files", 
 });
 
 test("every domain Product has a description, website, Category and an exact or name Identifier", async () => {
-  for (const file of domainFiles) {
-    for (const product of (await readCatalogFile(folder + file)).products) {
+  for (const { catalog } of domainFiles) {
+    for (const product of catalog.products) {
       const tiers = product.identifiers.map((i) => matchTierFor(i.kind));
       expect({ slug: product.slug, ok: tiers.some((t) => t !== "possible") }).toEqual({
         slug: product.slug,
@@ -46,9 +44,20 @@ test("every domain Product has a description, website, Category and an exact or 
   }
 });
 
+test("the load order takes every file, each after the files it needs", () => {
+  const all = [...new Bun.Glob("*.yaml").scanSync(folder)].filter((name) => name !== "export.yaml");
+  const names = files.map((file) => file.slice(folder.length + 1));
+  expect([...names].sort()).toEqual(all.sort());
+  for (const { file } of domainFiles) {
+    for (const needed of ["taxonomy.yaml", "vendors.yaml"]) {
+      expect(names.indexOf(needed)).toBeLessThan(files.indexOf(file));
+    }
+  }
+});
+
 test("every file loads in order, and loading again changes nothing", async () => {
   // Unknown Vendors and Categories are refused by the load itself.
-  const catalogs = await Promise.all(files.map((file) => readCatalogFile(folder + file)));
+  const catalogs = ordered.map((one) => one.catalog);
   for (const catalog of catalogs) await loadCatalog(handle.db, catalog);
   for (const catalog of catalogs) {
     const again = await loadCatalog(handle.db, catalog);
