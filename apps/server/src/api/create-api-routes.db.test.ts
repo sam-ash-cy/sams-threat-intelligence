@@ -492,6 +492,8 @@ categories:
         related: [{ slug: "languages-runtimes", name: "Languages & runtimes" }],
         links: [{ label: "NIST", url: "https://www.nist.gov/cyberframework" }],
         products: [],
+        filterRule: null,
+        advisoryCount: null,
       } as never);
       const cms = (await get("/api/categories/cms")).body as CategoryPageResponse;
       expect(cms.children).toEqual([{ slug: "nist-csf", name: "NIST CSF", kind: "directory" }]);
@@ -521,6 +523,8 @@ categories:
         { slug: "drupal", name: "Drupal" },
         { slug: "wordpress", name: "WordPress" },
       ],
+      filterRule: null,
+      advisoryCount: null,
     } as never);
     await expectNotFound("/api/categories/nothing-here");
     await expectInvalid("/api/categories/Not_A_Slug", ["slug"]);

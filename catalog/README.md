@@ -57,7 +57,7 @@ Each Category has a `name`, and optionally a `slug` (made from the name if left 
 - A parent, a related Category or a Product's Category may be one the file does not declare: it then refers to the Category already in the database whose slug is made from the name (so the slug itself works too). The load is refused if there is none. Naming a Category this way changes none of its fields; a seeded Category that was hidden only for being empty is switched on once the load gives it a Product or an active child.
 - `description`, `icon` (one of `CATEGORY_ICONS` in `packages/core/src/domain/catalog.ts`), `seo-title`, `seo-description`, `featured: true`.
 - `links`: `[{ label: NIST CSF, url: "https://..." }]`, https only.
-- `filter`: an object, for `advisory-filter` only. Its closed schema comes with ADR-0041.
+- `filter`: for `advisory-filter` only, the Advisories it lists (ADR-0041). Each key is a clause and all must hold; a list passes on any of its values. Keys: `cwe` and `capec` (numbers), `severity` (`critical`, `high`, `medium`, `low`), `exploited`, `ransomwareUse`, `exploitReference` and `maliciousPackage` (only `true`), `epssAtLeast` (0 to 1), `attackVector` (`network`, `adjacent`, `local`, `physical`), `ecosystem` (OSV names such as `npm`, `PyPI`) and `publishedWithinDays` (up to 3650). At most 8 clauses and 50 values; any other key is refused. Example: `filter: { cwe: [94, 77, 78, 502], attackVector: [network] }`.
 - `active`: left out, the Category is active once it has something to show: a Product (in the file or already in the database), a filter, a description with at least one link, or an active child Category. `active: true` on an empty Category is refused; `active: false` keeps it hidden.
 
 ```yaml

@@ -17,7 +17,7 @@ CVE records carry CWE IDs in `problemTypes`; CISA's Vulnrichment adds CWE, CVSS 
 
 ### New reference data and one new Source
 
-- **CWE and CAPEC catalogues:** loaded from MITRE's XML downloads into `cwe_entries` (ID, name, short description) and `capec_entries` with their CWE links, by a reference Source on the Sync runner, checked monthly. The XML is parsed with entities off and size-capped (ADR-0027).
+- **CWE and CAPEC catalogues:** loaded from MITRE's XML downloads into `cwe_entries` (ID, name, short description) and `capec_entries` with their CWE links, by a reference Source on the Sync runner, checked weekly (the runner's longest interval; the owner accepted weekly over monthly on 2026-12-24). The XML is parsed with entities off and size-capped (ADR-0027).
 - **EPSS:** a new Source reading FIRST's daily bulk file (one download a day, never one request per CVE). It stores the latest score, percentile and score date per CVE in `epss_scores`, keyed by CVE ID so a score waits for its Advisory. History is not kept: FIRST publishes every past day's file, and the stored date says which day a score is from. The model version printed in the file is stored with it.
 
 ### Meaning stays separate

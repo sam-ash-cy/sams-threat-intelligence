@@ -11,6 +11,7 @@
  * constraint on every natural key so that every write can be an idempotent upsert.
  */
 import {
+  type AdvisoryFilter,
   CATEGORY_KINDS,
   type CategoryIcon,
   type CategoryLink,
@@ -76,7 +77,7 @@ export const categories = pgTable(
     /** A top-level section of the navigation; it has no parent (ADR-0040). */
     section: boolean("section").notNull().default(false),
     /** The saved Advisory filter of an `advisory-filter` Category (ADR-0041). */
-    filter: jsonb("filter").$type<Record<string, unknown>>(),
+    filter: jsonb("filter").$type<AdvisoryFilter>(),
     /** Official https links, `{ label, url }`, for any kind. */
     links: jsonb("links").$type<CategoryLink[]>().notNull().default(sql`'[]'::jsonb`),
     createdAt: createdAt(),
@@ -320,6 +321,14 @@ export const advisories = pgTable(
       "gin",
       sql`to_tsvector('english', ${t.title} || ' ' || ${t.description})`,
     ),
+    // One index per Advisory-filter field (ADR-0041); the compiler repeats these expressions.
+    index("advisories_severity_idx").on(t.severity),
+    index("advisories_ransomware_idx").on(t.id).where(sql`kev_ransomware_use`),
+    index("advisories_exploit_reference_idx").on(t.id).where(sql`has_exploit_reference`),
+    index("advisories_attack_vector_idx").on(
+      sql`substring(${t.cvssVector} from '(?:^|/)AV:([NALP])')`,
+    ),
+    index("advisories_affected_idx").using("gin", sql`${t.affected} jsonb_path_ops`),
   ],
 );
 
@@ -378,7 +387,11 @@ export const aliases = pgTable(
       .references(() => advisories.id, { onDelete: "cascade" }),
     kind: text("kind").notNull(),
   },
-  (t) => [index("aliases_advisory_idx").on(t.advisoryId)],
+  (t) => [
+    index("aliases_advisory_idx").on(t.advisoryId),
+    // OSV's malicious-package reports, for the `maliciousPackage` filter (ADR-0041).
+    index("aliases_malicious_idx").on(t.advisoryId).where(sql`alias LIKE 'MAL-%'`),
+  ],
 );
 
 /** One item exactly as a Source returned it, kept raw so merges can be rebuilt (ADR-0007). */
@@ -554,6 +567,35 @@ export const productReleases = pgTable(
       .references(() => sources.id, { onDelete: "cascade" }),
   },
   (t) => [primaryKey({ columns: [t.productId, t.version] })],
+);
+
+/** MITRE's CWE catalogue: each weakness's name and short description (ADR-0044). */
+export const cweEntries = pgTable(
+  "cwe_entries",
+  {
+    /** `CWE-79`, as `advisory_weaknesses.cwe_id` writes it. */
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    /** Plain text; empty when MITRE gives none. */
+    description: text("description").notNull(),
+    updatedAt: updatedAt(),
+  },
+  () => [check("cwe_entries_id_check", sql`id ~ '^CWE-[0-9]{1,7}$'`)],
+);
+
+/** MITRE's CAPEC catalogue, with the CWEs each attack pattern relates to (ADR-0044). */
+export const capecEntries = pgTable(
+  "capec_entries",
+  {
+    /** `CAPEC-66`. */
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
+    /** Its related CWEs, sorted, e.g. `{CWE-89}`; the `capec` filter reaches Advisories through them. */
+    cweIds: text("cwe_ids").array().notNull().default(sql`'{}'::text[]`),
+    updatedAt: updatedAt(),
+  },
+  () => [check("capec_entries_id_check", sql`id ~ '^CAPEC-[0-9]{1,7}$'`)],
 );
 
 /** A post from a Product's feed. Never has a severity (ADR-0012). */

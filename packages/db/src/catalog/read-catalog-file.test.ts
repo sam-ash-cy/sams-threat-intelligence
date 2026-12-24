@@ -44,11 +44,11 @@ describe("the committed taxonomy (ADR-0040)", () => {
     expect(catalog.products).toEqual([]);
   });
 
-  test("gives each entry only slug, name, kind, section and parents (roadmap step 3)", async () => {
+  test("gives each entry only slug, name, kind, section, parents and a filter (roadmap steps 3 and 7)", async () => {
     const raw = Bun.YAML.parse(await Bun.file(TAXONOMY).text()) as {
       categories: Record<string, unknown>[];
     };
-    const allowed = new Set(["slug", "name", "kind", "section", "parents"]);
+    const allowed = new Set(["slug", "name", "kind", "section", "parents", "filter"]);
     for (const entry of raw.categories) {
       expect(Object.keys(entry).filter((k) => !allowed.has(k))).toEqual([]);
       expect(entry["slug"]).toBeDefined();

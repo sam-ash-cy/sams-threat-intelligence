@@ -1,6 +1,7 @@
 import type { CategoryKind, CategoryPageResponse } from "@sti/core";
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const advisories = (n: number) => `${n} ${n === 1 ? "Advisory" : "Advisories"}`;
 
 /** What a card says a Category holds, from the list's fields (ADR-0039). */
 export function describeCategoryCard(kind: CategoryKind, productCount: number): string {
@@ -21,9 +22,12 @@ export function describeCategoryFill(category: CategoryPageResponse): string {
   switch (category.kind) {
     case "products":
       return `${plural(category.products.length, "Product")}, with their Advisories and Bulletins.`;
-    // shortcut: filters and Category feeds are not built yet (ADR-0041, ADR-0042); give the rule and counts once they are.
     case "advisory-filter":
-      return "Advisories that pass a saved filter. The filtered list is coming soon.";
+      // The rule as saved, no more precise than it is (ADR-0041).
+      return category.filterRule === null
+        ? "Advisories that pass a saved filter. This Category has no filter yet."
+        : `${advisories(category.advisoryCount ?? 0)} from every Source with ${category.filterRule}.`;
+    // shortcut: Category feeds are not built yet (ADR-0042); give the feed list once they are.
     case "feed":
       return "Bulletins from its own news feeds. The feed list is coming soon.";
     case "directory":

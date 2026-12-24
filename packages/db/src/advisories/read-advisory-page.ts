@@ -21,6 +21,7 @@ import {
   advisorySsvc,
   advisoryWeaknesses,
   aliases,
+  cweEntries,
   epssScores,
   identifiers,
   products,
@@ -73,7 +74,16 @@ export async function readAdvisoryPage(
       .where(eq(aliases.advisoryId, advisory.id))
       .orderBy(desc(epssScores.score))
       .limit(1),
-    db.select().from(advisoryWeaknesses).where(eq(advisoryWeaknesses.advisoryId, advisory.id)),
+    db
+      .select({
+        cweId: advisoryWeaknesses.cweId,
+        sources: advisoryWeaknesses.sources,
+        fromCisaAdp: advisoryWeaknesses.fromCisaAdp,
+        name: cweEntries.name,
+      })
+      .from(advisoryWeaknesses)
+      .leftJoin(cweEntries, eq(cweEntries.id, advisoryWeaknesses.cweId))
+      .where(eq(advisoryWeaknesses.advisoryId, advisory.id)),
     db.select().from(advisorySsvc).where(eq(advisorySsvc.advisoryId, advisory.id)),
   ]);
   const ssvc = ssvcRows[0];
@@ -110,6 +120,7 @@ export async function readAdvisoryPage(
     weaknesses: weaknessRows
       .map((w) => ({
         cweId: w.cweId,
+        name: w.name,
         sources: w.sources as string[],
         fromCisaAdp: w.fromCisaAdp,
       }))

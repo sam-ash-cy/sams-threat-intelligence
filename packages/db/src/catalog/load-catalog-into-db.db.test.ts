@@ -52,7 +52,7 @@ const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
 const TAXONOMY = `${import.meta.dir}/../../../../catalog/taxonomy.yaml`;
 
 describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
-  test("seeds the tree inactive, except the path to the starter's Products, and loads again unchanged", async () => {
+  test("seeds the tree inactive, except the paths to the starter's Products and to filters, and loads again unchanged", async () => {
     await loadCatalog(db, await readCatalogFile(STARTER));
     const taxonomy = await readCatalogFile(TAXONOMY);
     await loadCatalog(db, taxonomy);
@@ -60,14 +60,28 @@ describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
       .filter((c) => c.active)
       .map((c) => c.slug)
       .sort();
-    expect(active).toEqual([
-      "cms",
-      "languages-runtimes",
-      "php-frameworks",
-      "software-applications",
-      "software-intelligence-applications",
-      "wordpress-plugins",
-    ]);
+    const filtered = taxonomy.categories.filter((c) => c.filter !== null).map((c) => c.slug);
+    expect(filtered).toHaveLength(19);
+    expect(active).toEqual(
+      [
+        ...filtered,
+        // The groups and sections above them.
+        "vulnerabilities",
+        "vulnerabilities-cves",
+        "exploits-research",
+        "ransomware-data-breaches",
+        "ransomware-intelligence",
+        "data-breaches-leaks",
+        "supply-chain-third-party-security",
+        "supply-chain-security",
+        "cms",
+        "languages-runtimes",
+        "php-frameworks",
+        "software-applications",
+        "software-intelligence-applications",
+        "wordpress-plugins",
+      ].sort(),
+    );
     const before = await snapshot();
     const summary = await loadCatalog(db, taxonomy);
     expect(await snapshot()).toEqual(before);

@@ -63,6 +63,10 @@ export const categoryPageResponseSchema = categoryLinkSchema.extend({
   /** Official https links. */
   links: z.array(z.object({ label: z.string(), url: z.string() })),
   products: z.array(productLinkSchema),
+  /** An advisory-filter Category's rule in words, e.g. "CWE-89" (ADR-0041); null for other kinds. */
+  filterRule: z.string().nullable(),
+  /** How many Advisories pass the filter, by the list's own query; null for other kinds. */
+  advisoryCount: z.number().int().nullable(),
 });
 export type CategoryPageResponse = z.output<typeof categoryPageResponseSchema>;
 

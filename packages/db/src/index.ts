@@ -1,3 +1,4 @@
+export * from "./advisories/compile-advisory-filter.ts";
 export * from "./advisories/read-advisory-list.ts";
 export * from "./advisories/read-advisory-page.ts";
 export * from "./advisories/read-catalog-match-index.ts";
@@ -28,4 +29,5 @@ export * from "./sync/store-bulletins-from-feed-records.ts";
 export * from "./sync/store-epss-scores.ts";
 export * from "./sync/store-lifecycles-from-records.ts";
 export * from "./sync/store-source-records.ts";
+export * from "./sync/store-weakness-catalog.ts";
 export * from "./sync/sync-state-store.ts";

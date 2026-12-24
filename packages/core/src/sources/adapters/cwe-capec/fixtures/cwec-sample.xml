@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><Weakness_Catalog Name="CWE" Version="5.1" Date="2026-12-16" xmlns="http://cwe.mitre.org/cwe-8" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://cwe.mitre.org/cwe-8 http://cwe.mitre.org/data/xsd/cwe_schema_v8.0.xsd" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+	<Weaknesses>
+      <Weakness ID="79" Name="Improper Neutralization of Input During Web Page Generation" Abstraction="Base" Structure="Simple" Status="Stable" Diagram="/data/images/CWE-79-Diagram.png">
+         <Description>The product does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users.</Description>
+         <Related_Weaknesses>
+            <Related_Weakness Nature="ChildOf" CWE_ID="74" View_ID="1000" Ordinal="Primary"/>
+            <Related_Weakness Nature="PeerOf" CWE_ID="352" View_ID="1000"/>
+         </Related_Weaknesses>
+         <Alternate_Terms>
+            <Alternate_Term>
+               <Term>XSS</Term>
+               <Description>A common abbreviation/acronym for Cross-Site Scripting.</Description>
+            </Alternate_Term>
+         </Alternate_Terms>
+      </Weakness>
+      <Weakness ID="89" Name="Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')" Abstraction="Base" Structure="Simple" Status="Stable">
+         <Description>The product constructs all or part of an SQL command using externally-influenced input from an upstream component, but it does not neutralize or incorrectly neutralizes special elements that could modify the intended SQL command when it is sent to a downstream component. A strong password might contain "&amp;".</Description>
+      </Weakness>
+   </Weaknesses>
+   <Groupings>
+      <Grouping ID="1" Name="DEPRECATED: Location" Status="Deprecated">
+         <Summary>This category has been deprecated. It was originally used for organizing the Development View (CWE-699), but it introduced unnecessary complexity and depth to the resulting tree.</Summary>
+      </Grouping>
+   </Groupings>
+</Weakness_Catalog>

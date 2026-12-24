@@ -17,6 +17,7 @@ import {
   type SyncClock,
   type SyncCursor,
   summarizeSyncError,
+  weaknessCatalogEntrySchema,
 } from "@sti/core";
 import {
   acquireSyncLease,
@@ -36,6 +37,7 @@ import {
   storeEpssScores,
   storeLifecyclesFromRecords,
   storeSourceRecords,
+  storeWeaknessCatalog,
 } from "@sti/db";
 import { DEFAULT_SYNC_SETTINGS, type SyncSettings } from "./sync-settings.ts";
 
@@ -220,7 +222,12 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
               db,
               batch.map((r) => epssScoreSchema.parse(r.payload)),
             )
-          : await storeSourceRecords(db, source.id, batch, clock.now());
+          : source.stores === "weakness-catalog"
+            ? await storeWeaknessCatalog(
+                db,
+                batch.map((r) => weaknessCatalogEntrySchema.parse(r.payload)),
+              )
+            : await storeSourceRecords(db, source.id, batch, clock.now());
       progress.records = addCounts(progress.records, stored);
       batch = [];
       await recordSourceSkips(db, source.id, skips, clock.now());

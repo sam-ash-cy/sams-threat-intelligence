@@ -1,6 +1,7 @@
 import {
   cisaKevSource,
   cveListSource,
+  cweCapecSource,
   endoflifeDateSource,
   epssSource,
   githubAdvisoriesSource,
@@ -27,5 +28,6 @@ export function registeredSources(): readonly Source[] {
     osvSource,
     epssSource,
     endoflifeDateSource,
+    cweCapecSource,
   ];
 }

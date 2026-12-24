@@ -122,10 +122,12 @@ export interface Source {
    */
   readonly timeoutMs?: number;
   /**
-   * Set when the drafts are EPSS scores (`epssScoreSchema`), not Source Records:
-   * the runner keeps only the latest per CVE in `epss_scores` (ADR-0044).
+   * Set when the drafts are not Source Records (ADR-0044): EPSS scores
+   * (`epssScoreSchema`), of which the runner keeps only the latest per CVE in
+   * `epss_scores`, or CWE and CAPEC entries (`weaknessCatalogEntrySchema`),
+   * kept in `cwe_entries` and `capec_entries`.
    */
-  readonly stores?: "epss-scores";
+  readonly stores?: "epss-scores" | "weakness-catalog";
   /**
    * Set when the Source's records are endoflife.date products: after a Sync the
    * runner rebuilds their lifecycle rows (ADR-0045).
