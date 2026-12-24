@@ -65,14 +65,16 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/categories/$slug",
-    validateSearch: advisoryFiltersSchema.extend(tab(["advisories", "bulletins"]).shape),
+    validateSearch: advisoryFiltersSchema.extend(
+      tab(["advisories", "fix-first", "bulletins"]).shape,
+    ),
     component: lazyRouteComponent(() => import("./pages/category-page.tsx"), "CategoryPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/products/$slug",
     validateSearch: advisoryFiltersSchema.extend(
-      tab(["advisories", "bulletins", "coverage"]).shape,
+      tab(["advisories", "fix-first", "bulletins", "coverage"]).shape,
     ),
     component: lazyRouteComponent(() => import("./pages/product-page.tsx"), "ProductPage"),
   }),

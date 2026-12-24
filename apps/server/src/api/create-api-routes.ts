@@ -11,6 +11,8 @@ import {
   categoryPageResponseSchema,
   createProductFeedSource,
   encodePageCursor,
+  fixFirstQuerySchema,
+  fixFirstResponseSchema,
   isSourceBehind,
   productListQuerySchema,
   productListResponseSchema,
@@ -37,6 +39,7 @@ import {
   readBulletinList,
   readCategoryList,
   readCategoryPage,
+  readFixFirstList,
   readProductList,
   readProductPage,
   readSourceHealth,
@@ -103,6 +106,12 @@ export function createApiRoutes(
       ? notFound(c)
       : c.json(advisorySourceRecordsResponseSchema.encode(records));
   });
+
+  api.get("/fix-first", async (c) =>
+    c.json(
+      fixFirstResponseSchema.encode(await readFixFirstList(db, readQuery(c, fixFirstQuerySchema))),
+    ),
+  );
 
   api.get("/bulletins", async (c) => {
     const attributionFor = await readAttributions(db);

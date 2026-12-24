@@ -216,7 +216,7 @@ export const productIdsInCategory = (db: Database, slug: string) =>
 const TIER_ORDER: Record<MatchTier, number> = { exact: 0, name: 1, possible: 2 };
 
 /** Each Advisory's Matched Products at the given tiers, surest first, then by name. */
-async function readMatchedProducts(db: Database, advisoryIds: number[], tiers: MatchTier[]) {
+export async function readMatchedProducts(db: Database, advisoryIds: number[], tiers: MatchTier[]) {
   const byAdvisory = new Map<number, AdvisorySummary["products"]>();
   if (advisoryIds.length === 0) return byAdvisory;
   const rows = await db

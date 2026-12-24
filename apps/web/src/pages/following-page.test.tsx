@@ -2,7 +2,12 @@ import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { act, fireEvent } from "@testing-library/react";
 import { follow, followProduct } from "../following/following-store.ts";
-import { advisoryListWire, anAdvisorySummary, sourcesWire } from "../test/api-fixtures.ts";
+import {
+  advisoryListWire,
+  anAdvisorySummary,
+  fixFirstWire,
+  sourcesWire,
+} from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
 
@@ -11,6 +16,7 @@ keepDomForThisFile();
 const api = {
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
   "/api/bulletins": { items: [], nextCursor: null },
+  "/api/fix-first": fixFirstWire(),
   "/api/sources": sourcesWire(),
   "/api/categories": { items: [] },
   "/api/products": { items: [{ slug: "php", name: "PHP" }] },
@@ -34,6 +40,10 @@ describe("Following", () => {
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/advisories?product=php,wordpress");
     expect(app.requests).toContain("/api/stats?product=php,wordpress");
+    // The top of the ranking sits above the feed, over the same Follows (ADR-0047).
+    expect(await app.findByText("CVE-2026-00042")).toBeTruthy();
+    expect(app.getByText(/Exploited \(KEV, 2026-11-03\)/)).toBeTruthy();
+    expect(app.requests).toContain("/api/fix-first?product=php,wordpress&limit=10");
     act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow php" })));
     expect(app.queryByRole("button", { name: "Unfollow php" })).toBeNull();
   });
