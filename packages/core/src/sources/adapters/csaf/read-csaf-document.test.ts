@@ -69,3 +69,13 @@ test("stops at a product tree nested too deep", () => {
   for (let i = 0; i < 100; i++) branches = [{ branches }];
   expect(csafProductsById({ branches }).size).toBe(0);
 });
+
+test("treats a document without a readable TLP:WHITE or CLEAR label as not public", () => {
+  const withDistribution = (distribution: unknown) => ({
+    ...icsa,
+    document: { ...icsa.document, distribution },
+  });
+  for (const distribution of [undefined, {}, { tlp: { label: 5 } }, { tlp: { label: "AMBER" } }])
+    expect(readCsafDocument(withDistribution(distribution)).kind).toBe("not-public");
+  expect(readCsafDocument(withDistribution({ tlp: { label: "clear" } })).kind).toBe("records");
+});

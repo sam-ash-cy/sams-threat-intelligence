@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { Source, SyncCursor } from "../../source.ts";
+import { fetchListedDocument } from "../fetch-listed-document.ts";
 import { pickChangedBatch } from "../pick-changed-batch.ts";
 import { readResponseShape } from "../read-response-shape.ts";
 import { CVE_ID_PATTERN, parseSourceDate } from "../read-source-fields.ts";
@@ -39,25 +40,20 @@ export function msrcDocumentUrl(id: string): string {
 
 const monthIdSchema = z.string().regex(/^[A-Za-z0-9-]{1,30}$/);
 
-const updatesSchema = z.looseObject({
-  value: z
-    .array(z.looseObject({ ID: monthIdSchema, CurrentReleaseDate: z.string().max(50) }))
-    .max(5_000),
-});
+const updatesSchema = z.looseObject({ value: z.array(z.unknown()).max(5_000) });
+
+const updateSchema = z.looseObject({ ID: monthIdSchema, CurrentReleaseDate: z.string().max(50) });
 
 const documentSchema = z.looseObject({
-  ProductTree: z.looseObject({
-    FullProductName: z
-      .array(
-        z.looseObject({
-          ProductID: z.string().max(200),
-          Value: z.string().max(1_000),
-          CPE: z.string().max(500).nullish().catch(undefined),
-        }),
-      )
-      .max(50_000),
-  }),
+  ProductTree: z.looseObject({ FullProductName: z.array(z.unknown()).max(50_000) }),
   Vulnerability: z.array(z.unknown()).max(50_000),
+});
+
+/** Parsed one by one, so one odd product does not lose the whole month. */
+const productSchema = z.looseObject({
+  ProductID: z.string().max(200),
+  Value: z.string().max(1_000),
+  CPE: z.string().max(500).nullish().catch(undefined),
 });
 
 const vulnerabilityIdSchema = z.looseObject({
@@ -88,7 +84,10 @@ export function readMsrcDocument(documentId: string, json: unknown): MsrcRecordP
   const parsed = documentSchema.safeParse(json);
   if (!parsed.success) return null;
   const products = new Map<string, MsrcProduct>();
-  for (const p of parsed.data.ProductTree.FullProductName) {
+  for (const value of parsed.data.ProductTree.FullProductName) {
+    const product = productSchema.safeParse(value);
+    if (!product.success) continue;
+    const p = product.data;
     products.set(p.ProductID, {
       productId: p.ProductID,
       name: p.Value,
@@ -155,25 +154,28 @@ export const msrcSource: Source = {
       updatesSchema,
       "MSRC's list of security updates",
     );
-    const months = list.value.flatMap((m) => {
-      const released = parseSourceDate(m.CurrentReleaseDate);
-      return released === null ? [] : [{ id: m.ID, released }];
-    });
+    const months: { id: string; released: Date }[] = [];
+    for (const value of list.value) {
+      const month = updateSchema.safeParse(value);
+      const released = month.success ? parseSourceDate(month.data.CurrentReleaseDate) : null;
+      if (month.success && released !== null) months.push({ id: month.data.ID, released });
+    }
+    const badMonths = list.value.length - months.length;
+    if (badMonths > 0)
+      note(`left out ${badMonths} update list entries without a usable ID or date`);
     const { picked, newest } = pickChangedBatch(months, (m) => m.released, since, {
       max: MAX_MSRC_DOCUMENTS_PER_SYNC,
       includeSince: false,
+      now,
     });
     for (const month of picked) {
-      const response = await request.fetch(msrcDocumentUrl(month.id), {
-        headers: { accept: "application/json" },
-        acceptStatuses: [200, 404],
-      });
-      const records = response.status === 200 ? readMsrcDocument(month.id, response.json()) : null;
+      const doc = await fetchListedDocument(request, msrcDocumentUrl(month.id));
+      const records = doc.kind === "json" ? readMsrcDocument(month.id, doc.json) : null;
       if (records === null) {
         recordSkip({
           kind: "skipped-record",
           key: month.id,
-          reason: response.status === 200 ? "invalid" : "not-published",
+          reason: doc.kind === "skip" ? doc.reason : "invalid",
         });
         continue;
       }

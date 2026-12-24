@@ -10,13 +10,15 @@
  *   a time, a document changed later the same day keeps the same time.
  *
  * Returns the picked documents and the newest update time among them, or
- * `since` when none were picked.
+ * `since` when none were picked. `newest` is never later than `now`, so one
+ * document with a future date (a typo, a skewed clock) cannot move the cursor
+ * past every real update; such a document is read again each Sync.
  */
 export function pickChangedBatch<T>(
   items: readonly T[],
   updatedOf: (item: T) => Date,
   since: Date,
-  options: { readonly max: number; readonly includeSince: boolean },
+  options: { readonly max: number; readonly includeSince: boolean; readonly now: Date },
 ): { readonly picked: T[]; readonly newest: Date } {
   const sorted = items
     .filter((item) => {
@@ -34,5 +36,6 @@ export function pickChangedBatch<T>(
     if (time.getTime() > since.getTime()) newCount += 1;
     newest = time;
   }
+  if (newest.getTime() > options.now.getTime()) newest = options.now;
   return { picked, newest };
 }

@@ -59,6 +59,8 @@ test("records a missing, invalid or non-public document as skipped and goes on",
   };
   for (const [answer, reason] of [
     [new Response("gone", { status: 404 }), "not-published"],
+    [new Response("forbidden", { status: 403 }), "not-published"],
+    [new Response("not json", { status: 200 }), "invalid"],
     [jsonResponse({ document: {} }), "invalid"],
     [jsonResponse(notPublic), "not-public"],
   ] as const) {
@@ -72,13 +74,20 @@ test("records a missing, invalid or non-public document as skipped and goes on",
   }
 });
 
-test("never follows a feed link to another host", async () => {
+test("never follows a feed link to another host or outside the provider's folder", async () => {
   const entry = feed.feed.entry[0];
   const elsewhere = {
     feed: {
       entry: [
         { ...entry, link: [{ rel: "self", href: "https://evil.test/ssa-810379.json" }] },
         { ...entry, link: [{ rel: "self", href: "http://cert-portal.siemens.com/x.json" }] },
+        { ...entry, link: [{ rel: "self", href: "https://cert-portal.siemens.com/other/x.json" }] },
+        {
+          ...entry,
+          link: [
+            { rel: "self", href: "https://cert-portal.siemens.com/productcert/csaf/../../x.json" },
+          ],
+        },
       ],
     },
   };
@@ -88,7 +97,7 @@ test("never follows a feed link to another host", async () => {
   });
   expect(result.error).toBeUndefined();
   expect(result.calls).toHaveLength(1);
-  expect(result.notes).toEqual(["left out 2 feed entries without a usable ID, date or link"]);
+  expect(result.notes).toEqual(["left out 4 feed entries without a usable ID, date or link"]);
 });
 
 test("fails the Sync when the feed is not a ROLIE feed", async () => {
@@ -98,4 +107,15 @@ test("fails the Sync when the feed is not a ROLIE feed", async () => {
   });
   expect(result.error).toBeInstanceOf(Error);
   expect(result.cursor).toBeUndefined();
+});
+
+test("a future date in the feed does not move the cursor past now", async () => {
+  const entry = feed.feed.entry[0];
+  const future = { feed: { entry: [{ ...entry, updated: "2099-01-01T00:00:00Z" }] } };
+  const result = await syncSourceWithFakes(siemensCsafSource, {
+    routes: { [FEED_URL]: jsonResponse(future), [DOC_URL]: jsonResponse(ssa) },
+    now: NOW,
+  });
+  expect(result.drafts).toHaveLength(1);
+  expect(result.cursor).toEqual({ updatedSince: NOW.toISOString() });
 });

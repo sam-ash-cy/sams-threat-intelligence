@@ -157,15 +157,16 @@ export function csafProductsById(productTree: unknown): Map<string, CsafProduct>
 
 /**
  * Reads one CSAF document. Gives `invalid` when it is not a CSAF document of
- * the expected shape, and `not-public` when its TLP label is anything but
- * WHITE or CLEAR: such a document is never stored.
+ * the expected shape, and `not-public` unless its TLP label is WHITE or
+ * CLEAR (a missing or unreadable label is not public): such a document is never stored.
  */
 export function readCsafDocument(json: unknown): CsafDocumentReading {
   const parsed = csafDocumentSchema.safeParse(json);
   if (!parsed.success) return { kind: "invalid" };
   const { document, product_tree, vulnerabilities = [] } = parsed.data;
+  // Only a label that says so makes a document public: a missing or unreadable one does not.
   const tlp = document.distribution?.tlp?.label.toUpperCase();
-  if (tlp !== undefined && tlp !== "WHITE" && tlp !== "CLEAR") return { kind: "not-public" };
+  if (tlp !== "WHITE" && tlp !== "CLEAR") return { kind: "not-public" };
   const products = csafProductsById(product_tree);
   const records: CsafRecordPayload[] = [];
   const seen = new Set<string>();

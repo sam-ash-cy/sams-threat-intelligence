@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { Source, SourceAttribution, SyncCursor } from "../../source.ts";
 import type { SourceTerms } from "../../source-terms.ts";
+import { fetchListedDocument } from "../fetch-listed-document.ts";
 import { pickChangedBatch } from "../pick-changed-batch.ts";
 import { readResponseShape } from "../read-response-shape.ts";
 import { parseSourceDate } from "../read-source-fields.ts";
@@ -19,8 +20,8 @@ import { readCsafDocument } from "./read-csaf-document.ts";
  * window). Each CVE of a document becomes one Source Record,
  * `<tracking ID>/<CVE>`, merged by Alias.
  *
- * Documents are untrusted: feed entries pointing outside the allowed hosts,
- * documents that fail validation, are not TLP:WHITE/CLEAR, or are missing
+ * Documents are untrusted: feed entries pointing outside the provider's
+ * hosts and URL prefix, documents that fail validation, are not TLP:WHITE/CLEAR, or are missing
  * are recorded as skipped, and the Sync goes on. Signatures are not checked
  * yet; documents come only over HTTPS from the provider's own hosts.
  */
@@ -37,6 +38,8 @@ export interface CsafProvider {
   /** The TLP:WHITE ROLIE feed listed in the provider metadata. */
   readonly feedUrl: string;
   readonly allowedHosts: readonly string[];
+  /** Document links must start with this, e.g. one repository on a shared host. */
+  readonly documentUrlPrefix: string;
   /** See `Source.coverageCpeVendors`: a vendor's own PSIRT covers only its own Products. */
   readonly coverageCpeVendors?: readonly string[];
   readonly attribution: SourceAttribution;
@@ -61,15 +64,20 @@ interface FeedEntry {
   readonly url: string;
 }
 
-/** The entry's document URL, when it is HTTPS on one of the provider's hosts. */
+/** The entry's document URL, when it is HTTPS on one of the provider's hosts, under its prefix. */
 function documentUrl(
   links: readonly { rel: string; href: string }[],
-  allowedHosts: readonly string[],
+  provider: CsafProvider,
 ): string | null {
   const href = links.find((l) => l.rel === "self")?.href;
   if (href === undefined || !URL.canParse(href)) return null;
+  // The parsed href, so "/../" cannot climb out of the prefix.
   const url = new URL(href);
-  return url.protocol === "https:" && allowedHosts.includes(url.hostname) ? url.href : null;
+  return url.protocol === "https:" &&
+    provider.allowedHosts.includes(url.hostname) &&
+    url.href.startsWith(provider.documentUrlPrefix)
+    ? url.href
+    : null;
 }
 
 export function createCsafSource(provider: CsafProvider): Source {
@@ -103,7 +111,7 @@ export function createCsafSource(provider: CsafProvider): Source {
       for (const value of feed.feed.entry) {
         const entry = feedEntrySchema.safeParse(value);
         const updated = entry.success ? parseSourceDate(entry.data.updated) : null;
-        const url = entry.success ? documentUrl(entry.data.link, provider.allowedHosts) : null;
+        const url = entry.success ? documentUrl(entry.data.link, provider) : null;
         if (!entry.success || updated === null || url === null) {
           badEntries += 1;
           continue;
@@ -116,23 +124,15 @@ export function createCsafSource(provider: CsafProvider): Source {
       const { picked, newest } = pickChangedBatch(entries, (e) => e.updated, since, {
         max: MAX_CSAF_DOCUMENTS_PER_SYNC,
         includeSince: true,
+        now,
       });
       for (const entry of picked) {
-        const doc = await request.fetch(entry.url, {
-          headers: { accept: "application/json" },
-          acceptStatuses: [200, 404, 410],
-        });
-        if (doc.status !== 200) {
-          recordSkip({ kind: "skipped-record", key: entry.id, reason: "not-published" });
+        const doc = await fetchListedDocument(request, entry.url);
+        if (doc.kind === "skip") {
+          recordSkip({ kind: "skipped-record", key: entry.id, reason: doc.reason });
           continue;
         }
-        let json: unknown;
-        try {
-          json = doc.json();
-        } catch {
-          json = null;
-        }
-        const reading = readCsafDocument(json);
+        const reading = readCsafDocument(doc.json);
         if (reading.kind !== "records") {
           recordSkip({ kind: "skipped-record", key: entry.id, reason: reading.kind });
           continue;
@@ -165,6 +165,7 @@ export const siemensCsafSource = createCsafSource({
   providerMetadataUrl: "https://cert-portal.siemens.com/productcert/csaf/provider-metadata.json",
   feedUrl: "https://cert-portal.siemens.com/productcert/csaf/ssa-feed-tlp-white.json",
   allowedHosts: ["cert-portal.siemens.com"],
+  documentUrlPrefix: "https://cert-portal.siemens.com/productcert/csaf/",
   coverageCpeVendors: ["siemens"],
   attribution: {
     name: "Siemens ProductCERT",
@@ -193,6 +194,8 @@ export const cisaIcsCsafSource = createCsafSource({
   feedUrl:
     "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/cisa-csaf-ot-feed-tlp-white.json",
   allowedHosts: ["raw.githubusercontent.com"],
+  // raw.githubusercontent.com serves every public repository: only CISA's is trusted.
+  documentUrlPrefix: "https://raw.githubusercontent.com/cisagov/CSAF/",
   // CISA republishes many ICS vendors' advisories; which vendors it covers is not a fixed list,
   // so Coverage lists it for no Product rather than for every Product with a CPE.
   coverageCpeVendors: [],
