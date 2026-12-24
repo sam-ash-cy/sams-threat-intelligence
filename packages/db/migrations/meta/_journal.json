@@ -127,13 +127,6 @@
       "when": 1798125553161,
       "tag": "0017_admin_sessions",
       "breakpoints": true
-    },
-    {
-      "idx": 18,
-      "version": "7",
-      "when": 1798126129707,
-      "tag": "0018_admin_review_and_audit",
-      "breakpoints": true
     }
   ]
 }
