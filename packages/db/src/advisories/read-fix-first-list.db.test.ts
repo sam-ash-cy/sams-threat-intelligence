@@ -29,7 +29,7 @@ const SEEDS: Seed[] = [
   { id: "CVE-2026-0001", matches: { wordpress: "exact" }, cvss: 9.8 },
   { id: "CVE-2026-0002", matches: { wordpress: "exact" }, exploitedAt: new Date("2026-11-03") },
   { id: "CVE-2026-0003", matches: { wordpress: "name" }, ssvc: "active", epss: 0.02 },
-  { id: "CVE-2026-0004", matches: { wordpress: "exact" }, epss: 0.5, osvFixed: "6.4.3" },
+  { id: "CVE-2026-0004", matches: { wordpress: "exact" }, epss: 0.5 },
   { id: "CVE-2026-0005", matches: { wordpress: "exact" }, ssvc: "poc", cvss: 5 },
   { id: "CVE-2026-0006", matches: { wordpress: "exact" }, exploitLink: true, epss: 0.01 },
   {
@@ -60,6 +60,7 @@ const SEEDS: Seed[] = [
   // A possible Match beside an exact one ranks with the exact ones only.
   { id: "CVE-2026-0015", matches: { wordpress: "exact", php: "possible" }, cvss: 4 },
   { id: "CVE-2026-0016", matches: { php: "exact" }, cvss: 10 },
+  { id: "CVE-2026-0018", matches: { laravel: "exact" }, cvss: 10, osvFixed: "11.0.3" },
   // Matched to nothing in the Catalog: nothing to fix here, even when a filter passes it.
   { id: "CVE-2026-0017", matches: {}, exploitedAt: new Date("2026-12-01") },
 ];
@@ -108,8 +109,18 @@ beforeAll(async () => {
             : [
                 {
                   sourceId: "osv",
-                  identifier: { kind: "package", ecosystem: "Packagist", name: "x/y" },
+                  identifier: {
+                    kind: "package",
+                    ecosystem: "Packagist",
+                    name: "laravel/framework",
+                  },
                   versions: { ranges: [{ type: "ECOSYSTEM", events: [{ fixed: s.osvFixed }] }] },
+                },
+                // Another package's fix is not Laravel's.
+                {
+                  sourceId: "osv",
+                  identifier: { kind: "package", ecosystem: "npm", name: "left-pad" },
+                  versions: { ranges: [{ type: "ECOSYSTEM", events: [{ fixed: "9.9.9" }] }] },
                 },
               ],
       })
@@ -170,12 +181,12 @@ test("ranks over a Category's Products and over a Following list of Products and
   expect(following.possible.map((i) => i.id)).toEqual(["CVE-2026-0015"]);
 });
 
-test("names the version OSV says fixes it among the reasons", async () => {
-  const list = await readFixFirstList(db, { product: ["wordpress"], limit: 100 });
-  expect(list.items.find((i) => i.id === "CVE-2026-0004")?.reasons).toEqual([
-    "EPSS 0.5 (2026-12-19)",
-    "no CVSS score",
-    "Fixed in 6.4.3 (OSV)",
+test("names the version OSV says fixes the Product's package among the reasons", async () => {
+  const list = await readFixFirstList(db, { product: ["laravel"], limit: 100 });
+  expect(list.items.find((i) => i.id === "CVE-2026-0018")?.reasons).toEqual([
+    "no EPSS score",
+    "Unscored 10.0",
+    "Fixed in 11.0.3 (OSV)",
   ]);
 });
 

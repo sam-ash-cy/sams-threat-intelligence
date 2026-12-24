@@ -2,7 +2,9 @@ import type { ConditionalFetch } from "../conditional-fetch.ts";
 import { SourceFetchError } from "../source-fetch-error.ts";
 
 /** Every 4xx but 429, which the fetch retries and reports as rate-limited. */
-const REFUSED_STATUSES = Array.from({ length: 100 }, (_, i) => 400 + i).filter((s) => s !== 429);
+export const REFUSED_STATUSES = Array.from({ length: 100 }, (_, i) => 400 + i).filter(
+  (s) => s !== 429,
+);
 
 export type ListedDocument =
   /** `bytes` is the body exactly as sent, for a signature check. */

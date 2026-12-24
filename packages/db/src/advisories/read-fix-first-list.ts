@@ -9,12 +9,21 @@ import {
   type FixFirstSignals,
   fixFirstReasons,
   fixFirstTier,
+  type Identifier,
   type MatchTier,
+  matchKey,
   osvFixedVersions,
 } from "@sti/core";
 import { and, desc, eq, inArray, not, type SQL, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
-import { advisories, advisorySsvc, aliases, epssScores } from "../schema.ts";
+import {
+  advisories,
+  advisoryProducts,
+  advisorySsvc,
+  aliases,
+  epssScores,
+  identifiers,
+} from "../schema.ts";
 import { advisoryFilterCondition } from "./compile-advisory-filter.ts";
 import { matchedToCatalog, readCategoryFilter, readMatchedProducts } from "./read-advisory-list.ts";
 
@@ -117,10 +126,11 @@ async function rankAdvisories(
     .limit(limit);
 
   const ids = rows.map((r) => r.id);
-  const [productsByAdvisory, epssById, affectedById] = await Promise.all([
+  const [productsByAdvisory, epssById, affectedById, packagesById] = await Promise.all([
     readMatchedProducts(db, ids, chipTiers),
     readEpss(db, ids),
     readAffected(db, ids),
+    readMatchedPackages(db, ids, chipTiers),
   ]);
   return rows.map((row) => {
     const cvssScore = row.cvssScore === null ? null : Number(row.cvssScore);
@@ -135,7 +145,10 @@ async function rankAdvisories(
       cvssScore,
       cvssVector: row.cvssVector,
       publishedAt: row.publishedAt,
-      osvFixedVersions: osvFixedVersions(affectedById.get(row.id)),
+      osvFixedVersions: osvFixedVersions(
+        affectedById.get(row.id),
+        packagesById.get(row.id) ?? new Set(),
+      ),
     };
     const t = fixFirstTier(signals);
     return {
@@ -162,6 +175,30 @@ async function readAffected(db: Database, advisoryIds: number[]) {
     .from(advisories)
     .where(inArray(advisories.id, advisoryIds));
   return new Map(rows.map((r) => [r.id, r.affected]));
+}
+
+/** The `matchKey`s of the package Identifiers of each Advisory's Matched Products, at `tiers`. */
+async function readMatchedPackages(db: Database, advisoryIds: number[], tiers: MatchTier[]) {
+  const byId = new Map<number, Set<string>>();
+  if (advisoryIds.length === 0) return byId;
+  const rows = await db
+    .select({ advisoryId: advisoryProducts.advisoryId, data: identifiers.data })
+    .from(advisoryProducts)
+    .innerJoin(identifiers, eq(identifiers.productId, advisoryProducts.productId))
+    .where(
+      and(
+        inArray(advisoryProducts.advisoryId, advisoryIds),
+        inArray(advisoryProducts.tier, tiers),
+        eq(identifiers.kind, "package"),
+      ),
+    );
+  for (const { advisoryId, data } of rows) {
+    const keys = byId.get(advisoryId) ?? new Set<string>();
+    // `data` is stored without its kind, as `readCatalogMatchIndex` reads it.
+    keys.add(matchKey({ ...(data as object), kind: "package" } as Identifier));
+    byId.set(advisoryId, keys);
+  }
+  return byId;
 }
 
 /** Each Advisory's highest EPSS score and its day. */

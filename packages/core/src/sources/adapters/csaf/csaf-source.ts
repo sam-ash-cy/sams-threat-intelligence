@@ -2,8 +2,9 @@ import { z } from "zod";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { ConditionalFetch } from "../../conditional-fetch.ts";
 import type { Source, SourceAttribution, SyncCursor } from "../../source.ts";
+import { SourceFetchError } from "../../source-fetch-error.ts";
 import type { SourceTerms } from "../../source-terms.ts";
-import { fetchListedDocument } from "../fetch-listed-document.ts";
+import { fetchListedDocument, REFUSED_STATUSES } from "../fetch-listed-document.ts";
 import { pickChangedBatch } from "../pick-changed-batch.ts";
 import { readResponseShape } from "../read-response-shape.ts";
 import { parseSourceDate } from "../read-source-fields.ts";
@@ -33,7 +34,11 @@ import { readCsafDocument } from "./read-csaf-document.ts";
  * are recorded as skipped, and the Sync goes on. Each document must carry a
  * detached OpenPGP signature at its URL plus `.asc` (CSAF 2.0, 7.1.19) by one
  * of the provider's pinned keys; one without is skipped as `unsigned`, one
- * that does not verify as `bad-signature`.
+ * that does not verify as `bad-signature`. A skipped document comes back only
+ * when the provider updates it. But a Sync in which signatures were checked
+ * and none verified fails instead, without moving the cursor: the provider has
+ * most likely changed its key, and once the new key is pinned the next Sync
+ * reads those documents again.
  */
 
 export const CSAF_FIRST_SYNC_DAYS = 90;
@@ -92,10 +97,10 @@ function documentUrl(
     : null;
 }
 
-/** The document's detached signature, or null when it has none. */
+/** The document's detached signature, or null when it is missing or refused (any 4xx but 429). */
 async function fetchSignature(request: ConditionalFetch, documentUrl: string) {
   const response = await request.fetch(`${documentUrl}.asc`, {
-    acceptStatuses: [200, 403, 404, 410],
+    acceptStatuses: [200, ...REFUSED_STATUSES],
   });
   if (response.status !== 200) return null;
   const text = response.text();
@@ -149,6 +154,8 @@ export function createCsafSource(provider: CsafProvider): Source {
         includeSince: true,
         now,
       });
+      let verified = 0;
+      let badSignatures = 0;
       for (const entry of picked) {
         const doc = await fetchListedDocument(request, entry.url);
         if (doc.kind === "skip") {
@@ -161,9 +168,11 @@ export function createCsafSource(provider: CsafProvider): Source {
           continue;
         }
         if (!(await isSignedByProvider(doc.bytes, signature, keys))) {
+          badSignatures += 1;
           recordSkip({ kind: "skipped-record", key: entry.id, reason: "bad-signature" });
           continue;
         }
+        verified += 1;
         const reading = readCsafDocument(doc.json);
         if (reading.kind !== "records") {
           recordSkip({ kind: "skipped-record", key: entry.id, reason: reading.kind });
@@ -184,6 +193,11 @@ export function createCsafSource(provider: CsafProvider): Source {
           yield draft;
         }
       }
+      if (badSignatures > 0 && verified === 0)
+        throw new SourceFetchError(
+          "invalid-response",
+          `No CSAF document verified against the pinned keys (${badSignatures} failed): has the provider changed its key?`,
+        );
       if (picked.length > 0) note(`read ${picked.length} CSAF documents`);
       const next: SyncCursor = { updatedSince: newest.toISOString() };
       return next;

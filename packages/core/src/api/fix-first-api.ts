@@ -3,6 +3,9 @@ import { FIX_FIRST_METHOD, FIX_FIRST_TIER_LABELS } from "../ranking/rank-fix-fir
 import { advisorySummarySchema } from "./advisory-api.ts";
 import { commaList, slugSchema } from "./api-fields.ts";
 
+/** The most rows either list returns. */
+export const FIX_FIRST_MAX_LIMIT = 100;
+
 /**
  * `GET /api/fix-first`: the Advisories to fix first in one Category, some
  * Products or some Vendors (the Following list), ranked in tiers with their
@@ -16,7 +19,7 @@ export const fixFirstQuerySchema = z
     /** A Product of one of these Vendors; with `product`, either one counts (ADR-0060). */
     vendor: commaList(slugSchema, 200).optional(),
     /** How many of each list: 20 unless asked, never more than 100. */
-    limit: z.coerce.number().int().min(1).max(100).default(20),
+    limit: z.coerce.number().int().min(1).max(FIX_FIRST_MAX_LIMIT).default(20),
   })
   // Ranking the whole Catalog would read every Advisory: a scope is required.
   .refine((q) => q.category !== undefined || q.product !== undefined || q.vendor !== undefined, {

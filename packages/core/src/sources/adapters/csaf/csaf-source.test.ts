@@ -168,24 +168,48 @@ test("a future date in the feed does not move the cursor past now", async () => 
 
 test("skips a document with no signature, or one that is not the provider's over these bytes", async () => {
   const body = JSON.stringify(ssa);
+  const entry = feed.feed.entry[0];
+  const otherUrl = "https://cert-portal.siemens.com/productcert/csaf/ssa-000001.json";
+  // A second, well-signed document, so the Sync is not taken for a key change.
+  const twoDocs = {
+    feed: {
+      entry: [entry, { ...entry, id: "SSA-000001", link: [{ rel: "self", href: otherUrl }] }],
+    },
+  };
   for (const [signature, reason] of [
     [new Response("gone", { status: 404 }), "unsigned"],
+    [new Response("bad request", { status: 400 }), "unsigned"],
     [await signatureOf(`${body} `), "bad-signature"],
     [await signatureOf(body, otherKey), "bad-signature"],
     [new Response("not a signature"), "bad-signature"],
   ] as const) {
     const result = await syncSourceWithFakes(source, {
       routes: {
-        [FEED_URL]: jsonResponse(feed),
+        [FEED_URL]: jsonResponse(twoDocs),
         [DOC_URL]: jsonResponse(ssa),
         [SIG_URL]: signature,
+        [otherUrl]: jsonResponse(ssa),
+        [`${otherUrl}.asc`]: await signatureOf(body),
       },
       now: NOW,
     });
     expect(result.error).toBeUndefined();
-    expect(result.drafts).toEqual([]);
+    expect(result.drafts).toHaveLength(1);
     expect(result.skips).toEqual([{ kind: "skipped-record", key: "SSA-810379", reason }]);
   }
+});
+
+test("fails the Sync, keeping the cursor, when no signature verifies: the key has changed", async () => {
+  const result = await syncSourceWithFakes(source, {
+    routes: {
+      [FEED_URL]: jsonResponse(feed),
+      [DOC_URL]: jsonResponse(ssa),
+      [SIG_URL]: await signatureOf(JSON.stringify(ssa), otherKey),
+    },
+    now: NOW,
+  });
+  expect(String(result.error)).toContain("has the provider changed its key?");
+  expect(result.cursor).toBeUndefined();
 });
 
 test("CISA's pinned key verifies a real CISA ICS document, byte for byte", async () => {

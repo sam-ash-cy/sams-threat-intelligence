@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { matchKey } from "../matching/match-advisory-to-products.ts";
 import {
   compareFixFirst,
   epssForDisplay,
@@ -114,23 +115,35 @@ test("names every signal, and a missing EPSS or CVSS as missing, never zero", ()
   ]);
 });
 
-test("names the versions OSV says fix it, never a commit, and nothing when there is none", () => {
-  const osv = (ranges: unknown) => ({ sourceId: "osv", identifier: {}, versions: { ranges } });
+test("names the versions OSV says fix the Product's packages, never a commit or another package's", () => {
+  const laravel = { kind: "package", ecosystem: "Packagist", name: "laravel/framework" } as const;
+  const osv = (ranges: unknown, identifier: unknown = laravel) => ({
+    sourceId: "osv",
+    identifier,
+    versions: { ranges },
+  });
   const affected = [
     osv([
       { type: "ECOSYSTEM", events: [{ introduced: "0" }, { fixed: "8.3.4" }] },
       { type: "GIT", events: [{ introduced: "0" }, { fixed: "a1b2c3d" }] },
     ]),
     osv([{ type: "SEMVER", events: [{ introduced: "8.2.0" }, { fixed: "8.2.17" }] }]),
-    // Another package with the same fix, and NVD's own ranges, add nothing.
     osv([{ type: "ECOSYSTEM", events: [{ fixed: "8.3.4" }] }]),
-    { sourceId: "nvd", identifier: {}, versions: { versionEndExcluding: "9.0" } },
+    // Another package's fix, a distro's build, NVD's ranges and bad shapes add nothing.
+    osv([{ type: "ECOSYSTEM", events: [{ fixed: "2.1.0" }] }], { ...laravel, name: "other/pkg" }),
+    osv([{ type: "ECOSYSTEM", events: [{ fixed: "8.3.4-1+deb12u1" }] }], {
+      ...laravel,
+      ecosystem: "Debian",
+    }),
+    { sourceId: "nvd", identifier: laravel, versions: { versionEndExcluding: "9.0" } },
     osv(null),
     osv("not ranges"),
   ];
-  expect(osvFixedVersions(affected)).toEqual(["8.3.4", "8.2.17"]);
-  expect(osvFixedVersions([])).toEqual([]);
-  expect(osvFixedVersions({ not: "a list" })).toEqual([]);
+  const keys = new Set([matchKey({ ...laravel, name: "Laravel/Framework" })]);
+  expect(osvFixedVersions(affected, keys)).toEqual(["8.3.4", "8.2.17"]);
+  expect(osvFixedVersions(affected, new Set())).toEqual([]);
+  expect(osvFixedVersions([], keys)).toEqual([]);
+  expect(osvFixedVersions({ not: "a list" }, keys)).toEqual([]);
   expect(fixFirstReasons(signals({ osvFixedVersions: ["8.3.4", "8.2.17"] })).at(-1)).toBe(
     "Fixed in 8.3.4, 8.2.17 (OSV)",
   );

@@ -12,6 +12,8 @@ import {
   createProductFeedSource,
   encodePageCursor,
   endoflifeDateSource,
+  FIX_FIRST_MAX_LIMIT,
+  type FixFirstResponse,
   fixFirstQuerySchema,
   fixFirstResponseSchema,
   isSourceBehind,
@@ -55,6 +57,7 @@ import type { z } from "zod";
 import { readCatalogOverview } from "../read-catalog-overview.ts";
 import { apiErrorResponse, InvalidRequestError } from "./api-error-response.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per-ip.ts";
+import { shareRecentResults } from "./share-recent-results.ts";
 
 /**
  * The public, read-only API the website calls (ADR-0029). Every query and
@@ -108,11 +111,22 @@ export function createApiRoutes(
       : c.json(advisorySourceRecordsResponseSchema.encode(records));
   });
 
-  api.get("/fix-first", async (c) =>
-    c.json(
-      fixFirstResponseSchema.encode(await readFixFirstList(db, readQuery(c, fixFirstQuerySchema))),
-    ),
-  );
+  // Ranking a large Category reads every Advisory in it (about 2 s for 150,000), so each
+  // scope is read once a minute at the largest limit and shared; `limit` only cuts it.
+  const shareFixFirst = shareRecentResults<FixFirstResponse>(60_000, 1_000);
+  api.get("/fix-first", async (c) => {
+    const { limit, ...scope } = readQuery(c, fixFirstQuerySchema);
+    const list = await shareFixFirst(JSON.stringify(scope), () =>
+      readFixFirstList(db, { ...scope, limit: FIX_FIRST_MAX_LIMIT }),
+    );
+    return c.json(
+      fixFirstResponseSchema.encode({
+        ...list,
+        items: list.items.slice(0, limit),
+        possible: list.possible.slice(0, limit),
+      }),
+    );
+  });
 
   api.get("/bulletins", async (c) => {
     const attributionFor = await readAttributions(db);
