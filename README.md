@@ -201,7 +201,7 @@ packages/
       is-public-ip-address.ts         refuses private, loopback, link-local and metadata IP addresses
     src/sources/                    the Source interface and the fetch layer every adapter uses (ADR-0013, ADR-0023)
       source.ts                       Source, its cursor, attribution and key header; checkSourceDefinition
-      source-terms.ts                 SourceTerms: what each Source lets us store, show and reuse (ADR-0043); the feed default
+      source-terms.ts                 SourceTerms: what each Source lets us store, show and reuse (ADR-0043); the feed default; the news excerpt shown
       sources-covering-product.ts     which Sources can report on a Product, from each Source's `matchesOn` (ADR-0034)
       summarize-source-freshness.ts   current, partial, stale or unknown, from each Source's health and interval (ADR-0057)
       fetch-with-ssrf-guard.ts        fetches with SSRF checks on every redirect, a timeout and a size limit
@@ -232,8 +232,8 @@ packages/
       adapters/msrc/msrc-source.ts         MSRC's CVRF months: the update list, then only re-released months (ADR-0046, ADR-0062)
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/
-        product-feeds/                RSS/Atom feeds from the Catalog, stored as Bulletins (ADR-0012, ADR-0027)
-          product-feed-source.ts        one Source per Catalog feed: fetch, parse, one record per item
+        product-feeds/                RSS/Atom feeds from the Catalog, Products' and Categories', stored as Bulletins (ADR-0012, ADR-0027, ADR-0042)
+          product-feed-source.ts        one Source per Catalog feed: fetch, parse, one record per item; named and termed by the Catalog
           parse-feed-xml.ts             RSS 2.0, RSS 1.0 and Atom to plain-text items; refuses DOCTYPEs, caps sizes
           html-to-plain-text.ts         reduces feed HTML to plain text (no tags, scripts or styles)
           find-aliases-in-text.ts       the CVE, GHSA and PKSA IDs written in a post
@@ -282,13 +282,13 @@ packages/
     src/advisories/compile-advisory-filter.ts   the one place an Advisory filter becomes SQL, with bound values (ADR-0041)
     src/advisories/read-fix-first-list.ts       Fix this first, ranked in SQL by the same tiers (/api/fix-first)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
-    src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
+    src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category (its Products' and its own feeds'), by cursor page
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
     src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page with its counts, the Vendor list and page
     src/catalog/read-product-fixes.ts           a Product's Advisories with each Source's stated versions and Patch links (/api/products/:slug/fixes)
     src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
-    src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
+    src/sync/read-catalog-feeds.ts        every Catalog feed: the Product that lists it, or once for the Categories that own it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
     src/cli/                        the `db:migrate`, `catalog:load`, `catalog:export` and `catalog:gaps` commands

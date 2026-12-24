@@ -27,11 +27,18 @@ describe("findCategoryTreeProblems (ADR-0039)", () => {
 });
 
 describe("categoryHasContent (ADR-0039)", () => {
-  const empty = { filter: null, description: null, links: [] };
+  const empty = { filter: null, description: null, links: [], feeds: [] };
   const link = { label: "NIST", url: "https://www.nist.gov/" };
 
-  test("a Product, a filter, or text with a link is content", () => {
+  test("a Product, a filter, a feed, or text with a link is content", () => {
     expect(categoryHasContent(empty, 1)).toBe(true);
+    const feed = {
+      url: "https://www.cisa.gov/news.xml",
+      publisher: "CISA",
+      publisherKind: "official" as const,
+      terms: null,
+    };
+    expect(categoryHasContent({ ...empty, feeds: [feed] }, 0)).toBe(true);
     expect(categoryHasContent({ ...empty, filter: { cwe: [89] } }, 0)).toBe(true);
     expect(categoryHasContent({ ...empty, description: "About", links: [link] }, 0)).toBe(true);
   });

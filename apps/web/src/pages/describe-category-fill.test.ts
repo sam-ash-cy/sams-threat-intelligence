@@ -19,3 +19,21 @@ test("a filter Category's fill gives its rule and count", () => {
     "Advisories that pass a saved filter. This Category has no filter yet.",
   );
 });
+
+test("a feed Category's fill names its feeds' publishers (ADR-0042)", () => {
+  const feed = (url: string, publisher: string) => ({
+    url,
+    publisher,
+    publisherKind: "official" as const,
+  });
+  const fed = (feeds: ReturnType<typeof feed>[]) =>
+    describeCategoryFill({ kind: "feed", feeds } as Parameters<typeof describeCategoryFill>[0]);
+  expect(
+    fed([
+      feed("https://www.cisa.gov/news.xml", "CISA"),
+      feed("https://www.cisa.gov/cybersecurity-advisories/alerts.xml", "CISA"),
+      feed("https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml", "NCSC"),
+    ]),
+  ).toBe("Bulletins from 3 feeds: CISA, NCSC.");
+  expect(fed([])).toBe("Bulletins from its own news feeds. It has none yet.");
+});

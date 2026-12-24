@@ -50,6 +50,7 @@ function printSummary(file: string, kind: string, summary: LoadSummary): void {
   console.log(
     `  Identifiers +${summary.identifiers.added} -${summary.identifiers.removed}, ` +
       `feeds +${summary.feeds.added} -${summary.feeds.removed}, ` +
+      `Category feeds +${summary.categoryFeeds.added} -${summary.categoryFeeds.removed}, ` +
       `category links +${summary.links.added} -${summary.links.removed}`,
   );
   if (summary.productsFoundByIdentifiers > 0) {

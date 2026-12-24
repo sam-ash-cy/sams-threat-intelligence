@@ -3,7 +3,10 @@
 # Additional categories. Load it with `bun run catalog:seed-taxonomy`.
 #
 # Every entry is seeded inactive: `active` is left out, so a Category shows once it
-# has content (ADR-0039). Feeds come with ADR-0042 (step 12). Level 3, the requested
+# has content (ADR-0039). Category feeds (ADR-0042) are official sources whose terms
+# were read (ADR-0043): CISA (US government work) and the UK NCSC (Open Government
+# Licence v3.0). CERT/CC and Microsoft's MSRC feed are left out: their terms need
+# permission for commercial use. Level 3, the requested
 # items, is not seeded yet, except the weakness, exploitation and severity items that
 # a filter fills (ADR-0041, roadmap step 7): they are active from the first load.
 # A concept is one entry; one asked for under two sections has two parents.
@@ -13,6 +16,35 @@ categories:
     slug: cybersecurity-news
     kind: feed
     section: true
+    feeds:
+      - url: https://www.cisa.gov/news.xml
+        publisher: CISA
+        publisher-kind: official
+        terms: &cisa-terms
+          terms-url: https://www.cisa.gov/notification
+          credit: Alerts, advisories and news from CISA, the US Cybersecurity and Infrastructure Security Agency. CISA does not endorse this site.
+          store: full
+          display: excerpt
+          redistribute: allowed
+          commercial: allowed
+          logos: not-allowed
+          reviewed-at: "2026-12-24"
+          review: reviewed
+          caveats: US government work, TLP:CLEAR unless marked otherwise. The DHS seal and CISA logo may not be used, and nothing may imply CISA's endorsement.
+      - url: https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml
+        publisher: NCSC
+        publisher-kind: official
+        terms:
+          terms-url: https://www.ncsc.gov.uk/section/about-this-website/terms-and-conditions
+          credit: News, alerts and reports from the UK National Cyber Security Centre. Contains public sector information licensed under the Open Government Licence v3.0.
+          store: full
+          display: excerpt
+          redistribute: allowed
+          commercial: allowed
+          logos: not-allowed
+          reviewed-at: "2026-12-24"
+          review: reviewed
+          caveats: Crown copyright under the Open Government Licence v3.0, which requires this acknowledgement and a link to the licence. Third-party material, images and NCSC logos are not covered.
   - name: Technology News
     slug: technology-news
     kind: feed
@@ -142,11 +174,25 @@ categories:
     slug: cyber-threat-intelligence
     kind: feed
     parents: [{ name: Threat Intelligence, position: 1 }]
+    feeds:
+      - url: https://www.cisa.gov/cybersecurity-advisories/alerts.xml
+        publisher: CISA
+        publisher-kind: official
+        terms: *cisa-terms
+      - url: https://www.cisa.gov/cybersecurity-advisories/cybersecurity-advisories.xml
+        publisher: CISA
+        publisher-kind: official
+        terms: *cisa-terms
   # Group 4
   - name: Malware & Malicious Software
     slug: malware-malicious-software
     kind: feed
     parents: [{ name: Malware Intelligence, position: 1 }]
+    feeds:
+      - url: https://www.cisa.gov/cybersecurity-advisories/analysis-reports.xml
+        publisher: CISA
+        publisher-kind: official
+        terms: *cisa-terms
   # Group 6
   - name: Software Intelligence & Applications
     slug: software-intelligence-applications
@@ -247,6 +293,15 @@ categories:
     slug: critical-infrastructure-national-security
     kind: feed
     parents: [{ name: Critical Infrastructure, position: 1 }]
+    feeds:
+      - url: https://www.cisa.gov/cybersecurity-advisories/ics-advisories.xml
+        publisher: CISA
+        publisher-kind: official
+        terms: *cisa-terms
+      - url: https://www.cisa.gov/cybersecurity-advisories/ics-medical-advisories.xml
+        publisher: CISA
+        publisher-kind: official
+        terms: *cisa-terms
   # Group 25
   - name: Technology News & Industry Intelligence
     slug: technology-news-industry-intelligence

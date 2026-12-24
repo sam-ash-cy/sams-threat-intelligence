@@ -1,28 +1,37 @@
+import type { CatalogFeedTerms } from "../../../domain/catalog.ts";
 import { checkPublicHttpsUrl } from "../../../security/check-public-url.ts";
 import type { Source } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
-import { defaultFeedTerms } from "../../source-terms.ts";
+import { defaultFeedTerms, type SourceTerms } from "../../source-terms.ts";
 import { type FeedBulletinPayload, feedBulletinPayloadSchema } from "./feed-bulletin-payload.ts";
 import { findAliasesInText } from "./find-aliases-in-text.ts";
+import { truncateText } from "./html-to-plain-text.ts";
 import { FeedParseError, parseFeedXml, stableHash } from "./parse-feed-xml.ts";
 
 /**
  * The feed Route (ADR-0006, ADR-0012): one generic adapter, and one Source per
- * RSS or Atom feed listed in the Catalog (`product_feeds`). Each feed is its
+ * RSS or Atom feed listed in the Catalog (`product_feeds`, `category_feeds`). Each feed is its
  * own Source so it has its own health, its own ETag / Last-Modified (one URL
  * per Source, ADR-0023) and its own one-host allow-list: a feed may only
  * redirect within its own host, and never to a private address.
  *
  * Each item becomes a Source Record whose payload is the Bulletin in plain
  * text (`FeedBulletinPayload`); the runner turns those into Bulletins for the
- * Product that lists the feed.
+ * Product that lists the feed, or with no Product for a Category's feed (ADR-0042).
  */
 
 export interface CatalogFeed {
-  /** The Product whose Catalog entry lists this feed. */
-  readonly productSlug: string;
+  /** The Product whose Catalog entry lists this feed; null for a feed Categories own (ADR-0042). */
+  readonly productSlug: string | null;
   readonly url: string;
+  /** Our own name for who publishes it; left out, the feed is named after its host. */
+  readonly publisher?: string | null;
+  /** Left out, the conservative default: title and link only (ADR-0043). */
+  readonly terms?: CatalogFeedTerms | null;
 }
+
+/** A news item keeps the feed's own summary, cut to this; never the article (ADR-0042). */
+export const MAX_NEWS_SUMMARY_LENGTH = 500;
 
 /** Feeds are small; a bigger response is refused rather than parsed. */
 export const MAX_FEED_RESPONSE_BYTES = 5 * 1024 * 1024;
@@ -56,6 +65,13 @@ function checkFeedUrl(feed: CatalogFeed): URL {
   return check.url;
 }
 
+/** The terms the Catalog recorded for the feed, else the conservative default. */
+function sourceTermsOf(feed: CatalogFeed, host: string): SourceTerms {
+  if (feed.terms === undefined || feed.terms === null) return defaultFeedTerms(host);
+  const { termsUrl: _termsUrl, ...terms } = feed.terms;
+  return terms;
+}
+
 export function createProductFeedSource(feed: CatalogFeed): Source {
   const url = checkFeedUrl(feed);
   const host = url.hostname.toLowerCase().replace(/\.$/, "");
@@ -69,11 +85,11 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
     maxResponseBytes: MAX_FEED_RESPONSE_BYTES,
     attribution: {
       // Our own words, never the feed's title (ADR-0014).
-      name: `${host} feed`,
+      name: feed.publisher ?? `${host} feed`,
       homepage: `https://${host}/`,
-      termsUrl: `https://${host}/`,
+      termsUrl: feed.terms?.termsUrl ?? `https://${host}/`,
     },
-    terms: defaultFeedTerms(host),
+    terms: sourceTermsOf(feed, host),
     async *sync({ request }) {
       const response = await request.fetch(url.href, {
         conditional: true,
@@ -107,7 +123,10 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
           feedUrl: url.href,
           title: item.title || item.url || "Untitled post",
           url: item.url,
-          summary: item.summary,
+          summary:
+            feed.productSlug === null
+              ? truncateText(item.summary, MAX_NEWS_SUMMARY_LENGTH)
+              : item.summary,
           publishedAt: item.publishedAt?.toISOString() ?? null,
           aliases: findAliasesInText(`${item.title}\n${item.summary}`),
         });

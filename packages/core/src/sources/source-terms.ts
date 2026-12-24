@@ -1,3 +1,5 @@
+import { truncateText } from "./adapters/product-feeds/html-to-plain-text.ts";
+
 /**
  * What each Source's terms let us store, show and reuse (ADR-0043). Written in
  * our own code, never taken from Source data. Unknown is not permission: a
@@ -52,4 +54,20 @@ export function defaultFeedTerms(host: string): SourceTerms {
     caveats:
       "Terms not yet read. Show the title and a link only. A feed that answers is not permission to republish it.",
   };
+}
+
+/** The longest excerpt of a news item shown, when its feed's terms allow one (ADR-0042). */
+export const MAX_NEWS_EXCERPT_LENGTH = 280;
+
+/**
+ * The part of a feed item's summary a Visitor may see: none unless the terms
+ * were read and allow more than a link (ADR-0042, ADR-0043).
+ */
+export function shownNewsExcerpt(
+  summary: string,
+  terms: Pick<SourceTerms, "display" | "review"> | undefined,
+): string {
+  if (terms === undefined || terms.review !== "reviewed" || terms.display === "link-only")
+    return "";
+  return truncateText(summary, MAX_NEWS_EXCERPT_LENGTH);
 }
