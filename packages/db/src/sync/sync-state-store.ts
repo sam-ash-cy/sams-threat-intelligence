@@ -153,6 +153,8 @@ export async function recordSyncNeedsKey(db: Database, sourceId: string, now: Da
     .set({
       status: "needs-key",
       lastAttemptAt: now,
+      // Not failing: a later failure starts a new run of failures.
+      failingSince: null,
       lastError: "Skipped: this Source needs an API key, and none is set",
       updatedAt: now,
     })

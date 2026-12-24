@@ -1,5 +1,6 @@
 import type { MatchDecision } from "@sti/core";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { lockRebuild } from "../advisories/mark-records-pending.ts";
 import type { WantedMatch } from "../advisories/save-matches.ts";
 import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
@@ -42,7 +43,7 @@ export async function readPossibleMatches(db: Database, limit = 200): Promise<Po
 
 /**
  * Confirms or rejects one possible Match, with its audit entry, in one
- * transaction. Returns false, changing nothing, when there is no such
+ * transaction under the rebuild lock. Returns false, changing nothing, when there is no such
  * possible Match (already decided, or gone after a rebuild).
  */
 export async function decidePossibleMatch(
@@ -55,6 +56,8 @@ export async function decidePossibleMatch(
   },
 ): Promise<boolean> {
   return db.transaction(async (tx) => {
+    // A rebuild batch reads the decisions, then writes Matches: never decide in between.
+    await lockRebuild(tx);
     const [match] = await tx
       .select({ advisoryId: advisoryProducts.advisoryId, productId: advisoryProducts.productId })
       .from(advisoryProducts)

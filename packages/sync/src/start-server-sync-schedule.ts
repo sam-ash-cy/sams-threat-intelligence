@@ -77,11 +77,10 @@ export async function startServerSyncSchedule(db: Database, env: Env): Promise<S
     },
     async stop() {
       stopping.abort();
-      await schedule?.stop();
-      // Bounded like the schedule's stop: an aborted Sync ends at its next request.
+      // One 5 s wait for both, inside Docker's 10 s grace; the schedule bounds its own.
       let timer: ReturnType<typeof setTimeout> | undefined;
       await Promise.race([
-        Promise.allSettled([...running]),
+        Promise.allSettled([schedule?.stop(), ...running]),
         new Promise((resolve) => {
           timer = setTimeout(resolve, 5_000);
         }),

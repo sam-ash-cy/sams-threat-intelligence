@@ -79,6 +79,18 @@ export function addAdminReviewRoutes(
       c.header("Retry-After", String(Math.ceil(SYNC_NOW_GAP_MS / 1000)));
       return apiErrorResponse(c, 429, "rate-limited");
     }
+    // Reserve the slot before any await, so presses sent together cannot all pass.
+    lastStartBySource.set(id, now);
+    pressesBySession.set(session, { hour, count: count + 1 });
+    for (const [key, value] of pressesBySession) {
+      if (value.hour !== hour) pressesBySession.delete(key);
+    }
+    const release = () => {
+      if (last === undefined) lastStartBySource.delete(id);
+      else lastStartBySource.set(id, last);
+      const mine = pressesBySession.get(session);
+      if (mine?.hour === hour) mine.count -= 1;
+    };
 
     const health = (await readSourceHealth(db, new Date(now))).find((s) => s.sourceId === id);
     const audit = (result: string) =>
@@ -90,16 +102,14 @@ export function addAdminReviewRoutes(
         after: { result },
       });
     if (health?.syncing === true) {
+      release();
       await audit("already-running");
       return c.json(adminSyncStartSchema.encode({ result: "already-running" }));
     }
     const started = await syncs?.syncSourceNow(id);
-    if (started === undefined) return apiErrorResponse(c, 404, "not-found");
-
-    lastStartBySource.set(id, now);
-    pressesBySession.set(session, { hour, count: count + 1 });
-    for (const [key, value] of pressesBySession) {
-      if (value.hour !== hour) pressesBySession.delete(key);
+    if (started === undefined) {
+      release();
+      return apiErrorResponse(c, 404, "not-found");
     }
     const auditId = await audit("started");
     // The outcome, once known: only the runner's result word, never upstream text (ADR-0022).

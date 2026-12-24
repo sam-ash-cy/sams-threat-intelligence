@@ -181,6 +181,17 @@ test("Sync now starts at once, logs the outcome later, and is rate-limited", asy
   expect(await (await admin("/sources/osv/sync", null)).json()).toEqual({ result: "started" });
 });
 
+test("presses sent together start one Sync of a Source", async () => {
+  await registerSource(db, { id: "osv", route: "aggregator" });
+  const admin = await signIn();
+  const answers = await Promise.all([
+    admin("/sources/osv/sync", null),
+    admin("/sources/osv/sync", null),
+  ]);
+  expect(answers.map((r) => r.status).sort()).toEqual([200, 429]);
+  expect(started).toEqual(["osv"]);
+});
+
 test("Sync now caps the presses of one session", async () => {
   const admin = await signIn();
   for (let i = 0; i < SYNC_NOW_PER_SESSION_PER_HOUR; i += 1) {

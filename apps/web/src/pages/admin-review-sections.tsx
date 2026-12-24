@@ -140,7 +140,7 @@ function SourceHealthList({ csrfToken }: { csrfToken: string }) {
                   <div className="font-medium">{s.id}</div>
                   <div className="flex flex-wrap gap-x-3 text-text-secondary">
                     <SourceStatus status={s.status} />
-                    {s.failingSince && (
+                    {s.status === "failing" && s.failingSince && (
                       <span>
                         failing since <RelativeTime iso={s.failingSince.toISOString()} />
                       </span>

@@ -10,6 +10,7 @@ import {
   extendSyncLease,
   readSyncState,
   recordSyncFailure,
+  recordSyncNeedsKey,
   recordSyncSuccess,
   registerSource,
 } from "./sync-state-store.ts";
@@ -111,6 +112,12 @@ test("a failure keeps the cursor and last success, and releases the lease", asyn
     now: at(60),
   });
   expect((await readSourceHealth(db, at(60)))[0]?.failingSince).toBeNull();
+
+  // Needing a key is not failing: it ends the run of failures too.
+  await acquireSyncLease(db, "osv", "e", at(70), 1_000);
+  await recordSyncFailure(db, { sourceId: "osv", token: "e", error: "x", now: at(80) });
+  await recordSyncNeedsKey(db, "osv", at(90));
+  expect((await readSourceHealth(db, at(90)))[0]?.failingSince).toBeNull();
 });
 
 test("reads each Catalog Identifier once, as an Identifier", async () => {
