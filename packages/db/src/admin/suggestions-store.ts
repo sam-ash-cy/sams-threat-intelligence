@@ -18,11 +18,13 @@ export const MAX_WAITING_SUGGESTIONS = 500;
 export type SaveSuggestionResult =
   | { result: "received" }
   | { result: "already-tracked"; productSlug: string }
-  | { result: "queue-full" };
+  | { result: "queue-full" }
+  | { result: "unknown-product" };
 
 /**
  * Queues a Suggestion. A new Product whose name or slug is already in the
- * Catalog is not queued: the answer links to it instead (ADR-0016).
+ * Catalog is not queued: the answer links to it instead (ADR-0016). Any
+ * other kind must name a tracked Product's slug.
  */
 export async function saveSuggestion(
   db: Database,
@@ -41,20 +43,30 @@ export async function saveSuggestion(
       )
       .limit(1);
     if (tracked !== undefined) return { result: "already-tracked", productSlug: tracked.slug };
+  } else {
+    const [tracked] = await db
+      .select({ slug: products.slug })
+      .from(products)
+      .where(eq(products.slug, suggestion.productSlug ?? ""));
+    if (tracked === undefined) return { result: "unknown-product" };
   }
-  const [waiting] = await db
-    .select({ n: count() })
-    .from(suggestions)
-    .where(isNull(suggestions.decision));
-  if ((waiting?.n ?? 0) >= MAX_WAITING_SUGGESTIONS) return { result: "queue-full" };
-  await db.insert(suggestions).values({
-    kind: suggestion.kind,
-    productName: suggestion.productName,
-    productSlug: suggestion.kind === "product" ? null : (suggestion.productSlug ?? null),
-    details: suggestion.details,
-    suggestedAt: now,
+  return db.transaction(async (tx) => {
+    // One save at a time, so requests sent together cannot all pass the cap.
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('suggestions'))`);
+    const [waiting] = await tx
+      .select({ n: count() })
+      .from(suggestions)
+      .where(isNull(suggestions.decision));
+    if ((waiting?.n ?? 0) >= MAX_WAITING_SUGGESTIONS) return { result: "queue-full" } as const;
+    await tx.insert(suggestions).values({
+      kind: suggestion.kind,
+      productName: suggestion.productName,
+      productSlug: suggestion.kind === "product" ? null : (suggestion.productSlug ?? null),
+      details: suggestion.details,
+      suggestedAt: now,
+    });
+    return { result: "received" } as const;
   });
-  return { result: "received" };
 }
 
 /** The Suggestions waiting for the Admin, oldest first. */

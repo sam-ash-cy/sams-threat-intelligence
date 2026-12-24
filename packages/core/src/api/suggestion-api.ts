@@ -16,14 +16,14 @@ export const SUGGESTION_DECISIONS = ["accepted", "rejected"] as const;
 /** Most characters of free text a Suggestion keeps (ADR-0022: size-limited). */
 export const MAX_SUGGESTION_DETAILS = 2_000;
 
-/** Trimmed text of 1 to `max` characters with no control characters. */
+/** Trimmed text of 1 to `max` characters, with no control or invisible format characters (bidi overrides, zero-width). */
 const plainText = (max: number) =>
   z
     .string()
     .trim()
     .min(1)
     .max(max)
-    .regex(/^\P{Cc}*$/u, "must have no control characters");
+    .regex(/^[^\p{Cc}\p{Cf}]*$/u, "must have no control or invisible characters");
 
 /**
  * `POST /api/suggestions`. `productSlug` names the tracked Product an
@@ -39,8 +39,8 @@ export const suggestionRequestSchema = z
       .string()
       .trim()
       .max(MAX_SUGGESTION_DETAILS)
-      // Tabs and newlines are fine in free text; other control characters are not.
-      .regex(/^(?:[\t\n]|\P{Cc})*$/u, "must have no control characters")
+      // Tabs and newlines are fine in free text; other control and format characters are not.
+      .regex(/^(?:[\t\n]|[^\p{Cc}\p{Cf}])*$/u, "must have no control or invisible characters")
       .default(""),
     website: z.string().max(200).default(""),
   })

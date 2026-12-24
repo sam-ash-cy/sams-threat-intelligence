@@ -97,10 +97,16 @@ test("a tracked Product is linked, a filled spam trap keeps nothing, bad input i
   expect(((await missingProduct.json()) as { error: { fields: string[] } }).error.fields).toEqual([
     "productSlug",
   ]);
+  const unknown = await suggest({ kind: "correction", productName: "x", productSlug: "missing" });
+  expect(((await unknown.json()) as { error: { fields: string[] } }).error.fields).toEqual([
+    "productSlug",
+  ]);
   for (const bad of [
     { kind: "product", productName: "" },
     { kind: "product", productName: "x".repeat(101) },
     { kind: "product", productName: "a\u0000b" },
+    { kind: "product", productName: "nginx\u202Etpircs" },
+    { kind: "product", productName: "ok", details: "zero\u200Bwidth" },
     { kind: "product", productName: "ok", details: "x".repeat(2001) },
     { kind: "product", productName: "ok", email: "a@example.com" },
     { kind: "other", productName: "ok" },

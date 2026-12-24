@@ -44,6 +44,9 @@ export function createSuggestionRoutes(db: Database, rateLimit: RateLimitSetting
     // Only a bot fills the hidden field: answer as if received, keep nothing.
     if (website !== "") return c.json(suggestionResponseSchema.encode({ result: "received" }));
     const saved = await saveSuggestion(db, suggestion, new Date(clock()));
+    if (saved.result === "unknown-product") {
+      return apiErrorResponse(c, 400, "invalid-request", ["productSlug"]);
+    }
     if (saved.result === "queue-full") {
       c.header("Retry-After", "3600");
       return apiErrorResponse(c, 429, "rate-limited");

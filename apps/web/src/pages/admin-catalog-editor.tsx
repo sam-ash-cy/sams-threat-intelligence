@@ -25,23 +25,31 @@ type Kind = "products" | "categories";
  * text blank and type a new entry to add one. Delete removes the entry named
  * by kind and slug; a Category with child Categories or Products is refused.
  * An accepted Suggestion's `draft` opens its Product, or a new one's YAML.
+ * `onUnsavedChange` says whether the text differs from what was last opened or saved.
  */
 export function AdminCatalogEditor({
   csrfToken,
   draft,
+  onUnsavedChange,
 }: {
   csrfToken: string;
   draft?: CatalogDraft | undefined;
+  onUnsavedChange?: (unsaved: boolean) => void;
 }) {
   const client = useQueryClient();
   const [kind, setKind] = useState<Kind>("products");
   const [slug, setSlug] = useState(draft !== undefined && "slug" in draft ? draft.slug : "");
   const [yaml, setYaml] = useState(draft !== undefined && "yaml" in draft ? draft.yaml : "");
+  const [kept, setKept] = useState(yaml);
+  useEffect(() => onUnsavedChange?.(yaml !== kept), [yaml, kept, onUnsavedChange]);
   const [preview, setPreview] = useState<AdminCatalogPreviewResponse | null>(null);
 
   const open = useMutation({
     mutationFn: () => readCatalogEntryYaml(kind, slug.trim()),
-    onSuccess: (text) => setYaml(text),
+    onSuccess: (text) => {
+      setYaml(text);
+      setKept(text);
+    },
   });
   // An accepted Suggestion for a tracked Product opens it at once; the parent remounts per draft.
   const openDraft = draft !== undefined && "slug" in draft;
@@ -50,7 +58,8 @@ export function AdminCatalogEditor({
     if (openDraft) open.mutate();
   }, []);
   const save = useMutation({
-    mutationFn: () => saveCatalogEdit(csrfToken, yaml),
+    mutationFn: (text: string) => saveCatalogEdit(csrfToken, text),
+    onSuccess: (_, saved) => setKept(saved),
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),
   });
   const remove = useMutation({
@@ -93,6 +102,12 @@ export function AdminCatalogEditor({
   return (
     <PageSection title="Catalog editor">
       <Card className="space-y-3">
+        {draft !== undefined && (
+          <div className="space-y-1">
+            <span className="block font-medium">Accepted Suggestion</span>
+            <p className="whitespace-pre-wrap break-words text-text-secondary">{draft.note}</p>
+          </div>
+        )}
         <form onSubmit={submitOpen} className="flex flex-wrap items-end gap-3" aria-label="Open">
           <label className="space-y-1">
             <span className="block font-medium">Kind</span>
@@ -163,7 +178,7 @@ export function AdminCatalogEditor({
         <Button
           loading={save.isPending}
           disabled={yaml.trim() === ""}
-          onClick={() => save.mutate()}
+          onClick={() => save.mutate(yaml)}
         >
           Save
         </Button>

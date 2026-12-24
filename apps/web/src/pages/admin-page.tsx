@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, useCallback, useRef, useState } from "react";
 import { readAdminSession, signInAsAdmin, signOutAdmin } from "../api/admin-session-requests.ts";
 import { ApiRequestError, isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { Button } from "../ui/button.tsx";
@@ -86,6 +86,13 @@ function AdminArea({ csrfToken }: { csrfToken: string }) {
   // Each accepted Suggestion remounts the editor with its draft.
   const [draft, setDraft] = useState<{ n: number; draft: CatalogDraft } | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
+  const editorUnsaved = useRef(false);
+  const keepUnsaved = useCallback((unsaved: boolean) => {
+    editorUnsaved.current = unsaved;
+  }, []);
+  const mayReplaceEditor = () =>
+    !editorUnsaved.current ||
+    window.confirm("Replace the unsaved text in the Catalog editor with this Suggestion?");
   const openInEditor = (next: CatalogDraft) => {
     setDraft((d) => ({ n: (d?.n ?? 0) + 1, draft: next }));
     editorRef.current?.scrollIntoView?.();
@@ -114,11 +121,20 @@ function AdminArea({ csrfToken }: { csrfToken: string }) {
           </p>
         )}
       </PageHeader>
-      <SuggestionQueue csrfToken={csrfToken} onAccepted={openInEditor} />
+      <SuggestionQueue
+        csrfToken={csrfToken}
+        onAccepted={openInEditor}
+        mayReplaceEditor={mayReplaceEditor}
+      />
       <AdminReviewSections csrfToken={csrfToken} />
       <AdminThreatSections csrfToken={csrfToken} />
       <div ref={editorRef}>
-        <AdminCatalogEditor key={draft?.n ?? 0} csrfToken={csrfToken} draft={draft?.draft} />
+        <AdminCatalogEditor
+          key={draft?.n ?? 0}
+          csrfToken={csrfToken}
+          draft={draft?.draft}
+          onUnsavedChange={keepUnsaved}
+        />
       </div>
     </div>
   );

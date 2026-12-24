@@ -390,12 +390,31 @@ test("the Admin accepts Suggestions into the Catalog editor and rejects one", as
     ),
   );
 
-  fireEvent.click(acceptTracked as HTMLElement);
-  await waitFor(() =>
+  // The editor shows the accepted Suggestion's own words, as plain text.
+  const note = 'New Product: Acme "Router"\n<b>not html</b>';
+  expect(app.getByText((_, el) => el?.tagName === "P" && el.textContent === note)).toBeTruthy();
+
+  // Unsaved editor text is replaced only once the Admin says so.
+  typeInto(app.getByLabelText("Catalog YAML"), "products: []\n");
+  const confirm = window.confirm;
+  try {
+    window.confirm = () => false;
+    inits.length = 0;
+    fireEvent.click(acceptTracked as HTMLElement);
+    expect(inits.filter((r) => r.init?.method === "POST")).toEqual([]);
     expect((app.getByLabelText("Catalog YAML") as HTMLTextAreaElement).value).toBe(
-      "products:\n  - name: nginx\n",
-    ),
-  );
+      "products: []\n",
+    );
+    window.confirm = () => true;
+    fireEvent.click(acceptTracked as HTMLElement);
+    await waitFor(() =>
+      expect((app.getByLabelText("Catalog YAML") as HTMLTextAreaElement).value).toBe(
+        "products:\n  - name: nginx\n",
+      ),
+    );
+  } finally {
+    window.confirm = confirm;
+  }
   expect((app.getByLabelText("Slug") as HTMLInputElement).value).toBe("nginx");
 
   inits.length = 0;

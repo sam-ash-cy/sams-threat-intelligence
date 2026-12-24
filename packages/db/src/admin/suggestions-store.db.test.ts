@@ -65,6 +65,12 @@ test("a new Product already tracked by name or slug is linked, not queued", asyn
   expect(await readWaitingSuggestions(db)).toEqual([]);
 });
 
+test("an Identifier, feed or correction must name a tracked Product", async () => {
+  const feed = { kind: "feed", productName: "x", productSlug: "missing", details: "" } as const;
+  expect(await saveSuggestion(db, feed, NOW)).toEqual({ result: "unknown-product" });
+  expect(await readWaitingSuggestions(db)).toEqual([]);
+});
+
 test("a full queue refuses new Suggestions", async () => {
   await db.insert(schema.suggestions).values(
     Array.from({ length: MAX_WAITING_SUGGESTIONS }, (_, i) => ({
@@ -73,5 +79,7 @@ test("a full queue refuses new Suggestions", async () => {
       details: "",
     })),
   );
-  expect(await saveSuggestion(db, NEW_PRODUCT, NOW)).toEqual({ result: "queue-full" });
+  // Sent together, none passes the cap.
+  const answers = await Promise.all([1, 2, 3].map(() => saveSuggestion(db, NEW_PRODUCT, NOW)));
+  expect(answers).toEqual(Array(3).fill({ result: "queue-full" }));
 });

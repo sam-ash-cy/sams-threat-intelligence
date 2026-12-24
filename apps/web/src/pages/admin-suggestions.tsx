@@ -17,15 +17,20 @@ const KIND_LABELS: Record<SuggestionKind, string> = {
   correction: "Correction",
 };
 
-/** What the Catalog editor opens with: a tracked Product's slug, or a new entry's YAML. */
-export type CatalogDraft = { slug: string } | { yaml: string };
+/**
+ * What the Catalog editor opens with: a tracked Product's slug, or a new
+ * entry's YAML, plus the Suggestion itself as plain text to work from.
+ */
+export type CatalogDraft = ({ slug: string } | { yaml: string }) & { note: string };
 
 type Suggestion = AdminSuggestionList["items"][number];
 
 /** A new Product's starting YAML; the name is JSON-quoted, which YAML reads as-is. */
 export function draftFor(s: Suggestion): CatalogDraft {
-  if (s.productSlug !== null) return { slug: s.productSlug };
+  const note = `${KIND_LABELS[s.kind]}: ${s.productName}${s.details === "" ? "" : `\n${s.details}`}`;
+  if (s.productSlug !== null) return { slug: s.productSlug, note };
   return {
+    note,
     yaml: `products:\n  - name: ${JSON.stringify(s.productName)}\n    categories: []\n    identifiers: []\n`,
   };
 }
@@ -39,9 +44,12 @@ export function draftFor(s: Suggestion): CatalogDraft {
 export function SuggestionQueue({
   csrfToken,
   onAccepted,
+  mayReplaceEditor,
 }: {
   csrfToken: string;
   onAccepted: (draft: CatalogDraft) => void;
+  /** False when the Admin keeps unsaved Catalog editor text instead. */
+  mayReplaceEditor: () => boolean;
 }) {
   const client = useQueryClient();
   const suggestions = useQuery({ queryKey: SUGGESTIONS_KEY, queryFn: readWaitingSuggestions });
@@ -91,7 +99,7 @@ export function SuggestionQueue({
                   </div>
                   <Button
                     loading={decide.isPending && decide.variables?.s.id === s.id}
-                    onClick={() => decide.mutate({ s, decision: "accepted" })}
+                    onClick={() => mayReplaceEditor() && decide.mutate({ s, decision: "accepted" })}
                   >
                     Accept and edit
                   </Button>
