@@ -9,10 +9,20 @@ export const IDENTIFIER_KINDS = [
   "wordpress-theme",
   "github-repo",
   "cve-name",
+  "endoflife-date",
   "keyword",
 ] as const;
 
 export type IdentifierKind = (typeof IDENTIFIER_KINDS)[number];
+
+/**
+ * Whether a Product with this Identifier still needs its keywords to find
+ * Advisories (ADR-0005): `endoflife-date` names it for lifecycle data only
+ * (ADR-0045), so it does not switch keyword matching off.
+ */
+export function replacesKeywords(kind: string): boolean {
+  return kind !== "keyword" && kind !== "endoflife-date";
+}
 
 /** The Match tier an Identifier kind produces (ADR-0005). */
 export type MatchTier = "exact" | "name" | "possible";
@@ -26,6 +36,7 @@ export type Identifier =
   | { readonly kind: "wordpress-theme"; readonly slug: string }
   | { readonly kind: "github-repo"; readonly repo: string }
   | { readonly kind: "cve-name"; readonly vendor: string; readonly product: string }
+  | { readonly kind: "endoflife-date"; readonly product: string }
   | { readonly kind: "keyword"; readonly keyword: string };
 
 export function matchTierFor(kind: IdentifierKind): MatchTier {
@@ -35,6 +46,7 @@ export function matchTierFor(kind: IdentifierKind): MatchTier {
     case "wordpress-plugin":
     case "wordpress-theme":
     case "github-repo":
+    case "endoflife-date":
       return "exact";
     case "cve-name":
       return "name";
@@ -74,6 +86,8 @@ export function identifierKey(identifier: Identifier): string {
       return identifier.repo.toLowerCase();
     case "cve-name":
       return `${normaliseName(identifier.vendor)}/${normaliseName(identifier.product)}`;
+    case "endoflife-date":
+      return identifier.product.toLowerCase();
     case "keyword":
       return normaliseName(identifier.keyword);
   }

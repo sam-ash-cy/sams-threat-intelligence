@@ -41,6 +41,23 @@ describe("sourcesCoveringProduct", () => {
     expect(ids(covering)).toEqual([["nvd", ['keyword "x"']]]);
   });
 
+  test("an endoflife-date name finds no Advisories, so keywords still count (ADR-0045)", () => {
+    const covering = sourcesCoveringProduct(
+      {
+        identifiers: [
+          { kind: "keyword", label: 'keyword "x"' },
+          { kind: "endoflife-date", label: "endoflife-date x" },
+        ],
+        feeds: [],
+      },
+      [...sources, { id: "endoflife-date", matchesOn: ["endoflife-date"] as const }],
+    );
+    expect(ids(covering)).toEqual([
+      ["nvd", ['keyword "x"']],
+      ["endoflife-date", ["endoflife-date x"]],
+    ]);
+  });
+
   test("a Product with no Identifiers or feeds has no covering Source", () => {
     expect(sourcesCoveringProduct({ identifiers: [], feeds: [] }, sources)).toEqual([]);
   });

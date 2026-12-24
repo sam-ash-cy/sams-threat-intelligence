@@ -43,6 +43,7 @@ export * from "./sources/adapters/cisa-kev/cisa-kev-source.ts";
 export * from "./sources/adapters/cve-list/cve-list-advisory-draft-reader.ts";
 export * from "./sources/adapters/cve-list/cve-list-source.ts";
 export * from "./sources/adapters/cwe-capec/cwe-capec-source.ts";
+export * from "./sources/adapters/endoflife-date/endoflife-date-source.ts";
 export * from "./sources/adapters/epss/epss-source.ts";
 export * from "./sources/adapters/github-advisories/github-advisories-advisory-draft-reader.ts";
 export * from "./sources/adapters/github-advisories/github-advisories-source.ts";

@@ -2,6 +2,7 @@ import type { Catalog, Identifier } from "@sti/core";
 import {
   categoryHasContent,
   describeIdentifier,
+  ENDOFLIFE_DATE_SOURCE_ID,
   findCategoryTreeProblems,
   identifierKey,
   MAX_CATEGORY_DEPTH,
@@ -22,6 +23,7 @@ import {
   vendorNames,
   vendors,
 } from "../schema.ts";
+import { storeLifecyclesFromRecords } from "../sync/store-lifecycles-from-records.ts";
 
 /**
  * Writes a Catalog into the database (ADR-0004). Idempotent: loading the same
@@ -688,6 +690,15 @@ async function writeVendors(
 }
 
 export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
+  const summary = await importCatalog(db, file);
+  // Lifecycles follow their Identifier at once, not at the next daily Sync (ADR-0045).
+  if (summary.identifiers.added + summary.identifiers.removed > 0) {
+    await storeLifecyclesFromRecords(db, ENDOFLIFE_DATE_SOURCE_ID);
+  }
+  return summary;
+}
+
+function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
   return db.transaction(async (tx) => {
     // First, before any row lock: a rebuild batch running now finishes, and
     // none starts until this Catalog is committed (ADR-0035).

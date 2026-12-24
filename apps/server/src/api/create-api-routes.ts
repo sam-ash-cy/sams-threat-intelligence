@@ -11,6 +11,7 @@ import {
   categoryPageResponseSchema,
   createProductFeedSource,
   encodePageCursor,
+  endoflifeDateSource,
   fixFirstQuerySchema,
   fixFirstResponseSchema,
   isSourceBehind,
@@ -48,7 +49,7 @@ import {
   readWeeklyStats,
   searchCatalogAndAdvisories,
 } from "@sti/db";
-import { readSourcesToRun, registeredSources } from "@sti/sync";
+import { readSourcesToRun, registeredAdvisoryDraftReaders, registeredSources } from "@sti/sync";
 import { type Context, Hono } from "hono";
 import type { z } from "zod";
 import { readCatalogOverview } from "../read-catalog-overview.ts";
@@ -165,7 +166,10 @@ export function createApiRoutes(
         lastError: h?.lastError ?? null,
       };
     });
-    return c.json(productPageResponseSchema.encode({ ...page, coverage }));
+    const { name, homepage, notice = null } = endoflifeDateSource.attribution;
+    const lifecycleSource =
+      page.lifecycle.length === 0 && page.releases.length === 0 ? null : { name, homepage, notice };
+    return c.json(productPageResponseSchema.encode({ ...page, coverage, lifecycleSource }));
   });
 
   api.get("/vendors", async (c) => {
@@ -207,11 +211,13 @@ export function createApiRoutes(
       return source.syncIntervalMinutes ?? syncIntervalMinutes;
     };
     const now = new Date();
+    const advisorySources = new Set(registeredAdvisoryDraftReaders().map((r) => r.sourceId));
     const items = health.map(({ sourceId, ...h }) => {
       const attribution = sourceFor(sourceId)?.attribution;
       return {
         id: sourceId,
         ...h,
+        reportsAdvisories: advisorySources.has(sourceId),
         attribution: attribution === undefined ? null : attributionResponse(attribution),
         terms: termsFor(sourceId) ?? null,
         syncIntervalMinutes: intervalFor(sourceId),
