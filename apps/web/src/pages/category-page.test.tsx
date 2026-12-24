@@ -56,6 +56,22 @@ describe("Categories", () => {
     );
   });
 
+  test("a filter Category says its rule and count and lists the Advisories it passes", async () => {
+    const app = renderAppAt("/categories/sql-injection", {
+      ...api,
+      "/api/categories/sql-injection": categoryWire({
+        slug: "sql-injection",
+        name: "SQL Injection",
+        kind: "advisory-filter",
+        filterRule: "CWE-89",
+        advisoryCount: 12,
+      }),
+    });
+    await app.findByText("CVE-2026-00001");
+    expect(app.getByText("12 Advisories from every Source with CWE-89.")).toBeTruthy();
+    expect(app.requests).toContain("/api/advisories?category=sql-injection");
+  });
+
   test("the Bulletins tab lists the Category's Bulletins, linking to the post", async () => {
     const app = renderAppAt("/categories/cms?tab=bulletins", api);
     const row = (await app.findByText("PHP 8.5.1 released")).closest("a");

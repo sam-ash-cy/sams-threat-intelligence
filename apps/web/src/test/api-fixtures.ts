@@ -85,6 +85,8 @@ export const categoryWire = (
     related: [],
     links: [],
     products: [],
+    filterRule: null,
+    advisoryCount: null,
     ...category,
   });
 
@@ -157,7 +159,14 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
     },
     knownRansomwareUse: true,
     cvssVector: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
-    weaknesses: [{ cweId: "CWE-787", sources: ["cve-list", "nvd"], fromCisaAdp: true }],
+    weaknesses: [
+      {
+        cweId: "CWE-787",
+        name: "Out-of-bounds Write",
+        sources: ["cve-list", "nvd"],
+        fromCisaAdp: true,
+      },
+    ],
     ssvc: {
       exploitation: "active",
       automatable: true,

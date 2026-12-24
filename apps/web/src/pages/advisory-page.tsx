@@ -271,7 +271,8 @@ function EnrichmentCard({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                       href={`https://cwe.mitre.org/data/definitions/${w.cweId.slice(4)}.html`}
                     >
                       {w.cweId}
-                    </ExternalLink>{" "}
+                    </ExternalLink>
+                    {w.name !== null && ` ${w.name}`}{" "}
                     <span className="text-text-secondary text-xs">
                       from{" "}
                       {[...w.sources, ...(w.fromCisaAdp ? ["CISA Vulnrichment"] : [])].join(", ")}

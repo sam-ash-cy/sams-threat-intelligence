@@ -58,7 +58,7 @@ describe("Advisory page", () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", api);
     const card = (await app.findByRole("heading", { name: "Weaknesses and exploitation" }))
       .parentElement as HTMLElement;
-    expect(card.textContent).toContain("from cve-list, nvd, CISA Vulnrichment");
+    expect(card.textContent).toContain("Out-of-bounds Write from cve-list, nvd, CISA Vulnrichment");
     expect(
       app.getByRole("link", { name: "CWE-787 (opens in a new tab)" }).getAttribute("href"),
     ).toBe("https://cwe.mitre.org/data/definitions/787.html");

@@ -1,4 +1,5 @@
 import {
+  type AdvisoryFilter,
   type AdvisoryListQuery,
   type AdvisorySummary,
   type CvssVersion,
@@ -19,6 +20,7 @@ import {
   sourceRecords,
   vendors,
 } from "../schema.ts";
+import { advisoryFilterCondition } from "./compile-advisory-filter.ts";
 
 /**
  * The latest Advisories matched to the Catalog, newest published first,
@@ -31,14 +33,25 @@ export async function readAdvisoryList(
 ): Promise<{ items: AdvisorySummary[]; next: PageCursor | null }> {
   const tiers: MatchTier[] =
     query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
-  const conditions: (SQL | undefined)[] = [
-    matchedToCatalog(db, {
-      tiers,
-      product: query.product,
-      vendor: query.vendor,
-      category: query.category,
-    }),
-  ];
+  // An advisory-filter Category is its filter, over every Advisory, not only
+  // those Matched to the Catalog (ADR-0041); Product or Vendor still narrow it.
+  const filter = query.category === undefined ? null : await readCategoryFilter(db, query.category);
+  const conditions: (SQL | undefined)[] =
+    filter === null
+      ? [
+          matchedToCatalog(db, {
+            tiers,
+            product: query.product,
+            vendor: query.vendor,
+            category: query.category,
+          }),
+        ]
+      : [
+          advisoryFilterCondition(db, filter),
+          query.product === undefined && query.vendor === undefined
+            ? undefined
+            : matchedToCatalog(db, { tiers, product: query.product, vendor: query.vendor }),
+        ];
   if (query.severity !== undefined) conditions.push(inArray(advisories.severity, query.severity));
   if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
   if (query.exploited === false) conditions.push(sql`${advisories.exploitedAt} IS NULL`);
@@ -178,6 +191,18 @@ export function productIdsChosen(
     .select({ id: products.id })
     .from(products)
     .where(or(...either));
+}
+
+/** The saved filter of an advisory-filter Category, or null for any other Category (ADR-0041). */
+export async function readCategoryFilter(
+  db: Database,
+  slug: string,
+): Promise<AdvisoryFilter | null> {
+  const [row] = await db
+    .select({ filter: categories.filter })
+    .from(categories)
+    .where(and(eq(categories.slug, slug), eq(categories.kind, "advisory-filter")));
+  return row?.filter ?? null;
 }
 
 /** The IDs of the Products in a Category, as a subquery. */

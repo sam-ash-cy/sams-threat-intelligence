@@ -385,6 +385,21 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
     ]);
   });
 
+  test("a filter is closed: an unknown field or a bad value is refused (ADR-0041)", () => {
+    expect(
+      problems({
+        categories: [
+          { name: "A", kind: "advisory-filter", filter: { sql: "1=1" } },
+          { name: "B", kind: "advisory-filter", filter: { cwe: ["89"] } },
+        ],
+      }),
+    ).toEqual([
+      'categories[0] "A" > filter: Unrecognized key: "sql"',
+      'categories[0] "A" > filter: needs at least one clause',
+      'categories[1] "B" > filter > cwe[0]: Invalid input: expected number, received string',
+    ]);
+  });
+
   test("links must be https and icons from the allow-list", () => {
     expect(
       problems({

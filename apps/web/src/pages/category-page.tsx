@@ -18,7 +18,8 @@ const route = getRouteApi("/categories/$slug");
 /**
  * `/categories/:slug`: what the Category is and how it is filled, then by kind
  * (ADR-0039): a products Category shows its Products as chips (one click
- * filters the list to it) and everything for those Products (ADR-0016). Links,
+ * filters the list to it) and everything for those Products (ADR-0016); an
+ * advisory-filter Category lists the Advisories its filter passes. Links,
  * child and related Categories follow, for any kind.
  */
 export function CategoryPage() {
@@ -59,8 +60,12 @@ function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
       {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them (ADR-0039). */}
       {c.description !== null && <p className="max-w-prose">{c.description}</p>}
       <p className="text-text-secondary">{describeCategoryFill(c)}</p>
-      {(c.kind === "products" || c.products.length > 0) && (
-        <ProductsOfCategory slug={slug} name={c.name} products={c.products} />
+      {c.kind === "advisory-filter" && c.filterRule !== null ? (
+        <AdvisoriesOfFilter slug={slug} name={c.name} />
+      ) : (
+        (c.kind === "products" || c.products.length > 0) && (
+          <ProductsOfCategory slug={slug} name={c.name} products={c.products} />
+        )
       )}
       {c.links.length > 0 && (
         <section className="space-y-2">
@@ -105,6 +110,21 @@ function CategoryLinks({
         ))}
       </ul>
     </section>
+  );
+}
+
+/** An advisory-filter Category's Advisories, newest first, with the shared filters on top (ADR-0041). */
+function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
+  const { tab: _tab, ...filters } = route.useSearch();
+  const navigate = route.useNavigate();
+  return (
+    <FilteredAdvisoryList
+      filters={filters}
+      showCategory={false}
+      onChange={(next) => navigate({ search: next })}
+      params={advisoryListParams({ ...filters, category: slug })}
+      empty={`No Advisories in ${name} match these filters.`}
+    />
   );
 }
 
