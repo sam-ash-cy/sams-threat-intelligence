@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import {
   type FollowScope,
   scopeParams,
@@ -27,11 +28,14 @@ export function AdvisoryFeedView({
   tab = "advisories",
   onFiltersChange,
   following,
+  overview,
 }: {
   filters: AdvisoryFilters;
   tab?: string | undefined;
   onFiltersChange: (next: AdvisoryFilters) => void;
   following?: FollowScope;
+  /** Sections between the stat tiles and the list: Latest's overview (ADR-0059). */
+  overview?: ReactNode;
 }) {
   const params = advisoryListParams(filters, following ?? {});
   const bulletinParams = new URLSearchParams({ limit: "10" });
@@ -55,6 +59,7 @@ export function AdvisoryFeedView({
     <div className="space-y-4">
       <PartialNotice parts={parts} />
       <StatTiles scope={following} />
+      {overview}
       <div className="flex flex-wrap items-center gap-3">
         <nav
           aria-label="Everything or Following"

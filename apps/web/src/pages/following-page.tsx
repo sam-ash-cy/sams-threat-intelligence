@@ -1,6 +1,11 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { scopeParams, useProductList, useVendorList } from "../api/api-queries.ts";
+import {
+  MAX_PRODUCTS_PER_REQUEST,
+  scopeParams,
+  useProductList,
+  useVendorList,
+} from "../api/api-queries.ts";
 import {
   exportFollowing,
   type FollowKind,
@@ -17,8 +22,6 @@ import { EmptyState, ErrorState } from "../ui/page-states.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 const route = getRouteApi("/following");
-/** The API takes at most 200 Products in one list request (ADR-0029). */
-const MAX_PRODUCTS = 200;
 
 /** The top of the Following list's ranking: a short list above the feed (ADR-0047). */
 const fixFirstParams = (products: readonly string[], vendors: readonly string[]) => {
@@ -36,7 +39,7 @@ export function FollowingPage() {
   const navigate = route.useNavigate();
   const followed = useFollowed();
   const slugs = followed.products;
-  const firstSlugs = slugs.slice(0, MAX_PRODUCTS);
+  const firstSlugs = slugs.slice(0, MAX_PRODUCTS_PER_REQUEST);
   const names = useProductList(firstSlugs);
   const vendors = useVendorList(followed.vendors);
   const nameOf = new Map(names.data?.items.map((p) => [p.slug, p.name]));
@@ -139,8 +142,10 @@ export function FollowingPage() {
           />
         </PageSection>
       )}
-      {slugs.length > MAX_PRODUCTS && (
-        <p role="status">Showing Advisories for the first {MAX_PRODUCTS} followed Products.</p>
+      {slugs.length > MAX_PRODUCTS_PER_REQUEST && (
+        <p role="status">
+          Showing Advisories for the first {MAX_PRODUCTS_PER_REQUEST} followed Products.
+        </p>
       )}
       {total === 0 ? (
         <EmptyState>

@@ -39,6 +39,7 @@ import {
 } from "@sti/core";
 import {
   attributionResponse,
+  countAdvisories,
   type Database,
   readAdvisoryList,
   readAdvisoryPage,
@@ -148,9 +149,14 @@ export function createApiRoutes(
     );
   });
 
-  api.get("/categories", async (c) =>
-    c.json(categoryListResponseSchema.encode(await readCategoryList(db))),
-  );
+  // The header menu reads this on every page, so a section's Advisory count is made once a minute.
+  const shareCount = shareRecentResults<number>(60_000, 100);
+  api.get("/categories", async (c) => {
+    const list = await readCategoryList(db, (filter) =>
+      shareCount(JSON.stringify(filter), () => countAdvisories(db, filter)),
+    );
+    return c.json(categoryListResponseSchema.encode(list));
+  });
 
   api.get("/categories/:slug", async (c) => {
     const page = await readCategoryPage(db, readParam(c, "slug", slugSchema));

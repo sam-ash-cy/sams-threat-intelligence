@@ -139,10 +139,26 @@ describe("Categories", () => {
     }),
   };
 
+  test("a section with no Products of its own shows its Categories, not empty tabs", async () => {
+    const app = renderAppAt("/categories/software", {
+      ...api,
+      "/api/categories/software": categoryWire({
+        slug: "software",
+        name: "Software",
+        children: [{ slug: "cms", name: "CMS", kind: "products" }],
+      }),
+    });
+    await app.findByText("Grouped into the Categories below.");
+    expect(app.getByRole("list", { name: "In this Category" })).toBeTruthy();
+    expect(app.queryByRole("navigation", { name: "Sections" })).toBeNull();
+    expect(app.requests.some((r) => r.startsWith("/api/advisories"))).toBe(false);
+  });
+
   test("with sections, the index and menu show only sections, each with its children (ADR-0040)", async () => {
     const app = renderAppAt("/categories", tree);
     const card = (await app.findByRole("heading", { name: "Standards" })).closest("li");
     expect(card?.textContent).toContain("Directory");
+    expect(card?.textContent).toContain("1 Category");
     expect(app.getByRole("link", { name: "NIST CSF" }).getAttribute("href")).toBe(
       "/categories/nist-csf",
     );

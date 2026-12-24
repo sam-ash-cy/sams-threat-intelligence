@@ -17,7 +17,7 @@ import { pageCursorSchema } from "./page-cursor.ts";
 /**
  * The Catalog routes (ADR-0029):
  *
- *   GET /api/categories          every active Category with its kind, parents and Product count
+ *   GET /api/categories          every active Category with its kind, parents, text and counts
  *   GET /api/categories/:slug    one active Category with its Products, children, text and links
  *   GET /api/products?slug=      some Products by slug, with their names (ADR-0032)
  *   GET /api/products/:slug      one Product: its Vendor, Categories, Identifiers, feeds, lifecycle, stats and Coverage
@@ -40,7 +40,19 @@ const categoryIconSchema = z.enum(CATEGORY_ICONS).nullable();
 export const categoryListResponseSchema = z.object({
   items: z.array(
     categoryLinkSchema.extend({
+      /** Its own Products. */
       productCount: z.number().int(),
+      /** Distinct Products in it and in the Categories under it. */
+      totalProductCount: z.number().int(),
+      /**
+       * Advisories passing a top-level advisory-filter Category's filter; null for any
+       * other Category, so the list stays cheap.
+       */
+      advisoryCount: z.number().int().nullable(),
+      /** How many official links it has. */
+      linkCount: z.number().int(),
+      /** Plain text, shown escaped. */
+      description: z.string().nullable(),
       kind: categoryKindSchema,
       /** Its parents, each with this Category's position among that parent's children. */
       parents: z.array(z.object({ slug: z.string(), position: z.number().int() })),

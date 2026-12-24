@@ -1,17 +1,20 @@
 import type { CategoryPageResponse } from "@sti/core";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { useCategory } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { CategoryLinks } from "../ui/category-links.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
+import { PageHeader } from "../ui/page-header.tsx";
+import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { CategoryIcon } from "./category-icon.tsx";
-import { describeCategoryFill } from "./describe-category-fill.ts";
+import { describeCategoryFill, isOnlyAGroup } from "./describe-category-fill.ts";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/categories/$slug");
@@ -40,8 +43,18 @@ export function CategoryPage() {
 }
 
 function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
-  const { slug } = c;
   const [parent] = c.parents;
+  const links = c.links.length > 0 && (
+    <PageSection title="Official links">
+      <ul className="space-y-1">
+        {c.links.map((link) => (
+          <li key={link.url}>
+            <ExternalLink href={link.url}>{link.label}</ExternalLink>
+          </li>
+        ))}
+      </ul>
+    </PageSection>
+  );
   return (
     <div className="space-y-4">
       <Breadcrumbs
@@ -54,64 +67,43 @@ function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
           { label: c.name },
         ]}
       />
-      <h1 className="flex items-center gap-2 font-semibold text-2xl">
-        <CategoryIcon name={c.icon} size={22} />
-        {c.name}
-      </h1>
-      {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them (ADR-0039). */}
-      {c.description !== null && <p className="max-w-prose">{c.description}</p>}
-      <p className="text-text-secondary">{describeCategoryFill(c)}</p>
-      {c.kind === "advisory-filter" && c.filterRule !== null ? (
-        <AdvisoriesOfFilter slug={slug} name={c.name} />
-      ) : (
-        (c.kind === "products" || c.products.length > 0) && (
-          <ProductsOfCategory slug={slug} name={c.name} products={c.products} />
-        )
+      <PageHeader
+        title={
+          <span className="flex items-center gap-2">
+            <CategoryIcon name={c.icon} size={22} />
+            {c.name}
+          </span>
+        }
+      >
+        {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them (ADR-0039). */}
+        {c.description !== null && <p className="max-w-prose">{c.description}</p>}
+        <p className="text-text-secondary">{describeCategoryFill(c)}</p>
+      </PageHeader>
+      {/* A directory is its text and links first; its related Products follow (ADR-0059). */}
+      {c.kind === "directory" && links}
+      {!isOnlyAGroup(c) && <CategoryMainList category={c} />}
+      {c.kind !== "directory" && links}
+      {c.children.length > 0 && (
+        <PageSection title="In this Category">
+          <CategoryLinks label="In this Category" categories={c.children} />
+        </PageSection>
       )}
-      {c.links.length > 0 && (
-        <section className="space-y-2">
-          <h2 className="font-medium">Official links</h2>
-          <ul className="space-y-1">
-            {c.links.map((link) => (
-              <li key={link.url}>
-                <ExternalLink href={link.url}>{link.label}</ExternalLink>
-              </li>
-            ))}
-          </ul>
-        </section>
+      {c.related.length > 0 && (
+        <PageSection title="Related">
+          <CategoryLinks label="Related" categories={c.related} />
+        </PageSection>
       )}
-      <CategoryLinks title="In this Category" categories={c.children} />
-      <CategoryLinks title="Related" categories={c.related} />
     </div>
   );
 }
 
-function CategoryLinks({
-  title,
-  categories,
-}: {
-  title: string;
-  categories: readonly { slug: string; name: string }[];
-}) {
-  if (categories.length === 0) return null;
-  return (
-    <section className="space-y-2">
-      <h2 className="font-medium">{title}</h2>
-      <ul className="flex flex-wrap gap-2">
-        {categories.map((c) => (
-          <li key={c.slug}>
-            <Link
-              to="/categories/$slug"
-              params={{ slug: c.slug }}
-              className="inline-flex min-h-target items-center rounded-control border border-hairline px-2 text-xs hover:border-border"
-            >
-              {c.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+/** What comes first, by kind (ADR-0039). */
+function CategoryMainList({ category: c }: { category: CategoryPageResponse }) {
+  if (c.kind === "advisory-filter" && c.filterRule !== null) {
+    return <AdvisoriesOfFilter slug={c.slug} name={c.name} />;
+  }
+  if (c.kind !== "products" && c.products.length === 0) return null;
+  return <ProductsOfCategory slug={c.slug} name={c.name} products={c.products} />;
 }
 
 /**
