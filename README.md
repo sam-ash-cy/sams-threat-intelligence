@@ -88,8 +88,8 @@ apps/
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api: a one-minute window per client IP, in memory
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
     src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login, session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
-    src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches, and undoing a decision), Sources with failing-since and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
-    src/admin/add-admin-catalog-routes.ts  Admin-only Catalog editor: one Product or Category as catalog YAML, saved by the catalog:load importer, and a filter preview count (ADR-0051)
+    src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches and undoing a decision, merge conflicts, skips, zero-day labels), Sources with failing-since, terms and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
+    src/admin/add-admin-catalog-routes.ts  Admin-only Catalog editor: one Product or Category as catalog YAML, saved by the catalog:load importer, a filter preview count, and delete (ADR-0051)
     src/admin/check-admin-password.ts the password against ADMIN_PASSWORD_HASH (argon2id); refuses all, as slowly, when none is set
     src/admin/lock-out-failed-logins.ts  locks a client out of the login after five wrong passwords in 15 minutes, in memory
     src/admin/print-admin-password-hash.ts  `bun run admin:hash-password`: reads the password from stdin, prints the escaped .env line
@@ -112,8 +112,10 @@ apps/
     src/pages/latest-page.tsx       / : the overview, then the latest Advisories with filters
     src/pages/latest-overview.tsx   Latest's search, featured sections, Fix this first and the Breaking strip (ADR-0059, ADR-0042)
     src/pages/admin-page.tsx        /admin: the Admin sign-in, then the Admin area
-    src/pages/admin-review-sections.tsx  the Admin area's review queue, decided Matches with Undo, Sources with "Sync now", and audit log
-    src/pages/admin-catalog-editor.tsx  the Admin area's Catalog editor: open a Product or Category as YAML, live filter count, save with the importer's problems shown
+    src/pages/admin-review-sections.tsx  the Admin area's review queue, decided Matches with Undo, Sources with "Sync now" and their terms review, and audit log
+    src/pages/admin-zero-day-labels.tsx  the Admin area's zero-day labels: set one with its https proof, list and remove them
+    src/pages/admin-merge-conflicts-and-skips.tsx  the review queue's read-only lists: merge conflicts and what Syncs skipped
+    src/pages/admin-catalog-editor.tsx  the Admin area's Catalog editor: open a Product or Category as YAML, live filter count, save with the importer's problems shown, delete
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
     src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
@@ -196,8 +198,8 @@ packages/
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
-      admin-review-api.ts             the Admin review queue, match decision, Sources, "Sync now" answer and audit log
-      admin-catalog-api.ts            the Catalog editor's entry YAML, edit body (64 KiB at most), save and filter-preview answers
+      admin-review-api.ts             the Admin review queue (Matches, merge conflicts, skips, zero-day labels), Sources with terms, "Sync now" answer and audit log
+      admin-catalog-api.ts            the Catalog editor's entry YAML, edit body (64 KiB at most), save, filter-preview and delete answers
       admin-session-api.ts            the Admin login body, the session answer with its CSRF token, the CSRF header name
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
@@ -287,7 +289,9 @@ packages/
     src/admin/admin-audit-store.ts    the Admin audit log (admin_audit): record a write, add its outcome, read the latest
     src/admin/match-decisions-store.ts  the review queue's possible Matches, the Admin's decisions on them (match_decisions) and undoing one, and the matcher applying them
     src/admin/admin-session-store.ts  Admin sessions by the hash of their ID: save, use while live (idle and absolute expiry), delete
-    src/admin/catalog-editor-store.ts  the Catalog editor: one entry as catalog YAML, a save through loadCatalog with its audit row, the filter preview count
+    src/admin/catalog-editor-store.ts  the Catalog editor: one entry as catalog YAML, a save through loadCatalog with its audit row, the filter preview count, deleting an entry (a Category only once empty)
+    src/admin/zero-day-labels-store.ts  zero-day labels (zero_day_labels) by display ID: set with proof, remove, read; each write audited
+    src/admin/read-merge-conflicts-and-skips.ts  the review queue's merge conflicts and every Source's skips, read-only
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
     src/catalog/read-catalog-files-in-load-order.ts  every file in catalog/, each after the files it needs

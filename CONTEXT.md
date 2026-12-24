@@ -118,6 +118,10 @@ _Avoid_: Threat, actor database
 Describes an Advisory listed in CISA's Known Exploited Vulnerabilities catalog.
 _Avoid_: Active, critical, zero-day
 
+**Zero-day label**:
+"Exploited before a fix": set by the Admin on an Advisory, only with a link to a vendor or CISA statement saying so, and shown on its Advisory page (ADR-0047). Never set automatically.
+_Avoid_: Zero-day on its own for news or unlabelled Advisories
+
 ### People
 
 **Admin**:

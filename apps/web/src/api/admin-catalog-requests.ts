@@ -1,6 +1,8 @@
 import {
+  type AdminCatalogDeleteResponse,
   type AdminCatalogPreviewResponse,
   type AdminCatalogSaveResponse,
+  adminCatalogDeleteResponseSchema,
   adminCatalogEntrySchema,
   adminCatalogPreviewResponseSchema,
   adminCatalogSaveResponseSchema,
@@ -39,4 +41,16 @@ export async function previewCatalogFilters(
     body: { yaml },
   });
   return adminCatalogPreviewResponseSchema.parse(await response.json());
+}
+
+export async function deleteCatalogEntry(
+  csrfToken: string,
+  kind: "products" | "categories",
+  slug: string,
+): Promise<AdminCatalogDeleteResponse> {
+  const response = await sendAdminRequest(
+    `/api/admin/catalog/${kind}/${encodeURIComponent(slug)}`,
+    { method: "DELETE", csrfToken },
+  );
+  return adminCatalogDeleteResponseSchema.parse(await response.json());
 }

@@ -111,6 +111,16 @@ test("the Admin confirms a possible Match and starts a Sync, each with the CSRF 
           lastError: "osv.dev answered 503",
           failingSince: "2026-12-19T11:00:00.000Z",
           syncing: false,
+          terms: {
+            credit: "OSV",
+            store: "full",
+            display: "full",
+            redistribute: "allowed",
+            commercial: "allowed",
+            reviewedAt: "2026-12-20",
+            review: "needs-review",
+            caveats: "",
+          },
         },
       ],
     },
@@ -120,6 +130,8 @@ test("the Admin confirms a possible Match and starts a Sync, each with the CSRF 
   const inits = recordInits();
   expect(await app.findByText("osv.dev answered 503")).toBeTruthy();
   expect(app.getByText(/failing since/)).toBeTruthy();
+  expect(app.getByText("Terms need a review: osv.")).toBeTruthy();
+  expect(app.getByText(/terms needs-review, read 2026-12-20/)).toBeTruthy();
   expect(app.getByText("No Admin changes yet.")).toBeTruthy();
 
   fireEvent.click(await app.findByRole("button", { name: "Confirm CVE-2026-1 and Page builders" }));
@@ -194,9 +206,95 @@ test("the Catalog editor opens an entry, previews its filter and shows the save'
   expect(JSON.parse(String(save?.body))).toEqual({ yaml });
 });
 
-async function waitForRequest(inits: ReturnType<typeof recordInits>, path: string) {
-  for (let i = 0; i < 50 && !inits.some((r) => r.path === path); i++) {
+test("the Admin sets a zero-day label with an https proof, and sees conflicts and skips", async () => {
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/review/zero-days": new Response(null, { status: 204 }),
+    "/api/admin/review/merge-conflicts": {
+      items: [
+        {
+          cveIds: ["CVE-2026-1", "CVE-2026-2"],
+          sharedAliases: [],
+          recordCount: 2,
+          heldBackCount: 0,
+          firstDetectedAt: "2026-12-19T12:00:00.000Z",
+          updatedAt: "2026-12-19T12:00:00.000Z",
+        },
+      ],
+    },
+    "/api/admin/review/source-skips": {
+      items: [
+        {
+          sourceId: "cve-list",
+          kind: "gap",
+          key: "2026-12-18",
+          reason: "not-published",
+          firstSeenAt: "2026-12-19T12:00:00.000Z",
+          lastSeenAt: "2026-12-19T12:00:00.000Z",
+        },
+      ],
+    },
+  });
+  const inits = recordInits();
+  expect(await app.findByText("CVE-2026-1 · CVE-2026-2")).toBeTruthy();
+  expect(await app.findByText("2026-12-18")).toBeTruthy();
+
+  const label = {
+    advisoryDisplayId: "CVE-2026-1",
+    proofUrl: "http://vendor.example.com/psirt/1",
+    statedBy: "Vendor",
+    statedOn: "2026-12-20",
+  };
+  typeInto(app.getByLabelText("Advisory display ID"), label.advisoryDisplayId);
+  typeInto(app.getByLabelText("Proof link (https)"), label.proofUrl);
+  typeInto(app.getByLabelText("Stated by (vendor or CISA)"), label.statedBy);
+  typeInto(app.getByLabelText("Stated on"), label.statedOn);
+  fireEvent.click(app.getByRole("button", { name: "Set label" }));
+  expect(await app.findByText(/an https proof link/)).toBeTruthy();
+
+  typeInto(app.getByLabelText("Proof link (https)"), "https://vendor.example.com/psirt/1");
+  fireEvent.click(app.getByRole("button", { name: "Set label" }));
+  const set = await waitForRequest(inits, "/api/admin/review/zero-days", "POST");
+  expect(new Headers(set?.headers).get("x-csrf-token")).toBe(TOKEN);
+  expect(JSON.parse(String(set?.body))).toEqual({
+    ...label,
+    proofUrl: "https://vendor.example.com/psirt/1",
+  });
+});
+
+test("the Catalog editor deletes an entry, with the CSRF token, and shows a refusal", async () => {
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/catalog/categories/web": {
+      result: "invalid",
+      problems: ['Category "web" still has Products; move them to another Category first'],
+    },
+  });
+  const inits = recordInits();
+  const confirm = window.confirm;
+  window.confirm = () => true;
+  try {
+    fireEvent.change(await app.findByLabelText("Kind"), { target: { value: "categories" } });
+    typeInto(app.getByLabelText("Slug"), "web");
+    fireEvent.click(app.getByRole("button", { name: "Delete this Category" }));
+    expect(await app.findByText(/still has Products/)).toBeTruthy();
+  } finally {
+    window.confirm = confirm;
+  }
+  const remove = inits.find((r) => r.path === "/api/admin/catalog/categories/web")?.init;
+  expect(remove?.method).toBe("DELETE");
+  expect(new Headers(remove?.headers).get("x-csrf-token")).toBe(TOKEN);
+});
+
+async function waitForRequest(
+  inits: ReturnType<typeof recordInits>,
+  path: string,
+  method?: string,
+) {
+  const sent = (r: (typeof inits)[number]) =>
+    r.path === path && (method === undefined || r.init?.method === method);
+  for (let i = 0; i < 50 && !inits.some(sent); i++) {
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
-  return inits.find((r) => r.path === path)?.init;
+  return inits.find(sent)?.init;
 }

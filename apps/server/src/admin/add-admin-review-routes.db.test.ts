@@ -4,13 +4,16 @@ import {
   acquireSyncLease,
   loadCatalog,
   rebuildAdvisories,
+  recordSourceSkips,
   registerSource,
+  schema,
   storeSourceRecords,
 } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import type { SyncOutcome } from "@sti/sync";
 import {
   aCatalog,
+  aCategory,
   aProduct,
   fixtureAdvisoryDraftReaders,
   keyword,
@@ -64,9 +67,9 @@ async function signIn(site = app()) {
   });
   const cookie = res.headers.get("set-cookie")?.split(";")[0] ?? "";
   const { csrfToken } = (await res.json()) as { csrfToken: string };
-  return (path: string, body?: unknown) =>
+  return (path: string, body?: unknown, method = body === undefined ? "GET" : "POST") =>
     site.request(`/api/admin${path}`, {
-      method: body === undefined ? "GET" : "POST",
+      method,
       headers: {
         cookie,
         "x-csrf-token": csrfToken,
@@ -87,6 +90,9 @@ test("every review route is Admin-only, and writes need the CSRF token", async (
     "/sources",
     "/audit",
     "/catalog/products/nginx",
+    "/review/merge-conflicts",
+    "/review/source-skips",
+    "/review/zero-days",
   ]) {
     expect((await site.request(`/api/admin${path}`)).status).toBe(401);
   }
@@ -94,7 +100,13 @@ test("every review route is Admin-only, and writes need the CSRF token", async (
   const sources = await admin("/sources");
   expect(sources.status).toBe(200);
   expect(sources.headers.get("cache-control")).toBe("no-store");
-  for (const path of ["/sources/osv/sync", "/catalog", "/review/decisions/undo"]) {
+  for (const path of [
+    "/sources/osv/sync",
+    "/catalog",
+    "/review/decisions/undo",
+    "/review/zero-days",
+    "/review/zero-days/remove",
+  ]) {
     expect((await site.request(`/api/admin${path}`, { method: "POST" })).status).toBe(401);
   }
 });
@@ -262,8 +274,9 @@ test("Sync now caps the presses of one session", async () => {
   expect((await admin("/sources/s0b/sync", null)).status).toBe(429);
 });
 
-test("Sources show when their failures began", async () => {
+test("Sources show when their failures began, and their terms", async () => {
   await registerSource(db, { id: "osv", route: "aggregator" });
+  await registerSource(db, { id: "retired", route: "feed" });
   await db.execute(
     sql`UPDATE sync_cursors SET status = 'failing', failing_since = ${NOW.toISOString()}::timestamptz`,
   );
@@ -279,6 +292,135 @@ test("Sources show when their failures began", async () => {
       lastError: null,
       failingSince: NOW.toISOString(),
       syncing: false,
+      terms: expect.objectContaining({ review: "reviewed", commercial: "allowed" }),
     },
+    expect.objectContaining({ id: "retired", terms: null }),
+  ]);
+});
+
+async function storeTheFixtureAdvisory() {
+  const payload = await readAdvisoryFixture(`cve-list-${CVE}.json`);
+  await registerSource(db, { id: "cve-list", route: "aggregator" });
+  await storeSourceRecords(
+    db,
+    "cve-list",
+    [{ externalId: CVE, payload, payloadJson: JSON.stringify(payload), modifiedAt: null }],
+    NOW,
+  );
+  await rebuildAdvisories(db, { readers: fixtureAdvisoryDraftReaders, now: NOW });
+}
+
+test("the Admin sets a zero-day label only with an https proof, and it shows on the Advisory", async () => {
+  await storeTheFixtureAdvisory();
+  const site = app();
+  const admin = await signIn(site);
+  const label = {
+    advisoryDisplayId: CVE,
+    proofUrl: "https://vendor.example.com/psirt/1",
+    statedBy: "Vendor",
+    statedOn: "2026-12-20",
+  };
+  for (const bad of [
+    { ...label, proofUrl: "http://vendor.example.com/psirt/1" },
+    { ...label, proofUrl: "javascript:alert(1)" },
+    { ...label, statedBy: "" },
+    { ...label, statedOn: "20 December" },
+    { advisoryDisplayId: CVE },
+  ]) {
+    expect((await admin("/review/zero-days", bad)).status).toBe(400);
+  }
+  expect(
+    (await admin("/review/zero-days", { ...label, advisoryDisplayId: "CVE-2000-1" })).status,
+  ).toBe(404);
+  expect((await admin("/review/zero-days", label)).status).toBe(204);
+  const advisory = (await (await site.request(`/api/advisories/${CVE}`)).json()) as {
+    zeroDay: unknown;
+  };
+  expect(advisory.zeroDay).toEqual({
+    proofUrl: label.proofUrl,
+    statedBy: "Vendor",
+    statedOn: "2026-12-20",
+  });
+  expect(await (await admin("/review/zero-days")).json()).toEqual({
+    items: [{ ...label, labelledAt: new Date(time).toISOString() }],
+  });
+
+  expect((await admin("/review/zero-days/remove", { advisoryDisplayId: CVE })).status).toBe(204);
+  expect((await admin("/review/zero-days/remove", { advisoryDisplayId: CVE })).status).toBe(404);
+  expect(await auditRows(admin)).toMatchObject([
+    { action: "zero-day.remove", target: CVE },
+    { action: "zero-day.set", target: CVE },
+  ]);
+});
+
+test("merge conflicts and skipped records are listed for the Admin", async () => {
+  await registerSource(db, { id: "cve-list", route: "aggregator" });
+  await recordSourceSkips(
+    db,
+    "cve-list",
+    [{ kind: "gap", key: "2026-12-18", reason: "not-published" }],
+    NOW,
+  );
+  await db.insert(schema.mergeConflicts).values({
+    key: "CVE-2026-1 CVE-2026-2",
+    cveIds: ["CVE-2026-1", "CVE-2026-2"],
+    sharedAliases: ["GHSA-aaaa-bbbb-cccc"],
+    sourceRecordIds: [1, 2, 3],
+    heldBackSourceRecordIds: [3],
+    firstDetectedAt: NOW,
+    updatedAt: NOW,
+  });
+  const admin = await signIn();
+  expect(await (await admin("/review/merge-conflicts")).json()).toEqual({
+    items: [
+      {
+        cveIds: ["CVE-2026-1", "CVE-2026-2"],
+        sharedAliases: ["GHSA-aaaa-bbbb-cccc"],
+        recordCount: 3,
+        heldBackCount: 1,
+        firstDetectedAt: NOW.toISOString(),
+        updatedAt: NOW.toISOString(),
+      },
+    ],
+  });
+  expect(await (await admin("/review/source-skips")).json()).toEqual({
+    items: [
+      {
+        sourceId: "cve-list",
+        kind: "gap",
+        key: "2026-12-18",
+        reason: "not-published",
+        firstSeenAt: NOW.toISOString(),
+        lastSeenAt: NOW.toISOString(),
+      },
+    ],
+  });
+});
+
+test("the Admin deletes a Product, and a Category only once it is empty", async () => {
+  await loadCatalog(
+    db,
+    aCatalog()
+      .withCategory(aCategory().named("Web Servers").withSlug("web-servers"))
+      .withProduct(aProduct().named("nginx").withSlug("nginx").inCategories("web-servers"))
+      .build(),
+  );
+  const site = app();
+  const admin = await signIn(site);
+  const remove = (path: string) => admin(`/catalog/${path}`, null, "DELETE");
+  expect(
+    (await site.request("/api/admin/catalog/products/nginx", { method: "DELETE" })).status,
+  ).toBe(401);
+  expect(await (await remove("categories/web-servers")).json()).toEqual({
+    result: "invalid",
+    problems: ['Category "web-servers" still has Products; move them to another Category first'],
+  });
+  expect(await (await remove("products/nginx")).json()).toEqual({ result: "deleted" });
+  expect((await remove("products/nginx")).status).toBe(404);
+  expect((await remove("products/Not%20A%20Slug")).status).toBe(400);
+  expect(await (await remove("categories/web-servers")).json()).toEqual({ result: "deleted" });
+  expect(await auditRows(admin)).toMatchObject([
+    { action: "catalog.delete", target: "category:web-servers" },
+    { action: "catalog.delete", target: "product:nginx" },
   ]);
 });

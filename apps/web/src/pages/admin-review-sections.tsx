@@ -17,6 +17,8 @@ import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
+import { MergeConflictList, SourceSkipList } from "./admin-merge-conflicts-and-skips.tsx";
+import { ZeroDayLabels } from "./admin-zero-day-labels.tsx";
 
 const MATCHES_KEY = ["admin", "review", "matches"];
 const DECISIONS_KEY = ["admin", "review", "decisions"];
@@ -24,14 +26,17 @@ const SOURCES_KEY = ["admin", "sources"];
 const AUDIT_KEY = ["admin", "audit"];
 
 /**
- * The Admin area's review queue, Sources with "Sync now", and audit log
- * (ADR-0051, ADR-0063). Every write sends the session's CSRF token.
+ * The Admin area's review queue, Sources with "Sync now" and their terms, and
+ * audit log (ADR-0051, ADR-0063, ADR-0043). Every write sends the session's CSRF token.
  */
 export function AdminReviewSections({ csrfToken }: { csrfToken: string }) {
   return (
     <div className="space-y-6">
       <PossibleMatchQueue csrfToken={csrfToken} />
       <MatchDecisionList csrfToken={csrfToken} />
+      <ZeroDayLabels csrfToken={csrfToken} />
+      <MergeConflictList />
+      <SourceSkipList />
       <SourceHealthList csrfToken={csrfToken} />
       <AuditLog />
     </div>
@@ -191,8 +196,14 @@ function SourceHealthList({ csrfToken }: { csrfToken: string }) {
       void client.invalidateQueries({ queryKey: AUDIT_KEY });
     },
   });
+  const needsReview = sources.data?.items.filter((s) => s.terms?.review !== "reviewed") ?? [];
   return (
     <PageSection title="Sources">
+      {needsReview.length > 0 && (
+        <p className="text-text-secondary">
+          Terms need a review: {needsReview.map((s) => s.id).join(", ")}.
+        </p>
+      )}
       {notice && (
         <p role="status" className="text-text-secondary">
           {notice}
@@ -220,6 +231,11 @@ function SourceHealthList({ csrfToken }: { csrfToken: string }) {
                         last success <RelativeTime iso={s.lastSuccessAt.toISOString()} />
                       </span>
                     )}
+                  </div>
+                  <div className="text-text-secondary">
+                    {s.terms === null
+                      ? "terms: not run any more"
+                      : `terms ${s.terms.review}, read ${s.terms.reviewedAt} · store ${s.terms.store} · display ${s.terms.display} · redistribute ${s.terms.redistribute} · commercial ${s.terms.commercial}`}
                   </div>
                   {s.status === "failing" && s.lastError !== null && (
                     <div className="text-text-secondary">{s.lastError}</div>
