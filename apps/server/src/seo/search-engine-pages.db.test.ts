@@ -114,6 +114,17 @@ describe("the server-rendered <head> (ADR-0050)", () => {
     expect(html).toContain('<div id="root"></div>');
   });
 
+  test("Product and /exploited pages point at their Atom feeds", async () => {
+    const product = (await page(launched, "/products/wordpress")).html;
+    expect(product).toMatch(
+      /rel="alternate" type="application\/atom\+xml"[^>]*\/feeds\/products\/wordpress\.atom/,
+    );
+    const exploited = (await page(launched, "/exploited")).html;
+    expect(exploited).toMatch(
+      /rel="alternate" type="application\/atom\+xml"[^>]*\/feeds\/exploited\.atom/,
+    );
+  });
+
   test("escapes every value, and JSON-LD can never close its script tag (ADR-0022)", async () => {
     const { html } = await page(launched, "/products/script-test");
     expect(html).not.toContain("<script>alert");

@@ -88,12 +88,11 @@ export function createFeedRoutes(
     return c.body(xml, 200, { "Content-Type": ATOM, "Cache-Control": "public, max-age=300" });
   };
 
-  // shortcut: its page is the exploited filter of the home list until /exploited exists; then link that.
   feeds.get("/exploited.atom", (c) =>
     send(c, feedPaths.exploited, async () =>
       render(
         feedPaths.exploited,
-        "/?exploited=true",
+        "/exploited",
         "Newly known to be exploited",
         await readNewlyExploitedAdvisories(db, FEED_ENTRIES),
         "exploitedAt",

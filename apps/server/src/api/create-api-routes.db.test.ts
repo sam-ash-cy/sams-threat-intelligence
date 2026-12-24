@@ -1437,7 +1437,7 @@ describe("Atom feeds", () => {
     const exploited = (await feed("/feeds/exploited.atom")).xml;
     expect(exploited).toContain("Known to be exploited since");
     // Its page is a page that exists: the home list's exploited filter.
-    expect(exploited).toMatch(/<link rel="alternate" [^>]*href="[^"]*\/\?exploited=true"/);
+    expect(exploited).toMatch(/<link rel="alternate" [^>]*href="[^"]*\/exploited"/);
     const vendor = await feed("/feeds/vendors/wordpress.atom");
     expect(vendor.status).toBe(200);
     expect(vendor.xml).toContain("/advisories/S-1</id>");

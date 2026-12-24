@@ -90,6 +90,7 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
     description:
       "Advisories CISA lists as known to be exploited, newest added first, with zero-day labels.",
     noindex: false,
+    feed: { title: "Newly known to be exploited", path: feedPaths.exploited },
   },
   "/this-week": {
     title: FIXED_PAGE_TITLES["/this-week"],
