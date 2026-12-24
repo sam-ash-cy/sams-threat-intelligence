@@ -1,8 +1,14 @@
 import { afterAll, expect, test } from "bun:test";
-import { ENDOFLIFE_DATE_URL, endoflifeDateSource, parseCatalog, type SyncClock } from "@sti/core";
+import {
+  ENDOFLIFE_DATE_URL,
+  endoflifeDateSource,
+  type Logger,
+  parseCatalog,
+  type SyncClock,
+} from "@sti/core";
 import { loadCatalog, readProductPage } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
-import { createFakeFetch, fakeResolveHostAddresses } from "@sti/testing";
+import { captureLogMessages, createFakeFetch, fakeResolveHostAddresses } from "@sti/testing";
 import { createSyncRunner } from "./create-sync-runner.ts";
 
 /** endoflife.date through the real runner and database (ADR-0045). */
@@ -19,7 +25,7 @@ const recorded = await Bun.file(
   ),
 ).text();
 
-function sync(response: Response, log?: (message: string) => void) {
+function sync(response: Response, log?: Logger) {
   const { fetch } = createFakeFetch({ [ENDOFLIFE_DATE_URL]: response });
   return createSyncRunner({
     db,
@@ -79,8 +85,8 @@ test("orders same-day releases by version number, and names an unknown product",
     latest: { name: `${name}.0`, date: "2026-02-01" },
   });
   const body = JSON.stringify({ result: [{ name: "x", releases: [release("9"), release("26")] }] });
-  const logged: string[] = [];
-  await sync(new Response(body), (message) => logged.push(message));
+  const { logger, messages: logged } = captureLogMessages();
+  await sync(new Response(body), logger);
   expect(logged.join("\n")).toContain('no product named "node"');
 
   await load([cpe, { "endoflife-date": "x" }]);

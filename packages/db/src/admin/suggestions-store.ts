@@ -1,5 +1,5 @@
 import { type SuggestionKind, type SuggestionRequest, slugify } from "@sti/core";
-import { and, asc, count, eq, isNull, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { products, suggestions } from "../schema.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
@@ -123,4 +123,48 @@ export async function decideSuggestion(
     });
     return true;
   });
+}
+
+/**
+ * Rejects several waiting Suggestions at once, one `admin_audit` row each, as
+ * `decideSuggestion` writes. Returns how many were still waiting.
+ */
+export async function rejectSuggestions(
+  db: Database,
+  { ids, now }: { ids: readonly number[]; now: Date },
+): Promise<number> {
+  return db.transaction(async (tx) => {
+    const rejected = await tx
+      .update(suggestions)
+      .set({ decision: "rejected", decidedAt: now })
+      .where(and(inArray(suggestions.id, [...ids]), isNull(suggestions.decision)))
+      .returning({
+        id: suggestions.id,
+        kind: suggestions.kind,
+        productSlug: suggestions.productSlug,
+      });
+    for (const { id, kind, productSlug } of rejected) {
+      await recordAdminAudit(tx, {
+        at: now,
+        action: "suggestion.decide",
+        target: `suggestion ${id}`,
+        before: { kind, productSlug, decision: null },
+        after: { decision: "rejected" },
+      });
+    }
+    return rejected.length;
+  });
+}
+
+/** Decided Suggestions are kept this long, then deleted; their audit rows stay. */
+export const KEEP_DECIDED_SUGGESTIONS_DAYS = 180;
+
+/** Deletes Suggestions decided over 180 days ago, and returns how many. */
+export async function deleteOldDecidedSuggestions(db: Database, now: Date): Promise<number> {
+  const before = new Date(now.getTime() - KEEP_DECIDED_SUGGESTIONS_DAYS * 86_400_000);
+  const deleted = await db
+    .delete(suggestions)
+    .where(and(isNotNull(suggestions.decidedAt), lt(suggestions.decidedAt, before)))
+    .returning({ id: suggestions.id });
+  return deleted.length;
 }

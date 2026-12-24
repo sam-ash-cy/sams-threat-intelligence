@@ -2,7 +2,7 @@ import { afterAll, expect, test } from "bun:test";
 import { feedSourceId } from "@sti/core";
 import { loadCatalog, schema } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
-import { aCatalog, aProduct } from "@sti/testing";
+import { aCatalog, aProduct, captureLogMessages } from "@sti/testing";
 import { readSourcesToRun } from "./read-sources-to-run.ts";
 import { registeredSources } from "./registered-sources.ts";
 
@@ -29,8 +29,8 @@ test("a feed URL the fetch layer would refuse is left out and logged", async () 
   await handle.db
     .insert(schema.productFeeds)
     .values({ productId: product?.id ?? 0, url: "http://169.254.169.254/feed" });
-  const lines: string[] = [];
-  const sources = await readSourcesToRun(handle.db, (line) => lines.push(line));
+  const { logger, messages: lines } = captureLogMessages();
+  const sources = await readSourcesToRun(handle.db, logger);
   expect(sources.filter((s) => s.route === "feed")).toHaveLength(1);
   expect(lines).toEqual([
     "Feed of php left out: Refused feed 169.254.169.254/feed: must use https",
@@ -42,8 +42,8 @@ test("a second spelling of a feed already listed is left out, so no two Sources 
   await handle.db
     .insert(schema.productFeeds)
     .values({ productId: product?.id ?? 0, url: "https://WWW.php.net:443/releases/feed.php" });
-  const lines: string[] = [];
-  const sources = await readSourcesToRun(handle.db, (line) => lines.push(line));
+  const { logger, messages: lines } = captureLogMessages();
+  const sources = await readSourcesToRun(handle.db, logger);
   const ids = sources.map((s) => s.id);
   expect(new Set(ids).size).toBe(ids.length);
   expect(lines).toContain(

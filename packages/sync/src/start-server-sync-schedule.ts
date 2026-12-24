@@ -1,5 +1,5 @@
-import { type Env, type Source, systemClock } from "@sti/core";
-import type { Database } from "@sti/db";
+import { type Env, type Logger, type Source, silentLogger, systemClock } from "@sti/core";
+import { type Database, deleteOldDecidedSuggestions } from "@sti/db";
 import { createAdvisoryRebuilder } from "./create-advisory-rebuilder.ts";
 import { createSyncRunner, type SyncOutcome } from "./create-sync-runner.ts";
 import { readSourcesToRun } from "./read-sources-to-run.ts";
@@ -27,8 +27,12 @@ export interface ServerSyncs {
  * records, at most once every 5 minutes (ADR-0026, ADR-0028). `SYNC_INTERVAL_MINUTES=0`
  * turns the schedule off; `bun run sync` and the Admin's "Sync now" still work.
  */
-export async function startServerSyncSchedule(db: Database, env: Env): Promise<ServerSyncs> {
-  const log = (line: string) => console.log(`[sync] ${line}`);
+export async function startServerSyncSchedule(
+  db: Database,
+  env: Env,
+  logger: Logger = silentLogger,
+): Promise<ServerSyncs> {
+  const log = logger.child({ component: "sync" });
   const runner = createSyncRunner({
     db,
     fetch: (url, init) => fetch(url, init),
@@ -46,8 +50,22 @@ export async function startServerSyncSchedule(db: Database, env: Env): Promise<S
     pendingAtStart: true,
     minRebuildGapMs: 5 * 60_000,
   });
+  // Old decided Suggestions go on the Sync path, at most once a day.
+  let lastCleanupAt = 0;
+  const deleteOldSuggestions = async () => {
+    const now = systemClock.now().getTime();
+    if (now - lastCleanupAt < 86_400_000) return;
+    lastCleanupAt = now;
+    try {
+      const deleted = await deleteOldDecidedSuggestions(db, new Date(now));
+      if (deleted > 0) log.info("Deleted old decided Suggestions", { deleted });
+    } catch (error) {
+      log.error("Old decided Suggestions not deleted; tried again tomorrow", { error });
+    }
+  };
   const runSource = async (source: Source, options: { signal: AbortSignal }) => {
     const outcome = await runner.runSource(source, options);
+    await deleteOldSuggestions();
     // Shutting down: never start a rebuild that cannot finish. The next start catches up.
     if (options.signal.aborted) rebuilder.markPending();
     else await rebuilder.afterSync(outcome);

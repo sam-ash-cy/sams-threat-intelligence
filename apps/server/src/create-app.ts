@@ -1,3 +1,4 @@
+import { type Logger, silentLogger } from "@sti/core";
 import type { Database } from "@sti/db";
 import { registeredAdvisoryDraftReaders } from "@sti/sync";
 import { Hono } from "hono";
@@ -5,9 +6,11 @@ import { secureHeaders } from "hono/secure-headers";
 import { type AdminSettings, createAdminRoutes } from "./admin/create-admin-routes.ts";
 import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.ts";
 import { createApiRoutes } from "./api/create-api-routes.ts";
+import { createClientErrorRoutes } from "./api/create-client-error-routes.ts";
 import { createSuggestionRoutes } from "./api/create-suggestion-routes.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./api/limit-requests-per-ip.ts";
 import { checkSyncHealth } from "./check-sync-health.ts";
+import { logRequests, requestLog } from "./logging/log-requests.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
 import { addSearchEngineRoutes } from "./seo/add-search-engine-routes.ts";
 import type { SearchEngineSettings } from "./seo/render-page-head.ts";
@@ -19,6 +22,7 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  *
  *   /api/admin/...    the Admin login and Admin-only API, in admin/create-admin-routes.ts
  *   POST /api/suggestions  a Visitor's Suggestion, in api/create-suggestion-routes.ts
+ *   POST /api/client-errors  an error from the website, logged (ADR-0072)
  *   GET /api/catalog  each Category with its Products, as JSON
  *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
@@ -30,6 +34,7 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  * `syncIntervalMinutes` is the schedule's default, for /api/sources' freshness.
  * `admin` holds the Admin's password hash; with none, the Admin login refuses everyone.
  * `searchEngines` is the launch switch and public address; indexing is off by default.
+ * `logger` gets one line per request and every server error; tests leave it silent.
  */
 export function createApp(
   db: Database,
@@ -39,15 +44,18 @@ export function createApp(
     syncIntervalMinutes = 60,
     admin = {},
     searchEngines = { siteUrl: "http://localhost:3000", indexing: false },
+    logger = silentLogger,
   }: {
     websiteDir?: string;
     rateLimit?: RateLimitSettings;
     syncIntervalMinutes?: number;
     admin?: AdminSettings;
     searchEngines?: SearchEngineSettings;
+    logger?: Logger;
   } = {},
 ) {
   const app = new Hono();
+  app.use(logRequests(logger.child({ component: "http" })));
 
   // Strict security headers on every response (ADR-0022). The website loads
   // only its own scripts; Radix sets a few inline styles, so styles allow them.
@@ -83,6 +91,7 @@ export function createApp(
   // Before the public API, so its public cache headers never reach an Admin answer.
   app.route("/api/admin", createAdminRoutes(db, admin, rateLimit));
   app.route("/api/suggestions", createSuggestionRoutes(db, rateLimit));
+  app.route("/api/client-errors", createClientErrorRoutes(db, rateLimit));
   app.route(
     "/api",
     createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit, syncIntervalMinutes),
@@ -98,6 +107,7 @@ export function createApp(
   // For an uptime monitor: its alert is the Admin's (ADR-0055). Only Source IDs, never errors.
   app.get("/health/sync", limitPages, async (c) => {
     const health = await checkSyncHealth(db, syncIntervalMinutes);
+    if (!health.healthy) requestLog(c).warn("Sync health check failed", { health });
     c.header("Cache-Control", "no-store");
     return c.json(health, health.healthy ? 200 : 503);
   });
@@ -115,7 +125,7 @@ export function createApp(
     if (error instanceof InvalidRequestError) {
       return apiErrorResponse(c, 400, "invalid-request", error.fields);
     }
-    console.error(error);
+    requestLog(c).error("Request failed", { method: c.req.method, path: c.req.path, error });
     return isApi(c.req.path)
       ? apiErrorResponse(c, 500, "internal-error")
       : c.text("Internal server error", 500);

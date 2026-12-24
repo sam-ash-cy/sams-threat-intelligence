@@ -5,6 +5,7 @@ import { createTestDb } from "@sti/db/testing";
 import {
   aCatalog,
   aProduct,
+  captureLogMessages,
   createFakeFetch,
   exampleAdvisoryDraftReader,
   exampleChangesUrl,
@@ -62,12 +63,12 @@ test("a Sync that stores records is followed by a merge and match", async () => 
       .withProduct(aProduct().named("Widgets").withIdentifier(pkg("Packagist", "example/widgets")))
       .build(),
   );
-  const lines: string[] = [];
+  const { logger, messages: lines } = captureLogMessages();
   const rebuilder = createAdvisoryRebuilder({
     db,
     readers: [exampleAdvisoryDraftReader],
     clock,
-    log: (l) => lines.push(l),
+    log: logger,
   });
 
   const outcome = await syncExampleSource();
@@ -120,7 +121,7 @@ test("records a Catalog load left pending are merged after the next Sync, even o
 });
 
 test("a failed rebuild is logged by name and never throws", async () => {
-  const lines: string[] = [];
+  const { logger, messages: lines } = captureLogMessages();
   const broken = {
     transaction: async () => {
       throw new TypeError("secret upstream text");
@@ -130,7 +131,7 @@ test("a failed rebuild is logged by name and never throws", async () => {
     db: broken,
     readers: [exampleAdvisoryDraftReader],
     clock,
-    log: (l) => lines.push(l),
+    log: logger,
   });
   const failedSync: SyncOutcome = {
     sourceId: "example",
@@ -140,7 +141,7 @@ test("a failed rebuild is logged by name and never throws", async () => {
     requests: 1,
   };
   expect(await rebuilder.afterSync(failedSync)).toBeUndefined();
-  expect(lines).toEqual(["Rebuilding Advisories failed (TypeError); the next Sync tries again"]);
+  expect(lines).toEqual(["Rebuilding Advisories failed; the next Sync tries again"]);
   // The queue recovers: a later rebuild still runs (and fails the same way here).
   await expect(rebuilder.rebuild()).rejects.toThrow(TypeError);
 });

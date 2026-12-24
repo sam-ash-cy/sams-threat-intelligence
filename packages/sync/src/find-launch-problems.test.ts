@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { loadEnv } from "@sti/core";
-import { findLaunchProblems } from "./find-launch-problems.ts";
+import { findLaunchProblems, restoreTestReminder } from "./find-launch-problems.ts";
 import { registeredSources } from "./registered-sources.ts";
 
 const launchEnv = {
@@ -61,4 +61,12 @@ test("a reviewed Source whose terms do not allow commercial use blocks the launc
   ]);
   expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("unknown")])).toEqual([blocked]);
   expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("allowed")])).toEqual([]);
+});
+
+test("reminds when no restore test passed in the last 90 days", () => {
+  const now = new Date("2026-12-24T00:00:00Z");
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000);
+  expect(restoreTestReminder(null, now)).toContain("No restore test recorded");
+  expect(restoreTestReminder(daysAgo(90), now)).toBeUndefined();
+  expect(restoreTestReminder(daysAgo(91), now)).toContain("91 days ago");
 });

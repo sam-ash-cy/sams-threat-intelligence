@@ -52,3 +52,17 @@ export async function readAdminAudit(
     .orderBy(desc(adminAudit.at), desc(adminAudit.id))
     .limit(limit);
 }
+
+/** What `bun run db:test-restore` records when a restore test passes (ADR-0072). */
+export const RESTORE_TEST_ACTION = "database.restore-test";
+
+/** When a restore test last passed, or null if it never has. */
+export async function readLastRestoreTestAt(db: Database): Promise<Date | null> {
+  const [row] = await db
+    .select({ at: adminAudit.at })
+    .from(adminAudit)
+    .where(eq(adminAudit.action, RESTORE_TEST_ACTION))
+    .orderBy(desc(adminAudit.at))
+    .limit(1);
+  return row?.at ?? null;
+}

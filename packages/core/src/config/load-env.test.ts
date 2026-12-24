@@ -99,6 +99,13 @@ describe("loadEnv", () => {
     expect(env.DATABASE_URL?.reveal()).toBe("postgres://h/db");
   });
 
+  test("reads the error reporting DSN as a Secret", () => {
+    const dsn = "https://abc123@o1.ingest.example.org/42";
+    expect(loadEnv({ ERROR_REPORTING_DSN: dsn }).ERROR_REPORTING_DSN?.reveal()).toBe(dsn);
+    expect(() => loadEnv({ ERROR_REPORTING_DSN: "https://example.org/42" })).toThrow(EnvError);
+    expect(() => loadEnv({ ERROR_REPORTING_DSN: "not a url" })).toThrow(EnvError);
+  });
+
   test("returns a frozen object", () => {
     expect(Object.isFrozen(loadEnv({}))).toBeTrue();
   });

@@ -9,6 +9,9 @@
 # test database is dropped afterwards. Exits non-zero when anything differs.
 set -eu
 
+log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) restore-test: $*" >&2; }
+trap 'status=$?; [ "$status" -eq 0 ] || log "FAILED (exit $status)"' EXIT
+
 dump="${1:-}"
 if [ -z "$dump" ]; then
   dump=$(sh "$(dirname "$0")/back-up-database.sh" "$(mktemp -d)")
@@ -20,8 +23,9 @@ psql() {
 }
 drop() { psql --dbname=postgres --command="DROP DATABASE IF EXISTS sti_restore_test" >/dev/null; }
 
+log "restoring $dump into sti_restore_test"
 drop
-trap drop EXIT
+trap 'status=$?; drop; [ "$status" -eq 0 ] || log "FAILED (exit $status)"' EXIT
 psql --dbname=postgres --command="CREATE DATABASE sti_restore_test" >/dev/null
 docker compose exec -T postgres \
   pg_restore --username=sti --dbname=sti_restore_test --no-owner --exit-on-error <"$dump"
@@ -47,5 +51,10 @@ fi
 case "$restored" in
   "migrations|0"*) echo "Restore check failed: no migrations in the restored database." >&2; exit 1 ;;
 esac
+# Recorded in the live database, so `bun run launch:check` can warn when the
+# quarterly test is overdue (ADR-0072). It also shows in the Admin audit log.
+psql --dbname=sti --command="INSERT INTO admin_audit (action, target, after)
+  VALUES ('database.restore-test', 'sti', '{\"result\":\"passed\"}')" >/dev/null
+log "passed"
 echo "Restore check passed: $dump"
 echo "$restored"

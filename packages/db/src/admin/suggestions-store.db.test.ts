@@ -5,8 +5,10 @@ import { createTestDb } from "../test-database.ts";
 import { readAdminAudit } from "./admin-audit-store.ts";
 import {
   decideSuggestion,
+  deleteOldDecidedSuggestions,
   MAX_WAITING_SUGGESTIONS,
   readWaitingSuggestions,
+  rejectSuggestions,
   saveSuggestion,
 } from "./suggestions-store.ts";
 
@@ -82,4 +84,20 @@ test("a full queue refuses new Suggestions", async () => {
   // Sent together, none passes the cap.
   const answers = await Promise.all([1, 2, 3].map(() => saveSuggestion(db, NEW_PRODUCT, NOW)));
   expect(answers).toEqual(Array(3).fill({ result: "queue-full" }));
+});
+
+test("rejects several Suggestions at once and deletes decided ones after 180 days", async () => {
+  const [one, two] = await db
+    .insert(schema.suggestions)
+    .values([
+      { kind: "product", productName: "One", details: "" },
+      { kind: "product", productName: "Two", details: "" },
+    ])
+    .returning({ id: schema.suggestions.id });
+  if (one === undefined || two === undefined) throw new Error("not inserted");
+  const decidedAt = new Date("2026-01-02T00:00:00Z");
+  expect(await rejectSuggestions(db, { ids: [one.id, two.id, 999_999], now: decidedAt })).toBe(2);
+  expect(await rejectSuggestions(db, { ids: [one.id], now: decidedAt })).toBe(0);
+  expect(await deleteOldDecidedSuggestions(db, new Date("2026-06-30T00:00:00Z"))).toBe(0);
+  expect(await deleteOldDecidedSuggestions(db, new Date("2026-07-02T00:00:00Z"))).toBe(2);
 });

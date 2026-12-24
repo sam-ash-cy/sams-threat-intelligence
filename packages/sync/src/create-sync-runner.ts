@@ -8,6 +8,7 @@ import {
   epssScoreSchema,
   type FetchFunction,
   isValidSourceSkip,
+  type Logger,
   type ResolveHostAddresses,
   type Secret,
   type Source,
@@ -16,6 +17,7 @@ import {
   type SourceSkip,
   type SyncClock,
   type SyncCursor,
+  silentLogger,
   summarizeSyncError,
   weaknessCatalogEntrySchema,
 } from "@sti/core";
@@ -80,8 +82,8 @@ export interface SyncRunnerDeps {
   /** API keys by Source ID (see `sourceKeysFromEnv`). */
   readonly keys: ReadonlyMap<string, Secret>;
   readonly settings?: Partial<SyncSettings>;
-  /** Where progress lines go. Never given keys or raw upstream text. */
-  readonly log?: (line: string) => void;
+  /** Where progress and failures go. Never given keys or raw upstream text. */
+  readonly log?: Logger;
 }
 
 export type SyncOutcome =
@@ -147,7 +149,7 @@ function addCounts(a: StoredRecordCounts, b: StoredRecordCounts): StoredRecordCo
 
 export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
   const settings: SyncSettings = { ...DEFAULT_SYNC_SETTINGS, ...deps.settings };
-  const log = deps.log ?? (() => {});
+  const log = deps.log ?? silentLogger;
   // One limiter per Source for the life of the process, so back-to-back Syncs
   // share the Source's rate limit (ADR-0008).
   const limiters = new Map<string, SourceRateLimiter>();
@@ -182,9 +184,10 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       if (now - progressAt < settings.progressEveryMs) return;
       progressAt = now;
       const r = progress.records;
-      log(
+      log.info(
         `${source.id}: running, ${session.requestCount()} requests, ` +
           `${r.inserted + r.updated + r.unchanged} records stored, ${Math.round((now - startedAt) / 1000)} s`,
+        { sourceId: source.id },
       );
     };
     const keepLease = async (force: boolean) => {
@@ -263,7 +266,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     const recordSkip = (skip: SourceSkip) => {
       // Checked like a record: only a short ID and reason, never upstream text (ADR-0022).
       if (!isValidSourceSkip(skip)) {
-        log(`${source.id}: left out a skip it could not record`);
+        log.warn(`${source.id}: left out a skip it could not record`, { sourceId: source.id });
         return;
       }
       skips.push(skip);
@@ -278,7 +281,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       request,
       hasKey: key !== null,
       now: clock.now(),
-      note: (message) => log(`${source.id}: ${message}`),
+      note: (message) => log.info(`${source.id}: ${message}`, { sourceId: source.id }),
       recordSkip,
     });
     let newCursor: SyncCursor | undefined;
@@ -314,19 +317,26 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     // Also after a 304, so a newly added Identifier gets its stored data.
     if (source.builds === "lifecycles") {
       for (const name of await storeLifecyclesFromRecords(db, source.id)) {
-        log(`${source.id}: no product named "${name}", check that Identifier in the Catalog`);
+        log.warn(`${source.id}: no product named "${name}", check that Identifier in the Catalog`, {
+          sourceId: source.id,
+        });
       }
     }
     // ATT&CK and MISP profiles are rebuilt together, so links between them survive either Sync (ADR-0052).
     if (source.builds === "threat-profiles") {
       if (seen !== undefined && seen.size > 0) {
         const removed = await deleteUnseenSourceRecords(db, source.id, seen);
-        if (removed > 0) log(`${source.id}: removed ${removed} record(s) no longer in the dataset`);
+        if (removed > 0)
+          log.info(`${source.id}: removed ${removed} record(s) no longer in the dataset`);
       }
       const built = await rebuildThreatProfiles(db);
-      log(`${source.id}: ${built.profiles} threat profiles, ${built.relations} relations`);
+      log.info(`${source.id}: ${built.profiles} threat profiles, ${built.relations} relations`, {
+        sourceId: source.id,
+      });
       if (built.unreadable > 0)
-        log(`${source.id}: ${built.unreadable} stored record(s) did not read`);
+        log.warn(`${source.id}: ${built.unreadable} stored record(s) did not read`, {
+          sourceId: source.id,
+        });
     }
 
     const saved = await recordSyncSuccess(db, {
@@ -347,26 +357,32 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     const key = deps.keys.get(source.id) ?? null;
     if (source.key === "required" && key === null) {
       await recordSyncNeedsKey(db, source.id, clock.now());
-      log(`${source.id}: skipped, needs an API key`);
+      log.warn(`${source.id}: skipped, needs an API key`, { sourceId: source.id });
       return { sourceId: source.id, result: "needs-key" };
     }
 
     const token = crypto.randomUUID();
     if (!(await acquireSyncLease(db, source.id, token, clock.now(), settings.leaseMs))) {
-      log(`${source.id}: skipped, another Sync of this Source is running`);
+      log.info(`${source.id}: skipped, another Sync of this Source is running`, {
+        sourceId: source.id,
+      });
       return { sourceId: source.id, result: "already-running" };
     }
 
     const progress: { records: StoredRecordCounts; session?: ConditionalFetchSession } = {
       records: NO_RECORDS,
     };
+    const startedAt = clock.now().getTime();
+    const durationMs = () => clock.now().getTime() - startedAt;
+    log.info(`${source.id}: started`, { sourceId: source.id });
     try {
       await syncWithLease(source, key, token, progress, options.signal);
       const requests = progress.session?.requestCount() ?? 0;
       const r = progress.records;
-      log(
+      log.info(
         `${source.id}: ok, ${r.inserted} new, ${r.updated} changed, ${r.unchanged} unchanged ` +
           `(${requests} requests)`,
+        { sourceId: source.id, ...r, requests, durationMs: durationMs() },
       );
       return { sourceId: source.id, result: "succeeded", records: progress.records, requests };
     } catch (error) {
@@ -380,9 +396,15 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
           now: clock.now(),
         });
       } catch (recordError) {
-        log(`${source.id}: could not record the failure (${(recordError as Error).name})`);
+        log.error(`${source.id}: could not record the failure`, {
+          sourceId: source.id,
+          error: { name: (recordError as Error).name },
+        });
       }
-      log(`${source.id}: failed, ${message}`);
+      // The summary only, never the raw error: it could quote upstream text or a key (ADR-0022).
+      const failed = { sourceId: source.id, cause: message, durationMs: durationMs() };
+      if (error instanceof SyncStoppedError) log.warn(`${source.id}: stopped, ${message}`, failed);
+      else log.error(`${source.id}: failed, ${message}`, failed);
       return {
         sourceId: source.id,
         result: "failed",
@@ -402,7 +424,10 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     } catch (error) {
       // A broken definition or a database fault before the Sync started.
       const message = summarizeSyncError(error, [deps.keys.get(source.id) ?? null]);
-      log(`${source.id}: failed, ${message}`);
+      log.error(`${source.id}: failed before it started, ${message}`, {
+        sourceId: source.id,
+        cause: message,
+      });
       return {
         sourceId: source.id,
         result: "failed",

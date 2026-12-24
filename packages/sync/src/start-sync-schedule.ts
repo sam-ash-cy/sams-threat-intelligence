@@ -1,4 +1,4 @@
-import type { Source } from "@sti/core";
+import { type Logger, type Source, silentLogger } from "@sti/core";
 import type { SyncOutcome } from "./create-sync-runner.ts";
 
 /**
@@ -23,7 +23,7 @@ export interface SyncScheduleOptions {
   /** Wait before each Source's first run, so the server starts answering first. */
   readonly firstRunDelayMs?: number;
   readonly timers?: ScheduleTimers;
-  readonly log?: (line: string) => void;
+  readonly log?: Logger;
   /** How long `stop()` waits for a Sync in progress. Default 5 s, inside Docker's 10 s grace. */
   readonly stopTimeoutMs?: number;
 }
@@ -45,7 +45,7 @@ const realTimers: ScheduleTimers = {
 
 export function startSyncSchedule(options: SyncScheduleOptions): SyncSchedule {
   const timers = options.timers ?? realTimers;
-  const log = options.log ?? (() => {});
+  const log = options.log ?? silentLogger;
   const handles = new Map<string, unknown>();
   const running = new Set<Promise<unknown>>();
   let stopped = false;
@@ -58,7 +58,10 @@ export function startSyncSchedule(options: SyncScheduleOptions): SyncSchedule {
       const run = options
         .runSource(source, { signal: stopping.signal })
         .catch((error: unknown) => {
-          log(`${source.id}: scheduled Sync failed (${(error as Error).name})`);
+          log.error(`${source.id}: scheduled Sync failed (${(error as Error).name})`, {
+            sourceId: source.id,
+            error: { name: (error as Error).name },
+          });
         })
         .finally(() => {
           running.delete(run);
@@ -76,7 +79,7 @@ export function startSyncSchedule(options: SyncScheduleOptions): SyncSchedule {
 
   for (const source of options.sources) schedule(source, options.firstRunDelayMs ?? 10_000);
   if (options.sources.length > 0) {
-    log(`Sync schedule started for ${options.sources.length} Source(s)`);
+    log.info(`Sync schedule started for ${options.sources.length} Source(s)`);
   }
 
   return {
