@@ -252,7 +252,7 @@ products:
 
   - name: "Gunicorn"
     slug: gunicorn
-    vendor: benoitc
+    vendor: gunicorn
     categories: [Application Servers]
     description: "A Python WSGI HTTP server."
     website: https://gunicorn.org

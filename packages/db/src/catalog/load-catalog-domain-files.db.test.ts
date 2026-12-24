@@ -5,7 +5,7 @@ import { createTestDb } from "../test-database.ts";
 import { loadCatalog } from "./load-catalog-into-db.ts";
 import { readCatalogFile } from "./read-catalog-file.ts";
 
-const folder = new URL("../../../../catalog/", import.meta.url).pathname;
+const folder = `${import.meta.dir}/../../../../catalog/`;
 // Categories first, then the starter set, then the Vendors the domain files name.
 const first = ["taxonomy.yaml", "starter.yaml", "vendors.yaml"];
 const domainFiles = [...new Bun.Glob("*.yaml").scanSync(folder)]
@@ -50,9 +50,13 @@ test("every file loads in order, and loading again changes nothing", async () =>
   // Unknown Vendors and Categories are refused by the load itself.
   const catalogs = await Promise.all(files.map((file) => readCatalogFile(folder + file)));
   for (const catalog of catalogs) await loadCatalog(handle.db, catalog);
-  for (const catalog of catalogs.slice(first.length - 1)) {
+  for (const catalog of catalogs) {
     const again = await loadCatalog(handle.db, catalog);
-    expect(again.products.created + again.products.updated).toBe(0);
-    expect(again.vendors.created + again.vendors.updated).toBe(0);
+    for (const counts of [again.vendors, again.categories, again.products]) {
+      expect(counts.created + counts.updated).toBe(0);
+    }
+    for (const counts of [again.vendorNames, again.identifiers, again.links, again.feeds]) {
+      expect(counts).toEqual({ added: 0, removed: 0 });
+    }
   }
 });

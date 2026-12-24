@@ -13,7 +13,6 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:postgresql:postgresql"
       - github-repo: postgres/postgres
-      - cve-name: { vendor: "n/a", product: "PostgreSQL" }
       - cve-name: { vendor: "PostgreSQL", product: "postgresql" }
 
   - name: "MySQL"

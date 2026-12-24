@@ -53,12 +53,6 @@ vendors:
     security-url: https://security.archlinux.org
     cpe-vendors: [archlinux]
 
-  - name: "Gunicorn project"
-    slug: benoitc
-    description: "The project that develops the Gunicorn application server."
-    website: https://gunicorn.org
-    cpe-vendors: [gunicorn]
-
   - name: "Brave Software"
     slug: brave
     description: "Maker of the Brave browser."
@@ -259,11 +253,17 @@ vendors:
 
   - name: "Google"
     slug: google
-    description: "Maker of Chrome, Android, ChromeOS and Go."
+    description: "Maker of Chrome, Android and ChromeOS."
     website: https://www.google.com
     security-url: https://bughunters.google.com
     cpe-vendors: [google]
     cve-vendors: ["Google"]
+
+  - name: "Gunicorn project"
+    slug: gunicorn
+    description: "The project that develops the Gunicorn application server."
+    website: https://gunicorn.org
+    cpe-vendors: [gunicorn]
 
   - name: "HAProxy"
     slug: haproxy
@@ -640,7 +640,6 @@ vendors:
     slug: valkey
     description: "Linux Foundation project that develops Valkey."
     website: https://valkey.io
-    cpe-vendors: [lfprojects]
     cve-vendors: ["Valkey", "valkey-io"]
 
   - name: "Varnish Software"
