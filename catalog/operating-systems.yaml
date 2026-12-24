@@ -1,0 +1,355 @@
+# Operating systems and Linux distributions. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+categories:
+  - name: Operating Systems
+    parents: [{ name: Software Intelligence & Applications, position: 5 }]
+  - name: Linux Distributions
+    parents: [{ name: Software Intelligence & Applications, position: 6 }]
+
+products:
+  - name: "Windows 10"
+    slug: windows-10
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "Microsoft's desktop operating system released in 2015."
+    website: https://www.microsoft.com/windows
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1507"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1607"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1809"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_21h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_22h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1511"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1703"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1709"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1803"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1903"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_1909"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_2004"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_20h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_21h1"
+      - cve-name: { vendor: "Microsoft", product: "Windows 10 Version 1507" }
+      - cve-name: { vendor: "Microsoft", product: "Windows 10 Version 1607" }
+      - cve-name: { vendor: "Microsoft", product: "Windows 10 Version 1809" }
+      - cve-name: { vendor: "Microsoft", product: "Windows 10 Version 21H2" }
+      - cve-name: { vendor: "Microsoft", product: "Windows 10 Version 22H2" }
+
+  - name: "Windows 11"
+    slug: windows-11
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "Microsoft's current desktop operating system."
+    website: https://www.microsoft.com/windows
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_11_21h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_11_22h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_11_23h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_11_24h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_11_25h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_11_26h1"
+      - cve-name: { vendor: "Microsoft", product: "Windows 11 Version 23H2" }
+      - cve-name: { vendor: "Microsoft", product: "Windows 11 Version 24H2" }
+      - cve-name: { vendor: "Microsoft", product: "Windows 11 Version 25H2" }
+      - cve-name: { vendor: "Microsoft", product: "Windows 11 version 26H1" }
+      - cve-name: { vendor: "Microsoft", product: "Windows 11 Version 26H2" }
+      - cpe: "cpe:2.3:o:microsoft:windows_11_26h2"
+
+  - name: "Windows Server"
+    slug: windows-server
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "Microsoft's server operating system."
+    website: https://www.microsoft.com/windows-server
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2012"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2016"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2019"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2022"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2022_23h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2025"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2008"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2008_r2"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2008_sp2"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2012_r2"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_23h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_20h2"
+      - cve-name: { vendor: "Microsoft", product: "Windows Server 2008 R2 Service Pack 1" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Server 2008 Service Pack 2" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Server 2012" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Server 2012 R2" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Server 2016" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Server 2019" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Server 2022" }
+      - cve-name: { vendor: "Microsoft", product: "Windows Server 2025" }
+
+  - name: "macOS"
+    slug: macos
+    vendor: apple
+    categories: [Operating Systems]
+    description: "Apple's operating system for Mac computers."
+    website: https://www.apple.com/macos/
+    identifiers:
+      - cpe: "cpe:2.3:o:apple:macos"
+      - cpe: "cpe:2.3:o:apple:mac_os_x"
+      - cve-name: { vendor: "Apple", product: "macOS" }
+
+  - name: "iOS and iPadOS"
+    slug: ios
+    vendor: apple
+    categories: [Operating Systems]
+    description: "Apple's operating system for iPhone and iPad."
+    website: https://www.apple.com/ios/
+    identifiers:
+      - cpe: "cpe:2.3:o:apple:iphone_os"
+      - cpe: "cpe:2.3:o:apple:ipados"
+      - cve-name: { vendor: "Apple", product: "iOS and iPadOS" }
+      - cve-name: { vendor: "Apple", product: "iPadOS" }
+
+  - name: "watchOS"
+    slug: watchos
+    vendor: apple
+    categories: [Operating Systems]
+    description: "Apple Watch's operating system."
+    website: https://www.apple.com/watchos/
+    identifiers:
+      - cpe: "cpe:2.3:o:apple:watchos"
+      - cve-name: { vendor: "Apple", product: "watchOS" }
+
+  - name: "tvOS"
+    slug: tvos
+    vendor: apple
+    categories: [Operating Systems]
+    description: "Apple TV's operating system."
+    website: https://www.apple.com/apple-tv-4k/
+    identifiers:
+      - cpe: "cpe:2.3:o:apple:tvos"
+      - cve-name: { vendor: "Apple", product: "tvOS" }
+
+  - name: "visionOS"
+    slug: visionos
+    vendor: apple
+    categories: [Operating Systems]
+    description: "The operating system of Apple Vision Pro."
+    website: https://www.apple.com/apple-vision-pro/
+    identifiers:
+      - cpe: "cpe:2.3:o:apple:visionos"
+      - cve-name: { vendor: "Apple", product: "visionOS" }
+
+  - name: "Android"
+    slug: android
+    vendor: google
+    categories: [Operating Systems]
+    description: "Google's mobile operating system."
+    website: https://www.android.com
+    identifiers:
+      - cpe: "cpe:2.3:o:google:android"
+      - cve-name: { vendor: "Google", product: "Android" }
+
+  - name: "ChromeOS"
+    slug: chromeos
+    vendor: google
+    categories: [Operating Systems]
+    description: "Google's operating system for Chromebooks."
+    website: https://chromeos.google
+    identifiers:
+      - cpe: "cpe:2.3:o:google:chrome_os"
+      - cve-name: { vendor: "Google", product: "ChromeOS" }
+
+  - name: "Linux kernel"
+    slug: linux-kernel
+    vendor: linux-kernel
+    categories: [Operating Systems]
+    description: "The kernel used by Linux distributions and Android."
+    website: https://www.kernel.org
+    identifiers:
+      - cpe: "cpe:2.3:o:linux:linux_kernel"
+      - cve-name: { vendor: "Linux", product: "Linux" }
+      - cve-name: { vendor: "linux", product: "linux_kernel" }
+
+  - name: "Ubuntu"
+    slug: ubuntu
+    vendor: canonical
+    categories: [Linux Distributions]
+    description: "Canonical's Linux distribution."
+    website: https://ubuntu.com
+    identifiers:
+      - cpe: "cpe:2.3:o:canonical:ubuntu_linux"
+      - cve-name: { vendor: "Canonical", product: "Ubuntu Linux" }
+
+  - name: "Debian"
+    slug: debian
+    vendor: debian
+    categories: [Linux Distributions]
+    description: "A community-run Linux distribution."
+    website: https://www.debian.org
+    identifiers:
+      - cpe: "cpe:2.3:o:debian:debian_linux"
+
+  - name: "Red Hat Enterprise Linux"
+    slug: red-hat-enterprise-linux
+    vendor: red-hat
+    categories: [Linux Distributions]
+    description: "Red Hat's commercial Linux distribution."
+    website: https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux
+    identifiers:
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux"
+      - cve-name: { vendor: "Red Hat", product: "Red Hat Enterprise Linux 8" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat Enterprise Linux 9" }
+      - cve-name: { vendor: "Red Hat", product: "Red Hat Enterprise Linux 10" }
+
+  - name: "Fedora Linux"
+    slug: fedora
+    vendor: fedora-project
+    categories: [Linux Distributions]
+    description: "A community Linux distribution sponsored by Red Hat."
+    website: https://fedoraproject.org
+    identifiers:
+      - cpe: "cpe:2.3:o:fedoraproject:fedora"
+      - cve-name: { vendor: "fedoraproject", product: "fedora" }
+      - cve-name: { vendor: "Fedora", product: "Fedora" }
+
+  - name: "SUSE Linux Enterprise"
+    slug: suse-linux-enterprise
+    vendor: suse
+    categories: [Linux Distributions]
+    description: "SUSE's commercial Linux distribution."
+    website: https://www.suse.com/products/server/
+    identifiers:
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_server"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_desktop"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise"
+
+  - name: "openSUSE Leap"
+    slug: opensuse-leap
+    vendor: suse
+    categories: [Linux Distributions]
+    description: "The community edition of SUSE's distribution."
+    website: https://www.opensuse.org
+    identifiers:
+      - cpe: "cpe:2.3:o:opensuse:leap"
+
+  - name: "Alpine Linux"
+    slug: alpine-linux
+    vendor: alpine-linux
+    categories: [Linux Distributions]
+    description: "A small distribution common in containers."
+    website: https://alpinelinux.org
+    identifiers:
+      - cpe: "cpe:2.3:o:alpinelinux:alpine_linux"
+
+  - name: "Arch Linux"
+    slug: arch-linux
+    vendor: arch-linux
+    categories: [Linux Distributions]
+    description: "A rolling-release Linux distribution."
+    website: https://archlinux.org
+    identifiers:
+      - cpe: "cpe:2.3:o:archlinux:arch_linux"
+
+  - name: "Gentoo Linux"
+    slug: gentoo-linux
+    vendor: gentoo
+    categories: [Linux Distributions]
+    description: "A source-based Linux distribution."
+    website: https://www.gentoo.org
+    identifiers:
+      - cpe: "cpe:2.3:o:gentoo:linux"
+
+  - name: "Oracle Linux"
+    slug: oracle-linux
+    vendor: oracle
+    categories: [Linux Distributions]
+    description: "Oracle's enterprise Linux distribution."
+    website: https://www.oracle.com/linux/
+    identifiers:
+      - cpe: "cpe:2.3:o:oracle:linux"
+      - cve-name: { vendor: "Oracle Corporation", product: "Oracle Linux" }
+
+  - name: "Amazon Linux"
+    slug: amazon-linux
+    vendor: amazon
+    categories: [Linux Distributions]
+    description: "The Linux distribution of Amazon Web Services."
+    website: https://aws.amazon.com/linux/
+    identifiers:
+      - cpe: "cpe:2.3:o:amazon:linux_2"
+      - cpe: "cpe:2.3:o:amazon:amazon_linux"
+
+  - name: "FreeBSD"
+    slug: freebsd
+    vendor: freebsd
+    categories: [Operating Systems]
+    description: "A free Unix-like operating system."
+    website: https://www.freebsd.org
+    identifiers:
+      - cpe: "cpe:2.3:o:freebsd:freebsd"
+      - cve-name: { vendor: "FreeBSD", product: "FreeBSD" }
+
+  - name: "OpenBSD"
+    slug: openbsd
+    vendor: openbsd
+    categories: [Operating Systems]
+    description: "A security-focused Unix-like operating system."
+    website: https://www.openbsd.org
+    identifiers:
+      - cpe: "cpe:2.3:o:openbsd:openbsd"
+      - cve-name: { vendor: "OpenBSD", product: "OpenBSD" }
+
+  - name: "NetBSD"
+    slug: netbsd
+    vendor: netbsd
+    categories: [Operating Systems]
+    description: "A portable Unix-like operating system."
+    website: https://www.netbsd.org
+    identifiers:
+      - cpe: "cpe:2.3:o:netbsd:netbsd"
+      - cve-name: { vendor: "The NetBSD Foundation", product: "NetBSD" }
+
+  - name: "illumos"
+    slug: illumos
+    vendor: illumos
+    categories: [Operating Systems]
+    description: "An open-source descendant of OpenSolaris."
+    website: https://illumos.org
+    identifiers:
+      - cpe: "cpe:2.3:o:illumos:illumos"
+      - github-repo: illumos/illumos-gate
+
+  - name: "Oracle Solaris"
+    slug: oracle-solaris
+    vendor: oracle
+    categories: [Operating Systems]
+    description: "Oracle's Unix operating system."
+    website: https://www.oracle.com/solaris/
+    identifiers:
+      - cpe: "cpe:2.3:o:oracle:solaris"
+      - cve-name: { vendor: "Oracle Corporation", product: "Solaris Operating System" }
+      - cve-name: { vendor: "Oracle Corporation", product: "Oracle Solaris" }
+
+  - name: "IBM AIX"
+    slug: ibm-aix
+    vendor: ibm
+    categories: [Operating Systems]
+    description: "IBM's Unix operating system."
+    website: https://www.ibm.com/products/aix
+    identifiers:
+      - cpe: "cpe:2.3:o:ibm:aix"
+      - cve-name: { vendor: "IBM", product: "AIX" }
+
+  - name: "IBM z/OS"
+    slug: ibm-z-os
+    vendor: ibm
+    categories: [Operating Systems]
+    description: "IBM's mainframe operating system."
+    website: https://www.ibm.com/products/zos
+    identifiers:
+      - cpe: "cpe:2.3:o:ibm:z\\/os"
+
+  - name: "IBM i"
+    slug: ibm-i
+    vendor: ibm
+    categories: [Operating Systems]
+    description: "IBM's operating system for Power servers."
+    website: https://www.ibm.com/products/ibm-i
+    identifiers:
+      - cpe: "cpe:2.3:o:ibm:i"
+      - cve-name: { vendor: "IBM", product: "i" }
