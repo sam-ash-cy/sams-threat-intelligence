@@ -207,6 +207,7 @@ export function advisoryPageWire(overrides: Partial<AdvisoryPageResponse> = {}) 
       assessedAt: new Date("2026-12-03T00:00:00Z"),
     },
     hasExploitReference: false,
+    zeroDay: null,
     scores: [],
     affected: [
       {

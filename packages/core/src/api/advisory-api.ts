@@ -165,6 +165,10 @@ export const advisoryPageResponseSchema = z.object({
     .nullable(),
   /** Some reference is typed Exploit: a link, not exploitation in the wild (ADR-0047). */
   hasExploitReference: z.boolean(),
+  /** The Admin's zero-day label: "Exploited before a fix", with its proof; null when unset (ADR-0047). */
+  zeroDay: z
+    .object({ proofUrl: z.string(), statedBy: z.string(), statedOn: z.iso.date() })
+    .nullable(),
   /** Every Source's CVSS scores; `cvssScore` above is the one chosen (ADR-0026). */
   scores: z.array(
     z.object({

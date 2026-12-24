@@ -541,7 +541,27 @@ export const matchDecisions = pgTable(
 );
 
 /**
- two different CVE IDs into one
+ * The Admin's zero-day label on an Advisory (ADR-0047): "Exploited before a
+ * fix", only with a link to a vendor or CISA statement saying so. Keyed by
+ * display ID, not row ID, so it survives rebuilds that recreate the row
+ * (ADR-0026). Nothing sets it automatically.
+ */
+export const zeroDayLabels = pgTable(
+  "zero_day_labels",
+  {
+    advisoryDisplayId: text("advisory_display_id").primaryKey(),
+    /** The statement that it was exploited before a fix existed; https only (ADR-0022). */
+    proofUrl: text("proof_url").notNull(),
+    /** Who made the statement, e.g. the vendor or CISA. */
+    statedBy: text("stated_by").notNull(),
+    statedOn: date("stated_on", { mode: "string" }).notNull(),
+    labelledAt: tsz("labelled_at").notNull().defaultNow(),
+  },
+  () => [check("zero_day_labels_proof_url_check", sql`proof_url LIKE 'https://%'`)],
+);
+
+/**
+ * A merge the rebuild refused: Sources that would join two different CVE IDs into one
  * Advisory, flagged for the Admin instead (ADR-0007, ADR-0026). Rebuilt with
  * the Advisories: a row disappears once the Sources stop disagreeing.
  */
@@ -839,3 +859,19 @@ export const adminAudit = pgTable(
   },
   (t) => [index("admin_audit_at_idx").on(t.at.desc())],
 );
+
+// ---------------------------------------------------------------- Operations
+
+/**
+ * Rate-limit counters shared by every server instance (ADR-0055): the public
+ * API's per-IP limit, the Admin login lockout and the Sync now limits. One row
+ * per key and fixed window. The migration makes it UNLOGGED: losing the counts
+ * on a database crash is acceptable, and skipping the WAL keeps each hit cheap.
+ */
+export const rateLimits = pgTable("rate_limits", {
+  /** What is counted, e.g. `api:203.0.113.7` or `sync-now-source:nvd`. Never stored past its window. */
+  key: text("key").primaryKey(),
+  /** When the current window ends, in epoch milliseconds. */
+  windowEndsAt: bigint("window_ends_at", { mode: "number" }).notNull(),
+  count: integer("count").notNull(),
+});

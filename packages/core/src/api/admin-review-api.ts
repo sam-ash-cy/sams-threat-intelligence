@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { MATCH_DECISIONS } from "../domain/identifier.ts";
-import { COVERAGE_STATUSES, ROUTES } from "../domain/source.ts";
+import { COVERAGE_STATUSES, ROUTES, SOURCE_SKIP_KINDS } from "../domain/source.ts";
 import { advisoryIdSchema, isoDateTime, slugSchema } from "./api-fields.ts";
+import { sourceTermsSchema } from "./source-api.ts";
 
 /**
  * The Admin area's review queue, Sources and audit log (ADR-0051, ADR-0063),
@@ -62,6 +63,8 @@ export const adminSourceListSchema = z.strictObject({
       lastError: z.string().nullable(),
       failingSince: isoDateTime.nullable(),
       syncing: z.boolean(),
+      /** Its terms and their review status (ADR-0043); null for a Source no longer run. */
+      terms: sourceTermsSchema.nullable(),
     }),
   ),
 });
@@ -87,3 +90,74 @@ export const adminAuditListSchema = z.strictObject({
   ),
 });
 export type AdminAuditList = z.output<typeof adminAuditListSchema>;
+
+/** `GET /api/admin/review/merge-conflicts`: CVE IDs the rebuild refused to merge (ADR-0026). */
+export const adminMergeConflictListSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      cveIds: z.array(z.string()),
+      sharedAliases: z.array(z.string()),
+      recordCount: z.number().int(),
+      heldBackCount: z.number().int(),
+      firstDetectedAt: isoDateTime,
+      updatedAt: isoDateTime,
+    }),
+  ),
+});
+export type AdminMergeConflictList = z.output<typeof adminMergeConflictListSchema>;
+
+/** `GET /api/admin/review/source-skips`: days and records Syncs left out (ADR-0024). */
+export const adminSourceSkipListSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      sourceId: z.string(),
+      kind: z.enum(SOURCE_SKIP_KINDS),
+      key: z.string(),
+      reason: z.string(),
+      firstSeenAt: isoDateTime,
+      lastSeenAt: isoDateTime,
+    }),
+  ),
+});
+export type AdminSourceSkipList = z.output<typeof adminSourceSkipListSchema>;
+
+/** A zero-day label's proof: who said it was exploited before a fix, when, and where (ADR-0047). */
+export const zeroDayProofSchema = z.strictObject({
+  // https only: it is shown as a public link (ADR-0022).
+  proofUrl: z.url({ protocol: /^https$/, hostname: z.regexes.domain }).max(2000),
+  statedBy: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .regex(/^[^\p{Cc}]+$/u, "must be plain text"),
+  statedOn: z.iso.date(),
+});
+
+/** `POST /api/admin/review/zero-days`: set or replace an Advisory's zero-day label. */
+export const adminZeroDayLabelRequestSchema = zeroDayProofSchema.extend({
+  advisoryDisplayId: advisoryIdSchema,
+});
+export type AdminZeroDayLabelRequest = z.output<typeof adminZeroDayLabelRequestSchema>;
+
+/** `POST /api/admin/review/zero-days/remove`: take an Advisory's label off. */
+export const adminZeroDayLabelRemoveRequestSchema = z.strictObject({
+  advisoryDisplayId: advisoryIdSchema,
+});
+export type AdminZeroDayLabelRemoveRequest = z.output<typeof adminZeroDayLabelRemoveRequestSchema>;
+
+/** `GET /api/admin/review/zero-days`: every label. */
+export const adminZeroDayLabelListSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      advisoryDisplayId: z.string(),
+      proofUrl: z.string(),
+      statedBy: z.string(),
+      statedOn: z.string(),
+      labelledAt: isoDateTime,
+      /** The display ID of the Advisory it is shown on now; null when none has that ID. */
+      shownOn: z.string().nullable(),
+    }),
+  ),
+});
+export type AdminZeroDayLabelList = z.output<typeof adminZeroDayLabelListSchema>;

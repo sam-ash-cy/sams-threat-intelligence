@@ -3,23 +3,35 @@ import {
   adminMatchDecisionListSchema,
   adminMatchDecisionRequestSchema,
   adminMatchDecisionUndoRequestSchema,
+  adminMergeConflictListSchema,
   adminPossibleMatchListSchema,
   adminSourceListSchema,
+  adminSourceSkipListSchema,
   adminSyncStartSchema,
+  adminZeroDayLabelListSchema,
+  adminZeroDayLabelRemoveRequestSchema,
+  adminZeroDayLabelRequestSchema,
   sourceIdSchema,
 } from "@sti/core";
 import {
+  countRateLimitHit,
   type Database,
   decidePossibleMatch,
   readAdminAudit,
+  readAllSourceSkips,
   readMatchDecisions,
+  readMergeConflicts,
   readPossibleMatches,
   readSourceHealth,
+  readZeroDayLabels,
   recordAdminAudit,
   recordAdminAuditOutcome,
+  removeZeroDayLabel,
+  setZeroDayLabel,
+  takeBackRateLimitHit,
   undoMatchDecision,
 } from "@sti/db";
-import type { ServerSyncs } from "@sti/sync";
+import { readSourcesToRun, type ServerSyncs } from "@sti/sync";
 import type { Hono } from "hono";
 import { apiErrorResponse } from "../api/api-error-response.ts";
 import type { AdminEnv } from "./create-admin-routes.ts";
@@ -38,7 +50,12 @@ export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
  *   POST /review/matches        { advisoryDisplayId, productSlug, decision }
  *   GET  /review/decisions      the latest decisions, to undo one
  *   POST /review/decisions/undo { advisoryDisplayId, productSlug }
- *   GET  /sources               each Source's health, with `failingSince`
+ *   GET  /review/merge-conflicts  CVE IDs the rebuild refused to merge, read-only
+ *   GET  /review/source-skips     days and records Syncs left out, read-only
+ *   GET  /review/zero-days        every zero-day label
+ *   POST /review/zero-days        { advisoryDisplayId, proofUrl, statedBy, statedOn }
+ *   POST /review/zero-days/remove { advisoryDisplayId }
+ *   GET  /sources               each Source's health, with `failingSince` and its terms
  *   POST /sources/:id/sync      starts a Sync, answers { result } at once
  *   GET  /audit                 the latest Admin writes
  */
@@ -70,44 +87,67 @@ export function addAdminReviewRoutes(
     return undone ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
   });
 
-  admin.get("/sources", async (c) => {
-    const health = await readSourceHealth(db, new Date(clock()));
-    return c.json(adminSourceListSchema.encode({ items: health.map(adminSourceRow) }));
+  admin.get("/review/merge-conflicts", async (c) =>
+    c.json(adminMergeConflictListSchema.encode({ items: await readMergeConflicts(db) })),
+  );
+
+  admin.get("/review/source-skips", async (c) =>
+    c.json(adminSourceSkipListSchema.encode({ items: await readAllSourceSkips(db) })),
+  );
+
+  admin.get("/review/zero-days", async (c) =>
+    c.json(adminZeroDayLabelListSchema.encode({ items: await readZeroDayLabels(db) })),
+  );
+
+  admin.post("/review/zero-days", async (c) => {
+    const body = adminZeroDayLabelRequestSchema.safeParse(await readJson(c.req.raw));
+    if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+    const set = await setZeroDayLabel(db, body.data, new Date(clock()));
+    return set ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
   });
 
-  // shortcut: limits are per process, in memory; fine for one server (ADR-0023), shared store if it scales out.
-  const lastStartBySource = new Map<string, number>();
-  const pressesBySession = new Map<string, { hour: number; count: number }>();
+  admin.post("/review/zero-days/remove", async (c) => {
+    const body = adminZeroDayLabelRemoveRequestSchema.safeParse(await readJson(c.req.raw));
+    if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+    const removed = await removeZeroDayLabel(db, body.data.advisoryDisplayId, new Date(clock()));
+    return removed ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
+  });
+
+  admin.get("/sources", async (c) => {
+    const [health, toRun] = await Promise.all([
+      readSourceHealth(db, new Date(clock())),
+      readSourcesToRun(db),
+    ]);
+    const termsFor = new Map(toRun.map((s) => [s.id, s.terms]));
+    // The terms schema keeps only the fields it names.
+    const items = health.map((h) => ({
+      ...adminSourceRow(h),
+      terms: termsFor.get(h.sourceId) ?? null,
+    }));
+    return c.json(adminSourceListSchema.encode({ items }));
+  });
+
+  // Counted in Postgres, so every server instance shares the limits (ADR-0055).
   admin.post("/sources/:id/sync", async (c) => {
     const sourceId = sourceIdSchema.safeParse(c.req.param("id"));
     if (!sourceId.success) return apiErrorResponse(c, 400, "invalid-request");
     const id = sourceId.data;
     const now = clock();
 
-    const session = c.get("adminSession").idHash;
-    const hour = Math.floor(now / 3_600_000);
-    const presses = pressesBySession.get(session);
-    const count = presses?.hour === hour ? presses.count : 0;
-    const last = lastStartBySource.get(id);
-    if (
-      count >= SYNC_NOW_PER_SESSION_PER_HOUR ||
-      (last !== undefined && now - last < SYNC_NOW_GAP_MS)
-    ) {
+    // Each press reserves its slot in one statement, so presses sent together cannot all pass.
+    const sessionKey = `sync-now-session:${c.get("adminSession").idHash}`;
+    const sourceKey = `sync-now-source:${id}`;
+    const presses = await countRateLimitHit(db, sessionKey, 3_600_000, now);
+    const sourcePresses = await countRateLimitHit(db, sourceKey, SYNC_NOW_GAP_MS, now);
+    const release = async () => {
+      await takeBackRateLimitHit(db, sessionKey);
+      await takeBackRateLimitHit(db, sourceKey);
+    };
+    if (presses.count > SYNC_NOW_PER_SESSION_PER_HOUR || sourcePresses.count > 1) {
+      await release();
       c.header("Retry-After", String(Math.ceil(SYNC_NOW_GAP_MS / 1000)));
       return apiErrorResponse(c, 429, "rate-limited");
     }
-    // Reserve the slot before any await, so presses sent together cannot all pass.
-    lastStartBySource.set(id, now);
-    pressesBySession.set(session, { hour, count: count + 1 });
-    for (const [key, value] of pressesBySession) {
-      if (value.hour !== hour) pressesBySession.delete(key);
-    }
-    const release = () => {
-      if (last === undefined) lastStartBySource.delete(id);
-      else lastStartBySource.set(id, last);
-      const mine = pressesBySession.get(session);
-      if (mine?.hour === hour) mine.count -= 1;
-    };
 
     const health = (await readSourceHealth(db, new Date(now))).find((s) => s.sourceId === id);
     const audit = (result: string) =>
@@ -119,13 +159,13 @@ export function addAdminReviewRoutes(
         after: { result },
       });
     if (health?.syncing === true) {
-      release();
+      await release();
       await audit("already-running");
       return c.json(adminSyncStartSchema.encode({ result: "already-running" }));
     }
     const started = await syncs?.syncSourceNow(id);
     if (started === undefined) {
-      release();
+      await release();
       return apiErrorResponse(c, 404, "not-found");
     }
     const auditId = await audit("started");

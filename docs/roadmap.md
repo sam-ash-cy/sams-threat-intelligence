@@ -127,7 +127,7 @@ Steps 9 and 10 can run beside 8.
 ## Phase 9: Launch readiness, then the public launch (last)
 
 19. **SEO** [0050]: server-rendered `<head>`, sitemaps, `noindex` until launch. Done (I1): `SITE_URL` and the launch switch `SITE_INDEXING` (off by default). Threat profile pages have their `<head>` and a `threat-profiles` sitemap (pre-launch follow-ups).
-20. **Operations** [0055]: shared rate limits in Postgres, trusted proxy header, backups and a restore test, monitoring, the launch checklist.
+20. **Operations** [0055]: shared rate limits in Postgres, trusted proxy header, backups and a restore test, monitoring, the launch checklist. I2 (in review) did all but the checklist: the API limit, login lockout and Sync now limits in an `UNLOGGED` `rate_limits` table, `jit` off on the database, `db:back-up` and `db:test-restore` (CI restores a dump), `/health/sync` for an uptime monitor, and `.env.site` for the Docker site's secrets; see `docs/operations.md`. I3 writes the checklist.
 21. **Full UI and site review**: every page, at phone, tablet and desktop widths, in light and dark modes. For each page, check the design, where each element sits, what information is shown and whether any is missing, wrong or confusing, the empty, loading and error states, and keyboard and screen-reader use. The owner walks through it with the findings; fixes land before the launch. It also covers the pages no session could open in a browser while they were built (Waves B onward).
 22. **Public launch** [0031]: flip indexing on, tick the checklist. The checklist also needs EPSS confirmed with FIRST and shown with FIRST's credit [0044].
 

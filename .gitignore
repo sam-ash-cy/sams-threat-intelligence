@@ -11,8 +11,9 @@ coverage/
 *.pem
 *.key
 
-# Local databases
+# Local databases and their backups (bun run db:back-up)
 data/
+backups/
 *.db
 *.db-journal
 *.sqlite

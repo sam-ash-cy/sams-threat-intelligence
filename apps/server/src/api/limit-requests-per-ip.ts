@@ -1,3 +1,4 @@
+import { countRateLimitHit, type Database, deleteEndedRateLimits } from "@sti/db";
 import type { Context, MiddlewareHandler } from "hono";
 import { apiErrorResponse } from "./api-error-response.ts";
 
@@ -9,59 +10,53 @@ import { apiErrorResponse } from "./api-error-response.ts";
  * the header the site's own proxy or CDN sets (such as `CF-Connecting-IP`).
  * `X-Forwarded-For` is never trusted on its own: any client can send it. When
  * the header holds a list, the right-most entry (the one the proxy added) is used.
- * IPs are kept in memory only, never stored or logged.
  *
- * shortcut: counts live in this process's memory, so each instance limits on
- * its own; move them to shared state (Postgres or Redis) before running more
- * than one instance.
+ * Counts live in Postgres, so every server instance shares them (ADR-0055).
+ * The key holds the IP only until its window ends; IPs are never logged.
  */
 
 const WINDOW_MS = 60_000;
-/** Most IPs tracked at once, so a flood of addresses cannot exhaust memory. */
-export const MAX_TRACKED_IPS = 10_000;
 
 export interface RateLimitSettings {
   readonly requestsPerMinute: number;
   readonly trustedProxyIpHeader?: string | undefined;
   /** The clock; tests pass their own. */
   readonly now?: () => number;
-  /** Where counts are kept, per IP; tests pass their own to inspect it. */
-  readonly windows?: Map<string, unknown>;
 }
 
-export function limitRequestsPerIp(settings: RateLimitSettings): MiddlewareHandler {
+/** `name` keeps limits apart that count the same IPs, such as the API and the Admin login. */
+export function limitRequestsPerIp(
+  db: Database,
+  settings: RateLimitSettings,
+  name = "api",
+): MiddlewareHandler {
   const now = settings.now ?? Date.now;
-  // Map order is insertion order: re-inserting on each new window keeps the oldest first.
-  const windows =
-    (settings.windows as Map<string, { startedAt: number; count: number }> | undefined) ??
-    new Map<string, { startedAt: number; count: number }>();
+  let lastSweep = Number.NEGATIVE_INFINITY;
 
   return async (c, next) => {
     const ip = rateLimitKey(clientIp(c, settings.trustedProxyIpHeader));
     const time = now();
-    let window = windows.get(ip);
-    if (window === undefined || time - window.startedAt >= WINDOW_MS) {
-      windows.delete(ip);
-      evictOldest(windows, time);
-      window = { startedAt: time, count: 0 };
-      windows.set(ip, window);
+    let window: { count: number; windowEndsAt: number };
+    try {
+      if (time - lastSweep >= WINDOW_MS) {
+        // Once a minute per process, so ended windows never pile up.
+        lastSweep = time;
+        await deleteEndedRateLimits(db, time);
+      }
+      window = await countRateLimitHit(db, `${name}:${ip}`, WINDOW_MS, time);
+    } catch (error) {
+      // Fails open: with the database down there is nothing left to protect, and
+      // pages still answer (ADR-0050). The Admin lockout counts itself and fails closed.
+      console.error(`Rate limit not counted (${(error as Error).name})`);
+      return next();
     }
-    window.count += 1;
     if (window.count > settings.requestsPerMinute) {
-      const seconds = Math.max(1, Math.ceil((window.startedAt + WINDOW_MS - time) / 1000));
+      const seconds = Math.max(1, Math.ceil((window.windowEndsAt - time) / 1000));
       c.header("Retry-After", String(seconds));
       return apiErrorResponse(c, 429, "rate-limited");
     }
     await next();
   };
-}
-
-/** Drops ended windows from the front, then the oldest ones while the map is full. */
-function evictOldest(windows: Map<string, { startedAt: number }>, time: number) {
-  for (const [ip, window] of windows) {
-    if (time - window.startedAt < WINDOW_MS && windows.size < MAX_TRACKED_IPS) break;
-    windows.delete(ip);
-  }
 }
 
 export function clientIp(c: Context, trustedProxyIpHeader: string | undefined): string {

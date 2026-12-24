@@ -6,7 +6,7 @@ import { createApp } from "../create-app.ts";
 
 const handle = await createTestDb();
 afterAll(() => handle.close());
-beforeEach(() => handle.db.execute(sql`TRUNCATE admin_sessions`));
+beforeEach(() => handle.db.execute(sql`TRUNCATE admin_sessions, rate_limits`));
 
 const PASSWORD = "correct horse battery staple";
 const passwordHash = new Secret(await Bun.password.hash(PASSWORD, "argon2id"));
