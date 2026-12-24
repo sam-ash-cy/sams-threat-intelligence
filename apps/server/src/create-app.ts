@@ -7,6 +7,8 @@ import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.
 import { createApiRoutes } from "./api/create-api-routes.ts";
 import type { RateLimitSettings } from "./api/limit-requests-per-ip.ts";
 import { readCatalogOverview } from "./read-catalog-overview.ts";
+import { addSearchEngineRoutes } from "./seo/add-search-engine-routes.ts";
+import type { SearchEngineSettings } from "./seo/render-page-head.ts";
 import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
 
 /**
@@ -17,11 +19,13 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  *   GET /api/catalog  each Category with its Products, as JSON
  *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
+ *   GET /robots.txt, /sitemap.xml, /sitemaps/...  for search engines (ADR-0050)
  *   GET anything else the built website (ADR-0016), from `websiteDir`
  *
  * `rateLimit` caps /api requests per client IP; tests pass their own.
  * `syncIntervalMinutes` is the schedule's default, for /api/sources' freshness.
  * `admin` holds the Admin's password hash; with none, the Admin login refuses everyone.
+ * `searchEngines` is the launch switch and public address; indexing is off by default.
  */
 export function createApp(
   db: Database,
@@ -30,11 +34,13 @@ export function createApp(
     rateLimit = { requestsPerMinute: 300 },
     syncIntervalMinutes = 60,
     admin = {},
+    searchEngines = { siteUrl: "http://localhost:3000", indexing: false },
   }: {
     websiteDir?: string;
     rateLimit?: RateLimitSettings;
     syncIntervalMinutes?: number;
     admin?: AdminSettings;
+    searchEngines?: SearchEngineSettings;
   } = {},
 ) {
   const app = new Hono();
@@ -57,6 +63,14 @@ export function createApp(
     }),
   );
 
+  // Before the launch nothing is indexed; the API and Admin pages never are (ADR-0050).
+  app.use(async (c, next) => {
+    await next();
+    const path = c.req.path;
+    const always = path === "/api" || path.startsWith("/api/") || /^\/admin(\/|$)/.test(path);
+    if (!searchEngines.indexing || always) c.header("X-Robots-Tag", "noindex");
+  });
+
   app.get("/health", async (c) => {
     await readCatalogOverview(db);
     return c.text("ok");
@@ -69,7 +83,8 @@ export function createApp(
     createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit, syncIntervalMinutes),
   );
 
-  serveWebsite(app, websiteDir);
+  addSearchEngineRoutes(app, db, searchEngines, syncIntervalMinutes);
+  serveWebsite(app, websiteDir, db, searchEngines);
 
   const isApi = (path: string) => path === "/api" || path.startsWith("/api/");
 

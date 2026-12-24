@@ -23,6 +23,8 @@ export * from "./catalog/search-everything.ts";
 export * from "./claim-pglite-data-dir.ts";
 export * from "./open-db.ts";
 export * as schema from "./schema.ts";
+export * from "./seo/read-page-head-facts.ts";
+export * from "./seo/read-sitemap-urls.ts";
 export * from "./stats/read-weekly-stats.ts";
 export * from "./sync/delete-unseen-source-records.ts";
 export * from "./sync/read-catalog-feeds.ts";

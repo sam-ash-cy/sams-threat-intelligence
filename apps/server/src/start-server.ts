@@ -19,6 +19,10 @@ const server = Bun.serve({
   port: env.PORT,
   fetch: createApp(handle.db, {
     syncIntervalMinutes: env.SYNC_INTERVAL_MINUTES,
+    searchEngines: {
+      siteUrl: env.SITE_URL ?? `http://localhost:${env.PORT}`,
+      indexing: env.SITE_INDEXING,
+    },
     admin: {
       passwordHash: env.ADMIN_PASSWORD_HASH,
       cookieSecure: env.ADMIN_COOKIE_SECURE,

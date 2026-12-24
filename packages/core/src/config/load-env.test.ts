@@ -83,6 +83,16 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ ADMIN_COOKIE_SECURE: "no" })).toThrow(EnvError);
   });
 
+  test("keeps indexing off until the launch switch, which needs SITE_URL (ADR-0050)", () => {
+    expect(loadEnv({}).SITE_INDEXING).toBe(false);
+    expect(loadEnv({ SITE_URL: "https://example.org/" }).SITE_URL).toBe("https://example.org");
+    const on = loadEnv({ SITE_INDEXING: "on", SITE_URL: "https://example.org" });
+    expect(on.SITE_INDEXING).toBe(true);
+    expect(() => loadEnv({ SITE_INDEXING: "on" })).toThrow(EnvError);
+    expect(() => loadEnv({ SITE_URL: "javascript:alert(1)" })).toThrow(EnvError);
+    expect(() => loadEnv({ SITE_INDEXING: "yes" })).toThrow(EnvError);
+  });
+
   test("requires a Postgres server in production", () => {
     expect(() => loadEnv({ NODE_ENV: "production" })).toThrow(/DATABASE_URL/);
     const env = loadEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://h/db" });

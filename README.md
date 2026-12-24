@@ -93,7 +93,10 @@ apps/
     src/admin/lock-out-failed-logins.ts  locks a client out of the login after five wrong passwords in 15 minutes, in memory
     src/admin/print-admin-password-hash.ts  `bun run admin:hash-password`: reads the password from stdin, prints the escaped .env line
     src/read-catalog-overview.ts    database query: each Category with its Products
-    src/serve-website.ts            serves the built website: its files, and index.html for every page path
+    src/serve-website.ts            serves the built website: its files, and index.html with the page's own <head> for every page path
+    src/seo/read-page-head.ts       each page path's <head> facts (title, description, canonical, noindex, JSON-LD) from the database (ADR-0050)
+    src/seo/render-page-head.ts     turns those facts into escaped <head> tags and puts them into index.html; the launch switch's settings
+    src/seo/add-search-engine-routes.ts  /robots.txt, the /sitemap.xml index and its paged /sitemaps/<kind>-<n>.xml (ADR-0050)
   web/                            the website, React + Vite (ADR-0016); reads only our own /api
     index.html, vite.config.ts      the page shell and the build (`bun run web:dev`, `bun run web:build`)
     src/main.tsx                    starts the app: theme, TanStack Query cache, router
@@ -317,6 +320,8 @@ packages/
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
     src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page with its counts, the Vendor list and page
     src/catalog/read-product-fixes.ts           a Product's Advisories with each Source's stated versions and Patch links (/api/products/:slug/fixes)
+    src/seo/read-page-head-facts.ts             a Product's, Vendor's, Category's (with its SEO fields) or Advisory's facts for its <head>, and which Categories have content
+    src/seo/read-sitemap-urls.ts                each sitemap kind's URLs by page of 50,000, with lastmod
     src/catalog/search-everything.ts            /api/search: an Advisory by Alias, ranked and filtered Advisories, Products, Vendors, Categories, Bulletins, threat profiles
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed: the Product that lists it, or once for the Categories that own it

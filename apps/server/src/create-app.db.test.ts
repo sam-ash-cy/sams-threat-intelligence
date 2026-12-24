@@ -32,7 +32,7 @@ describe("the website", () => {
       const res = await app.request(path);
       expect(res.status).toBe(200);
       expect(res.headers.get("cache-control")).toBe("no-cache");
-      expect(await res.text()).toContain("<title>Threat Intel</title>");
+      expect(await res.text()).toContain("Threat Intel</title>");
     }
   });
 
