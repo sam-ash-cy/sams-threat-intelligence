@@ -654,11 +654,50 @@ describe("a Vendor's Coverage (ADR-0034, ADR-0060)", () => {
     const product = (await get("/api/products/php")).body as ProductPageResponse;
     const covering = product.coverage.filter((s) => s.sourceId !== "endoflife-date");
     expect(vendor.coverage.sources).toEqual(
-      covering.map(({ sourceId, name, status }) => ({ sourceId, name, status, productCount: 1 })),
+      covering.map(({ sourceId, name, status, matchesOn }) => ({
+        sourceId,
+        name,
+        status,
+        feedUrl: matchesOn.find((m) => m.startsWith("https://")) ?? null,
+        productCount: 1,
+      })),
     );
     expect(vendor.coverage.uncoveredProducts).toEqual(
       covering.some((s) => s.status === "working") ? [] : ["php"],
     );
+  });
+});
+
+describe("a Vendor with several Products", () => {
+  test("counts each Source once per Product and names only the uncovered ones", async () => {
+    const { products, vendors } = schema;
+    const [php] = await db.select().from(vendors).where(eq(vendors.slug, "php-group"));
+    const [drupal] = await db.select().from(products).where(eq(products.slug, "drupal"));
+    const move = (vendorId: number | null) =>
+      db.update(products).set({ vendorId }).where(eq(products.slug, "drupal"));
+    await move(php?.id ?? null);
+    try {
+      const coveringOf = async (slug: string) =>
+        ((await get(`/api/products/${slug}`)).body as ProductPageResponse).coverage.filter(
+          (s) => s.sourceId !== "endoflife-date",
+        );
+      const each = { drupal: await coveringOf("drupal"), php: await coveringOf("php") };
+      const vendor = (await get("/api/vendors/php-group")).body as VendorPageResponse;
+      const ids = [...each.drupal, ...each.php].map((s) => s.sourceId);
+      expect(
+        Object.fromEntries(vendor.coverage.sources.map((s) => [s.sourceId, s.productCount])),
+      ).toEqual(
+        Object.fromEntries(ids.map((id) => [id, ids.filter((other) => other === id).length])),
+      );
+      expect(Math.max(...vendor.coverage.sources.map((s) => s.productCount))).toBe(2);
+      expect(vendor.coverage.uncoveredProducts).toEqual(
+        Object.entries(each)
+          .filter(([, covering]) => !covering.some((s) => s.status === "working"))
+          .map(([slug]) => slug),
+      );
+    } finally {
+      await move(drupal?.vendorId ?? null);
+    }
   });
 });
 

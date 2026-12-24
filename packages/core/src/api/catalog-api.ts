@@ -175,6 +175,8 @@ export const vendorPageResponseSchema = vendorLinkSchema.extend({
         sourceId: z.string(),
         /** The Source's name from our own attribution (ADR-0014). */
         name: z.string(),
+        /** The URL of a feed Source, to tell two feeds of one host apart; else null. */
+        feedUrl: z.string().nullable(),
         /** Null until its first Sync. */
         status: z.enum(COVERAGE_STATUSES).nullable(),
         /** How many of the Vendor's Products it can report on. */

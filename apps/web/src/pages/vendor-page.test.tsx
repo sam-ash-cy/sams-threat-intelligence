@@ -26,7 +26,16 @@ const api = {
     ],
     coverage: {
       uncoveredProducts: ["edge"],
-      sources: [{ sourceId: "nvd", name: "NVD", status: "working", productCount: 1 }],
+      sources: [
+        { sourceId: "nvd", name: "NVD", feedUrl: null, status: "working", productCount: 1 },
+        {
+          sourceId: "feed:a",
+          name: "github.com feed",
+          feedUrl: "https://github.com/microsoft/edge/releases.atom",
+          status: null,
+          productCount: 1,
+        },
+      ],
     },
   }),
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
@@ -63,6 +72,7 @@ describe("the Vendor page", () => {
     const app = renderAppAt("/vendors/microsoft?tab=coverage", api);
     expect(await app.findByText("1 of 2 Products is not covered: Edge.")).toBeTruthy();
     expect(app.getByRole("row", { name: /NVD/ }).textContent).toContain("1 of 2");
+    expect(app.getByText("https://github.com/microsoft/edge/releases.atom")).toBeTruthy();
   });
 
   test("can be followed", async () => {

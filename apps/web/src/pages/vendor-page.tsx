@@ -129,37 +129,50 @@ function CoverageTab({ vendor: v }: { vendor: VendorPageResponse }) {
         </p>
       )}
       {sources.length > 0 && (
-        <table className="w-full border-collapse text-left text-dense">
-          <caption className="sr-only">Sources that cover {v.name}'s Products</caption>
-          <thead className="text-text-secondary">
-            <tr>
-              <th scope="col" className="py-1 pr-3 font-normal">
-                Source
-              </th>
-              <th scope="col" className="py-1 pr-3 font-normal">
-                Products
-              </th>
-              <th scope="col" className="py-1 font-normal">
-                Status
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {sources.map((s) => (
-              <tr key={s.sourceId} className="border-hairline border-t align-top">
-                <th scope="row" className="break-words py-2 pr-3 font-normal">
-                  {s.name}
+        // Wide table pattern (ADR-0058): scrolls sideways, first column stays.
+        <section
+          aria-label="Coverage table"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
+          tabIndex={0}
+          className="overflow-x-auto"
+        >
+          <table className="w-full min-w-md border-collapse text-left text-dense">
+            <caption className="sr-only">Sources that cover {v.name}'s Products</caption>
+            <thead className="text-text-secondary">
+              <tr>
+                <th scope="col" className="sticky left-0 bg-page py-1 pr-3 font-normal">
+                  Source
                 </th>
-                <td className="py-2 pr-3">
-                  {s.productCount} of {v.products.length}
-                </td>
-                <td className="py-2">
-                  <SourceStatus status={s.status} />
-                </td>
+                <th scope="col" className="py-1 pr-3 font-normal">
+                  Products
+                </th>
+                <th scope="col" className="py-1 font-normal">
+                  Status
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {sources.map((s) => (
+                <tr key={s.sourceId} className="border-hairline border-t align-top">
+                  <th scope="row" className="sticky left-0 bg-page py-2 pr-3 font-normal">
+                    {s.name}
+                    {s.feedUrl !== null && (
+                      <div className="max-w-48 break-all font-mono text-text-secondary text-xs">
+                        {s.feedUrl}
+                      </div>
+                    )}
+                  </th>
+                  <td className="py-2 pr-3">
+                    {s.productCount} of {v.products.length}
+                  </td>
+                  <td className="py-2">
+                    <SourceStatus status={s.status} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       )}
     </div>
   );

@@ -28,6 +28,7 @@ import {
   statsQuerySchema,
   statsResponseSchema,
   summarizeSourceFreshness,
+  type VendorPageResponse,
   vendorListQuerySchema,
   vendorListResponseSchema,
   vendorPageResponseSchema,
@@ -278,10 +279,7 @@ function summarizeVendorCoverage(
   products: NonNullable<Awaited<ReturnType<typeof readVendorPage>>>["products"],
   coveringSourcesOf: Awaited<ReturnType<typeof readCoverage>>,
 ) {
-  const sources = new Map<
-    string,
-    { sourceId: string; name: string; status: CoverageStatus | null; productCount: number }
-  >();
+  const sources = new Map<string, VendorPageResponse["coverage"]["sources"][number]>();
   const uncoveredProducts: string[] = [];
   for (const product of products) {
     // endoflife.date gives support dates, never Advisories, so it covers nothing by itself.
@@ -291,13 +289,14 @@ function summarizeVendorCoverage(
     if (!reporting.some((c) => c.health?.status === "working")) {
       uncoveredProducts.push(product.slug);
     }
-    for (const { source, health } of reporting) {
+    for (const { source, matchesOn, health } of reporting) {
       const counted = sources.get(source.id);
       if (counted) counted.productCount += 1;
       else {
         sources.set(source.id, {
           sourceId: source.id,
           name: source.attribution.name,
+          feedUrl: product.feeds.find((url) => matchesOn.includes(url)) ?? null,
           status: health?.status ?? null,
           productCount: 1,
         });
