@@ -1,6 +1,6 @@
 # The Sync runner: a guarded fetch, a lease per Source, and plain timers
 
-Status: Accepted. Refines ADR-0013 (the Source interface) and ADR-0008 (the schedule). Replaces ADR-0008's choice of `croner` with plain timers.
+Status: Accepted. Refines ADR-0013 (the Source interface) and ADR-0008 (the schedule). Replaces ADR-0008's choice of `croner` with plain timers. `runSources` running Sources one after another is superseded by ADR-0064.
 
 ADR-0013 says the shared runner owns throttling, retries, conditional requests, limits and cursor saving. Building it (Wave 2) needed these decisions.
 

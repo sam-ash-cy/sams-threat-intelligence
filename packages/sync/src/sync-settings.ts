@@ -16,6 +16,10 @@ export interface SyncSettings {
   /** Source Records stored per database statement. */
   readonly batchSize: number;
   readonly retry: RetryPolicy;
+  /** Sources `runSources` syncs at once; Sources sharing a host never overlap. */
+  readonly concurrency: number;
+  /** How often a running Sync logs its progress, at most. */
+  readonly progressEveryMs: number;
 }
 
 export const SYNC_USER_AGENT = "sti-sync/0.1 (vulnerability dashboard; automated)";
@@ -29,4 +33,7 @@ export const DEFAULT_SYNC_SETTINGS: SyncSettings = {
   leaseMs: 15 * 60_000,
   batchSize: 200,
   retry: DEFAULT_RETRY_POLICY,
+  // Most of a Sync is waiting on the network; 4 overlaps that without crowding the database.
+  concurrency: 4,
+  progressEveryMs: 30_000,
 };
