@@ -85,6 +85,7 @@ apps/
     src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api: a one-minute window per client IP, in memory
+    src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
     src/read-catalog-overview.ts    database query: each Category with its Products
     src/serve-website.ts            serves the built website: its files, and index.html for every page path
   web/                            the website, React + Vite (ADR-0016); reads only our own /api
@@ -171,14 +172,14 @@ packages/
       slug.ts                         turns a name into a URL-safe slug
     src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
     src/merge/describe-stated-versions.ts  one Source's stored versions in words: affected ranges and the versions it says fix them (ADR-0045)
-    src/ranking/rank-fix-first.ts     Fix this first's tiers, order and reasons, method fix-first-1 (ADR-0047)
+    src/ranking/rank-fix-first.ts     Fix this first's tiers, order and reasons ("Fixed in … (OSV)"), method fix-first-1 (ADR-0047)
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
       bulletin-api.ts                 the Bulletin list query and rows
-      fix-first-api.ts                the Fix this first query (a Category, Products or Vendors) and ranked rows
+      fix-first-api.ts                the Fix this first query (a products or filter Category, Products or Vendors) and ranked rows
       catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage, the Vendor list and page with its Coverage
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
@@ -225,6 +226,8 @@ packages/
       adapters/csaf/csaf-source.ts         generic CSAF 2.0 adapter over a ROLIE feed; Siemens and CISA ICS providers (ADR-0046)
       adapters/csaf/read-csaf-document.ts  validates a CSAF document; one payload per CVE with its affected products
       adapters/csaf/package-from-purl.ts   a purl as a package Identifier with OSV's ecosystem name
+      adapters/csaf/check-csaf-signature.ts  checks a document's detached OpenPGP signature against pinned keys
+      adapters/csaf/csaf-signing-keys.ts   each CSAF provider's OpenPGP public key, pinned with its fingerprint
       adapters/msrc/msrc-source.ts         MSRC's CVRF months: the update list, then only re-released months (ADR-0046, ADR-0062)
       adapters/*/fixtures/                 recorded-shape responses each adapter is tested against
       adapters/                     one folder per Source adapter, each with its recorded fixtures/

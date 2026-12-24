@@ -114,18 +114,37 @@ function CategoryLinks({
   );
 }
 
-/** An advisory-filter Category's Advisories, newest first, with the shared filters on top (ADR-0041). */
+/**
+ * An advisory-filter Category's Advisories, newest first, with the shared
+ * filters on top (ADR-0041), and Fix this first over them (ADR-0047).
+ */
 function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
-  const { tab: _tab, ...filters } = route.useSearch();
+  const { tab = "advisories", ...filters } = route.useSearch();
   const navigate = route.useNavigate();
   return (
-    <FilteredAdvisoryList
-      filters={filters}
-      showCategory={false}
-      onChange={(next) => navigate({ search: next })}
-      params={advisoryListParams({ ...filters, category: slug })}
-      empty={`No Advisories in ${name} match these filters.`}
-    />
+    <>
+      <PageTabs
+        tabs={[
+          { id: "advisories", label: "Advisories" },
+          { id: "fix-first", label: "Fix this first" },
+        ]}
+        current={tab}
+      />
+      {tab === "fix-first" ? (
+        <FixFirstList
+          params={new URLSearchParams({ category: slug })}
+          empty={`No Advisories in ${name} affect a Product in the Catalog yet.`}
+        />
+      ) : (
+        <FilteredAdvisoryList
+          filters={filters}
+          showCategory={false}
+          onChange={(next) => navigate({ search: { ...next, tab } })}
+          params={advisoryListParams({ ...filters, category: slug })}
+          empty={`No Advisories in ${name} match these filters.`}
+        />
+      )}
+    </>
   );
 }
 

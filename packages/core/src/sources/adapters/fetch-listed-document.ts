@@ -2,10 +2,13 @@ import type { ConditionalFetch } from "../conditional-fetch.ts";
 import { SourceFetchError } from "../source-fetch-error.ts";
 
 /** Every 4xx but 429, which the fetch retries and reports as rate-limited. */
-const REFUSED_STATUSES = Array.from({ length: 100 }, (_, i) => 400 + i).filter((s) => s !== 429);
+export const REFUSED_STATUSES = Array.from({ length: 100 }, (_, i) => 400 + i).filter(
+  (s) => s !== 429,
+);
 
 export type ListedDocument =
-  | { readonly kind: "json"; readonly json: unknown }
+  /** `bytes` is the body exactly as sent, for a signature check. */
+  | { readonly kind: "json"; readonly json: unknown; readonly bytes: Uint8Array }
   | { readonly kind: "skip"; readonly reason: "not-published" | "too-large" | "invalid" };
 
 /**
@@ -25,7 +28,12 @@ export async function fetchListedDocument(
       acceptStatuses: [200, ...REFUSED_STATUSES],
     });
     if (response.status !== 200) return { kind: "skip", reason: "not-published" };
-    return { kind: "json", json: response.json() };
+    const json = response.json();
+    return {
+      kind: "json",
+      json,
+      bytes: response.bytes?.() ?? new TextEncoder().encode(response.text()),
+    };
   } catch (error) {
     if (!(error instanceof SourceFetchError)) throw error;
     if (error.failure === "too-large") return { kind: "skip", reason: "too-large" };

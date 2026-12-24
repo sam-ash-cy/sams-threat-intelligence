@@ -31,4 +31,4 @@ The brief asks for vendor patches and advisories. OSV already carries Debian, Ub
 
 ## Security
 
-CSAF is JSON, validated with zod for the fields read; unknown fields are ignored. Hosts are allow-listed per provider; redirects are checked (ADR-0023). Signatures are not checked yet; documents come only over HTTPS from the provider's own host.
+CSAF is JSON, validated with zod for the fields read; unknown fields are ignored. Hosts are allow-listed per provider; redirects are checked (ADR-0023). Each document's detached OpenPGP signature (`<document>.asc`) must verify against a key from the provider's `public_openpgp_keys`, pinned in code (`csaf-signing-keys.ts`); a document unsigned or failing the check is skipped (roadmap 10c, 2026-12-24).
