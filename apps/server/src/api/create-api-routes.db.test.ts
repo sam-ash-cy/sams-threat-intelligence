@@ -503,6 +503,7 @@ categories:
         related: [{ slug: "languages-runtimes", name: "Languages & runtimes" }],
         links: [{ label: "NIST", url: "https://www.nist.gov/cyberframework" }],
         products: [],
+        feeds: [],
         filterRule: null,
         advisoryCount: null,
       } as never);
@@ -561,6 +562,7 @@ categories:
         { slug: "drupal", name: "Drupal" },
         { slug: "wordpress", name: "WordPress" },
       ],
+      feeds: [],
       filterRule: null,
       advisoryCount: null,
     } as never);
@@ -1003,4 +1005,90 @@ test("the Advisory page lists vendor remediations and each CWE's CAPEC attack pa
       products: ["Windows 11"],
     },
   ]);
+});
+
+// Last in the file: these Bulletins would change the unscoped lists above.
+describe("Category feeds (ADR-0042)", () => {
+  const CISA = "https://www.cisa.gov/news.xml";
+  const OUTLET = "https://news.example.org/feed";
+
+  test("a Category's Bulletins include its own feeds', with no Product and only the excerpt the terms allow", async () => {
+    await loadCatalog(
+      db,
+      parseCatalogYaml(`
+categories:
+  - name: Gov news
+    kind: feed
+    feeds:
+      - url: ${CISA}
+        publisher: CISA
+        publisher-kind: official
+        terms:
+          terms-url: https://www.cisa.gov/notification
+          credit: Alerts and news from CISA.
+          store: full
+          display: excerpt
+          redistribute: allowed
+          commercial: allowed
+          logos: not-allowed
+          reviewed-at: "2026-12-24"
+          review: reviewed
+      - url: ${OUTLET}
+        publisher: Example News
+        publisher-kind: outlet
+`),
+    );
+    for (const url of [CISA, OUTLET])
+      await registerSource(db, { id: feedSourceId(url), route: "feed" });
+    await db.insert(schema.bulletins).values([
+      {
+        sourceId: feedSourceId(CISA),
+        externalId: "n1",
+        title: "CISA releases a guide",
+        url: "https://www.cisa.gov/news/guide",
+        summary: "x".repeat(400),
+        publishedAt: new Date("2026-12-20T00:00:00Z"),
+      },
+      {
+        sourceId: feedSourceId(OUTLET),
+        externalId: "n2",
+        title: "An outlet's story",
+        url: "https://news.example.org/story",
+        summary: "The outlet's own words.",
+        publishedAt: new Date("2026-12-19T00:00:00Z"),
+      },
+    ]);
+
+    const list = (await get("/api/bulletins?category=gov-news")).body as BulletinListResponse;
+    expect(list.items).toEqual([
+      {
+        title: "CISA releases a guide",
+        url: "https://www.cisa.gov/news/guide",
+        summary: `${"x".repeat(279)}…`,
+        publishedAt: "2026-12-20T00:00:00.000Z" as never,
+        product: null,
+        source: { id: feedSourceId(CISA), name: "CISA" },
+      },
+      {
+        title: "An outlet's story",
+        url: "https://news.example.org/story",
+        // Terms not read: title, publisher, date and link only (ADR-0043).
+        summary: "",
+        publishedAt: "2026-12-19T00:00:00.000Z" as never,
+        product: null,
+        source: { id: feedSourceId(OUTLET), name: "Example News" },
+      },
+    ]);
+
+    const page = (await get("/api/categories/gov-news")).body as CategoryPageResponse;
+    expect(page.feeds).toEqual([
+      { url: CISA, publisher: "CISA", publisherKind: "official" },
+      { url: OUTLET, publisher: "Example News", publisherKind: "outlet" },
+    ]);
+    const sources = (await get("/api/sources")).body as { items: { id: string; terms: unknown }[] };
+    expect(sources.items.find((s) => s.id === feedSourceId(CISA))?.terms).toMatchObject({
+      review: "reviewed",
+      display: "excerpt",
+    });
+  });
 });

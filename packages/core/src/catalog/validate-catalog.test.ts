@@ -51,6 +51,7 @@ describe("parseCatalog: valid files", () => {
         section: false,
         filter: null,
         links: [],
+        feeds: [],
         parents: [],
         related: [],
         keepsDatabaseParents: true,
@@ -499,5 +500,117 @@ describe("endoflife-date Identifiers (ADR-0045)", () => {
     expect(() =>
       parseCatalog(catalogWith([{ "endoflife-date": "x" }, { "endoflife-date": "y" }])),
     ).toThrow("only one endoflife-date");
+  });
+});
+
+describe("parseCatalog: Category feeds (ADR-0042, ADR-0043)", () => {
+  const CISA = "https://www.cisa.gov/news.xml";
+  const terms = {
+    "terms-url": "https://www.cisa.gov/notification",
+    credit: "News from CISA.",
+    store: "full",
+    display: "excerpt",
+    redistribute: "allowed",
+    commercial: "allowed",
+    logos: "not-allowed",
+    "reviewed-at": "2026-12-24",
+    review: "reviewed",
+  };
+  const cisa = { url: CISA, publisher: "CISA", "publisher-kind": "official", terms };
+
+  test("reads a feed with its publisher and terms, and writes it back the same", () => {
+    const catalog = parseCatalog({
+      categories: [
+        { name: "Gov news", kind: "feed", feeds: [cisa] },
+        {
+          name: "Other news",
+          kind: "feed",
+          feeds: [
+            { url: "https://news.example.org/feed", publisher: "Ex", "publisher-kind": "outlet" },
+          ],
+        },
+      ],
+    });
+    expect(catalog.categories[0]?.feeds).toEqual([
+      {
+        url: CISA,
+        publisher: "CISA",
+        publisherKind: "official",
+        terms: {
+          termsUrl: "https://www.cisa.gov/notification",
+          credit: "News from CISA.",
+          store: "full",
+          display: "excerpt",
+          redistribute: "allowed",
+          commercial: "allowed",
+          logos: "not-allowed",
+          reviewedAt: "2026-12-24",
+          review: "reviewed",
+          caveats: "",
+        },
+      },
+    ]);
+    expect(catalog.categories[1]?.feeds[0]?.terms).toBeNull();
+    expect(parseCatalog(catalogToFile(catalog))).toEqual(catalog);
+  });
+
+  test("two Categories may share a feed described alike, but not a Product too", () => {
+    expect(
+      problems({
+        categories: [
+          { name: "A", feeds: [cisa] },
+          { name: "B", feeds: [cisa] },
+        ],
+      }),
+    ).toEqual([]);
+    expect(
+      problems({
+        categories: [
+          { name: "A", feeds: [cisa] },
+          { name: "B", feeds: [{ ...cisa, publisher: "US-CERT" }] },
+        ],
+        products: [{ name: "P", feeds: [CISA] }],
+      }),
+    ).toEqual([
+      `categories[1] "B" > feeds[0]: feed ${CISA} is also listed by Category "A" with another publisher or terms; one feed has one description`,
+      `products[0] "P" > feeds: feed ${CISA} already belongs to Category "B"; a feed is owned by Products or Categories, never both (ADR-0042)`,
+    ]);
+  });
+
+  test("refuses a feed listed twice, non-commercial terms, and bad values", () => {
+    expect(
+      problems({
+        categories: [
+          {
+            name: "A",
+            feeds: [cisa, { ...cisa, terms: { ...terms, commercial: "non-commercial" } }],
+          },
+          {
+            name: "B",
+            feeds: [
+              {
+                ...cisa,
+                url: "https://news.example.org/a",
+                terms: { ...terms, commercial: "permission-required" },
+              },
+            ],
+          },
+        ],
+      }),
+    ).toEqual([
+      `categories[0] "A" > feeds[1]: feed ${CISA} is listed twice`,
+      'categories[1] "B" > feeds[0] > terms: commercial use is permission-required; such feeds are left out unless their owner agrees in writing (ADR-0043)',
+    ]);
+    expect(
+      problems({
+        categories: [{ name: "A", feeds: [{ ...cisa, url: "http://www.cisa.gov/news.xml" }] }],
+      }),
+    ).toHaveLength(1);
+    expect(
+      problems({ categories: [{ name: "A", feeds: [{ ...cisa, "publisher-kind": "blog" }] }] }),
+    ).toHaveLength(1);
+    expect(
+      problems({ categories: [{ name: "A", feeds: [{ url: CISA, publisher: "CISA" }] }] }),
+    ).toHaveLength(1);
   });
 });

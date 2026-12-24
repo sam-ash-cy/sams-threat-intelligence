@@ -37,6 +37,10 @@ async function snapshot() {
       .orderBy(asc(schema.productCategories.productId), asc(schema.productCategories.categoryId)),
     identifiers: await db.select().from(schema.identifiers).orderBy(asc(schema.identifiers.id)),
     feeds: await db.select().from(schema.productFeeds).orderBy(asc(schema.productFeeds.id)),
+    categoryFeeds: await db
+      .select()
+      .from(schema.categoryFeeds)
+      .orderBy(asc(schema.categoryFeeds.id)),
     parents: await db
       .select()
       .from(schema.categoryParents)
@@ -52,7 +56,7 @@ const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
 const TAXONOMY = `${import.meta.dir}/../../../../catalog/taxonomy.yaml`;
 
 describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
-  test("seeds the tree inactive, except the paths to the starter's Products and to filters, and loads again unchanged", async () => {
+  test("seeds the tree inactive, except the paths to the starter's Products, filters and feeds, and loads again unchanged", async () => {
     await loadCatalog(db, await readCatalogFile(STARTER));
     const taxonomy = await readCatalogFile(TAXONOMY);
     await loadCatalog(db, taxonomy);
@@ -80,8 +84,17 @@ describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
         "software-applications",
         "software-intelligence-applications",
         "wordpress-plugins",
+        // Category feeds (ADR-0042) and the sections above them.
+        "cybersecurity-news",
+        "cyber-threat-intelligence",
+        "threat-intelligence",
+        "malware-malicious-software",
+        "malware-intelligence",
+        "critical-infrastructure-national-security",
+        "critical-infrastructure",
       ].sort(),
     );
+    expect((await snapshot()).categoryFeeds).toHaveLength(7);
     const before = await snapshot();
     const summary = await loadCatalog(db, taxonomy);
     expect(await snapshot()).toEqual(before);
@@ -124,6 +137,7 @@ describe("loading the starter catalog", () => {
       productsFoundByIdentifiers: 0,
       identifiers: { added: 0, removed: 0 },
       feeds: { added: 0, removed: 0 },
+      categoryFeeds: { added: 0, removed: 0 },
       links: { added: 0, removed: 0 },
     });
   });
@@ -695,5 +709,184 @@ describe("loading Vendors (ADR-0060)", () => {
     );
     expect((await db.select().from(schema.vendorNames)).map((n) => n.value)).toEqual(["microsoft"]);
     expect((await snapshot()).products[0]?.vendorId).toBeNull();
+  });
+});
+
+describe("loading Category feeds (ADR-0042)", () => {
+  const CISA = "https://www.cisa.gov/news.xml";
+  const NCSC = "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml";
+  const feed = (url: string, publisher: string) => ({
+    url,
+    publisher,
+    publisherKind: "official" as const,
+    terms: null,
+  });
+  const feedRows = () =>
+    db
+      .select({
+        url: schema.categoryFeeds.url,
+        sourceId: schema.categoryFeeds.sourceId,
+        publisher: schema.categoryFeeds.publisher,
+      })
+      .from(schema.categoryFeeds)
+      .orderBy(asc(schema.categoryFeeds.url));
+
+  test("a Category's feeds follow the file, make it active, and repeat safely", async () => {
+    const news = aCategory().named("News").ofKind("feed");
+    const first = await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(news.withFeeds(feed(CISA, "CISA")))
+        .build(),
+    );
+    expect(first.categoryFeeds).toEqual({ added: 1, removed: 0 });
+    expect(await feedRows()).toEqual([
+      { url: CISA, sourceId: "feed:www.cisa.gov/news.xml", publisher: "CISA" },
+    ]);
+    expect((await snapshot()).categories.map((c) => c.active)).toEqual([true]);
+
+    const again = await loadCatalog(db, aCatalog().withCategory(news).build());
+    expect(again.categoryFeeds).toEqual({ added: 0, removed: 0 });
+
+    const swapped = await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(news.withFeeds(feed(NCSC, "NCSC")))
+        .build(),
+    );
+    expect(swapped.categoryFeeds).toEqual({ added: 1, removed: 1 });
+    expect((await feedRows()).map((f) => f.publisher)).toEqual(["NCSC"]);
+  });
+
+  test("refuses a feed a Product owns, and a Product feed a Category owns", async () => {
+    await loadCatalog(
+      db,
+      aCatalog().withProduct(aProduct().named("CISA site").withFeed(CISA)).build(),
+    );
+    await expect(
+      loadCatalog(
+        db,
+        aCatalog()
+          .withCategory(aCategory().named("News").withFeeds(feed(CISA, "CISA")))
+          .build(),
+      ),
+    ).rejects.toThrow(CatalogConflictError);
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(aCategory().named("News").withFeeds(feed(NCSC, "NCSC")))
+        .build(),
+    );
+    await expect(
+      loadCatalog(db, aCatalog().withProduct(aProduct().named("NCSC site").withFeed(NCSC)).build()),
+    ).rejects.toThrow('already belongs to Category "News"');
+  });
+
+  test("refuses a feed another Category in the database describes differently", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(aCategory().named("A").withFeeds(feed(CISA, "CISA")))
+        .build(),
+    );
+    await expect(
+      loadCatalog(
+        db,
+        aCatalog()
+          .withCategory(aCategory().named("B").withFeeds(feed(CISA, "US-CERT")))
+          .build(),
+      ),
+    ).rejects.toThrow('Category "A" in the database lists it with another publisher or terms');
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(aCategory().named("B").withFeeds(feed(CISA, "CISA")))
+        .build(),
+    );
+    expect(await feedRows()).toHaveLength(2);
+  });
+
+  test("accepts a feed another Category lists with the same terms, whatever their key order", async () => {
+    const terms = {
+      termsUrl: "https://www.cisa.gov/notification",
+      credit: "CISA",
+      store: "full",
+      display: "excerpt",
+      redistribute: "allowed",
+      commercial: "allowed",
+      logos: "not-allowed",
+      reviewedAt: "2026-12-24",
+      review: "reviewed",
+      caveats: "",
+    } as const;
+    const termed = { ...feed(CISA, "CISA"), terms };
+    await loadCatalog(
+      db,
+      aCatalog().withCategory(aCategory().named("A").withFeeds(termed)).build(),
+    );
+    await loadCatalog(
+      db,
+      aCatalog().withCategory(aCategory().named("B").withFeeds(termed)).build(),
+    );
+    expect(await feedRows()).toHaveLength(2);
+  });
+
+  test("refuses a Product's feed spelled another way", async () => {
+    await loadCatalog(
+      db,
+      aCatalog().withProduct(aProduct().named("CISA site").withFeed(CISA)).build(),
+    );
+    await expect(
+      loadCatalog(
+        db,
+        aCatalog()
+          .withCategory(
+            aCategory().named("News").withFeeds(feed("https://WWW.CISA.gov/news.xml", "CISA")),
+          )
+          .build(),
+      ),
+    ).rejects.toThrow('already belongs to Product "CISA site"');
+  });
+
+  test("one file can move a feed from a Product to a Category", async () => {
+    const site = aProduct().named("CISA site");
+    await loadCatalog(db, aCatalog().withProduct(site.withFeed(CISA)).build());
+    const moved = await loadCatalog(db, {
+      vendors: [],
+      categories: [aCategory().named("News").withFeeds(feed(CISA, "CISA")).build()],
+      products: [aProduct().named("CISA site").build()],
+    });
+    expect(moved.categoryFeeds).toEqual({ added: 1, removed: 0 });
+    expect(moved.feeds).toEqual({ added: 0, removed: 1 });
+  });
+
+  test("a Category with feeds hidden on purpose stays hidden when a Product names it", async () => {
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(aCategory().named("News").active(false).withFeeds(feed(CISA, "CISA")))
+        .build(),
+    );
+    await loadCatalog(db, {
+      vendors: [],
+      categories: [],
+      products: [{ ...aProduct().named("P").build(), categories: ["news"] }],
+    });
+    expect((await snapshot()).categories.map((c) => c.active)).toEqual([false]);
+  });
+
+  test("a Category with feeds is not hidden when the file empties it of Products", async () => {
+    const news = aCategory().named("News").withFeeds(feed(CISA, "CISA")).build();
+    await loadCatalog(db, {
+      vendors: [],
+      categories: [news],
+      products: [aProduct().named("P").inCategories(news).build()],
+    });
+    await loadCatalog(db, {
+      vendors: [],
+      categories: [],
+      products: [aProduct().named("P").build()],
+    });
+    expect((await snapshot()).categories.map((c) => c.active)).toEqual([true]);
   });
 });

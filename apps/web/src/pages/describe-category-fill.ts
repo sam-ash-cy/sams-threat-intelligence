@@ -45,6 +45,7 @@ export function isOnlyAGroup(category: CategoryPageResponse): boolean {
     category.kind !== "feed" &&
     category.children.length > 0 &&
     category.products.length === 0 &&
+    category.feeds.length === 0 &&
     category.filterRule === null &&
     // A directory's links are its own content; other kinds show links apart from the main list.
     (category.kind !== "directory" || category.links.length === 0)
@@ -62,9 +63,12 @@ export function describeCategoryFill(category: CategoryPageResponse): string {
       return category.filterRule === null
         ? "Advisories that pass a saved filter. This Category has no filter yet."
         : `${advisories(category.advisoryCount ?? 0)} from every Source with ${category.filterRule}.`;
-    // shortcut: Category feeds are not built yet (ADR-0042); give the feed list once they are.
-    case "feed":
-      return "Bulletins from its own news feeds. The feed list is coming soon.";
+    case "feed": {
+      const publishers = [...new Set(category.feeds.map((f) => f.publisher))];
+      return publishers.length === 0
+        ? "Bulletins from its own news feeds. It has none yet."
+        : `Bulletins from ${plural(category.feeds.length, "feed")}: ${publishers.join(", ")}.`;
+    }
     case "directory":
       return `Curated text and ${plural(category.links.length, "official link")}.`;
   }

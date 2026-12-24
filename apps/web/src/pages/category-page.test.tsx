@@ -179,4 +179,31 @@ describe("Categories", () => {
     // Not a products Category: no Advisory list for Products.
     expect(app.requests.some((r) => r.startsWith("/api/advisories"))).toBe(false);
   });
+
+  test("a feed Category names its publishers and lists its news, with no Product (ADR-0042)", async () => {
+    const app = renderAppAt("/categories/cybersecurity-news", {
+      ...api,
+      "/api/categories/cybersecurity-news": categoryWire({
+        slug: "cybersecurity-news",
+        name: "Cybersecurity News",
+        kind: "feed",
+        feeds: [
+          { url: "https://www.cisa.gov/news.xml", publisher: "CISA", publisherKind: "official" },
+        ],
+      }),
+      "/api/bulletins": bulletinListWire([
+        aBulletin({
+          title: "CISA releases a guide",
+          url: "https://www.cisa.gov/news-events/news/guide",
+          product: null,
+          source: { id: "feed:www.cisa.gov/news.xml", name: "CISA" },
+        }),
+      ]),
+    });
+    expect(await app.findByText("Bulletins from 1 feed: CISA.")).toBeTruthy();
+    const row = (await app.findByText("CISA releases a guide")).closest("a");
+    expect(row?.getAttribute("href")).toBe("https://www.cisa.gov/news-events/news/guide");
+    expect(row?.textContent).toContain("CISA");
+    expect(app.requests).toContain("/api/bulletins?category=cybersecurity-news");
+  });
 });

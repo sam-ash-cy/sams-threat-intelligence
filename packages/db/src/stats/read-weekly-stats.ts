@@ -1,10 +1,7 @@
 import { STATS_WEEKS, type StatsQuery, type StatsResponse } from "@sti/core";
 import { and, type Column, gt, inArray, lte, type SQL, sql } from "drizzle-orm";
-import {
-  matchedToCatalog,
-  productIdsChosen,
-  productIdsInCategory,
-} from "../advisories/read-advisory-list.ts";
+import { matchedToCatalog, productIdsChosen } from "../advisories/read-advisory-list.ts";
+import { bulletinsInCategory } from "../bulletins/read-bulletin-list.ts";
 import type { Database } from "../open-db.ts";
 import { advisories, bulletins } from "../schema.ts";
 
@@ -29,7 +26,8 @@ export async function readWeeklyStats(
   const chosen = productIdsChosen(db, query);
   if (chosen !== undefined) bulletinScope.push(inArray(bulletins.productId, chosen));
   if (query.category !== undefined) {
-    bulletinScope.push(inArray(bulletins.productId, productIdsInCategory(db, query.category)));
+    const inCategory = bulletinsInCategory(db, query.category);
+    if (inCategory !== undefined) bulletinScope.push(inCategory);
   }
 
   const published = weeksAgo(advisories.publishedAt, to);

@@ -1,14 +1,33 @@
 import type { BulletinListQuery, BulletinSummary, PageCursor } from "@sti/core";
-import { and, eq, inArray, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { productIdsChosen, productIdsInCategory } from "../advisories/read-advisory-list.ts";
 import { afterPageCursor } from "../after-page-cursor.ts";
 import type { Database } from "../open-db.ts";
-import { bulletins, products } from "../schema.ts";
+import { bulletins, categories, categoryFeeds, products } from "../schema.ts";
+
+/**
+ * The Bulletins of a Category: its Products' and its own feeds' (ADR-0042).
+ * A Category feed's Bulletin is stored once, however many Categories use the feed.
+ */
+export function bulletinsInCategory(db: Database, slug: string): SQL | undefined {
+  return or(
+    inArray(bulletins.productId, productIdsInCategory(db, slug)),
+    inArray(
+      bulletins.sourceId,
+      db
+        .select({ id: categoryFeeds.sourceId })
+        .from(categoryFeeds)
+        .innerJoin(categories, eq(categories.id, categoryFeeds.categoryId))
+        .where(eq(categories.slug, slug)),
+    ),
+  );
+}
 
 /**
  * The latest Bulletins, newest published first, for a Category or some
  * Products, with the cursor of ADR-0029. `sourceName` names each feed in our
- * own words (ADR-0014).
+ * own words (ADR-0014). A Category feed's Bulletin has no Product (ADR-0042);
+ * the caller cuts its summary to what the feed's terms allow.
  */
 export async function readBulletinList(
   db: Database,
@@ -19,7 +38,7 @@ export async function readBulletinList(
   const chosen = productIdsChosen(db, query);
   if (chosen !== undefined) conditions.push(inArray(bulletins.productId, chosen));
   if (query.category !== undefined) {
-    conditions.push(inArray(bulletins.productId, productIdsInCategory(db, query.category)));
+    conditions.push(bulletinsInCategory(db, query.category));
   }
   if (query.cursor !== undefined) {
     conditions.push(afterPageCursor(query.cursor, bulletins.publishedAt, bulletins.id));
@@ -36,7 +55,7 @@ export async function readBulletinList(
       productName: products.name,
     })
     .from(bulletins)
-    .innerJoin(products, eq(products.id, bulletins.productId))
+    .leftJoin(products, eq(products.id, bulletins.productId))
     .where(and(...conditions))
     .orderBy(sql`${bulletins.publishedAt} DESC NULLS LAST`, sql`${bulletins.id} DESC NULLS LAST`)
     .limit(query.limit + 1);
@@ -48,7 +67,10 @@ export async function readBulletinList(
       url: r.url,
       summary: r.summary,
       publishedAt: r.publishedAt,
-      product: { slug: r.productSlug, name: r.productName },
+      product:
+        r.productSlug === null || r.productName === null
+          ? null
+          : { slug: r.productSlug, name: r.productName },
       source: { id: r.sourceId, name: sourceName(r.sourceId) },
     })),
     next:
