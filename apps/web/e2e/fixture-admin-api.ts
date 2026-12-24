@@ -1,0 +1,221 @@
+/**
+ * A fake `/api/admin` for the Admin's e2e tasks (admin-tasks.e2e.ts): one
+ * state per signed-in browser, keyed by its cookie, so tests running side by
+ * side never see each other's decisions. Password "e2e-admin" only; nothing
+ * here is the real server's security (that is tested in apps/server).
+ */
+
+const PASSWORD = "e2e-admin";
+const CSRF = "c".repeat(43);
+const COOKIE = "e2e-admin-session";
+const AT = "2026-12-23T09:00:00.000Z";
+
+type Json = Record<string, unknown>;
+
+function freshState() {
+  return {
+    matches: [
+      {
+        advisoryDisplayId: "CVE-2026-00002",
+        advisoryTitle: "Stored XSS in a page builder plugin",
+        productSlug: "elementor",
+        productName: "Elementor",
+        matchedKeyword: "page builder",
+        matchedAt: AT,
+      },
+      {
+        advisoryDisplayId: "CVE-2026-00003",
+        advisoryTitle: "Path traversal in a file manager",
+        productSlug: "wp-file-manager",
+        productName: "WP File Manager",
+        matchedKeyword: "file manager",
+        matchedAt: AT,
+      },
+    ] as Json[],
+    decisions: [] as Json[],
+    sources: [
+      source("cve-list", "working", false),
+      source("osv", "failing", false, "osv.dev answered 503 Service Unavailable"),
+    ],
+    syncsLeft: new Map<string, number>(),
+    suggestions: [
+      {
+        id: 1,
+        kind: "product",
+        productName: "Acme Router",
+        productSlug: null,
+        details: "We run it at the edge.",
+        suggestedAt: AT,
+      },
+    ] as Json[],
+    catalog: new Map<string, string>([["products/nginx", "products:\n  - name: nginx\n"]]),
+    zeroDays: [] as Json[],
+    audit: [] as Json[],
+  };
+}
+type State = ReturnType<typeof freshState>;
+
+function source(id: string, status: string, syncing: boolean, lastError: string | null = null) {
+  return {
+    id,
+    route: "aggregator",
+    status,
+    lastAttemptAt: AT,
+    lastSuccessAt: status === "working" ? AT : null,
+    lastError,
+    failingSince: status === "failing" ? AT : null,
+    syncing,
+    terms: {
+      credit: id,
+      store: "full",
+      display: "full",
+      redistribute: "allowed",
+      commercial: "allowed",
+      reviewedAt: "2026-12-01",
+      review: "reviewed",
+      caveats: "",
+    },
+  };
+}
+
+const states = new Map<string, State>();
+const refused = (status: number, code: string) =>
+  Response.json({ error: { code, message: code } }, { status });
+
+function sessionOf(request: Request): State | undefined {
+  const cookie = request.headers.get("cookie") ?? "";
+  const id = cookie.match(new RegExp(`${COOKIE}=([\\w-]+)`))?.[1];
+  return id === undefined ? undefined : states.get(id);
+}
+
+function audit(state: State, action: string, target: string, after: unknown) {
+  state.audit.unshift({
+    id: state.audit.length + 1,
+    at: new Date().toISOString(),
+    action,
+    target,
+    before: null,
+    after,
+  });
+}
+
+/** The answer to an `/api/admin` request, or undefined for any other path. */
+export async function answerAdmin(request: Request): Promise<Response | undefined> {
+  const url = new URL(request.url);
+  if (!url.pathname.startsWith("/api/admin/")) return undefined;
+  const path = url.pathname.slice("/api/admin".length);
+  const method = request.method;
+
+  if (path === "/login" && method === "POST") {
+    const { password } = (await request.json()) as { password?: string };
+    if (password !== PASSWORD) return refused(401, "unauthorized");
+    const id = crypto.randomUUID();
+    states.set(id, freshState());
+    return Response.json(
+      { csrfToken: CSRF },
+      { headers: { "set-cookie": `${COOKIE}=${id}; Path=/; HttpOnly; SameSite=Strict` } },
+    );
+  }
+  const state = sessionOf(request);
+  if (state === undefined) return refused(401, "unauthorized");
+  if (path === "/session") return Response.json({ csrfToken: CSRF });
+  if (method !== "GET" && request.headers.get("x-csrf-token") !== CSRF) {
+    return refused(403, "forbidden");
+  }
+  const body = method === "GET" ? {} : ((await request.json().catch(() => ({}))) as Json);
+  const done = () => new Response(null, { status: 204 });
+
+  if (path === "/logout") return done();
+  if (path === "/review/matches") {
+    if (method === "GET") return Response.json({ items: state.matches });
+    state.matches = state.matches.filter(
+      (m) =>
+        !(
+          m["advisoryDisplayId"] === body["advisoryDisplayId"] &&
+          m["productSlug"] === body["productSlug"]
+        ),
+    );
+    state.decisions.unshift({ ...body, decidedAt: new Date().toISOString() });
+    audit(state, "match.decide", `${body["advisoryDisplayId"]} ${body["productSlug"]}`, body);
+    return done();
+  }
+  if (path === "/review/decisions") return Response.json({ items: state.decisions });
+  if (path === "/review/decisions/undo") {
+    state.decisions = state.decisions.filter(
+      (d) =>
+        !(
+          d["advisoryDisplayId"] === body["advisoryDisplayId"] &&
+          d["productSlug"] === body["productSlug"]
+        ),
+    );
+    audit(state, "match.undo", `${body["advisoryDisplayId"]} ${body["productSlug"]}`, null);
+    return done();
+  }
+  if (path === "/sources") {
+    // A started Sync ends after two reads, failing ones then work.
+    for (const s of state.sources) {
+      const left = state.syncsLeft.get(s.id);
+      if (left === undefined) continue;
+      if (left > 0) state.syncsLeft.set(s.id, left - 1);
+      else {
+        state.syncsLeft.delete(s.id);
+        Object.assign(s, source(s.id, "working", false));
+      }
+    }
+    return Response.json({ items: state.sources });
+  }
+  const sync = path.match(/^\/sources\/([\w-]+)\/sync$/);
+  if (sync) {
+    const s = state.sources.find((x) => x.id === sync[1]);
+    if (s === undefined) return refused(404, "not-found");
+    if (s.syncing) return Response.json({ result: "already-running" });
+    s.syncing = true;
+    state.syncsLeft.set(s.id, 2);
+    audit(state, "source.sync", s.id, null);
+    return Response.json({ result: "started" });
+  }
+  if (path === "/review/suggestions") {
+    if (method === "GET") return Response.json({ items: state.suggestions });
+    state.suggestions = state.suggestions.filter((s) => s["id"] !== body["id"]);
+    audit(state, "suggestion.decide", String(body["id"]), body);
+    return done();
+  }
+  if (path === "/catalog/preview") return Response.json({ result: "valid", filters: [] });
+  if (path === "/catalog" && method === "POST") {
+    const yaml = String(body["yaml"] ?? "");
+    const name = yaml.match(/name: "?([^"\n]+)"?/)?.[1] ?? "entry";
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    state.catalog.set(`products/${slug}`, yaml);
+    audit(state, "catalog.save", `products/${slug}`, { yaml });
+    return Response.json({ result: "saved", products: [slug], categories: [] });
+  }
+  const entry = path.match(/^\/catalog\/(products|categories)\/([\w-]+)$/);
+  if (entry) {
+    const yaml = state.catalog.get(`${entry[1]}/${entry[2]}`);
+    if (method === "DELETE") return Response.json({ result: "deleted" });
+    return yaml === undefined ? refused(404, "not-found") : Response.json({ yaml });
+  }
+  if (path === "/review/zero-days") {
+    if (method === "GET") return Response.json({ items: state.zeroDays });
+    state.zeroDays.unshift({
+      ...body,
+      labelledAt: new Date().toISOString(),
+      shownOn: body["advisoryDisplayId"],
+    });
+    audit(state, "zero-day.set", String(body["advisoryDisplayId"]), body);
+    return done();
+  }
+  if (path === "/review/zero-days/remove") {
+    state.zeroDays = state.zeroDays.filter(
+      (z) => z["advisoryDisplayId"] !== body["advisoryDisplayId"],
+    );
+    audit(state, "zero-day.remove", String(body["advisoryDisplayId"]), null);
+    return done();
+  }
+  if (path === "/review/threat-links" && method === "GET") return Response.json({ items: [] });
+  if (path === "/threat-relations" && method === "GET") return Response.json({ items: [] });
+  if (path === "/review/merge-conflicts") return Response.json({ items: [] });
+  if (path === "/review/source-skips") return Response.json({ items: [] });
+  if (path === "/audit") return Response.json({ items: state.audit });
+  return refused(404, "not-found");
+}

@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import { readMergeConflicts, readSourceSkips } from "../api/admin-review-requests.ts";
 import { Card } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
@@ -12,14 +14,14 @@ import { RelativeTime } from "../ui/relative-time.tsx";
  */
 export function MergeConflictList() {
   const conflicts = useQuery({
-    queryKey: ["admin", "review", "merge-conflicts"],
+    queryKey: ADMIN_KEYS.mergeConflicts,
     queryFn: readMergeConflicts,
   });
   return (
-    <PageSection title="Review queue: merge conflicts">
+    <PageSection id="conflicts" title="Merge conflicts">
       <p className="text-text-secondary">
-        Sources that would join two CVE IDs into one Advisory. Each goes away once the Sources stop
-        disagreeing.
+        Data sources that would join two CVE IDs into one Advisory, so both are held back. Nothing
+        to press: each goes away once the sources stop disagreeing. Open the CVEs to see why.
       </p>
       <QueryState query={conflicts} what="the merge conflicts">
         {({ items }) =>
@@ -29,18 +31,18 @@ export function MergeConflictList() {
             <Card as="ul" className="divide-y divide-hairline">
               {items.map((c) => (
                 <li key={c.cveIds.join(" ")} className="space-y-0.5 py-3 first:pt-0 last:pb-0">
-                  <div className="font-medium font-mono">{c.cveIds.join(" · ")}</div>
-                  <div className="flex flex-wrap gap-x-3 text-text-secondary">
-                    <span>
-                      {c.recordCount} records, {c.heldBackCount} held back
-                    </span>
-                    {c.sharedAliases.length > 0 && (
-                      <span>shared Aliases {c.sharedAliases.join(", ")}</span>
-                    )}
-                    <span>
-                      since <RelativeTime iso={c.firstDetectedAt.toISOString()} />
-                    </span>
+                  <div className="flex flex-wrap gap-x-3 font-medium font-mono">
+                    {c.cveIds.map((id) => (
+                      <Link key={id} to="/advisories/$id" params={{ id }} className="text-accent">
+                        {id}
+                      </Link>
+                    ))}
                   </div>
+                  <p className="text-dense text-text-secondary">
+                    {c.recordCount} records, {c.heldBackCount} held back.{" "}
+                    {c.sharedAliases.length > 0 && <>They share {c.sharedAliases.join(", ")}. </>}
+                    First seen <RelativeTime iso={c.firstDetectedAt.toISOString()} />.
+                  </p>
                 </li>
               ))}
             </Card>
@@ -53,11 +55,11 @@ export function MergeConflictList() {
 
 export function SourceSkipList() {
   const skips = useQuery({
-    queryKey: ["admin", "review", "source-skips"],
+    queryKey: ADMIN_KEYS.sourceSkips,
     queryFn: readSourceSkips,
   });
   return (
-    <PageSection title="Review queue: skipped by Syncs">
+    <PageSection id="skips" title="Skipped by Syncs">
       <p className="text-text-secondary">
         Days not read and records not stored, kept for a later reload.
       </p>

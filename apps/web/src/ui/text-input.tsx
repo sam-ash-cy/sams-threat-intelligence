@@ -9,8 +9,8 @@ export function TextInput({
   ...rest
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   invalid?: boolean;
-  /** `password` hides what is typed. */
-  type?: "text" | "password";
+  /** `password` hides what is typed; `url` and `date` bring the phone keyboard and picker. */
+  type?: "text" | "password" | "url" | "date";
 }) {
   return (
     <input

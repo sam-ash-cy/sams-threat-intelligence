@@ -7,6 +7,7 @@ import type { Database } from "../open-db.ts";
 import {
   advisories,
   advisoryProducts,
+  identifiers,
   matchDecisions,
   products,
   sourceRecords,
@@ -26,6 +27,8 @@ export interface PossibleMatch {
   readonly advisoryTitle: string;
   readonly productSlug: string;
   readonly productName: string;
+  /** The keyword that made it possible, as stored (normalised); null if that Identifier is gone. */
+  readonly matchedKeyword: string | null;
   readonly matchedAt: Date;
 }
 
@@ -37,11 +40,13 @@ export async function readPossibleMatches(db: Database, limit = 200): Promise<Po
       advisoryTitle: advisories.title,
       productSlug: products.slug,
       productName: products.name,
+      matchedKeyword: identifiers.value,
       matchedAt: advisoryProducts.matchedAt,
     })
     .from(advisoryProducts)
     .innerJoin(advisories, eq(advisories.id, advisoryProducts.advisoryId))
     .innerJoin(products, eq(products.id, advisoryProducts.productId))
+    .leftJoin(identifiers, eq(identifiers.id, advisoryProducts.identifierId))
     .where(eq(advisoryProducts.tier, "possible"))
     .orderBy(desc(advisoryProducts.matchedAt), advisories.displayId, products.slug)
     .limit(limit);

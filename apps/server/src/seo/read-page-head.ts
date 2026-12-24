@@ -1,4 +1,6 @@
 import {
+  ADMIN_PAGE_TITLES,
+  type AdminPagePath,
   advisoryIdSchema,
   FIXED_PAGE_TITLES,
   slugSchema,
@@ -77,7 +79,7 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
     description: "Release notes and security news from official and vendor feeds.",
     noindex: false,
   },
-  "/admin": { title: FIXED_PAGE_TITLES["/admin"], description: "The Admin area.", noindex: true },
+  "/admin": { title: ADMIN_PAGE_TITLES["/admin"], description: "The Admin area.", noindex: true },
 };
 
 /**
@@ -90,7 +92,10 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
   const fixed = FIXED[path];
   if (fixed !== undefined) return { ...fixed, path };
   // Admin pages are never indexed, whatever their sub-path (ADR-0050).
-  if (path.startsWith("/admin/")) return { ...NOT_FOUND(path), title: "Admin" };
+  if (path.startsWith("/admin/")) {
+    const title = ADMIN_PAGE_TITLES[path as AdminPagePath] ?? FIXED_PAGE_TITLES["/admin"];
+    return { ...NOT_FOUND(path), title };
+  }
 
   const [, section, rawKey, ...rest] = path.split("/");
   if (section === "threat-profiles" && rest.length === 1) {
