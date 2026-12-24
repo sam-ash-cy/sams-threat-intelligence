@@ -2,7 +2,12 @@ import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { productPageResponseSchema } from "@sti/core";
 import { fireEvent, waitFor } from "@testing-library/react";
-import { advisoryListWire, anAdvisorySummary, sourcesWire } from "../test/api-fixtures.ts";
+import {
+  advisoryListWire,
+  anAdvisorySummary,
+  fixFirstWire,
+  sourcesWire,
+} from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
 
@@ -31,6 +36,7 @@ const api = {
     ],
   }),
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
+  "/api/fix-first": fixFirstWire(),
   "/api/sources": sourcesWire([{}, { id: "osv", attribution: null, status: "failing" }]),
   "/api/categories": { items: [] },
 };
@@ -45,6 +51,17 @@ describe("Product page", () => {
     expect(app.getByText("cpe:2.3:a:php:php")).toBeTruthy();
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/advisories?product=php");
+  });
+
+  test("Fix this first ranks this Product's Advisories in tiers, with reasons and a note", async () => {
+    const app = renderAppAt("/products/php?tab=fix-first", api);
+    const ranked = await app.findByRole("list", { name: "Fix this first" });
+    expect(ranked.textContent).toContain("1 · Exploited");
+    expect(ranked.textContent).toContain("Exploited (KEV, 2026-11-03) · EPSS 0.94 (2026-12-19)");
+    const possible = app.getByRole("list", { name: "Possibly affects" });
+    expect(possible.textContent).toContain("CVE-2026-00043");
+    expect(app.getByText("How this is ranked")).toBeTruthy();
+    expect(app.requests).toContain("/api/fix-first?product=php");
   });
 
   test("Follow is remembered in this browser, by button or by pressing f", async () => {

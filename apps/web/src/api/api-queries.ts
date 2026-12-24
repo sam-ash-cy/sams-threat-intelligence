@@ -5,6 +5,7 @@ import {
   bulletinListResponseSchema,
   categoryListResponseSchema,
   categoryPageResponseSchema,
+  fixFirstResponseSchema,
   productListResponseSchema,
   productPageResponseSchema,
   searchResponseSchema,
@@ -113,6 +114,13 @@ export const useStats = (scope?: FollowScope) => {
     queryFn: () => readApi("/api/stats", statsResponseSchema, params),
   });
 };
+
+/** "Fix this first" for a Category, some Products or some Vendors (ADR-0047). */
+export const useFixFirst = (params: URLSearchParams) =>
+  useQuery({
+    queryKey: ["fix-first", params.toString()],
+    queryFn: () => readApi("/api/fix-first", fixFirstResponseSchema, params),
+  });
 
 export const useSearch = (q: string) =>
   useQuery({
