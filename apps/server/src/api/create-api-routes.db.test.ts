@@ -9,6 +9,7 @@ import {
   CISA_KEV_CATALOG_LIST_ID,
   feedSourceId,
   fixFirstResponseSchema,
+  type ProductFixesResponse,
   type ProductPageResponse,
   type Route,
   statsResponseSchema,
@@ -594,6 +595,13 @@ categories:
       releases: [],
       lifecycleSource: null,
       feeds: ["https://www.php.net/releases/feed.php"],
+      // CVE-2024-4577, Exploited and critical; possible Matches are not counted.
+      stats: {
+        advisories: 1,
+        exploited: 1,
+        bySeverity: { critical: 1, high: 0, medium: 0, low: 0, unscored: 0 },
+        byYear: [{ year: 2024, advisories: 1, exploited: 1 }],
+      },
       // From our Source definitions: OSV, Wordfence and CISA KEV match none of PHP's Identifiers.
       coverage: [
         { sourceId: "nvd", name: "NVD", matchesOn: ["cpe cpe:2.3:a:php:php"], ...never },
@@ -629,6 +637,22 @@ categories:
     await expectNotFound("/api/products/nothing-here");
     await expectInvalid("/api/products/%3Cscript%3E", ["slug"]);
   });
+});
+
+test("GET /api/products/:slug/fixes gives each Source's stated fixes, by Source name", async () => {
+  const { status, body } = await get("/api/products/php/fixes");
+  expect(status).toBe(200);
+  const { items, nextCursor } = body as ProductFixesResponse;
+  expect(nextCursor).toBeNull();
+  expect(items.map((i) => i.id)).toEqual(["CVE-2024-4577"]);
+  expect(items[0]?.versions[0]).toEqual({
+    sourceId: "cve-list",
+    source: "CVE List (CVE Program)",
+    affected: [">= 8.1.*, < 8.1.29", ">= 8.2.*, < 8.2.20", ">= 8.3.*, < 8.3.8"],
+    fixed: ["8.1.29", "8.2.20", "8.3.8"],
+  });
+  await expectNotFound("/api/products/nothing-here/fixes");
+  await expectInvalid("/api/products/php/fixes?limit=0", ["limit"]);
 });
 
 describe("GET /api/products", () => {

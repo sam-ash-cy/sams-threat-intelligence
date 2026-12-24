@@ -6,6 +6,7 @@ import {
   categoryListResponseSchema,
   categoryPageResponseSchema,
   fixFirstResponseSchema,
+  productFixesResponseSchema,
   productListResponseSchema,
   productPageResponseSchema,
   searchResponseSchema,
@@ -152,3 +153,11 @@ export const useAdvisoryList = (params: URLSearchParams) =>
 
 export const useBulletinList = (params: URLSearchParams) =>
   useCursorList("/api/bulletins", bulletinListResponseSchema, params);
+
+/** A Product's Advisories with what each Source states fixes them (ADR-0045). */
+export const useProductFixes = (slug: string) =>
+  useCursorList(
+    `/api/products/${seg(slug)}/fixes`,
+    productFixesResponseSchema,
+    new URLSearchParams(),
+  );

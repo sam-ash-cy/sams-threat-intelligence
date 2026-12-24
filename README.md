@@ -107,7 +107,7 @@ apps/
     src/pages/category-page.tsx     /categories/:slug: text, how it is filled, by kind (Product chips, Advisories and Bulletins tabs), links, children, related
     src/pages/category-icon.tsx     the Lucide icons a Category may name, and only those bundled
     src/pages/describe-category-fill.ts  what a Category card and page say the Category holds, by kind
-    src/pages/product-page.tsx      /products/:slug: header with its Vendor, Follow, Advisories, Bulletins and Coverage (its Sources and their health) tabs
+    src/pages/product-page.tsx      /products/:slug: header with its Vendor and Follow, latest version and support, Fix this first, then Advisories (with counts), Fixes, Releases and Bulletins, and Coverage tabs (ADR-0059)
     src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, every Source's terms
@@ -136,7 +136,9 @@ apps/
     src/ui/severity-badge.tsx       severity as a shape and a word, never colour alone; the Bulletin label
     src/ui/exploited-badge.tsx      the Exploited pill
     src/ui/source-status.tsx        a Source's health as a shape and a word
-    src/ui/lifecycle-tab.tsx           a Product's release cycles, support dates and recent releases
+    src/ui/lifecycle-summary.tsx    a Product's latest version, supported cycles, every cycle's dates on request, and recent releases
+    src/ui/product-stats.tsx        a Product's Advisories counted: share Exploited, by severity, per year
+    src/ui/product-fixes-list.tsx   a Product's Advisories with each Source's affected and fixed versions and Patch links
     src/ui/vendor-fix-panel.tsx     VendorFixPanel: CSAF and MSRC fixes, workarounds and mitigations with product names and Source
     src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
@@ -174,6 +176,7 @@ packages/
       source.ts                       Source Routes, Source Records, Coverage
       slug.ts                         turns a name into a URL-safe slug
     src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
+    src/merge/describe-stated-versions.ts  one Source's stored versions in words: affected ranges and the versions it says fix them (ADR-0045)
     src/ranking/rank-fix-first.ts     Fix this first's tiers, order and reasons ("Fixed in … (OSV)"), method fix-first-1 (ADR-0047)
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
@@ -285,7 +288,8 @@ packages/
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
     src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category, by cursor page
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
-    src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page, the Vendor list and page
+    src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page with its counts, the Vendor list and page
+    src/catalog/read-product-fixes.ts           a Product's Advisories with each Source's stated versions and Patch links (/api/products/:slug/fixes)
     src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed and the Product that lists it
