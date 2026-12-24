@@ -13,6 +13,7 @@ import { createTestDb } from "@sti/db/testing";
 import {
   aCatalog,
   aProduct,
+  captureLogMessages,
   createFakeFetch,
   EXAMPLE_SOURCE_HOST,
   exampleChangesUrl,
@@ -60,7 +61,7 @@ function clockAt(start: Date): SyncClock & { advance(ms: number): void } {
 
 function runnerFor(routes: Record<string, FakeRoute>, overrides: Partial<SyncRunnerDeps> = {}) {
   const { fetch, calls } = createFakeFetch(routes);
-  const lines: string[] = [];
+  const { logger, messages: lines } = captureLogMessages();
   const runner = createSyncRunner({
     db,
     fetch,
@@ -68,7 +69,7 @@ function runnerFor(routes: Record<string, FakeRoute>, overrides: Partial<SyncRun
     clock: clockAt(NOW),
     keys: new Map(),
     settings: { timeoutMs: 200, retry: { maxRetries: 1, baseDelayMs: 10, maxRetryWaitMs: 1_000 } },
-    log: (line) => lines.push(line),
+    log: logger,
     ...overrides,
   });
   return { runner, calls, lines };

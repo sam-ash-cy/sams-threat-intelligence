@@ -95,3 +95,7 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 - [0068](0068-home-order-plex-and-plain-words.md) Home page order, IBM Plex, plain words on screen, and the Zero-Day rule stated (supersedes part of 0059 and 0016's font)
 - [0069](0069-admin-pages-needs-attention-and-undo.md) Admin pages, Needs attention first, and confirm or undo on every action (changes 0051's single page)
 - [0070](0070-advisory-answer-first-exploited-and-this-week.md) The Advisory page answers first; Exploited, This week and Fix this first get pages; lists show count, sort and fix (supersedes part of 0059, extends 0068)
+
+## Running the site
+
+- [0072](0072-logging-and-error-reporting.md) One redacting logger, request ids, optional error reporting to a Sentry-compatible DSN, browser errors to `/api/client-errors`, and the quarterly restore reminder (extends 0022, 0055)

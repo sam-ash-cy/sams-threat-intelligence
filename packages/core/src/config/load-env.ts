@@ -20,7 +20,24 @@ const secret = (schema: z.ZodString = z.string()) =>
 
 export const envSchema = z.object({
   NODE_ENV: optional(z.enum(["development", "test", "production"])).default("development"),
+  /** Lowest level the logger writes (ADR-0072). */
   LOG_LEVEL: optional(z.enum(["debug", "info", "warn", "error"])).default("info"),
+  /**
+   * A Sentry-compatible DSN, such as `https://key@o1.ingest.sentry.io/123`.
+   * When set, error log entries and website errors are sent there (ADR-0072).
+   */
+  ERROR_REPORTING_DSN: secret(
+    z
+      .string()
+      .refine(
+        (v) =>
+          URL.canParse(v) &&
+          /^https?:$/.test(new URL(v).protocol) &&
+          new URL(v).username !== "" &&
+          /\/\d+$/.test(new URL(v).pathname),
+        "must be an http(s) DSN with a key and a project ID",
+      ),
+  ),
   /** Address the web server listens on. Loopback by default so it is not reachable from the network (ADR-0022). */
   HOST: optional(z.string()).default("127.0.0.1"),
   /** Port the web server listens on. */

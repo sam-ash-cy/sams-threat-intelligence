@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createLogger, type LogEntry } from "@sti/core";
 import type { DbHandle } from "@sti/db";
 import { loadCatalog } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
@@ -31,9 +32,18 @@ afterAll(async () => {
 
 describe("the website", () => {
   test("every page path gets index.html, re-checked each time", async () => {
-    for (const path of ["/", "/products/php", "/advisories/CVE-2026-00001"]) {
+    // A Product, Advisory or page that does not exist still gets the website, with a real 404.
+    for (const [path, status] of [
+      ["/", 200],
+      ["/exploited", 200],
+      ["/this-week", 200],
+      ["/fix-first", 200],
+      ["/products/php", 404],
+      ["/advisories/CVE-2026-00001", 404],
+      ["/no-such-page", 404],
+    ] as const) {
       const res = await app.request(path);
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(status);
       expect(res.headers.get("cache-control")).toBe("no-cache");
       expect(await res.text()).toContain("Threat Intel</title>");
     }
@@ -137,25 +147,26 @@ describe("with a loaded Catalog", () => {
 describe("errors", () => {
   test("a failing database gives a bare 500: JSON under /api, text elsewhere", async () => {
     const broken = await createTestDb();
-    const brokenApp = createApp(broken.db, { websiteDir });
+    const errors: LogEntry[] = [];
+    const logger = createLogger({ write: () => {}, onError: (entry) => errors.push(entry) });
+    const brokenApp = createApp(broken.db, { websiteDir, logger });
     await broken.close();
-    const quiet = console.error;
-    console.error = () => {};
-    try {
-      const api = await brokenApp.request("/api/categories");
-      expect(api.status).toBe(500);
-      expect(await api.json()).toEqual({
-        error: { code: "internal-error", message: "Internal server error." },
-      });
-      const page = await brokenApp.request("/health");
-      expect(page.status).toBe(500);
-      expect(await page.text()).toBe("Internal server error");
-      // A website page still loads, with a generic noindex <head>.
-      const product = await brokenApp.request("/products/php");
-      expect(product.status).toBe(200);
-      expect(await product.text()).toContain('<meta name="robots" content="noindex" />');
-    } finally {
-      console.error = quiet;
-    }
+    const api = await brokenApp.request("/api/categories");
+    expect(api.status).toBe(500);
+    expect(await api.json()).toEqual({
+      error: { code: "internal-error", message: "Internal server error." },
+    });
+    const page = await brokenApp.request("/health");
+    expect(page.status).toBe(500);
+    expect(await page.text()).toBe("Internal server error");
+    // A website page still loads, with a generic noindex <head>.
+    const product = await brokenApp.request("/products/php");
+    expect(product.status).toBe(200);
+    expect(await product.text()).toContain('<meta name="robots" content="noindex" />');
+    // Each failure is logged at error level with its stack, for error reporting.
+    expect(errors.map((e) => e.message)).toContain("Request failed");
+    expect(errors.find((e) => e.message === "Request failed")?.fields["error"]).toHaveProperty(
+      "stack",
+    );
   });
 });

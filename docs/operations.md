@@ -39,6 +39,13 @@ To restore for real: stop the site, create an empty database, run
 `DATABASE_URL` at it and start the site. Migrations newer than the dump are
 applied at start.
 
+A passing `db:test-restore` is recorded in the Admin audit log
+(`database.restore-test`). `bun run launch:check` prints a note when no restore
+test passed in the last 90 days: run one each quarter (ADR-0072).
+
+Both scripts log timestamped lines to stderr, and a line starting `FAILED` when
+they stop with an error, so cron mail shows what went wrong.
+
 Rate-limit counts (`rate_limits`) are left out of every dump: they are only
 worth a minute.
 
@@ -54,6 +61,30 @@ worth a minute.
 - The Admin's Sources page (`/admin`) shows each Source's last success, error
   summary and failing-since, and has "Sync now" (ADR-0051).
 - Logs keep no personal data: no IPs, passwords, cookies or keys (ADR-0022).
+
+## Logs
+
+The server logs to stdout (ADR-0072): one JSON line per entry in production,
+a readable line in development. Read them with `bun run site:logs`, or
+`docker compose logs site`. Docker keeps them in its `json-file` driver,
+rotated at 10 MB, 5 files per container.
+
+- `LOG_LEVEL` is `debug`, `info` (default), `warn` or `error`. At `debug` you
+  also see `/health` and `/assets` requests and Sync details.
+- Every request has one line with its method, route, status and `durationMs`,
+  and an id that is also the `X-Request-Id` response header. Search for that
+  id to find every line one request wrote.
+- `component` says where a line came from: `server`, `http` (requests and the Admin), `sync`
+  or `website` (errors from visitors' browsers, sent to `POST /api/client-errors`).
+- Errors (`"level":"error"`) carry the error's name, message and stack.
+- Secrets, cookies, emails and IP addresses are replaced with `[redacted]` or
+  `[secret]` before a line is written.
+
+To have errors sent to you, set `ERROR_REPORTING_DSN` to a Sentry-compatible
+DSN (Sentry, GlitchTip or another that takes Sentry envelopes). Every `error`
+line is then also sent, at most 30 a minute from the server and 10 from
+visitors' browsers; when the service is down, the
+site carries on and logs one line saying so.
 
 ## Shared rate limits
 

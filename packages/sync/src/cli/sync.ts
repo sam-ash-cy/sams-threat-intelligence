@@ -1,5 +1,5 @@
 // `bun run sync [sourceId]`: runs a Sync of every registered Source, or one, now (ADR-0008).
-import { loadEnv, systemClock } from "@sti/core";
+import { createLoggerFromEnv, loadEnv, systemClock } from "@sti/core";
 import { dbConfigFromEnv, describeRebuild, hasRecordsToMerge, openDb } from "@sti/db";
 import {
   createAdvisoryRebuilder,
@@ -23,6 +23,7 @@ process.once("SIGINT", stop);
 process.once("SIGTERM", stop);
 
 const env = loadEnv(process.env);
+const log = createLoggerFromEnv(env).child({ component: "sync" });
 const handle = await openDb(dbConfigFromEnv(env));
 try {
   await handle.migrate();
@@ -33,17 +34,18 @@ try {
     clock: systemClock,
     keys: sourceKeysFromEnv(env),
     // Progress while Sources run, then the summary below once all are done.
-    log: (line) => console.log(line),
+    log,
   });
   const readers = registeredAdvisoryDraftReaders();
   const rebuilder = createAdvisoryRebuilder({
     db: handle.db,
     readers,
     clock: systemClock,
+    log,
   });
   process.exitCode = await runSyncCommand({
     args: process.argv.slice(2),
-    sources: await readSourcesToRun(handle.db, (line) => console.log(line)),
+    sources: await readSourcesToRun(handle.db, log),
     runner,
     print: (line) => console.log(line),
     signal: stopping.signal,

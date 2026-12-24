@@ -2,8 +2,8 @@
 // environment and database (docs/launch-checklist.md). Exits 1 while anything does.
 // Run it where the site runs, e.g. `docker compose exec site bun run launch:check`.
 import { loadEnv } from "@sti/core";
-import { dbConfigFromEnv, openDb } from "@sti/db";
-import { findLaunchProblems } from "../find-launch-problems.ts";
+import { dbConfigFromEnv, openDb, readLastRestoreTestAt } from "@sti/db";
+import { findLaunchProblems, restoreTestReminder } from "../find-launch-problems.ts";
 import { readSourcesToRun } from "../read-sources-to-run.ts";
 
 const env = loadEnv(process.env);
@@ -15,6 +15,8 @@ try {
   if (env.TRUSTED_PROXY_IP_HEADER === undefined) {
     console.log("Note: TRUSTED_PROXY_IP_HEADER is not set; set it if a proxy or CDN is in front.");
   }
+  const reminder = restoreTestReminder(await readLastRestoreTestAt(handle.db), new Date());
+  if (reminder !== undefined) console.log(`Note: ${reminder}`);
   console.log(
     problems.length === 0 ? "Ready to launch." : `${problems.length} left before launch.`,
   );

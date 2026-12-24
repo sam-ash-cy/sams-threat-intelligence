@@ -44,6 +44,13 @@ services:
       postgres:
         condition: service_healthy
     read_only: true
+    # The site logs JSON lines to stdout (ADR-0072): `bun run site:logs` follows
+    # them. Rotated so they never fill the disk: at most 5 files of 10 MB.
+    logging: &rotated-logs
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
@@ -60,6 +67,7 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    logging: *rotated-logs
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sti -d sti"]
       interval: 2s

@@ -1,23 +1,79 @@
 // Starts the web server: `bun run dev` locally, or the `site` service in Docker.
 // Reads settings from the environment, applies migrations, starts the Sync
 // schedule, then listens.
-import { loadEnv } from "@sti/core";
+import { createLoggerFromEnv, type LogEntry, loadEnv } from "@sti/core";
 import { dbConfigFromEnv, openDb } from "@sti/db";
 import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
+import { createErrorSender } from "./logging/send-errors-to-dsn.ts";
 
 const env = loadEnv(process.env);
-const handle = await openDb(dbConfigFromEnv(env));
-await handle.migrate();
+const quietLog = createLoggerFromEnv(env).child({ component: "error-reporting" });
+// Error reporting is off unless ERROR_REPORTING_DSN is set (ADR-0072).
+const errorSender = (maxPerMinute: number) =>
+  env.ERROR_REPORTING_DSN === undefined
+    ? undefined
+    : createErrorSender({
+        dsn: env.ERROR_REPORTING_DSN,
+        environment: env.NODE_ENV,
+        maxPerMinute,
+        // Its own failures go to stdout only, never back to the sender.
+        onSendFailure: (reason) => quietLog.warn("Error report not sent", { reason }),
+      });
+const sendServerError = errorSender(30);
+// Visitors' browser errors get their own small budget, so fake ones cannot crowd out ours.
+const sendWebsiteError = errorSender(10);
+const sendError =
+  sendServerError === undefined
+    ? undefined
+    : (entry: LogEntry) =>
+        (entry.fields["component"] === "website" ? sendWebsiteError : sendServerError)?.(entry);
+const log = createLoggerFromEnv(env, sendError);
+const serverLog = log.child({ component: "server" });
+
+// Exit after a crash, with a moment for its error report to be sent.
+const exitAfterCrash = () => setTimeout(() => process.exit(1), sendError === undefined ? 0 : 2_000);
+process.on("unhandledRejection", (error) => {
+  serverLog.error("Unhandled promise rejection, exiting", { error });
+  exitAfterCrash();
+});
+process.on("uncaughtException", (error) => {
+  serverLog.error("Uncaught exception, exiting", { error });
+  exitAfterCrash();
+});
+
+serverLog.info("Server starting", {
+  nodeEnv: env.NODE_ENV,
+  logLevel: env.LOG_LEVEL,
+  database: env.DATABASE_URL === undefined ? "pglite" : "postgres",
+  syncIntervalMinutes: env.SYNC_INTERVAL_MINUTES,
+  apiRequestsPerMinute: env.API_REQUESTS_PER_MINUTE,
+  trustedProxyIpHeader: env.TRUSTED_PROXY_IP_HEADER ?? "none",
+  siteIndexing: env.SITE_INDEXING,
+  adminLogin: env.ADMIN_PASSWORD_HASH !== undefined,
+  errorReporting: sendError !== undefined,
+});
+
+const handle = await openDb(dbConfigFromEnv(env)).catch((error: unknown) => {
+  serverLog.error("Database did not open", { error });
+  throw error;
+});
+serverLog.info("Database opened", { database: handle.kind });
+await handle.migrate().catch((error: unknown) => {
+  serverLog.error("Migrations failed", { error });
+  throw error;
+});
+serverLog.info("Migrations applied");
 
 // Sources sync on a timer inside the server, never when a page loads (ADR-0008);
 // the Admin's "Sync now" uses the same runner (ADR-0063).
-const syncs = await startServerSyncSchedule(handle.db, env);
+const syncs = await startServerSyncSchedule(handle.db, env, log);
 
 const server = Bun.serve({
   hostname: env.HOST,
   port: env.PORT,
   fetch: createApp(handle.db, {
+    logger: log,
     syncIntervalMinutes: env.SYNC_INTERVAL_MINUTES,
     searchEngines: {
       siteUrl: env.SITE_URL ?? `http://localhost:${env.PORT}`,
@@ -35,22 +91,31 @@ const server = Bun.serve({
   }).fetch,
 });
 
-console.log(`Server running on ${server.url} (database: ${handle.kind})`);
+serverLog.info(`Server running on ${server.url}`, { database: handle.kind });
 if (env.ADMIN_PASSWORD_HASH !== undefined && env.TRUSTED_PROXY_IP_HEADER === undefined) {
   // Behind a proxy every client shares its address, so one bad actor's lockout locks everyone.
-  console.log(
+  serverLog.warn(
     "Admin login lockout counts per socket address: behind a proxy or CDN, set TRUSTED_PROXY_IP_HEADER.",
   );
 }
 if (env.ADMIN_PASSWORD_HASH === undefined) {
-  console.log("Admin login is off: ADMIN_PASSWORD_HASH is not set (bun run admin:hash-password).");
+  serverLog.info(
+    "Admin login is off: ADMIN_PASSWORD_HASH is not set (bun run admin:hash-password).",
+  );
 }
 
-const shutDown = async () => {
-  await server.stop();
-  await syncs.stop();
-  await handle.close();
+const shutDown = async (signal: string) => {
+  serverLog.info("Shutting down", { signal });
+  try {
+    await server.stop();
+    await syncs.stop();
+    await handle.close();
+  } catch (error) {
+    serverLog.error("Shutdown failed", { error });
+    process.exit(1);
+  }
+  serverLog.info("Stopped");
   process.exit(0);
 };
-process.on("SIGINT", shutDown);
-process.on("SIGTERM", shutDown);
+process.on("SIGINT", () => void shutDown("SIGINT"));
+process.on("SIGTERM", () => void shutDown("SIGTERM"));

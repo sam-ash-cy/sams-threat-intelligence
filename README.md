@@ -88,11 +88,14 @@ apps/
     src/start-server.ts             entry point: reads settings, opens the database, listens, starts the Sync schedule
     src/create-app.ts               every URL the server answers (/api/..., /health, /health/sync, the website), the security headers and error answers
     src/check-sync-health.ts        /health/sync's alert rule (ADR-0055): a Source failing over a day, or the newest Sync twice its interval old
+    src/logging/log-requests.ts     one log line per request with its id, route, status and duration; requestLog(c) for route code (ADR-0072)
+    src/logging/send-errors-to-dsn.ts  sends error log entries to a Sentry-compatible DSN, capped and never in the way of a request
     src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api and pages: a one-minute window per client IP, counted in Postgres
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
     src/api/create-suggestion-routes.ts  POST /api/suggestions (ADR-0067): a Visitor's Suggestion, JSON only, small, rate-limited, with a spam trap and a capped queue
+    src/api/create-client-error-routes.ts  POST /api/client-errors (ADR-0072): a browser error, zod-checked, 8 KB at most, rate-limited, logged at error
     src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login (locked after five wrong passwords in 15 minutes), session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
     src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches and undoing a decision, merge conflicts, skips, zero-day labels), Sources with failing-since, terms and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
     src/admin/add-admin-catalog-routes.ts  Admin-only Catalog editor: one Product or Category as catalog YAML, saved by the catalog:load importer, a filter preview count, and delete (ADR-0051)
@@ -114,6 +117,8 @@ apps/
     e2e/accessibility-checks.e2e.ts axe-core WCAG 2.2 AA checks of the main pages in light and dark
     e2e/take-screenshots.e2e.ts     full-page screenshots at 375, 768 and 1440 px, light and dark (`bun run --cwd apps/web e2e:screenshots`)
     src/main.tsx                    starts the app: theme, TanStack Query cache, router
+    public/og-image.png             the plain share image every page names in og:image and twitter:card
+    src/api/report-client-errors.ts  sends uncaught browser errors and render errors to POST /api/client-errors, 10 per page load
     src/app-router.tsx              every page and its URL filters (TanStack Router), each page's code loaded on first visit, the layout and j/k keys
     src/styles.css                  the visual system (ADR-0016, ADR-0056): colour, type, radius, width, breakpoint, layer and motion tokens for light and dark, fonts, focus ring
     src/token-contrast.test.ts      checks the WCAG contrast of the token pairings in both themes
@@ -236,6 +241,7 @@ packages/
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
       suggestion-api.ts               the Suggestion form's body and answer, and the Admin's Suggestion list and decision
+      client-error-api.ts             the browser error report body for POST /api/client-errors
       admin-review-api.ts             the Admin review queue (Matches, merge conflicts, skips, zero-day labels), Sources with terms, "Sync now" answer and audit log
       admin-catalog-api.ts            the Catalog editor's entry YAML, edit body (64 KiB at most), save, filter-preview and delete answers
       admin-threat-review-api.ts      the Admin's assessed threat relations and threat profile mention review: bodies and answers
@@ -262,6 +268,9 @@ packages/
     src/config/
       load-env.ts                     reads and checks settings from environment variables
       secret.ts                       wraps a password or key so it is never printed
+    src/logging/
+      create-logger.ts                the logger (ADR-0072): levels, JSON or readable lines, child loggers, redaction of secrets, emails and IPs
+      create-logger-from-env.ts       the logger from LOG_LEVEL and NODE_ENV
     src/security/
       check-public-url.ts             rejects URLs that point at private or local machines
       is-public-ip-address.ts         refuses private, loopback, link-local and metadata IP addresses
@@ -325,13 +334,13 @@ packages/
     src/open-db.ts                  connects to PGlite or a Postgres server
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
-    src/admin/admin-audit-store.ts    the Admin audit log (admin_audit): record a write, add its outcome, read the latest
+    src/admin/admin-audit-store.ts    the Admin audit log (admin_audit): record a write, add its outcome, read the latest, and when a restore test last passed
     src/admin/match-decisions-store.ts  the review queue's possible Matches, the Admin's decisions on them (match_decisions) and undoing one, and the matcher applying them
     src/admin/admin-session-store.ts  Admin sessions by the hash of their ID: save, use while live (idle and absolute expiry), delete
     src/rate-limits/rate-limit-store.ts  fixed-window counters every server instance shares (rate_limits, ADR-0055): count a hit, take one back, clear, delete ended
     src/admin/catalog-editor-store.ts  the Catalog editor: one entry as catalog YAML, a save through loadCatalog with its audit row, the filter preview count, deleting an entry (a Category only once empty)
     src/admin/zero-day-labels-store.ts  zero-day labels (zero_day_labels) by display ID: set with proof, remove, read; each write audited
-    src/admin/suggestions-store.ts  Visitor Suggestions (suggestions, ADR-0067): save (a tracked Product is linked instead, the queue is capped), read the waiting ones, accept or reject with an audit row
+    src/admin/suggestions-store.ts  Visitor Suggestions (suggestions, ADR-0067): save (a tracked Product is linked instead, the queue is capped), read the waiting ones, accept or reject with an audit row (one or many), delete decided ones after 180 days
     src/admin/read-merge-conflicts-and-skips.ts  the review queue's merge conflicts and every Source's skips, read-only
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
@@ -387,7 +396,7 @@ packages/
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
-    src/find-launch-problems.ts     what still stops the launch: settings, and Sources whose terms need review (ADR-0043, ADR-0055)
+    src/find-launch-problems.ts     what still stops the launch: settings, and Sources whose terms need review (ADR-0043, ADR-0055), and the quarterly restore reminder (ADR-0072)
     src/cli/check-launch-readiness.ts  the `bun run launch:check` command
     src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS, CWE and CAPEC, endoflife.date, CSAF, MSRC, ATT&CK, MISP galaxy)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
@@ -396,6 +405,7 @@ packages/
     src/sync-settings.ts            timeouts, size limits, lease length and the User-Agent
   testing/                        @sti/testing: helpers used only by tests
     src/test-data-builders.ts       aCatalog(), aProduct()... to make test data quickly
+    src/capture-log-messages.ts     a logger that keeps each message, for tests that check what was logged
     src/block-network.ts            makes any real internet request in a test fail at once
     src/test-preload.ts             turns the network block on before every test file
     src/fake-source-network.ts      a fake fetch answering from recorded responses, and fake DNS
@@ -415,7 +425,7 @@ catalog/languages-and-runtimes.yaml, operating-systems.yaml, databases-and-data.
                                     the Products by domain, loaded with `catalog:load-all`
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 scripts/back-up-database.sh       `bun run db:back-up`: a pg_dump of the Docker site's database, keeping 30 days
-scripts/test-backup-restore.sh    `bun run db:test-restore`: restores a dump into a fresh database and compares it (CI runs it)
+scripts/test-backup-restore.sh    `bun run db:test-restore`: restores a dump into a fresh database and compares it, then records the pass (CI runs it)
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds
 docs/operations.md                backups and restore, monitoring, shared rate limits, the proxy header (ADR-0055)

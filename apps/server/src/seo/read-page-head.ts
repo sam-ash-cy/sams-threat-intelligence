@@ -22,6 +22,7 @@ const NOT_FOUND = (path: string): PageHead => ({
   description: "This page does not exist.",
   path,
   noindex: true,
+  notFound: true,
 });
 
 /** A fixed page's head, by path; `noindex` ones are never indexed (ADR-0050). */
@@ -112,7 +113,7 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
   // Admin pages are never indexed, whatever their sub-path (ADR-0050).
   if (path.startsWith("/admin/")) {
     const title = ADMIN_PAGE_TITLES[path as AdminPagePath] ?? FIXED_PAGE_TITLES["/admin"];
-    return { ...NOT_FOUND(path), title };
+    return { ...NOT_FOUND(path), title, notFound: false };
   }
 
   const [, section, rawKey, ...rest] = path.split("/");

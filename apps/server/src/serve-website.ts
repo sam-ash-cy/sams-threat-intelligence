@@ -4,8 +4,14 @@ import { SITE_NAME } from "@sti/core";
 import type { Database } from "@sti/db";
 import type { Hono } from "hono";
 import { serveStatic } from "hono/serve-static";
+import { requestLog } from "./logging/log-requests.ts";
 import { readPageHead } from "./seo/read-page-head.ts";
-import { renderPageHead, type SearchEngineSettings, withPageHead } from "./seo/render-page-head.ts";
+import {
+  type PageHead,
+  renderPageHead,
+  type SearchEngineSettings,
+  withPageHead,
+} from "./seo/render-page-head.ts";
 
 /** Where `bun run web:build` writes the website (apps/web/dist). */
 export const builtWebsiteDir = fileURLToPath(new URL("../../web/dist/", import.meta.url));
@@ -51,8 +57,8 @@ export function serveWebsite(
       return c.text("The website is not built yet: run `bun run web:build`.", 503);
     }
     // The page still loads when the database fails: then a generic noindex head.
-    const facts = await readPageHead(db, c.req.path).catch((error: unknown) => {
-      console.error(error);
+    const facts: PageHead = await readPageHead(db, c.req.path).catch((error: unknown) => {
+      requestLog(c).error("Page head not read from the database, served a generic one", { error });
       return {
         title: SITE_NAME,
         fullTitle: true,
@@ -63,6 +69,7 @@ export function serveWebsite(
     });
     const head = renderPageHead(facts, searchEngines);
     c.header("Cache-Control", "no-cache");
-    return c.html(withPageHead(await index.text(), head));
+    // The browser's router still shows its own "not found" page; crawlers see the 404.
+    return c.html(withPageHead(await index.text(), head), facts.notFound === true ? 404 : 200);
   });
 }

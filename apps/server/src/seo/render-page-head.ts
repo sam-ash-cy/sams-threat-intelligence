@@ -9,6 +9,8 @@ export interface PageHead {
   path: string;
   /** Never indexed, whatever the launch switch says. */
   noindex: boolean;
+  /** The page does not exist: the website is served with HTTP 404. */
+  notFound?: boolean;
   ogType?: "website" | "article";
   jsonLd?: Record<string, unknown>;
 }
@@ -64,6 +66,11 @@ export function renderPageHead(head: PageHead, settings: SearchEngineSettings): 
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(url)}" />`,
+    // shortcut: one plain image for every page; per-page images if sharing matters.
+    `<meta property="og:image" content="${escapeHtml(settings.siteUrl)}/og-image.png" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
   ];
   if (head.noindex || !settings.indexing) {
     tags.push(`<meta name="robots" content="noindex" />`);

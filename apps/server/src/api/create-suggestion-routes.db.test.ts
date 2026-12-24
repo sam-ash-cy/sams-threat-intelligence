@@ -80,6 +80,20 @@ test("a Suggestion is received, never cached, and waits in the Admin's queue", a
   });
 });
 
+test("the Admin rejects several Suggestions at once", async () => {
+  await suggest({ kind: "product", productName: "Acme One" });
+  await suggest({ kind: "product", productName: "Acme Two" });
+  const { items } = (await (await adminRequest("/review/suggestions")).json()) as {
+    items: { id: number }[];
+  };
+  const reject = await adminRequest("/review/suggestions/reject", { ids: items.map((i) => i.id) });
+  expect(await reject.json()).toEqual({ rejected: 2 });
+  expect((await adminRequest("/review/suggestions/reject", { ids: [] })).status).toBe(400);
+  expect((await (await adminRequest("/review/suggestions")).json()) as unknown).toEqual({
+    items: [],
+  });
+});
+
 test("the queue is Admin-only", async () => {
   expect((await site.request("/api/admin/review/suggestions")).status).toBe(401);
 });

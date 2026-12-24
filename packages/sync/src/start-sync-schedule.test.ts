@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Source } from "@sti/core";
-import { exampleSource } from "@sti/testing";
+import { captureLogMessages, exampleSource } from "@sti/testing";
 import type { SyncOutcome } from "./create-sync-runner.ts";
 import { type ScheduleTimers, startSyncSchedule } from "./start-sync-schedule.ts";
 
@@ -75,7 +75,7 @@ test("never passes setTimeout a delay long enough to overflow", async () => {
 
 test("a Sync that throws is logged and the Source stays scheduled", async () => {
   const { timers, pending, fireAll } = manualTimers();
-  const lines: string[] = [];
+  const { logger, messages: lines } = captureLogMessages();
   const schedule = startSyncSchedule({
     sources: [source("a")],
     runSource: async () => {
@@ -83,7 +83,7 @@ test("a Sync that throws is logged and the Source stays scheduled", async () => 
     },
     defaultIntervalMinutes: 1,
     timers,
-    log: (line) => lines.push(line),
+    log: logger,
   });
   fireAll();
   await settle();

@@ -27,6 +27,7 @@ import {
   type RateLimitSettings,
   rateLimitKey,
 } from "../api/limit-requests-per-ip.ts";
+import { requestLog } from "../logging/log-requests.ts";
 import { addAdminCatalogRoutes } from "./add-admin-catalog-routes.ts";
 import { addAdminReviewRoutes } from "./add-admin-review-routes.ts";
 import { addAdminThreatRoutes } from "./add-admin-threat-routes.ts";
@@ -122,6 +123,11 @@ export function createAdminRoutes(
       if (failures.count > LOCKOUT.maxFailures) {
         const wait = Math.max(1, Math.ceil((failures.windowEndsAt - attempt) / 1000));
         c.header("Retry-After", String(wait));
+        if (failures.count === LOCKOUT.maxFailures + 1) {
+          requestLog(c).warn("Admin login locked out after repeated failures", {
+            minutes: Math.round(LOCKOUT.windowMs / 60_000),
+          });
+        }
         return apiErrorResponse(c, 429, "rate-limited");
       }
       // JSON only: a cross-site form cannot send it without a CORS preflight.
@@ -133,7 +139,7 @@ export function createAdminRoutes(
 
       if (!(await checkAdminPassword(body.data.password, settings.passwordHash))) {
         // Never the password, the IP or the cookie (ADR-0022).
-        console.warn("Admin login failed");
+        requestLog(c).warn("Admin login failed", { failures: failures.count });
         return apiErrorResponse(c, 401, "unauthorized");
       }
       await clearRateLimit(db, lockoutKey);
@@ -154,7 +160,7 @@ export function createAdminRoutes(
         path: "/",
         maxAge: ADMIN_SESSION_LIMITS.maxAgeMs / 1000,
       });
-      console.info("Admin signed in");
+      requestLog(c).info("Admin signed in");
       return c.json(adminSessionResponseSchema.encode({ csrfToken }));
     },
   );
@@ -189,7 +195,7 @@ export function createAdminRoutes(
   admin.post("/logout", async (c) => {
     await deleteAdminSession(db, c.get("adminSession").idHash);
     deleteCookie(c, cookieName, { path: "/", secure });
-    console.info("Admin signed out");
+    requestLog(c).info("Admin signed out");
     return c.body(null, 204);
   });
 

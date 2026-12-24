@@ -7,6 +7,8 @@ import {
   adminPossibleMatchListSchema,
   adminSourceListSchema,
   adminSourceSkipListSchema,
+  adminSuggestionBulkRejectRequestSchema,
+  adminSuggestionBulkRejectResponseSchema,
   adminSuggestionDecisionRequestSchema,
   adminSuggestionListSchema,
   adminSyncStartSchema,
@@ -30,6 +32,7 @@ import {
   readZeroDayLabels,
   recordAdminAudit,
   recordAdminAuditOutcome,
+  rejectSuggestions,
   removeZeroDayLabel,
   setZeroDayLabel,
   takeBackRateLimitHit,
@@ -38,6 +41,7 @@ import {
 import { readSourcesToRun, type ServerSyncs } from "@sti/sync";
 import type { Hono } from "hono";
 import { apiErrorResponse } from "../api/api-error-response.ts";
+import { requestLog } from "../logging/log-requests.ts";
 import type { AdminEnv } from "./create-admin-routes.ts";
 
 /** One "Sync now" per Source per minute (ADR-0063). */
@@ -61,6 +65,7 @@ export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
  *   POST /review/zero-days/remove { advisoryDisplayId }
  *   GET  /review/suggestions    Visitors' Suggestions waiting, oldest first
  *   POST /review/suggestions    { id, decision: accepted | rejected }
+ *   POST /review/suggestions/reject  { ids }: reject up to 100 at once
  *   GET  /sources               each Source's health, with `failingSince` and its terms
  *   POST /sources/:id/sync      starts a Sync, answers { result } at once
  *   GET  /audit                 the latest Admin writes
@@ -130,6 +135,13 @@ export function addAdminReviewRoutes(
     return decided ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
   });
 
+  admin.post("/review/suggestions/reject", async (c) => {
+    const body = adminSuggestionBulkRejectRequestSchema.safeParse(await readJson(c.req.raw));
+    if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+    const rejected = await rejectSuggestions(db, { ids: body.data.ids, now: new Date(clock()) });
+    return c.json(adminSuggestionBulkRejectResponseSchema.encode({ rejected }));
+  });
+
   admin.get("/sources", async (c) => {
     const [health, toRun] = await Promise.all([
       readSourceHealth(db, new Date(clock())),
@@ -186,11 +198,12 @@ export function addAdminReviewRoutes(
       return apiErrorResponse(c, 404, "not-found");
     }
     const auditId = await audit("started");
+    const log = requestLog(c);
     // The outcome, once known: only the runner's result word, never upstream text (ADR-0022).
     void started.done
       .then((outcome) => recordAdminAuditOutcome(db, auditId, { result: outcome.result }))
       .catch((error: unknown) => {
-        console.error(`Admin Sync of ${id} could not be logged (${(error as Error).name})`);
+        log.error("Admin Sync outcome not saved to the audit log", { sourceId: id, error });
       });
     return c.json(adminSyncStartSchema.encode({ result: "started" }));
   });

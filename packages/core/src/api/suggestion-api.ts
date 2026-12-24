@@ -78,3 +78,16 @@ export const adminSuggestionDecisionRequestSchema = z.strictObject({
   decision: z.enum(SUGGESTION_DECISIONS),
 });
 export type AdminSuggestionDecisionRequest = z.output<typeof adminSuggestionDecisionRequestSchema>;
+
+/** Most Suggestions one bulk reject takes. */
+export const MAX_BULK_REJECT_SUGGESTIONS = 100;
+
+/** `POST /api/admin/review/suggestions/reject`: reject several Suggestions at once. */
+export const adminSuggestionBulkRejectRequestSchema = z.strictObject({
+  ids: z.array(z.number().int().positive()).min(1).max(MAX_BULK_REJECT_SUGGESTIONS),
+});
+
+/** Its answer: how many were still waiting and are now rejected. */
+export const adminSuggestionBulkRejectResponseSchema = z.strictObject({
+  rejected: z.number().int().nonnegative(),
+});

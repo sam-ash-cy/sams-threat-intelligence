@@ -36,3 +36,15 @@ export function findLaunchProblems(env: Env, sources: readonly Source[]): string
   }
   return problems;
 }
+
+/** A restore test is due every quarter (ADR-0055, ADR-0072). */
+export const RESTORE_TEST_EVERY_DAYS = 90;
+
+/** A reminder when no restore test passed in the last 90 days, else undefined. */
+export function restoreTestReminder(lastPassedAt: Date | null, now: Date): string | undefined {
+  const run = "run `bun run db:test-restore` (docs/operations.md)";
+  if (lastPassedAt === null) return `No restore test recorded: ${run}`;
+  const days = Math.floor((now.getTime() - lastPassedAt.getTime()) / 86_400_000);
+  if (days <= RESTORE_TEST_EVERY_DAYS) return undefined;
+  return `The last restore test passed ${days} days ago, over ${RESTORE_TEST_EVERY_DAYS}: ${run}`;
+}

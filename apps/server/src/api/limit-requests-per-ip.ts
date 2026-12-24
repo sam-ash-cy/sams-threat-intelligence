@@ -1,5 +1,6 @@
 import { countRateLimitHit, type Database, deleteEndedRateLimits } from "@sti/db";
 import type { Context, MiddlewareHandler } from "hono";
+import { requestLog } from "../logging/log-requests.ts";
 import { apiErrorResponse } from "./api-error-response.ts";
 
 /**
@@ -32,6 +33,13 @@ export function limitRequestsPerIp(
 ): MiddlewareHandler {
   const now = settings.now ?? Date.now;
   let lastSweep = Number.NEGATIVE_INFINITY;
+  // At most one log line a minute per kind, so a flood or an outage cannot flood the log.
+  const loggedAt = { limited: Number.NEGATIVE_INFINITY, failed: Number.NEGATIVE_INFINITY };
+  const sampled = (kind: keyof typeof loggedAt, time: number) => {
+    if (time - loggedAt[kind] < WINDOW_MS) return false;
+    loggedAt[kind] = time;
+    return true;
+  };
 
   return async (c, next) => {
     const ip = rateLimitKey(clientIp(c, settings.trustedProxyIpHeader));
@@ -47,12 +55,22 @@ export function limitRequestsPerIp(
     } catch (error) {
       // Fails open: with the database down there is nothing left to protect, and
       // pages still answer (ADR-0050). The Admin lockout counts itself and fails closed.
-      console.error(`Rate limit not counted (${(error as Error).name})`);
+      if (sampled("failed", time)) {
+        // Only the name: the failed query's parameters hold the client's address.
+        const errorName = error instanceof Error ? error.name : typeof error;
+        requestLog(c).error("Rate limit not counted, request let through", {
+          limit: name,
+          error: { name: errorName },
+        });
+      }
       return next();
     }
     if (window.count > settings.requestsPerMinute) {
       const seconds = Math.max(1, Math.ceil((window.windowEndsAt - time) / 1000));
       c.header("Retry-After", String(seconds));
+      if (sampled("limited", time)) {
+        requestLog(c).warn("Rate limit hit (logged once a minute per limit)", { limit: name });
+      }
       return apiErrorResponse(c, 429, "rate-limited");
     }
     await next();

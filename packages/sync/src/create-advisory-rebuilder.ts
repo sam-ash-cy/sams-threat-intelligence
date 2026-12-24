@@ -1,4 +1,4 @@
-import type { AdvisoryDraftReader, SyncClock } from "@sti/core";
+import { type AdvisoryDraftReader, type Logger, type SyncClock, silentLogger } from "@sti/core";
 import {
   type Database,
   describeRebuild,
@@ -38,7 +38,7 @@ export interface AdvisoryRebuilderDeps {
   readonly db: Database;
   readonly readers: readonly AdvisoryDraftReader[];
   readonly clock: SyncClock;
-  readonly log?: (line: string) => void;
+  readonly log?: Logger;
   /** Rebuild after the first Sync even if it stored nothing new. */
   readonly pendingAtStart?: boolean;
   /** The least time from the start of one `afterSync` rebuild to the next, failed ones included. */
@@ -69,7 +69,7 @@ export function syncChangedAdvisoryRecords(
 }
 
 export function createAdvisoryRebuilder(deps: AdvisoryRebuilderDeps): AdvisoryRebuilder {
-  const log = deps.log ?? (() => {});
+  const log = deps.log ?? silentLogger;
   let queue: Promise<unknown> = Promise.resolve();
   let pending = deps.pendingAtStart === true;
   // The first rebuild after start merges everything, catching up on Catalog changes.
@@ -105,11 +105,17 @@ export function createAdvisoryRebuilder(deps: AdvisoryRebuilderDeps): AdvisoryRe
       try {
         const summary = await rebuild(!fullNext);
         fullNext = false;
-        log(describeRebuild(summary));
+        log.info(describeRebuild(summary), {
+          ...summary,
+          durationMs: deps.clock.now().getTime() - startedAt,
+        });
         return summary;
       } catch (error) {
         pending = true;
-        log(`Rebuilding Advisories failed (${(error as Error).name}); the next Sync tries again`);
+        // The name only: a database error could quote record text (ADR-0022).
+        log.error("Rebuilding Advisories failed; the next Sync tries again", {
+          error: { name: (error as Error).name },
+        });
         return undefined;
       } finally {
         rebuilding = false;

@@ -1,4 +1,4 @@
-import { createProductFeedSource, type Source } from "@sti/core";
+import { createProductFeedSource, type Logger, type Source, silentLogger } from "@sti/core";
 import { type Database, readCatalogFeeds } from "@sti/db";
 import { registeredSources } from "./registered-sources.ts";
 
@@ -13,7 +13,7 @@ import { registeredSources } from "./registered-sources.ts";
  */
 export async function readSourcesToRun(
   db: Database,
-  log: (line: string) => void = () => {},
+  log: Logger = silentLogger,
 ): Promise<Source[]> {
   const sources: Source[] = [...registeredSources()];
   const ids = new Set(sources.map((s) => s.id));
@@ -23,13 +23,13 @@ export async function readSourcesToRun(
     try {
       source = createProductFeedSource(feed);
     } catch (error) {
-      log(`Feed of ${owner} left out: ${(error as Error).message}`);
+      log.warn(`Feed of ${owner} left out: ${(error as Error).message}`);
       continue;
     }
     // Two spellings of one URL (`PHP.net` and `php.net`) would share an ID,
     // and with it a lease, an ETag and their records: keep the first only.
     if (ids.has(source.id)) {
-      log(`Feed of ${owner} left out: it is the same feed as ${source.id}`);
+      log.warn(`Feed of ${owner} left out: it is the same feed as ${source.id}`);
       continue;
     }
     ids.add(source.id);
