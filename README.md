@@ -190,8 +190,10 @@ packages/
       search-api.ts                   the header search
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
+      threat-profile-api.ts           the threat profile list and page: aliases, relations and who states them (ADR-0052)
     src/category/
       advisory-filter.ts              an advisory-filter Category's closed filter schema, and its rule in words (ADR-0041)
+    src/domain/threat-profile.ts    threat profile kinds and relation claims; upstream descriptions to plain text (ADR-0052)
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
       validate-catalog.ts             checks a catalog file and explains each mistake
@@ -228,6 +230,9 @@ packages/
       adapters/epss/epss-source.ts          FIRST's daily EPSS file: the latest score and percentile per CVE (ADR-0044)
       adapters/cwe-capec/cwe-capec-source.ts  MITRE's CWE and CAPEC catalogues: names, short descriptions, CAPEC's CWEs (ADR-0044)
       adapters/cisa-kev/cisa-kev-source.ts  CISA's Known Exploited Vulnerabilities catalog, one conditional request
+      adapters/mitre-attack/mitre-attack-source.ts  MITRE ATT&CK Enterprise's STIX bundle: groups, software, campaigns, techniques and their relations, streamed weekly (ADR-0052)
+      adapters/mitre-attack/read-json-array-items.ts  reads the items of one array in a large JSON document (a STIX bundle's `objects`), in flat memory
+      adapters/misp-galaxy/misp-galaxy-source.ts  the MISP galaxy's threat-actor and tool clusters, with the ATT&CK IDs they cite, weekly (ADR-0052)
       adapters/pick-changed-batch.ts       picks the documents changed since the cursor, oldest first, a batch per Sync
       adapters/csaf/csaf-source.ts         generic CSAF 2.0 adapter over a ROLIE feed; Siemens and CISA ICS providers (ADR-0046)
       adapters/csaf/read-csaf-document.ts  validates a CSAF document; one payload per CVE with its affected products
@@ -274,6 +279,8 @@ packages/
     src/sync/store-lifecycles-from-records.ts  rebuilds lifecycles and releases for Products with an endoflife-date Identifier
     src/sync/store-weakness-catalog.ts    keeps MITRE's CWE and CAPEC entries (cwe_entries, capec_entries)
     src/sync/record-source-skips.ts       saves and reads what a Sync left out (source_skips)
+    src/threats/rebuild-threat-profiles.ts  rebuilds ATT&CK and MISP threat profiles, aliases and reported relations from their records (ADR-0052)
+    src/threats/read-threat-profiles.ts   the threat profile list and one profile with its relations (/api/threat-profiles)
     src/sync/read-source-health.ts        each Source's health, for /api/sources
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes
@@ -307,7 +314,7 @@ packages/
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin
     src/create-advisory-rebuilder.ts  rebuilds Advisories after a Sync that stored something new
     src/cli/rebuild-advisories.ts   the `bun run rebuild-advisories` command
-    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS, CWE and CAPEC, endoflife.date)
+    src/registered-sources.ts       the fixed Sources that run (NVD, GitHub Advisories, CISA KEV, Wordfence, CVE List, OSV, EPSS, CWE and CAPEC, endoflife.date, CSAF, MSRC, ATT&CK, MISP galaxy)
     src/read-sources-to-run.ts      the registered Sources plus one feed Source per Catalog feed
     src/source-keys-from-env.ts     which environment variable holds each Source's key
     src/resolve-host-addresses.ts   DNS lookup for the SSRF check (the Bun/Node-specific part)

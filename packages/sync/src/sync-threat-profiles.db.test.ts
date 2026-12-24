@@ -1,0 +1,147 @@
+import { afterAll, expect, test } from "bun:test";
+import {
+  MISP_GALAXY_CLUSTERS,
+  MITRE_ATTACK_URL,
+  mispGalaxySource,
+  mitreAttackSource,
+  type Source,
+  type SyncClock,
+} from "@sti/core";
+import {
+  readThreatProfileList,
+  readThreatProfilePage,
+  rebuildThreatProfiles,
+  schema,
+} from "@sti/db";
+import { createTestDb } from "@sti/db/testing";
+import { createFakeFetch, fakeResolveHostAddresses } from "@sti/testing";
+import { eq } from "drizzle-orm";
+import { createSyncRunner } from "./create-sync-runner.ts";
+
+/** ATT&CK and the MISP galaxy through the real runner and database (ADR-0052). */
+
+const handle = await createTestDb();
+const db = handle.db;
+afterAll(() => handle.close());
+
+const clock: SyncClock = { now: () => new Date("2026-12-24T12:00:00Z"), sleep: async () => {} };
+const fixture = (path: string) =>
+  Bun.file(new URL(`../../core/src/sources/adapters/${path}`, import.meta.url)).text();
+const bundle = await fixture("mitre-attack/fixtures/enterprise-attack-sample.json");
+const actors = await fixture("misp-galaxy/fixtures/threat-actor-sample.json");
+const tools = await fixture("misp-galaxy/fixtures/tool-sample.json");
+
+function sync(source: Source, routes: Record<string, Response>) {
+  const { fetch } = createFakeFetch(routes);
+  return createSyncRunner({
+    db,
+    fetch,
+    resolveHostAddresses: fakeResolveHostAddresses(),
+    clock,
+    keys: new Map(),
+  }).runSource(source);
+}
+const syncMisp = () =>
+  sync(mispGalaxySource, {
+    [MISP_GALAXY_CLUSTERS["threat-actor"].url]: new Response(actors),
+    [MISP_GALAXY_CLUSTERS.tool.url]: new Response(tools),
+  });
+const page = (sourceId: string, externalId: string) =>
+  readThreatProfilePage(db, sourceId, externalId);
+
+test("MISP first, then ATT&CK: profiles, aliases and relations, linked only where MISP cites ATT&CK", async () => {
+  expect(await syncMisp()).toMatchObject({ result: "succeeded", records: { inserted: 4 } });
+  // Nothing from ATT&CK yet: the MISP profiles stand alone.
+  expect((await page("misp-galaxy", "5b4ee3ea-eee3-4c8e-8323-85ae32658754"))?.relations).toEqual(
+    [],
+  );
+
+  expect(
+    await sync(mitreAttackSource, {
+      [MITRE_ATTACK_URL]: new Response(bundle, { headers: { etag: '"a"' } }),
+    }),
+  ).toMatchObject({ result: "succeeded" });
+
+  const apt28 = await page("mitre-attack", "G0007");
+  expect(apt28).toMatchObject({
+    kind: "actor",
+    name: "APT28",
+    url: "https://attack.mitre.org/groups/G0007",
+    aliases: expect.arrayContaining(["Fancy Bear"]),
+  });
+  const related = apt28?.relations.map((r) => `${r.direction} ${r.type} ${r.profile.externalId}`);
+  expect(related).toEqual(
+    expect.arrayContaining([
+      "out uses S0023",
+      "out uses S0002",
+      "out uses T1059.001",
+      // MISP's APT28 names this ATT&CK object's UUID; kept after an ATT&CK-only Sync.
+      "in similar 5b4ee3ea-eee3-4c8e-8323-85ae32658754",
+    ]),
+  );
+  expect(apt28?.relations.every((r) => r.claim === "reported")).toBe(true);
+  // The relation to an object outside the sample (unknown) is left out, as is the revoked technique.
+  expect(await page("mitre-attack", "T1066")).toBeNull();
+  expect((await page("mitre-attack", "C0028"))?.relations).toEqual([
+    expect.objectContaining({
+      type: "attributed-to",
+      direction: "out",
+      profile: expect.objectContaining({ externalId: "G0034" }),
+    }),
+  ]);
+  expect((await page("mitre-attack", "T1059.001"))?.relations).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ type: "subtechnique-of", direction: "out" }),
+    ]),
+  );
+  // Mimikatz in MISP names ATT&CK's Mimikatz UUID.
+  expect(
+    (await page("mitre-attack", "S0002"))?.relations.map((r) => `${r.type} ${r.profile.sourceId}`),
+  ).toContain("similar misp-galaxy");
+
+  const tools = await readThreatProfileList(db, { kind: "tool" });
+  expect(tools.items.map((t) => `${t.sourceId} ${t.name}`)).toEqual([
+    // By name, then in the order first stored.
+    "misp-galaxy Mimikatz",
+    "mitre-attack Mimikatz",
+    "misp-galaxy Tinba",
+  ]);
+});
+
+test("a rebuild keeps profile IDs and the Admin's assessed relations, and drops what a Source retired", async () => {
+  const idOf = async (externalId: string) =>
+    (
+      await db
+        .select({ id: schema.threatProfiles.id })
+        .from(schema.threatProfiles)
+        .where(eq(schema.threatProfiles.externalId, externalId))
+    )[0]?.id as number;
+  const apt28 = await idOf("G0007");
+  const sandworm = await idOf("G0034");
+  await db.insert(schema.threatRelations).values({
+    fromId: apt28,
+    toId: sandworm,
+    type: "overlaps",
+    sourceId: "mitre-attack",
+    claim: "assessed",
+  });
+
+  // ATT&CK revokes CHOPSTICK.
+  const revoked = JSON.parse(bundle);
+  for (const o of revoked.objects) if (o.name === "CHOPSTICK") o.revoked = true;
+  expect(
+    await sync(mitreAttackSource, { [MITRE_ATTACK_URL]: new Response(JSON.stringify(revoked)) }),
+  ).toMatchObject({ result: "succeeded" });
+
+  expect(await idOf("G0007")).toBe(apt28);
+  expect(await page("mitre-attack", "S0023")).toBeNull();
+  const relations = (await page("mitre-attack", "G0007"))?.relations ?? [];
+  expect(relations.map((r) => r.profile.externalId)).not.toContain("S0023");
+  expect(relations).toContainEqual(
+    expect.objectContaining({ type: "overlaps", claim: "assessed" }),
+  );
+  // Rebuilding again changes nothing.
+  const before = await readThreatProfileList(db, {});
+  expect(await rebuildThreatProfiles(db)).toMatchObject({ unreadable: 0 });
+  expect(await readThreatProfileList(db, {})).toEqual(before);
+});

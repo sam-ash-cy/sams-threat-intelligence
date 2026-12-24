@@ -1,0 +1,95 @@
+import {
+  attackPageUrl,
+  MITRE_ATTACK_SOURCE_ID,
+  type ThreatProfileLink,
+  type ThreatProfileListQuery,
+  type ThreatProfilePageResponse,
+} from "@sti/core";
+import { aliasedTable, and, asc, eq, or } from "drizzle-orm";
+import type { Database } from "../open-db.ts";
+import { threatProfileAliases, threatProfiles, threatRelations } from "../schema.ts";
+
+const linkColumns = {
+  kind: threatProfiles.kind,
+  sourceId: threatProfiles.sourceId,
+  externalId: threatProfiles.externalId,
+  name: threatProfiles.name,
+};
+
+/** Threat profiles by name, of one kind or all (ADR-0052). */
+export async function readThreatProfileList(
+  db: Database,
+  query: ThreatProfileListQuery,
+): Promise<{ items: ThreatProfileLink[] }> {
+  const items = await db
+    .select(linkColumns)
+    .from(threatProfiles)
+    .where(query.kind === undefined ? undefined : eq(threatProfiles.kind, query.kind))
+    .orderBy(asc(threatProfiles.name), asc(threatProfiles.id));
+  return { items };
+}
+
+/**
+ * One threat profile with its aliases and every relation either way, or null.
+ * Attribution is added by the caller, from our own Source definitions.
+ */
+export async function readThreatProfilePage(
+  db: Database,
+  sourceId: string,
+  externalId: string,
+): Promise<Omit<ThreatProfilePageResponse, "attribution"> | null> {
+  const [profile] = await db
+    .select({
+      ...linkColumns,
+      id: threatProfiles.id,
+      description: threatProfiles.description,
+      sourceModifiedAt: threatProfiles.sourceModifiedAt,
+    })
+    .from(threatProfiles)
+    .where(and(eq(threatProfiles.sourceId, sourceId), eq(threatProfiles.externalId, externalId)));
+  if (profile === undefined) return null;
+
+  const aliases = await db
+    .select({ alias: threatProfileAliases.alias })
+    .from(threatProfileAliases)
+    .where(eq(threatProfileAliases.profileId, profile.id))
+    .orderBy(asc(threatProfileAliases.alias));
+
+  const other = aliasedTable(threatProfiles, "other");
+  const rows = await db
+    .select({
+      fromId: threatRelations.fromId,
+      type: threatRelations.type,
+      claim: threatRelations.claim,
+      sourceId: threatRelations.sourceId,
+      profile: {
+        kind: other.kind,
+        sourceId: other.sourceId,
+        externalId: other.externalId,
+        name: other.name,
+      },
+    })
+    .from(threatRelations)
+    .innerJoin(
+      other,
+      or(
+        and(eq(threatRelations.fromId, profile.id), eq(other.id, threatRelations.toId)),
+        and(eq(threatRelations.toId, profile.id), eq(other.id, threatRelations.fromId)),
+      ),
+    )
+    .orderBy(asc(threatRelations.type), asc(other.kind), asc(other.name));
+
+  const { id, ...shown } = profile;
+  return {
+    ...shown,
+    url:
+      profile.sourceId === MITRE_ATTACK_SOURCE_ID
+        ? attackPageUrl(profile.kind, profile.externalId)
+        : null,
+    aliases: aliases.map((a) => a.alias),
+    relations: rows.map(({ fromId, ...r }) => ({
+      ...r,
+      direction: fromId === id ? ("out" as const) : ("in" as const),
+    })),
+  };
+}

@@ -1004,3 +1004,73 @@ test("the Advisory page lists vendor remediations and each CWE's CAPEC attack pa
     },
   ]);
 });
+
+describe("GET /api/threat-profiles", () => {
+  beforeAll(async () => {
+    await registerSource(db, { id: "mitre-attack", route: "dataset" });
+    const [group, tool] = await db
+      .insert(schema.threatProfiles)
+      .values([
+        {
+          kind: "actor",
+          sourceId: "mitre-attack",
+          externalId: "G0007",
+          name: "APT28",
+          description: "A group.",
+        },
+        {
+          kind: "tool",
+          sourceId: "mitre-attack",
+          externalId: "S0002",
+          name: "Mimikatz",
+          description: "",
+        },
+      ])
+      .returning({ id: schema.threatProfiles.id });
+    await db
+      .insert(schema.threatProfileAliases)
+      .values({ profileId: group?.id ?? 0, alias: "Fancy Bear" });
+    await db.insert(schema.threatRelations).values({
+      fromId: group?.id ?? 0,
+      toId: tool?.id ?? 0,
+      type: "uses",
+      sourceId: "mitre-attack",
+      claim: "reported",
+    });
+  });
+
+  test("lists profiles by name, filtered by kind", async () => {
+    const all = await get("/api/threat-profiles");
+    expect(all.status).toBe(200);
+    expect((all.body as { items: { name: string }[] }).items.map((i) => i.name)).toEqual([
+      "APT28",
+      "Mimikatz",
+    ]);
+    const tools = await get("/api/threat-profiles?kind=tool");
+    expect((tools.body as { items: unknown[] }).items).toEqual([
+      { kind: "tool", sourceId: "mitre-attack", externalId: "S0002", name: "Mimikatz" },
+    ]);
+    expect((await get("/api/threat-profiles?kind=planet")).status).toBe(400);
+  });
+
+  test("one profile has its aliases, relations both ways, link and our own attribution", async () => {
+    const { status, body } = await get("/api/threat-profiles/mitre-attack/G0007");
+    expect(status).toBe(200);
+    expect(body).toMatchObject({
+      name: "APT28",
+      url: "https://attack.mitre.org/groups/G0007",
+      aliases: ["Fancy Bear"],
+      sourceModifiedAt: null,
+      attribution: { name: "MITRE ATT&CK®" },
+      relations: [
+        { type: "uses", direction: "out", claim: "reported", profile: { externalId: "S0002" } },
+      ],
+    });
+    const tool = await get("/api/threat-profiles/mitre-attack/S0002");
+    expect(tool.body).toMatchObject({
+      relations: [{ direction: "in", profile: { externalId: "G0007" } }],
+    });
+    expect((await get("/api/threat-profiles/mitre-attack/G9999")).status).toBe(404);
+    expect((await get("/api/threat-profiles/mitre-attack/%3Cx%3E")).status).toBe(400);
+  });
+});

@@ -27,6 +27,7 @@ import {
   readCatalogIdentifiers,
   readCatalogWatchAll,
   readSyncState,
+  rebuildThreatProfiles,
   recordSourceSkips,
   recordSyncFailure,
   recordSyncNeedsKey,
@@ -307,6 +308,13 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       for (const name of await storeLifecyclesFromRecords(db, source.id)) {
         log(`${source.id}: no product named "${name}", check that Identifier in the Catalog`);
       }
+    }
+    // ATT&CK and MISP profiles are rebuilt together, so links between them survive either Sync (ADR-0052).
+    if (source.builds === "threat-profiles") {
+      const built = await rebuildThreatProfiles(db);
+      log(`${source.id}: ${built.profiles} threat profiles, ${built.relations} relations`);
+      if (built.unreadable > 0)
+        log(`${source.id}: ${built.unreadable} stored record(s) did not read`);
     }
 
     const saved = await recordSyncSuccess(db, {

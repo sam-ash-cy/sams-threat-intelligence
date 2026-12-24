@@ -1,0 +1,73 @@
+{
+  "authors": [
+    "Alexandre Dulaunoy",
+    "Florian Roth",
+    "Timo Steffens",
+    "Christophe Vandeplas",
+    "Dennis Rand",
+    "raw-data"
+  ],
+  "category": "tool",
+  "description": "threat-actor-tools is an enumeration of tools used by adversaries. The list includes malware but also common software regularly used by the adversaries.",
+  "name": "Tool",
+  "source": "MISP Project",
+  "type": "tool",
+  "uuid": "0d821b68-9d82-4c6d-86a6-1071a9e0f79f",
+  "values": [
+    {
+      "description": "Banking Malware",
+      "meta": {
+        "refs": [
+          "https://thehackernews.com/search/label/Zusy%20Malware",
+          "http://blog.trendmicro.com/trendlabs-security-intelligence/the-tinbatinybanker-malware/"
+        ],
+        "synonyms": ["Hunter", "Zusy", "TinyBanker"]
+      },
+      "related": [
+        {
+          "dest-uuid": "96b2b31e-b191-43c4-9929-48ba1cbee62c",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "5594b171-32ec-4145-b712-e7701effffdd",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "5eee35b6-bd21-4b67-b198-e9320fcf2c88",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        }
+      ],
+      "uuid": "75f53ead-1aee-4f91-8cb9-b4170d747cfc",
+      "value": "Tinba"
+    },
+    {
+      "description": "Ease Credential stealh and replay, A little tool to play with Windows security.",
+      "meta": {
+        "refs": [
+          "https://github.com/gentilkiwi/mimikatz",
+          "https://researchcenter.paloaltonetworks.com/2017/07/unit42-twoface-webshell-persistent-access-point-lateral-movement/",
+          "https://www.ncsc.gov.uk/content/files/protected_files/article_files/Joint%20report%20on%20publicly%20available%20hacking%20tools%20%28NCSC%29.pdf"
+        ],
+        "synonyms": ["Mikatz"]
+      },
+      "related": [
+        {
+          "dest-uuid": "afc079f3-c0ea-4096-b75d-3f05338b7f60",
+          "tags": ["estimative-language:likelihood-probability=\"likely\""],
+          "type": "similar"
+        },
+        {
+          "dest-uuid": "588fb91d-59c6-4667-b299-94676d48b17b",
+          "tags": ["estimative-language:likelihood-probability=\"almost-certain\""],
+          "type": "similar"
+        }
+      ],
+      "uuid": "7f3a035d-d83a-45b8-8111-412aa8ade802",
+      "value": "Mimikatz"
+    }
+  ],
+  "version": 194
+}
