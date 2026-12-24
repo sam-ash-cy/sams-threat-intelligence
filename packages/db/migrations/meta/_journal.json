@@ -120,13 +120,6 @@
       "when": 1798116666646,
       "tag": "0016_category_feeds",
       "breakpoints": true
-    },
-    {
-      "idx": 17,
-      "version": "7",
-      "when": 1798125610969,
-      "tag": "0017_bulletin_aliases_and_link_key",
-      "breakpoints": true
     }
   ]
 }
