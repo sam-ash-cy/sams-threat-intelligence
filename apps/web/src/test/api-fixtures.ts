@@ -88,6 +88,10 @@ export const categoriesWire = (
       icon: null,
       featured: false,
       section: false,
+      totalProductCount: c.productCount,
+      advisoryCount: null,
+      linkCount: 0,
+      description: null,
       ...c,
     })),
   });

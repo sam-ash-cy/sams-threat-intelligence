@@ -10,6 +10,10 @@ const item = (slug: string, section: boolean, parents: string[] = []) => ({
   icon: null,
   featured: false,
   section,
+  totalProductCount: 0,
+  advisoryCount: null,
+  linkCount: 0,
+  description: null,
 });
 
 test("the top level is the sections, or parentless Categories until there are sections", () => {
