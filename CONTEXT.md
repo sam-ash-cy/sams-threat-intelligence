@@ -121,7 +121,7 @@ Anyone using the public site. Visitors have no account.
 _Avoid_: User, customer, member
 
 **Follow**:
-A Visitor's choice to keep a Product in their personal Following view, stored only in their own browser.
+A Visitor's choice to keep a Product or a Vendor (every Product it has) in their personal Following view, stored only in their own browser.
 _Avoid_: Subscribe, watch, star
 
 **Suggestion**:
