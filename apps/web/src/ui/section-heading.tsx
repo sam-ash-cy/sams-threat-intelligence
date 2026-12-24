@@ -5,6 +5,6 @@ export function SectionHeading({ level = 2, children }: { level?: 2 | 3; childre
   return level === 2 ? (
     <h2 className="mb-2 font-medium">{children}</h2>
   ) : (
-    <h3 className="mb-1 text-text-secondary text-xs">{children}</h3>
+    <h3 className="mb-1 text-dense text-text-secondary">{children}</h3>
   );
 }

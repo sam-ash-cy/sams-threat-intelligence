@@ -42,12 +42,18 @@ describe("Advisory page", () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", api);
     expect(await app.findByRole("heading", { level: 1, name: /Memory corruption/ })).toBeTruthy();
     const crumbs = app.getByRole("navigation", { name: "Breadcrumbs" });
-    expect(crumbs.textContent).toMatch(/^Categories \/ PHP \/ CVE-2026-00001$/);
+    expect(crumbs.textContent).toMatch(/^Advisories \/ PHP \/ CVE-2026-00001$/);
     expect(crumbs.querySelector("[aria-current=page]")?.textContent).toBe("CVE-2026-00001");
     expect(app.getByText("(CVSS 3.1)")).toBeTruthy();
-    expect(app.getByText(/added to KEV 2026-12-15/)).toBeTruthy();
+    const answer = app.getByRole("region", { name: "In short" });
+    expect(answer.textContent).toContain("since 2026-12-15, when CISA added it");
     expect(app.getByText("GHSA-2222-3333-4444")).toBeTruthy();
-    expect(app.getByText(/>=8.4.0 <8.4.9/)).toBeTruthy();
+    expect(answer.textContent).toContain("scored by NVD");
+    expect(answer.textContent).toContain("Fixed in8.4.9");
+    expect(answer.textContent).toContain("PHP exact match");
+    const row = app.getByRole("cell", { name: "package Packagist/php/php-src" }).closest("tr");
+    // The fixture's OSV record has no attribution, so its Source ID stands in for the name.
+    expect(row?.textContent).toBe("package Packagist/php/php-src>= 8.4.0, < 8.4.98.4.9osv");
     for (const link of app.getAllByRole("link", { name: "PHP" })) {
       expect(link.getAttribute("href")).toBe("/products/php");
     }
@@ -83,13 +89,13 @@ describe("Advisory page", () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", api);
     const card = (await app.findByRole("heading", { name: "Weaknesses and exploitation" }))
       .parentElement as HTMLElement;
-    expect(card.textContent).toContain("Out-of-bounds Write from cve-list, nvd, CISA Vulnrichment");
+    expect(card.textContent).toContain("Out-of-bounds Write from cve-list, NVD, CISA Vulnrichment");
     expect(
       app.getByRole("link", { name: "CWE-787 (opens in a new tab)" }).getAttribute("href"),
     ).toBe("https://cwe.mitre.org/data/definitions/787.html");
     expect(card.textContent).toContain("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H");
     expect(card.textContent).toContain(
-      "Exploitation active · Automatable yes · Technical impact total (2026-12-03)",
+      "Exploitation: activeAutomatable: yesTechnical impact: totalAssessed 2026-12-03",
     );
     expect(card.textContent).toContain("Known ransomware use (CISA KEV)Known");
   });
@@ -142,6 +148,25 @@ describe("Advisory page", () => {
     expect(none.queryByRole("heading", { name: "Vendor fixes" })).toBeNull();
   });
 
+  test("with no fixed version stated, the answer says so and points to a vendor fix", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/advisories/CVE-2026-00001": advisoryPageWire({
+        exploitedAt: null,
+        scores: [],
+        affected: [],
+        remediations: [
+          { sourceId: "nvd", kind: "vendor-fix", details: "Update.", url: null, products: [] },
+        ],
+      }),
+    });
+    const answer = await app.findByRole("region", { name: "In short" });
+    expect(answer.textContent).toContain("No Source gave a CVSS score.");
+    expect(answer.textContent).toContain("Not known to be exploited");
+    expect(answer.textContent).toContain("No fixed version stated. The vendor gives a fix");
+    expect(app.getByText("No Source published version ranges.")).toBeTruthy();
+  });
+
   test("an Admin's zero-day label shows with its proof link (ADR-0047)", async () => {
     const proofUrl = "https://vendor.example.com/psirt/1";
     const app = renderAppAt("/advisories/CVE-2026-00001", {
@@ -151,12 +176,12 @@ describe("Advisory page", () => {
       }),
     });
     const link = await app.findByRole("link", {
-      name: /Exploited before a fix \(Vendor, 2026-12-20\)/,
+      name: /Vendor stated on 2026-12-20/,
     });
     expect(link.getAttribute("href")).toBe(proofUrl);
   });
 
-  test("sections follow ADR-0059's order", async () => {
+  test("sections follow ADR-0070's order", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", {
       ...api,
       "/api/advisories/CVE-2026-00001": advisoryPageWire({
@@ -167,12 +192,13 @@ describe("Advisory page", () => {
     });
     await app.findByRole("heading", { level: 1 });
     expect(app.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "In short",
+      "Versions",
       "Description",
-      "Affected Products and versions",
       "Vendor fixes",
       "Weaknesses and exploitation",
-      "Exploit prediction (EPSS)",
-      "Bulletins",
+      "Likelihood of exploitation (estimate)",
+      "News",
       "References",
       "Sources",
       "Timeline",

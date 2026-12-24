@@ -1,4 +1,4 @@
-import { THREAT_PROFILE_KINDS } from "@sti/core";
+import { slugSchema, THREAT_PROFILE_KINDS } from "@sti/core";
 import {
   createRootRoute,
   createRoute,
@@ -90,6 +90,7 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/news",
+    validateSearch: advisoryFiltersSchema.pick({ published: true }),
     component: lazyRouteComponent(() => import("./pages/news-page.tsx"), "NewsPage"),
   }),
   createRoute({
@@ -107,6 +108,28 @@ const routes = [
       tab(["advisories", "fix-first", "bulletins", "coverage"]).shape,
     ),
     component: lazyRouteComponent(() => import("./pages/vendor-page.tsx"), "VendorPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/exploited",
+    validateSearch: advisoryFiltersSchema.pick({ added: true }),
+    component: lazyRouteComponent(() => import("./pages/exploited-page.tsx"), "ExploitedPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/this-week",
+    component: lazyRouteComponent(() => import("./pages/this-week-page.tsx"), "ThisWeekPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/fix-first",
+    validateSearch: z.object({
+      scope: z.enum(["following", "everything"]).optional().catch(undefined),
+      product: slugSchema.optional().catch(undefined),
+      vendor: slugSchema.optional().catch(undefined),
+      category: slugSchema.optional().catch(undefined),
+    }),
+    component: lazyRouteComponent(() => import("./pages/fix-first-page.tsx"), "FixFirstPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,

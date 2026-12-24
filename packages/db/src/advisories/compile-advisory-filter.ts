@@ -1,7 +1,14 @@
 import type { AdvisoryFilter } from "@sti/core";
-import { and, eq, exists, gte, inArray, isNotNull, type SQL, sql } from "drizzle-orm";
+import { and, eq, exists, gte, inArray, isNotNull, or, type SQL, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
-import { advisories, advisoryWeaknesses, aliases, capecEntries, epssScores } from "../schema.ts";
+import {
+  advisories,
+  advisoryWeaknesses,
+  aliases,
+  capecEntries,
+  epssScores,
+  zeroDayLabels,
+} from "../schema.ts";
 
 const ATTACK_VECTOR_LETTER = { network: "N", adjacent: "A", local: "L", physical: "P" } as const;
 
@@ -68,6 +75,7 @@ export function advisoryFilterCondition(db: Database, filter: AdvisoryFilter): S
       inArray(sql`substring(${advisories.cvssVector} from '(?:^|/)AV:([NALP])')`, letters),
     );
   }
+  if (filter.zeroDay) clauses.push(isZeroDay(db));
   if (filter.exploitReference) clauses.push(sql`${advisories.hasExploitReference}`);
   if (filter.maliciousPackage) {
     clauses.push(
@@ -93,4 +101,25 @@ export function advisoryFilterCondition(db: Database, filter: AdvisoryFilter): S
     );
   }
   return and(...clauses) ?? sql`true`;
+}
+
+/** The Admin labelled it zero-day, under its display ID or any Alias (ADR-0047). */
+export function isZeroDay(db: Database): SQL {
+  return exists(
+    db
+      .select({ one: sql`1` })
+      .from(zeroDayLabels)
+      .where(
+        or(
+          eq(zeroDayLabels.advisoryDisplayId, advisories.displayId),
+          inArray(
+            zeroDayLabels.advisoryDisplayId,
+            db
+              .select({ alias: aliases.alias })
+              .from(aliases)
+              .where(eq(aliases.advisoryId, advisories.id)),
+          ),
+        ),
+      ),
+  );
 }

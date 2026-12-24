@@ -77,6 +77,15 @@ beforeAll(async () => {
   await db
     .insert(schema.aliases)
     .values({ alias: "CVE-2026-0004", advisoryId: id("GHSA-aaaa-bbbb-cccc"), kind: "CVE" });
+  // One label on a display ID, one on the GHSA's CVE Alias (ADR-0047).
+  await db.insert(schema.zeroDayLabels).values(
+    ["CVE-2026-0003", "CVE-2026-0004"].map((advisoryDisplayId) => ({
+      advisoryDisplayId,
+      proofUrl: "https://example.com/statement",
+      statedBy: "CISA",
+      statedOn: "2026-12-01",
+    })),
+  );
   await db.insert(schema.advisoryWeaknesses).values([
     { advisoryId: id("CVE-2026-0001"), cweId: "CWE-89", sources: ["nvd"] },
     { advisoryId: id("CVE-2026-0002"), cweId: "CWE-79", sources: ["nvd"] },
@@ -136,6 +145,11 @@ describe("advisoryFilterCondition: every field (ADR-0041)", () => {
     ["attackVector physical", { attackVector: ["physical"] }, ["GHSA-aaaa-bbbb-cccc"]],
     ["exploitReference", { exploitReference: true }, ["CVE-2026-0003"]],
     ["maliciousPackage", { maliciousPackage: true }, ["MAL-2026-0001"]],
+    [
+      "zeroDay, by display ID or any Alias",
+      { zeroDay: true },
+      ["CVE-2026-0003", "GHSA-aaaa-bbbb-cccc"],
+    ],
     ["ecosystem", { ecosystem: ["npm", "PyPI"] }, ["GHSA-aaaa-bbbb-cccc", "MAL-2026-0001"]],
     ["publishedWithinDays", { publishedWithinDays: 150 }, ["CVE-2026-0001", "CVE-2026-0002"]],
     ["all clauses must hold", { exploited: true, attackVector: ["network"] }, ["CVE-2026-0002"]],

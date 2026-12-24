@@ -50,12 +50,12 @@ function StatedFixes({ item }: { item: FixItem }) {
     item.patches.length > 0 ||
     item.remediations.some((r) => r.kind === "vendor-fix");
   return (
-    <div className="space-y-0.5 px-3 pb-2 text-text-secondary text-xs">
+    <div className="space-y-0.5 px-3 pb-2 text-dense text-text-secondary">
       {item.versions.map((v) => (
         <p key={v.sourceId}>
           <span className="text-text">{v.source}:</span>{" "}
           {v.affected.length > 0 && <>affected {v.affected.join("; ")}</>}
-          {v.affected.length > 0 && v.fixed.length > 0 && " · "}
+          {v.affected.length > 0 && v.fixed.length > 0 && ", "}
           {v.fixed.length > 0 && <span className="text-text">fixed in {v.fixed.join(", ")}</span>}
           {v.affected.length === 0 && v.fixed.length === 0 && "no versions stated"}
         </p>

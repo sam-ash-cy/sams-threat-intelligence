@@ -124,12 +124,15 @@ describe("Product page", () => {
   test("Fix this first is always shown, in tiers, with reasons and a note", async () => {
     const app = renderAppAt("/products/php?tab=coverage", api);
     const ranked = await app.findByRole("list", { name: "Fix this first" });
-    expect(ranked.textContent).toContain("1 · Exploited");
-    expect(ranked.textContent).toContain("Exploited (KEV, 2026-11-03) · EPSS 0.94 (2026-12-19)");
+    expect(ranked.textContent).toContain("Tier 1: Exploited");
+    expect(ranked.textContent).toContain(
+      "Why: Exploited (KEV, 2026-11-03); EPSS 0.94 (2026-12-19)",
+    );
     const possible = app.getByRole("list", { name: "Possibly affects" });
     expect(possible.textContent).toContain("CVE-2026-00043");
     expect(app.getByText("How this is ranked")).toBeTruthy();
-    expect(app.requests).toContain("/api/fix-first?product=php&limit=10");
+    expect(app.requests).toContain("/api/fix-first?product=php&limit=5");
+    expect(app.queryByText(/ADR-/)).toBeNull();
   });
 
   test("Follow is remembered in this browser, by button or by pressing f", async () => {
@@ -167,7 +170,7 @@ describe("Product page", () => {
     const app = renderAppAt("/products/php?tab=coverage", api);
     const support = await app.findByRole("region", { name: "Versions and support" });
     expect(support.textContent).toContain("Latest version 8.5.14, released 2026-12-17");
-    expect(support.textContent).toContain("Supported: 8.5 · 1 cycle has reached end of life");
+    expect(support.textContent).toContain("Supported: 8.5. 1 cycle has reached end of life.");
     const old = app.getByRole("rowheader", { name: /7\.4/ });
     expect(old.textContent).toContain("End of life");
     expect(old.closest("tr")?.textContent).toContain("Ended 2022-11-28");
@@ -185,7 +188,9 @@ describe("Product page", () => {
   test("the Advisories tab counts them: in all, share Exploited, by severity and per year", async () => {
     const app = renderAppAt("/products/php", api);
     const counts = await app.findByRole("region", { name: "Advisory counts" });
-    expect(counts.textContent).toContain("40 Advisories · 3 Exploited (8%, in CISA KEV)");
+    expect(counts.textContent).toContain(
+      "40 advisories, 3 known to be exploited (8%, in CISA KEV).",
+    );
     expect(app.getByRole("list", { name: "By severity" }).textContent).toContain("Critical2");
     const years = app.getAllByRole("rowheader").map((r) => r.textContent);
     expect(years).toEqual(expect.arrayContaining(["2026", "2025"]));
@@ -211,8 +216,9 @@ describe("Product page", () => {
     expect(await app.findByRole("columnheader", { name: "Matches on" })).toBeTruthy();
     expect(app.getByRole("rowheader", { name: "NVD" })).toBeTruthy();
     expect(app.getByText("Failing")).toBeTruthy();
-    expect(app.getByText("NVD answered 503")).toBeTruthy();
-    expect(app.getByText("PHP is not covered: none of its Sources is working.")).toBeTruthy();
+    // The error text is for the Admin page, not visitors.
+    expect(app.queryByText("NVD answered 503")).toBeNull();
+    expect(app.getByText("PHP is not covered: none of its data sources is working.")).toBeTruthy();
   });
 
   test("the Coverage tab says when no Source can match the Product at all", async () => {
@@ -246,7 +252,7 @@ describe("Product page", () => {
       }),
     });
     expect(
-      await app.findByText("PHP is not covered: no Source can match its Identifiers."),
+      await app.findByText("PHP is not covered: no data source can match its identifiers."),
     ).toBeTruthy();
     expect(app.queryByRole("table")).toBeNull();
   });
@@ -280,7 +286,7 @@ describe("Product page", () => {
       },
     });
     expect(
-      await app.findByText("PHP is not covered: none of its Sources is working."),
+      await app.findByText("PHP is not covered: none of its data sources is working."),
     ).toBeTruthy();
   });
 
@@ -302,15 +308,15 @@ describe("Product page", () => {
     expect(app.getByText("A language for the web.")).toBeTruthy();
   });
 
-  test("a full Fix this first list offers more, and asks for up to 100", async () => {
+  test("a full Fix this first list links to the whole list on its own page", async () => {
     const one = fixFirstWire().items[0];
-    const ten = Array.from({ length: 10 }, (_, i) => ({ ...one, id: `CVE-2026-1000${i}` }));
+    const five = Array.from({ length: 5 }, (_, i) => ({ ...one, id: `CVE-2026-1000${i}` }));
     const app = renderAppAt("/products/php?tab=coverage", {
       ...api,
-      "/api/fix-first": { ...fixFirstWire(), items: ten },
+      "/api/fix-first": { ...fixFirstWire(), items: five },
     });
-    fireEvent.click(await app.findByRole("button", { name: "Show up to 100" }));
-    await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=php&limit=100"));
+    const more = await app.findByRole("link", { name: "See the full Fix this first list for PHP" });
+    expect(more.getAttribute("href")).toBe("/fix-first?product=php");
   });
 
   test("a cycle with no stated end of life is not called supported", async () => {
@@ -323,8 +329,8 @@ describe("Product page", () => {
       },
     });
     const support = await app.findByRole("region", { name: "Versions and support" });
-    expect(support.textContent).toContain("Supported: 8.5 ·");
-    expect(support.textContent).toContain("end of life not stated for 1");
+    expect(support.textContent).toContain("Supported: 8.5.");
+    expect(support.textContent).toContain("End of life not stated for 1.");
   });
 
   test("releases without cycles still credit their Source", async () => {

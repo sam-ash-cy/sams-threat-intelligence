@@ -68,6 +68,7 @@ categories:
     slug: zero-day-intelligence
     kind: advisory-filter
     section: true
+    filter: { zeroDay: true }
     description: Vulnerabilities exploited before a fix was out. Each is labelled on its Advisory page, with a vendor or CISA link.
   - name: Exploits & Research
     slug: exploits-research

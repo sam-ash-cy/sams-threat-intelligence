@@ -1,12 +1,9 @@
-import { FIX_FIRST_MAX_LIMIT, type ProductPageResponse } from "@sti/core";
+import type { ProductPageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { useFixFirst, useProduct } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
-import { Button } from "../ui/button.tsx";
-import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
@@ -25,28 +22,28 @@ import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/products/$slug");
 
-/** Fix this first sits above the tabs, so it shows the top of each list until asked for more. */
-const FIX_FIRST_SHOWN = 10;
+/** Fix this first sits above the tabs, so it shows the top of each list and links to the rest. */
+const FIX_FIRST_SHOWN = 5;
 
 function FixFirstSection({ product: p }: { product: ProductPageResponse }) {
-  const [limit, setLimit] = useState(FIX_FIRST_SHOWN);
-  const params = new URLSearchParams({ product: p.slug, limit: String(limit) });
+  const params = new URLSearchParams({ product: p.slug, limit: String(FIX_FIRST_SHOWN) });
   // The same query FixFirstList runs, so it is read once; a full list may have more.
   const { data } = useFixFirst(params);
-  const full = data !== undefined && (data.items.length >= limit || data.possible.length >= limit);
+  const full =
+    data !== undefined &&
+    (data.items.length >= FIX_FIRST_SHOWN || data.possible.length >= FIX_FIRST_SHOWN);
   return (
     <PageSection title="Fix this first">
-      <FixFirstList params={params} empty={`No Advisories for ${p.name} yet.`} />
-      {full &&
-        (limit < FIX_FIRST_MAX_LIMIT ? (
-          <Button className="w-full bg-surface" onClick={() => setLimit(FIX_FIRST_MAX_LIMIT)}>
-            Show up to {FIX_FIRST_MAX_LIMIT}
-          </Button>
-        ) : (
-          <p className="text-text-secondary">
-            The top {FIX_FIRST_MAX_LIMIT} of each list. The Advisories tab lists every one.
-          </p>
-        ))}
+      <FixFirstList params={params} empty={`No advisories for ${p.name} yet.`} />
+      {full && (
+        <Link
+          to="/fix-first"
+          search={{ product: p.slug }}
+          className="inline-flex min-h-target items-center text-accent hover:underline"
+        >
+          See the full Fix this first list for {p.name}
+        </Link>
+      )}
     </PageSection>
   );
 }
@@ -122,13 +119,23 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
             </Link>
           ))}
         </p>
-        <ul aria-label="Identifiers" className="flex flex-wrap gap-2">
-          {p.identifiers.map((i) => (
-            <li key={i.label}>
-              <Chip mono>{i.label}</Chip>
-            </li>
-          ))}
-        </ul>
+        {p.identifiers.length > 0 && (
+          <details className="text-dense">
+            <summary className="min-h-target cursor-pointer text-text-secondary">
+              How we match this product
+            </summary>
+            <p className="mb-1 text-text-secondary">
+              An advisory is linked to {p.name} when a Source names one of these identifiers:
+            </p>
+            <ul aria-label="Identifiers" className="space-y-1 font-mono">
+              {p.identifiers.map((i) => (
+                <li key={i.label} className="break-all">
+                  {i.label}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </PageHeader>
       <LifecycleSummary product={p} />
       <FixFirstSection product={p} />
@@ -136,8 +143,8 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
         tabs={[
           { id: "advisories", label: "Advisories" },
           { id: "fixes", label: "Fixes" },
-          { id: "bulletins", label: "Releases and Bulletins" },
-          { id: "coverage", label: "Coverage" },
+          { id: "bulletins", label: "Releases and news" },
+          { id: "coverage", label: "Data sources" },
         ]}
         current={tab}
       />
@@ -148,7 +155,7 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
             filters={filters}
             onChange={(next) => navigate({ search: { ...next, tab } })}
             params={advisoryListParams({ ...filters, product: undefined }, { products: [p.slug] })}
-            empty={`No Advisories for ${p.name} match these filters.`}
+            empty={`No advisories for ${p.name} match these filters.`}
           />
         </div>
       )}
@@ -160,13 +167,13 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
               <RecentReleases product={p} />
             </PageSection>
           )}
-          <PageSection title="Bulletins">
+          <PageSection title="News">
             <BulletinList
               params={new URLSearchParams({ product: p.slug })}
               empty={
                 p.feeds.length > 0
-                  ? `No Bulletins from ${p.name}'s feeds yet.`
-                  : `${p.name} has no feeds in the Catalog.`
+                  ? `No news from ${p.name}'s feeds yet.`
+                  : `${p.name} has no news feeds in our catalog.`
               }
             />
           </PageSection>
@@ -183,9 +190,9 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
   const reporting = coverage.filter((s) => s.sourceId !== "endoflife-date");
   const why =
     reporting.length === 0
-      ? "no Source can match its Identifiers."
+      ? "no data source can match its identifiers."
       : reporting.every((s) => s.status !== "working")
-        ? "none of its Sources is working."
+        ? "none of its data sources is working."
         : null;
   return (
     <div className="space-y-4">
@@ -203,7 +210,7 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
           className="overflow-x-auto"
         >
           <table className="w-full min-w-xl border-collapse text-left text-dense">
-            <caption className="sr-only">Sources that cover {name}, and their health</caption>
+            <caption className="sr-only">Data sources that cover {name}, and their health</caption>
             <thead className="text-text-secondary">
               <tr>
                 <th scope="col" className="sticky left-0 bg-page py-1 pr-3 font-normal">
@@ -226,16 +233,14 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
                   <th scope="row" className="sticky left-0 bg-page py-2 pr-3 font-normal">
                     {s.name}
                   </th>
-                  <td className="py-2 font-mono text-xs">
+                  <td className="py-2 font-mono text-dense">
                     {s.matchesOn.map((m) => (
                       <div key={m}>{m}</div>
                     ))}
                   </td>
                   <td className="py-2">
+                    {/* The error text is for the Admin page; visitors see only the status. */}
                     <SourceStatus status={s.status} />
-                    {s.status === "failing" && s.lastError !== null && (
-                      <div className="text-text-secondary">{s.lastError}</div>
-                    )}
                   </td>
                   <td className="py-2">
                     <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />

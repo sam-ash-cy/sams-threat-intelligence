@@ -60,14 +60,15 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
                 {c.lts && " (LTS)"}
               </span>
             ))}
+            .
             {ended > 0 && (
               <span className="text-text-secondary">
                 {" "}
-                · {ended} {ended === 1 ? "cycle has" : "cycles have"} reached end of life
+                {ended} {ended === 1 ? "cycle has" : "cycles have"} reached end of life.
               </span>
             )}
             {unstated > 0 && (
-              <span className="text-text-secondary"> · end of life not stated for {unstated}</span>
+              <span className="text-text-secondary"> End of life not stated for {unstated}.</span>
             )}
           </>
         )}
@@ -123,7 +124,7 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
 function LifecycleCredit({ product: { lifecycleSource } }: { product: ProductPageResponse }) {
   if (lifecycleSource === null) return null;
   return (
-    <p className="text-text-secondary text-xs">
+    <p className="text-dense text-text-secondary">
       {lifecycleSource.notice}{" "}
       <ExternalLink href={lifecycleSource.homepage}>{lifecycleSource.name}</ExternalLink>
     </p>
@@ -144,7 +145,13 @@ export function RecentReleases({ product }: { product: ProductPageResponse }) {
               <ExternalLink href={r.url}>{r.version}</ExternalLink>
             )}
             {r.releasedOn !== null && (
-              <span className="text-text-secondary"> · {r.releasedOn}</span>
+              <span className="text-text-secondary">
+                {" "}
+                released{" "}
+                <time dateTime={r.releasedOn} className="tabular-nums">
+                  {r.releasedOn}
+                </time>
+              </span>
             )}
           </li>
         ))}

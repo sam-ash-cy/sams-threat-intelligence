@@ -74,6 +74,8 @@ function scopeOf(
       sql`to_tsvector('english', ${table.title}) @@ websearch_to_tsquery('english', ${query.q})`,
     );
   }
+  if (query.publishedFrom !== undefined)
+    conditions.push(gte(table.publishedAt, query.publishedFrom));
   if (breaking !== undefined) {
     conditions.push(
       breaking.sourceIds.length === 0

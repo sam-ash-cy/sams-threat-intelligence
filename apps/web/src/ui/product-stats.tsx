@@ -21,9 +21,9 @@ export function ProductStats({ stats }: { stats: ProductPageResponse["stats"] })
     <section aria-label="Advisory counts" className="space-y-3">
       <p>
         <span className="tabular-nums">{stats.advisories}</span>{" "}
-        {stats.advisories === 1 ? "Advisory" : "Advisories"} ·{" "}
-        <span className="tabular-nums">{stats.exploited}</span> Exploited (
-        {shareText(stats.exploited, stats.advisories)}, in CISA KEV)
+        {stats.advisories === 1 ? "advisory" : "advisories"},{" "}
+        <span className="tabular-nums">{stats.exploited}</span> known to be exploited (
+        {shareText(stats.exploited, stats.advisories)}, in CISA KEV).
       </p>
       <ul aria-label="By severity" className="flex flex-wrap gap-x-4 gap-y-1">
         {SEVERITIES.map((s) => (

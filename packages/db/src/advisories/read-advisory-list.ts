@@ -4,6 +4,7 @@ import {
   type AdvisoryListQuery,
   type AdvisorySummary,
   type CvssVersion,
+  describeStatedVersions,
   type MatchTier,
   type PageCursor,
   parseAlias,
@@ -21,18 +22,21 @@ import {
   products,
   sourceRecords,
   vendors,
+  zeroDayLabels,
 } from "../schema.ts";
-import { advisoryFilterCondition } from "./compile-advisory-filter.ts";
+import { advisoryFilterCondition, isZeroDay } from "./compile-advisory-filter.ts";
 
 /**
- * The latest Advisories matched to the Catalog, newest published first,
- * with the filters and cursor of ADR-0029. Possible Matches count only when
- * asked for (ADR-0005). The order walks `advisories_published_id_idx`.
+ * The latest Advisories matched to the Catalog, newest published first (or,
+ * with `sort=exploited`, newest added to CISA KEV first), with the filters
+ * and cursor of ADR-0029 and the count over every page. Possible Matches
+ * count only when asked for (ADR-0005). The published order walks
+ * `advisories_published_id_idx`.
  */
 export async function readAdvisoryList(
   db: Database,
   query: AdvisoryListQuery,
-): Promise<{ items: AdvisoryListItem[]; next: PageCursor | null }> {
+): Promise<{ items: AdvisoryListItem[]; total: number; next: PageCursor | null }> {
   const tiers: MatchTier[] =
     query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
   // An advisory-filter Category is its filter, over every Advisory, not only
@@ -57,6 +61,11 @@ export async function readAdvisoryList(
   if (query.severity !== undefined) conditions.push(inArray(advisories.severity, query.severity));
   if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
   if (query.exploited === false) conditions.push(sql`${advisories.exploitedAt} IS NULL`);
+  const byExploited = query.sort === "exploited";
+  if (byExploited) conditions.push(isNotNull(advisories.exploitedAt));
+  if (query.exploitedFrom !== undefined)
+    conditions.push(gte(advisories.exploitedAt, query.exploitedFrom));
+  if (query.zeroDay === true) conditions.push(isZeroDay(db));
   if (query.publishedFrom !== undefined)
     conditions.push(gte(advisories.publishedAt, query.publishedFrom));
   if (query.publishedTo !== undefined)
@@ -90,31 +99,40 @@ export async function readAdvisoryList(
       ),
     );
   }
-  if (query.cursor !== undefined) {
-    conditions.push(afterPageCursor(query.cursor, advisories.publishedAt, advisories.id));
-  }
+  const where = and(...conditions);
+  // The cursor's date is the sort's own column: published, or added to KEV.
+  const sortedOn = byExploited ? advisories.exploitedAt : advisories.publishedAt;
+  const paged =
+    query.cursor === undefined
+      ? where
+      : and(where, afterPageCursor(query.cursor, sortedOn, advisories.id));
 
-  const rows = await db
-    .select({
-      id: advisories.id,
-      displayId: advisories.displayId,
-      title: advisories.title,
-      severity: advisories.severity,
-      cvssScore: advisories.cvssScore,
-      cvssVersion: advisories.cvssVersion,
-      publishedAt: advisories.publishedAt,
-      exploitedAt: advisories.exploitedAt,
-    })
-    .from(advisories)
-    .where(and(...conditions))
-    .orderBy(sql`${advisories.publishedAt} DESC NULLS LAST`, sql`${advisories.id} DESC NULLS LAST`)
-    .limit(query.limit + 1);
+  const [rows, [counted]] = await Promise.all([
+    db
+      .select({
+        id: advisories.id,
+        displayId: advisories.displayId,
+        title: advisories.title,
+        severity: advisories.severity,
+        cvssScore: advisories.cvssScore,
+        cvssVersion: advisories.cvssVersion,
+        publishedAt: advisories.publishedAt,
+        exploitedAt: advisories.exploitedAt,
+        affected: advisories.affected,
+      })
+      .from(advisories)
+      .where(paged)
+      .orderBy(sql`${sortedOn} DESC NULLS LAST`, sql`${advisories.id} DESC NULLS LAST`)
+      .limit(query.limit + 1),
+    db.select({ n: sql<number>`count(*)::int` }).from(advisories).where(where),
+  ]);
 
   const page = rows.slice(0, query.limit);
   const ids = page.map((r) => r.id);
-  const [productsByAdvisory, bulletinCounts] = await Promise.all([
+  const [productsByAdvisory, bulletinCounts, zeroDays] = await Promise.all([
     readMatchedProducts(db, ids, tiers),
     readBulletinCounts(db, ids),
+    readZeroDays(db, page),
   ]);
   const last = page.at(-1);
   return {
@@ -128,10 +146,13 @@ export async function readAdvisoryList(
       exploitedAt: row.exploitedAt,
       products: productsByAdvisory.get(row.id) ?? [],
       bulletinCount: bulletinCounts.get(row.id) ?? 0,
+      fixStated: statesAFix(row.affected),
+      zeroDay: zeroDays.get(row.id) ?? null,
     })),
+    total: counted?.n ?? 0,
     next:
       rows.length > query.limit && last !== undefined
-        ? { publishedAt: last.publishedAt, id: last.id }
+        ? { publishedAt: byExploited ? last.exploitedAt : last.publishedAt, id: last.id }
         : null,
   };
 }
@@ -270,4 +291,48 @@ async function readBulletinCounts(
     .where(inArray(aliases.advisoryId, advisoryIds))
     .groupBy(aliases.advisoryId);
   return new Map(rows.map((r) => [r.advisoryId, r.n]));
+}
+
+/** Some Source names a version that fixes one of its affected entries (ADR-0045). */
+function statesAFix(affected: unknown): boolean {
+  if (!Array.isArray(affected)) return false;
+  return affected.some(
+    (entry: { sourceId?: unknown; versions?: unknown }) =>
+      typeof entry?.sourceId === "string" &&
+      describeStatedVersions(entry.sourceId, entry.versions, 1).fixed.length > 0,
+  );
+}
+
+/** Each listed Advisory's zero-day label, found by display ID or any Alias. */
+async function readZeroDays(
+  db: Database,
+  page: readonly { id: number; displayId: string }[],
+): Promise<Map<number, AdvisoryListItem["zeroDay"]>> {
+  const found = new Map<number, AdvisoryListItem["zeroDay"]>();
+  if (page.length === 0) return found;
+  const owner = new Map(page.map((r) => [r.displayId, r.id]));
+  const aliasRows = await db
+    .select({ alias: aliases.alias, advisoryId: aliases.advisoryId })
+    .from(aliases)
+    .where(
+      inArray(
+        aliases.advisoryId,
+        page.map((r) => r.id),
+      ),
+    );
+  for (const a of aliasRows) if (!owner.has(a.alias)) owner.set(a.alias, a.advisoryId);
+  const labels = await db
+    .select({
+      id: zeroDayLabels.advisoryDisplayId,
+      proofUrl: zeroDayLabels.proofUrl,
+      statedBy: zeroDayLabels.statedBy,
+      statedOn: zeroDayLabels.statedOn,
+    })
+    .from(zeroDayLabels)
+    .where(inArray(zeroDayLabels.advisoryDisplayId, [...owner.keys()]));
+  for (const { id, ...label } of labels) {
+    const advisoryId = owner.get(id);
+    if (advisoryId !== undefined && !found.has(advisoryId)) found.set(advisoryId, label);
+  }
+  return found;
 }

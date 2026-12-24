@@ -211,9 +211,47 @@ describe("GET /api/advisories", () => {
         exploitedAt: "2024-06-12T00:00:00.000Z" as never,
         products: [{ slug: "php", name: "PHP", tier: "exact" }],
         bulletinCount: 0,
+        fixStated: true,
+        zeroDay: null,
       },
       expect.objectContaining({ id: "CVE-2021-21263", exploitedAt: null }) as never,
     ]);
+    expect(list.total).toBe(5);
+  });
+
+  test("the count covers every page, not only the one returned", async () => {
+    const list = (await get("/api/advisories?limit=2")).body as AdvisoryListResponse;
+    expect(list.items).toHaveLength(2);
+    expect(list.total).toBe(5);
+  });
+
+  test("sort=exploited lists newest added to KEV first, paged on that date", async () => {
+    expect(await listIds("?sort=exploited")).toEqual(["CVE-2024-4577"]);
+    expect(await listIds("?exploitedFrom=2024-06-12")).toEqual(["CVE-2024-4577"]);
+    expect(await listIds("?exploitedFrom=2024-06-13")).toEqual([]);
+  });
+
+  test("zeroDay=true lists only labelled Advisories, with the label on the row", async () => {
+    const label = {
+      advisoryDisplayId: "CVE-2024-4577",
+      proofUrl: "https://example.com/statement",
+      statedBy: "CISA",
+      statedOn: "2024-06-12",
+    };
+    await db.insert(schema.zeroDayLabels).values(label);
+    try {
+      const list = (await get("/api/advisories?zeroDay=true")).body as AdvisoryListResponse;
+      expect(list.items.map((i) => i.id)).toEqual(["CVE-2024-4577"]);
+      expect(list.items[0]?.zeroDay).toEqual({
+        proofUrl: label.proofUrl,
+        statedBy: "CISA",
+        statedOn: "2024-06-12",
+      });
+    } finally {
+      await db
+        .delete(schema.zeroDayLabels)
+        .where(eq(schema.zeroDayLabels.advisoryDisplayId, label.advisoryDisplayId));
+    }
   });
 });
 

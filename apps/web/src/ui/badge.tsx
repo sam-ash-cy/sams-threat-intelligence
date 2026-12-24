@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 
-export type BadgeVariant = "plain" | "muted" | "inverse";
+export type BadgeVariant = "plain" | "muted";
 
 const LOOK: Record<BadgeVariant, string> = {
   plain: "gap-1.5",
   muted: "gap-1.5 text-text-secondary",
-  inverse: "gap-1 rounded-pill bg-inverse px-2 py-0.5 text-on-inverse text-xs",
 };
 
 /**

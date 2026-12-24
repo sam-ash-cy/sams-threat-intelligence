@@ -2,7 +2,18 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /** axe-core's WCAG 2.2 A and AA rules on the stage 1 pages, light and dark (docs/ui-design.md). */
-const PAGES = ["/", "/products", "/vendors", "/news", "/search?q=php", "/products/php"];
+const PAGES = [
+  "/",
+  "/products",
+  "/vendors",
+  "/news",
+  "/search?q=php",
+  "/products/php",
+  "/exploited",
+  "/this-week",
+  "/fix-first",
+  "/advisories/CVE-2026-00001",
+];
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`${colorScheme} theme`, () => {

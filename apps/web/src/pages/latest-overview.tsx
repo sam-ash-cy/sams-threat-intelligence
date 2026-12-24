@@ -35,7 +35,10 @@ function ThisWeekLine() {
   const link = "text-accent underline underline-offset-2";
   return (
     <p className="text-text-secondary">
-      In the last 7 days:{" "}
+      <Link to="/this-week" className={link}>
+        In the last 7 days
+      </Link>
+      :{" "}
       <Link to="/" search={{ published: "7d" }} className={link}>
         {plural(count(stats.newAdvisories), "new advisory", "new advisories")}
       </Link>
@@ -43,12 +46,11 @@ function ThisWeekLine() {
       <Link to="/" search={{ published: "7d", severity: "critical" }} className={link}>
         {count(stats.critical)} critical
       </Link>{" "}
-      and {count(stats.exploited)} newly known to be exploited (
-      {/* No list filters by the date KEV added an Advisory, so this links to all of them, not the count. */}
-      <Link to="/" search={{ exploited: true }} className={link}>
-        see every exploited advisory
+      and {/* The same set the count counts: added to CISA KEV in the last 7 whole UTC days. */}
+      <Link to="/exploited" search={{ added: "7d" }} className={link}>
+        {count(stats.exploited)} newly known to be exploited
       </Link>
-      ).
+      .
     </p>
   );
 }
@@ -126,12 +128,15 @@ function WaysInAndFixFirst() {
   return (
     <>
       <PageSection title="Fix this first">
-        <p className="text-text-secondary text-xs">
+        <p className="text-dense text-text-secondary">
           {!following && "Across every tracked product."}
           {following &&
             (followed.products.length > products.length
               ? `Across your vendors and the first ${MAX_PRODUCTS_PER_REQUEST} products you follow.`
-              : "Across what you follow.")}
+              : "Across what you follow.")}{" "}
+          <Link to="/fix-first" className="text-accent underline underline-offset-2">
+            See the full list and how it is ranked
+          </Link>
         </p>
         <FixFirstList
           params={params}

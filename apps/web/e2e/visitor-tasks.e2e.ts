@@ -77,6 +77,48 @@ test("what is new today: the week's numbers link to their lists, and News opens"
   await expect(page).toHaveTitle("News | Threat Intel");
 });
 
+test("exploited this week: the home number opens /exploited for the same days", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await settled(page);
+  await page.getByRole("link", { name: /newly known to be exploited$/ }).click();
+  await expect(page).toHaveURL(/\/exploited\?added=7d$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Known exploited advisories" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Last 7 days" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("this week: three short lists, each linking to its full list", async ({ page }) => {
+  await page.goto("/");
+  await settled(page);
+  await page.getByRole("link", { name: "In the last 7 days" }).click();
+  await expect(page).toHaveURL(/\/this-week$/);
+  await settled(page);
+  await page.getByRole("link", { name: "See all news from the last 7 days" }).click();
+  await expect(page).toHaveURL(/\/news\?published=7d$/);
+});
+
+test("what to fix first: the rule is stated above the list, in words", async ({ page }) => {
+  await page.goto("/fix-first");
+  await settled(page);
+  await expect(page.getByRole("region", { name: "How this is ranked" })).toBeVisible();
+  await expect(page.getByText(/ADR-/)).toHaveCount(0);
+});
+
+test("the Advisory list keeps its sort in the URL", async ({ page }) => {
+  await page.goto("/");
+  await settled(page);
+  await page.getByLabel("Sort").selectOption("exploited");
+  await expect(page).toHaveURL(/sort=exploited/);
+  await page.goBack();
+  await expect(page).not.toHaveURL(/sort=exploited/);
+});
+
 test("keyboard: the first Tab reaches the skip link, which moves focus to the page", async ({
   page,
 }) => {
@@ -92,6 +134,7 @@ test("keyboard: the first Tab reaches the skip link, which moves focus to the pa
 });
 
 test("every page has its own tab title", async ({ page }) => {
+  test.setTimeout(90_000);
   const titles = new Set<string>();
   for (const path of [
     "/",
@@ -101,24 +144,38 @@ test("every page has its own tab title", async ({ page }) => {
     "/categories",
     "/about",
     "/following",
+    "/exploited",
+    "/this-week",
+    "/fix-first",
   ]) {
     await page.goto(path);
     await settled(page);
     titles.add(await page.title());
   }
-  expect(titles.size).toBe(7);
+  expect(titles.size).toBe(10);
 });
 
 test.describe("375 px phone", () => {
   test.use({ viewport: { width: 375, height: 740 } });
 
   test("the menu holds the links, and no page scrolls sideways", async ({ page }) => {
+    test.setTimeout(90_000);
     await page.goto("/");
     await page.getByRole("button", { name: "Menu" }).click();
     const menu = page.getByRole("dialog", { name: "Menu" });
     await menu.getByRole("link", { name: "Vendors" }).click();
     await expect(page).toHaveURL(/\/vendors$/);
-    for (const path of ["/", "/products", "/vendors", "/news"]) {
+    for (const path of [
+      "/",
+      "/products",
+      "/vendors",
+      "/news",
+      "/exploited",
+      "/this-week",
+      "/fix-first",
+      "/advisories/CVE-2026-00001",
+      "/products/php",
+    ]) {
       await page.goto(path);
       await settled(page);
       const overflow = await page.evaluate(

@@ -8,7 +8,6 @@ import {
   type BulletinSummary,
   bulletinListQuerySchema,
   bulletinListResponseSchema,
-  type CoverageStatus,
   categoryListResponseSchema,
   categoryPageResponseSchema,
   createProductFeedSource,
@@ -105,10 +104,14 @@ export function createApiRoutes(
   api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
   api.get("/advisories", async (c) => {
-    const { items, next } = await readAdvisoryList(db, readQuery(c, advisoryListQuerySchema));
+    const { items, total, next } = await readAdvisoryList(
+      db,
+      readQuery(c, advisoryListQuerySchema),
+    );
     return c.json(
       advisoryListResponseSchema.encode({
         items,
+        total,
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
     );

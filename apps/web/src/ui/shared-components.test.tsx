@@ -119,7 +119,7 @@ test("a toggle Chip keeps its trailing control, outside its own button", () => {
 test("a Card renders as the element asked for, and a Badge keeps its words", () => {
   const view = render(
     <Card as="section" variant="compact" aria-label="Box">
-      <Badge variant="inverse">Exploited</Badge>
+      <Badge variant="muted">Exploited</Badge>
     </Card>,
   );
   expect(view.getByRole("region", { name: "Box" }).tagName).toBe("SECTION");

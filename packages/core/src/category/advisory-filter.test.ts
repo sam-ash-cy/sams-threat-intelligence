@@ -24,7 +24,7 @@ test("accepts every field with its own kind of value", () => {
 test("refuses unknown fields, wrong values, empty filters and SQL", () => {
   for (const bad of [
     {},
-    { zeroDay: true },
+    { zeroDay: false },
     { sql: "1=1" },
     { cwe: ["89 OR 1=1"] },
     { cwe: [] },
@@ -68,5 +68,8 @@ test("says the rule in words, no more precisely than it is", () => {
   );
   expect(describeAdvisoryFilter({ capec: [66], publishedWithinDays: 1 })).toBe(
     "a CWE of CAPEC-66, published in the last 1 day",
+  );
+  expect(describeAdvisoryFilter({ zeroDay: true })).toBe(
+    "exploited before a fix was out, as the vendor or CISA stated, labelled by hand",
   );
 });

@@ -38,9 +38,20 @@ describe("advisoryListParams", () => {
     );
   });
 
+  test("a KEV window starts at a whole UTC day, and the sort goes to the API", () => {
+    const params = advisoryListParams({ added: "7d", sort: "exploited" }, { now });
+    expect(params.toString()).toBe("exploitedFrom=2026-12-13T00%3A00%3A00.000Z&sort=exploited");
+    expect(advisoryListQuerySchema.safeParse(Object.fromEntries(params)).success).toBe(true);
+  });
+
   test("values that do not fit are dropped, not fatal", () => {
     expect(
-      advisoryFiltersSchema.parse({ published: "1y", category: "Not A Slug", exploited: "yes" }),
+      advisoryFiltersSchema.parse({
+        published: "1y",
+        category: "Not A Slug",
+        exploited: "yes",
+        sort: "score",
+      }),
     ).toEqual({});
   });
 });

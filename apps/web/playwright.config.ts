@@ -6,8 +6,9 @@ import { defineConfig, devices } from "@playwright/test";
  * PLAYWRIGHT_CHROME_PATH picks a local Chrome (e.g. Chrome for Testing); without
  * it, Playwright's own Chromium is used (`bunx playwright install chromium`).
  */
-const API_PORT = 3999;
-const WEB_PORT = 5199;
+// Overridable so two worktrees can run their browser tests at once without sharing servers.
+const API_PORT = Number(process.env["E2E_API_PORT"] ?? 3999);
+const WEB_PORT = Number(process.env["E2E_WEB_PORT"] ?? 5199);
 const chromePath = process.env["PLAYWRIGHT_CHROME_PATH"];
 
 export default defineConfig({

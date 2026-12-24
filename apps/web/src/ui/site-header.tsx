@@ -28,6 +28,9 @@ function NavLinks({
       <Link to="/" activeOptions={{ exact: true, includeSearch: false }} {...shared}>
         Advisories
       </Link>
+      <Link to="/exploited" activeOptions={{ includeSearch: false }} {...shared}>
+        Exploited
+      </Link>
       <Link to="/products" activeOptions={{ includeSearch: false }} {...shared}>
         Products
       </Link>
