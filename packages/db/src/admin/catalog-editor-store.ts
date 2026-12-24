@@ -1,5 +1,6 @@
 import { type Catalog, CatalogError, catalogToFile } from "@sti/core";
 import { eq } from "drizzle-orm";
+import { lockRebuild } from "../advisories/mark-records-pending.ts";
 import {
   CatalogConflictError,
   findProductsByIdentifiers,
@@ -9,7 +10,13 @@ import { parseCatalogYaml } from "../catalog/read-catalog-file.ts";
 import { readCatalogFromDb } from "../catalog/read-catalog-from-db.ts";
 import { countAdvisories } from "../catalog/read-catalog-pages.ts";
 import type { Database } from "../open-db.ts";
-import { categories, categoryParents, productCategories, products } from "../schema.ts";
+import {
+  categories,
+  categoryParents,
+  matchDecisions,
+  productCategories,
+  products,
+} from "../schema.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
@@ -111,8 +118,10 @@ export async function previewCatalogFilters(
 
 /**
  * Deletes one Product or Category, with its audit row holding the entry as it
- * was, so it can be pasted back. A Product's Identifiers, feeds and Matches go
- * with it. A Category that still has child Categories or Products is refused.
+ * was, so it can be pasted back. A Product's Identifiers, feeds, Matches and
+ * Match decisions go with it, so a Product added back later under the same
+ * slug starts afresh. A Category that still has child Categories or Products
+ * is refused.
  */
 export async function deleteCatalogEntry(
   db: Database,
@@ -124,8 +133,11 @@ export async function deleteCatalogEntry(
   const before = kind === "product" ? productFile(catalog, slug) : categoryFile(catalog, slug);
   if (before === null) return { result: "not-found" };
   return db.transaction(async (tx) => {
+    // A rebuild batch reads the Products, then writes Matches: never delete in between.
+    await lockRebuild(tx);
     if (kind === "product") {
       await tx.delete(products).where(eq(products.slug, slug));
+      await tx.delete(matchDecisions).where(eq(matchDecisions.productSlug, slug));
     } else {
       const [category] = await tx
         .select({ id: categories.id })

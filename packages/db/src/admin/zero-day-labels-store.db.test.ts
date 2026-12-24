@@ -3,6 +3,7 @@ import { fixtureAdvisoryDraftReaders, readAdvisoryFixture } from "@sti/testing";
 import { sql } from "drizzle-orm";
 import { readAdvisoryPage } from "../advisories/read-advisory-page.ts";
 import { rebuildAdvisories } from "../advisories/rebuild-advisories.ts";
+import { schema } from "../index.ts";
 import { storeSourceRecords } from "../sync/store-source-records.ts";
 import { registerSource } from "../sync/sync-state-store.ts";
 import { createTestDb } from "../test-database.ts";
@@ -51,7 +52,24 @@ test("a label is set with its proof, shown on the Advisory page, and survives a 
   await db.execute(sql`UPDATE source_records SET merge_pending = true`);
   await rebuild();
   expect((await page())?.zeroDay).toEqual(shown);
-  expect(await readZeroDayLabels(db)).toEqual([{ ...LABEL, labelledAt: NOW }]);
+  expect(await readZeroDayLabels(db)).toEqual([{ ...LABEL, labelledAt: NOW, shownOn: CVE }]);
+});
+
+test("a label set by an old display ID still shows through its Alias, and an orphan says so", async () => {
+  // As if labelled while GHSA-only; the rebuild since gave the Advisory its CVE as display ID.
+  const [advisory] = await db.select({ id: schema.advisories.id }).from(schema.advisories);
+  await db
+    .insert(schema.aliases)
+    .values({ alias: "GHSA-aaaa-bbbb-cccc", advisoryId: advisory?.id as number, kind: "GHSA" });
+  await db.insert(schema.zeroDayLabels).values([
+    { ...LABEL, advisoryDisplayId: "GHSA-aaaa-bbbb-cccc", labelledAt: NOW },
+    { ...LABEL, advisoryDisplayId: "CVE-2000-0001", labelledAt: NOW },
+  ]);
+  expect((await page())?.zeroDay).toMatchObject({ statedBy: "Vendor" });
+  expect((await readZeroDayLabels(db)).map((l) => [l.advisoryDisplayId, l.shownOn])).toEqual([
+    ["CVE-2000-0001", null],
+    ["GHSA-aaaa-bbbb-cccc", CVE],
+  ]);
 });
 
 test("replacing and removing a label are audited; an unknown Advisory changes nothing", async () => {

@@ -48,48 +48,48 @@ export async function readAdvisoryPage(
   const advisory = await findAdvisory(db, idOrAlias);
   if (advisory === null) return null;
 
-  const [aliasRows, productRows, recordRows, epssRows, weaknessRows, ssvcRows, zeroDay] =
-    await Promise.all([
-      db
-        .select({ id: aliases.alias, kind: aliases.kind })
-        .from(aliases)
-        .where(eq(aliases.advisoryId, advisory.id))
-        .orderBy(asc(aliases.alias)),
-      db
-        .select({
-          slug: products.slug,
-          name: products.name,
-          tier: advisoryProducts.tier,
-          kind: identifiers.kind,
-          data: identifiers.data,
-        })
-        .from(advisoryProducts)
-        .innerJoin(products, eq(products.id, advisoryProducts.productId))
-        .leftJoin(identifiers, eq(identifiers.id, advisoryProducts.identifierId))
-        .where(eq(advisoryProducts.advisoryId, advisory.id))
-        .orderBy(asc(advisoryProducts.tier), asc(products.name)),
-      readLinkedRecords(db, advisory.id),
-      // An Advisory has one CVE; if it ever has more, the highest score is shown.
-      db
-        .select({ score: epssScores })
-        .from(aliases)
-        .innerJoin(epssScores, eq(epssScores.cveId, aliases.alias))
-        .where(eq(aliases.advisoryId, advisory.id))
-        .orderBy(desc(epssScores.score))
-        .limit(1),
-      db
-        .select({
-          cweId: advisoryWeaknesses.cweId,
-          sources: advisoryWeaknesses.sources,
-          fromCisaAdp: advisoryWeaknesses.fromCisaAdp,
-          name: cweEntries.name,
-        })
-        .from(advisoryWeaknesses)
-        .leftJoin(cweEntries, eq(cweEntries.id, advisoryWeaknesses.cweId))
-        .where(eq(advisoryWeaknesses.advisoryId, advisory.id)),
-      db.select().from(advisorySsvc).where(eq(advisorySsvc.advisoryId, advisory.id)),
-      readZeroDayLabel(db, advisory.displayId),
-    ]);
+  const [aliasRows, productRows, recordRows, epssRows, weaknessRows, ssvcRows] = await Promise.all([
+    db
+      .select({ id: aliases.alias, kind: aliases.kind })
+      .from(aliases)
+      .where(eq(aliases.advisoryId, advisory.id))
+      .orderBy(asc(aliases.alias)),
+    db
+      .select({
+        slug: products.slug,
+        name: products.name,
+        tier: advisoryProducts.tier,
+        kind: identifiers.kind,
+        data: identifiers.data,
+      })
+      .from(advisoryProducts)
+      .innerJoin(products, eq(products.id, advisoryProducts.productId))
+      .leftJoin(identifiers, eq(identifiers.id, advisoryProducts.identifierId))
+      .where(eq(advisoryProducts.advisoryId, advisory.id))
+      .orderBy(asc(advisoryProducts.tier), asc(products.name)),
+    readLinkedRecords(db, advisory.id),
+    // An Advisory has one CVE; if it ever has more, the highest score is shown.
+    db
+      .select({ score: epssScores })
+      .from(aliases)
+      .innerJoin(epssScores, eq(epssScores.cveId, aliases.alias))
+      .where(eq(aliases.advisoryId, advisory.id))
+      .orderBy(desc(epssScores.score))
+      .limit(1),
+    db
+      .select({
+        cweId: advisoryWeaknesses.cweId,
+        sources: advisoryWeaknesses.sources,
+        fromCisaAdp: advisoryWeaknesses.fromCisaAdp,
+        name: cweEntries.name,
+      })
+      .from(advisoryWeaknesses)
+      .leftJoin(cweEntries, eq(cweEntries.id, advisoryWeaknesses.cweId))
+      .where(eq(advisoryWeaknesses.advisoryId, advisory.id)),
+    db.select().from(advisorySsvc).where(eq(advisorySsvc.advisoryId, advisory.id)),
+  ]);
+  // By display ID, else by an Alias: a label set before a rebuild changed the display ID.
+  const zeroDay = await readZeroDayLabel(db, [advisory.displayId, ...aliasRows.map((a) => a.id)]);
   const ssvc = ssvcRows[0];
   const cweIds = weaknessRows.map((w) => w.cweId);
   const capecRows =

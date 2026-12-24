@@ -342,7 +342,7 @@ test("the Admin sets a zero-day label only with an https proof, and it shows on 
     statedOn: "2026-12-20",
   });
   expect(await (await admin("/review/zero-days")).json()).toEqual({
-    items: [{ ...label, labelledAt: new Date(time).toISOString() }],
+    items: [{ ...label, labelledAt: new Date(time).toISOString(), shownOn: CVE }],
   });
 
   expect((await admin("/review/zero-days/remove", { advisoryDisplayId: CVE })).status).toBe(204);

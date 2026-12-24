@@ -1,6 +1,7 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Database } from "../open-db.ts";
-import { advisories, zeroDayLabels } from "../schema.ts";
+import { advisories, aliases, zeroDayLabels } from "../schema.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
@@ -18,28 +19,40 @@ export interface ZeroDayLabel {
   readonly statedOn: string;
 }
 
-/** Every label, by display ID. */
+/**
+ * Every label, by display ID, with `shownOn`: the display ID of the Advisory
+ * it is shown on now, found by display ID or Alias (a rebuild can give a
+ * GHSA-only Advisory its CVE as display ID), or null when no Advisory has it.
+ */
 export async function readZeroDayLabels(
   db: Database,
-): Promise<(ZeroDayLabel & { labelledAt: Date })[]> {
-  return db
+): Promise<(ZeroDayLabel & { labelledAt: Date; shownOn: string | null })[]> {
+  const viaAlias = alias(advisories, "via_alias");
+  const rows = await db
     .select({
       advisoryDisplayId: zeroDayLabels.advisoryDisplayId,
       proofUrl: zeroDayLabels.proofUrl,
       statedBy: zeroDayLabels.statedBy,
       statedOn: zeroDayLabels.statedOn,
       labelledAt: zeroDayLabels.labelledAt,
+      direct: advisories.displayId,
+      aliased: viaAlias.displayId,
     })
     .from(zeroDayLabels)
+    .leftJoin(advisories, eq(advisories.displayId, zeroDayLabels.advisoryDisplayId))
+    .leftJoin(aliases, eq(aliases.alias, zeroDayLabels.advisoryDisplayId))
+    .leftJoin(viaAlias, eq(viaAlias.id, aliases.advisoryId))
     .orderBy(asc(zeroDayLabels.advisoryDisplayId));
+  return rows.map(({ direct, aliased, ...label }) => ({ ...label, shownOn: direct ?? aliased }));
 }
 
-/** One Advisory's label, or null. */
+/** The label of an Advisory known by these IDs (its display ID first, then its Aliases), or null. */
 export async function readZeroDayLabel(
   db: Database,
-  advisoryDisplayId: string,
+  ids: readonly string[],
 ): Promise<ZeroDayLabel | null> {
-  const [row] = await db
+  if (ids.length === 0) return null;
+  const rows = await db
     .select({
       advisoryDisplayId: zeroDayLabels.advisoryDisplayId,
       proofUrl: zeroDayLabels.proofUrl,
@@ -47,8 +60,8 @@ export async function readZeroDayLabel(
       statedOn: zeroDayLabels.statedOn,
     })
     .from(zeroDayLabels)
-    .where(eq(zeroDayLabels.advisoryDisplayId, advisoryDisplayId));
-  return row ?? null;
+    .where(inArray(zeroDayLabels.advisoryDisplayId, [...ids]));
+  return ids.map((id) => rows.find((r) => r.advisoryDisplayId === id)).find(Boolean) ?? null;
 }
 
 /**
@@ -66,7 +79,7 @@ export async function setZeroDayLabel(
       .from(advisories)
       .where(eq(advisories.displayId, label.advisoryDisplayId));
     if (advisory === undefined) return false;
-    const before = await readZeroDayLabel(tx, label.advisoryDisplayId);
+    const before = await readZeroDayLabel(tx, [label.advisoryDisplayId]);
     const { advisoryDisplayId: _id, ...values } = label;
     await tx
       .insert(zeroDayLabels)

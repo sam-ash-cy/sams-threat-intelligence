@@ -108,6 +108,15 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
                     <ExternalLink href={l.proofUrl}>
                       Exploited before a fix ({l.statedBy}, {l.statedOn})
                     </ExternalLink>
+                    {l.shownOn === null ? (
+                      <div className="text-text-secondary">
+                        Not shown: no Advisory has this ID now.
+                      </div>
+                    ) : (
+                      l.shownOn !== l.advisoryDisplayId && (
+                        <div className="text-text-secondary">Shown on {l.shownOn}.</div>
+                      )
+                    )}
                   </div>
                   <Button
                     disabled={remove.isPending}

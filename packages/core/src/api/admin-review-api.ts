@@ -155,6 +155,8 @@ export const adminZeroDayLabelListSchema = z.strictObject({
       statedBy: z.string(),
       statedOn: z.string(),
       labelledAt: isoDateTime,
+      /** The display ID of the Advisory it is shown on now; null when none has that ID. */
+      shownOn: z.string().nullable(),
     }),
   ),
 });
