@@ -103,6 +103,7 @@ export async function readAdvisoryPage(
   const readers = new Map(sources.readers.map((r) => [r.sourceId, r]));
   const scores: AdvisoryPageResponse["scores"] = [];
   const remediations: AdvisoryPageResponse["remediations"] = [];
+  const seenRemediations = new Set<string>();
   const referenceLists: AdvisoryReference[][] = [];
   for (const record of recordRows) {
     const draft = readDraft(readers.get(record.sourceId), record);
@@ -111,7 +112,11 @@ export async function readAdvisoryPage(
       scores.push({ sourceId: record.sourceId, ...s, fromCveRecord: s.fromCveRecord === true });
     }
     for (const r of draft.remediations ?? []) {
-      remediations.push({ sourceId: record.sourceId, ...r, products: [...r.products] });
+      const remediation = { sourceId: record.sourceId, ...r, products: [...r.products] };
+      // A CVE in two MSRC months or two CSAF documents repeats the same fix.
+      const key = JSON.stringify(remediation);
+      if (!seenRemediations.has(key)) remediations.push(remediation);
+      seenRemediations.add(key);
     }
     // Shown as links, so only http(s): never `javascript:` or `data:` (ADR-0022).
     referenceLists.push(draft.references.filter((r) => /^https?:\/\//i.test(r.url)));

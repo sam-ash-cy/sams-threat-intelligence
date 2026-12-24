@@ -120,7 +120,10 @@ export const msrcAdvisoryDraftReader: AdvisoryDraftReader = {
     for (const r of v.Remediations ?? []) {
       const kind = REMEDIATION_KIND[r.Type];
       if (kind === undefined) continue;
-      const description = r.Description?.Value.trim() ?? "";
+      // Workaround and mitigation texts are HTML, like the Notes.
+      const description = htmlToPlainText(r.Description?.Value ?? "", {
+        maxLength: ADVISORY_DRAFT_LIMITS.remediationDetailsLength,
+      }).trim();
       const details =
         [
           /^\d+$/.test(description) ? `KB${description}` : description,

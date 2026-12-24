@@ -906,6 +906,17 @@ test("the Advisory page lists vendor remediations and each CWE's CAPEC attack pa
     },
     products: [{ productId: "1", name: "Windows 11" }],
   });
+  // The same CVE in a later month repeats the same fix.
+  await store("msrc", "2027-Jan/CVE-2026-0001", {
+    documentId: "2027-Jan",
+    vulnerability: {
+      CVE: "CVE-2026-0001",
+      Remediations: [
+        { Type: 2, URL: "https://support.microsoft.com/kb", ProductID: ["1"], FixedBuild: "1.2" },
+      ],
+    },
+    products: [{ productId: "1", name: "Windows 11" }],
+  });
   await db
     .update(schema.sourceRecords)
     .set({ advisoryId })
