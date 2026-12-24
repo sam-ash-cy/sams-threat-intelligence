@@ -4,6 +4,7 @@ import {
   isoDateTime,
   pageLimitSchema,
   productLinkSchema,
+  searchTextSchema,
   slugSchema,
 } from "./api-fields.ts";
 import { pageCursorSchema } from "./page-cursor.ts";
@@ -17,6 +18,8 @@ export const bulletinListQuerySchema = z.object({
   product: commaList(slugSchema, 200).optional(),
   /** A Product of one of these Vendors; with `product`, either one counts (ADR-0060). */
   vendor: commaList(slugSchema, 200).optional(),
+  /** Words in the title (ADR-0048). */
+  q: searchTextSchema.optional(),
   cursor: pageCursorSchema.optional(),
   limit: pageLimitSchema,
 });

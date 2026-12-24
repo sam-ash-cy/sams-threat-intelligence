@@ -11,9 +11,14 @@ keepDomForThisFile();
 
 const api = {
   "/api/search": searchResponseSchema.encode({
+    idMatch: null,
+    filter: null,
     advisories: [{ id: "CVE-2026-00001", title: "Memory corruption", severity: "critical" }],
     products: [{ slug: "php", name: "PHP" }],
+    vendors: [],
     categories: [],
+    bulletins: [],
+    threatProfiles: [],
   }),
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
   "/api/categories": { items: [] },
@@ -36,13 +41,13 @@ describe("the header search", () => {
     );
   });
 
-  test("the last item runs a full search on the Latest page", async () => {
+  test("the last item opens the search page", async () => {
     const app = renderAppAt("/about", api);
     fireEvent.click(await app.findByRole("button", { name: /Search/ }));
     typeInto(await app.findByPlaceholderText("Product, Category or CVE ID…"), "sql injection");
-    fireEvent.click(await app.findByText("Search Advisories for “sql injection”"));
-    await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "sql injection" }));
-    await waitFor(() => expect(app.requests).toContain("/api/advisories?q=sql+injection"));
+    fireEvent.click(await app.findByText("Search everything for “sql injection”"));
+    await waitFor(() => expect(app.router.state.location.pathname).toBe("/search"));
+    expect(app.router.state.location.search).toEqual({ q: "sql injection" });
   });
 
   test("/ opens it, but not while typing in a box", async () => {

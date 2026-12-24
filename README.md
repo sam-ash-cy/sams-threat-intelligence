@@ -119,9 +119,10 @@ apps/
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
     src/pages/about-page.tsx        /about: the method, then every Source with its terms, grouped by data, filtered when many
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
+    src/pages/search-page.tsx       /search?q=: one search across everything, grouped by type; an ID opens its record (ADR-0048)
     src/ui/site-header.tsx          the sticky top bar: Latest, Categories, Following, About, search, theme, phone menu
     src/ui/categories-menu.tsx      "Categories ▾" in the desktop header
-    src/ui/advisory-search-form.tsx the Advisory search box of Latest and the not-found state
+    src/ui/site-search-form.tsx     the search box of Latest, the search page and the not-found state; opens /search
     src/ui/category-card.tsx        CategoryCard: kind, description, real count and children
     src/ui/category-links.tsx       Categories as a row of links: featured, child and related
     src/ui/category-menu-list.tsx   the Category tree of that menu and the drawer: filter box, two levels, Product counts
@@ -129,7 +130,7 @@ apps/
     src/ui/use-phone-overlay.ts     open state of the drawer and sheet: shut on a new address or a wide window
     src/ui/freshness-banner.tsx     the banner on every page when the server says data is partial or stale
     src/ui/site-shell.test.tsx      tests of the drawer, freshness banner, filter chips and filter sheet
-    src/ui/search-palette.tsx       ⌘K or / search over Products, Categories and Advisory IDs (cmdk)
+    src/ui/search-palette.tsx       ⌘K or / search over /api/search: Advisories, Products, Vendors, Categories (cmdk)
     src/ui/site-footer.tsx          what the site is, About and Sources links, the freshness line, the NVD notice
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
     src/ui/advisory-row.tsx         one Advisory as one link: severity, ID, title, chips, Exploited, time
@@ -195,12 +196,13 @@ packages/
       bulletin-api.ts                 the Bulletin list query and rows
       fix-first-api.ts                the Fix this first query (a products or filter Category, Products, Vendors or the whole Catalog) and ranked rows
       catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage, the Vendor list and page with its Coverage
-      search-api.ts                   the header search
+      search-api.ts                   the search across everything: an ID match, the filter in words, and up to 5 results per type (ADR-0048)
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
       threat-profile-api.ts           the threat profile list and page: aliases, relations and who states them (ADR-0052)
     src/category/
       advisory-filter.ts              an advisory-filter Category's closed filter schema, and its rule in words (ADR-0041)
+      parse-search-query.ts           a search's words and its field filters (`kev:true cwe:89 epss>0.5`) as that same filter (ADR-0048)
     src/domain/threat-profile.ts    threat profile kinds and relation claims; upstream descriptions to plain text (ADR-0052)
     src/catalog/
       catalog-file-schema.ts          the allowed shape of a catalog YAML file
@@ -308,7 +310,7 @@ packages/
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
     src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page with its counts, the Vendor list and page
     src/catalog/read-product-fixes.ts           a Product's Advisories with each Source's stated versions and Patch links (/api/products/:slug/fixes)
-    src/catalog/search-catalog-and-advisories.ts  the header search: Products, Categories, an Advisory by Alias
+    src/catalog/search-everything.ts            /api/search: an Advisory by Alias, ranked and filtered Advisories, Products, Vendors, Categories, Bulletins, threat profiles
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed: the Product that lists it, or once for the Categories that own it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)

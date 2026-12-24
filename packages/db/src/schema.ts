@@ -731,6 +731,8 @@ export const bulletins = pgTable(
     uniqueIndex("bulletins_source_external_uq").on(t.sourceId, t.externalId),
     index("bulletins_product_published_idx").on(t.productId, t.publishedAt.desc().nullsLast()),
     index("bulletins_source_published_idx").on(t.sourceId, t.publishedAt.desc().nullsLast()),
+    // The search's words in a title (ADR-0048). Queries must repeat this expression.
+    index("bulletins_title_search_idx").using("gin", sql`to_tsvector('english', ${t.title})`),
   ],
 );
 

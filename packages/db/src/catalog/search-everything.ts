@@ -1,0 +1,229 @@
+import {
+  type AdvisoryFilter,
+  describeAdvisoryFilter,
+  parseAlias,
+  parseSearchQuery,
+  SEARCH_MATCHES_PER_GROUP,
+  type SearchResponse,
+} from "@sti/core";
+import { and, asc, desc, eq, exists, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
+import { advisoryFilterCondition } from "../advisories/compile-advisory-filter.ts";
+import { advisoryTextMatches, advisoryTextVector } from "../advisories/read-advisory-list.ts";
+import { readBulletinList } from "../bulletins/read-bulletin-list.ts";
+import type { Database } from "../open-db.ts";
+import {
+  advisories,
+  aliases,
+  categories,
+  products,
+  threatProfileAliases,
+  threatProfiles,
+  vendors,
+} from "../schema.ts";
+
+const LIMIT = SEARCH_MATCHES_PER_GROUP;
+// shortcut: ranks only the newest 200 text matches, so an old best match for a common word can drop out; store a tsvector column if that is measured to matter.
+const RANKED_POOL = 200;
+
+/** `%`, `_` and `\` matched literally inside an ILIKE pattern. */
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, "\\$&");
+
+/** Names containing the text, those starting with it first (autocomplete), then by name. */
+const byName = (name: PgColumn, text: string) => [
+  sql`${name} ILIKE ${`${escapeLike(text)}%`} DESC`,
+  asc(name),
+];
+
+/**
+ * One search across everything (ADR-0048): an Advisory by any Alias on top,
+ * Advisories by words and the field filters of ADR-0041 (compiled by the
+ * same code as advisory-filter Categories), and Products, Vendors,
+ * Categories, Bulletins and threat profiles by words. Every value is a
+ * bound parameter (ADR-0022). `sourceName` names each feed in our words.
+ */
+export async function searchEverything(
+  db: Database,
+  q: string,
+  sourceName: (sourceId: string) => string,
+): Promise<SearchResponse> {
+  const { text, filter } = parseSearchQuery(q);
+  const contains = `%${escapeLike(text)}%`;
+  const none = Promise.resolve([]);
+  const [idHit, advisoryRows, productRows, vendorRows, categoryRows, bulletinList, profileRows] =
+    await Promise.all([
+      // With field filters the text is words only, so nothing outside the filter shows.
+      text === "" || filter !== null ? none : findAdvisoryByAlias(db, text),
+      text === "" && filter === null ? none : searchAdvisories(db, text, filter),
+      text === ""
+        ? none
+        : db
+            .select({ slug: products.slug, name: products.name })
+            .from(products)
+            .where(or(ilike(products.name, contains), ilike(products.slug, contains)))
+            .orderBy(...byName(products.name, text))
+            .limit(LIMIT),
+      text === ""
+        ? none
+        : db
+            .select({ slug: vendors.slug, name: vendors.name })
+            .from(vendors)
+            .where(or(ilike(vendors.name, contains), ilike(vendors.slug, contains)))
+            .orderBy(...byName(vendors.name, text))
+            .limit(LIMIT),
+      searchCategories(db, text, filter?.cwe ?? []),
+      text === "" ? null : readBulletinList(db, { q: text, limit: LIMIT }, sourceName),
+      text === ""
+        ? none
+        : db
+            .select({
+              kind: threatProfiles.kind,
+              sourceId: threatProfiles.sourceId,
+              externalId: threatProfiles.externalId,
+              name: threatProfiles.name,
+            })
+            .from(threatProfiles)
+            .where(
+              or(
+                ilike(threatProfiles.name, contains),
+                ilike(threatProfiles.externalId, escapeLike(text)),
+                exists(
+                  db
+                    .select({ one: sql`1` })
+                    .from(threatProfileAliases)
+                    .where(
+                      and(
+                        eq(threatProfileAliases.profileId, threatProfiles.id),
+                        ilike(threatProfileAliases.alias, contains),
+                      ),
+                    ),
+                ),
+              ),
+            )
+            .orderBy(...byName(threatProfiles.name, text), asc(threatProfiles.id))
+            .limit(LIMIT),
+    ]);
+
+  const found = [...idHit, ...advisoryRows.filter((a) => a.id !== idHit[0]?.id)];
+  // Only a CWE ID: its weakness Category opens at once.
+  const onlyOneCwe = text === "" && filter?.cwe?.length === 1 && Object.keys(filter).length === 1;
+  const weaknessCategory = onlyOneCwe ? categoryRows[0] : undefined;
+  return {
+    idMatch:
+      idHit[0] !== undefined
+        ? { kind: "advisory", id: idHit[0].id }
+        : weaknessCategory?.weakness
+          ? { kind: "category", slug: weaknessCategory.slug }
+          : null,
+    filter: filter === null ? null : describeAdvisoryFilter(filter),
+    advisories: found.slice(0, LIMIT),
+    products: productRows,
+    vendors: vendorRows,
+    categories: categoryRows.map(({ slug, name }) => ({ slug, name })),
+    bulletins: bulletinList?.items ?? [],
+    threatProfiles: profileRows,
+  };
+}
+
+const advisoryColumns = {
+  id: advisories.displayId,
+  title: advisories.title,
+  severity: advisories.severity,
+};
+
+/** The Advisory with this display ID or Alias, as a list of zero or one. */
+function findAdvisoryByAlias(db: Database, text: string) {
+  const id = parseAlias(text).id;
+  return db
+    .select(advisoryColumns)
+    .from(advisories)
+    .leftJoin(aliases, eq(aliases.advisoryId, advisories.id))
+    .where(or(eq(advisories.displayId, id), eq(aliases.alias, id)))
+    .limit(1);
+}
+
+/**
+ * Every Advisory, not only Matched ones: the filter's newest when there are
+ * no words, else the newest word matches ranked by `ts_rank`.
+ */
+function searchAdvisories(db: Database, text: string, filter: AdvisoryFilter | null) {
+  const conditions: (SQL | undefined)[] = [
+    filter === null ? undefined : advisoryFilterCondition(db, filter),
+    text === "" ? undefined : advisoryTextMatches(text),
+  ];
+  const newest = [
+    sql`${advisories.publishedAt} DESC NULLS LAST`,
+    sql`${advisories.id} DESC NULLS LAST`,
+  ];
+  if (text === "") {
+    return db
+      .select(advisoryColumns)
+      .from(advisories)
+      .where(and(...conditions))
+      .orderBy(...newest)
+      .limit(LIMIT + 1);
+  }
+  const pool = db
+    .select({ id: advisories.id })
+    .from(advisories)
+    .where(and(...conditions))
+    .orderBy(...newest)
+    .limit(RANKED_POOL);
+  return db
+    .select(advisoryColumns)
+    .from(advisories)
+    .where(inArray(advisories.id, pool))
+    .orderBy(
+      desc(sql`ts_rank(${advisoryTextVector()}, websearch_to_tsquery('english', ${text}))`),
+      ...newest,
+    )
+    .limit(LIMIT + 1);
+}
+
+/**
+ * Active Categories: the advisory-filter Categories whose filter names one
+ * of `cwes`, fewest CWEs first, then those whose name or slug has the words.
+ */
+async function searchCategories(db: Database, text: string, cwes: number[]) {
+  const weakness =
+    cwes.length === 0
+      ? []
+      : await db
+          .select({ slug: categories.slug, name: categories.name })
+          .from(categories)
+          .where(
+            and(
+              eq(categories.active, true),
+              eq(categories.kind, "advisory-filter"),
+              or(
+                ...cwes.map(
+                  (n) => sql`${categories.filter} @> ${JSON.stringify({ cwe: [n] })}::jsonb`,
+                ),
+              ),
+            ),
+          )
+          .orderBy(sql`jsonb_array_length(${categories.filter}->'cwe')`, asc(categories.name))
+          .limit(LIMIT);
+  const named =
+    text === ""
+      ? []
+      : await db
+          .select({ slug: categories.slug, name: categories.name })
+          .from(categories)
+          .where(
+            and(
+              eq(categories.active, true),
+              or(
+                ilike(categories.name, `%${escapeLike(text)}%`),
+                ilike(categories.slug, `%${escapeLike(text)}%`),
+              ),
+            ),
+          )
+          .orderBy(...byName(categories.name, text))
+          .limit(LIMIT);
+  const seen = new Set(weakness.map((c) => c.slug));
+  return [
+    ...weakness.map((c) => ({ ...c, weakness: true })),
+    ...named.filter((c) => !seen.has(c.slug)).map((c) => ({ ...c, weakness: false })),
+  ].slice(0, LIMIT);
+}

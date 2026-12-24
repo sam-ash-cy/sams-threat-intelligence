@@ -40,6 +40,12 @@ export async function readBulletinList(
   if (query.category !== undefined) {
     conditions.push(bulletinsInCategory(db, query.category));
   }
+  if (query.q !== undefined) {
+    // Must repeat the expression of `bulletins_title_search_idx` to use it.
+    conditions.push(
+      sql`to_tsvector('english', ${bulletins.title}) @@ websearch_to_tsquery('english', ${query.q})`,
+    );
+  }
   if (query.cursor !== undefined) {
     conditions.push(afterPageCursor(query.cursor, bulletins.publishedAt, bulletins.id));
   }

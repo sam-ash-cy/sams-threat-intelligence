@@ -13,9 +13,9 @@ const itemClass =
   "flex min-h-control cursor-pointer items-center gap-2 rounded-control px-2 data-[selected=true]:bg-hairline";
 
 /**
- * The header search: ⌘K or `/` opens a palette over Products, Categories and
- * Advisory IDs (ADR-0016). A pasted CVE ID or any Alias finds its Advisory; the
- * last item always runs a full-text search of Advisories on the Latest page.
+ * The header search: ⌘K or `/` opens a palette over `/api/search` (ADR-0016,
+ * ADR-0048). A pasted CVE ID or any Alias finds its Advisory, a CWE ID its
+ * weakness Category; the last item always opens the search page.
  */
 export function SearchPalette() {
   const [open, setOpen] = useState(false);
@@ -53,13 +53,16 @@ export function SearchPalette() {
 
   // When results arrive, highlight the best hit, so Enter on a pasted CVE ID opens it.
   const [selected, setSelected] = useState("");
-  const firstHit = data?.advisories[0]
-    ? `advisory ${data.advisories[0].id}`
-    : data?.products[0]
-      ? `product ${data.products[0].slug}`
-      : data?.categories[0]
-        ? `category ${data.categories[0].slug}`
-        : "full search";
+  const firstHit =
+    data?.idMatch?.kind === "category"
+      ? `category ${data.idMatch.slug}`
+      : data?.advisories[0]
+        ? `advisory ${data.advisories[0].id}`
+        : data?.products[0]
+          ? `product ${data.products[0].slug}`
+          : data?.categories[0]
+            ? `category ${data.categories[0].slug}`
+            : "full search";
   useEffect(() => setSelected(firstHit), [firstHit]);
 
   return (
@@ -77,7 +80,7 @@ export function SearchPalette() {
       <Command.Dialog
         open={open}
         onOpenChange={setOpen}
-        label="Search Products, Categories and Advisories"
+        label="Search Products, Vendors, Categories and Advisories"
         shouldFilter={false}
         value={selected}
         onValueChange={setSelected}
@@ -127,6 +130,22 @@ export function SearchPalette() {
                   ))}
                 </Command.Group>
               )}
+              {data.vendors.length > 0 && (
+                <Command.Group heading="Vendors" className={groupClass}>
+                  {data.vendors.map((v) => (
+                    <Command.Item
+                      key={v.slug}
+                      value={`vendor ${v.slug}`}
+                      className={itemClass}
+                      onSelect={() =>
+                        go(() => navigate({ to: "/vendors/$slug", params: { slug: v.slug } }))
+                      }
+                    >
+                      {v.name}
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              )}
               {data.categories.length > 0 && (
                 <Command.Group heading="Categories" className={groupClass}>
                   {data.categories.map((c) => (
@@ -149,9 +168,11 @@ export function SearchPalette() {
             <Command.Item
               value="full search"
               className={itemClass}
-              onSelect={() => go(() => navigate({ to: "/", search: { q: trimmed.slice(0, 200) } }))}
+              onSelect={() =>
+                go(() => navigate({ to: "/search", search: { q: trimmed.slice(0, 200) } }))
+              }
             >
-              Search Advisories for “{trimmed}”
+              Search everything for “{trimmed}”
             </Command.Item>
           )}
           {results.isError && (
