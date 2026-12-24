@@ -84,3 +84,4 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 
 - [0060](0060-vendors.md) Vendors are curated records that own Products (extends 0004, 0036)
 - [0061](0061-catalog-growth.md) Grow the Catalog to thousands of Products, by domain, each with real Identifiers (builds on 0036, 0060)
+- [0062](0062-msrc-matches-by-cpe-and-vendor-scoped-coverage.md) MSRC matches by the CPEs its CVRF carries; vendor Sources cover only their own Products (supersedes part of 0046, refines 0034)
