@@ -75,11 +75,9 @@ export async function readAdvisoryList(
     );
   }
   if (query.q !== undefined) {
-    // Must repeat the expression of `advisories_text_search_idx` to use it.
-    const words = sql`to_tsvector('english', ${advisories.title} || ' ' || ${advisories.description}) @@ websearch_to_tsquery('english', ${query.q})`;
     conditions.push(
       or(
-        words,
+        advisoryTextMatches(query.q),
         inArray(
           advisories.id,
           db
@@ -134,6 +132,14 @@ export async function readAdvisoryList(
         : null,
   };
 }
+
+/** An Advisory's words, as `advisories_text_search_idx` indexes them; queries must repeat it to use the index. */
+export const advisoryTextVector = () =>
+  sql`to_tsvector('english', ${advisories.title} || ' ' || ${advisories.description})`;
+
+/** The Advisory's title or description has these words (`websearch_to_tsquery` syntax). */
+export const advisoryTextMatches = (q: string) =>
+  sql`${advisoryTextVector()} @@ websearch_to_tsquery('english', ${q})`;
 
 /**
  * An Advisory has a Match at one of `tiers`, for one of `product` or a

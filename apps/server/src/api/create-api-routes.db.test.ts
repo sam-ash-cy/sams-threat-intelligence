@@ -12,6 +12,7 @@ import {
   type ProductFixesResponse,
   type ProductPageResponse,
   type Route,
+  type SearchResponse,
   statsResponseSchema,
   type VendorPageResponse,
 } from "@sti/core";
@@ -768,37 +769,130 @@ describe("a Vendor with several Products", () => {
 });
 
 describe("GET /api/search", () => {
-  test("finds Products and Categories by name or slug, and Advisories by exact Alias", async () => {
+  const empty = {
+    idMatch: null,
+    filter: null,
+    advisories: [],
+    products: [],
+    vendors: [],
+    categories: [],
+    bulletins: [],
+    threatProfiles: [],
+  };
+  let categoryId = 0;
+  let s1 = 0;
+  beforeAll(async () => {
+    const [category] = await db
+      .insert(schema.categories)
+      .values({
+        slug: "xss",
+        name: "Cross-site scripting",
+        kind: "advisory-filter",
+        active: true,
+        filter: { cwe: [79] },
+      })
+      .returning({ id: schema.categories.id });
+    categoryId = category?.id ?? 0;
+    const [advisory] = await db
+      .select({ id: schema.advisories.id })
+      .from(schema.advisories)
+      .where(eq(schema.advisories.displayId, "S-1"));
+    s1 = advisory?.id ?? 0;
+    await db
+      .insert(schema.advisoryWeaknesses)
+      .values({ advisoryId: s1, cweId: "CWE-79", sources: ["nvd"] });
+    await registerSource(db, { id: "misp-galaxy", route: "dataset" });
+    const [profile] = await db
+      .insert(schema.threatProfiles)
+      .values({
+        kind: "actor",
+        sourceId: "misp-galaxy",
+        externalId: "T9",
+        name: "Sofacy",
+        description: "",
+      })
+      .returning({ id: schema.threatProfiles.id });
+    await db
+      .insert(schema.threatProfileAliases)
+      .values({ profileId: profile?.id ?? 0, alias: "Wordy Bear" });
+  });
+  afterAll(async () => {
+    await db.delete(schema.categories).where(eq(schema.categories.id, categoryId));
+    await db.delete(schema.advisoryWeaknesses).where(eq(schema.advisoryWeaknesses.advisoryId, s1));
+    // Deletes its profile too, and leaves the Source list as later tests expect.
+    await db.delete(schema.sources).where(eq(schema.sources.id, "misp-galaxy"));
+  });
+
+  test("finds Products, Vendors, Categories and threat profiles by name, prefix first", async () => {
     expect((await get("/api/search?q=word")).body).toEqual({
-      advisories: [],
+      ...empty,
       products: [{ slug: "wordpress", name: "WordPress" }],
+      vendors: [{ slug: "wordpress", name: "WordPress" }],
       categories: [{ slug: "wordpress-plugins", name: "WordPress plugins" }],
+      threatProfiles: [
+        { kind: "actor", sourceId: "misp-galaxy", externalId: "T9", name: "Sofacy" },
+      ],
     } as never);
+    expect(
+      ((await get("/api/search?q=t9")).body as SearchResponse).threatProfiles.map((p) => p.name),
+    ).toEqual(["Sofacy"]);
+  });
+
+  test("an ID opens its record: an Advisory by any Alias", async () => {
     expect((await get("/api/search?q=ghsa-x7p5-p2c9-phvg")).body).toEqual({
+      ...empty,
+      idMatch: { kind: "advisory", id: "CVE-2021-21263" },
       advisories: [
         { id: "CVE-2021-21263", title: "Unexpected bindings in QueryBuilder", severity: "medium" },
       ],
-      products: [],
-      categories: [],
     } as never);
   });
 
+  test("a CWE ID opens its weakness Category and filters Advisories", async () => {
+    expect((await get("/api/search?q=CWE-79")).body).toEqual({
+      ...empty,
+      idMatch: { kind: "category", slug: "xss" },
+      filter: "CWE-79",
+      advisories: [{ id: "S-1", title: "Stored XSS in the block editor", severity: "high" }],
+      categories: [{ slug: "xss", name: "Cross-site scripting" }],
+    } as never);
+  });
+
+  test("words rank Advisories across all of them; field filters narrow them", async () => {
+    const ids = async (q: string) =>
+      ((await get(`/api/search?q=${encodeURIComponent(q)}`)).body as SearchResponse).advisories.map(
+        (a) => a.id,
+      );
+    expect(await ids("block editor")).toEqual(["S-1"]);
+    expect(await ids("severity:high")).toContain("S-1");
+    expect(await ids("severity:low cwe:79")).toEqual([]);
+    expect(await ids("kev:true")).toEqual(["CVE-2024-4577"]);
+    // An ID with field filters still finds its Advisory when it passes them, but opens nothing.
+    const named = (await get("/api/search?q=CVE-2024-4577%20kev:true")).body as SearchResponse;
+    expect(named.advisories.map((a) => a.id)).toEqual(["CVE-2024-4577"]);
+    expect(named.idMatch).toBeNull();
+    expect(await ids("CVE-2024-4577 severity:low")).toEqual([]);
+    const unknown = (await get("/api/search?q=colour:blue")).body as SearchResponse;
+    expect(unknown.filter).toBeNull();
+  });
+
+  test("finds Bulletins by words in their title, newest first", async () => {
+    const found = (await get("/api/search?q=released")).body as SearchResponse;
+    expect(found.bulletins.map((b) => b.url)).toEqual([
+      "https://www.php.net/b",
+      "https://www.php.net/a",
+    ]);
+  });
+
   test("matches % and _ literally", async () => {
-    expect((await get("/api/search?q=%25")).body).toEqual({
-      advisories: [],
-      products: [],
-      categories: [],
-    } as never);
-    expect((await get("/api/search?q=_")).body).toEqual({
-      advisories: [],
-      products: [],
-      categories: [],
-    } as never);
+    expect((await get("/api/search?q=%25")).body).toEqual(empty as never);
+    expect((await get("/api/search?q=_")).body).toEqual(empty as never);
   });
 
   test("needs a short q", async () => {
     await expectInvalid("/api/search", ["q"]);
     await expectInvalid("/api/search?q=%20", ["q"]);
+    await expectInvalid(`/api/search?q=${"a".repeat(201)}`, ["q"]);
   });
 });
 
