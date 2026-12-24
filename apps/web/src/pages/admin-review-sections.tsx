@@ -5,8 +5,10 @@ import {
   decidePossibleMatch,
   readAdminAudit,
   readAdminSources,
+  readMatchDecisions,
   readPossibleMatches,
   startSourceSync,
+  undoMatchDecision,
 } from "../api/admin-review-requests.ts";
 import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { Button } from "../ui/button.tsx";
@@ -17,6 +19,7 @@ import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
 
 const MATCHES_KEY = ["admin", "review", "matches"];
+const DECISIONS_KEY = ["admin", "review", "decisions"];
 const SOURCES_KEY = ["admin", "sources"];
 const AUDIT_KEY = ["admin", "audit"];
 
@@ -28,6 +31,7 @@ export function AdminReviewSections({ csrfToken }: { csrfToken: string }) {
   return (
     <div className="space-y-6">
       <PossibleMatchQueue csrfToken={csrfToken} />
+      <MatchDecisionList csrfToken={csrfToken} />
       <SourceHealthList csrfToken={csrfToken} />
       <AuditLog />
     </div>
@@ -45,6 +49,7 @@ function PossibleMatchQueue({ csrfToken }: { csrfToken: string }) {
     }) => decidePossibleMatch(csrfToken, body),
     onSettled: () => {
       void client.invalidateQueries({ queryKey: MATCHES_KEY });
+      void client.invalidateQueries({ queryKey: DECISIONS_KEY });
       void client.invalidateQueries({ queryKey: AUDIT_KEY });
     },
   });
@@ -92,6 +97,67 @@ function PossibleMatchQueue({ csrfToken }: { csrfToken: string }) {
                   </li>
                 );
               })}
+            </Card>
+          )
+        }
+      </QueryState>
+    </PageSection>
+  );
+}
+
+/** The latest decisions, each with Undo: the Match goes back to the queue. */
+function MatchDecisionList({ csrfToken }: { csrfToken: string }) {
+  const client = useQueryClient();
+  const decisions = useQuery({ queryKey: DECISIONS_KEY, queryFn: readMatchDecisions });
+  const undo = useMutation({
+    mutationFn: (body: { advisoryDisplayId: string; productSlug: string }) =>
+      undoMatchDecision(csrfToken, body),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: MATCHES_KEY });
+      void client.invalidateQueries({ queryKey: DECISIONS_KEY });
+      void client.invalidateQueries({ queryKey: AUDIT_KEY });
+    },
+  });
+  return (
+    <PageSection title="Decided Matches">
+      {undo.isError && (
+        <p role="alert" className="text-text-secondary">
+          Could not undo that decision. It may already be undone; the list is reloaded.
+        </p>
+      )}
+      <QueryState query={decisions} what="the decided Matches">
+        {({ items }) =>
+          items.length === 0 ? (
+            <EmptyState>No decisions yet.</EmptyState>
+          ) : (
+            <Card as="ul" className="divide-y divide-hairline">
+              {items.map((d) => (
+                <li
+                  key={`${d.advisoryDisplayId} ${d.productSlug}`}
+                  className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0 flex-1">
+                    <span className="font-medium">
+                      {d.advisoryDisplayId} · {d.productSlug}
+                    </span>{" "}
+                    <span className="text-text-secondary">
+                      {d.decision} <RelativeTime iso={d.decidedAt.toISOString()} />
+                    </span>
+                  </div>
+                  <Button
+                    disabled={undo.isPending}
+                    aria-label={`Undo ${d.advisoryDisplayId} and ${d.productSlug}`}
+                    onClick={() =>
+                      undo.mutate({
+                        advisoryDisplayId: d.advisoryDisplayId,
+                        productSlug: d.productSlug,
+                      })
+                    }
+                  >
+                    Undo
+                  </Button>
+                </li>
+              ))}
             </Card>
           )
         }

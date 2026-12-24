@@ -1,6 +1,8 @@
 import {
   adminAuditListSchema,
+  adminMatchDecisionListSchema,
   adminMatchDecisionRequestSchema,
+  adminMatchDecisionUndoRequestSchema,
   adminPossibleMatchListSchema,
   adminSourceListSchema,
   adminSyncStartSchema,
@@ -10,10 +12,12 @@ import {
   type Database,
   decidePossibleMatch,
   readAdminAudit,
+  readMatchDecisions,
   readPossibleMatches,
   readSourceHealth,
   recordAdminAudit,
   recordAdminAuditOutcome,
+  undoMatchDecision,
 } from "@sti/db";
 import type { ServerSyncs } from "@sti/sync";
 import type { Hono } from "hono";
@@ -32,6 +36,8 @@ export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
  *
  *   GET  /review/matches        possible Matches waiting for a decision
  *   POST /review/matches        { advisoryDisplayId, productSlug, decision }
+ *   GET  /review/decisions      the latest decisions, to undo one
+ *   POST /review/decisions/undo { advisoryDisplayId, productSlug }
  *   GET  /sources               each Source's health, with `failingSince`
  *   POST /sources/:id/sync      starts a Sync, answers { result } at once
  *   GET  /audit                 the latest Admin writes
@@ -51,6 +57,17 @@ export function addAdminReviewRoutes(
     if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
     const decided = await decidePossibleMatch(db, { ...body.data, now: new Date(clock()) });
     return decided ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
+  });
+
+  admin.get("/review/decisions", async (c) =>
+    c.json(adminMatchDecisionListSchema.encode({ items: await readMatchDecisions(db) })),
+  );
+
+  admin.post("/review/decisions/undo", async (c) => {
+    const body = adminMatchDecisionUndoRequestSchema.safeParse(await readJson(c.req.raw));
+    if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+    const undone = await undoMatchDecision(db, { ...body.data, now: new Date(clock()) });
+    return undone ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
   });
 
   admin.get("/sources", async (c) => {
@@ -140,7 +157,7 @@ function adminSourceRow(h: Awaited<ReturnType<typeof readSourceHealth>>[number])
 }
 
 /** A JSON body, or null for any other content type or broken JSON. */
-async function readJson(request: Request): Promise<unknown> {
+export async function readJson(request: Request): Promise<unknown> {
   const isJson = request.headers.get("content-type")?.split(";")[0]?.trim() === "application/json";
   return isJson ? await request.json().catch(() => null) : null;
 }

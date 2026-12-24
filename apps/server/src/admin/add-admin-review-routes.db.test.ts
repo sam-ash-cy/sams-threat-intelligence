@@ -81,15 +81,22 @@ const auditRows = async (admin: Awaited<ReturnType<typeof signIn>>) =>
 
 test("every review route is Admin-only, and writes need the CSRF token", async () => {
   const site = app();
-  for (const path of ["/review/matches", "/sources", "/audit"]) {
+  for (const path of [
+    "/review/matches",
+    "/review/decisions",
+    "/sources",
+    "/audit",
+    "/catalog/products/nginx",
+  ]) {
     expect((await site.request(`/api/admin${path}`)).status).toBe(401);
   }
   const admin = await signIn(site);
   const sources = await admin("/sources");
   expect(sources.status).toBe(200);
   expect(sources.headers.get("cache-control")).toBe("no-store");
-  const signedOut = await site.request("/api/admin/sources/osv/sync", { method: "POST" });
-  expect(signedOut.status).toBe(401);
+  for (const path of ["/sources/osv/sync", "/catalog", "/review/decisions/undo"]) {
+    expect((await site.request(`/api/admin${path}`, { method: "POST" })).status).toBe(401);
+  }
 });
 
 test("the Admin confirms a possible Match from the review queue, and it is audited", async () => {
@@ -132,6 +139,59 @@ test("the Admin confirms a possible Match from the review queue, and it is audit
       after: { decision: "confirmed" },
     },
   ]);
+
+  // Undone, the Match is back in the queue.
+  const decisions = (await (await admin("/review/decisions")).json()) as { items: unknown[] };
+  expect(decisions.items).toMatchObject([{ productSlug: "page-builders", decision: "confirmed" }]);
+  const pair = { advisoryDisplayId: CVE, productSlug: "page-builders" };
+  expect((await admin("/review/decisions/undo", pair)).status).toBe(204);
+  expect((await admin("/review/decisions/undo", pair)).status).toBe(404);
+  expect(((await (await admin("/review/matches")).json()) as { items: unknown[] }).items).toEqual([
+    expect.objectContaining(pair),
+  ]);
+  expect(await auditRows(admin)).toMatchObject([
+    { action: "match.undo" },
+    { action: "match.decide" },
+  ]);
+});
+
+test("the Catalog editor reads an entry, saves it through the importer's checks, and audits it", async () => {
+  await loadCatalog(
+    db,
+    aCatalog().withProduct(aProduct().named("nginx").withSlug("nginx")).build(),
+  );
+  const admin = await signIn();
+  expect((await admin("/catalog/products/no-such")).status).toBe(404);
+  expect((await admin("/catalog/products/Not%20A%20Slug")).status).toBe(400);
+  const { yaml } = (await (await admin("/catalog/products/nginx")).json()) as { yaml: string };
+
+  const renamed = yaml.replace("name: nginx", "name: NGINX");
+  expect(await (await admin("/catalog", { yaml: renamed })).json()).toEqual({
+    result: "saved",
+    products: ["nginx"],
+    categories: [],
+  });
+  const refused = (await (
+    await admin("/catalog", { yaml: "categories: [{ name: A, parents: [{ name: missing }] }]" })
+  ).json()) as { result: string; problems: string[] };
+  expect(refused.result).toBe("invalid");
+  expect(refused.problems[0]).toContain("missing");
+  expect(await auditRows(admin)).toMatchObject([
+    { action: "catalog.save", target: "product:nginx" },
+  ]);
+
+  // A large edit fits the editor's body limit; the rest of the Admin API keeps its small one.
+  const large = `${renamed}\n# ${"x".repeat(20_000)}\n`;
+  expect((await admin("/catalog", { yaml: large })).status).toBe(200);
+  expect((await admin("/review/matches", { padding: "x".repeat(20_000) })).status).toBe(400);
+
+  const preview = await admin("/catalog/preview", {
+    yaml: "categories: [{ name: Critical, kind: advisory-filter, filter: { severity: [critical] } }]",
+  });
+  expect(await preview.json()).toEqual({
+    result: "valid",
+    filters: [{ slug: "critical", advisoryCount: 0 }],
+  });
 });
 
 test("Sync now starts at once, logs the outcome later, and is rate-limited", async () => {
