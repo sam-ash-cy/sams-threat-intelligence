@@ -35,6 +35,24 @@ test("a filter Category's fill gives its rule and count", () => {
   );
 });
 
+test("a feed Category's fill names its feeds' publishers (ADR-0042)", () => {
+  const feed = (url: string, publisher: string) => ({
+    url,
+    publisher,
+    publisherKind: "official" as const,
+  });
+  const fed = (feeds: ReturnType<typeof feed>[]) =>
+    describeCategoryFill({ kind: "feed", feeds } as Parameters<typeof describeCategoryFill>[0]);
+  expect(
+    fed([
+      feed("https://www.cisa.gov/news.xml", "CISA"),
+      feed("https://www.cisa.gov/cybersecurity-advisories/alerts.xml", "CISA"),
+      feed("https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml", "NCSC"),
+    ]),
+  ).toBe("Bulletins from 3 feeds: CISA, NCSC.");
+  expect(fed([])).toBe("Bulletins from its own news feeds. It has none yet.");
+});
+
 test("an official link does not turn a section back into empty tabs", () => {
   const section = (kind: CategoryKind) =>
     isOnlyAGroup({
@@ -42,8 +60,22 @@ test("an official link does not turn a section back into empty tabs", () => {
       filterRule: null,
       children: [{}],
       products: [],
+      feeds: [],
       links: [{}],
     } as unknown as Parameters<typeof isOnlyAGroup>[0]);
   expect(section("products")).toBe(true);
   expect(section("directory")).toBe(false);
+});
+
+test("a group with feeds of its own is not only a group (ADR-0042)", () => {
+  expect(
+    isOnlyAGroup({
+      kind: "products",
+      filterRule: null,
+      children: [{}],
+      products: [],
+      feeds: [{}],
+      links: [],
+    } as unknown as Parameters<typeof isOnlyAGroup>[0]),
+  ).toBe(false);
 });

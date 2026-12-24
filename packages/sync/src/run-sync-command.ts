@@ -16,6 +16,8 @@ export async function runSyncCommand(input: {
   readonly print: (line: string) => void;
   /** Runs after the Syncs; returns a line to print, or undefined when there was nothing to do. */
   readonly rebuildAdvisories?: (outcomes: readonly SyncOutcome[]) => Promise<string | undefined>;
+  /** Aborted on Ctrl-C or SIGTERM: each Sync stops and frees its Source's lease. */
+  readonly signal?: AbortSignal;
 }): Promise<number> {
   const { args, sources, runner, print } = input;
   const wanted = args[0];
@@ -30,8 +32,21 @@ export async function runSyncCommand(input: {
     print("No Sources are registered yet, so there is nothing to sync.");
     return 0;
   }
-  const outcomes = await runner.runSources(selected);
+  // A function, so TypeScript does not keep its first answer: the signal can fire meanwhile.
+  const stopped = () => input.signal?.aborted === true;
+  if (stopped()) {
+    print("Stopped before any Sync started.");
+    return 1;
+  }
+  const outcomes = await runner.runSources(
+    selected,
+    input.signal === undefined ? {} : { signal: input.signal },
+  );
   for (const outcome of outcomes) print(describeSyncOutcome(outcome));
+  if (stopped()) {
+    print("Stopped before rebuilding Advisories: the next run merges what was stored.");
+    return 1;
+  }
   let rebuildFailed = false;
   if (input.rebuildAdvisories !== undefined) {
     try {
@@ -62,5 +77,7 @@ export function describeSyncOutcome(outcome: SyncOutcome): string {
       return `${outcome.sourceId}: skipped, needs an API key`;
     case "already-running":
       return `${outcome.sourceId}: skipped, already being synced`;
+    case "not-started":
+      return `${outcome.sourceId}: not started, the run was stopped`;
   }
 }

@@ -154,3 +154,53 @@ test("prints nothing more when there was nothing to rebuild", async () => {
   });
   expect(lines).toHaveLength(1);
 });
+
+test("passes the stop signal to the Syncs and skips the rebuild once stopped", async () => {
+  const stopping = new AbortController();
+  let given: AbortSignal | undefined;
+  const runner: SyncRunner = {
+    runSource: async (s) => ok(s),
+    runSources: async (sources, options) => {
+      given = options?.signal;
+      stopping.abort(); // Ctrl-C while the Syncs run
+      return sources.map(ok);
+    },
+  };
+  let rebuilt = false;
+  const lines: string[] = [];
+  const code = await runSyncCommand({
+    args: [],
+    sources: [exampleSource],
+    runner,
+    print: (l) => lines.push(l),
+    signal: stopping.signal,
+    rebuildAdvisories: async () => {
+      rebuilt = true;
+      return "Advisories: 2 new";
+    },
+  });
+  expect(given).toBe(stopping.signal);
+  expect(rebuilt).toBe(false);
+  expect(code).toBe(1);
+  expect(lines.at(-1)).toContain("Stopped before rebuilding Advisories");
+});
+
+test("does not start any Sync when stopped before the run begins", async () => {
+  const stopping = new AbortController();
+  stopping.abort();
+  const runner = fakeRunner(ok);
+  const lines: string[] = [];
+  const code = await runSyncCommand({
+    args: [],
+    sources: [exampleSource],
+    runner,
+    print: (l) => lines.push(l),
+    signal: stopping.signal,
+  });
+  expect(code).toBe(1);
+  expect(runner.ran).toEqual([]);
+  expect(lines).toEqual(["Stopped before any Sync started."]);
+  expect(describeSyncOutcome({ sourceId: "q", result: "not-started" })).toBe(
+    "q: not started, the run was stopped",
+  );
+});

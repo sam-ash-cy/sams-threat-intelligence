@@ -50,17 +50,18 @@ export function findCategoryTreeProblems(
 
 /**
  * A Category may be active only once it has something to show: a Product, a
- * filter, or directory text with at least one link (ADR-0039). The import
- * also counts an active child, so a section or group of Categories can show.
- * shortcut: Category feeds (ADR-0042) do not exist yet; count them here when they do.
+ * filter, a feed (ADR-0042), or directory text with at least one link
+ * (ADR-0039). The import also counts an active child, so a section or group
+ * of Categories can show.
  */
 export function categoryHasContent(
-  category: Pick<Category, "filter" | "description" | "links">,
+  category: Pick<Category, "filter" | "description" | "links" | "feeds">,
   productCount: number,
 ): boolean {
   return (
     productCount > 0 ||
     category.filter !== null ||
+    category.feeds.length > 0 ||
     (category.description !== null && category.links.length > 0)
   );
 }

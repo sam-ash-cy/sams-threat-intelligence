@@ -1,9 +1,23 @@
 import { z } from "zod";
 import { advisoryFilterSchema } from "../category/advisory-filter.ts";
-import { CATEGORY_ICONS, CATEGORY_KINDS, WATCH_ALL_KINDS } from "../domain/catalog.ts";
+import {
+  CATEGORY_ICONS,
+  CATEGORY_KINDS,
+  type CatalogFeedTerms,
+  PUBLISHER_KINDS,
+  WATCH_ALL_KINDS,
+} from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { normaliseName } from "../domain/identifier.ts";
 import { checkPublicHttpsUrl } from "../security/check-public-url.ts";
+import {
+  TERMS_COMMERCIAL,
+  TERMS_DISPLAY,
+  TERMS_LOGOS,
+  TERMS_REDISTRIBUTE,
+  TERMS_REVIEW,
+  TERMS_STORE,
+} from "../sources/source-terms.ts";
 
 /**
  * Zod schemas for catalog seed files (catalog/README.md). The file is
@@ -139,6 +153,43 @@ const parentEntry = z.strictObject({
   position: z.number().int().min(0).max(10_000).default(0),
 });
 
+/** A feed's terms as read on `terms-url` (ADR-0043); left out, the feed shows title and link only. */
+const feedTermsEntry = z
+  .strictObject({
+    "terms-url": httpsUrl("terms URL"),
+    credit: text(500),
+    store: z.enum(TERMS_STORE),
+    display: z.enum(TERMS_DISPLAY),
+    redistribute: z.enum(TERMS_REDISTRIBUTE),
+    commercial: z.enum(TERMS_COMMERCIAL),
+    logos: z.enum(TERMS_LOGOS),
+    "reviewed-at": z.iso.date(),
+    review: z.enum(TERMS_REVIEW),
+    caveats: z.string().trim().max(1_000).default(""),
+  })
+  .transform(
+    (t): CatalogFeedTerms => ({
+      termsUrl: t["terms-url"],
+      credit: t.credit,
+      store: t.store,
+      display: t.display,
+      redistribute: t.redistribute,
+      commercial: t.commercial,
+      logos: t.logos,
+      reviewedAt: t["reviewed-at"],
+      review: t.review,
+      caveats: t.caveats,
+    }),
+  );
+
+/** A feed a Category owns (ADR-0042): the publisher and its kind come from us, not the feed. */
+const categoryFeedEntry = z.strictObject({
+  url: httpsUrl("feed URL"),
+  publisher: text(100),
+  "publisher-kind": z.enum(PUBLISHER_KINDS),
+  terms: feedTermsEntry.optional(),
+});
+
 export const categoryEntrySchema = z.strictObject({
   name: text(100),
   slug: slug.optional(),
@@ -163,6 +214,7 @@ export const categoryEntrySchema = z.strictObject({
     .array(z.strictObject({ label: text(200), url: httpsUrl("link URL") }))
     .max(100)
     .default([]),
+  feeds: z.array(categoryFeedEntry).max(50).default([]),
 });
 
 export const productEntrySchema = z.strictObject({

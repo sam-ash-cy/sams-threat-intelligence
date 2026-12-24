@@ -19,6 +19,7 @@ import {
   advisories,
   advisoryProducts,
   categories,
+  categoryFeeds,
   categoryParents,
   categoryRelated,
   identifiers,
@@ -135,7 +136,7 @@ export async function countAdvisories(db: Database, filter: AdvisoryFilter): Pro
 
 /**
  * One active Category with what its kind needs: its Products by name, its
- * children in order, its parents, related Categories, text and links. Null
+ * feeds by publisher, its children in order, its parents, related Categories, text and links. Null
  * when there is no active Category with that slug.
  */
 export async function readCategoryPage(
@@ -148,7 +149,7 @@ export async function readCategoryPage(
     .where(and(eq(categories.slug, slug), eq(categories.active, true)));
   if (category === undefined) return null;
   const filter = category.kind === "advisory-filter" ? category.filter : null;
-  const [items, parents, children, related, counted] = await Promise.all([
+  const [items, parents, children, related, counted, feeds] = await Promise.all([
     db
       .select({ slug: products.slug, name: products.name })
       .from(productCategories)
@@ -174,6 +175,15 @@ export async function readCategoryPage(
       .where(and(eq(categoryRelated.categoryId, category.id), eq(other.active, true)))
       .orderBy(asc(other.name)),
     filter === null ? Promise.resolve(null) : countAdvisories(db, filter),
+    db
+      .select({
+        url: categoryFeeds.url,
+        publisher: categoryFeeds.publisher,
+        publisherKind: categoryFeeds.publisherKind,
+      })
+      .from(categoryFeeds)
+      .where(eq(categoryFeeds.categoryId, category.id))
+      .orderBy(asc(categoryFeeds.publisher), asc(categoryFeeds.url)),
   ]);
   return {
     slug: category.slug,
@@ -189,6 +199,7 @@ export async function readCategoryPage(
     related,
     links: category.links,
     products: items,
+    feeds,
     filterRule: filter === null ? null : describeAdvisoryFilter(filter),
     advisoryCount: counted,
   };

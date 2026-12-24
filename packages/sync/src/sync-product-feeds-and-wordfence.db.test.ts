@@ -20,6 +20,7 @@ import {
 } from "@sti/testing";
 import { asc, eq, sql } from "drizzle-orm";
 import { createSyncRunner } from "./create-sync-runner.ts";
+import { readSourcesToRun } from "./read-sources-to-run.ts";
 
 /**
  * The feed and Wordfence Sources through the real runner and database
@@ -101,6 +102,39 @@ describe("a feed Source", () => {
     expect(await health(wordpressFeed.id)).toMatchObject({ status: "working", etag: '"wp-1"' });
     const [source] = await db.select().from(schema.sources);
     expect(source).toMatchObject({ id: wordpressFeed.id, route: "feed" });
+  });
+
+  test("a feed Categories own stores Bulletins with no Product, read from the Catalog (ADR-0042)", async () => {
+    const CISA_ALERTS = "https://www.cisa.gov/cybersecurity-advisories/alerts.xml";
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(
+          aCategory().named("Threat news").ofKind("feed").withFeeds({
+            url: CISA_ALERTS,
+            publisher: "CISA",
+            publisherKind: "official",
+            terms: null,
+          }),
+        )
+        .build(),
+    );
+    const source = (await readSourcesToRun(db)).find((s) => s.attribution.name === "CISA");
+    expect(source?.id).toBe("feed:www.cisa.gov/cybersecurity-advisories/alerts.xml");
+    const body = await Bun.file(`${FEEDS_DIR}/cisa-alerts.rss.xml`).text();
+    const outcome = await runnerFor({ [CISA_ALERTS]: new Response(body) }).runner.runSource(
+      source as NonNullable<typeof source>,
+    );
+    expect(outcome).toMatchObject({ result: "succeeded", records: { inserted: 2 } });
+    const rows = await db
+      .select({ productId: schema.bulletins.productId, title: schema.bulletins.title })
+      .from(schema.bulletins)
+      .where(eq(schema.bulletins.sourceId, source?.id ?? ""))
+      .orderBy(asc(schema.bulletins.publishedAt));
+    expect(rows).toEqual([
+      { productId: null, title: "CISA Adds Two Known Exploited Vulnerabilities to Catalog" },
+      { productId: null, title: "CISA Adds Four Known Exploited Vulnerabilities to Catalog" },
+    ]);
   });
 
   test("the next Sync sends the ETag, and a 304 keeps every Bulletin", async () => {

@@ -3,17 +3,19 @@ import {
   categoryHasContent,
   describeIdentifier,
   ENDOFLIFE_DATE_SOURCE_ID,
+  feedSourceId,
   findCategoryTreeProblems,
   identifierKey,
   MAX_CATEGORY_DEPTH,
   vendorNameKey,
 } from "@sti/core";
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { lockRebuild, markRecordsPending } from "../advisories/mark-records-pending.ts";
 import type { Database } from "../open-db.ts";
 import {
   categories,
+  categoryFeeds,
   categoryParents,
   categoryRelated,
   identifiers,
@@ -55,6 +57,8 @@ export interface LoadSummary {
   readonly productsFoundByIdentifiers: number;
   readonly identifiers: { readonly added: number; readonly removed: number };
   readonly feeds: { readonly added: number; readonly removed: number };
+  /** Feeds the file's Categories own (ADR-0042). */
+  readonly categoryFeeds: { readonly added: number; readonly removed: number };
   readonly links: { readonly added: number; readonly removed: number };
 }
 
@@ -369,6 +373,7 @@ async function hideEmptiedCategories(tx: Database, categoryIds: readonly number[
         sql`NOT (${categories.description} IS NOT NULL AND jsonb_array_length(${categories.links}) > 0)`,
         // Qualified by hand: an UPDATE's columns render unqualified, which a subquery would misread.
         sql`NOT EXISTS (SELECT 1 FROM product_categories pc WHERE pc.category_id = categories.id)`,
+        sql`NOT EXISTS (SELECT 1 FROM category_feeds cf WHERE cf.category_id = categories.id)`,
         sql`NOT EXISTS (SELECT 1 FROM category_parents cp JOIN categories kid ON kid.id = cp.child_id WHERE cp.parent_id = categories.id AND kid.active)`,
       ),
     );
@@ -437,6 +442,7 @@ async function findNamedCategories(tx: Database, catalog: Catalog): Promise<numb
           sql`${categories.filter} IS NULL`,
           sql`NOT (${categories.description} IS NOT NULL AND jsonb_array_length(${categories.links}) > 0)`,
           sql`NOT EXISTS (SELECT 1 FROM product_categories pc WHERE pc.category_id = ${categories.id})`,
+          sql`NOT EXISTS (SELECT 1 FROM category_feeds cf WHERE cf.category_id = ${categories.id})`,
           sql`NOT EXISTS (SELECT 1 FROM category_parents cp JOIN categories kid ON kid.id = cp.child_id WHERE cp.parent_id = ${categories.id} AND kid.active)`,
         ),
       ),
@@ -472,6 +478,144 @@ async function showNamedCategoriesNowFilled(tx: Database, ids: readonly number[]
         ),
       );
   }
+}
+
+/**
+ * Makes each file Category's feeds equal the file's (ADR-0042). A feed URL a
+ * Product owns is refused, and so is one another Category in the database
+ * lists with a different publisher or terms: one URL is one Source.
+ */
+/** Terms compared by value: jsonb hands keys back in its own order. */
+function sameTerms(a: object | null, b: object | null): boolean {
+  if (a === null || b === null) return a === b;
+  const keys = (o: object) => Object.keys(o).sort();
+  return JSON.stringify(a, keys(a)) === JSON.stringify(b, keys(b));
+}
+
+async function writeCategoryFeeds(
+  tx: Database,
+  catalog: Catalog,
+): Promise<{ added: number; removed: number }> {
+  if (catalog.categories.length === 0) return { added: 0, removed: 0 };
+  const idOf = new Map(
+    (
+      await inSlices(
+        catalog.categories.map((c) => c.slug),
+        KEYS_PER_LOOKUP,
+        (slugs) =>
+          tx
+            .select({ id: categories.id, slug: categories.slug })
+            .from(categories)
+            .where(inArray(categories.slug, slugs)),
+      )
+    ).map((r) => [r.slug, r.id]),
+  );
+  const wanted = catalog.categories.flatMap((c) =>
+    c.feeds.map((f) => ({
+      categoryId: idOf.get(c.slug) as number,
+      category: c.name,
+      url: f.url,
+      sourceId: feedSourceId(f.url),
+      publisher: f.publisher,
+      publisherKind: f.publisherKind,
+      terms: f.terms,
+    })),
+  );
+  const fileCategoryIds = [...idOf.values()];
+
+  if (wanted.length > 0) {
+    // By Source ID, as the reverse check does: two spellings of one URL are one Source.
+    // The file's own Products are left out: their feeds follow the file, which
+    // validateCatalog already checked, so one file can move a feed across.
+    const wantedIds = new Set(wanted.map((f) => f.sourceId));
+    const fileProductSlugs = catalog.products.map((p) => p.slug);
+    const productClash = (
+      await tx
+        .select({ url: productFeeds.url, product: products.name })
+        .from(productFeeds)
+        .innerJoin(products, eq(products.id, productFeeds.productId))
+        .where(
+          fileProductSlugs.length > 0 ? notInArray(products.slug, fileProductSlugs) : undefined,
+        )
+    ).find((row) => wantedIds.has(feedSourceId(row.url)));
+    if (productClash !== undefined) {
+      throw new CatalogConflictError(
+        `feed ${productClash.url}: already belongs to Product "${productClash.product}" in the database; a feed is owned by Products or Categories, never both (ADR-0042)`,
+      );
+    }
+    const others = await inSlices(
+      [...new Set(wanted.map((f) => f.sourceId))],
+      KEYS_PER_LOOKUP,
+      (ids) =>
+        tx
+          .select({
+            sourceId: categoryFeeds.sourceId,
+            publisher: categoryFeeds.publisher,
+            publisherKind: categoryFeeds.publisherKind,
+            terms: categoryFeeds.terms,
+            category: categories.name,
+          })
+          .from(categoryFeeds)
+          .innerJoin(categories, eq(categories.id, categoryFeeds.categoryId))
+          .where(
+            and(
+              inArray(categoryFeeds.sourceId, ids),
+              notInArray(categoryFeeds.categoryId, fileCategoryIds),
+            ),
+          ),
+    );
+    for (const other of others) {
+      const feed = wanted.find((f) => f.sourceId === other.sourceId);
+      if (
+        feed !== undefined &&
+        (feed.publisher !== other.publisher ||
+          feed.publisherKind !== other.publisherKind ||
+          !sameTerms(feed.terms, other.terms))
+      ) {
+        throw new CatalogConflictError(
+          `feed ${feed.url}: Category "${other.category}" in the database lists it with another publisher or terms; one feed has one description`,
+        );
+      }
+    }
+  }
+
+  const existing = await inSlices(fileCategoryIds, KEYS_PER_LOOKUP, (ids) =>
+    tx
+      .select({
+        id: categoryFeeds.id,
+        categoryId: categoryFeeds.categoryId,
+        url: categoryFeeds.url,
+      })
+      .from(categoryFeeds)
+      .where(inArray(categoryFeeds.categoryId, ids)),
+  );
+  const wantedKeys = new Set(wanted.map((f) => `${f.categoryId} ${f.url}`));
+  const existingKeys = new Set(existing.map((f) => `${f.categoryId} ${f.url}`));
+  const stale = existing
+    .filter((f) => !wantedKeys.has(`${f.categoryId} ${f.url}`))
+    .map((f) => f.id);
+  for (const slice of splitIntoBatches(stale, KEYS_PER_LOOKUP)) {
+    await tx.delete(categoryFeeds).where(inArray(categoryFeeds.id, slice));
+  }
+  for (const slice of splitIntoBatches(wanted, ROWS_PER_STATEMENT)) {
+    await tx
+      .insert(categoryFeeds)
+      .values(slice.map(({ category: _category, ...row }) => row))
+      .onConflictDoUpdate({
+        target: [categoryFeeds.categoryId, categoryFeeds.url],
+        set: {
+          sourceId: sql`excluded.source_id`,
+          publisher: sql`excluded.publisher`,
+          publisherKind: sql`excluded.publisher_kind`,
+          terms: sql`excluded.terms`,
+        },
+        setWhere: sql`(${categoryFeeds.sourceId}, ${categoryFeeds.publisher}, ${categoryFeeds.publisherKind}, ${categoryFeeds.terms}) IS DISTINCT FROM (excluded.source_id, excluded.publisher, excluded.publisher_kind, excluded.terms)`,
+      });
+  }
+  return {
+    added: wanted.filter((f) => !existingKeys.has(`${f.categoryId} ${f.url}`)).length,
+    removed: stale.length,
+  };
 }
 
 /** Makes each file Category's parents and related Categories equal the file's. */
@@ -769,6 +913,7 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
         .returning({ inserted: insertedFlag }),
     );
     await writeCategoryTree(tx, catalog);
+    const categoryFeedCounts = await writeCategoryFeeds(tx, catalog);
     const vendorWrite = await writeVendors(tx, catalog, now);
     const vendorIdOf = (product: Catalog["products"][number]): number | null => {
       if (product.vendor === null) return null;
@@ -816,6 +961,7 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
       productsFoundByIdentifiers: found,
       identifiers: { added: 0, removed: 0 },
       feeds: { added: 0, removed: 0 },
+      categoryFeeds: categoryFeedCounts,
       links: { added: 0, removed: 0 },
     };
     if (catalog.products.length === 0) {
@@ -1020,6 +1166,21 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
       if (clash !== undefined) {
         throw new CatalogConflictError(
           `feed ${clash.url}: already belongs to Product "${clash.product}" in the database`,
+        );
+      }
+      const [categoryClash] = await inSlices(
+        newFeeds.map((f) => feedSourceId(f.url)),
+        KEYS_PER_LOOKUP,
+        (ids) =>
+          tx
+            .select({ url: categoryFeeds.url, category: categories.name })
+            .from(categoryFeeds)
+            .innerJoin(categories, eq(categories.id, categoryFeeds.categoryId))
+            .where(inArray(categoryFeeds.sourceId, ids)),
+      );
+      if (categoryClash !== undefined) {
+        throw new CatalogConflictError(
+          `feed ${categoryClash.url}: already belongs to Category "${categoryClash.category}"; a feed is owned by Products or Categories, never both (ADR-0042)`,
         );
       }
       for (const slice of splitIntoBatches(newFeeds, ROWS_PER_STATEMENT)) {

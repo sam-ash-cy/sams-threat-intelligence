@@ -1,9 +1,17 @@
-import type { Catalog, Category, Product, Vendor, VendorName } from "../domain/catalog.ts";
+import type {
+  Catalog,
+  Category,
+  CategoryFeed,
+  Product,
+  Vendor,
+  VendorName,
+} from "../domain/catalog.ts";
 import { vendorNameKey } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { describeIdentifier, identifierKey, replacesKeywords } from "../domain/identifier.ts";
 import { slugify } from "../domain/slug.ts";
 import { feedSourceId } from "../sources/adapters/product-feeds/product-feed-source.ts";
+import { blocksCommercialUse } from "../sources/source-terms.ts";
 import { catalogFileSchema } from "./catalog-file-schema.ts";
 import { findCategoryTreeProblems } from "./check-category-rules.ts";
 
@@ -56,6 +64,12 @@ function describePath(path: readonly PathSegment[], raw: unknown): string {
   }
   return parts.join(" > ");
 }
+
+/** Two Categories listing one feed must give it the same publisher and terms. */
+const sameFeedSettings = (a: CategoryFeed, b: CategoryFeed) =>
+  a.publisher === b.publisher &&
+  a.publisherKind === b.publisherKind &&
+  JSON.stringify(a.terms) === JSON.stringify(b.terms);
 
 /** Validates already-parsed YAML/JSON data and returns the Catalog. */
 export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
@@ -120,6 +134,8 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
     });
   });
 
+  // One feed URL is one Source (ADR-0027): Categories may share it if they describe it alike.
+  const categoryFeedOwners = new Map<string, { category: string; feed: CategoryFeed }>();
   const categories: Category[] = [];
   const categoryByName = new Map<string, Category>();
   const categorySlugs = new Set<string>();
@@ -146,6 +162,38 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
         message: "only an advisory-filter Category has a filter",
       });
     }
+    const feeds: CategoryFeed[] = [];
+    const ownFeeds = new Set<string>();
+    entry.feeds.forEach((raw, i) => {
+      const feed: CategoryFeed = {
+        url: raw.url,
+        publisher: raw.publisher,
+        publisherKind: raw["publisher-kind"],
+        terms: raw.terms ?? null,
+      };
+      const feedAt = `${where} > feeds[${i}]`;
+      const id = feedSourceId(feed.url);
+      if (ownFeeds.has(id)) {
+        issues.push({ at: feedAt, message: `feed ${feed.url} is listed twice` });
+        return;
+      }
+      ownFeeds.add(id);
+      if (feed.terms !== null && blocksCommercialUse(feed.terms)) {
+        issues.push({
+          at: `${feedAt} > terms`,
+          message: `commercial use is ${feed.terms.commercial}; such feeds are left out unless their owner agrees in writing (ADR-0043)`,
+        });
+      }
+      const earlier = categoryFeedOwners.get(id);
+      if (earlier !== undefined && !sameFeedSettings(earlier.feed, feed)) {
+        issues.push({
+          at: feedAt,
+          message: `feed ${feed.url} is also listed by Category "${earlier.category}" with another publisher or terms; one feed has one description`,
+        });
+      }
+      categoryFeedOwners.set(id, { category: entry.name, feed });
+      feeds.push(feed);
+    });
     const category: Category = {
       name: entry.name,
       slug,
@@ -161,6 +209,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       section: entry.section,
       filter: entry.filter ?? null,
       links: entry.links,
+      feeds,
       parents: [],
       related: [],
       ...(entry.parents === undefined && !entry.section ? { keepsDatabaseParents: true } : {}),
@@ -297,6 +346,13 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
         });
       }
       feedOwners.set(id, entry.name);
+      const category = categoryFeedOwners.get(id)?.category;
+      if (category !== undefined) {
+        issues.push({
+          at: at(index, entry.name, "feeds"),
+          message: `feed ${feed} already belongs to Category "${category}"; a feed is owned by Products or Categories, never both (ADR-0042)`,
+        });
+      }
     }
 
     products.push({

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { SEVERITIES } from "../domain/advisory.ts";
-import { CATEGORY_ICONS, CATEGORY_KINDS } from "../domain/catalog.ts";
+import { CATEGORY_ICONS, CATEGORY_KINDS, PUBLISHER_KINDS } from "../domain/catalog.ts";
 import { COVERAGE_STATUSES } from "../domain/source.ts";
 import { advisorySummarySchema } from "./advisory-api.ts";
 import {
@@ -18,7 +18,7 @@ import { pageCursorSchema } from "./page-cursor.ts";
  * The Catalog routes (ADR-0029):
  *
  *   GET /api/categories          every active Category with its kind, parents, text and counts
- *   GET /api/categories/:slug    one active Category with its Products, children, text and links
+ *   GET /api/categories/:slug    one active Category with its Products, feeds, children, text and links
  *   GET /api/products?slug=      some Products by slug, with their names (ADR-0032)
  *   GET /api/products/:slug      one Product: its Vendor, Categories, Identifiers, feeds, lifecycle, stats and Coverage
  *   GET /api/products/:slug/fixes  its Advisories, newest first, with the versions and Patch links Sources state
@@ -80,6 +80,10 @@ export const categoryPageResponseSchema = categoryLinkSchema.extend({
   /** Official https links. */
   links: z.array(z.object({ label: z.string(), url: z.string() })),
   products: z.array(productLinkSchema),
+  /** The feeds it owns, by publisher (ADR-0042); their Bulletins are in `GET /api/bulletins?category=`. */
+  feeds: z.array(
+    z.object({ url: z.string(), publisher: z.string(), publisherKind: z.enum(PUBLISHER_KINDS) }),
+  ),
   /** An advisory-filter Category's rule in words, e.g. "CWE-89" (ADR-0041); null for other kinds. */
   filterRule: z.string().nullable(),
   /** How many Advisories pass the filter, by the list's own query; null for other kinds. */

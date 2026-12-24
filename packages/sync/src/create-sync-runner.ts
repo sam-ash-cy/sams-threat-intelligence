@@ -97,7 +97,11 @@ export type SyncOutcome =
       readonly records: StoredRecordCounts;
       readonly requests: number;
     }
-  | { readonly sourceId: string; readonly result: "needs-key" | "already-running" };
+  | {
+      readonly sourceId: string;
+      /** "not-started": the stop signal came before this Source's turn; its state is untouched. */
+      readonly result: "needs-key" | "already-running" | "not-started";
+    };
 
 export interface RunSourceOptions {
   /** Aborting stops the Sync before its next request or record, as a failure. */
@@ -330,6 +334,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
   async function runSource(source: Source, options: RunSourceOptions = {}): Promise<SyncOutcome> {
     const { db, clock } = deps;
     checkSourceDefinition(source);
+    if (options.signal?.aborted === true) return { sourceId: source.id, result: "not-started" };
     await registerSource(db, source);
     const key = deps.keys.get(source.id) ?? null;
     if (source.key === "required" && key === null) {

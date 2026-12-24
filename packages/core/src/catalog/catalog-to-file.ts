@@ -1,4 +1,4 @@
-import type { Catalog } from "../domain/catalog.ts";
+import type { Catalog, CategoryFeed } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { categoryHasContent } from "./check-category-rules.ts";
 
@@ -19,6 +19,32 @@ function identifierEntry(identifier: Exclude<Identifier, { kind: "keyword" }>): 
     case "cve-name":
       return { "cve-name": { vendor: identifier.vendor, product: identifier.product } };
   }
+}
+
+/** One Category feed in catalog-file shape, terms included when they were read. */
+function feedEntry(feed: CategoryFeed): object {
+  const { terms } = feed;
+  return {
+    url: feed.url,
+    publisher: feed.publisher,
+    "publisher-kind": feed.publisherKind,
+    ...(terms !== null
+      ? {
+          terms: {
+            "terms-url": terms.termsUrl,
+            credit: terms.credit,
+            store: terms.store,
+            display: terms.display,
+            redistribute: terms.redistribute,
+            commercial: terms.commercial,
+            logos: terms.logos,
+            "reviewed-at": terms.reviewedAt,
+            review: terms.review,
+            ...(terms.caveats !== "" ? { caveats: terms.caveats } : {}),
+          },
+        }
+      : {}),
+  };
 }
 
 /**
@@ -84,6 +110,7 @@ export function catalogToFile(catalog: Catalog): Record<string, unknown> {
       ...(c.links.length > 0
         ? { links: c.links.map((l) => ({ label: l.label, url: l.url })) }
         : {}),
+      ...(c.feeds.length > 0 ? { feeds: c.feeds.map(feedEntry) } : {}),
     })),
     products: catalog.products.map((p) => {
       const keywords = p.identifiers.flatMap((i) => (i.kind === "keyword" ? [i.keyword] : []));

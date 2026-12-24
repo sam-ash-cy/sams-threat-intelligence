@@ -41,7 +41,7 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `endoflife-date`: the Product's name on [endoflife.date](https://endoflife.date), such as `nodejs`. Lifecycle and release data only (ADR-0045); it finds no Advisories and leaves keyword matching on.
 - `keywords`: last resort, shown only as possible matches.
 
-`feeds` lists the RSS/Atom feeds owned by a Product; their posts become Bulletins (ADR-0012).
+`feeds` lists the RSS/Atom feeds owned by a Product; their posts become Bulletins (ADR-0012). A Product feed is a plain URL; its publisher and terms (ADR-0042) are not in the file format yet, so it gets the conservative default.
 
 ## Vendors (ADR-0060)
 
@@ -79,7 +79,8 @@ Each Category has a `name`, and optionally a `slug` (made from the name if left 
 - `description`, `icon` (one of `CATEGORY_ICONS` in `packages/core/src/domain/catalog.ts`), `seo-title`, `seo-description`, `featured: true`.
 - `links`: `[{ label: NIST CSF, url: "https://..." }]`, https only.
 - `filter`: for `advisory-filter` only, the Advisories it lists (ADR-0041). Each key is a clause and all must hold; a list passes on any of its values. Keys: `cwe` and `capec` (numbers), `severity` (`critical`, `high`, `medium`, `low`), `exploited`, `ransomwareUse`, `exploitReference` and `maliciousPackage` (only `true`), `epssAtLeast` (0 to 1), `attackVector` (`network`, `adjacent`, `local`, `physical`), `ecosystem` (OSV names such as `npm`, `PyPI`) and `publishedWithinDays` (up to 3650). At most 8 clauses and 50 values; any other key is refused. Example: `filter: { cwe: [94, 77, 78, 502], attackVector: [network] }`.
-- `active`: left out, the Category is active once it has something to show: a Product (in the file or already in the database), a filter, a description with at least one link, or an active child Category. `active: true` on an empty Category is refused; `active: false` keeps it hidden.
+- `feeds`: RSS or Atom feeds the Category owns (ADR-0042). Their items become Bulletins with no Product, shown as the Category's news. Any kind may own feeds. Each has a `url` (public https), a `publisher` (our own name for it, such as `CISA`) and a `publisher-kind`: `official` (government or CERT), `vendor`, `project`, `research` or `outlet`. Add `terms` once the feed's terms are read (ADR-0043): `terms-url`, `credit`, `store`, `display`, `redistribute`, `commercial`, `logos`, `reviewed-at` (quoted, `"YYYY-MM-DD"`), `review` and optionally `caveats`, with the values of `SourceTerms` in `packages/core/src/sources/source-terms.ts`. Left out, the feed shows title, publisher, date and link only. A feed whose `commercial` is `non-commercial` or `permission-required` is refused. One URL may be listed by several Categories, with the same publisher and terms, and is still one Source; a URL a Product lists is refused, and the other way round, unless one file moves it across. A feed whose terms say `store: metadata-only` keeps no summary. Like the rest of a Category, `feeds` follow the file: left out, they are cleared. Official sources come first: CISA, national CERTs and vendor PSIRTs before any outlet.
+- `active`: left out, the Category is active once it has something to show: a Product (in the file or already in the database), a filter, a feed, a description with at least one link, or an active child Category. `active: true` on an empty Category is refused; `active: false` keeps it hidden.
 
 ```yaml
 categories:
@@ -92,6 +93,13 @@ categories:
     parents: [{ name: Standards & Compliance, position: 1 }]
     description: The NIST Cybersecurity Framework.
     links: [{ label: NIST CSF, url: "https://www.nist.gov/cyberframework" }]
+  - name: Cybersecurity News
+    kind: feed
+    section: true
+    feeds:
+      - url: https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml
+        publisher: NCSC
+        publisher-kind: official
 ```
 
 `watch-all` lists Identifier kinds the Category watches in full (ADR-0027), on `products` Categories only. Only `wordpress-plugin` and `wordpress-theme` are allowed:

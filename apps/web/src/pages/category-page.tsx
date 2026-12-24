@@ -23,8 +23,9 @@ const route = getRouteApi("/categories/$slug");
  * `/categories/:slug`: what the Category is and how it is filled, then by kind
  * (ADR-0039): a products Category shows its Products as chips (one click
  * filters the list to it) and everything for those Products (ADR-0016); an
- * advisory-filter Category lists the Advisories its filter passes. Links,
- * child and related Categories follow, for any kind.
+ * advisory-filter Category lists the Advisories its filter passes. A Category
+ * with feeds of its own shows their news (ADR-0042). Links, child and related
+ * Categories follow, for any kind.
  */
 export function CategoryPage() {
   const { slug } = route.useParams();
@@ -82,6 +83,15 @@ function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
       {/* A directory is its text and links first; its related Products follow (ADR-0059). */}
       {c.kind === "directory" && links}
       {!isOnlyAGroup(c) && <CategoryMainList category={c} />}
+      {/* A products Category's Bulletins tab already holds its feeds' news. */}
+      {c.kind !== "products" && c.feeds.length > 0 && (
+        <PageSection title="News">
+          <BulletinList
+            params={new URLSearchParams({ category: c.slug })}
+            empty={`No news in ${c.name} yet.`}
+          />
+        </PageSection>
+      )}
       {c.kind !== "directory" && links}
       {c.children.length > 0 && (
         <PageSection title="In this Category">

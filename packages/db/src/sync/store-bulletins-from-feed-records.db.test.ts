@@ -94,3 +94,9 @@ test("refuses a record that is not a Bulletin payload", async () => {
   await storeRecords([["odd", { title: "<b>not ours</b>" }]]);
   await expect(storeBulletinsFromFeedRecords(db, SOURCE)).rejects.toThrow();
 });
+
+test("a record from a feed Categories own becomes a Bulletin with no Product (ADR-0042)", async () => {
+  await storeRecords([["n", payload({ productSlug: null, title: "CISA news" })]]);
+  expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 1, skipped: 0 });
+  expect(await bulletinRows()).toMatchObject([{ productId: null, title: "CISA news" }]);
+});

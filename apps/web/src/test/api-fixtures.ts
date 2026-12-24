@@ -112,6 +112,7 @@ export const categoryWire = (
     related: [],
     links: [],
     products: [],
+    feeds: [],
     filterRule: null,
     advisoryCount: null,
     ...category,

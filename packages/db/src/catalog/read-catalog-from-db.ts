@@ -4,6 +4,7 @@ import { asc } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
   categories,
+  categoryFeeds,
   categoryParents,
   categoryRelated,
   identifiers,
@@ -70,6 +71,14 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
     if (slug !== undefined) tree.get(row.categoryId)?.related.push(slug);
   }
 
+  const feedsOf = Map.groupBy(
+    await db
+      .select()
+      .from(categoryFeeds)
+      .orderBy(asc(categoryFeeds.categoryId), asc(categoryFeeds.id)),
+    (f) => f.categoryId,
+  );
+
   const byProduct = new Map(
     productRows.map((p) => [
       p.id,
@@ -109,6 +118,12 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
         section: c.section,
         filter: c.filter,
         links: c.links,
+        feeds: (feedsOf.get(c.id) ?? []).map((f) => ({
+          url: f.url,
+          publisher: f.publisher,
+          publisherKind: f.publisherKind,
+          terms: f.terms,
+        })),
         parents: tree.get(c.id)?.parents ?? [],
         related: tree.get(c.id)?.related ?? [],
       }),
