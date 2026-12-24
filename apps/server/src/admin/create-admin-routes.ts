@@ -3,6 +3,7 @@ import {
   ADMIN_CSRF_HEADER,
   adminLoginRequestSchema,
   adminSessionResponseSchema,
+  MAX_CATALOG_EDIT_BYTES,
   type Secret,
 } from "@sti/core";
 import {
@@ -24,6 +25,7 @@ import {
   type RateLimitSettings,
   rateLimitKey,
 } from "../api/limit-requests-per-ip.ts";
+import { addAdminCatalogRoutes } from "./add-admin-catalog-routes.ts";
 import { addAdminReviewRoutes } from "./add-admin-review-routes.ts";
 import { checkAdminPassword } from "./check-admin-password.ts";
 import { lockOutFailedLogins } from "./lock-out-failed-logins.ts";
@@ -48,6 +50,7 @@ export const ADMIN_LOGINS_PER_MINUTE = 10;
 /** 32 random bytes as base64url: the session ID and CSRF token format. */
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const SAFE_METHOD = /^(GET|HEAD)$/;
+const CATALOG_PATH = /\/catalog(\/|$)/;
 
 export type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken: string } } };
 
@@ -58,6 +61,7 @@ export type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken:
  *   GET  /session  { csrfToken } while signed in, else 401
  *   POST /logout   deletes the session
  *   ...            the review queue, Sources and audit log, in add-admin-review-routes.ts
+ *   ...            the Catalog editor, in add-admin-catalog-routes.ts
  *
  * Every route after the guard below is Admin-only: it needs a live session,
  * and a state-changing one also needs the session's CSRF token in the
@@ -81,9 +85,11 @@ export function createAdminRoutes(
     c.header("Cache-Control", "no-store");
   });
   admin.use(limitRequestsPerIp(rateLimit));
-  admin.use(
-    bodyLimit({ maxSize: 4096, onError: (c) => apiErrorResponse(c, 400, "invalid-request") }),
-  );
+  // Small bodies only, except the Catalog editor's YAML (its JSON escaping included).
+  const onError = (c: Context) => apiErrorResponse(c, 400, "invalid-request");
+  const smallBody = bodyLimit({ maxSize: 4096, onError });
+  const catalogBody = bodyLimit({ maxSize: 2 * MAX_CATALOG_EDIT_BYTES, onError });
+  admin.use((c, next) => (CATALOG_PATH.test(c.req.path) ? catalogBody : smallBody)(c, next));
   // CSRF, first layer: a browser's cross-site write is refused before anything
   // runs. SameSite=Strict and the CSRF token are the other two.
   admin.use(async (c, next) => {
@@ -176,6 +182,7 @@ export function createAdminRoutes(
   });
 
   addAdminReviewRoutes(admin, db, settings.syncs, clock);
+  addAdminCatalogRoutes(admin, db, clock);
 
   // Unknown Admin paths are a 404 for the signed-in Admin, a 401 for anyone else.
   admin.all("*", (c) => apiErrorResponse(c, 404, "not-found"));

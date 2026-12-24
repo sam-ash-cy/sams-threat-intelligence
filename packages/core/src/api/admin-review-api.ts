@@ -30,6 +30,26 @@ export const adminMatchDecisionRequestSchema = z.strictObject({
 });
 export type AdminMatchDecisionRequest = z.output<typeof adminMatchDecisionRequestSchema>;
 
+/** `GET /api/admin/review/decisions`: the latest decisions, newest first, to undo one. */
+export const adminMatchDecisionListSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      advisoryDisplayId: z.string(),
+      productSlug: z.string(),
+      decision: z.enum(MATCH_DECISIONS),
+      decidedAt: isoDateTime,
+    }),
+  ),
+});
+export type AdminMatchDecisionList = z.output<typeof adminMatchDecisionListSchema>;
+
+/** `POST /api/admin/review/decisions/undo`: forget one decision; the Match is possible again. */
+export const adminMatchDecisionUndoRequestSchema = z.strictObject({
+  advisoryDisplayId: advisoryIdSchema,
+  productSlug: slugSchema,
+});
+export type AdminMatchDecisionUndoRequest = z.output<typeof adminMatchDecisionUndoRequestSchema>;
+
 /** `GET /api/admin/sources`: each Source's health, with when its failures began. */
 export const adminSourceListSchema = z.strictObject({
   items: z.array(
