@@ -100,7 +100,7 @@ export function createApiRoutes(
       c.res.status === 200 ? "public, max-age=60, stale-while-revalidate=300" : "no-store",
     );
   });
-  api.use(limitRequestsPerIp(rateLimit));
+  api.use(limitRequestsPerIp(db, rateLimit));
 
   api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 

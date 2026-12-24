@@ -16,7 +16,7 @@ let time = new Date("2026-12-24T12:00:00Z").getTime();
 
 beforeEach(async () => {
   await db.execute(
-    sql`TRUNCATE admin_sessions, admin_audit, suggestions, products RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE admin_sessions, admin_audit, suggestions, products, rate_limits RESTART IDENTITY CASCADE`,
   );
   await db.insert(schema.products).values({ slug: "nginx", name: "nginx" });
   time += 120_000; // a fresh rate-limit window for each test

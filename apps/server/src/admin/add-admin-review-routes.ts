@@ -16,6 +16,7 @@ import {
   sourceIdSchema,
 } from "@sti/core";
 import {
+  countRateLimitHit,
   type Database,
   decidePossibleMatch,
   decideSuggestion,
@@ -31,6 +32,7 @@ import {
   recordAdminAuditOutcome,
   removeZeroDayLabel,
   setZeroDayLabel,
+  takeBackRateLimitHit,
   undoMatchDecision,
 } from "@sti/db";
 import { readSourcesToRun, type ServerSyncs } from "@sti/sync";
@@ -142,39 +144,27 @@ export function addAdminReviewRoutes(
     return c.json(adminSourceListSchema.encode({ items }));
   });
 
-  // shortcut: limits are per process, in memory; fine for one server (ADR-0023), shared store if it scales out.
-  const lastStartBySource = new Map<string, number>();
-  const pressesBySession = new Map<string, { hour: number; count: number }>();
+  // Counted in Postgres, so every server instance shares the limits (ADR-0055).
   admin.post("/sources/:id/sync", async (c) => {
     const sourceId = sourceIdSchema.safeParse(c.req.param("id"));
     if (!sourceId.success) return apiErrorResponse(c, 400, "invalid-request");
     const id = sourceId.data;
     const now = clock();
 
-    const session = c.get("adminSession").idHash;
-    const hour = Math.floor(now / 3_600_000);
-    const presses = pressesBySession.get(session);
-    const count = presses?.hour === hour ? presses.count : 0;
-    const last = lastStartBySource.get(id);
-    if (
-      count >= SYNC_NOW_PER_SESSION_PER_HOUR ||
-      (last !== undefined && now - last < SYNC_NOW_GAP_MS)
-    ) {
+    // Each press reserves its slot in one statement, so presses sent together cannot all pass.
+    const sessionKey = `sync-now-session:${c.get("adminSession").idHash}`;
+    const sourceKey = `sync-now-source:${id}`;
+    const presses = await countRateLimitHit(db, sessionKey, 3_600_000, now);
+    const sourcePresses = await countRateLimitHit(db, sourceKey, SYNC_NOW_GAP_MS, now);
+    const release = async () => {
+      await takeBackRateLimitHit(db, sessionKey);
+      await takeBackRateLimitHit(db, sourceKey);
+    };
+    if (presses.count > SYNC_NOW_PER_SESSION_PER_HOUR || sourcePresses.count > 1) {
+      await release();
       c.header("Retry-After", String(Math.ceil(SYNC_NOW_GAP_MS / 1000)));
       return apiErrorResponse(c, 429, "rate-limited");
     }
-    // Reserve the slot before any await, so presses sent together cannot all pass.
-    lastStartBySource.set(id, now);
-    pressesBySession.set(session, { hour, count: count + 1 });
-    for (const [key, value] of pressesBySession) {
-      if (value.hour !== hour) pressesBySession.delete(key);
-    }
-    const release = () => {
-      if (last === undefined) lastStartBySource.delete(id);
-      else lastStartBySource.set(id, last);
-      const mine = pressesBySession.get(session);
-      if (mine?.hour === hour) mine.count -= 1;
-    };
 
     const health = (await readSourceHealth(db, new Date(now))).find((s) => s.sourceId === id);
     const audit = (result: string) =>
@@ -186,13 +176,13 @@ export function addAdminReviewRoutes(
         after: { result },
       });
     if (health?.syncing === true) {
-      release();
+      await release();
       await audit("already-running");
       return c.json(adminSyncStartSchema.encode({ result: "already-running" }));
     }
     const started = await syncs?.syncSourceNow(id);
     if (started === undefined) {
-      release();
+      await release();
       return apiErrorResponse(c, 404, "not-found");
     }
     const auditId = await audit("started");

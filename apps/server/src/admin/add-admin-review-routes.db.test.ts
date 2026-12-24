@@ -45,7 +45,7 @@ const syncs = {
 
 beforeEach(async () => {
   await db.execute(
-    sql`TRUNCATE admin_sessions, admin_audit, match_decisions, sources, advisories, products, categories RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE admin_sessions, admin_audit, match_decisions, sources, advisories, products, categories, rate_limits RESTART IDENTITY CASCADE`,
   );
   time = NOW.getTime();
   started.length = 0;

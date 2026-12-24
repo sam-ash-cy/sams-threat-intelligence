@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,6 +6,7 @@ import type { DbHandle } from "@sti/db";
 import { loadCatalog } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import { aCatalog, aCategory, aProduct, keyword } from "@sti/testing";
+import { sql } from "drizzle-orm";
 import { createApp } from "./create-app.ts";
 
 let handle: DbHandle;
@@ -21,6 +22,8 @@ beforeAll(async () => {
   await writeFile(join(websiteDir, "assets", "app-abc123.js"), "console.log(1)");
   app = createApp(handle.db, { websiteDir });
 });
+// Rate-limit counts are shared through the database, so each test starts with none.
+beforeEach(() => handle.db.execute(sql`TRUNCATE rate_limits`));
 afterAll(async () => {
   await handle.close();
   await rm(websiteDir, { recursive: true });
@@ -111,6 +114,13 @@ describe("with a loaded Catalog", () => {
     expect((await limited.request("/products/wordpress")).status).toBe(200);
     expect((await limited.request("/advisories/CVE-2026-00001")).status).toBe(429);
     expect((await limited.request("/about")).status).toBe(200);
+  });
+
+  test("GET /health/sync is healthy with nothing synced yet", async () => {
+    const res = await app.request("/health/sync");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(await res.json()).toEqual({ healthy: true, freshness: "unknown", failingOverADay: [] });
   });
 
   test("every response carries strict security headers", async () => {
