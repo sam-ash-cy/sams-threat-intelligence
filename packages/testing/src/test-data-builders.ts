@@ -7,6 +7,7 @@ import type {
   CategoryParent,
   Identifier,
   Product,
+  ProductFeed,
   Vendor,
   VendorName,
   WatchAllKind,
@@ -133,7 +134,7 @@ export class ProductBuilder {
   #watchAll: WatchAllKind[] = [];
   #categories: string[] = [];
   #identifiers: Identifier[] = [];
-  #feeds: string[] = [];
+  #feeds: ProductFeed[] = [];
   #vendor: string | null = null;
 
   named(name: string): this {
@@ -157,8 +158,13 @@ export class ProductBuilder {
     return this;
   }
 
-  withFeed(...urls: string[]): this {
-    this.#feeds.push(...urls);
+  /** A feed URL, or a feed with its publisher, kind and terms (ADR-0042). */
+  withFeed(...feeds: Array<string | ProductFeed>): this {
+    this.#feeds.push(
+      ...feeds.map((f) =>
+        typeof f === "string" ? { url: f, publisher: null, publisherKind: null, terms: null } : f,
+      ),
+    );
     return this;
   }
 

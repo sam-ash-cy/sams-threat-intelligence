@@ -51,6 +51,8 @@ export const categoryListResponseSchema = z.object({
       advisoryCount: z.number().int().nullable(),
       /** How many official links it has. */
       linkCount: z.number().int(),
+      /** How many Bulletins its own feeds hold (ADR-0042). */
+      feedItemCount: z.number().int(),
       /** Plain text, shown escaped. */
       description: z.string().nullable(),
       kind: categoryKindSchema,

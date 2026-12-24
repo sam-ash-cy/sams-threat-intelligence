@@ -13,6 +13,7 @@ const item = (slug: string, section: boolean, parents: string[] = []) => ({
   totalProductCount: 0,
   advisoryCount: null,
   linkCount: 0,
+  feedItemCount: 0,
   description: null,
 });
 

@@ -10,6 +10,7 @@ import {
   extendSyncLease,
   readSyncState,
   recordSyncFailure,
+  recordSyncNeedsKey,
   recordSyncSuccess,
   registerSource,
 } from "./sync-state-store.ts";
@@ -39,6 +40,7 @@ test("a new Source starts with no cursor, no validators and no health", async ()
       lastAttemptAt: null,
       lastSuccessAt: null,
       lastError: null,
+      failingSince: null,
       syncing: false,
     },
   ]);
@@ -93,8 +95,29 @@ test("a failure keeps the cursor and last success, and releases the lease", asyn
     lastSuccessAt: T0,
     lastAttemptAt: at(20),
     lastError: "osv.dev/x answered 500",
+    failingSince: at(20),
     syncing: false,
   });
+
+  // A second failure keeps when the failures began; a success clears it (ADR-0051).
+  await acquireSyncLease(db, "osv", "c", at(30), 1_000);
+  await recordSyncFailure(db, { sourceId: "osv", token: "c", error: "again", now: at(40) });
+  expect((await readSourceHealth(db, at(40)))[0]?.failingSince).toEqual(at(20));
+  await acquireSyncLease(db, "osv", "d", at(50), 1_000);
+  await recordSyncSuccess(db, {
+    sourceId: "osv",
+    token: "d",
+    cursor: null,
+    validators: { etag: null, lastModified: null },
+    now: at(60),
+  });
+  expect((await readSourceHealth(db, at(60)))[0]?.failingSince).toBeNull();
+
+  // Needing a key is not failing: it ends the run of failures too.
+  await acquireSyncLease(db, "osv", "e", at(70), 1_000);
+  await recordSyncFailure(db, { sourceId: "osv", token: "e", error: "x", now: at(80) });
+  await recordSyncNeedsKey(db, "osv", at(90));
+  expect((await readSourceHealth(db, at(90)))[0]?.failingSince).toBeNull();
 });
 
 test("reads each Catalog Identifier once, as an Identifier", async () => {

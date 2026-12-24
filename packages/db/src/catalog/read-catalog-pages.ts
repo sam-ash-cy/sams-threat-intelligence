@@ -18,6 +18,7 @@ import type { Database } from "../open-db.ts";
 import {
   advisories,
   advisoryProducts,
+  bulletins,
   categories,
   categoryFeeds,
   categoryParents,
@@ -57,7 +58,7 @@ export async function readCategoryList(
   /** How a filter's Advisories are counted; the API passes one that shares recent counts. */
   countPassing = (filter: AdvisoryFilter) => countAdvisories(db, filter),
 ): Promise<CategoryListResponse> {
-  const [rows, parentRows, productRows] = await Promise.all([
+  const [rows, parentRows, productRows, feedItemRows] = await Promise.all([
     db
       .select({
         slug: categories.slug,
@@ -85,7 +86,17 @@ export async function readCategoryList(
       .from(productCategories)
       .innerJoin(categories, eq(categories.id, productCategories.categoryId))
       .where(eq(categories.active, true)),
+    // A feed card's count: the Bulletins of its own feeds (ADR-0042, ADR-0059).
+    // shortcut: one link from two of its feeds counts twice; dedupe here if cards look inflated.
+    db
+      .select({ slug: categories.slug, n: count(bulletins.id) })
+      .from(categoryFeeds)
+      .innerJoin(categories, eq(categories.id, categoryFeeds.categoryId))
+      .innerJoin(bulletins, eq(bulletins.sourceId, categoryFeeds.sourceId))
+      .where(eq(categories.active, true))
+      .groupBy(categories.slug),
   ]);
+  const feedItemCounts = new Map(feedItemRows.map((r) => [r.slug, r.n]));
   const parentsOf = Map.groupBy(parentRows, (p) => p.child);
   const own = Map.groupBy(productRows, (p) => p.slug);
   // Each Category's Products count for it and every Category above; the tree has no cycles.
@@ -120,6 +131,7 @@ export async function readCategoryList(
       totalProductCount: under.get(row.slug)?.size ?? 0,
       advisoryCount: advisoryCounts.get(row.slug) ?? null,
       linkCount: links.length,
+      feedItemCount: feedItemCounts.get(row.slug) ?? 0,
       parents: (parentsOf.get(row.slug) ?? []).map(({ slug, position }) => ({ slug, position })),
     })),
   };

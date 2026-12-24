@@ -152,6 +152,8 @@ beforeAll(async () => {
       externalId: "b",
       title: "PHP 8.4.2 released",
       url: "https://www.php.net/b",
+      // Not shown: the php.net feed's terms are not written (ADR-0043).
+      summary: "Release notes.",
       publishedAt: new Date("2026-12-15T00:00:00Z"),
     },
     {
@@ -348,6 +350,7 @@ describe("GET /api/advisories/:id", () => {
       termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
       notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
       licence: null,
+      licenceUrl: null,
     });
     expect(page.sources[0]?.fetchedAt).toBe(NOW.toISOString() as never);
   });
@@ -408,7 +411,7 @@ describe("GET /api/bulletins", () => {
       summary: "",
       publishedAt: "2026-12-15T00:00:00.000Z" as never,
       product: { slug: "php", name: "PHP" },
-      source: { id: PHP_FEED, name: "www.php.net feed" },
+      source: { id: PHP_FEED, name: "www.php.net feed", publisherKind: null },
     });
   });
 
@@ -447,6 +450,7 @@ describe("Catalog routes", () => {
         totalProductCount: c.productCount,
         advisoryCount: null,
         linkCount: 0,
+        feedItemCount: 0,
         description: null,
         kind: "products",
         parents: [],
@@ -482,6 +486,7 @@ categories:
         totalProductCount: 0,
         advisoryCount: null,
         linkCount: 1,
+        feedItemCount: 0,
         description: "The NIST Cybersecurity Framework.",
         kind: "directory",
         // Standards is inactive, so only CMS is listed.
@@ -970,6 +975,7 @@ describe("GET /api/sources", () => {
         termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
         notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
         licence: null,
+        licenceUrl: null,
       },
       terms: expect.objectContaining({ review: "needs-review", display: "full" }),
       status: "needs-key",
@@ -1231,7 +1237,7 @@ categories:
         summary: `${"x".repeat(279)}…`,
         publishedAt: "2026-12-20T00:00:00.000Z" as never,
         product: null,
-        source: { id: feedSourceId(CISA), name: "CISA" },
+        source: { id: feedSourceId(CISA), name: "CISA", publisherKind: "official" },
       },
       {
         title: "An outlet's story",
@@ -1240,7 +1246,7 @@ categories:
         summary: "",
         publishedAt: "2026-12-19T00:00:00.000Z" as never,
         product: null,
-        source: { id: feedSourceId(OUTLET), name: "Example News" },
+        source: { id: feedSourceId(OUTLET), name: "Example News", publisherKind: "outlet" },
       },
     ]);
 
@@ -1254,5 +1260,64 @@ categories:
       review: "reviewed",
       display: "excerpt",
     });
+  });
+
+  test("one link from two feeds shows once; Breaking and an Advisory's news filter it (ADR-0042)", async () => {
+    const hourAgo = new Date(Date.now() - 3_600_000);
+    await db.insert(schema.bulletins).values([
+      {
+        sourceId: feedSourceId(OUTLET),
+        externalId: "n3",
+        title: "The guide, again",
+        url: "https://www.cisa.gov/news/guide?utm_source=rss",
+        linkKey: "https://www.cisa.gov/news/guide",
+        publishedAt: new Date("2026-12-20T01:00:00Z"),
+      },
+      {
+        sourceId: feedSourceId(CISA),
+        externalId: "n4",
+        title: "CISA warns of CVE-2024-4577",
+        url: "https://www.cisa.gov/news/php",
+        linkKey: "https://www.cisa.gov/news/php",
+        aliases: ["CVE-2024-4577"],
+        publishedAt: hourAgo,
+      },
+      {
+        sourceId: feedSourceId(OUTLET),
+        externalId: "n5",
+        title: "Outlet on the PHP bug",
+        url: "https://news.example.org/php",
+        linkKey: "https://news.example.org/php",
+        aliases: ["CVE-2024-4577"],
+        publishedAt: new Date(hourAgo.getTime() - 3_600_000),
+      },
+    ]);
+    // n1 has no link key, so give it the key n3 shares; n1 was stored first and is kept.
+    await db
+      .update(schema.bulletins)
+      .set({ linkKey: "https://www.cisa.gov/news/guide" })
+      .where(eq(schema.bulletins.externalId, "n1"));
+    const titles = async (q: string) =>
+      ((await get(`/api/bulletins${q}`)).body as BulletinListResponse).items.map((b) => b.title);
+
+    expect(await titles("?category=gov-news")).toEqual([
+      "CISA warns of CVE-2024-4577",
+      "Outlet on the PHP bug",
+      "CISA releases a guide",
+      "An outlet's story",
+    ]);
+    // Official and vendor items of the last 24 hours only.
+    expect(await titles("?breaking=true")).toEqual(["CISA warns of CVE-2024-4577"]);
+    // By its display ID or any Alias.
+    expect(await titles("?advisory=CVE-2024-4577")).toEqual([
+      "CISA warns of CVE-2024-4577",
+      "Outlet on the PHP bug",
+    ]);
+    expect(await titles("?advisory=GHSA-x7p5-p2c9-phvg")).toEqual([]);
+    expect(await titles("?advisory=CVE-1999-0001")).toEqual([]);
+    await expectInvalid("/api/bulletins?breaking=yes", ["breaking"]);
+    // Its card counts its feeds' Bulletins (ADR-0059).
+    const cards = (await get("/api/categories")).body as CategoryListResponse;
+    expect(cards.items.find((c) => c.slug === "gov-news")?.feedItemCount).toBe(5);
   });
 });

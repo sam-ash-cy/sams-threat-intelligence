@@ -88,6 +88,7 @@ apps/
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api: a one-minute window per client IP, in memory
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
     src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login, session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
+    src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches), Sources with failing-since and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
     src/admin/check-admin-password.ts the password against ADMIN_PASSWORD_HASH (argon2id); refuses all, as slowly, when none is set
     src/admin/lock-out-failed-logins.ts  locks a client out of the login after five wrong passwords in 15 minutes, in memory
     src/admin/print-admin-password-hash.ts  `bun run admin:hash-password`: reads the password from stdin, prints the escaped .env line
@@ -102,12 +103,14 @@ apps/
     src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
     src/api/admin-session-requests.ts  /api/admin calls: read the session, sign in, sign out, with the CSRF header on writes
+    src/api/admin-review-requests.ts   /api/admin calls for the review queue, Sources, "Sync now" and the audit log
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
     src/pages/latest-page.tsx       / : the overview, then the latest Advisories with filters
-    src/pages/latest-overview.tsx   Latest's search, featured sections and Fix this first (ADR-0059)
-    src/pages/admin-page.tsx        /admin: the Admin sign-in, then the Admin area (F2 adds the editors there)
+    src/pages/latest-overview.tsx   Latest's search, featured sections, Fix this first and the Breaking strip (ADR-0059, ADR-0042)
+    src/pages/admin-page.tsx        /admin: the Admin sign-in, then the Admin area
+    src/pages/admin-review-sections.tsx  the Admin area's review queue, Sources with "Sync now", and audit log
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
     src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
@@ -135,7 +138,7 @@ apps/
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
     src/ui/advisory-row.tsx         one Advisory as one link: severity, ID, title, chips, Exploited, time
     src/ui/fix-first-list.tsx       Fix this first: rows in tiers with their reasons, possible Matches apart, "How this is ranked"
-    src/ui/bulletin-row.tsx         one Bulletin in the same layout, linking to the post
+    src/ui/bulletin-row.tsx         one Bulletin in the same layout with its publisher label, linking to the post
     src/ui/filter-sidebar.tsx       severity, Exploited, published, Category, Source and possible-match filters
     src/ui/filtered-advisory-list.tsx  an Advisory list with its sidebar or phone sheet and active-filter chips
     src/ui/filter-sheet.tsx         the phone bottom sheet of filters, applied on "Apply"
@@ -190,6 +193,7 @@ packages/
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
       api-error.ts                    the one JSON error shape
+      admin-review-api.ts             the Admin review queue, match decision, Sources, "Sync now" answer and audit log
       admin-session-api.ts            the Admin login body, the session answer with its CSRF token, the CSRF header name
       page-cursor.ts                  the cursor of a newest-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
@@ -257,6 +261,7 @@ packages/
           parse-feed-xml.ts             RSS 2.0, RSS 1.0 and Atom to plain-text items; refuses DOCTYPEs, caps sizes
           html-to-plain-text.ts         reduces feed HTML to plain text (no tags, scripts or styles)
           find-aliases-in-text.ts       the CVE, GHSA and PKSA IDs written in a post
+          news-link-key.ts              a post's link without tracking or fragment, so one item from two feeds shows once
           feed-bulletin-payload.ts      the shape of a feed item's Source Record
         wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027, ADR-0037)
           wordfence-source.ts           streams the production feed and keeps every record in it
@@ -275,6 +280,8 @@ packages/
     src/open-db.ts                  connects to PGlite or a Postgres server
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
+    src/admin/admin-audit-store.ts    the Admin audit log (admin_audit): record a write, add its outcome, read the latest
+    src/admin/match-decisions-store.ts  the review queue's possible Matches, the Admin's decisions on them (match_decisions), and the matcher applying them
     src/admin/admin-session-store.ts  Admin sessions by the hash of their ID: save, use while live (idle and absolute expiry), delete
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
@@ -293,7 +300,7 @@ packages/
     src/sync/delete-unseen-source-records.ts  after a whole-dataset read, deletes the records upstream removed (ATT&CK, MISP)
     src/threats/rebuild-threat-profiles.ts  rebuilds ATT&CK and MISP threat profiles, aliases and reported relations from their records (ADR-0052)
     src/threats/read-threat-profiles.ts   the threat profile list and one profile with its relations (/api/threat-profiles)
-    src/sync/read-source-health.ts        each Source's health, for /api/sources
+    src/sync/read-source-health.ts        each Source's health and failing-since, for /api/sources and /admin
     src/sync/read-catalog-identifiers.ts  every Catalog Identifier, for per-Product Sources
     src/advisories/rebuild-advisories.ts  merges and matches every stored record, writing only changes
     src/advisories/read-records-to-merge.ts     picks changed records and every related one, and reads them
@@ -306,7 +313,7 @@ packages/
     src/advisories/compile-advisory-filter.ts   the one place an Advisory filter becomes SQL, with bound values (ADR-0041)
     src/advisories/read-fix-first-list.ts       Fix this first, ranked in SQL by the same tiers (/api/fix-first)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
-    src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category (its Products' and its own feeds'), by cursor page
+    src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product, Category, Advisory (by Alias) or Breaking, one per link, by cursor page
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
     src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page with its counts, the Vendor list and page
     src/catalog/read-product-fixes.ts           a Product's Advisories with each Source's stated versions and Patch links (/api/products/:slug/fixes)
@@ -320,7 +327,7 @@ packages/
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)
     src/create-sync-runner.ts       runs one Source's Sync, or many where one failing never stops the rest
     src/start-sync-schedule.ts      each Source on its own timer
-    src/start-server-sync-schedule.ts  the hook apps/server calls at start-up
+    src/start-server-sync-schedule.ts  the hook apps/server calls at start-up: the schedule, and the Admin's "Sync now" on the same runner
     src/run-sync-command.ts         what `bun run sync [sourceId]` does and prints
     src/cli/sync.ts                 the `bun run sync` command
     src/registered-advisory-draft-readers.ts  each Source's Advisory draft reader and its origin

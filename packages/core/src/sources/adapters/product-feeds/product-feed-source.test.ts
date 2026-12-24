@@ -257,6 +257,20 @@ describe("a feed Categories own (ADR-0042)", () => {
   test("without terms it gets the conservative default", () => {
     const source = createProductFeedSource({ productSlug: null, url: CISA_ALERTS });
     expect(source.terms).toMatchObject({ display: "link-only", review: "needs-review" });
+    expect(source).not.toHaveProperty("publisherKind");
+  });
+
+  test("carries its publisher kind, and a licence the terms name in its attribution", () => {
+    const licenceUrl = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+    const source = createProductFeedSource({
+      productSlug: null,
+      url: CISA_ALERTS,
+      publisherKind: "official",
+      terms: { ...terms, licence: "OGL v3.0", licenceUrl },
+    });
+    expect(source.publisherKind).toBe("official");
+    expect(source.attribution).toMatchObject({ licence: "OGL v3.0", licenceUrl });
+    expect(source.terms).not.toHaveProperty("licence");
   });
 
   test("yields items with no Product and the summary cut to 500 characters", async () => {

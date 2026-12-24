@@ -4,6 +4,7 @@
  * website and a future native app can import it too.
  */
 
+export * from "./api/admin-review-api.ts";
 export * from "./api/admin-session-api.ts";
 export * from "./api/advisory-api.ts";
 export * from "./api/api-error.ts";
@@ -68,6 +69,7 @@ export * from "./sources/adapters/pick-changed-batch.ts";
 export * from "./sources/adapters/product-feeds/feed-bulletin-payload.ts";
 export * from "./sources/adapters/product-feeds/find-aliases-in-text.ts";
 export * from "./sources/adapters/product-feeds/html-to-plain-text.ts";
+export * from "./sources/adapters/product-feeds/news-link-key.ts";
 export * from "./sources/adapters/product-feeds/parse-feed-xml.ts";
 export * from "./sources/adapters/product-feeds/product-feed-source.ts";
 export * from "./sources/adapters/read-response-shape.ts";

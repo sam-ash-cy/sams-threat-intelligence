@@ -35,6 +35,7 @@ const api = {
     }),
   ]),
   "/api/bulletins": bulletinListWire([aBulletin()]),
+  "/api/bulletins?breaking=true&limit=5": bulletinListWire([]),
   "/api/categories": categoriesWire([
     { slug: "cms", name: "CMS", productCount: 2, featured: true },
     { slug: "languages", name: "Languages", productCount: 1 },
@@ -52,6 +53,27 @@ describe("Latest", () => {
     expect(app.getByRole("searchbox", { name: "Search everything" })).toBeTruthy();
     expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
     expect(app.requests).toContain("/api/fix-first?catalog=true&limit=5");
+  });
+
+  test("a Breaking strip shows official and vendor items, labelled, only when there are some (ADR-0042)", async () => {
+    const quiet = renderAppAt("/", api);
+    await quiet.findByRole("list", { name: "Fix this first" });
+    expect(quiet.queryByRole("heading", { name: "Breaking" })).toBeNull();
+    quiet.unmount();
+
+    const app = renderAppAt("/", {
+      ...api,
+      "/api/bulletins?breaking=true&limit=5": bulletinListWire([
+        aBulletin({
+          title: "CISA adds a KEV entry",
+          product: null,
+          source: { id: "feed:www.cisa.gov/news.xml", name: "CISA", publisherKind: "official" },
+        }),
+      ]),
+    });
+    const strip = (await app.findByRole("heading", { name: "Breaking" })).closest("section");
+    expect(within(strip as HTMLElement).getByText("CISA adds a KEV entry")).toBeTruthy();
+    expect(within(strip as HTMLElement).getByText("Official")).toBeTruthy();
   });
 
   test("Fix this first is over what the Visitor Follows, when they Follow something", async () => {

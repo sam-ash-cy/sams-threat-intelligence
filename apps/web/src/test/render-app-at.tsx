@@ -16,7 +16,8 @@ export function renderAppAt(url: string, api: FakeApi) {
   globalThis.fetch = (async (input: RequestInfo | URL) => {
     const target = new URL(String(input), "http://localhost");
     requests.push(decodeURIComponent(target.pathname + target.search));
-    const body = api[target.pathname];
+    // A key with its query string, such as `/api/bulletins?breaking=true&limit=5`, wins over the bare path.
+    const body = api[target.pathname + target.search] ?? api[target.pathname];
     if (body instanceof Response) return body.clone();
     if (body === undefined) {
       return Response.json({ error: { code: "not-found", message: "Not found" } }, { status: 404 });

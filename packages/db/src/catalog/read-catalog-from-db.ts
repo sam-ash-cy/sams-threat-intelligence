@@ -1,4 +1,4 @@
-import type { Catalog, Category, Identifier, Product, Vendor } from "@sti/core";
+import type { Catalog, Category, Identifier, Product, ProductFeed, Vendor } from "@sti/core";
 import { knownCategoryIcon } from "@sti/core";
 import { asc } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
@@ -82,7 +82,7 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
   const byProduct = new Map(
     productRows.map((p) => [
       p.id,
-      { categories: [] as string[], identifiers: [] as Identifier[], feeds: [] as string[] },
+      { categories: [] as string[], identifiers: [] as Identifier[], feeds: [] as ProductFeed[] },
     ]),
   );
   const links = await db
@@ -99,7 +99,8 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
     byProduct.get(row.productId)?.identifiers.push(identifier);
   }
   for (const feed of await db.select().from(productFeeds).orderBy(asc(productFeeds.id))) {
-    byProduct.get(feed.productId)?.feeds.push(feed.url);
+    const { url, publisher, publisherKind, terms } = feed;
+    byProduct.get(feed.productId)?.feeds.push({ url, publisher, publisherKind, terms });
   }
 
   return {

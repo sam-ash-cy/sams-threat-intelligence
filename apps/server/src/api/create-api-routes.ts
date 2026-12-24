@@ -74,6 +74,9 @@ import { apiErrorResponse, InvalidRequestError } from "./api-error-response.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per-ip.ts";
 import { shareRecentResults } from "./share-recent-results.ts";
 
+/** The Breaking strip shows official and vendor items this recent (ADR-0042). */
+const BREAKING_HOURS = 24;
+
 /**
  * The public, read-only API the website calls (ADR-0029). Every query and
  * path value is checked against the contract in `@sti/core` before it
@@ -143,31 +146,41 @@ export function createApiRoutes(
     );
   });
 
-  /** Each feed's name in our words, and its Bulletins with only the excerpt their terms allow. */
+  /** Each feed's name and publisher kind, and its Bulletins with only the excerpt their terms allow. */
   const readFeedSources = async () => {
     const sources = new Map((await readSourcesToRun(db)).map((s) => [s.id, s]));
     return {
-      sourceName: (id: string) => sources.get(id)?.attribution.name ?? id,
-      // A Category feed's item shows only the excerpt its feed's terms allow (ADR-0042, ADR-0043).
+      sources,
+      feedOf: (id: string) => ({
+        name: sources.get(id)?.attribution.name ?? id,
+        publisherKind: sources.get(id)?.publisherKind ?? null,
+      }),
+      // Every feed's item shows only the excerpt its feed's terms allow, Product feeds'
+      // too; a feed whose terms are not written gets title and link only (ADR-0042, ADR-0043).
       shown: (items: BulletinSummary[]) =>
-        items.map((b) =>
-          b.product !== null
-            ? b
-            : { ...b, summary: shownNewsExcerpt(b.summary, sources.get(b.source.id)?.terms) },
-        ),
+        items.map((b) => ({
+          ...b,
+          summary: shownNewsExcerpt(b.summary, sources.get(b.source.id)?.terms),
+        })),
     };
   };
 
   api.get("/bulletins", async (c) => {
-    const feeds = await readFeedSources();
-    const { items, next } = await readBulletinList(
-      db,
-      readQuery(c, bulletinListQuerySchema),
-      feeds.sourceName,
-    );
+    const { sources, feedOf, shown } = await readFeedSources();
+    const query = readQuery(c, bulletinListQuerySchema);
+    const breaking =
+      query.breaking === undefined
+        ? undefined
+        : {
+            sourceIds: [...sources.values()]
+              .filter((s) => s.publisherKind === "official" || s.publisherKind === "vendor")
+              .map((s) => s.id),
+            since: new Date(Date.now() - BREAKING_HOURS * 3_600_000),
+          };
+    const { items, next } = await readBulletinList(db, query, feedOf, breaking);
     return c.json(
       bulletinListResponseSchema.encode({
-        items: feeds.shown(items),
+        items: shown(items),
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
     );
@@ -272,7 +285,7 @@ export function createApiRoutes(
   api.get("/search", async (c) => {
     const { q } = readQuery(c, searchQuerySchema);
     const feeds = await readFeedSources();
-    const found = await searchEverything(db, q, feeds.sourceName);
+    const found = await searchEverything(db, q, feeds.feedOf);
     return c.json(
       searchResponseSchema.encode({ ...found, bulletins: feeds.shown(found.bulletins) }),
     );

@@ -1,7 +1,12 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { fireEvent, waitFor } from "@testing-library/react";
-import { advisoryPageWire, sourcesWire } from "../test/api-fixtures.ts";
+import {
+  aBulletin,
+  advisoryPageWire,
+  bulletinListWire,
+  sourcesWire,
+} from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
 
@@ -13,6 +18,26 @@ const api = {
 };
 
 describe("Advisory page", () => {
+  test("gathers the Bulletins naming its Aliases, each with its publisher label (ADR-0042)", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", {
+      ...api,
+      "/api/bulletins": bulletinListWire([
+        aBulletin({
+          title: "Researchers explain CVE-2026-00001",
+          product: null,
+          source: {
+            id: "feed:research.example.org/feed",
+            name: "Example Labs",
+            publisherKind: "research",
+          },
+        }),
+      ]),
+    });
+    expect(await app.findByText("Researchers explain CVE-2026-00001")).toBeTruthy();
+    expect(app.getByText("Reported by Example Labs")).toBeTruthy();
+    expect(app.requests).toContain("/api/bulletins?advisory=CVE-2026-00001&limit=5");
+  });
+
   test("shows severity with CVSS version, the Exploited date, Aliases and sections", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", api);
     expect(await app.findByRole("heading", { level: 1, name: /Memory corruption/ })).toBeTruthy();
@@ -133,6 +158,7 @@ describe("Advisory page", () => {
       "Vendor fixes",
       "Weaknesses and exploitation",
       "Exploit prediction (EPSS)",
+      "Bulletins",
       "References",
       "Sources",
       "Timeline",

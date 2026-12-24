@@ -3,6 +3,7 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAdvisory, useAdvisorySourceRecords } from "../api/api-queries.ts";
+import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { Card } from "../ui/card.tsx";
 import { ExploitedBadge } from "../ui/exploited-badge.tsx";
@@ -115,6 +116,14 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
         <ExploitPrediction epss={a.epss} />
       </div>
       <Card as="section">
+        <SectionHeading>Bulletins</SectionHeading>
+        {/* Bulletins naming one of its Aliases, from every feed: its stories gathered (ADR-0042). */}
+        <BulletinList
+          params={new URLSearchParams({ advisory: a.id, limit: "5" })}
+          empty="No Bulletin names this Advisory yet."
+        />
+      </Card>
+      <Card as="section">
         <SectionHeading>References</SectionHeading>
         {a.references.length === 0 && (
           <p className="text-text-secondary">No references published.</p>
@@ -153,7 +162,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                   <span className="text-text-secondary">
                     {" "}
                     (
-                    <ExternalLink href={s.attribution.termsUrl}>
+                    <ExternalLink href={s.attribution.licenceUrl ?? s.attribution.termsUrl}>
                       {s.attribution.licence}
                     </ExternalLink>
                     )

@@ -25,15 +25,15 @@ export const shownProductCount = (c: { productCount: number; totalProductCount: 
 export function describeCategoryCount(
   category: Pick<
     CategoryListResponse["items"][number],
-    "kind" | "productCount" | "totalProductCount" | "advisoryCount" | "linkCount"
+    "kind" | "productCount" | "totalProductCount" | "advisoryCount" | "linkCount" | "feedItemCount"
   >,
   childCount: number,
 ): string | null {
-  const { kind, advisoryCount, linkCount } = category;
+  const { kind, advisoryCount, linkCount, feedItemCount } = category;
   const products = shownProductCount(category);
   if (kind === "products" && products > 0) return plural(products, "Product");
   if (kind === "advisory-filter" && advisoryCount !== null) return advisories(advisoryCount);
-  // shortcut: feed cards count nothing until the API counts a Category's Bulletins (ADR-0042).
+  if (kind === "feed" && feedItemCount > 0) return plural(feedItemCount, "feed item");
   if (kind === "directory" && linkCount > 0) return plural(linkCount, "official link");
   if (childCount === 0) return null;
   return childCount === 1 ? "1 Category" : `${childCount} Categories`;

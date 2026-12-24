@@ -40,12 +40,12 @@ const byName = (name: PgColumn, text: string) => [
  * Advisories by words and the field filters of ADR-0041 (compiled by the
  * same code as advisory-filter Categories), and Products, Vendors,
  * Categories, Bulletins and threat profiles by words. Every value is a
- * bound parameter (ADR-0022). `sourceName` names each feed in our words.
+ * bound parameter (ADR-0022). `feedOf` names each feed in our words.
  */
 export async function searchEverything(
   db: Database,
   q: string,
-  sourceName: (sourceId: string) => string,
+  feedOf: Parameters<typeof readBulletinList>[2],
 ): Promise<SearchResponse> {
   const { text, filter } = parseSearchQuery(q);
   const contains = `%${escapeLike(text)}%`;
@@ -71,7 +71,7 @@ export async function searchEverything(
             .orderBy(...byName(vendors.name, text))
             .limit(LIMIT),
       searchCategories(db, text, filter?.cwe ?? []),
-      text === "" ? null : readBulletinList(db, { q: text, limit: LIMIT }, sourceName),
+      text === "" ? null : readBulletinList(db, { q: text, limit: LIMIT }, feedOf),
       text === ""
         ? none
         : db

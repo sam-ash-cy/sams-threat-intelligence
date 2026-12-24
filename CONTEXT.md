@@ -63,15 +63,19 @@ One of the IDs an Advisory is known by, such as a CVE, GHSA or PKSA ID.
 _Avoid_: Reference
 
 **Match**:
-The link between an Advisory and a Product it affects, with its tier: exact (by package, CPE, slug or repository), name (by vendor and product name) or possible (by keyword).
+The link between an Advisory and a Product it affects, with its tier: exact (by package, CPE, slug or repository), name (by vendor and product name) or possible (by keyword). The Admin confirms or rejects possible Matches in the review queue; a confirmed one is kept at the name tier, a rejected one is dropped, across rebuilds (ADR-0051).
 _Avoid_: Hit, mapping
 
 **Bulletin**:
 A post from a vendor or project feed, such as a release announcement, attached to the Product whose feed it came from. A post from a feed a Category owns, such as a CISA alert, is a Bulletin with no Product (ADR-0042). It is not an Advisory and has no severity.
 _Avoid_: News, post, article
 
+**Breaking strip**:
+The official and vendor Bulletins of the last 24 hours, at the top of Latest (ADR-0042).
+_Avoid_: Ticker, alerts bar
+
 **Publisher**:
-Who wrote a Bulletin or publishes a feed, in our own words, with its kind: official (government or CERT), vendor, project, research or outlet (ADR-0042).
+Who wrote a Bulletin or publishes a feed, in our own words, with its kind: official (government or CERT), vendor, project, research or outlet (ADR-0042). A Bulletin's label says "Official", "Vendor" or "Reported by" the publisher.
 _Avoid_: Author, outlet on its own, Vendor (a Vendor makes Products)
 
 **Category kind**:

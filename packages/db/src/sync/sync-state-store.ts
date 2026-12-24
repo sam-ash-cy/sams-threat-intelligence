@@ -1,5 +1,5 @@
 import type { ConditionalValidators, Route, SyncCursor } from "@sti/core";
-import { and, eq, isNull, lte, or } from "drizzle-orm";
+import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { sources, syncCursors } from "../schema.ts";
 
@@ -108,6 +108,7 @@ export async function recordSyncSuccess(
       lastAttemptAt: input.now,
       lastSuccessAt: input.now,
       lastError: null,
+      failingSince: null,
       lockedUntil: null,
       lockToken: null,
       updatedAt: input.now,
@@ -117,7 +118,10 @@ export async function recordSyncSuccess(
   return rows.length === 1;
 }
 
-/** Saves a failed Sync: "failing" health and the error. The cursor is left as it was. */
+/**
+ * Saves a failed Sync: "failing" health, the error, and when the failures
+ * began if this is the first. The cursor is left as it was.
+ */
 export async function recordSyncFailure(
   db: Database,
   input: {
@@ -133,6 +137,8 @@ export async function recordSyncFailure(
       status: "failing",
       lastAttemptAt: input.now,
       lastError: input.error,
+      // Kept from the first failure of a run, so pages can say "failing since 14:02".
+      failingSince: sql`coalesce(${syncCursors.failingSince}, ${input.now.toISOString()}::timestamptz)`,
       lockedUntil: null,
       lockToken: null,
       updatedAt: input.now,
@@ -147,6 +153,8 @@ export async function recordSyncNeedsKey(db: Database, sourceId: string, now: Da
     .set({
       status: "needs-key",
       lastAttemptAt: now,
+      // Not failing: a later failure starts a new run of failures.
+      failingSince: null,
       lastError: "Skipped: this Source needs an API key, and none is set",
       updatedAt: now,
     })

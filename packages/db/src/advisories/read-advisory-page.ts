@@ -210,6 +210,7 @@ export function attributionResponse(a: SourceAttribution) {
     termsUrl: a.termsUrl,
     notice: a.notice ?? null,
     licence: a.licence ?? null,
+    licenceUrl: a.licenceUrl ?? null,
   };
 }
 
