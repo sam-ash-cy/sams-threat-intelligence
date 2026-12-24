@@ -10,11 +10,13 @@ import {
   fixFirstReasons,
   fixFirstTier,
   type MatchTier,
+  osvFixedVersions,
 } from "@sti/core";
 import { and, desc, eq, inArray, not, type SQL, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { advisories, advisorySsvc, aliases, epssScores } from "../schema.ts";
-import { matchedToCatalog, readMatchedProducts } from "./read-advisory-list.ts";
+import { advisoryFilterCondition } from "./compile-advisory-filter.ts";
+import { matchedToCatalog, readCategoryFilter, readMatchedProducts } from "./read-advisory-list.ts";
 
 const SURE: MatchTier[] = ["exact", "name"];
 
@@ -23,18 +25,28 @@ const SURE: MatchTier[] = ["exact", "name"];
  * exact and name Matches ranked in tiers, and apart from them the Advisories
  * with only possible Matches, ranked the same way. Read from stored data at
  * request time, so no score goes stale.
+ *
+ * An advisory-filter Category ranks the Advisories its filter passes that are
+ * Matched to some Product in the Catalog (ADR-0041): one Matched to nothing
+ * has nothing to fix here. Product or Vendor still narrow it.
  */
 export async function readFixFirstList(
   db: Database,
   query: FixFirstQuery,
 ): Promise<FixFirstResponse> {
-  const scope = { product: query.product, vendor: query.vendor, category: query.category };
+  const filter = query.category === undefined ? null : await readCategoryFilter(db, query.category);
+  const scope = {
+    product: query.product,
+    vendor: query.vendor,
+    category: filter === null ? query.category : undefined,
+  };
+  const inFilter = filter === null ? undefined : advisoryFilterCondition(db, filter);
   const sure = matchedToCatalog(db, { ...scope, tiers: SURE });
   const [items, possible] = await Promise.all([
-    rankAdvisories(db, sure, query.limit, SURE),
+    rankAdvisories(db, and(inFilter, sure) as SQL, query.limit, SURE),
     rankAdvisories(
       db,
-      and(matchedToCatalog(db, { ...scope, tiers: ["possible"] }), not(sure)) as SQL,
+      and(inFilter, matchedToCatalog(db, { ...scope, tiers: ["possible"] }), not(sure)) as SQL,
       query.limit,
       ["exact", "name", "possible"],
     ),
@@ -54,10 +66,15 @@ async function rankAdvisories(
   chipTiers: MatchTier[],
 ): Promise<FixFirstItem[]> {
   // An Advisory has one CVE; if it ever has more, the highest score counts.
-  const epss = sql<number | null>`(
-    SELECT max(${epssScores.score}) FROM ${epssScores}
-    INNER JOIN ${aliases} ON ${aliases.alias} = ${epssScores.cveId}
-    WHERE ${aliases.advisoryId} = ${advisories.id})`;
+  // A lateral join, not a subquery in the select list: Postgres inlines
+  // `candidates`, so a select-list lookup ran twice per Advisory in scope,
+  // once for the tier and once for the order (roadmap 8d).
+  const epss = db
+    .select({ score: sql<number | null>`max(${epssScores.score})`.as("epss") })
+    .from(epssScores)
+    .innerJoin(aliases, eq(aliases.alias, epssScores.cveId))
+    .where(eq(aliases.advisoryId, advisories.id))
+    .as("epss_lookup");
   const candidates = db
     .select({
       id: advisories.id,
@@ -73,10 +90,11 @@ async function rankAdvisories(
       hasExploitReference: advisories.hasExploitReference,
       ssvcExploitation: advisorySsvc.exploitation,
       ssvcAssessedAt: advisorySsvc.assessedAt,
-      epss: epss.as("epss"),
+      epss: epss.score,
     })
     .from(advisories)
     .leftJoin(advisorySsvc, eq(advisorySsvc.advisoryId, advisories.id))
+    .leftJoinLateral(epss, sql`true`)
     .where(where)
     .as("candidates");
   const c = candidates;
@@ -99,9 +117,10 @@ async function rankAdvisories(
     .limit(limit);
 
   const ids = rows.map((r) => r.id);
-  const [productsByAdvisory, epssById] = await Promise.all([
+  const [productsByAdvisory, epssById, affectedById] = await Promise.all([
     readMatchedProducts(db, ids, chipTiers),
     readEpss(db, ids),
+    readAffected(db, ids),
   ]);
   return rows.map((row) => {
     const cvssScore = row.cvssScore === null ? null : Number(row.cvssScore);
@@ -116,6 +135,7 @@ async function rankAdvisories(
       cvssScore,
       cvssVector: row.cvssVector,
       publishedAt: row.publishedAt,
+      osvFixedVersions: osvFixedVersions(affectedById.get(row.id)),
     };
     const t = fixFirstTier(signals);
     return {
@@ -132,6 +152,16 @@ async function rankAdvisories(
       reasons: fixFirstReasons(signals),
     };
   });
+}
+
+/** Each Advisory's affected ranges as stored, read only for the rows shown. */
+async function readAffected(db: Database, advisoryIds: number[]) {
+  if (advisoryIds.length === 0) return new Map<number, unknown>();
+  const rows = await db
+    .select({ id: advisories.id, affected: advisories.affected })
+    .from(advisories)
+    .where(inArray(advisories.id, advisoryIds));
+  return new Map(rows.map((r) => [r.id, r.affected]));
 }
 
 /** Each Advisory's highest EPSS score and its day. */

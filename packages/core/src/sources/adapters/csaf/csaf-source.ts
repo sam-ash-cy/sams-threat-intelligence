@@ -1,11 +1,19 @@
 import { z } from "zod";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
+import type { ConditionalFetch } from "../../conditional-fetch.ts";
 import type { Source, SourceAttribution, SyncCursor } from "../../source.ts";
 import type { SourceTerms } from "../../source-terms.ts";
 import { fetchListedDocument } from "../fetch-listed-document.ts";
 import { pickChangedBatch } from "../pick-changed-batch.ts";
 import { readResponseShape } from "../read-response-shape.ts";
 import { parseSourceDate } from "../read-source-fields.ts";
+import {
+  type CsafSigningKey,
+  isSignedByProvider,
+  MAX_CSAF_SIGNATURE_LENGTH,
+  readCsafSigningKeys,
+} from "./check-csaf-signature.ts";
+import { CISA_CSAF_SIGNING_KEY, SIEMENS_CSAF_SIGNING_KEY } from "./csaf-signing-keys.ts";
 import { readCsafDocument } from "./read-csaf-document.ts";
 
 /**
@@ -22,8 +30,10 @@ import { readCsafDocument } from "./read-csaf-document.ts";
  *
  * Documents are untrusted: feed entries pointing outside the provider's
  * hosts and URL prefix, documents that fail validation, are not TLP:WHITE/CLEAR, or are missing
- * are recorded as skipped, and the Sync goes on. Signatures are not checked
- * yet; documents come only over HTTPS from the provider's own hosts.
+ * are recorded as skipped, and the Sync goes on. Each document must carry a
+ * detached OpenPGP signature at its URL plus `.asc` (CSAF 2.0, 7.1.19) by one
+ * of the provider's pinned keys; one without is skipped as `unsigned`, one
+ * that does not verify as `bad-signature`.
  */
 
 export const CSAF_FIRST_SYNC_DAYS = 90;
@@ -42,6 +52,8 @@ export interface CsafProvider {
   readonly documentUrlPrefix: string;
   /** See `Source.coverageCpeVendors`: a vendor's own PSIRT covers only its own Products. */
   readonly coverageCpeVendors?: readonly string[];
+  /** The keys its `provider-metadata.json` lists, pinned in code (`csaf-signing-keys.ts`). */
+  readonly signingKeys: readonly CsafSigningKey[];
   readonly attribution: SourceAttribution;
   readonly terms: SourceTerms;
 }
@@ -80,6 +92,16 @@ function documentUrl(
     : null;
 }
 
+/** The document's detached signature, or null when it has none. */
+async function fetchSignature(request: ConditionalFetch, documentUrl: string) {
+  const response = await request.fetch(`${documentUrl}.asc`, {
+    acceptStatuses: [200, 403, 404, 410],
+  });
+  if (response.status !== 200) return null;
+  const text = response.text();
+  return text.length > MAX_CSAF_SIGNATURE_LENGTH ? null : text;
+}
+
 export function createCsafSource(provider: CsafProvider): Source {
   return {
     id: provider.id,
@@ -98,6 +120,7 @@ export function createCsafSource(provider: CsafProvider): Source {
     timeoutMs: 120_000,
     syncIntervalMinutes: 360,
     async *sync({ cursor, request, now, note = () => {}, recordSkip = () => {} }) {
+      const keys = await readCsafSigningKeys(provider.signingKeys);
       const saved = cursorSchema.safeParse(cursor);
       const since = saved.success
         ? new Date(saved.data.updatedSince)
@@ -132,6 +155,15 @@ export function createCsafSource(provider: CsafProvider): Source {
           recordSkip({ kind: "skipped-record", key: entry.id, reason: doc.reason });
           continue;
         }
+        const signature = await fetchSignature(request, entry.url);
+        if (signature === null) {
+          recordSkip({ kind: "skipped-record", key: entry.id, reason: "unsigned" });
+          continue;
+        }
+        if (!(await isSignedByProvider(doc.bytes, signature, keys))) {
+          recordSkip({ kind: "skipped-record", key: entry.id, reason: "bad-signature" });
+          continue;
+        }
         const reading = readCsafDocument(doc.json);
         if (reading.kind !== "records") {
           recordSkip({ kind: "skipped-record", key: entry.id, reason: reading.kind });
@@ -160,13 +192,14 @@ export function createCsafSource(provider: CsafProvider): Source {
 }
 
 /** Siemens ProductCERT: `https://cert-portal.siemens.com/productcert/csaf/provider-metadata.json`. */
-export const siemensCsafSource = createCsafSource({
+export const siemensCsafProvider: CsafProvider = {
   id: "csaf-siemens",
   providerMetadataUrl: "https://cert-portal.siemens.com/productcert/csaf/provider-metadata.json",
   feedUrl: "https://cert-portal.siemens.com/productcert/csaf/ssa-feed-tlp-white.json",
   allowedHosts: ["cert-portal.siemens.com"],
   documentUrlPrefix: "https://cert-portal.siemens.com/productcert/csaf/",
   coverageCpeVendors: ["siemens"],
+  signingKeys: [SIEMENS_CSAF_SIGNING_KEY],
   attribution: {
     name: "Siemens ProductCERT",
     homepage: "https://cert-portal.siemens.com/productcert/",
@@ -185,10 +218,11 @@ export const siemensCsafSource = createCsafSource({
     caveats:
       "Siemens allows use, modification and redistribution, commercial use included, but only to inform one's own organisation, affiliates or customers, and every copy must link to the original. Whether a public site meets that purpose is not confirmed.",
   },
-});
+};
+export const siemensCsafSource = createCsafSource(siemensCsafProvider);
 
 /** CISA's ICS (OT) advisories: `https://www.cisa.gov/sites/default/files/csaf/provider-metadata.json`. */
-export const cisaIcsCsafSource = createCsafSource({
+export const cisaIcsCsafProvider: CsafProvider = {
   id: "csaf-cisa-ics",
   providerMetadataUrl: "https://www.cisa.gov/sites/default/files/csaf/provider-metadata.json",
   feedUrl:
@@ -196,9 +230,10 @@ export const cisaIcsCsafSource = createCsafSource({
   allowedHosts: ["raw.githubusercontent.com"],
   // raw.githubusercontent.com serves every public repository: only CISA's is trusted.
   documentUrlPrefix: "https://raw.githubusercontent.com/cisagov/CSAF/",
-  // CISA republishes many ICS vendors' advisories; which vendors it covers is not a fixed list,
-  // so Coverage lists it for no Product rather than for every Product with a CPE.
+  // CISA republishes many ICS vendors' advisories, but its documents name products without
+  // CPEs (none of 39 read on 2026-12-24), so it Matches no Product and covers none (ADR-0062).
   coverageCpeVendors: [],
+  signingKeys: [CISA_CSAF_SIGNING_KEY],
   attribution: {
     name: "CISA ICS Advisories",
     homepage: "https://www.cisa.gov/news-events/cybersecurity-advisories",
@@ -217,4 +252,5 @@ export const cisaIcsCsafSource = createCsafSource({
     caveats:
       "CISA's own content is TLP:CLEAR and may be shared, subject to copyright. Some advisories are verbatim republications of a vendor's advisory, whose text stays the vendor's. CISA's name and logo must not imply endorsement.",
   },
-});
+};
+export const cisaIcsCsafSource = createCsafSource(cisaIcsCsafProvider);

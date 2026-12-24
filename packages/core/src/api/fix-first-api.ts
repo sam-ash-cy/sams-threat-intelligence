@@ -10,7 +10,7 @@ import { commaList, slugSchema } from "./api-fields.ts";
  */
 export const fixFirstQuerySchema = z
   .object({
-    /** A products Category: the Advisories of its Products. */
+    /** A products Category: the Advisories of its Products; an advisory-filter Category: those its filter passes. */
     category: slugSchema.optional(),
     product: commaList(slugSchema, 200).optional(),
     /** A Product of one of these Vendors; with `product`, either one counts (ADR-0060). */

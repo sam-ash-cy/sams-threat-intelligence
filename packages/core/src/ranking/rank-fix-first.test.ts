@@ -6,6 +6,7 @@ import {
   fixFirstReasons,
   fixFirstTier,
   hasNetworkAttackVector,
+  osvFixedVersions,
 } from "./rank-fix-first.ts";
 
 const none: FixFirstSignals = {
@@ -109,6 +110,35 @@ test("names every signal, and a missing EPSS or CVSS as missing, never zero", ()
   ]);
   expect(fixFirstReasons(signals({ epss: epss(0.00123) }))).toEqual([
     "EPSS 0.0012 (2026-12-19)",
+    "no CVSS score",
+  ]);
+});
+
+test("names the versions OSV says fix it, never a commit, and nothing when there is none", () => {
+  const osv = (ranges: unknown) => ({ sourceId: "osv", identifier: {}, versions: { ranges } });
+  const affected = [
+    osv([
+      { type: "ECOSYSTEM", events: [{ introduced: "0" }, { fixed: "8.3.4" }] },
+      { type: "GIT", events: [{ introduced: "0" }, { fixed: "a1b2c3d" }] },
+    ]),
+    osv([{ type: "SEMVER", events: [{ introduced: "8.2.0" }, { fixed: "8.2.17" }] }]),
+    // Another package with the same fix, and NVD's own ranges, add nothing.
+    osv([{ type: "ECOSYSTEM", events: [{ fixed: "8.3.4" }] }]),
+    { sourceId: "nvd", identifier: {}, versions: { versionEndExcluding: "9.0" } },
+    osv(null),
+    osv("not ranges"),
+  ];
+  expect(osvFixedVersions(affected)).toEqual(["8.3.4", "8.2.17"]);
+  expect(osvFixedVersions([])).toEqual([]);
+  expect(osvFixedVersions({ not: "a list" })).toEqual([]);
+  expect(fixFirstReasons(signals({ osvFixedVersions: ["8.3.4", "8.2.17"] })).at(-1)).toBe(
+    "Fixed in 8.3.4, 8.2.17 (OSV)",
+  );
+  expect(fixFirstReasons(signals({ osvFixedVersions: ["1", "2", "3", "4", "5"] })).at(-1)).toBe(
+    "Fixed in 1, 2, 3 and 2 more (OSV)",
+  );
+  expect(fixFirstReasons(signals({ osvFixedVersions: [] }))).toEqual([
+    "no EPSS score",
     "no CVSS score",
   ]);
 });
