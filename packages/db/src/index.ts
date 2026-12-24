@@ -23,6 +23,7 @@ export * from "./catalog/read-product-fixes.ts";
 export * from "./catalog/search-everything.ts";
 export * from "./claim-pglite-data-dir.ts";
 export * from "./open-db.ts";
+export * from "./rate-limits/rate-limit-store.ts";
 export * as schema from "./schema.ts";
 export * from "./seo/read-page-head-facts.ts";
 export * from "./seo/read-sitemap-urls.ts";

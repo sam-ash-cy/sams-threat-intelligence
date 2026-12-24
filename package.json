@@ -41,7 +41,9 @@
     "site:logs": "docker compose logs -f site",
     "pg:up": "docker compose up -d --wait postgres",
     "pg:down": "docker compose down",
-    "pg:psql": "docker compose exec postgres psql -U sti -d sti"
+    "pg:psql": "docker compose exec postgres psql -U sti -d sti",
+    "db:back-up": "sh scripts/back-up-database.sh",
+    "db:test-restore": "sh scripts/test-backup-restore.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

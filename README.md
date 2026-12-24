@@ -62,6 +62,8 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run pg:up` / `pg:down`     | Start / stop an optional local Postgres server (Docker Compose)                                              |
 | `bun run test:pg`               | Run the DB tests' Postgres-server checks against it                                                          |
 | `bun run pg:psql`               | Open `psql` in that server                                                                                   |
+| `bun run db:back-up [folder]`   | Dump the Docker site's database into `backups/`, keeping 30 days (docs/operations.md)                        |
+| `bun run db:test-restore`       | Restore a fresh dump into a throwaway database and check it against the live one                             |
 
 ### Using a real Postgres server locally
 
@@ -82,17 +84,17 @@ Each file is named for what it does. Tests sit beside the code they test: `foo.t
 apps/
   server/                         the web server (Hono on Bun)
     src/start-server.ts             entry point: reads settings, opens the database, listens, starts the Sync schedule
-    src/create-app.ts               every URL the server answers (/api/..., /health, the website), the security headers and error answers
+    src/create-app.ts               every URL the server answers (/api/..., /health, /health/sync, the website), the security headers and error answers
+    src/check-sync-health.ts        /health/sync's alert rule (ADR-0055): a Source failing over a day, or the newest Sync twice its interval old
     src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
-    src/api/limit-requests-per-ip.ts  per-IP rate limit on /api: a one-minute window per client IP, in memory
+    src/api/limit-requests-per-ip.ts  per-IP rate limit on /api and pages: a one-minute window per client IP, counted in Postgres
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
-    src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login, session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
+    src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login (locked after five wrong passwords in 15 minutes), session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
     src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches, and undoing a decision), Sources with failing-since and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
     src/admin/add-admin-catalog-routes.ts  Admin-only Catalog editor: one Product or Category as catalog YAML, saved by the catalog:load importer, and a filter preview count (ADR-0051)
     src/admin/add-admin-threat-routes.ts  Admin-only threat profile work: `assessed` relations with a reason, and the review queue of ATT&CK ID mentions to confirm or reject (ADR-0052)
     src/admin/check-admin-password.ts the password against ADMIN_PASSWORD_HASH (argon2id); refuses all, as slowly, when none is set
-    src/admin/lock-out-failed-logins.ts  locks a client out of the login after five wrong passwords in 15 minutes, in memory
     src/admin/print-admin-password-hash.ts  `bun run admin:hash-password`: reads the password from stdin, prints the escaped .env line
     src/read-catalog-overview.ts    database query: each Category with its Products
     src/serve-website.ts            serves the built website: its files, and index.html with the page's own <head> for every page path
@@ -289,13 +291,14 @@ packages/
           read-text-lines.ts            reads a streamed text body line by line, with a line-length cap
   db/                             @sti/db: the database
     src/schema.ts                   every table; edit it, then `bun run db:generate`
-    migrations/                     generated SQL that creates the tables (never hand-edited)
+    migrations/                     generated SQL that creates the tables (never hand-edited; `--custom` ones say what drizzle-kit cannot)
     src/open-db.ts                  connects to PGlite or a Postgres server
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
     src/admin/admin-audit-store.ts    the Admin audit log (admin_audit): record a write, add its outcome, read the latest
     src/admin/match-decisions-store.ts  the review queue's possible Matches, the Admin's decisions on them (match_decisions) and undoing one, and the matcher applying them
     src/admin/admin-session-store.ts  Admin sessions by the hash of their ID: save, use while live (idle and absolute expiry), delete
+    src/rate-limits/rate-limit-store.ts  fixed-window counters every server instance shares (rate_limits, ADR-0055): count a hit, take one back, clear, delete ended
     src/admin/catalog-editor-store.ts  the Catalog editor: one entry as catalog YAML, a save through loadCatalog with its audit row, the filter preview count
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
@@ -376,8 +379,11 @@ catalog/languages-and-runtimes.yaml, operating-systems.yaml, databases-and-data.
   frameworks-and-libraries.yaml, packages-by-ecosystem.yaml, cms-and-web-apps.yaml
                                     the Products by domain, loaded with `catalog:load-all`
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
+scripts/back-up-database.sh       `bun run db:back-up`: a pg_dump of the Docker site's database, keeping 30 days
+scripts/test-backup-restore.sh    `bun run db:test-restore`: restores a dump into a fresh database and compares it (CI runs it)
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds
+docs/operations.md                backups and restore, monitoring, shared rate limits, the proxy header (ADR-0055)
 docs/ui/component-catalog.md        every shared UI component: purpose, variants, where used
 docs/research/                    research notes: the requested categories and brief, data sources, competitors, and the brief against the plan
 Dockerfile, compose.yaml          run the site and Postgres locally in Docker

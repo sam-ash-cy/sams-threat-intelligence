@@ -8,6 +8,8 @@ import {
 } from "@sti/core";
 import {
   type AdminSessionLimits,
+  clearRateLimit,
+  countRateLimitHit,
   type Database,
   deleteAdminSession,
   deleteEndedAdminSessions,
@@ -29,7 +31,6 @@ import { addAdminCatalogRoutes } from "./add-admin-catalog-routes.ts";
 import { addAdminReviewRoutes } from "./add-admin-review-routes.ts";
 import { addAdminThreatRoutes } from "./add-admin-threat-routes.ts";
 import { checkAdminPassword } from "./check-admin-password.ts";
-import { lockOutFailedLogins } from "./lock-out-failed-logins.ts";
 
 export interface AdminSettings {
   /** The Admin's argon2id hash; unset, the login refuses every password. */
@@ -47,6 +48,12 @@ export const ADMIN_SESSION_LIMITS: AdminSessionLimits = {
 };
 /** Most login attempts one client may make per minute, before the lockout counts failures. */
 export const ADMIN_LOGINS_PER_MINUTE = 10;
+/**
+ * The login lockout (ADR-0022): after this many wrong passwords from one client
+ * within the window, that client is refused until the window ends. Counted in
+ * Postgres, so every server instance shares it (ADR-0055).
+ */
+const LOCKOUT = { maxFailures: 5, windowMs: 15 * 60_000 };
 
 /** 32 random bytes as base64url: the session ID and CSRF token format. */
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
@@ -78,14 +85,13 @@ export function createAdminRoutes(
   const secure = settings.cookieSecure ?? true;
   // `__Host-` makes browsers refuse the cookie unless it is Secure, path / and host-only.
   const cookieName = secure ? "__Host-sti-admin" : "sti-admin";
-  const lockout = lockOutFailedLogins({ now: clock });
 
   // Never cached, by a browser or a CDN (ADR-0051).
   admin.use(async (c, next) => {
     await next();
     c.header("Cache-Control", "no-store");
   });
-  admin.use(limitRequestsPerIp(rateLimit));
+  admin.use(limitRequestsPerIp(db, rateLimit, "admin"));
   // Small bodies only, except the Catalog editor's YAML (its JSON escaping included).
   const onError = (c: Context) => apiErrorResponse(c, 400, "invalid-request");
   const smallBody = bodyLimit({ maxSize: 4096, onError });
@@ -102,17 +108,22 @@ export function createAdminRoutes(
 
   admin.post(
     "/login",
-    limitRequestsPerIp({ ...rateLimit, requestsPerMinute: ADMIN_LOGINS_PER_MINUTE }),
+    limitRequestsPerIp(
+      db,
+      { ...rateLimit, requestsPerMinute: ADMIN_LOGINS_PER_MINUTE },
+      "admin-login",
+    ),
     async (c) => {
-      const client = rateLimitKey(clientIp(c, rateLimit.trustedProxyIpHeader));
-      const wait = lockout.secondsLocked(client);
-      if (wait > 0) {
+      const lockoutKey = `login-failure:${rateLimitKey(clientIp(c, rateLimit.trustedProxyIpHeader))}`;
+      // Every attempt counts as a failure at once, in one statement, so parallel
+      // guesses cannot all pass the lockout; a correct password clears the count.
+      const attempt = clock();
+      const failures = await countRateLimitHit(db, lockoutKey, LOCKOUT.windowMs, attempt);
+      if (failures.count > LOCKOUT.maxFailures) {
+        const wait = Math.max(1, Math.ceil((failures.windowEndsAt - attempt) / 1000));
         c.header("Retry-After", String(wait));
         return apiErrorResponse(c, 429, "rate-limited");
       }
-      // Every attempt counts at once, before any await, so parallel guesses cannot
-      // all pass the lockout; a correct password clears the count.
-      lockout.recordFailure(client);
       // JSON only: a cross-site form cannot send it without a CORS preflight.
       const isJson = c.req.header("content-type")?.split(";")[0]?.trim() === "application/json";
       const body = adminLoginRequestSchema.safeParse(
@@ -125,7 +136,7 @@ export function createAdminRoutes(
         console.warn("Admin login failed");
         return apiErrorResponse(c, 401, "unauthorized");
       }
-      lockout.clear(client);
+      await clearRateLimit(db, lockoutKey);
 
       const now = new Date(clock());
       await deleteEndedAdminSessions(db, now, ADMIN_SESSION_LIMITS);

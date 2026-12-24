@@ -839,3 +839,19 @@ export const adminAudit = pgTable(
   },
   (t) => [index("admin_audit_at_idx").on(t.at.desc())],
 );
+
+// ---------------------------------------------------------------- Operations
+
+/**
+ * Rate-limit counters shared by every server instance (ADR-0055): the public
+ * API's per-IP limit, the Admin login lockout and the Sync now limits. One row
+ * per key and fixed window. The migration makes it UNLOGGED: losing the counts
+ * on a database crash is acceptable, and skipping the WAL keeps each hit cheap.
+ */
+export const rateLimits = pgTable("rate_limits", {
+  /** What is counted, e.g. `api:203.0.113.7` or `sync-now-source:nvd`. Never stored past its window. */
+  key: text("key").primaryKey(),
+  /** When the current window ends, in epoch milliseconds. */
+  windowEndsAt: bigint("window_ends_at", { mode: "number" }).notNull(),
+  count: integer("count").notNull(),
+});

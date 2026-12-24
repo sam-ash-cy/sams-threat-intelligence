@@ -162,6 +162,20 @@
       "when": 1798129296785,
       "tag": "0022_threat_assessments_and_links",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798130299694,
+      "tag": "0023_shared_rate_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798130826288,
+      "tag": "0024_rate_limits_unlogged",
+      "breakpoints": true
     }
   ]
 }

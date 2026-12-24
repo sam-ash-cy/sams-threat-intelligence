@@ -75,6 +75,7 @@ describe.skipIf(serverUrl === undefined || serverUrl === "")("Postgres server vi
         sql`SELECT DISTINCT jsonb_typeof(data) AS t FROM identifiers`,
       );
       expect(types as unknown).toEqual([{ t: "object" }]);
+      expect((await handle.db.execute(sql`SHOW jit`)) as unknown).toEqual([{ jit: "off" }]);
     } finally {
       await handle.close();
     }
