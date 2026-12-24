@@ -236,6 +236,7 @@ packages/
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
+    src/catalog/load-catalog-domain-files.db.test.ts  every file in catalog/ loads, with no duplicates (ADR-0061)
     src/catalog/read-catalog-from-db.ts   reads the whole Catalog back from the database, and whether it is empty
     src/catalog/find-catalog-gaps.ts      recent CVEs from known Vendors that matched none of their Products (`catalog:gaps`)
     src/catalog/format-catalog-yaml.ts    writes a Catalog as catalog YAML, for `catalog:export`
@@ -292,6 +293,9 @@ packages/
 
 catalog/starter.yaml              the starting Vendors, Categories and Products, seeded into a new database
 catalog/taxonomy.yaml             the navigation tree: 29 sections and the requested groups (ADR-0040)
+catalog/vendors.yaml              the Vendors of the domain files (ADR-0061)
+catalog/languages-and-runtimes.yaml, operating-systems.yaml, databases-and-data.yaml,
+  web-servers-and-proxies.yaml, browsers-and-desktop.yaml   the Products by domain, loaded with `catalog:load`
 scripts/merge-coverage.ts         combines test coverage from CI shards and checks the minimum
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds

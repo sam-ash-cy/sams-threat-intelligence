@@ -10,6 +10,26 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `taxonomy.yaml` is the navigation tree of ADR-0040: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; the server's start-up seed loads only `starter.yaml`; it also gives the starter Categories a parent.
 - `starter.yaml` is the small set used for testing. The server seeds it only into an empty database (`--if-empty`), so a restart never overwrites the Catalog.
 
+## Domain files (ADR-0061)
+
+`vendors.yaml` holds the Vendors. The domain files hold the Products, each with at least one exact or name Identifier:
+
+- `languages-and-runtimes.yaml`
+- `operating-systems.yaml`
+- `databases-and-data.yaml`
+- `web-servers-and-proxies.yaml`
+- `browsers-and-desktop.yaml`
+
+A file refers to Categories and Vendors that earlier files create, so load them in this order (safe to repeat):
+
+```sh
+for f in taxonomy starter vendors languages-and-runtimes operating-systems databases-and-data web-servers-and-proxies browsers-and-desktop; do
+  bun run catalog:load "catalog/$f.yaml" || break
+done
+```
+
+`load-catalog-domain-files.db.test.ts` checks every `.yaml` file here; a new domain file needs no change to it.
+
 ## Identifier kinds (ADR-0005)
 
 - `package: { ecosystem, name }`: exact. OSV, GitHub Advisories, Packagist.
