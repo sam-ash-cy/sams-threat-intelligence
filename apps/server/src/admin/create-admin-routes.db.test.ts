@@ -121,7 +121,11 @@ test("the session answers with its CSRF token; logout needs that token", async (
   expect(noToken.status).toBe(403);
   const badToken = await app.request("/api/admin/logout", {
     method: "POST",
-    headers: { cookie, "x-csrf-token": `${csrfToken.slice(0, -1)}A` },
+    // Another last character: the token itself may end in "A".
+    headers: {
+      cookie,
+      "x-csrf-token": `${csrfToken.slice(0, -1)}${csrfToken.endsWith("A") ? "B" : "A"}`,
+    },
   });
   expect(badToken.status).toBe(403);
 
