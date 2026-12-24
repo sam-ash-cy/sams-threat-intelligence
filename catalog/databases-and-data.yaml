@@ -220,6 +220,7 @@ products:
     description: "A data warehouse on Hadoop."
     website: https://hive.apache.org
     identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.hive:hive-jdbc" }
       - cpe: "cpe:2.3:a:apache:hive"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Hive" }
       - github-repo: apache/hive
@@ -231,6 +232,7 @@ products:
     description: "A distributed event streaming platform."
     website: https://kafka.apache.org
     identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.kafka:kafka-clients" }
       - cpe: "cpe:2.3:a:apache:kafka"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Kafka" }
       - github-repo: apache/kafka
@@ -242,6 +244,7 @@ products:
     description: "A message broker."
     website: https://activemq.apache.org
     identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.activemq:activemq-client" }
       - cpe: "cpe:2.3:a:apache:activemq"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache ActiveMQ" }
       - github-repo: apache/activemq
@@ -253,6 +256,7 @@ products:
     description: "A search server built on Lucene."
     website: https://solr.apache.org
     identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.solr:solr-solrj" }
       - cpe: "cpe:2.3:a:apache:solr"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Solr" }
       - github-repo: apache/solr

@@ -2,9 +2,9 @@
 # ADR-0061. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "Web & application frameworks"
-    parents: [{ name: "Software Intelligence & Applications", position: 5 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 20 }]
   - name: "Widely used libraries"
-    parents: [{ name: "Software Intelligence & Applications", position: 6 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 21 }]
 
 products:
   - name: "React"
@@ -749,6 +749,16 @@ products:
       - github-repo: spring-projects/spring-framework
       - cpe: "cpe:2.3:a:vmware:spring_framework"
       - cpe: "cpe:2.3:a:pivotal_software:spring_framework"
+      - package: { ecosystem: Maven, name: "org.springframework:spring-jdbc" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-tx" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-orm" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-aop" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-test" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-context-support" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-jms" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-messaging" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-websocket" }
+      - package: { ecosystem: Maven, name: "org.springframework:spring-oxm" }
       - cve-name: { vendor: "vmware", product: "spring_framework" }
       - cve-name: { vendor: "pivotal_software", product: "spring_framework" }
     feeds:
@@ -762,11 +772,13 @@ products:
     website: https://spring.io/projects/spring-boot
     identifiers:
       - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot" }
-      - package:
-          { ecosystem: Maven, name: "org.springframework.boot:spring-boot-actuator-autoconfigure" }
+      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-actuator-autoconfigure" }
       - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-autoconfigure" }
       - github-repo: spring-projects/spring-boot
       - cpe: "cpe:2.3:a:vmware:spring_boot"
+      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-web" }
+      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-data-redis" }
+      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-tomcat" }
 
   - name: "Spring Security"
     slug: spring-security
@@ -780,6 +792,8 @@ products:
       - github-repo: spring-projects/spring-security
       - cpe: "cpe:2.3:a:vmware:spring_security"
       - cpe: "cpe:2.3:a:pivotal_software:spring_security"
+      - package: { ecosystem: Maven, name: "org.springframework.security:spring-security-config" }
+      - package: { ecosystem: Maven, name: "org.springframework.security:spring-security-crypto" }
       - cve-name: { vendor: "vmware", product: "spring_security" }
       - cve-name: { vendor: "pivotal_software", product: "spring_security" }
 
@@ -952,6 +966,8 @@ products:
       - package: { ecosystem: NuGet, name: "BouncyCastle.Cryptography" }
       - github-repo: bcgit/bc-java
       - cpe: "cpe:2.3:a:bouncycastle:bc-java"
+      - package: { ecosystem: NuGet, name: "Portable.BouncyCastle" }
+      - package: { ecosystem: NuGet, name: "BouncyCastle.NetCore" }
       - cve-name: { vendor: "bouncycastle", product: "bc-java" }
       - cve-name: { vendor: "Legion of the Bouncy Castle", product: "Bouncy Castle" }
 
@@ -1253,6 +1269,13 @@ products:
       - github-repo: rails/rails
       - cpe: "cpe:2.3:a:rubyonrails:rails"
       - cpe: "cpe:2.3:a:rubyonrails:ruby_on_rails"
+      - package: { ecosystem: RubyGems, name: "actionmailer" }
+      - package: { ecosystem: RubyGems, name: "actioncable" }
+      - package: { ecosystem: RubyGems, name: "activejob" }
+      - package: { ecosystem: RubyGems, name: "actiontext" }
+      - package: { ecosystem: RubyGems, name: "actionmailbox" }
+      - package: { ecosystem: RubyGems, name: "activemodel" }
+      - package: { ecosystem: RubyGems, name: "railties" }
       - cve-name: { vendor: "rubyonrails", product: "ruby_on_rails" }
       - cve-name: { vendor: "rubyonrails", product: "rails" }
       - cve-name: { vendor: "rails", product: "rails" }
@@ -1342,6 +1365,34 @@ products:
       - github-repo: symfony/symfony
       - cpe: "cpe:2.3:a:sensiolabs:symfony"
       - cpe: "cpe:2.3:a:symfony:symfony"
+      - package: { ecosystem: Packagist, name: "symfony/console" }
+      - package: { ecosystem: Packagist, name: "symfony/finder" }
+      - package: { ecosystem: Packagist, name: "symfony/event-dispatcher" }
+      - package: { ecosystem: Packagist, name: "symfony/process" }
+      - package: { ecosystem: Packagist, name: "symfony/var-dumper" }
+      - package: { ecosystem: Packagist, name: "symfony/translation" }
+      - package: { ecosystem: Packagist, name: "symfony/routing" }
+      - package: { ecosystem: Packagist, name: "symfony/yaml" }
+      - package: { ecosystem: Packagist, name: "symfony/string" }
+      - package: { ecosystem: Packagist, name: "symfony/mime" }
+      - package: { ecosystem: Packagist, name: "symfony/error-handler" }
+      - package: { ecosystem: Packagist, name: "symfony/filesystem" }
+      - package: { ecosystem: Packagist, name: "symfony/config" }
+      - package: { ecosystem: Packagist, name: "symfony/mailer" }
+      - package: { ecosystem: Packagist, name: "symfony/dependency-injection" }
+      - package: { ecosystem: Packagist, name: "symfony/var-exporter" }
+      - package: { ecosystem: Packagist, name: "symfony/dom-crawler" }
+      - package: { ecosystem: Packagist, name: "symfony/cache" }
+      - package: { ecosystem: Packagist, name: "symfony/http-client" }
+      - package: { ecosystem: Packagist, name: "symfony/serializer" }
+      - package: { ecosystem: Packagist, name: "symfony/security-core" }
+      - package: { ecosystem: Packagist, name: "symfony/security-bundle" }
+      - package: { ecosystem: Packagist, name: "symfony/framework-bundle" }
+      - package: { ecosystem: Packagist, name: "symfony/form" }
+      - package: { ecosystem: Packagist, name: "symfony/validator" }
+      - package: { ecosystem: Packagist, name: "symfony/twig-bridge" }
+      - package: { ecosystem: Packagist, name: "symfony/html-sanitizer" }
+      - package: { ecosystem: Packagist, name: "symfony/runtime" }
       - cve-name: { vendor: "sensiolabs", product: "symfony" }
       - cve-name: { vendor: "symfony", product: "symfony" }
 
@@ -1614,6 +1665,7 @@ products:
       - package: { ecosystem: Go, name: "github.com/labstack/echo" }
       - github-repo: labstack/echo
       - cpe: "cpe:2.3:a:labstack:echo"
+      - package: { ecosystem: Go, name: "github.com/labstack/echo/v5" }
       - cve-name: { vendor: "labstack", product: "echo" }
 
   - name: "Fiber"
@@ -1627,6 +1679,7 @@ products:
       - package: { ecosystem: Go, name: "github.com/gofiber/fiber/v3" }
       - github-repo: gofiber/fiber
       - cpe: "cpe:2.3:a:gofiber:fiber"
+      - package: { ecosystem: Go, name: "github.com/gofiber/fiber" }
       - cve-name: { vendor: "gofiber", product: "fiber" }
 
   - name: "Beego"
@@ -1639,6 +1692,7 @@ products:
       - package: { ecosystem: Go, name: "github.com/astaxie/beego" }
       - github-repo: beego/beego
       - cpe: "cpe:2.3:a:beego:beego"
+      - package: { ecosystem: Go, name: "github.com/beego/beego" }
       - cve-name: { vendor: "beego", product: "beego" }
 
   - name: "chi"
@@ -1649,6 +1703,10 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/go-chi/chi/v5" }
       - github-repo: go-chi/chi
+      - package: { ecosystem: Go, name: "github.com/go-chi/chi" }
+      - package: { ecosystem: Go, name: "github.com/go-chi/chi/v2" }
+      - package: { ecosystem: Go, name: "github.com/go-chi/chi/v3" }
+      - package: { ecosystem: Go, name: "github.com/go-chi/chi/v4" }
 
   - name: "GORM"
     slug: gorm

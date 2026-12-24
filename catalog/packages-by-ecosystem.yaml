@@ -3,21 +3,21 @@
 # ADR-0061. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "npm packages"
-    parents: [{ name: "Software Intelligence & Applications", position: 7 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 22 }]
   - name: "Python packages"
-    parents: [{ name: "Software Intelligence & Applications", position: 8 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 23 }]
   - name: "Java packages"
-    parents: [{ name: "Software Intelligence & Applications", position: 9 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 24 }]
   - name: "PHP packages"
-    parents: [{ name: "Software Intelligence & Applications", position: 10 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 25 }]
   - name: "Rust crates"
-    parents: [{ name: "Software Intelligence & Applications", position: 11 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 26 }]
   - name: "Go modules"
-    parents: [{ name: "Software Intelligence & Applications", position: 12 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 27 }]
   - name: ".NET packages"
-    parents: [{ name: "Software Intelligence & Applications", position: 13 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 28 }]
   - name: "Ruby gems"
-    parents: [{ name: "Software Intelligence & Applications", position: 14 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 29 }]
 
 products:
   - name: "semver (npm)"
@@ -2428,15 +2428,6 @@ products:
     identifiers:
       - package: { ecosystem: Maven, name: "junit:junit" }
 
-  - name: "spring-boot-starter-web (Maven)"
-    slug: maven-spring-boot-starter-web
-    vendor: broadcom
-    categories: [Java packages]
-    description: "Maven package: Spring Boot web applications."
-    website: https://central.sonatype.com/artifact/org.springframework.boot/spring-boot-starter-web
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-web" }
-
   - name: "lombok (Maven)"
     slug: maven-lombok
     categories: [Java packages]
@@ -2445,14 +2436,6 @@ products:
     identifiers:
       - package: { ecosystem: Maven, name: "org.projectlombok:lombok" }
       - github-repo: projectlombok/lombok
-
-  - name: "mysql-connector-java (Maven)"
-    slug: maven-mysql-connector-java
-    categories: [Java packages]
-    description: "Maven package: the MySQL JDBC driver."
-    website: https://central.sonatype.com/artifact/mysql/mysql-connector-java
-    identifiers:
-      - package: { ecosystem: Maven, name: "mysql:mysql-connector-java" }
 
   - name: "h2 (Maven)"
     slug: maven-h2
@@ -2497,6 +2480,7 @@ products:
     identifiers:
       - package: { ecosystem: Maven, name: "com.mysql:mysql-connector-j" }
       - github-repo: mysql/mysql-connector-j
+      - package: { ecosystem: Maven, name: "mysql:mysql-connector-java" }
 
   - name: "slf4j-api (Maven)"
     slug: maven-slf4j-api
@@ -2565,23 +2549,6 @@ products:
       - package: { ecosystem: Maven, name: "com.github.bumptech.glide:glide" }
       - github-repo: bumptech/glide
 
-  - name: "spring-jdbc (Maven)"
-    slug: maven-spring-jdbc
-    vendor: broadcom
-    categories: [Java packages]
-    description: "Maven package: Spring database access."
-    website: https://central.sonatype.com/artifact/org.springframework/spring-jdbc
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework:spring-jdbc" }
-
-  - name: "httpclient (Maven)"
-    slug: maven-httpclient
-    categories: [Java packages]
-    description: "Maven package: an HTTP client."
-    website: https://central.sonatype.com/artifact/org.apache.httpcomponents/httpclient
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.apache.httpcomponents:httpclient" }
-
   - name: "httpclient5 (Maven)"
     slug: maven-httpclient5
     categories: [Java packages]
@@ -2589,6 +2556,7 @@ products:
     website: https://central.sonatype.com/artifact/org.apache.httpcomponents.client5/httpclient5
     identifiers:
       - package: { ecosystem: Maven, name: "org.apache.httpcomponents.client5:httpclient5" }
+      - package: { ecosystem: Maven, name: "org.apache.httpcomponents:httpclient" }
 
   - name: "httpcore5 (Maven)"
     slug: maven-httpcore5
@@ -2606,13 +2574,6 @@ products:
     identifiers:
       - package: { ecosystem: Maven, name: "io.jsonwebtoken:jjwt" }
       - github-repo: jwtk/jjwt
-
-  - name: "jjwt-impl (Maven)"
-    slug: maven-jjwt-impl
-    categories: [Java packages]
-    description: "Maven package: JSON Web Tokens."
-    website: https://central.sonatype.com/artifact/io.jsonwebtoken/jjwt-impl
-    identifiers:
       - package: { ecosystem: Maven, name: "io.jsonwebtoken:jjwt-impl" }
 
   - name: "springdoc-openapi-starter-webmvc-ui (Maven)"
@@ -2657,25 +2618,6 @@ products:
     identifiers:
       - package: { ecosystem: Maven, name: "io.springfox:springfox-swagger-ui" }
 
-  - name: "spring-boot-starter-data-redis (Maven)"
-    slug: maven-spring-boot-starter-data-redis
-    vendor: broadcom
-    categories: [Java packages]
-    description: "Maven package: Redis in Spring Boot."
-    website: https://central.sonatype.com/artifact/org.springframework.boot/spring-boot-starter-data-redis
-    identifiers:
-      - package:
-          { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-data-redis" }
-
-  - name: "spring-boot-starter-tomcat (Maven)"
-    slug: maven-spring-boot-starter-tomcat
-    vendor: broadcom
-    categories: [Java packages]
-    description: "Maven package: embedded Tomcat for Spring Boot."
-    website: https://central.sonatype.com/artifact/org.springframework.boot/spring-boot-starter-tomcat
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework.boot:spring-boot-starter-tomcat" }
-
   - name: "commons-lang (Maven)"
     slug: maven-commons-lang
     categories: [Java packages]
@@ -2691,17 +2633,7 @@ products:
     description: "Maven package: declarative HTTP clients."
     website: https://central.sonatype.com/artifact/org.springframework.cloud/spring-cloud-starter-openfeign
     identifiers:
-      - package:
-          { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-starter-openfeign" }
-
-  - name: "spring-security-config (Maven)"
-    slug: maven-spring-security-config
-    vendor: broadcom
-    categories: [Java packages]
-    description: "Maven package: Spring Security configuration."
-    website: https://central.sonatype.com/artifact/org.springframework.security/spring-security-config
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.springframework.security:spring-security-config" }
+      - package: { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-starter-openfeign" }
 
   - name: "druid (Maven)"
     slug: maven-druid
@@ -2780,8 +2712,7 @@ products:
     description: "Maven package: an API gateway starter."
     website: https://central.sonatype.com/artifact/org.springframework.cloud/spring-cloud-starter-gateway
     identifiers:
-      - package:
-          { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-starter-gateway" }
+      - package: { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-starter-gateway" }
 
   - name: "mariadb-java-client (Maven)"
     slug: maven-mariadb-java-client
@@ -2831,8 +2762,7 @@ products:
     description: "Maven package: functions on Spring."
     website: https://central.sonatype.com/artifact/org.springframework.cloud/spring-cloud-function-context
     identifiers:
-      - package:
-          { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-function-context" }
+      - package: { ecosystem: Maven, name: "org.springframework.cloud:spring-cloud-function-context" }
 
   - name: "spring-data-commons (Maven)"
     slug: maven-spring-data-commons
@@ -2872,8 +2802,7 @@ products:
     description: "Maven package: integration patterns."
     website: https://central.sonatype.com/artifact/org.springframework.integration/spring-integration-core
     identifiers:
-      - package:
-          { ecosystem: Maven, name: "org.springframework.integration:spring-integration-core" }
+      - package: { ecosystem: Maven, name: "org.springframework.integration:spring-integration-core" }
 
   - name: "spring-ldap-core (Maven)"
     slug: maven-spring-ldap-core
@@ -2889,8 +2818,7 @@ products:
     description: "Maven package: legacy OAuth 2 support."
     website: https://central.sonatype.com/artifact/org.springframework.security.oauth/spring-security-oauth2
     identifiers:
-      - package:
-          { ecosystem: Maven, name: "org.springframework.security.oauth:spring-security-oauth2" }
+      - package: { ecosystem: Maven, name: "org.springframework.security.oauth:spring-security-oauth2" }
 
   - name: "spring-ws-core (Maven)"
     slug: maven-spring-ws-core
@@ -2995,6 +2923,7 @@ products:
     website: https://central.sonatype.com/artifact/org.dom4j/dom4j
     identifiers:
       - package: { ecosystem: Maven, name: "org.dom4j:dom4j" }
+      - package: { ecosystem: Maven, name: "dom4j:dom4j" }
 
   - name: "jdom2 (Maven)"
     slug: maven-jdom2
@@ -3028,22 +2957,6 @@ products:
     identifiers:
       - package: { ecosystem: Maven, name: "com.sun.mail:jakarta.mail" }
 
-  - name: "jetty-http (Maven)"
-    slug: maven-jetty-http
-    categories: [Java packages]
-    description: "Maven package: Jetty HTTP handling."
-    website: https://central.sonatype.com/artifact/org.eclipse.jetty/jetty-http
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.eclipse.jetty:jetty-http" }
-
-  - name: "jetty-webapp (Maven)"
-    slug: maven-jetty-webapp
-    categories: [Java packages]
-    description: "Maven package: Jetty web applications."
-    website: https://central.sonatype.com/artifact/org.eclipse.jetty/jetty-webapp
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.eclipse.jetty:jetty-webapp" }
-
   - name: "jersey-common (Maven)"
     slug: maven-jersey-common
     categories: [Java packages]
@@ -3059,14 +2972,6 @@ products:
     website: https://central.sonatype.com/artifact/org.jboss.resteasy/resteasy-core
     identifiers:
       - package: { ecosystem: Maven, name: "org.jboss.resteasy:resteasy-core" }
-
-  - name: "kafka-clients (Maven)"
-    slug: maven-kafka-clients
-    categories: [Java packages]
-    description: "Maven package: the Kafka client."
-    website: https://central.sonatype.com/artifact/org.apache.kafka/kafka-clients
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.apache.kafka:kafka-clients" }
 
   - name: "mina-core (Maven)"
     slug: maven-mina-core
@@ -3108,14 +3013,6 @@ products:
     identifiers:
       - package: { ecosystem: Maven, name: "org.apache.ignite:ignite-core" }
 
-  - name: "activemq-client (Maven)"
-    slug: maven-activemq-client
-    categories: [Java packages]
-    description: "Maven package: the ActiveMQ client."
-    website: https://central.sonatype.com/artifact/org.apache.activemq/activemq-client
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.apache.activemq:activemq-client" }
-
   - name: "pulsar-client (Maven)"
     slug: maven-pulsar-client
     categories: [Java packages]
@@ -3138,11 +3035,7 @@ products:
     description: "Maven package: an Elasticsearch client."
     website: https://central.sonatype.com/artifact/org.elasticsearch.client/elasticsearch-rest-high-level-client
     identifiers:
-      - package:
-          {
-            ecosystem: Maven,
-            name: "org.elasticsearch.client:elasticsearch-rest-high-level-client",
-          }
+      - package: { ecosystem: Maven, name: "org.elasticsearch.client:elasticsearch-rest-high-level-client" }
 
   - name: "lucene-core (Maven)"
     slug: maven-lucene-core
@@ -3152,14 +3045,6 @@ products:
     identifiers:
       - package: { ecosystem: Maven, name: "org.apache.lucene:lucene-core" }
 
-  - name: "solr-solrj (Maven)"
-    slug: maven-solr-solrj
-    categories: [Java packages]
-    description: "Maven package: the Solr client."
-    website: https://central.sonatype.com/artifact/org.apache.solr/solr-solrj
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.apache.solr:solr-solrj" }
-
   - name: "mongodb-driver-sync (Maven)"
     slug: maven-mongodb-driver-sync
     categories: [Java packages]
@@ -3167,14 +3052,6 @@ products:
     website: https://central.sonatype.com/artifact/org.mongodb/mongodb-driver-sync
     identifiers:
       - package: { ecosystem: Maven, name: "org.mongodb:mongodb-driver-sync" }
-
-  - name: "hive-jdbc (Maven)"
-    slug: maven-hive-jdbc
-    categories: [Java packages]
-    description: "Maven package: the Hive JDBC driver."
-    website: https://central.sonatype.com/artifact/org.apache.hive/hive-jdbc
-    identifiers:
-      - package: { ecosystem: Maven, name: "org.apache.hive:hive-jdbc" }
 
   - name: "mssql-jdbc (Maven)"
     slug: maven-mssql-jdbc
@@ -3296,8 +3173,9 @@ products:
     slug: maven-groovy
     categories: [Java packages]
     description: "Maven package: the Groovy language."
-    website: https://central.sonatype.com/artifact/org.codehaus.groovy/groovy
+    website: https://central.sonatype.com/artifact/org.apache.groovy/groovy
     identifiers:
+      - package: { ecosystem: Maven, name: "org.apache.groovy:groovy" }
       - package: { ecosystem: Maven, name: "org.codehaus.groovy:groovy" }
 
   - name: "scala-library (Maven)"
@@ -3386,11 +3264,7 @@ products:
     description: "Maven package: HTML sanitising."
     website: https://central.sonatype.com/artifact/com.googlecode.owasp-java-html-sanitizer/owasp-java-html-sanitizer
     identifiers:
-      - package:
-          {
-            ecosystem: Maven,
-            name: "com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer",
-          }
+      - package: { ecosystem: Maven, name: "com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer" }
 
   - name: "esapi (Maven)"
     slug: maven-esapi
@@ -3457,46 +3331,6 @@ products:
       - package: { ecosystem: Packagist, name: "psr/log" }
       - github-repo: php-fig/log
 
-  - name: "symfony/console (Packagist)"
-    slug: packagist-symfony-console
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: command-line applications."
-    website: https://packagist.org/packages/symfony/console
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/console" }
-      - github-repo: symfony/console
-
-  - name: "symfony/finder (Packagist)"
-    slug: packagist-symfony-finder
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: finding files."
-    website: https://packagist.org/packages/symfony/finder
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/finder" }
-      - github-repo: symfony/finder
-
-  - name: "symfony/event-dispatcher (Packagist)"
-    slug: packagist-symfony-event-dispatcher
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: event handling."
-    website: https://packagist.org/packages/symfony/event-dispatcher
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/event-dispatcher" }
-      - github-repo: symfony/event-dispatcher
-
-  - name: "symfony/process (Packagist)"
-    slug: packagist-symfony-process
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: running processes."
-    website: https://packagist.org/packages/symfony/process
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/process" }
-      - github-repo: symfony/process
-
   - name: "monolog/monolog (Packagist)"
     slug: packagist-monolog-monolog
     categories: [PHP packages]
@@ -3515,56 +3349,6 @@ products:
       - package: { ecosystem: Packagist, name: "nikic/php-parser" }
       - github-repo: nikic/PHP-Parser
 
-  - name: "symfony/var-dumper (Packagist)"
-    slug: packagist-symfony-var-dumper
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: variable dumping."
-    website: https://packagist.org/packages/symfony/var-dumper
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/var-dumper" }
-      - github-repo: symfony/var-dumper
-
-  - name: "symfony/translation (Packagist)"
-    slug: packagist-symfony-translation
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: translations."
-    website: https://packagist.org/packages/symfony/translation
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/translation" }
-      - github-repo: symfony/translation
-
-  - name: "symfony/routing (Packagist)"
-    slug: packagist-symfony-routing
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: URL routing."
-    website: https://packagist.org/packages/symfony/routing
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/routing" }
-      - github-repo: symfony/routing
-
-  - name: "symfony/yaml (Packagist)"
-    slug: packagist-symfony-yaml
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: YAML handling."
-    website: https://packagist.org/packages/symfony/yaml
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/yaml" }
-      - github-repo: symfony/yaml
-
-  - name: "symfony/string (Packagist)"
-    slug: packagist-symfony-string
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: string handling."
-    website: https://packagist.org/packages/symfony/string
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/string" }
-      - github-repo: symfony/string
-
   - name: "ramsey/uuid (Packagist)"
     slug: packagist-ramsey-uuid
     categories: [PHP packages]
@@ -3582,36 +3366,6 @@ products:
     identifiers:
       - package: { ecosystem: Packagist, name: "egulias/email-validator" }
       - github-repo: egulias/EmailValidator
-
-  - name: "symfony/mime (Packagist)"
-    slug: packagist-symfony-mime
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: MIME messages."
-    website: https://packagist.org/packages/symfony/mime
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/mime" }
-      - github-repo: symfony/mime
-
-  - name: "symfony/error-handler (Packagist)"
-    slug: packagist-symfony-error-handler
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: error handling."
-    website: https://packagist.org/packages/symfony/error-handler
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/error-handler" }
-      - github-repo: symfony/error-handler
-
-  - name: "symfony/filesystem (Packagist)"
-    slug: packagist-symfony-filesystem
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: file system calls."
-    website: https://packagist.org/packages/symfony/filesystem
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/filesystem" }
-      - github-repo: symfony/filesystem
 
   - name: "nesbot/carbon (Packagist)"
     slug: packagist-nesbot-carbon
@@ -3730,36 +3484,6 @@ products:
       - package: { ecosystem: Packagist, name: "nette/utils" }
       - github-repo: nette/utils
 
-  - name: "symfony/config (Packagist)"
-    slug: packagist-symfony-config
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: configuration loading."
-    website: https://packagist.org/packages/symfony/config
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/config" }
-      - github-repo: symfony/config
-
-  - name: "symfony/mailer (Packagist)"
-    slug: packagist-symfony-mailer
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: sending email."
-    website: https://packagist.org/packages/symfony/mailer
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/mailer" }
-      - github-repo: symfony/mailer
-
-  - name: "symfony/dependency-injection (Packagist)"
-    slug: packagist-symfony-dependency-injection
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: a service container."
-    website: https://packagist.org/packages/symfony/dependency-injection
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/dependency-injection" }
-      - github-repo: symfony/dependency-injection
-
   - name: "filp/whoops (Packagist)"
     slug: packagist-filp-whoops
     categories: [PHP packages]
@@ -3769,16 +3493,6 @@ products:
       - package: { ecosystem: Packagist, name: "filp/whoops" }
       - github-repo: filp/whoops
 
-  - name: "symfony/var-exporter (Packagist)"
-    slug: packagist-symfony-var-exporter
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: exporting variables."
-    website: https://packagist.org/packages/symfony/var-exporter
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/var-exporter" }
-      - github-repo: symfony/var-exporter
-
   - name: "fakerphp/faker (Packagist)"
     slug: packagist-fakerphp-faker
     categories: [PHP packages]
@@ -3786,16 +3500,6 @@ products:
     website: https://packagist.org/packages/fakerphp/faker
     identifiers:
       - package: { ecosystem: Packagist, name: "fakerphp/faker" }
-
-  - name: "symfony/dom-crawler (Packagist)"
-    slug: packagist-symfony-dom-crawler
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: HTML and XML traversal."
-    website: https://packagist.org/packages/symfony/dom-crawler
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/dom-crawler" }
-      - github-repo: symfony/dom-crawler
 
   - name: "swiftmailer/swiftmailer (Packagist)"
     slug: packagist-swiftmailer-swiftmailer
@@ -3805,26 +3509,6 @@ products:
     identifiers:
       - package: { ecosystem: Packagist, name: "swiftmailer/swiftmailer" }
       - github-repo: swiftmailer/swiftmailer
-
-  - name: "symfony/cache (Packagist)"
-    slug: packagist-symfony-cache
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: caching."
-    website: https://packagist.org/packages/symfony/cache
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/cache" }
-      - github-repo: symfony/cache
-
-  - name: "symfony/http-client (Packagist)"
-    slug: packagist-symfony-http-client
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: an HTTP client."
-    website: https://packagist.org/packages/symfony/http-client
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/http-client" }
-      - github-repo: symfony/http-client
 
   - name: "ezyang/htmlpurifier (Packagist)"
     slug: packagist-ezyang-htmlpurifier
@@ -3852,92 +3536,6 @@ products:
     identifiers:
       - package: { ecosystem: Packagist, name: "lcobucci/jwt" }
       - github-repo: lcobucci/jwt
-
-  - name: "symfony/serializer (Packagist)"
-    slug: packagist-symfony-serializer
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: serialisation."
-    website: https://packagist.org/packages/symfony/serializer
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/serializer" }
-      - github-repo: symfony/serializer
-
-  - name: "symfony/security-core (Packagist)"
-    slug: packagist-symfony-security-core
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: authorisation."
-    website: https://packagist.org/packages/symfony/security-core
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/security-core" }
-      - github-repo: symfony/security-core
-
-  - name: "symfony/security-bundle (Packagist)"
-    slug: packagist-symfony-security-bundle
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: security integration for Symfony."
-    website: https://packagist.org/packages/symfony/security-bundle
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/security-bundle" }
-      - github-repo: symfony/security-bundle
-
-  - name: "symfony/framework-bundle (Packagist)"
-    slug: packagist-symfony-framework-bundle
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: the Symfony framework bundle."
-    website: https://packagist.org/packages/symfony/framework-bundle
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/framework-bundle" }
-      - github-repo: symfony/framework-bundle
-
-  - name: "symfony/form (Packagist)"
-    slug: packagist-symfony-form
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: form handling."
-    website: https://packagist.org/packages/symfony/form
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/form" }
-      - github-repo: symfony/form
-
-  - name: "symfony/validator (Packagist)"
-    slug: packagist-symfony-validator
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: validation."
-    website: https://packagist.org/packages/symfony/validator
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/validator" }
-      - github-repo: symfony/validator
-
-  - name: "symfony/twig-bridge (Packagist)"
-    slug: packagist-symfony-twig-bridge
-    vendor: symfony-team
-    categories: [PHP packages]
-    description: "Packagist package: Twig integration."
-    website: https://packagist.org/packages/symfony/twig-bridge
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/twig-bridge" }
-      - github-repo: symfony/twig-bridge
-
-  - name: "symfony/html-sanitizer (Packagist)"
-    slug: packagist-symfony-html-sanitizer
-    categories: [PHP packages]
-    description: "Packagist package: HTML sanitising."
-    website: https://packagist.org/packages/symfony/html-sanitizer
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/html-sanitizer" }
-
-  - name: "symfony/runtime (Packagist)"
-    slug: packagist-symfony-runtime
-    categories: [PHP packages]
-    description: "Packagist package: application bootstrapping."
-    website: https://packagist.org/packages/symfony/runtime
-    identifiers:
-      - package: { ecosystem: Packagist, name: "symfony/runtime" }
 
   - name: "doctrine/orm (Packagist)"
     slug: packagist-doctrine-orm
@@ -4291,22 +3889,6 @@ products:
     website: https://packagist.org/packages/topthink/think-orm
     identifiers:
       - package: { ecosystem: Packagist, name: "topthink/think-orm" }
-
-  - name: "illuminate/database (Packagist)"
-    slug: packagist-illuminate-database
-    categories: [PHP packages]
-    description: "Packagist package: the Laravel database component."
-    website: https://packagist.org/packages/illuminate/database
-    identifiers:
-      - package: { ecosystem: Packagist, name: "illuminate/database" }
-
-  - name: "illuminate/auth (Packagist)"
-    slug: packagist-illuminate-auth
-    categories: [PHP packages]
-    description: "Packagist package: the Laravel authentication component."
-    website: https://packagist.org/packages/illuminate/auth
-    identifiers:
-      - package: { ecosystem: Packagist, name: "illuminate/auth" }
 
   - name: "unisharp/laravel-filemanager (Packagist)"
     slug: packagist-unisharp-laravel-filemanager
@@ -5529,13 +5111,6 @@ products:
     website: https://pkg.go.dev/gopkg.in/yaml.v3
     identifiers:
       - package: { ecosystem: Go, name: "gopkg.in/yaml.v3" }
-
-  - name: "gopkg.in/yaml.v2 (Go)"
-    slug: go-gopkg-in-yaml-v2
-    categories: [Go modules]
-    description: "Go package: YAML handling."
-    website: https://pkg.go.dev/gopkg.in/yaml.v2
-    identifiers:
       - package: { ecosystem: Go, name: "gopkg.in/yaml.v2" }
 
   - name: "github.com/golang/protobuf (Go)"
@@ -5593,6 +5168,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/yuin/goldmark" }
       - github-repo: yuin/goldmark
+      - package: { ecosystem: Go, name: "github.com/yuin/goldmark/v2" }
 
   - name: "github.com/sirupsen/logrus (Go)"
     slug: go-github-com-sirupsen-logrus
@@ -5638,6 +5214,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/russross/blackfriday/v2" }
       - github-repo: russross/blackfriday
+      - package: { ecosystem: Go, name: "github.com/russross/blackfriday" }
 
   - name: "github.com/spf13/cobra (Go)"
     slug: go-github-com-spf13-cobra
@@ -5666,6 +5243,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/hashicorp/golang-lru" }
       - github-repo: hashicorp/golang-lru
+      - package: { ecosystem: Go, name: "github.com/hashicorp/golang-lru/v2" }
 
   - name: "github.com/klauspost/compress (Go)"
     slug: go-github-com-klauspost-compress
@@ -5711,6 +5289,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/go-playground/validator/v10" }
       - github-repo: go-playground/validator
+      - package: { ecosystem: Go, name: "github.com/go-playground/validator" }
 
   - name: "github.com/lib/pq (Go)"
     slug: go-github-com-lib-pq
@@ -5739,6 +5318,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/hashicorp/hcl" }
       - github-repo: hashicorp/hcl
+      - package: { ecosystem: Go, name: "github.com/hashicorp/hcl/v2" }
 
   - name: "github.com/gorilla/mux (Go)"
     slug: go-github-com-gorilla-mux
@@ -5780,6 +5360,7 @@ products:
     website: https://pkg.go.dev/github.com/grpc-ecosystem/grpc-gateway/v2
     identifiers:
       - package: { ecosystem: Go, name: "github.com/grpc-ecosystem/grpc-gateway/v2" }
+      - package: { ecosystem: Go, name: "github.com/grpc-ecosystem/grpc-gateway" }
 
   - name: "github.com/pelletier/go-toml/v2 (Go)"
     slug: go-github-com-pelletier-go-toml-v2
@@ -5789,6 +5370,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/pelletier/go-toml/v2" }
       - github-repo: pelletier/go-toml
+      - package: { ecosystem: Go, name: "github.com/pelletier/go-toml" }
 
   - name: "github.com/julienschmidt/httprouter (Go)"
     slug: go-github-com-julienschmidt-httprouter
@@ -5825,14 +5407,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/dgrijalva/jwt-go" }
       - github-repo: dgrijalva/jwt-go
-
-  - name: "github.com/golang-jwt/jwt/v4 (Go)"
-    slug: go-github-com-golang-jwt-jwt-v4
-    categories: [Go modules]
-    description: "Go package: JSON Web Tokens."
-    website: https://pkg.go.dev/github.com/golang-jwt/jwt/v4
-    identifiers:
-      - package: { ecosystem: Go, name: "github.com/golang-jwt/jwt/v4" }
+      - package: { ecosystem: Go, name: "github.com/dgrijalva/jwt-go/v4" }
 
   - name: "github.com/golang-jwt/jwt/v5 (Go)"
     slug: go-github-com-golang-jwt-jwt-v5
@@ -5841,22 +5416,8 @@ products:
     website: https://pkg.go.dev/github.com/golang-jwt/jwt/v5
     identifiers:
       - package: { ecosystem: Go, name: "github.com/golang-jwt/jwt/v5" }
-
-  - name: "gopkg.in/square/go-jose.v2 (Go)"
-    slug: go-gopkg-in-square-go-jose-v2
-    categories: [Go modules]
-    description: "Go package: JOSE standards."
-    website: https://pkg.go.dev/gopkg.in/square/go-jose.v2
-    identifiers:
-      - package: { ecosystem: Go, name: "gopkg.in/square/go-jose.v2" }
-
-  - name: "github.com/go-jose/go-jose/v3 (Go)"
-    slug: go-github-com-go-jose-go-jose-v3
-    categories: [Go modules]
-    description: "Go package: JOSE standards."
-    website: https://pkg.go.dev/github.com/go-jose/go-jose/v3
-    identifiers:
-      - package: { ecosystem: Go, name: "github.com/go-jose/go-jose/v3" }
+      - package: { ecosystem: Go, name: "github.com/golang-jwt/jwt/v4" }
+      - package: { ecosystem: Go, name: "github.com/golang-jwt/jwt" }
 
   - name: "github.com/go-jose/go-jose/v4 (Go)"
     slug: go-github-com-go-jose-go-jose-v4
@@ -5865,6 +5426,9 @@ products:
     website: https://pkg.go.dev/github.com/go-jose/go-jose/v4
     identifiers:
       - package: { ecosystem: Go, name: "github.com/go-jose/go-jose/v4" }
+      - package: { ecosystem: Go, name: "github.com/go-jose/go-jose/v3" }
+      - package: { ecosystem: Go, name: "gopkg.in/square/go-jose.v2" }
+      - package: { ecosystem: Go, name: "github.com/go-jose/go-jose" }
 
   - name: "github.com/coreos/go-oidc (Go)"
     slug: go-github-com-coreos-go-oidc
@@ -5873,6 +5437,7 @@ products:
     website: https://pkg.go.dev/github.com/coreos/go-oidc
     identifiers:
       - package: { ecosystem: Go, name: "github.com/coreos/go-oidc" }
+      - package: { ecosystem: Go, name: "github.com/coreos/go-oidc/v3" }
 
   - name: "github.com/mattn/go-sqlite3 (Go)"
     slug: go-github-com-mattn-go-sqlite3
@@ -5891,6 +5456,8 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/jackc/pgx/v5" }
       - github-repo: jackc/pgx
+      - package: { ecosystem: Go, name: "github.com/jackc/pgx" }
+      - package: { ecosystem: Go, name: "github.com/jackc/pgx/v4" }
 
   - name: "github.com/jackc/pgproto3/v2 (Go)"
     slug: go-github-com-jackc-pgproto3-v2
@@ -5899,6 +5466,7 @@ products:
     website: https://pkg.go.dev/github.com/jackc/pgproto3/v2
     identifiers:
       - package: { ecosystem: Go, name: "github.com/jackc/pgproto3/v2" }
+      - package: { ecosystem: Go, name: "github.com/jackc/pgproto3" }
 
   - name: "github.com/redis/go-redis/v9 (Go)"
     slug: go-github-com-redis-go-redis-v9
@@ -5907,14 +5475,13 @@ products:
     website: https://pkg.go.dev/github.com/redis/go-redis/v9
     identifiers:
       - package: { ecosystem: Go, name: "github.com/redis/go-redis/v9" }
-
-  - name: "github.com/go-redis/redis (Go)"
-    slug: go-github-com-go-redis-redis
-    categories: [Go modules]
-    description: "Go package: a Redis client."
-    website: https://pkg.go.dev/github.com/go-redis/redis
-    identifiers:
       - package: { ecosystem: Go, name: "github.com/go-redis/redis" }
+      - package: { ecosystem: Go, name: "github.com/redis/go-redis" }
+      - package: { ecosystem: Go, name: "github.com/redis/go-redis/v7" }
+      - package: { ecosystem: Go, name: "github.com/redis/go-redis/v8" }
+      - package: { ecosystem: Go, name: "github.com/go-redis/redis/v7" }
+      - package: { ecosystem: Go, name: "github.com/go-redis/redis/v8" }
+      - package: { ecosystem: Go, name: "github.com/go-redis/redis/v9" }
 
   - name: "go.mongodb.org/mongo-driver (Go)"
     slug: go-go-mongodb-org-mongo-driver
@@ -5924,6 +5491,7 @@ products:
     website: https://pkg.go.dev/go.mongodb.org/mongo-driver
     identifiers:
       - package: { ecosystem: Go, name: "go.mongodb.org/mongo-driver" }
+      - package: { ecosystem: Go, name: "go.mongodb.org/mongo-driver/v2" }
 
   - name: "github.com/go-git/go-git/v5 (Go)"
     slug: go-github-com-go-git-go-git-v5
@@ -5932,6 +5500,9 @@ products:
     website: https://pkg.go.dev/github.com/go-git/go-git/v5
     identifiers:
       - package: { ecosystem: Go, name: "github.com/go-git/go-git/v5" }
+      - package: { ecosystem: Go, name: "github.com/go-git/go-git" }
+      - package: { ecosystem: Go, name: "github.com/go-git/go-git/v4" }
+      - package: { ecosystem: Go, name: "github.com/go-git/go-git/v6" }
 
   - name: "github.com/go-resty/resty/v2 (Go)"
     slug: go-github-com-go-resty-resty-v2
@@ -5940,6 +5511,8 @@ products:
     website: https://pkg.go.dev/github.com/go-resty/resty/v2
     identifiers:
       - package: { ecosystem: Go, name: "github.com/go-resty/resty/v2" }
+      - package: { ecosystem: Go, name: "github.com/go-resty/resty" }
+      - package: { ecosystem: Go, name: "github.com/go-resty/resty/v3" }
 
   - name: "github.com/valyala/fasthttp (Go)"
     slug: go-github-com-valyala-fasthttp
@@ -5973,6 +5546,7 @@ products:
     website: https://pkg.go.dev/github.com/ulikunitz/xz
     identifiers:
       - package: { ecosystem: Go, name: "github.com/ulikunitz/xz" }
+      - package: { ecosystem: Go, name: "github.com/ulikunitz/xz/v2" }
 
   - name: "github.com/mholt/archiver/v3 (Go)"
     slug: go-github-com-mholt-archiver-v3
@@ -5981,6 +5555,8 @@ products:
     website: https://pkg.go.dev/github.com/mholt/archiver/v3
     identifiers:
       - package: { ecosystem: Go, name: "github.com/mholt/archiver/v3" }
+      - package: { ecosystem: Go, name: "github.com/mholt/archiver" }
+      - package: { ecosystem: Go, name: "github.com/mholt/archiver/v4" }
 
   - name: "github.com/hashicorp/go-getter (Go)"
     slug: go-github-com-hashicorp-go-getter
@@ -5989,6 +5565,7 @@ products:
     website: https://pkg.go.dev/github.com/hashicorp/go-getter
     identifiers:
       - package: { ecosystem: Go, name: "github.com/hashicorp/go-getter" }
+      - package: { ecosystem: Go, name: "github.com/hashicorp/go-getter/v2" }
 
   - name: "github.com/hashicorp/go-retryablehttp (Go)"
     slug: go-github-com-hashicorp-go-retryablehttp
@@ -6015,6 +5592,7 @@ products:
     website: https://pkg.go.dev/github.com/nats-io/nats-server/v2
     identifiers:
       - package: { ecosystem: Go, name: "github.com/nats-io/nats-server/v2" }
+      - package: { ecosystem: Go, name: "github.com/nats-io/nats-server" }
 
   - name: "github.com/nats-io/nats.go (Go)"
     slug: go-github-com-nats-io-nats-go
@@ -6096,14 +5674,6 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/buger/jsonparser" }
 
-  - name: "github.com/go-chi/chi (Go)"
-    slug: go-github-com-go-chi-chi
-    categories: [Go modules]
-    description: "Go package: HTTP routing."
-    website: https://pkg.go.dev/github.com/go-chi/chi
-    identifiers:
-      - package: { ecosystem: Go, name: "github.com/go-chi/chi" }
-
   - name: "github.com/urfave/cli/v2 (Go)"
     slug: go-github-com-urfave-cli-v2
     categories: [Go modules]
@@ -6111,6 +5681,8 @@ products:
     website: https://pkg.go.dev/github.com/urfave/cli/v2
     identifiers:
       - package: { ecosystem: Go, name: "github.com/urfave/cli/v2" }
+      - package: { ecosystem: Go, name: "github.com/urfave/cli" }
+      - package: { ecosystem: Go, name: "github.com/urfave/cli/v3" }
 
   - name: "github.com/gobwas/glob (Go)"
     slug: go-github-com-gobwas-glob
@@ -6143,6 +5715,7 @@ products:
     website: https://pkg.go.dev/github.com/Masterminds/sprig/v3
     identifiers:
       - package: { ecosystem: Go, name: "github.com/Masterminds/sprig/v3" }
+      - package: { ecosystem: Go, name: "github.com/Masterminds/sprig" }
 
   - name: "github.com/Masterminds/goutils (Go)"
     slug: go-github-com-masterminds-goutils
@@ -6159,6 +5732,7 @@ products:
     website: https://pkg.go.dev/github.com/Masterminds/semver/v3
     identifiers:
       - package: { ecosystem: Go, name: "github.com/Masterminds/semver/v3" }
+      - package: { ecosystem: Go, name: "github.com/Masterminds/semver" }
 
   - name: "github.com/Masterminds/vcs (Go)"
     slug: go-github-com-masterminds-vcs
@@ -6185,14 +5759,6 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/opencontainers/selinux" }
 
-  - name: "github.com/docker/distribution (Go)"
-    slug: go-github-com-docker-distribution
-    categories: [Go modules]
-    description: "Go package: the container registry."
-    website: https://pkg.go.dev/github.com/docker/distribution
-    identifiers:
-      - package: { ecosystem: Go, name: "github.com/docker/distribution" }
-
   - name: "github.com/distribution/distribution/v3 (Go)"
     slug: go-github-com-distribution-distribution-v3
     categories: [Go modules]
@@ -6200,6 +5766,9 @@ products:
     website: https://pkg.go.dev/github.com/distribution/distribution/v3
     identifiers:
       - package: { ecosystem: Go, name: "github.com/distribution/distribution/v3" }
+      - package: { ecosystem: Go, name: "github.com/docker/distribution" }
+      - package: { ecosystem: Go, name: "github.com/distribution/distribution" }
+      - package: { ecosystem: Go, name: "github.com/docker/distribution/v3" }
 
   - name: "github.com/moby/buildkit (Go)"
     slug: go-github-com-moby-buildkit
@@ -6216,6 +5785,8 @@ products:
     website: https://pkg.go.dev/github.com/sigstore/cosign/v2
     identifiers:
       - package: { ecosystem: Go, name: "github.com/sigstore/cosign/v2" }
+      - package: { ecosystem: Go, name: "github.com/sigstore/cosign" }
+      - package: { ecosystem: Go, name: "github.com/sigstore/cosign/v3" }
 
   - name: "github.com/sigstore/sigstore (Go)"
     slug: go-github-com-sigstore-sigstore
@@ -6232,6 +5803,7 @@ products:
     website: https://pkg.go.dev/github.com/theupdateframework/go-tuf
     identifiers:
       - package: { ecosystem: Go, name: "github.com/theupdateframework/go-tuf" }
+      - package: { ecosystem: Go, name: "github.com/theupdateframework/go-tuf/v2" }
 
   - name: "github.com/in-toto/in-toto-golang (Go)"
     slug: go-github-com-in-toto-in-toto-golang
@@ -6248,6 +5820,8 @@ products:
     website: https://pkg.go.dev/github.com/minio/minio-go/v7
     identifiers:
       - package: { ecosystem: Go, name: "github.com/minio/minio-go/v7" }
+      - package: { ecosystem: Go, name: "github.com/minio/minio-go" }
+      - package: { ecosystem: Go, name: "github.com/minio/minio-go/v6" }
 
   - name: "github.com/aws/aws-sdk-go (Go)"
     slug: go-github-com-aws-aws-sdk-go
@@ -6319,6 +5893,9 @@ products:
     website: https://pkg.go.dev/github.com/dgraph-io/badger/v4
     identifiers:
       - package: { ecosystem: Go, name: "github.com/dgraph-io/badger/v4" }
+      - package: { ecosystem: Go, name: "github.com/dgraph-io/badger" }
+      - package: { ecosystem: Go, name: "github.com/dgraph-io/badger/v2" }
+      - package: { ecosystem: Go, name: "github.com/dgraph-io/badger/v3" }
 
   - name: "github.com/syndtr/goleveldb (Go)"
     slug: go-github-com-syndtr-goleveldb
@@ -6335,6 +5912,9 @@ products:
     website: https://pkg.go.dev/github.com/pion/dtls/v2
     identifiers:
       - package: { ecosystem: Go, name: "github.com/pion/dtls/v2" }
+      - package: { ecosystem: Go, name: "github.com/pion/dtls" }
+      - package: { ecosystem: Go, name: "github.com/pion/dtls/v3" }
+      - package: { ecosystem: Go, name: "github.com/pion/dtls/v4" }
 
   - name: "github.com/pion/webrtc/v3 (Go)"
     slug: go-github-com-pion-webrtc-v3
@@ -6343,6 +5923,10 @@ products:
     website: https://pkg.go.dev/github.com/pion/webrtc/v3
     identifiers:
       - package: { ecosystem: Go, name: "github.com/pion/webrtc/v3" }
+      - package: { ecosystem: Go, name: "github.com/pion/webrtc" }
+      - package: { ecosystem: Go, name: "github.com/pion/webrtc/v2" }
+      - package: { ecosystem: Go, name: "github.com/pion/webrtc/v4" }
+      - package: { ecosystem: Go, name: "github.com/pion/webrtc/v5" }
 
   - name: "github.com/libp2p/go-libp2p (Go)"
     slug: go-github-com-libp2p-go-libp2p
@@ -6359,6 +5943,7 @@ products:
     website: https://pkg.go.dev/github.com/cometbft/cometbft
     identifiers:
       - package: { ecosystem: Go, name: "github.com/cometbft/cometbft" }
+      - package: { ecosystem: Go, name: "github.com/cometbft/cometbft/v2" }
 
   - name: "github.com/ethereum/go-ethereum (Go)"
     slug: go-github-com-ethereum-go-ethereum
@@ -6383,8 +5968,7 @@ products:
     description: "Go package: HTTP telemetry."
     website: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp
     identifiers:
-      - package:
-          { ecosystem: Go, name: "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" }
+      - package: { ecosystem: Go, name: "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp" }
 
   - name: "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc (Go)"
     slug: go-go-opentelemetry-io-contrib-instrumentation-google-golang-org-grpc-otelgrpc
@@ -6392,11 +5976,7 @@ products:
     description: "Go package: gRPC telemetry."
     website: https://pkg.go.dev/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc
     identifiers:
-      - package:
-          {
-            ecosystem: Go,
-            name: "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
-          }
+      - package: { ecosystem: Go, name: "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc" }
 
   - name: "github.com/clbanning/mxj (Go)"
     slug: go-github-com-clbanning-mxj
@@ -6405,6 +5985,7 @@ products:
     website: https://pkg.go.dev/github.com/clbanning/mxj
     identifiers:
       - package: { ecosystem: Go, name: "github.com/clbanning/mxj" }
+      - package: { ecosystem: Go, name: "github.com/clbanning/mxj/v2" }
 
   - name: "github.com/expr-lang/expr (Go)"
     slug: go-github-com-expr-lang-expr
@@ -6429,6 +6010,8 @@ products:
     website: https://pkg.go.dev/github.com/shirou/gopsutil
     identifiers:
       - package: { ecosystem: Go, name: "github.com/shirou/gopsutil" }
+      - package: { ecosystem: Go, name: "github.com/shirou/gopsutil/v3" }
+      - package: { ecosystem: Go, name: "github.com/shirou/gopsutil/v4" }
 
   - name: "github.com/gliderlabs/ssh (Go)"
     slug: go-github-com-gliderlabs-ssh
@@ -6446,6 +6029,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/pkg/sftp" }
       - github-repo: pkg/sftp
+      - package: { ecosystem: Go, name: "github.com/pkg/sftp/v2" }
 
   - name: "github.com/emersion/go-imap (Go)"
     slug: go-github-com-emersion-go-imap
@@ -6454,6 +6038,7 @@ products:
     website: https://pkg.go.dev/github.com/emersion/go-imap
     identifiers:
       - package: { ecosystem: Go, name: "github.com/emersion/go-imap" }
+      - package: { ecosystem: Go, name: "github.com/emersion/go-imap/v2" }
 
   - name: "github.com/wneessen/go-mail (Go)"
     slug: go-github-com-wneessen-go-mail
@@ -7088,14 +6673,6 @@ products:
     identifiers:
       - package: { ecosystem: NuGet, name: "AngleSharp" }
 
-  - name: "Portable.BouncyCastle (NuGet)"
-    slug: nuget-portable-bouncycastle
-    categories: [".NET packages"]
-    description: "NuGet package: a discontinued cryptography package."
-    website: https://www.nuget.org/packages/Portable.BouncyCastle
-    identifiers:
-      - package: { ecosystem: NuGet, name: "Portable.BouncyCastle" }
-
   - name: "MimeKit (NuGet)"
     slug: nuget-mimekit
     categories: [".NET packages"]
@@ -7705,15 +7282,6 @@ products:
       - package: { ecosystem: RubyGems, name: "erubi" }
       - github-repo: jeremyevans/erubi
 
-  - name: "actioncable (RubyGems)"
-    slug: rubygems-actioncable
-    vendor: rails-team
-    categories: [Ruby gems]
-    description: "RubyGems package: WebSockets for Rails."
-    website: https://rubygems.org/gems/actioncable
-    identifiers:
-      - package: { ecosystem: RubyGems, name: "actioncable" }
-
   - name: "sprockets (RubyGems)"
     slug: rubygems-sprockets
     vendor: rails-team
@@ -7792,42 +7360,6 @@ products:
     identifiers:
       - package: { ecosystem: RubyGems, name: "rest-client" }
       - github-repo: rest-client/rest-client
-
-  - name: "actiontext (RubyGems)"
-    slug: rubygems-actiontext
-    vendor: rails-team
-    categories: [Ruby gems]
-    description: "RubyGems package: rich text for Rails."
-    website: https://rubygems.org/gems/actiontext
-    identifiers:
-      - package: { ecosystem: RubyGems, name: "actiontext" }
-
-  - name: "actionmailbox (RubyGems)"
-    slug: rubygems-actionmailbox
-    vendor: rails-team
-    categories: [Ruby gems]
-    description: "RubyGems package: inbound email for Rails."
-    website: https://rubygems.org/gems/actionmailbox
-    identifiers:
-      - package: { ecosystem: RubyGems, name: "actionmailbox" }
-
-  - name: "actionmailer (RubyGems)"
-    slug: rubygems-actionmailer
-    vendor: rails-team
-    categories: [Ruby gems]
-    description: "RubyGems package: email for Rails."
-    website: https://rubygems.org/gems/actionmailer
-    identifiers:
-      - package: { ecosystem: RubyGems, name: "actionmailer" }
-
-  - name: "activejob (RubyGems)"
-    slug: rubygems-activejob
-    vendor: rails-team
-    categories: [Ruby gems]
-    description: "RubyGems package: background jobs for Rails."
-    website: https://rubygems.org/gems/activejob
-    identifiers:
-      - package: { ecosystem: RubyGems, name: "activejob" }
 
   - name: "bcrypt (RubyGems)"
     slug: rubygems-bcrypt

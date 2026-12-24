@@ -37,6 +37,8 @@ products:
     vendor: php-group
     categories: [Languages & runtimes]
     identifiers:
+      - package: { ecosystem: Packagist, name: "illuminate/database" }
+      - package: { ecosystem: Packagist, name: "illuminate/auth" }
       - github-repo: php/php-src
       - cve-name: { vendor: "PHP Group", product: "PHP" }
       - cpe: "cpe:2.3:a:php:php"

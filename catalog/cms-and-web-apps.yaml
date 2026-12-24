@@ -3,11 +3,11 @@
 # ADR-0061. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "Web applications"
-    parents: [{ name: "Software Intelligence & Applications", position: 15 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 30 }]
   - name: "E-commerce platforms"
-    parents: [{ name: "Software Intelligence & Applications", position: 16 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 31 }]
   - name: "WordPress themes"
-    parents: [{ name: "Software Intelligence & Applications", position: 17 }]
+    parents: [{ name: "Software Intelligence & Applications", position: 32 }]
 
 products:
   - name: "Microsoft SharePoint Server"
@@ -22,12 +22,16 @@ products:
       - cpe: "cpe:2.3:a:microsoft:sharepoint_enterprise_server"
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2016" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2019" }
-      - cve-name:
-          { vendor: "Microsoft", product: "Microsoft SharePoint Server Subscription Edition" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server Subscription Edition" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Enterprise Server 2016" }
-      - cve-name:
-          { vendor: "Microsoft", product: "Microsoft SharePoint Foundation 2013 Service Pack 1" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Foundation 2013 Service Pack 1" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Enterprise Server" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Enterprise Server 2013 Service Pack 1" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Foundation" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Foundation 2010 Service Pack 2" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2010 Service Pack 2" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft SharePoint Server 2013 Service Pack 1" }
 
   - name: "Microsoft Exchange Server"
     slug: exchange-server
@@ -38,14 +42,50 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:microsoft:exchange_server"
       - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server" }
-      - cve-name:
-          { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 23" }
-      - cve-name:
-          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 14" }
-      - cve-name:
-          { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 15" }
-      - cve-name:
-          { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition RTM" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 23" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 14" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 15" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition RTM" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2010" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2010 Service Pack 3" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2010 Service Pack 3 Update Rollup 30" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2010 Service Pack 3 Update Rollup 31" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 21" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 22" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Cumulative Update 23" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2013 Service Pack 1" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 10" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 11" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 12" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 13" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 14" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 15" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 16" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 17" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 18" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 19" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 20" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 21" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 22" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 8" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2016 Cumulative Update 9" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 1" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 10" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 11" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 12" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 13" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 2" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 3" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 4" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 5" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 6" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 7" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 8" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 9" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition CU1" }
 
   - name: "Joomla"
     slug: joomla
@@ -855,6 +895,7 @@ products:
       - package: { ecosystem: Go, name: "github.com/prometheus/prometheus" }
       - github-repo: prometheus/prometheus
       - cpe: "cpe:2.3:a:prometheus:prometheus"
+      - package: { ecosystem: Go, name: "github.com/prometheus/prometheus/v2" }
       - cve-name: { vendor: "prometheus", product: "prometheus" }
 
   - name: "Rundeck"
@@ -973,7 +1014,7 @@ products:
     description: "Managed file transfer and sharing."
     website: https://www.kiteworks.com
     identifiers:
-      - cpe: "cpe:2.3:a:accellion:fta"
+      - cpe: "cpe:2.3:a:accellion:kiteworks"
       - cve-name: { vendor: "Kiteworks", product: "security-advisories" }
 
   - name: "Roundcube Webmail"
@@ -1087,6 +1128,8 @@ products:
       - cpe: "cpe:2.3:a:mattermost:mattermost"
       - cpe: "cpe:2.3:a:mattermost:mattermost_server"
       - cve-name: { vendor: "Mattermost", product: "Mattermost" }
+      - package: { ecosystem: Go, name: "github.com/mattermost/mattermost-server/v5" }
+      - package: { ecosystem: Go, name: "github.com/mattermost/mattermost-server/v6" }
       - cve-name: { vendor: "mattermost", product: "mattermost_server" }
 
   - name: "Synapse"
@@ -2063,6 +2106,15 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:bricksbuilder:bricks"
       - cve-name: { vendor: "bricksbuilder", product: "bricks" }
+
+  - name: "Accellion File Transfer Appliance"
+    slug: accellion-fta
+    vendor: kiteworks
+    categories: [Web applications]
+    description: "A retired file transfer appliance, no longer sold."
+    website: https://www.kiteworks.com
+    identifiers:
+      - cpe: "cpe:2.3:a:accellion:fta"
 
   - name: "Yoast SEO"
     slug: wordpress-seo
