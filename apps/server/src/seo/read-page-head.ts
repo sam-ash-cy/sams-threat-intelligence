@@ -1,9 +1,15 @@
-import { advisoryIdSchema, slugSchema } from "@sti/core";
+import {
+  advisoryIdSchema,
+  slugSchema,
+  sourceIdSchema,
+  threatProfileExternalIdSchema,
+} from "@sti/core";
 import {
   type Database,
   readAdvisoryHeadFacts,
   readCategoryHeadFacts,
   readProductHeadFacts,
+  readThreatProfileHeadFacts,
   readVendorHeadFacts,
 } from "@sti/db";
 import type { PageHead } from "./render-page-head.ts";
@@ -39,6 +45,12 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
     description: "Search Products, Vendors and advisories.",
     noindex: true,
   },
+  "/threat-profiles": {
+    title: "Threat profiles",
+    description:
+      "Threat actors, malware, tools, campaigns and techniques from MITRE ATT&CK and the MISP galaxy.",
+    noindex: false,
+  },
   "/following": {
     title: "Following",
     description: "The Products and Vendors you follow.",
@@ -65,6 +77,9 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
   if (path.startsWith("/admin/")) return { ...NOT_FOUND(path), title: "Admin" };
 
   const [, section, rawKey, ...rest] = path.split("/");
+  if (section === "threat-profiles" && rest.length === 1) {
+    return readThreatProfileHead(db, path, rawKey, rest[0]);
+  }
   if (rest.length > 0 || rawKey === undefined) return NOT_FOUND(path);
   let key: string;
   try {
@@ -153,8 +168,51 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
         },
       };
     }
-    // Threat profile pages (G2) add their case here, from readThreatProfilePage's facts.
     default:
       return NOT_FOUND(path);
   }
+}
+
+const KIND_LABEL = {
+  actor: "Threat actor",
+  malware: "Malware",
+  tool: "Tool",
+  campaign: "Campaign",
+  technique: "ATT&CK technique",
+} as const;
+
+/** `/threat-profiles/:sourceId/:externalId` (ADR-0052). */
+async function readThreatProfileHead(
+  db: Database,
+  path: string,
+  rawSourceId: string | undefined,
+  rawExternalId: string | undefined,
+): Promise<PageHead> {
+  let sourceId: string;
+  let externalId: string;
+  try {
+    sourceId = decodeURIComponent(rawSourceId ?? "");
+    externalId = decodeURIComponent(rawExternalId ?? "");
+  } catch {
+    return NOT_FOUND(path);
+  }
+  const source = sourceIdSchema.safeParse(sourceId);
+  const external = threatProfileExternalIdSchema.safeParse(externalId);
+  if (!source.success || !external.success) return NOT_FOUND(path);
+  const profile = await readThreatProfileHeadFacts(db, source.data, external.data);
+  if (profile === null) return NOT_FOUND(path);
+  const label = KIND_LABEL[profile.kind];
+  // Descriptions keep Markdown links and ATT&CK citations; the tag wants plain words.
+  const plain = profile.description
+    .replace(/\(Citation: [^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+  return {
+    title: `${profile.name} (${label})`,
+    description:
+      plain === "" ? `${label} ${profile.name}: aliases, relations and linked advisories.` : plain,
+    path: `/threat-profiles/${encodeURIComponent(source.data)}/${encodeURIComponent(external.data)}`,
+    noindex: false,
+  };
 }

@@ -88,10 +88,10 @@ export function createApp(
     createApiRoutes(db, registeredAdvisoryDraftReaders(), rateLimit, syncIntervalMinutes),
   );
 
-  // Product, Vendor, Category and Advisory pages read the database for their
-  // <head>, so they share one per-IP limit like /api (ADR-0029).
+  // Product, Vendor, Category, Advisory and threat profile pages read the database
+  // for their <head>, so they share one per-IP limit like /api (ADR-0029).
   const limitPages = limitRequestsPerIp(db, rateLimit, "pages");
-  for (const section of ["products", "vendors", "categories", "advisories"]) {
+  for (const section of ["products", "vendors", "categories", "advisories", "threat-profiles"]) {
     app.use(`/${section}/*`, limitPages);
   }
 

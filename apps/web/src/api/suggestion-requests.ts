@@ -2,7 +2,7 @@ import { type SuggestionResponse, suggestionResponseSchema } from "@sti/core";
 import { sendAdminRequest } from "./admin-session-requests.ts";
 
 /**
- * Sends a Visitor's Suggestion to `POST /api/suggestions` (ADR-0065). It needs
+ * Sends a Visitor's Suggestion to `POST /api/suggestions` (ADR-0067). It needs
  * no session; `sendAdminRequest` is only the shared JSON sender.
  */
 export async function sendSuggestion(body: {

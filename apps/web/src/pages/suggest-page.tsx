@@ -26,7 +26,7 @@ const KIND_LABELS: Record<SuggestionKind, string> = {
 const EMPTY = { kind: "product" as SuggestionKind, productName: "", productSlug: "", details: "" };
 
 /**
- * `/suggest` (ADR-0015, ADR-0016, ADR-0065): anyone can suggest a Product, or
+ * `/suggest` (ADR-0015, ADR-0016, ADR-0067): anyone can suggest a Product, or
  * an Identifier, feed or correction for a tracked one. It goes to the Admin's
  * review queue. Asks for nothing personal. The hidden `website` field is the
  * spam trap: people never see it, bots fill it.

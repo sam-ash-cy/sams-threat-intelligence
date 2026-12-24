@@ -5,7 +5,7 @@ import { products, suggestions } from "../schema.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
- * Visitor Suggestions and the Admin's decisions on them (ADR-0015, ADR-0065).
+ * Visitor Suggestions and the Admin's decisions on them (ADR-0015, ADR-0067).
  * Saving keeps only the form's fields; each decision is one `admin_audit` row.
  */
 

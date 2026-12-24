@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isoDateTime, slugSchema } from "./api-fields.ts";
 
 /**
- * Suggestions (ADR-0015, ADR-0016, ADR-0065): a Visitor asks for a new
+ * Suggestions (ADR-0015, ADR-0016, ADR-0067): a Visitor asks for a new
  * Product, or an Identifier, feed or correction for a tracked one. Nothing
  * personal is asked for or kept, not even the IP address; each waits for the
  * Admin in the review queue.

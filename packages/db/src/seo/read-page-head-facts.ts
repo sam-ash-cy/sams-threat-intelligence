@@ -2,7 +2,14 @@ import { and, eq, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { findAdvisory } from "../advisories/read-advisory-page.ts";
 import type { Database } from "../open-db.ts";
-import { categories, categoryParents, productCategories, products, vendors } from "../schema.ts";
+import {
+  categories,
+  categoryParents,
+  productCategories,
+  products,
+  threatProfiles,
+  vendors,
+} from "../schema.ts";
 
 /**
  * What a page's server-rendered `<head>` needs (ADR-0050): short reads of our
@@ -59,4 +66,21 @@ export async function readAdvisoryHeadFacts(db: Database, idOrAlias: string) {
   if (advisory === null) return null;
   const { displayId, title, description, publishedAt, modifiedAt } = advisory;
   return { displayId, title, description, publishedAt, modifiedAt };
+}
+
+/** A threat profile's name, kind and description (ADR-0052), or null. */
+export async function readThreatProfileHeadFacts(
+  db: Database,
+  sourceId: string,
+  externalId: string,
+) {
+  const [row] = await db
+    .select({
+      name: threatProfiles.name,
+      kind: threatProfiles.kind,
+      description: threatProfiles.description,
+    })
+    .from(threatProfiles)
+    .where(and(eq(threatProfiles.sourceId, sourceId), eq(threatProfiles.externalId, externalId)));
+  return row ?? null;
 }

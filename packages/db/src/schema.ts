@@ -861,7 +861,7 @@ export const adminAudit = pgTable(
 );
 
 /**
- * A Visitor's Suggestion (ADR-0015, ADR-0065), waiting for the Admin until
+ * A Visitor's Suggestion (ADR-0015, ADR-0067), waiting for the Admin until
  * `decision` is set. Only what the form asks for: never an IP address, email
  * or anything else about who sent it.
  */

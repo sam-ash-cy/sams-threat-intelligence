@@ -5,18 +5,19 @@ import { shareRecentResults } from "../api/share-recent-results.ts";
 import { escapeHtml, type SearchEngineSettings } from "./render-page-head.ts";
 
 /** The fixed pages worth indexing; search and Following are `noindex` (ADR-0050). */
-const FIXED_PAGES = ["/", "/categories", "/about"];
+const FIXED_PAGES = ["/", "/categories", "/threat-profiles", "/about"];
 
 const URL_PATH = {
   products: "/products/",
   vendors: "/vendors/",
   categories: "/categories/",
   advisories: "/advisories/",
+  "threat-profiles": "/threat-profiles/",
 } as const;
 
 const sitemapFileSchema = z
   .string()
-  .regex(/^(pages|products|vendors|categories|advisories)-([1-9][0-9]{0,5})\.xml$/);
+  .regex(/^(pages|products|vendors|categories|advisories|threat-profiles)-([1-9][0-9]{0,5})\.xml$/);
 
 const XML = "application/xml; charset=utf-8";
 
@@ -68,7 +69,7 @@ ${files.map((f) => `  <sitemap><loc>${url(`/sitemaps/${f}`)}</loc></sitemap>`).j
   app.get("/sitemaps/:file", async (c) => {
     const file = sitemapFileSchema.safeParse(c.req.param("file"));
     if (!file.success) return c.notFound();
-    const [, kind, page] = /^([a-z]+)-([0-9]+)\.xml$/.exec(file.data) ?? [];
+    const [, kind, page] = /^([a-z-]+)-([0-9]+)\.xml$/.exec(file.data) ?? [];
     const number = Number(page);
     // Only pages the index lists, so made-up page numbers never reach the database.
     const last = kind === "pages" ? 1 : (await pageCounts())[kind as keyof typeof URL_PATH];
@@ -89,9 +90,15 @@ ${entries.join("\n")}
 
   async function readKindPage(kind: keyof typeof URL_PATH, page: number) {
     const rows = await readSitemapUrls(db, kind, page);
-    return rows.map(
-      (row) =>
-        `  <url><loc>${url(`${URL_PATH[kind]}${encodeURIComponent(row.key)}`)}</loc><lastmod>${row.updatedAt.toISOString()}</lastmod></url>`,
-    );
+    return rows.map((row) => {
+      // A threat profile's key is `sourceId/externalId`: encode each part.
+      const key =
+        kind === "threat-profiles"
+          ? row.key.split("/").map(encodeURIComponent).join("/")
+          : encodeURIComponent(row.key);
+      const lastmod =
+        row.updatedAt === null ? "" : `<lastmod>${row.updatedAt.toISOString()}</lastmod>`;
+      return `  <url><loc>${url(`${URL_PATH[kind]}${key}`)}</loc>${lastmod}</url>`;
+    });
   }
 }

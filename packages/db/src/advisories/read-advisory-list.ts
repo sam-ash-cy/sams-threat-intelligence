@@ -1,5 +1,6 @@
 import {
   type AdvisoryFilter,
+  type AdvisoryListItem,
   type AdvisoryListQuery,
   type AdvisorySummary,
   type CvssVersion,
@@ -14,6 +15,7 @@ import {
   advisories,
   advisoryProducts,
   aliases,
+  bulletins,
   categories,
   productCategories,
   products,
@@ -30,7 +32,7 @@ import { advisoryFilterCondition } from "./compile-advisory-filter.ts";
 export async function readAdvisoryList(
   db: Database,
   query: AdvisoryListQuery,
-): Promise<{ items: AdvisorySummary[]; next: PageCursor | null }> {
+): Promise<{ items: AdvisoryListItem[]; next: PageCursor | null }> {
   const tiers: MatchTier[] =
     query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
   // An advisory-filter Category is its filter, over every Advisory, not only
@@ -109,11 +111,11 @@ export async function readAdvisoryList(
     .limit(query.limit + 1);
 
   const page = rows.slice(0, query.limit);
-  const productsByAdvisory = await readMatchedProducts(
-    db,
-    page.map((r) => r.id),
-    tiers,
-  );
+  const ids = page.map((r) => r.id);
+  const [productsByAdvisory, bulletinCounts] = await Promise.all([
+    readMatchedProducts(db, ids, tiers),
+    readBulletinCounts(db, ids),
+  ]);
   const last = page.at(-1);
   return {
     items: page.map((row) => ({
@@ -125,6 +127,7 @@ export async function readAdvisoryList(
       publishedAt: row.publishedAt,
       exploitedAt: row.exploitedAt,
       products: productsByAdvisory.get(row.id) ?? [],
+      bulletinCount: bulletinCounts.get(row.id) ?? 0,
     })),
     next:
       rows.length > query.limit && last !== undefined
@@ -246,4 +249,25 @@ export async function readMatchedProducts(db: Database, advisoryIds: number[], t
   for (const list of byAdvisory.values())
     list.sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
   return byAdvisory;
+}
+
+/**
+ * How many Bulletins name an Alias of each Advisory, one link from several
+ * feeds once: those its page lists (ADR-0042).
+ */
+async function readBulletinCounts(
+  db: Database,
+  advisoryIds: number[],
+): Promise<Map<number, number>> {
+  if (advisoryIds.length === 0) return new Map();
+  const rows = await db
+    .select({
+      advisoryId: aliases.advisoryId,
+      n: sql<number>`count(distinct coalesce(nullif(${bulletins.linkKey}, ''), 'id:' || ${bulletins.id}))::int`,
+    })
+    .from(aliases)
+    .innerJoin(bulletins, sql`${bulletins.aliases} @> ARRAY[${aliases.alias}]`)
+    .where(inArray(aliases.advisoryId, advisoryIds))
+    .groupBy(aliases.advisoryId);
+  return new Map(rows.map((r) => [r.advisoryId, r.n]));
 }

@@ -9,6 +9,7 @@ import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { SeverityBadge } from "../ui/severity-badge.tsx";
 import { SiteSearchForm } from "../ui/site-search-form.tsx";
+import { THREAT_KIND_LABELS } from "./threat-profile-page.tsx";
 
 const route = getRouteApi("/search");
 const linkClass = "inline-flex min-h-target items-center text-accent";
@@ -37,8 +38,8 @@ export function SearchPage() {
       <SiteSearchForm key={q} defaultValue={q} />
       {q === "" ? (
         <p className="text-text-secondary">
-          Search Products, Vendors, Categories, Advisories and Bulletins by name or words, open an
-          ID such as a CVE, GHSA or CWE, or filter Advisories with fields such as{" "}
+          Search Products, Vendors, Categories, Advisories, Bulletins and threat profiles by name or
+          words, open an ID such as a CVE, GHSA or CWE, or filter Advisories with fields such as{" "}
           <code>kev:true</code>, <code>cwe:89</code>, <code>epss&gt;0.5</code>,{" "}
           <code>severity:critical</code> or <code>ecosystem:npm</code>.
         </p>
@@ -57,7 +58,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
     data.products.length +
     data.vendors.length +
     data.categories.length +
-    data.bulletins.length;
+    data.bulletins.length +
+    data.threatProfiles.length;
   return (
     <div className="space-y-6">
       {data.filter !== null && (
@@ -117,6 +119,28 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
       {data.categories.length > 0 && (
         <PageSection title="Categories">
           <CategoryLinks categories={data.categories} label="Categories found" />
+        </PageSection>
+      )}
+      {data.threatProfiles.length > 0 && (
+        <PageSection title="Threat profiles">
+          <LinkList
+            label="Threat profiles found"
+            items={data.threatProfiles.map((p) => ({
+              key: `${p.sourceId} ${p.externalId}`,
+              link: (
+                <Link
+                  to="/threat-profiles/$sourceId/$externalId"
+                  params={{ sourceId: p.sourceId, externalId: p.externalId }}
+                  className={linkClass}
+                >
+                  {p.name}
+                  <span className="ml-1 text-text-secondary text-xs">
+                    {THREAT_KIND_LABELS[p.kind]}
+                  </span>
+                </Link>
+              ),
+            }))}
+          />
         </PageSection>
       )}
       {data.bulletins.length > 0 && (

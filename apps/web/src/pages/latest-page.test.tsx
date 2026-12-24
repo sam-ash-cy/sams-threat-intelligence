@@ -26,6 +26,7 @@ const api = {
       severity: "high",
       cvssScore: 8.1,
       exploitedAt: new Date("2026-12-15T00:00:00Z"),
+      bulletinCount: 3,
       products: [
         { slug: "a", name: "A", tier: "exact" },
         { slug: "b", name: "B", tier: "exact" },
@@ -154,6 +155,12 @@ describe("Latest", () => {
       expect(app.router.state.location.search).toEqual({ severity: "high", tab: "bulletins" }),
     );
     expect(column.className).not.toMatch(/(^| )hidden/);
+  });
+
+  test("an Advisory row says how many Bulletins name it, only when some do", async () => {
+    const app = renderAppAt("/", api);
+    expect(await app.findByText("3 Bulletins")).toBeTruthy();
+    expect(app.queryByText(/^0 Bulletins$/)).toBeNull();
   });
 
   test("a failed next page keeps the rows and offers a retry", async () => {

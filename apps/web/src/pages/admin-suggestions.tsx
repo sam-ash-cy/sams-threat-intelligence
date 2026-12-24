@@ -31,7 +31,7 @@ export function draftFor(s: Suggestion): CatalogDraft {
 }
 
 /**
- * Visitors' Suggestions (ADR-0015, ADR-0065). Accept records the decision and
+ * Visitors' Suggestions (ADR-0015, ADR-0067). Accept records the decision and
  * opens the Catalog editor on the Product, so the change is saved through the
  * `catalog:load` checks; Reject only records it. Visitor text is shown as
  * plain text, never as HTML or a link.

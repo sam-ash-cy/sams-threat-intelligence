@@ -90,7 +90,7 @@ apps/
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api and pages: a one-minute window per client IP, counted in Postgres
     src/api/share-recent-results.ts   shares one result between identical requests for a minute (Fix this first)
-    src/api/create-suggestion-routes.ts  POST /api/suggestions (ADR-0065): a Visitor's Suggestion, JSON only, small, rate-limited, with a spam trap and a capped queue
+    src/api/create-suggestion-routes.ts  POST /api/suggestions (ADR-0067): a Visitor's Suggestion, JSON only, small, rate-limited, with a spam trap and a capped queue
     src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login (locked after five wrong passwords in 15 minutes), session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
     src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches and undoing a decision, merge conflicts, skips, zero-day labels), Sources with failing-since, terms and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
     src/admin/add-admin-catalog-routes.ts  Admin-only Catalog editor: one Product or Category as catalog YAML, saved by the catalog:load importer, a filter preview count, and delete (ADR-0051)
@@ -168,7 +168,7 @@ apps/
     src/ui/source-status.tsx        a Source's health as a shape and a word
     src/ui/lifecycle-summary.tsx    a Product's latest version, supported cycles, every cycle's dates on request, and recent releases
     src/ui/product-stats.tsx        a Product's Advisories counted: share Exploited, by severity, per year
-    src/ui/product-fixes-list.tsx   a Product's Advisories with each Source's affected and fixed versions and Patch links
+    src/ui/product-fixes-list.tsx   a Product's Advisories with each Source's affected and fixed versions, Patch links and vendor fixes
     src/ui/vendor-fix-panel.tsx     VendorFixPanel: CSAF and MSRC fixes, workarounds and mitigations with product names and Source
     src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
@@ -308,7 +308,7 @@ packages/
     src/rate-limits/rate-limit-store.ts  fixed-window counters every server instance shares (rate_limits, ADR-0055): count a hit, take one back, clear, delete ended
     src/admin/catalog-editor-store.ts  the Catalog editor: one entry as catalog YAML, a save through loadCatalog with its audit row, the filter preview count, deleting an entry (a Category only once empty)
     src/admin/zero-day-labels-store.ts  zero-day labels (zero_day_labels) by display ID: set with proof, remove, read; each write audited
-    src/admin/suggestions-store.ts  Visitor Suggestions (suggestions, ADR-0065): save (a tracked Product is linked instead, the queue is capped), read the waiting ones, accept or reject with an audit row
+    src/admin/suggestions-store.ts  Visitor Suggestions (suggestions, ADR-0067): save (a tracked Product is linked instead, the queue is capped), read the waiting ones, accept or reject with an audit row
     src/admin/read-merge-conflicts-and-skips.ts  the review queue's merge conflicts and every Source's skips, read-only
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
     src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
@@ -352,7 +352,7 @@ packages/
     src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
     src/sync/read-catalog-feeds.ts        every Catalog feed: the Product that lists it, or once for the Categories that own it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
-    src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records
+    src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records, for the feed's current owner
     src/cli/                        the `db:migrate`, `catalog:load`, `catalog:export` and `catalog:gaps` commands
     src/test-database.ts            createTestDb(): a fresh empty database for one test file
   sync/                           @sti/sync: runs Syncs (ADR-0008, ADR-0023)

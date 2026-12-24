@@ -2,7 +2,14 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { countSitemapPages, type DbHandle, loadCatalog, readSitemapUrls, schema } from "@sti/db";
+import {
+  countSitemapPages,
+  type DbHandle,
+  loadCatalog,
+  readSitemapUrls,
+  registerSource,
+  schema,
+} from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import { aCatalog, aCategory, aProduct, aVendor, keyword } from "@sti/testing";
 import { eq } from "drizzle-orm";
@@ -61,6 +68,20 @@ beforeAll(async () => {
   await handle.db
     .insert(schema.aliases)
     .values({ alias: "GHSA-aaaa-bbbb-cccc", advisoryId: advisory?.id ?? 0, kind: "GHSA" });
+  await registerSource(handle.db, { id: "mitre-attack", route: "dataset" });
+  await registerSource(handle.db, { id: "misp-galaxy", route: "dataset" });
+  await handle.db.insert(schema.threatProfiles).values([
+    {
+      kind: "actor",
+      sourceId: "mitre-attack",
+      externalId: "G0007",
+      name: "APT28",
+      description:
+        "[APT28](https://attack.mitre.org/groups/G0007) is a threat group. (Citation: Crowdstrike DNC June 2016)",
+      sourceModifiedAt: new Date("2026-03-04T00:00:00Z"),
+    },
+    { kind: "tool", sourceId: "misp-galaxy", externalId: "a-1", name: "Mimikatz", description: "" },
+  ]);
   app = createApp(handle.db, { websiteDir });
   launched = createApp(handle.db, {
     websiteDir,
@@ -124,6 +145,25 @@ describe("the server-rendered <head> (ADR-0050)", () => {
     expect(description.endsWith("…")).toBe(true);
   });
 
+  test("a threat profile page has plain words in its description; a missing one is noindex", async () => {
+    const { html } = await page(launched, "/threat-profiles/mitre-attack/G0007");
+    expect(html).toContain("<title>APT28 (Threat actor) | Threat Intel</title>");
+    expect(html).toContain('<meta name="description" content="APT28 is a threat group." />');
+    expect(html).toContain(
+      '<link rel="canonical" href="https://example.org/threat-profiles/mitre-attack/G0007" />',
+    );
+    expect(html).not.toContain("noindex");
+    expect((await page(launched, "/threat-profiles/misp-galaxy/a-1")).html).toContain(
+      "Tool Mimikatz: aliases",
+    );
+    for (const path of ["/threat-profiles/mitre-attack/G9999", "/threat-profiles/x/y/z"]) {
+      expect((await page(launched, path)).html).toContain(
+        '<meta name="robots" content="noindex" />',
+      );
+    }
+    expect((await page(launched, "/threat-profiles")).html).not.toContain("noindex");
+  });
+
   test("search, Following, Admin, unknown pages and missing Products are noindex", async () => {
     for (const path of ["/search?q=php", "/following", "/admin", "/nothing", "/products/missing"]) {
       expect((await page(launched, path)).html).toContain(
@@ -155,7 +195,14 @@ describe("robots.txt and sitemaps (ADR-0050)", () => {
   test("the index lists one sitemap per kind; each lists its pages with lastmod", async () => {
     const index = await (await launched.request("/sitemap.xml")).text();
     expect(index).toContain("<sitemapindex");
-    for (const file of ["pages-1", "products-1", "vendors-1", "categories-1", "advisories-1"]) {
+    for (const file of [
+      "pages-1",
+      "products-1",
+      "vendors-1",
+      "categories-1",
+      "advisories-1",
+      "threat-profiles-1",
+    ]) {
       expect(index).toContain(`<loc>https://example.org/sitemaps/${file}.xml</loc>`);
     }
     const products = await launched.request("/sitemaps/products-1.xml");
@@ -168,6 +215,14 @@ describe("robots.txt and sitemaps (ADR-0050)", () => {
     expect(categories).not.toContain("/categories/shells<");
     const advisories = await (await launched.request("/sitemaps/advisories-1.xml")).text();
     expect(advisories).toContain("<loc>https://example.org/advisories/CVE-2026-0001</loc>");
+    const profiles = await (await launched.request("/sitemaps/threat-profiles-1.xml")).text();
+    expect(profiles).toContain(
+      "<loc>https://example.org/threat-profiles/mitre-attack/G0007</loc><lastmod>2026-03-04T00:00:00.000Z</lastmod>",
+    );
+    // No modified time from the Source, so no lastmod.
+    expect(profiles).toContain(
+      "<url><loc>https://example.org/threat-profiles/misp-galaxy/a-1</loc></url>",
+    );
     expect(await (await launched.request("/sitemaps/pages-1.xml")).text()).toContain(
       "<loc>https://example.org/about</loc>",
     );
