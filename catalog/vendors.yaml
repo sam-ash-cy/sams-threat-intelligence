@@ -1,6 +1,13 @@
 # Vendors of every domain file (ADR-0060, ADR-0061), in slug order. PHP's and the CMS
 # vendors are in starter.yaml. Load after taxonomy.yaml and before the domain files.
 vendors:
+  - name: "3CX"
+    slug: 3cx-ltd
+    description: "Maintainer of 3CX Phone System."
+    website: https://www.3cx.com
+    cpe-vendors: [3cx]
+    cve-vendors: ["3CX"]
+
   - name: "ABB"
     slug: abb
     description: "Maker of industrial automation and electrification equipment."
@@ -22,8 +29,8 @@ vendors:
     description: "Maker of Acrobat, Photoshop and other creative software."
     website: https://www.adobe.com
     security-url: https://helpx.adobe.com/security.html
-    cpe-vendors: [adobe]
-    cve-vendors: ["Adobe"]
+    cpe-vendors: [adobe, magento]
+    cve-vendors: ["Adobe", "Magento"]
 
   - name: "Advantech"
     slug: advantech
@@ -31,6 +38,20 @@ vendors:
     website: https://www.advantech.com
     cpe-vendors: [advantech]
     cve-vendors: ["Advantech"]
+
+  - name: "Alibaba"
+    slug: alibaba
+    description: "Maintainer of Fastjson."
+    website: https://alibabagroup.com
+    cpe-vendors: [alibaba]
+    cve-vendors: ["Alibaba"]
+
+  - name: "Alinto"
+    slug: alinto
+    description: "Maintainer of SOGo."
+    website: https://alinto.com
+    cpe-vendors: [alinto]
+    cve-vendors: ["Alinto"]
 
   - name: "Alpine Linux"
     slug: alpine-linux
@@ -53,6 +74,13 @@ vendors:
     website: https://anydesk.com
     cpe-vendors: [anydesk]
     cve-vendors: ["AnyDesk"]
+
+  - name: "Anyscale"
+    slug: anyscale
+    description: "Maintainer of Ray."
+    website: https://anyscale.com
+    cpe-vendors: [ray_project]
+    cve-vendors: ["ray-project", "anyscale"]
 
   - name: "Apache Software Foundation"
     slug: apache
@@ -106,6 +134,19 @@ vendors:
     cpe-vendors: [arraynetworks]
     cve-vendors: ["Array Networks", "arraynetworks"]
 
+  - name: "Artifex"
+    slug: artifex
+    description: "Maintainer of Ghostscript."
+    website: https://artifex.com
+    cpe-vendors: [artifex]
+    cve-vendors: ["Artifex"]
+
+  - name: "Astro"
+    slug: astro-team
+    description: "Maintainer of Astro."
+    website: https://astro.build
+    cpe-vendors: [astro]
+
   - name: "ASUS"
     slug: asus
     description: "Maker of computers, motherboards and routers."
@@ -113,6 +154,13 @@ vendors:
     security-url: https://www.asus.com/content/asus-product-security-advisory/
     cpe-vendors: [asus]
     cve-vendors: ["ASUS"]
+
+  - name: "Atlassian"
+    slug: atlassian
+    description: "Maintainer of Atlassian Confluence, Atlassian Jira and Atlassian Jira Service Management."
+    website: https://www.atlassian.com
+    cpe-vendors: [atlassian]
+    cve-vendors: ["Atlassian"]
 
   - name: "Authelia"
     slug: authelia
@@ -166,6 +214,19 @@ vendors:
     cpe-vendors: [bitwarden]
     cve-vendors: ["bitwarden"]
 
+  - name: "Block"
+    slug: block
+    description: "Maintainer of OkHttp."
+    website: https://block.xyz
+    cpe-vendors: [squareup]
+
+  - name: "Legion of the Bouncy Castle"
+    slug: bouncy-castle-team
+    description: "Maintainer of Bouncy Castle."
+    website: https://www.bouncycastle.org
+    cpe-vendors: [bouncycastle]
+    cve-vendors: ["bouncycastle", "Legion of the Bouncy Castle"]
+
   - name: "Brave Software"
     slug: brave
     description: "Maker of the Brave browser."
@@ -178,8 +239,22 @@ vendors:
     description: "Chip and software company that owns VMware."
     website: https://www.broadcom.com
     security-url: https://support.broadcom.com/web/ecx/security-advisory
-    cpe-vendors: [broadcom, vmware]
-    cve-vendors: ["VMware"]
+    cpe-vendors: [broadcom, vmware, pivotal_software, saltstack]
+    cve-vendors: ["VMware", "pivotal_software", "SaltStack"]
+
+  - name: "Bytecode Alliance"
+    slug: bytecode-alliance
+    description: "Maintainer of Wasmtime."
+    website: https://bytecodealliance.org
+    cpe-vendors: [bytecodealliance]
+    cve-vendors: ["bytecodealliance"]
+
+  - name: "The Cacti Group"
+    slug: cacti-group
+    description: "Maintainer of Cacti."
+    website: https://www.cacti.net
+    cpe-vendors: [cacti]
+    cve-vendors: ["Cacti", "the_cacti_group"]
 
   - name: "Caddy project"
     slug: caddy
@@ -188,6 +263,13 @@ vendors:
     cpe-vendors: [caddyserver]
     cve-vendors: ["caddyserver"]
 
+  - name: "Cake Software Foundation"
+    slug: cake-foundation
+    description: "Maintainer of CakePHP."
+    website: https://cakefoundation.org
+    cpe-vendors: [cakefoundation, cakephp]
+    cve-vendors: ["cakephp"]
+
   - name: "Canonical"
     slug: canonical
     description: "Company behind Ubuntu."
@@ -195,6 +277,13 @@ vendors:
     security-url: https://ubuntu.com/security
     cpe-vendors: [canonical]
     cve-vendors: ["Canonical"]
+
+  - name: "Centreon"
+    slug: centreon-sa
+    description: "Maintainer of Centreon."
+    website: https://www.centreon.com
+    cpe-vendors: [centreon]
+    cve-vendors: ["Centreon"]
 
   - name: "Ceph"
     slug: ceph
@@ -234,6 +323,13 @@ vendors:
     cpe-vendors: [citrix, netscaler]
     cve-vendors: ["Citrix", "Cloud Software Group", "NetScaler"]
 
+  - name: "CKSource"
+    slug: cksource
+    description: "Maintainer of CKEditor."
+    website: https://ckeditor.com
+    cpe-vendors: [ckeditor]
+    cve-vendors: ["CKSource"]
+
   - name: "Cleo"
     slug: cleo
     description: "Maker of managed file transfer software."
@@ -259,6 +355,13 @@ vendors:
     description: "Maker of CockroachDB."
     website: https://www.cockroachlabs.com
 
+  - name: "Codeberg"
+    slug: codeberg
+    description: "Maintainer of Forgejo."
+    website: https://codeberg.org
+    cpe-vendors: [forgejo]
+    cve-vendors: ["Forgejo"]
+
   - name: "CODESYS"
     slug: codesys
     description: "Maker of the CODESYS industrial controller software."
@@ -266,12 +369,26 @@ vendors:
     cpe-vendors: [codesys]
     cve-vendors: ["CODESYS"]
 
+  - name: "Comfy Org"
+    slug: comfy-org
+    description: "Maintainer of ComfyUI."
+    website: https://www.comfy.org
+    cpe-vendors: [comfy]
+    cve-vendors: ["Comfy-Org"]
+
   - name: "Commvault"
     slug: commvault
     description: "Maker of backup and data protection software."
     website: https://www.commvault.com
     cpe-vendors: [commvault]
     cve-vendors: ["Commvault"]
+
+  - name: "Concrete CMS"
+    slug: concrete-cms-inc
+    description: "Maintainer of Concrete CMS."
+    website: https://www.concretecms.com
+    cpe-vendors: [concretecms, concrete5]
+    cve-vendors: ["concretecms", "Concrete CMS"]
 
   - name: "ConnectWise"
     slug: connectwise
@@ -287,6 +404,20 @@ vendors:
     website: https://containerd.io
     cve-vendors: ["containerd"]
 
+  - name: "Contao Association"
+    slug: contao-association
+    description: "Maintainer of Contao."
+    website: https://contao.org
+    cpe-vendors: [contao]
+    cve-vendors: ["contao"]
+
+  - name: "Contributed Systems"
+    slug: contribsys
+    description: "Maintainer of Sidekiq."
+    website: https://sidekiq.org
+    cpe-vendors: [contribsys]
+    cve-vendors: ["contribsys"]
+
   - name: "Couchbase"
     slug: couchbase
     description: "Maker of Couchbase Server."
@@ -294,6 +425,20 @@ vendors:
     security-url: https://www.couchbase.com/alerts/
     cpe-vendors: [couchbase]
     cve-vendors: ["couchbase"]
+
+  - name: "cPanel"
+    slug: cpanel-llc
+    description: "Maintainer of cPanel & WHM."
+    website: https://cpanel.net
+    cpe-vendors: [cpanel]
+    cve-vendors: ["cpanel"]
+
+  - name: "CrafterCMS"
+    slug: craftercms-inc
+    description: "Maintainer of CrafterCMS."
+    website: https://craftercms.com
+    cpe-vendors: [craftercms]
+    cve-vendors: ["CrafterCMS"]
 
   - name: "CrowdStrike"
     slug: crowdstrike
@@ -308,6 +453,20 @@ vendors:
     website: https://www.crushftp.com
     cpe-vendors: [crushftp]
     cve-vendors: ["CrushFTP"]
+
+  - name: "curl project"
+    slug: curl-project
+    description: "Maintainer of curl and libcurl."
+    website: https://curl.se
+    cpe-vendors: [haxx]
+    cve-vendors: ["haxx"]
+
+  - name: "Control Web Panel"
+    slug: cwp-team
+    description: "Maintainer of Control Web Panel."
+    website: https://control-webpanel.com
+    cpe-vendors: [control-webpanel, centos-webpanel]
+    cve-vendors: ["Control Web Panel", "centos-webpanel"]
 
   - name: "CyberArk"
     slug: cyberark
@@ -365,11 +524,32 @@ vendors:
     cpe-vendors: [deno]
     cve-vendors: ["deno", "denoland"]
 
+  - name: "Directus"
+    slug: directus-team
+    description: "Maintainer of Directus."
+    website: https://directus.io
+    cpe-vendors: [monospace, directus]
+    cve-vendors: ["monospace", "directus"]
+
   - name: "Discord"
     slug: discord
     description: "Maker of the Discord chat application."
     website: https://discord.com
     cpe-vendors: [discord]
+
+  - name: "Discourse"
+    slug: discourse-inc
+    description: "Maintainer of Discourse."
+    website: https://www.discourse.org
+    cpe-vendors: [discourse]
+    cve-vendors: ["discourse"]
+
+  - name: "Django Software Foundation"
+    slug: django-foundation
+    description: "Maintainer of Django."
+    website: https://www.djangoproject.com
+    cpe-vendors: [djangoproject]
+    cve-vendors: ["djangoproject"]
 
   - name: "D-Link"
     slug: dlink
@@ -377,6 +557,13 @@ vendors:
     website: https://www.dlink.com
     cpe-vendors: [dlink]
     cve-vendors: ["D-Link", "dlink"]
+
+  - name: "DNN Community"
+    slug: dnn-community
+    description: "Maintainer of DNN Platform."
+    website: https://www.dnnsoftware.com
+    cpe-vendors: [dnnsoftware]
+    cve-vendors: ["Dnnsoftware"]
 
   - name: "dnsmasq"
     slug: dnsmasq
@@ -400,6 +587,13 @@ vendors:
     cpe-vendors: [libreoffice]
     cve-vendors: ["The Document Foundation"]
 
+  - name: "Dolibarr Foundation"
+    slug: dolibarr-association
+    description: "Maintainer of Dolibarr."
+    website: https://www.dolibarr.org
+    cpe-vendors: [dolibarr]
+    cve-vendors: ["Dolibarr"]
+
   - name: "DrayTek"
     slug: draytek
     description: "Maker of Vigor routers and network equipment."
@@ -421,6 +615,13 @@ vendors:
     cpe-vendors: [eclipse]
     cve-vendors: ["Eclipse Foundation"]
 
+  - name: "8x8"
+    slug: eight-x-eight
+    description: "Maintainer of Jitsi Meet."
+    website: https://8x8.com
+    cpe-vendors: [jitsi]
+    cve-vendors: ["jitsi"]
+
   - name: "Elastic"
     slug: elastic
     description: "Maker of Elasticsearch and Kibana."
@@ -429,12 +630,32 @@ vendors:
     cpe-vendors: [elastic]
     cve-vendors: ["Elastic"]
 
+  - name: "Element"
+    slug: element
+    description: "Maintainer of Synapse."
+    website: https://element.io
+    cpe-vendors: [matrix]
+
   - name: "Elixir project"
     slug: elixir
     description: "The project that develops the Elixir language."
     website: https://elixir-lang.org
     cpe-vendors: [elixir-lang]
     cve-vendors: ["elixir-lang"]
+
+  - name: "Encode"
+    slug: encode
+    description: "Maintainer of Starlette."
+    website: https://encode.io
+    cpe-vendors: [encode]
+    cve-vendors: ["encode"]
+
+  - name: "Enhancesoft"
+    slug: enhancesoft
+    description: "Maintainer of osTicket."
+    website: https://enhancesoft.com
+    cpe-vendors: [osticket, enhancesoft]
+    cve-vendors: ["osTicket", "enhancesoft"]
 
   - name: "Envoy project"
     slug: envoy-proxy
@@ -457,12 +678,24 @@ vendors:
     cpe-vendors: [eset]
     cve-vendors: ["ESET, spol. s r.o."]
 
+  - name: "EspoCRM"
+    slug: espocrm-team
+    description: "Maintainer of EspoCRM."
+    website: https://www.espocrm.com
+    cpe-vendors: [espocrm]
+    cve-vendors: ["EspoCRM"]
+
   - name: "etcd project"
     slug: etcd
     description: "The project that develops the etcd key-value store."
     website: https://etcd.io
     cpe-vendors: [etcd]
     cve-vendors: ["etcd-io"]
+
+  - name: "Expo"
+    slug: expo-team
+    description: "Maintainer of Expo."
+    website: https://expo.dev
 
   - name: "F5"
     slug: f5
@@ -472,6 +705,13 @@ vendors:
     cpe-vendors: [f5]
     cve-vendors: ["f5"]
 
+  - name: "FasterXML"
+    slug: fasterxml
+    description: "Maintainer of jackson-databind."
+    website: https://github.com/FasterXML
+    cpe-vendors: [fasterxml]
+    cve-vendors: ["FasterXML"]
+
   - name: "Fedora Project"
     slug: fedora-project
     description: "The community that builds Fedora Linux."
@@ -479,11 +719,24 @@ vendors:
     cpe-vendors: [fedoraproject]
     cve-vendors: ["Fedora", "fedoraproject"]
 
+  - name: "Figma"
+    slug: figma
+    description: "Maintainer of Payload."
+    website: https://figma.com
+    cpe-vendors: [payloadcms]
+    cve-vendors: ["payloadcms"]
+
   - name: "FileZilla project"
     slug: filezilla
     description: "The project that develops FileZilla."
     website: https://filezilla-project.org
     cpe-vendors: [filezilla-project]
+
+  - name: "Flarum Foundation"
+    slug: flarum-foundation
+    description: "Maintainer of Flarum."
+    website: https://flarum.org
+    cpe-vendors: [flarum]
 
   - name: "Flux"
     slug: fluxcd
@@ -515,6 +768,13 @@ vendors:
     cpe-vendors: [foxit, foxitsoftware]
     cve-vendors: ["Foxit", "Foxit Software Inc."]
 
+  - name: "Frappe Technologies"
+    slug: frappe-technologies
+    description: "Maintainer of ERPNext and Frappe Framework."
+    website: https://frappe.io
+    cpe-vendors: [frappe]
+    cve-vendors: ["frappe"]
+
   - name: "FreeBSD Project"
     slug: freebsd
     description: "The project that builds FreeBSD."
@@ -523,12 +783,26 @@ vendors:
     cpe-vendors: [freebsd]
     cve-vendors: ["FreeBSD"]
 
+  - name: "freedesktop.org"
+    slug: freedesktop
+    description: "Maintainer of Poppler and D-Bus."
+    website: https://freedesktop.org
+    cpe-vendors: [freedesktop]
+    cve-vendors: ["freedesktop"]
+
   - name: "Gentoo Foundation"
     slug: gentoo
     description: "The project that builds Gentoo Linux."
     website: https://www.gentoo.org
     security-url: https://security.gentoo.org
     cpe-vendors: [gentoo]
+
+  - name: "Ghost Foundation"
+    slug: ghost-foundation
+    description: "Maintainer of Ghost."
+    website: https://ghost.org
+    cpe-vendors: [ghost]
+    cve-vendors: ["TryGhost", "ghost", "Ghost Foundation"]
 
   - name: "GIMP project"
     slug: gimp
@@ -537,12 +811,54 @@ vendors:
     cpe-vendors: [gimp]
     cve-vendors: ["GIMP"]
 
+  - name: "Gin"
+    slug: gin-team
+    description: "Maintainer of Gin."
+    website: https://gin-gonic.com
+    cpe-vendors: [gin-gonic]
+    cve-vendors: ["gin-gonic"]
+
   - name: "Git project"
     slug: git-project
     description: "The community that develops Git."
     website: https://git-scm.com
     cpe-vendors: [git, git-scm]
     cve-vendors: ["git"]
+
+  - name: "Gitea"
+    slug: gitea-team
+    description: "Maintainer of Gitea."
+    website: https://about.gitea.com
+    cpe-vendors: [gitea]
+    cve-vendors: ["Gitea"]
+
+  - name: "GitHub"
+    slug: github-inc
+    description: "Maintainer of GitHub Enterprise Server."
+    website: https://github.com
+    cpe-vendors: [github]
+    cve-vendors: ["GitHub"]
+
+  - name: "GitLab"
+    slug: gitlab-inc
+    description: "Maintainer of GitLab."
+    website: https://about.gitlab.com
+    cpe-vendors: [gitlab]
+    cve-vendors: ["GitLab"]
+
+  - name: "GNOME Project"
+    slug: gnome
+    description: "Maintainer of libxml2 and libxslt."
+    website: https://gnome.org
+    cpe-vendors: [xmlsoft]
+    cve-vendors: ["xmlsoft"]
+
+  - name: "GNU Project"
+    slug: gnu
+    description: "Maintainer of GnuTLS, GNU C Library and GNU Bash."
+    website: https://gnu.org
+    cpe-vendors: [gnu]
+    cve-vendors: ["GNU"]
 
   - name: "Go project"
     slug: go-project
@@ -552,13 +868,39 @@ vendors:
     cpe-vendors: [golang]
     cve-vendors: ["golang"]
 
+  - name: "Fiber"
+    slug: gofiber
+    description: "Maintainer of Fiber."
+    website: https://gofiber.io
+    cpe-vendors: [gofiber]
+    cve-vendors: ["gofiber"]
+
   - name: "Google"
     slug: google
     description: "Maker of Chrome, Android and ChromeOS."
     website: https://www.google.com
     security-url: https://bughunters.google.com
-    cpe-vendors: [google]
-    cve-vendors: ["Google"]
+    cpe-vendors: [google, angular, angularjs, flutter, keras, protobuf, webmproject]
+    cve-vendors: ["Google", "angular", "angularjs", "Keras"]
+
+  - name: "Grafana Labs"
+    slug: grafana-labs
+    description: "Maintainer of Grafana."
+    website: https://grafana.com
+    cpe-vendors: [grafana]
+    cve-vendors: ["Grafana"]
+
+  - name: "GraphQL Foundation"
+    slug: graphql-foundation
+    description: "Maintainer of GraphQL.js."
+    website: https://graphql.org
+
+  - name: "Grav"
+    slug: grav-team
+    description: "Maintainer of Grav."
+    website: https://getgrav.org
+    cpe-vendors: [getgrav]
+    cve-vendors: ["getgrav", "Grav"]
 
   - name: "Graylog"
     slug: graylog
@@ -573,6 +915,13 @@ vendors:
     website: https://www.greenbone.net
     cpe-vendors: [greenbone, openvas]
     cve-vendors: ["greenbone"]
+
+  - name: "Grokability"
+    slug: grokability
+    description: "Maintainer of Snipe-IT."
+    website: https://grokability.com
+    cpe-vendors: [snipeitapp]
+    cve-vendors: ["snipeitapp", "grokability"]
 
   - name: "Gunicorn project"
     slug: gunicorn
@@ -605,6 +954,20 @@ vendors:
     description: "The community behind the Glasgow Haskell Compiler."
     website: https://www.haskell.org
 
+  - name: "Hasura"
+    slug: hasura-inc
+    description: "Maintainer of Hasura GraphQL Engine."
+    website: https://hasura.io
+    cpe-vendors: [hasura]
+    cve-vendors: ["hasura"]
+
+  - name: "Heartcombo"
+    slug: heartcombo
+    description: "Maintainer of Devise."
+    website: https://github.com/heartcombo
+    cpe-vendors: [heartcombo]
+    cve-vendors: ["heartcombo"]
+
   - name: "Helm"
     slug: helm
     description: "The project behind the Helm package manager for Kubernetes."
@@ -626,6 +989,13 @@ vendors:
     cpe-vendors: [honeywell]
     cve-vendors: ["Honeywell"]
 
+  - name: "Horde Project"
+    slug: horde-project
+    description: "Maintainer of Horde Groupware."
+    website: https://www.horde.org
+    cpe-vendors: [horde]
+    cve-vendors: ["Horde"]
+
   - name: "Hewlett Packard Enterprise"
     slug: hpe
     description: "Maker of servers, storage and Aruba network equipment."
@@ -633,19 +1003,53 @@ vendors:
     cpe-vendors: [arubanetworks, hpe]
     cve-vendors: ["Hewlett Packard Enterprise", "Hewlett Packard Enterprise (HPE)", "arubanetworks"]
 
+  - name: "Hugging Face"
+    slug: hugging-face
+    description: "Maintainer of Gradio, Transformers and huggingface-hub."
+    website: https://huggingface.co
+    cpe-vendors: [gradio_project, huggingface]
+    cve-vendors: ["gradio_project", "huggingface", "Hugging Face"]
+
   - name: "IBM"
     slug: ibm
     description: "Maker of AIX, z/OS, Db2 and WebSphere."
     website: https://www.ibm.com
     security-url: https://www.ibm.com/support/pages/bulletin/
-    cpe-vendors: [ibm]
-    cve-vendors: ["IBM"]
+    cpe-vendors: [ibm, langflow]
+    cve-vendors: ["IBM", "langflow"]
+
+  - name: "IceWarp"
+    slug: icewarp-inc
+    description: "Maintainer of IceWarp."
+    website: https://www.icewarp.com
+    cpe-vendors: [icewarp]
+    cve-vendors: ["IceWarp"]
+
+  - name: "Icinga"
+    slug: icinga-gmbh
+    description: "Maintainer of Icinga."
+    website: https://icinga.com
+    cpe-vendors: [icinga]
+
+  - name: "Ignite Realtime"
+    slug: ignite-realtime
+    description: "Maintainer of Openfire."
+    website: https://www.igniterealtime.org
+    cpe-vendors: [igniterealtime]
+    cve-vendors: ["igniterealtime", "ignite_realtime"]
 
   - name: "illumos project"
     slug: illumos
     description: "The community that develops the illumos operating system."
     website: https://illumos.org
     cpe-vendors: [illumos]
+
+  - name: "ImageMagick Studio"
+    slug: imagemagick-studio
+    description: "Maintainer of ImageMagick."
+    website: https://imagemagick.org
+    cpe-vendors: [imagemagick]
+    cve-vendors: ["ImageMagick"]
 
   - name: "Inductive Automation"
     slug: inductive-automation
@@ -665,6 +1069,12 @@ vendors:
     description: "The project that develops the Inkscape vector editor."
     website: https://inkscape.org
     cpe-vendors: [inkscape]
+
+  - name: "InnoCraft"
+    slug: innocraft
+    description: "Maintainer of Matomo."
+    website: https://innocraft.cloud
+    cpe-vendors: [matomo]
 
   - name: "Internet Systems Consortium"
     slug: isc
@@ -687,6 +1097,13 @@ vendors:
     cpe-vendors: [ivanti, mobileiron, pulsesecure]
     cve-vendors: ["Ivanti"]
 
+  - name: "Jenkins Project"
+    slug: jenkins-project
+    description: "Maintainer of Jenkins."
+    website: https://www.jenkins.io
+    cpe-vendors: [jenkins]
+    cve-vendors: ["Jenkins Project", "jenkins"]
+
   - name: "JetBrains"
     slug: jetbrains
     description: "Maker of Kotlin and developer tools."
@@ -694,6 +1111,20 @@ vendors:
     security-url: https://www.jetbrains.com/privacy-security/issues-fixed/
     cpe-vendors: [jetbrains]
     cve-vendors: ["JetBrains"]
+
+  - name: "JFrog"
+    slug: jfrog
+    description: "Maintainer of JFrog Artifactory."
+    website: https://jfrog.com
+    cpe-vendors: [jfrog]
+    cve-vendors: ["JFrog"]
+
+  - name: "Joomla Project"
+    slug: joomla-project
+    description: "Maintainer of Joomla."
+    website: https://www.joomla.org
+    cpe-vendors: [joomla]
+    cve-vendors: ["Joomla! Project", "Joomla!"]
 
   - name: "Julia project"
     slug: julia
@@ -708,11 +1139,52 @@ vendors:
     cpe-vendors: [juniper, juniper_networks]
     cve-vendors: ["Juniper Networks", "Juniper Networks, Inc.", "juniper"]
 
+  - name: "Project Jupyter"
+    slug: jupyter
+    description: "Maintainer of Jupyter Notebook, JupyterLab and Jupyter Server."
+    website: https://jupyter.org
+    cpe-vendors: [jupyter]
+    cve-vendors: ["jupyter"]
+
+  - name: "Kaseya"
+    slug: kaseya
+    description: "Maintainer of Kaseya VSA."
+    website: https://www.kaseya.com
+    cpe-vendors: [kaseya]
+
   - name: "KeePass project"
     slug: keepass
     description: "The project that develops KeePass Password Safe."
     website: https://keepass.info
     cpe-vendors: [keepass]
+
+  - name: "Kentico"
+    slug: kentico-software
+    description: "Maintainer of Kentico Xperience."
+    website: https://www.kentico.com
+    cpe-vendors: [kentico]
+    cve-vendors: ["Kentico"]
+
+  - name: "Kirby"
+    slug: kirby-team
+    description: "Maintainer of Kirby."
+    website: https://getkirby.com
+    cpe-vendors: [getkirby]
+    cve-vendors: ["getkirby"]
+
+  - name: "Kiteworks"
+    slug: kiteworks
+    description: "Maintainer of ownCloud, Kiteworks and Accellion File Transfer Appliance."
+    website: https://kiteworks.com
+    cpe-vendors: [owncloud, accellion]
+    cve-vendors: ["ownCloud", "Kiteworks"]
+
+  - name: "Kong"
+    slug: kong-inc
+    description: "Maintainer of Kong Gateway."
+    website: https://konghq.com
+    cpe-vendors: [konghq]
+    cve-vendors: ["Kong"]
 
   - name: "Kubernetes"
     slug: kubernetes
@@ -721,6 +1193,34 @@ vendors:
     cpe-vendors: [kubernetes]
     cve-vendors: ["Kubernetes"]
 
+  - name: "LabStack"
+    slug: labstack
+    description: "Maintainer of Echo."
+    website: https://labstack.com
+    cpe-vendors: [labstack]
+    cve-vendors: ["labstack"]
+
+  - name: "LangChain"
+    slug: langchain-inc
+    description: "Maintainer of LangChain."
+    website: https://www.langchain.com
+    cpe-vendors: [langchain]
+    cve-vendors: ["langchain"]
+
+  - name: "LangGenius"
+    slug: langgenius
+    description: "Maintainer of Dify."
+    website: https://dify.ai
+    cpe-vendors: [langgenius]
+    cve-vendors: ["langgenius"]
+
+  - name: "Liferay"
+    slug: liferay-inc
+    description: "Maintainer of Liferay Portal and DXP."
+    website: https://www.liferay.com
+    cpe-vendors: [liferay]
+    cve-vendors: ["liferay"]
+
   - name: "lighttpd project"
     slug: lighttpd
     description: "The project that develops lighttpd."
@@ -728,12 +1228,26 @@ vendors:
     cpe-vendors: [lighttpd]
     cve-vendors: ["lighttpd"]
 
+  - name: "LimeSurvey"
+    slug: limesurvey-gmbh
+    description: "Maintainer of LimeSurvey."
+    website: https://www.limesurvey.org
+    cpe-vendors: [limesurvey]
+    cve-vendors: ["limesurvey"]
+
   - name: "Linksys"
     slug: linksys
     description: "Maker of home routers and network equipment."
     website: https://www.linksys.com
     cpe-vendors: [linksys]
     cve-vendors: ["Linksys"]
+
+  - name: "Linux Foundation"
+    slug: linux-foundation
+    description: "Maintainer of PyTorch, MLflow and gRPC."
+    website: https://linuxfoundation.org
+    cpe-vendors: [grpc, zend, getlaminas, prometheus, linuxfoundation, lfprojects]
+    cve-vendors: ["lfprojects", "grpc", "Zend", "prometheus"]
 
   - name: "Linux kernel project"
     slug: linux-kernel
@@ -748,6 +1262,13 @@ vendors:
     website: https://www.litespeedtech.com
     cpe-vendors: [litespeedtech]
     cve-vendors: ["litespeedtech"]
+
+  - name: "LlamaIndex"
+    slug: llamaindex-inc
+    description: "Maintainer of LlamaIndex."
+    website: https://www.llamaindex.ai
+    cpe-vendors: [llamaindex]
+    cve-vendors: ["llamaindex"]
 
   - name: "Lua team"
     slug: lua
@@ -770,12 +1291,57 @@ vendors:
     cpe-vendors: [mariadb]
     cve-vendors: ["MariaDB"]
 
+  - name: "Mattermost"
+    slug: mattermost-inc
+    description: "Maintainer of Mattermost Server."
+    website: https://mattermost.com
+    cpe-vendors: [mattermost]
+    cve-vendors: ["mattermost"]
+
+  - name: "MDaemon Technologies"
+    slug: mdaemon-tech
+    description: "Maintainer of MDaemon."
+    website: https://mdaemon.com
+    cpe-vendors: [altn, mdaemon]
+
+  - name: "Medusa"
+    slug: medusajs-team
+    description: "Maintainer of Medusa."
+    website: https://medusajs.com
+
   - name: "Memcached project"
     slug: memcached
     description: "The project that develops memcached."
     website: https://memcached.org
     cpe-vendors: [memcached]
     cve-vendors: ["memcached"]
+
+  - name: "Meta"
+    slug: meta
+    description: "Maintainer of React, React Native and Docusaurus."
+    website: https://meta.com
+    cpe-vendors: [facebook]
+    cve-vendors: ["Facebook", "Meta"]
+
+  - name: "Metabase"
+    slug: metabase-inc
+    description: "Maintainer of Metabase."
+    website: https://www.metabase.com
+    cpe-vendors: [metabase]
+    cve-vendors: ["metabase"]
+
+  - name: "MH Sub I"
+    slug: mh-sub-i
+    description: "Maintainer of vBulletin."
+    website: https://vbulletin.com
+    cpe-vendors: [vbulletin]
+    cve-vendors: ["vBulletin"]
+
+  - name: "Micronaut Foundation"
+    slug: micronaut-foundation
+    description: "Maintainer of Micronaut."
+    website: https://micronaut.io
+    cpe-vendors: [objectcomputing]
 
   - name: "Microsoft"
     slug: microsoft
@@ -826,6 +1392,12 @@ vendors:
         "iconics",
       ]
 
+  - name: "MODX"
+    slug: modx-llc
+    description: "Maintainer of MODX Revolution."
+    website: https://modx.com
+    cpe-vendors: [modx]
+
   - name: "MongoDB"
     slug: mongodb
     description: "Maker of the MongoDB database."
@@ -833,6 +1405,13 @@ vendors:
     security-url: https://www.mongodb.com/alerts
     cpe-vendors: [mongodb]
     cve-vendors: ["MongoDB", "MongoDB Inc"]
+
+  - name: "Moodle"
+    slug: moodle-hq
+    description: "Maintainer of Moodle."
+    website: https://moodle.org
+    cpe-vendors: [moodle]
+    cve-vendors: ["Moodle"]
 
   - name: "Moxa"
     slug: moxa
@@ -849,6 +1428,20 @@ vendors:
     cpe-vendors: [mozilla]
     cve-vendors: ["Mozilla"]
 
+  - name: "N-able"
+    slug: n-able
+    description: "Maintainer of N-able N-central."
+    website: https://www.n-able.com
+    cpe-vendors: [n-able]
+    cve-vendors: ["N-able"]
+
+  - name: "n8n"
+    slug: n8n-gmbh
+    description: "Maintainer of n8n."
+    website: https://n8n.io
+    cpe-vendors: [n8n]
+    cve-vendors: ["n8n-io", "n8n"]
+
   - name: "Nagios"
     slug: nagios
     description: "Maker of Nagios monitoring software."
@@ -861,6 +1454,13 @@ vendors:
     description: "Maker of the Neo4j graph database."
     website: https://neo4j.com
     cpe-vendors: [neo4j]
+
+  - name: "NestJS"
+    slug: nestjs-team
+    description: "Maintainer of NestJS."
+    website: https://nestjs.com
+    cpe-vendors: [nestjs]
+    cve-vendors: ["nestjs"]
 
   - name: "NetBSD Foundation"
     slug: netbsd
@@ -884,12 +1484,40 @@ vendors:
     cpe-vendors: [netgear]
     cve-vendors: ["NETGEAR"]
 
+  - name: "Netlify"
+    slug: netlify
+    description: "Maintainer of Gatsby."
+    website: https://netlify.com
+    cpe-vendors: [gatsbyjs]
+    cve-vendors: ["gatsbyjs"]
+
+  - name: "Netty Project"
+    slug: netty-team
+    description: "Maintainer of Netty."
+    website: https://netty.io
+    cpe-vendors: [netty]
+    cve-vendors: ["netty"]
+
+  - name: "Nextcloud"
+    slug: nextcloud-gmbh
+    description: "Maintainer of Nextcloud Server."
+    website: https://nextcloud.com
+    cpe-vendors: [nextcloud]
+    cve-vendors: ["nextcloud"]
+
   - name: "NLnet Labs"
     slug: nlnet-labs
     description: "Maker of the Unbound and NSD DNS servers."
     website: https://nlnetlabs.nl
     cpe-vendors: [nlnetlabs]
     cve-vendors: ["nlnetlabs"]
+
+  - name: "nopSolutions"
+    slug: nopsolutions
+    description: "Maintainer of nopCommerce."
+    website: https://www.nopcommerce.com
+    cpe-vendors: [nopcommerce]
+    cve-vendors: ["nopcommerce", "nopSolutions"]
 
   - name: "Notepad++ project"
     slug: notepad-plus-plus
@@ -898,10 +1526,31 @@ vendors:
     cpe-vendors: [notepad-plus-plus]
     cve-vendors: ["notepad-plus-plus"]
 
+  - name: "Nuxt"
+    slug: nuxt-team
+    description: "Maintainer of Nuxt."
+    website: https://nuxt.com
+    cpe-vendors: [nuxt]
+    cve-vendors: ["nuxt"]
+
   - name: "OBS project"
     slug: obsproject
     description: "The project that develops OBS Studio."
     website: https://obsproject.com
+
+  - name: "Octopus Deploy"
+    slug: octopus
+    description: "Maintainer of Octopus Deploy."
+    website: https://octopus.com
+    cpe-vendors: [octopus]
+    cve-vendors: ["Octopus Deploy", "octopus"]
+
+  - name: "Odoo"
+    slug: odoo-sa
+    description: "Maintainer of Odoo."
+    website: https://www.odoo.com
+    cpe-vendors: [odoo]
+    cve-vendors: ["odoo"]
 
   - name: "Open Information Security Foundation"
     slug: oisf
@@ -917,6 +1566,13 @@ vendors:
     cpe-vendors: [okta]
     cve-vendors: ["Okta"]
 
+  - name: "Ollama"
+    slug: ollama-team
+    description: "Maintainer of Ollama."
+    website: https://ollama.com
+    cpe-vendors: [ollama]
+    cve-vendors: ["ollama"]
+
   - name: "OMRON"
     slug: omron
     description: "Maker of industrial automation equipment."
@@ -924,12 +1580,32 @@ vendors:
     cpe-vendors: [omron]
     cve-vendors: ["OMRON"]
 
+  - name: "Open Home Foundation"
+    slug: open-home-foundation
+    description: "Maintainer of Home Assistant."
+    website: https://www.home-assistant.io
+    cpe-vendors: [home-assistant]
+
   - name: "Open Policy Agent"
     slug: open-policy-agent
     description: "The project behind the Open Policy Agent policy engine."
     website: https://www.openpolicyagent.org
     cpe-vendors: [openpolicyagent]
     cve-vendors: ["open-policy-agent"]
+
+  - name: "Open WebUI"
+    slug: open-webui-team
+    description: "Maintainer of Open WebUI."
+    website: https://openwebui.com
+    cpe-vendors: [openwebui]
+    cve-vendors: ["openwebui", "open-webui"]
+
+  - name: "Open-Xchange"
+    slug: open-xchange
+    description: "Maintainer of Dovecot."
+    website: https://open-xchange.com
+    cpe-vendors: [dovecot]
+    cve-vendors: ["dovecot"]
 
   - name: "OpenBSD project"
     slug: openbsd
@@ -956,8 +1632,8 @@ vendors:
     slug: openjs-foundation
     description: "Foundation that hosts Node.js and other JavaScript projects."
     website: https://openjsf.org
-    cpe-vendors: [nodejs]
-    cve-vendors: ["nodejs"]
+    cpe-vendors: [nodejs, jquery, jqueryui, expressjs, openjsf, fastify, electronjs, nodered]
+    cve-vendors: ["nodejs", "jquery", "jqueryui", "expressjs", "fastify"]
 
   - name: "OpenPLC"
     slug: openplc
@@ -965,6 +1641,19 @@ vendors:
     website: https://autonomylogic.com
     cpe-vendors: [openplcproject]
     cve-vendors: ["OpenPLC", "OpenPLC_V3", "openplcproject", "thiagoralves"]
+
+  - name: "OpenPrinting"
+    slug: openprinting
+    description: "Maintainer of CUPS."
+    website: https://openprinting.github.io
+    cpe-vendors: [openprinting]
+    cve-vendors: ["OpenPrinting"]
+
+  - name: "OpenProject"
+    slug: openproject-gmbh
+    description: "Maintainer of OpenProject."
+    website: https://www.openproject.org
+    cpe-vendors: [openproject]
 
   - name: "OpenResty"
     slug: openresty
@@ -976,6 +1665,13 @@ vendors:
     slug: opensearch
     description: "The project that develops OpenSearch."
     website: https://opensearch.org
+
+  - name: "OpenSSL Project"
+    slug: openssl-project
+    description: "Maintainer of OpenSSL."
+    website: https://www.openssl.org
+    cpe-vendors: [openssl]
+    cve-vendors: ["OpenSSL"]
 
   - name: "OpenStack"
     slug: openstack
@@ -1020,6 +1716,20 @@ vendors:
     cpe-vendors: [mysql, oracle]
     cve-vendors: ["Oracle Corporation", "oracle"]
 
+  - name: "OSGeo"
+    slug: osgeo
+    description: "Maintainer of GeoServer."
+    website: https://osgeo.org
+    cpe-vendors: [geoserver, osgeo]
+    cve-vendors: ["geoserver"]
+
+  - name: "OTRS"
+    slug: otrs-ag
+    description: "Maintainer of OTRS."
+    website: https://otrs.com
+    cpe-vendors: [otrs]
+    cve-vendors: ["otrs"]
+
   - name: "Oven"
     slug: oven
     description: "Company behind the Bun JavaScript runtime."
@@ -1039,6 +1749,19 @@ vendors:
     cpe-vendors: [paessler]
     cve-vendors: ["Paessler"]
 
+  - name: "PagerDuty"
+    slug: pagerduty
+    description: "Maintainer of Rundeck."
+    website: https://pagerduty.com
+    cpe-vendors: [pagerduty]
+
+  - name: "Pallets"
+    slug: pallets
+    description: "Maintainer of Flask, Werkzeug and Jinja."
+    website: https://palletsprojects.com
+    cpe-vendors: [palletsprojects, pocoo]
+    cve-vendors: ["pallets", "palletsprojects"]
+
   - name: "Palo Alto Networks"
     slug: palo-alto-networks
     description: "Maker of firewalls and security software."
@@ -1052,6 +1775,13 @@ vendors:
     description: "Maker of open-source database distributions and tools."
     website: https://www.percona.com
     cpe-vendors: [percona]
+
+  - name: "Perforce"
+    slug: perforce
+    description: "Maintainer of Puppet."
+    website: https://perforce.com
+    cpe-vendors: [puppet]
+    cve-vendors: ["Puppet"]
 
   - name: "Perl project"
     slug: perl-community
@@ -1067,11 +1797,32 @@ vendors:
     cpe-vendors: [phoenix_contact, phoenixcontact]
     cve-vendors: ["Phoenix Contact"]
 
+  - name: "phpBB"
+    slug: phpbb-limited
+    description: "Maintainer of phpBB."
+    website: https://www.phpbb.com
+    cpe-vendors: [phpbb]
+    cve-vendors: ["phpBB"]
+
+  - name: "PHPOffice"
+    slug: phpoffice
+    description: "Maintainer of PhpSpreadsheet."
+    website: https://github.com/PHPOffice
+    cpe-vendors: [phpoffice]
+    cve-vendors: ["PHPOffice"]
+
   - name: "Phusion"
     slug: phusion
     description: "Maker of the Passenger application server."
     website: https://www.phusionpassenger.com
     cpe-vendors: [phusion]
+
+  - name: "Pimcore"
+    slug: pimcore-gmbh
+    description: "Maintainer of Pimcore."
+    website: https://pimcore.com
+    cpe-vendors: [pimcore]
+    cve-vendors: ["pimcore"]
 
   - name: "Ping Identity"
     slug: ping-identity
@@ -1086,6 +1837,13 @@ vendors:
     website: https://www.pingcap.com
     cpe-vendors: [pingcap]
     cve-vendors: ["pingcap"]
+
+  - name: "Pixel & Tonic"
+    slug: pixel-and-tonic
+    description: "Maintainer of Craft CMS."
+    website: https://pixelandtonic.com
+    cpe-vendors: [craftcms]
+    cve-vendors: ["craftcms"]
 
   - name: "Portainer"
     slug: portainer
@@ -1116,11 +1874,18 @@ vendors:
     cpe-vendors: [powerdns]
     cve-vendors: ["PowerDNS"]
 
+  - name: "PrestaShop"
+    slug: prestashop-sa
+    description: "Maintainer of PrestaShop."
+    website: https://prestashop.com
+    cpe-vendors: [prestashop]
+    cve-vendors: ["PrestaShop"]
+
   - name: "Progress Software"
     slug: progress
     description: "Maker of MOVEit, WS_FTP and other business software."
     website: https://www.progress.com
-    cpe-vendors: [kemptechnologies, progress]
+    cpe-vendors: [kemptechnologies, progress, telerik, chef]
     cve-vendors: ["Progress Software", "Progress Software Corporation", "progress"]
 
   - name: "ProjectDiscovery"
@@ -1151,6 +1916,11 @@ vendors:
     cpe-vendors: [putty]
     cve-vendors: ["PuTTY"]
 
+  - name: "Pylons Project"
+    slug: pylons
+    description: "Maintainer of Pyramid."
+    website: https://pylonsproject.org
+
   - name: "Python Software Foundation"
     slug: python-software-foundation
     description: "Foundation behind the Python language."
@@ -1167,12 +1937,26 @@ vendors:
     cpe-vendors: [qnap, qnap_systems_inc.]
     cve-vendors: ["QNAP Systems Inc.", "qnap"]
 
+  - name: "QOS.ch"
+    slug: qos-ch
+    description: "Maintainer of Logback."
+    website: https://qos.ch
+    cpe-vendors: [qos]
+    cve-vendors: ["QOS.ch"]
+
   - name: "R Project"
     slug: r-project
     description: "The project that develops the R language."
     website: https://www.r-project.org
     cpe-vendors: [r-project]
     cve-vendors: ["r_project"]
+
+  - name: "Rails"
+    slug: rails-team
+    description: "Maintainer of Ruby on Rails, Rack and thor."
+    website: https://rubyonrails.org
+    cpe-vendors: [rubyonrails, rack, rack_project]
+    cve-vendors: ["rubyonrails", "Rails", "rack", "rack_project"]
 
   - name: "Rapid7"
     slug: rapid7
@@ -1193,8 +1977,8 @@ vendors:
     description: "Maker of Red Hat Enterprise Linux and sponsor of many open-source projects."
     website: https://www.redhat.com
     security-url: https://access.redhat.com/security/
-    cpe-vendors: [redhat]
-    cve-vendors: ["Red Hat"]
+    cpe-vendors: [redhat, hibernate, quarkus]
+    cve-vendors: ["Red Hat", "Hibernate"]
 
   - name: "Redis"
     slug: redis
@@ -1210,12 +1994,33 @@ vendors:
     cpe-vendors: [reolink]
     cve-vendors: ["Reolink"]
 
+  - name: "Requarks"
+    slug: requarks
+    description: "Maintainer of Wiki.js."
+    website: https://js.wiki
+    cpe-vendors: [requarks]
+    cve-vendors: ["Requarks"]
+
+  - name: "Rocket.Chat"
+    slug: rocketchat
+    description: "Maintainer of Rocket.Chat."
+    website: https://www.rocket.chat
+    cpe-vendors: ["rocket.chat"]
+    cve-vendors: ["Rocket.Chat"]
+
   - name: "Rockwell Automation"
     slug: rockwell-automation
     description: "Maker of industrial controllers and software."
     website: https://www.rockwellautomation.com
     cpe-vendors: [rockwellautomation]
     cve-vendors: ["Rockwell Automation"]
+
+  - name: "Roundcube"
+    slug: roundcube-team
+    description: "Maintainer of Roundcube Webmail."
+    website: https://roundcube.net
+    cpe-vendors: [roundcube]
+    cve-vendors: ["roundcube"]
 
   - name: "Ruby project"
     slug: ruby-community
@@ -1233,12 +2038,47 @@ vendors:
     cpe-vendors: [rust-lang]
     cve-vendors: ["rust-lang"]
 
+  - name: "Saleor Commerce"
+    slug: saleor-commerce
+    description: "Maintainer of Saleor."
+    website: https://saleor.io
+    cpe-vendors: [saleor]
+    cve-vendors: ["Saleor"]
+
+  - name: "SalesAgility"
+    slug: salesagility
+    description: "Maintainer of SuiteCRM."
+    website: https://suitecrm.com
+    cpe-vendors: [salesagility]
+    cve-vendors: ["salesagility"]
+
+  - name: "Salesforce"
+    slug: salesforce
+    description: "Maintainer of Tableau Server."
+    website: https://www.tableau.com
+    cpe-vendors: [tableau]
+    cve-vendors: ["Salesforce"]
+
+  - name: "Samba Team"
+    slug: samba-team
+    description: "Maintainer of Samba."
+    website: https://www.samba.org
+    cpe-vendors: [samba]
+    cve-vendors: ["Samba"]
+
+  - name: "Sangoma"
+    slug: sangoma
+    description: "Maintainer of FreePBX and Asterisk."
+    website: https://sangoma.com
+    cpe-vendors: [sangoma, freepbx, asterisk, digium]
+    cve-vendors: ["FreePBX", "sangoma", "asterisk"]
+
   - name: "SAP"
     slug: sap
     description: "Maker of enterprise software and databases."
     website: https://www.sap.com
     cpe-vendors: [sap]
-    cve-vendors: ["SAP_SE"]
+    cve-vendors: ["SAP_SE", "sap"]
 
   - name: "Scala project"
     slug: scala
@@ -1253,12 +2093,39 @@ vendors:
     cpe-vendors: [schneider-electric]
     cve-vendors: ["Schneider Electric", "Schneider Electric SE"]
 
+  - name: "Seafile"
+    slug: seafile-ltd
+    description: "Maintainer of Seafile."
+    website: https://www.seafile.com
+    cpe-vendors: [seafile]
+    cve-vendors: ["Seafile"]
+
+  - name: "ServiceNow"
+    slug: servicenow-inc
+    description: "Maintainer of ServiceNow Platform."
+    website: https://www.servicenow.com
+    cpe-vendors: [servicenow]
+    cve-vendors: ["ServiceNow"]
+
   - name: "7-Zip project"
     slug: seven-zip
     description: "The project that develops the 7-Zip archiver."
     website: https://www.7-zip.org
     cpe-vendors: [7-zip]
     cve-vendors: ["7-Zip"]
+
+  - name: "Shopify"
+    slug: shopify
+    description: "Maintainer of Remix and React Router."
+    website: https://shopify.com
+    cpe-vendors: [shopify]
+
+  - name: "Shopware"
+    slug: shopware-ag
+    description: "Maintainer of Shopware."
+    website: https://www.shopware.com
+    cpe-vendors: [shopware]
+    cve-vendors: ["shopware"]
 
   - name: "Siemens"
     slug: siemens
@@ -1274,12 +2141,53 @@ vendors:
     website: https://signal.org
     cpe-vendors: [signal]
 
+  - name: "Silverstripe"
+    slug: silverstripe-ltd
+    description: "Maintainer of Silverstripe CMS."
+    website: https://www.silverstripe.org
+    cpe-vendors: [silverstripe]
+    cve-vendors: ["silverstripe"]
+
   - name: "SimpleHelp"
     slug: simplehelp
     description: "Maker of SimpleHelp remote support software."
     website: https://simple-help.com
     cpe-vendors: [simple-help]
     cve-vendors: ["Simplehelp"]
+
+  - name: "Sitecore"
+    slug: sitecore-inc
+    description: "Maintainer of Sitecore Experience Platform."
+    website: https://www.sitecore.com
+    cpe-vendors: [sitecore]
+    cve-vendors: ["Sitecore"]
+
+  - name: "Six Labors"
+    slug: six-labors
+    description: "Maintainer of ImageSharp."
+    website: https://sixlabors.com
+    cpe-vendors: [sixlabors]
+    cve-vendors: ["SixLabors"]
+
+  - name: "SmartBear"
+    slug: smartbear
+    description: "Maintainer of Swagger UI."
+    website: https://smartbear.com
+    cpe-vendors: [smartbear]
+    cve-vendors: ["smartbear"]
+
+  - name: "SmarterTools"
+    slug: smartertools
+    description: "Maintainer of SmarterMail."
+    website: https://www.smartertools.com
+    cpe-vendors: [smartertools]
+    cve-vendors: ["SmarterTools"]
+
+  - name: "Snowflake"
+    slug: snowflake
+    description: "Maintainer of Streamlit."
+    website: https://snowflake.com
+    cpe-vendors: [snowflake]
 
   - name: "SolarWinds"
     slug: solarwinds
@@ -1295,6 +2203,13 @@ vendors:
     website: https://www.sonarsource.com
     cpe-vendors: [sonarsource]
     cve-vendors: ["sonarsource"]
+
+  - name: "Sonatype"
+    slug: sonatype
+    description: "Maintainer of Sonatype Nexus Repository."
+    website: https://www.sonatype.com
+    cpe-vendors: [sonatype]
+    cve-vendors: ["Sonatype"]
 
   - name: "SonicWall"
     slug: sonicwall
@@ -1319,6 +2234,11 @@ vendors:
     cpe-vendors: [splunk]
     cve-vendors: ["Splunk"]
 
+  - name: "Spotify"
+    slug: spotify
+    description: "Maintainer of Backstage."
+    website: https://spotify.com
+
   - name: "SQLite"
     slug: sqlite
     description: "The team that develops SQLite."
@@ -1333,12 +2253,26 @@ vendors:
     cpe-vendors: [squid-cache]
     cve-vendors: ["squid-cache"]
 
+  - name: "Strapi"
+    slug: strapi-team
+    description: "Maintainer of Strapi."
+    website: https://strapi.io
+    cpe-vendors: [strapi]
+    cve-vendors: ["Strapi"]
+
   - name: "strongSwan"
     slug: strongswan
     description: "The project behind the strongSwan IPsec VPN."
     website: https://strongswan.org
     cpe-vendors: [strongswan]
     cve-vendors: ["strongSwan"]
+
+  - name: "SugarCRM"
+    slug: sugarcrm-inc
+    description: "Maintainer of SugarCRM."
+    website: https://www.sugarcrm.com
+    cpe-vendors: [sugarcrm]
+    cve-vendors: ["SugarCRM"]
 
   - name: "SUSE"
     slug: suse
@@ -1348,6 +2282,27 @@ vendors:
     cpe-vendors: [opensuse, suse]
     cve-vendors: ["SUSE"]
 
+  - name: "Svelte"
+    slug: svelte-team
+    description: "Maintainer of Svelte and SvelteKit."
+    website: https://svelte.dev
+    cpe-vendors: [svelte]
+    cve-vendors: ["svelte"]
+
+  - name: "Symfony"
+    slug: symfony-team
+    description: "Maintainer of Symfony and Twig."
+    website: https://symfony.com
+    cpe-vendors: [sensiolabs, symfony]
+    cve-vendors: ["sensiolabs", "symfony"]
+
+  - name: "Synacor"
+    slug: synacor
+    description: "Maintainer of Zimbra Collaboration."
+    website: https://synacor.com
+    cpe-vendors: [zimbra, synacor]
+    cve-vendors: ["zimbra", "synacor"]
+
   - name: "Synology"
     slug: synology
     description: "Maker of network storage devices and routers."
@@ -1356,6 +2311,13 @@ vendors:
     cpe-vendors: [synology]
     cve-vendors: ["Synology"]
 
+  - name: "SysAid"
+    slug: sysaid-inc
+    description: "Maintainer of SysAid."
+    website: https://www.sysaid.com
+    cpe-vendors: [sysaid]
+    cve-vendors: ["sysaid"]
+
   - name: "TeamViewer"
     slug: teamviewer
     description: "Maker of TeamViewer remote access software."
@@ -1363,6 +2325,13 @@ vendors:
     security-url: https://www.teamviewer.com/en/resources/trust-center/security-bulletins/
     cpe-vendors: [teamviewer]
     cve-vendors: ["TeamViewer"]
+
+  - name: "Teclib"
+    slug: teclib
+    description: "Maintainer of GLPI."
+    website: https://teclib.com
+    cpe-vendors: [glpi-project]
+    cve-vendors: ["glpi-project"]
 
   - name: "Telegram"
     slug: telegram
@@ -1386,12 +2355,38 @@ vendors:
     cpe-vendors: [tenda]
     cve-vendors: ["Tenda"]
 
+  - name: "Thinkmill"
+    slug: thinkmill
+    description: "Maintainer of Keystone."
+    website: https://thinkmill.com.au
+    cpe-vendors: [keystonejs]
+    cve-vendors: ["keystonejs"]
+
   - name: "Timescale"
     slug: timescale
     description: "Maker of the TimescaleDB extension."
     website: https://www.tigerdata.com
     cpe-vendors: [timescale]
     cve-vendors: ["timescale"]
+
+  - name: "Tiny Technologies"
+    slug: tiny
+    description: "Maintainer of TinyMCE."
+    website: https://www.tiny.cloud
+    cpe-vendors: [tiny]
+
+  - name: "Tokio"
+    slug: tokio-team
+    description: "Maintainer of Axum, Tokio and bytes."
+    website: https://tokio.rs
+    cpe-vendors: [tokio]
+
+  - name: "TopThink"
+    slug: topthink
+    description: "Maintainer of ThinkPHP."
+    website: https://www.thinkphp.cn
+    cpe-vendors: [thinkphp]
+    cve-vendors: ["thinkphp", "TopThink"]
 
   - name: "The Tor Project"
     slug: tor-project
@@ -1434,12 +2429,46 @@ vendors:
     cpe-vendors: [tridium]
     cve-vendors: ["Tridium"]
 
+  - name: "TrustedFirmware"
+    slug: trustedfirmware
+    description: "Maintainer of Mbed TLS."
+    website: https://www.trustedfirmware.org
+    cpe-vendors: [arm, trustedfirmware]
+    cve-vendors: ["ARM", "TrustedFirmware"]
+
+  - name: "Tukaani Project"
+    slug: tukaani
+    description: "Maintainer of XZ Utils."
+    website: https://tukaani.org
+    cpe-vendors: [tukaani]
+    cve-vendors: ["tukaani", "tukaani-project"]
+
+  - name: "Tyk Technologies"
+    slug: tyk-technologies
+    description: "Maintainer of Tyk Gateway."
+    website: https://tyk.io
+    cpe-vendors: [tyk]
+
+  - name: "TYPO3 Association"
+    slug: typo3-association
+    description: "Maintainer of TYPO3 CMS."
+    website: https://typo3.org
+    cpe-vendors: [typo3]
+    cve-vendors: ["TYPO3"]
+
   - name: "Ubiquiti"
     slug: ubiquiti
     description: "Maker of UniFi network equipment and software."
     website: https://www.ui.com
     cpe-vendors: [ubiquiti]
     cve-vendors: ["Ubiquiti Inc"]
+
+  - name: "Umbraco"
+    slug: umbraco-hq
+    description: "Maintainer of Umbraco CMS."
+    website: https://umbraco.com
+    cpe-vendors: [umbraco]
+    cve-vendors: ["Umbraco"]
 
   - name: "Unitronics"
     slug: unitronics
@@ -1468,6 +2497,13 @@ vendors:
     cpe-vendors: [veeam]
     cve-vendors: ["Veeam"]
 
+  - name: "Vercel"
+    slug: vercel
+    description: "Maintainer of Next.js."
+    website: https://vercel.com
+    cpe-vendors: [vercel]
+    cve-vendors: ["vercel"]
+
   - name: "Veritas"
     slug: veritas
     description: "Maker of backup and archiving software."
@@ -1482,6 +2518,27 @@ vendors:
     security-url: https://www.videolan.org/security/
     cpe-vendors: [videolan]
     cve-vendors: ["VideoLAN"]
+
+  - name: "vLLM"
+    slug: vllm-team
+    description: "Maintainer of vLLM."
+    website: https://docs.vllm.ai
+    cpe-vendors: [vllm]
+    cve-vendors: ["vLLM"]
+
+  - name: "Vtiger"
+    slug: vtiger-inc
+    description: "Maintainer of Vtiger CRM."
+    website: https://www.vtiger.com
+    cpe-vendors: [vtiger]
+    cve-vendors: ["Vtiger"]
+
+  - name: "Vue.js"
+    slug: vue-team
+    description: "Maintainer of Vue.js."
+    website: https://vuejs.org
+    cpe-vendors: [vuejs]
+    cve-vendors: ["vuejs"]
 
   - name: "WAGO"
     slug: wago
@@ -1504,12 +2561,26 @@ vendors:
     cpe-vendors: [wazuh]
     cve-vendors: ["Wazuh"]
 
+  - name: "WebPros"
+    slug: webpros
+    description: "Maintainer of Plesk."
+    website: https://webpros.com
+    cpe-vendors: [plesk]
+    cve-vendors: ["Plesk"]
+
   - name: "Western Digital"
     slug: western-digital
     description: "Maker of storage drives and My Cloud devices."
     website: https://www.westerndigital.com
     cpe-vendors: [westerndigital]
     cve-vendors: ["Western Digital", "westerndigital"]
+
+  - name: "Wikimedia Foundation"
+    slug: wikimedia
+    description: "Maintainer of MediaWiki."
+    website: https://wikimediafoundation.org
+    cpe-vendors: [mediawiki]
+    cve-vendors: ["mediawiki", "Wikimedia Foundation"]
 
   - name: "Wing FTP Software"
     slug: wing-ftp
@@ -1532,6 +2603,41 @@ vendors:
     cpe-vendors: [wireshark]
     cve-vendors: ["Wireshark Foundation", "wireshark"]
 
+  - name: "wolfSSL"
+    slug: wolfssl-inc
+    description: "Maintainer of wolfSSL."
+    website: https://www.wolfssl.com
+    cpe-vendors: [wolfssl]
+    cve-vendors: ["wolfSSL"]
+
+  - name: "Workday"
+    slug: workday
+    description: "Maintainer of Flowise."
+    website: https://workday.com
+    cpe-vendors: [flowiseai]
+    cve-vendors: ["FlowiseAI"]
+
+  - name: "WSO2"
+    slug: wso2-llc
+    description: "Maintainer of WSO2 products."
+    website: https://wso2.com
+    cpe-vendors: [wso2]
+    cve-vendors: ["WSO2"]
+
+  - name: "XWiki"
+    slug: xwiki-sas
+    description: "Maintainer of XWiki Platform."
+    website: https://www.xwiki.org
+    cpe-vendors: [xwiki]
+    cve-vendors: ["xwiki"]
+
+  - name: "Yii"
+    slug: yii-team
+    description: "Maintainer of Yii."
+    website: https://www.yiiframework.com
+    cpe-vendors: [yiiframework]
+    cve-vendors: ["yiiframework"]
+
   - name: "Yokogawa"
     slug: yokogawa
     description: "Maker of industrial control systems."
@@ -1545,6 +2651,13 @@ vendors:
     website: https://www.zabbix.com
     cpe-vendors: [zabbix]
     cve-vendors: ["Zabbix"]
+
+  - name: "Zammad"
+    slug: zammad-gmbh
+    description: "Maintainer of Zammad."
+    website: https://zammad.org
+    cpe-vendors: [zammad]
+    cve-vendors: ["zammad"]
 
   - name: "ZAP"
     slug: zap

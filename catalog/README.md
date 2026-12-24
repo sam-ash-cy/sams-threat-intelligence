@@ -23,6 +23,9 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 - `cloud-and-containers.yaml`
 - `security-products.yaml`
 - `iot-and-industrial.yaml`
+- `frameworks-and-libraries.yaml`
+- `packages-by-ecosystem.yaml`: package names picked once from the download and dependent counts of [ecosyste.ms](https://packages.ecosyste.ms) (CC BY-SA 4.0), never synced
+- `cms-and-web-apps.yaml`
 
 `bun run catalog:load-all` loads every `.yaml` file here (except `export.yaml`) in one transaction. Each file is loaded after the files that declare a Vendor or Category it names, so a new file needs no change to the script. Running it again is safe, but like `catalog:load` it sets what the files list back to what they say.
 

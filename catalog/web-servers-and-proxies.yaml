@@ -64,6 +64,8 @@ products:
     description: "A Java web server and servlet container."
     website: https://jetty.org
     identifiers:
+      - package: { ecosystem: Maven, name: "org.eclipse.jetty:jetty-http" }
+      - package: { ecosystem: Maven, name: "org.eclipse.jetty:jetty-webapp" }
       - cpe: "cpe:2.3:a:eclipse:jetty"
       - cve-name: { vendor: "Eclipse Foundation", product: "Jetty" }
       - package: { ecosystem: Maven, name: "org.eclipse.jetty:jetty-server" }

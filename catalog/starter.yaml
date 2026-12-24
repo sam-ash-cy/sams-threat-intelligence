@@ -65,6 +65,8 @@ products:
     categories: [PHP frameworks]
     identifiers:
       - package: { ecosystem: Packagist, name: laravel/framework }
+      - package: { ecosystem: Packagist, name: "illuminate/database" }
+      - package: { ecosystem: Packagist, name: "illuminate/auth" }
       - github-repo: laravel/framework
       - endoflife-date: laravel
     feeds:
