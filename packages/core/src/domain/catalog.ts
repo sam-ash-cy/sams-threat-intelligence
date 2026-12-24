@@ -1,4 +1,5 @@
 import type { AdvisoryFilter } from "../category/advisory-filter.ts";
+import type { SourceTerms } from "../sources/source-terms.ts";
 import type { Identifier } from "./identifier.ts";
 import { normaliseName } from "./identifier.ts";
 
@@ -74,6 +75,28 @@ export interface CategoryParent {
   readonly position: number;
 }
 
+/** Who publishes a feed, from our own configuration, never the feed (ADR-0042). */
+export const PUBLISHER_KINDS = ["official", "vendor", "project", "research", "outlet"] as const;
+export type PublisherKind = (typeof PUBLISHER_KINDS)[number];
+
+/** A feed's terms as the Catalog records them: the Source terms and the page they were read on (ADR-0043). */
+export interface CatalogFeedTerms extends SourceTerms {
+  readonly termsUrl: string;
+}
+
+/**
+ * An RSS or Atom feed a Category owns (ADR-0042). Its items become Bulletins
+ * with no Product; one feed URL may serve several Categories, never a Product too.
+ */
+export interface CategoryFeed {
+  readonly url: string;
+  /** Our own name for who publishes it, such as "CISA". */
+  readonly publisher: string;
+  readonly publisherKind: PublisherKind;
+  /** Null until read: the feed then gets the conservative default, title and link only (ADR-0043). */
+  readonly terms: CatalogFeedTerms | null;
+}
+
 /**
  * A label that groups Products for browsing. Categories form a shallow tree
  * (several parents allowed), and each has a kind (ADR-0039).
@@ -99,6 +122,8 @@ export interface Category {
   /** The saved Advisory filter, `advisory-filter` kind only. Its closed schema is ADR-0041. */
   readonly filter: AdvisoryFilter | null;
   readonly links: readonly CategoryLink[];
+  /** The feeds it owns, shown as its news (ADR-0042). Any kind may own feeds. */
+  readonly feeds: readonly CategoryFeed[];
   /** Once sections exist, every active Category other than a section has at least one. */
   readonly parents: readonly CategoryParent[];
   /**

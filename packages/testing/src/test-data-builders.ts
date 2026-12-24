@@ -1,6 +1,7 @@
 import type {
   Catalog,
   Category,
+  CategoryFeed,
   CategoryKind,
   CategoryLink,
   CategoryParent,
@@ -50,6 +51,7 @@ export class CategoryBuilder {
   #links: CategoryLink[] = [];
   #active: boolean | null = null;
   #section = false;
+  #feeds: CategoryFeed[] = [];
 
   named(name: string): this {
     this.#name = name;
@@ -91,6 +93,12 @@ export class CategoryBuilder {
     return this;
   }
 
+  /** Feeds the Category owns (ADR-0042); terms left out get the conservative default. */
+  withFeeds(...feeds: CategoryFeed[]): this {
+    this.#feeds = feeds;
+    return this;
+  }
+
   /** Marks the Category to watch these kinds in full (ADR-0027). */
   watchingAll(...kinds: WatchAllKind[]): this {
     this.#watchAll = kinds;
@@ -112,6 +120,7 @@ export class CategoryBuilder {
       section: this.#section,
       filter: null,
       links: this.#links,
+      feeds: this.#feeds,
       parents: this.#parents,
       related: [],
     };

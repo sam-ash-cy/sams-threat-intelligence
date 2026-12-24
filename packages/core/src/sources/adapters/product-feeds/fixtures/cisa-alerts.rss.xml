@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xml:base="https://www.cisa.gov/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Alerts</title>
+    <link>https://www.cisa.gov/</link>
+    <description></description>
+    <language>en</language>
+    
+    <item>
+  <title>CISA Adds Four Known Exploited Vulnerabilities to Catalog</title>
+  <link>https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog</link>
+  <description>&lt;div class=&quot;OutlineElement Ltr SCXW227576086 BCX8&quot;&gt;
+&lt;p&gt;CISA has added four new vulnerabilities to its &lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://www.cisa.gov/known-exploited-vulnerabilities-catalog&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;Known Exploited Vulnerabilities (KEV) Catalog&lt;/u&gt;&lt;/a&gt;, based on evidence of active exploitation.&amp;nbsp;&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;SCXW227576086 BCX8&quot;&gt;
+&lt;div class=&quot;ListContainerWrapper SCXW227576086 BCX8&quot;&gt;
+&lt;ul type=&quot;disc&quot;&gt;
+&lt;li&gt;&lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://www.cve.org/CVERecord?id=CVE-2026-125615&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;CVE-2026-125615&lt;/u&gt;&lt;/a&gt; Six Apart Movable Type OS Command Injection Vulnerability&amp;nbsp;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class=&quot;ListContainerWrapper SCXW227576086 BCX8&quot;&gt;
+&lt;ul type=&quot;disc&quot;&gt;
+&lt;li&gt;&lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://www.cve.org/CVERecord?id=CVE-2026-144980&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;CVE-2026-144980&lt;/u&gt;&lt;/a&gt; Six Apart Movable Type Observable Discrepancy Vulnerability&amp;nbsp;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class=&quot;ListContainerWrapper SCXW227576086 BCX8&quot;&gt;
+&lt;ul type=&quot;disc&quot;&gt;
+&lt;li&gt;&lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://www.cve.org/CVERecord?id=CVE-2026-156441&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;CVE-2026-156441&lt;/u&gt;&lt;/a&gt; Quantum CatDV Server Missing Authentication for Critical Function Vulnerability&amp;nbsp;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div class=&quot;ListContainerWrapper SCXW227576086 BCX8&quot;&gt;
+&lt;ul type=&quot;disc&quot;&gt;
+&lt;li&gt;&lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://www.cve.org/CVERecord?id=CVE-2026-156442&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;CVE-2026-156442&lt;/u&gt;&lt;/a&gt; Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability&amp;nbsp;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise.&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;&lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk&lt;/u&gt;&lt;/a&gt; establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied.&amp;nbsp;&lt;/p&gt;
+&lt;p&gt;While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of &lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://www.cisa.gov/known-exploited-vulnerabilities-catalog&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;KEV Catalog vulnerabilities&lt;/u&gt;&lt;/a&gt;. CISA will continue to add vulnerabilities to the catalog that meet the &lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://www.cisa.gov/known-exploited-vulnerabilities&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;specified criteria&lt;/u&gt;&lt;/a&gt;.&amp;nbsp;&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW227576086 BCX8&quot;&gt;
+&lt;p&gt;Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s &lt;a class=&quot;Hyperlink SCXW227576086 BCX8&quot; href=&quot;https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w&quot; target=&quot;_blank&quot; rel=&quot;noreferrer noopener&quot;&gt;&lt;u&gt;KEV Nomination Form&lt;/u&gt;&lt;/a&gt;. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.&amp;nbsp;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</description>
+  <pubDate>Wed, 23 Dec 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/26007</guid>
+    </item>
+<item>
+  <title>CISA Adds Two Known Exploited Vulnerabilities to Catalog</title>
+  <link>https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog</link>
+  <description>&lt;div class=&quot;OutlineElement Ltr SCXW1462417 BCX8&quot;&gt;
+&lt;p&gt;CISA has added two new vulnerabilities to its &lt;a href=&quot;https://www.cisa.gov/known-exploited-vulnerabilities-catalog&quot;&gt;&lt;u&gt;Known Exploited Vulnerabilities (KEV) Catalog&lt;/u&gt;&lt;/a&gt;, based on evidence of active exploitation.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.cve.org/CVERecord?id=CVE-2026-138442&quot; target=&quot;_blank&quot;&gt;CVE-2026-138442&lt;/a&gt; ServiceNow AI Platform Unsafe Reflection Vulnerability&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.cve.org/CVERecord?id=CVE-2026-145459&quot; target=&quot;_blank&quot;&gt;CVE-2026-145459&lt;/a&gt; Apple iOS and iPadOS SQL Injection Vulnerability&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW1462417 BCX8&quot;&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk&quot;&gt;&lt;u&gt;Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk&lt;/u&gt;&lt;/a&gt; establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW1462417 BCX8&quot;&gt;
+&lt;p&gt;While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of &lt;a href=&quot;https://www.cisa.gov/known-exploited-vulnerabilities-catalog&quot;&gt;&lt;u&gt;KEV Catalog vulnerabilities&lt;/u&gt;&lt;/a&gt;. CISA will continue to add vulnerabilities to the catalog that meet the &lt;a href=&quot;https://www.cisa.gov/known-exploited-vulnerabilities&quot;&gt;&lt;u&gt;specified criteria&lt;/u&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;OutlineElement Ltr SCXW1462417 BCX8&quot;&gt;
+&lt;p&gt;Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s &lt;a href=&quot;https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w&quot; target=&quot;_blank&quot;&gt;&lt;u&gt;KEV Nomination Form&lt;/u&gt;&lt;/a&gt;. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.&lt;/p&gt;
+&lt;/div&gt;
+</description>
+  <pubDate>Tue, 22 Dec 26 12:00:00 +0000</pubDate>
+    <dc:creator>CISA</dc:creator>
+    <guid isPermaLink="false">/node/26002</guid>
+    </item>
+  </channel>
+</rss>

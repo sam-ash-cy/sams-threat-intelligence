@@ -67,8 +67,12 @@ The link between an Advisory and a Product it affects, with its tier: exact (by 
 _Avoid_: Hit, mapping
 
 **Bulletin**:
-A post from a vendor or project feed, such as a release announcement, attached to the Product whose feed it came from. It is not an Advisory and has no severity.
+A post from a vendor or project feed, such as a release announcement, attached to the Product whose feed it came from. A post from a feed a Category owns, such as a CISA alert, is a Bulletin with no Product (ADR-0042). It is not an Advisory and has no severity.
 _Avoid_: News, post, article
+
+**Publisher**:
+Who wrote a Bulletin or publishes a feed, in our own words, with its kind: official (government or CERT), vendor, project, research or outlet (ADR-0042).
+_Avoid_: Author, outlet on its own, Vendor (a Vendor makes Products)
 
 **Category kind**:
 What fills a Category's main list: its Products, a saved Advisory filter, its own feeds, or curated directory text and links (ADR-0039).

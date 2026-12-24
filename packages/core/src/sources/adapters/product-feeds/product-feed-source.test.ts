@@ -7,6 +7,7 @@ import {
   createProductFeedSource,
   feedSourceId,
   MAX_FEED_RESPONSE_BYTES,
+  MAX_NEWS_SUMMARY_LENGTH,
 } from "./product-feed-source.ts";
 
 const fixture = (name: string) => Bun.file(`${import.meta.dir}/fixtures/${name}`).text();
@@ -219,5 +220,82 @@ describe("a Sync of one feed", () => {
       }),
     );
     expect(error).toMatchObject({ failure: "http-status", status: 404 });
+  });
+});
+
+describe("a feed Categories own (ADR-0042)", () => {
+  const CISA_ALERTS = "https://www.cisa.gov/cybersecurity-advisories/alerts.xml";
+  const terms = {
+    termsUrl: "https://www.cisa.gov/notification",
+    credit: "Alerts from CISA.",
+    store: "full",
+    display: "excerpt",
+    redistribute: "allowed",
+    commercial: "allowed",
+    logos: "not-allowed",
+    reviewedAt: "2026-12-24",
+    review: "reviewed",
+    caveats: "",
+  } as const;
+
+  test("is named by its publisher and carries the terms the Catalog read", () => {
+    const source = createProductFeedSource({
+      productSlug: null,
+      url: CISA_ALERTS,
+      publisher: "CISA",
+      terms,
+    });
+    expect(source.attribution).toMatchObject({
+      name: "CISA",
+      termsUrl: "https://www.cisa.gov/notification",
+    });
+    expect(source.terms).toEqual({ ...terms, termsUrl: undefined } as never);
+    expect(source.terms).not.toHaveProperty("termsUrl");
+    expect(() => checkSourceDefinition(source)).not.toThrow();
+  });
+
+  test("without terms it gets the conservative default", () => {
+    const source = createProductFeedSource({ productSlug: null, url: CISA_ALERTS });
+    expect(source.terms).toMatchObject({ display: "link-only", review: "needs-review" });
+  });
+
+  test("yields items with no Product and the summary cut to 500 characters", async () => {
+    const source = createProductFeedSource({
+      productSlug: null,
+      url: CISA_ALERTS,
+      publisher: "CISA",
+      terms,
+    });
+    const run = await runSourceWithFakeNetwork(source, {
+      routes: { [CISA_ALERTS]: xmlResponse(await fixture("cisa-alerts.rss.xml")) },
+    });
+    expect(run.drafts).toHaveLength(2);
+    const payload = feedBulletinPayloadSchema.parse(run.drafts[0]?.payload);
+    expect(payload).toMatchObject({
+      productSlug: null,
+      title: "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+      url: "https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog",
+      // CISA writes two-digit years ("23 Dec 26").
+      publishedAt: "2026-12-23T12:00:00.000Z",
+      aliases: expect.arrayContaining(["CVE-2026-125615"]),
+    });
+    expect([...payload.summary].length).toBeLessThanOrEqual(MAX_NEWS_SUMMARY_LENGTH);
+    expect(payload.summary.endsWith("…")).toBe(true);
+  });
+
+  test("keeps no summary when its terms allow metadata only (ADR-0043)", async () => {
+    const source = createProductFeedSource({
+      productSlug: null,
+      url: CISA_ALERTS,
+      publisher: "CISA",
+      terms: { ...terms, store: "metadata-only", display: "link-only" },
+    });
+    const run = await runSourceWithFakeNetwork(source, {
+      routes: { [CISA_ALERTS]: xmlResponse(await fixture("cisa-alerts.rss.xml")) },
+    });
+    const payload = feedBulletinPayloadSchema.parse(run.drafts[0]?.payload);
+    expect(payload.summary).toBe("");
+    // The IDs are metadata: they still come from the item's text.
+    expect(payload.aliases).toContain("CVE-2026-125615");
   });
 });

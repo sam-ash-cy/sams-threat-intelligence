@@ -13,11 +13,13 @@
 import {
   type AdvisoryFilter,
   CATEGORY_KINDS,
+  type CatalogFeedTerms,
   type CategoryIcon,
   type CategoryLink,
   COVERAGE_STATUSES,
   IDENTIFIER_KINDS,
   MATCH_TIERS,
+  PUBLISHER_KINDS,
   ROUTES,
   SEVERITIES,
   SOURCE_SKIP_KINDS,
@@ -232,9 +234,47 @@ export const productFeeds = pgTable(
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
     url: text("url").notNull().unique(),
+    /** Our own name for who publishes it, and its kind; null until the Catalog says (ADR-0042). */
+    publisher: text("publisher"),
+    publisherKind: text("publisher_kind", { enum: PUBLISHER_KINDS }),
+    /** The feed's terms as read; null means the conservative feed default (ADR-0043). */
+    terms: jsonb("terms").$type<CatalogFeedTerms>(),
     createdAt: createdAt(),
   },
-  (t) => [index("product_feeds_product_idx").on(t.productId)],
+  (t) => [
+    index("product_feeds_product_idx").on(t.productId),
+    check(
+      "product_feeds_publisher_kind_check",
+      sql`publisher_kind IS NULL OR ${oneOf("publisher_kind", PUBLISHER_KINDS)}`,
+    ),
+  ],
+);
+
+/**
+ * RSS/Atom feeds a Category owns (ADR-0042). One URL may serve several
+ * Categories and is still one Source; never a Product's feed as well.
+ */
+export const categoryFeeds = pgTable(
+  "category_feeds",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    /** `feedSourceId(url)`, so a Category reaches its Bulletins by a join. */
+    sourceId: text("source_id").notNull(),
+    publisher: text("publisher").notNull(),
+    publisherKind: text("publisher_kind", { enum: PUBLISHER_KINDS }).notNull(),
+    /** The feed's terms as read; null means the conservative feed default (ADR-0043). */
+    terms: jsonb("terms").$type<CatalogFeedTerms>(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("category_feeds_category_url_uq").on(t.categoryId, t.url),
+    index("category_feeds_source_idx").on(t.sourceId),
+    check("category_feeds_publisher_kind_check", oneOf("publisher_kind", PUBLISHER_KINDS)),
+  ],
 );
 
 // ---------------------------------------------------------------- Fetching
@@ -598,14 +638,13 @@ export const capecEntries = pgTable(
   () => [check("capec_entries_id_check", sql`id ~ '^CAPEC-[0-9]{1,7}$'`)],
 );
 
-/** A post from a Product's feed. Never has a severity (ADR-0012). */
+/** A post from a Product's or a Category's feed. Never has a severity (ADR-0012, ADR-0042). */
 export const bulletins = pgTable(
   "bulletins",
   {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-    productId: integer("product_id")
-      .notNull()
-      .references(() => products.id, { onDelete: "cascade" }),
+    /** Null for a Category feed's Bulletin: its Categories reach it through `category_feeds`. */
+    productId: integer("product_id").references(() => products.id, { onDelete: "cascade" }),
     sourceId: text("source_id")
       .notNull()
       .references(() => sources.id, { onDelete: "cascade" }),
@@ -621,6 +660,7 @@ export const bulletins = pgTable(
   (t) => [
     uniqueIndex("bulletins_source_external_uq").on(t.sourceId, t.externalId),
     index("bulletins_product_published_idx").on(t.productId, t.publishedAt.desc().nullsLast()),
+    index("bulletins_source_published_idx").on(t.sourceId, t.publishedAt.desc().nullsLast()),
   ],
 );
 

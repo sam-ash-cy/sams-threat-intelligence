@@ -26,6 +26,7 @@ import {
   type SourceAttribution,
   searchQuerySchema,
   searchResponseSchema,
+  shownNewsExcerpt,
   slugSchema,
   sourceListResponseSchema,
   sourcesCoveringProduct,
@@ -135,15 +136,20 @@ export function createApiRoutes(
   });
 
   api.get("/bulletins", async (c) => {
-    const attributionFor = await readAttributions(db);
+    const sources = new Map((await readSourcesToRun(db)).map((s) => [s.id, s]));
     const { items, next } = await readBulletinList(
       db,
       readQuery(c, bulletinListQuerySchema),
-      (id) => attributionFor(id)?.name ?? id,
+      (id) => sources.get(id)?.attribution.name ?? id,
     );
     return c.json(
       bulletinListResponseSchema.encode({
-        items,
+        // A Category feed's item shows only the excerpt its feed's terms allow (ADR-0042, ADR-0043).
+        items: items.map((b) =>
+          b.product !== null
+            ? b
+            : { ...b, summary: shownNewsExcerpt(b.summary, sources.get(b.source.id)?.terms) },
+        ),
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
     );

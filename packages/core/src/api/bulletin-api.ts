@@ -26,10 +26,14 @@ export const bulletinSummarySchema = z.object({
   title: z.string(),
   /** The post's link (http or https), or "" when the feed gave none. */
   url: z.string(),
-  /** Plain text; feed HTML was stripped before storing. */
+  /**
+   * Plain text; feed HTML was stripped before storing. For a Category feed's
+   * Bulletin, only the excerpt its terms allow, often "" (ADR-0042, ADR-0043).
+   */
   summary: z.string(),
   publishedAt: isoDateTime.nullable(),
-  product: productLinkSchema,
+  /** Null for a Bulletin from a feed Categories own (ADR-0042). */
+  product: productLinkSchema.nullable(),
   /** The feed's Source, e.g. `feed:www.php.net/feed.atom`, and its name in our own words. */
   source: z.object({ id: z.string(), name: z.string() }),
 });

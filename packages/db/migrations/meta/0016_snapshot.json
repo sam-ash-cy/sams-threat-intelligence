@@ -1,53 +1,9 @@
 {
-  "id": "db60297e-e2c7-4e0c-bc82-f661d6537a02",
+  "id": "d3134aa0-b80b-4dd2-a0c5-94f8c7cc3cbb",
   "prevId": "b8c6f01b-9d2d-47ea-bd9e-8fa0a94d3c64",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.admin_sessions": {
-      "name": "admin_sessions",
-      "schema": "",
-      "columns": {
-        "id_hash": {
-          "name": "id_hash",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "csrf_token": {
-          "name": "csrf_token",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "last_seen_at": {
-          "name": "last_seen_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "admin_sessions_id_hash_check": {
-          "name": "admin_sessions_id_hash_check",
-          "value": "id_hash ~ '^[0-9a-f]{64}$'"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.advisories": {
       "name": "advisories",
       "schema": "",
@@ -696,7 +652,7 @@
           "name": "product_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "source_id": {
           "name": "source_id",
@@ -770,6 +726,27 @@
           "columns": [
             {
               "expression": "product_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "published_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "bulletins_source_published_idx": {
+          "name": "bulletins_source_published_idx",
+          "columns": [
+            {
+              "expression": "source_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1027,6 +1004,135 @@
         "categories_filter_kind_check": {
           "name": "categories_filter_kind_check",
           "value": "kind = 'advisory-filter' OR filter IS NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.category_feeds": {
+      "name": "category_feeds",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "always",
+            "name": "category_feeds_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publisher": {
+          "name": "publisher",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publisher_kind": {
+          "name": "publisher_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms": {
+          "name": "terms",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "category_feeds_category_url_uq": {
+          "name": "category_feeds_category_url_uq",
+          "columns": [
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "url",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "category_feeds_source_idx": {
+          "name": "category_feeds_source_idx",
+          "columns": [
+            {
+              "expression": "source_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "category_feeds_category_id_categories_id_fk": {
+          "name": "category_feeds_category_id_categories_id_fk",
+          "tableFrom": "category_feeds",
+          "tableTo": "categories",
+          "columnsFrom": [
+            "category_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "category_feeds_publisher_kind_check": {
+          "name": "category_feeds_publisher_kind_check",
+          "value": "publisher_kind IN ('official', 'vendor', 'project', 'research', 'outlet')"
         }
       },
       "isRLSEnabled": false
@@ -1596,6 +1702,24 @@
           "primaryKey": false,
           "notNull": true
         },
+        "publisher": {
+          "name": "publisher",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "publisher_kind": {
+          "name": "publisher_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms": {
+          "name": "terms",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1647,7 +1771,12 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "product_feeds_publisher_kind_check": {
+          "name": "product_feeds_publisher_kind_check",
+          "value": "publisher_kind IS NULL OR publisher_kind IN ('official', 'vendor', 'project', 'research', 'outlet')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.product_lifecycles": {
