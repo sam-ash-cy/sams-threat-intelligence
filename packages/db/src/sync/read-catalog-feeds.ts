@@ -15,6 +15,7 @@ export async function readCatalogFeeds(db: Database): Promise<CatalogFeed[]> {
         productSlug: products.slug,
         url: productFeeds.url,
         publisher: productFeeds.publisher,
+        publisherKind: productFeeds.publisherKind,
         terms: productFeeds.terms,
       })
       .from(productFeeds)
@@ -25,6 +26,7 @@ export async function readCatalogFeeds(db: Database): Promise<CatalogFeed[]> {
       .selectDistinctOn([categoryFeeds.url], {
         url: categoryFeeds.url,
         publisher: categoryFeeds.publisher,
+        publisherKind: categoryFeeds.publisherKind,
         terms: categoryFeeds.terms,
       })
       .from(categoryFeeds)

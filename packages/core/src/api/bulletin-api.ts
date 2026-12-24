@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { PUBLISHER_KINDS } from "../domain/catalog.ts";
 import {
+  advisoryIdSchema,
   commaList,
   isoDateTime,
   pageLimitSchema,
@@ -17,6 +19,10 @@ export const bulletinListQuerySchema = z.object({
   product: commaList(slugSchema, 200).optional(),
   /** A Product of one of these Vendors; with `product`, either one counts (ADR-0060). */
   vendor: commaList(slugSchema, 200).optional(),
+  /** Bulletins naming one of this Advisory's Aliases: its news (ADR-0042). */
+  advisory: advisoryIdSchema.optional(),
+  /** Only the Breaking strip: official and vendor items of the last 24 hours (ADR-0042). */
+  breaking: z.literal("true").optional(),
   cursor: pageCursorSchema.optional(),
   limit: pageLimitSchema,
 });
@@ -34,8 +40,15 @@ export const bulletinSummarySchema = z.object({
   publishedAt: isoDateTime.nullable(),
   /** Null for a Bulletin from a feed Categories own (ADR-0042). */
   product: productLinkSchema.nullable(),
-  /** The feed's Source, e.g. `feed:www.php.net/feed.atom`, and its name in our own words. */
-  source: z.object({ id: z.string(), name: z.string() }),
+  /**
+   * The feed's Source, e.g. `feed:www.php.net/feed.atom`, its name in our own
+   * words, and its publisher kind from the Catalog; null when not recorded (ADR-0042).
+   */
+  source: z.object({
+    id: z.string(),
+    name: z.string(),
+    publisherKind: z.enum(PUBLISHER_KINDS).nullable(),
+  }),
 });
 export type BulletinSummary = z.output<typeof bulletinSummarySchema>;
 

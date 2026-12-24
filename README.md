@@ -100,7 +100,7 @@ apps/
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
     src/pages/latest-page.tsx       / : the overview, then the latest Advisories with filters
-    src/pages/latest-overview.tsx   Latest's search, featured sections and Fix this first (ADR-0059)
+    src/pages/latest-overview.tsx   Latest's search, featured sections, Fix this first and the Breaking strip (ADR-0059, ADR-0042)
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: switch, filters, list, Bulletins
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
     src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
@@ -127,7 +127,7 @@ apps/
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
     src/ui/advisory-row.tsx         one Advisory as one link: severity, ID, title, chips, Exploited, time
     src/ui/fix-first-list.tsx       Fix this first: rows in tiers with their reasons, possible Matches apart, "How this is ranked"
-    src/ui/bulletin-row.tsx         one Bulletin in the same layout, linking to the post
+    src/ui/bulletin-row.tsx         one Bulletin in the same layout with its publisher label, linking to the post
     src/ui/filter-sidebar.tsx       severity, Exploited, published, Category, Source and possible-match filters
     src/ui/filtered-advisory-list.tsx  an Advisory list with its sidebar or phone sheet and active-filter chips
     src/ui/filter-sheet.tsx         the phone bottom sheet of filters, applied on "Apply"
@@ -242,6 +242,7 @@ packages/
           parse-feed-xml.ts             RSS 2.0, RSS 1.0 and Atom to plain-text items; refuses DOCTYPEs, caps sizes
           html-to-plain-text.ts         reduces feed HTML to plain text (no tags, scripts or styles)
           find-aliases-in-text.ts       the CVE, GHSA and PKSA IDs written in a post
+          news-link-key.ts              a post's link without tracking or fragment, so one item from two feeds shows once
           feed-bulletin-payload.ts      the shape of a feed item's Source Record
         wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027, ADR-0037)
           wordfence-source.ts           streams the production feed and keeps every record in it
@@ -287,7 +288,7 @@ packages/
     src/advisories/compile-advisory-filter.ts   the one place an Advisory filter becomes SQL, with bound values (ADR-0041)
     src/advisories/read-fix-first-list.ts       Fix this first, ranked in SQL by the same tiers (/api/fix-first)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records
-    src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product or Category (its Products' and its own feeds'), by cursor page
+    src/bulletins/read-bulletin-list.ts         the latest Bulletins by Product, Category, Advisory (by Alias) or Breaking, one per link, by cursor page
     src/stats/read-weekly-stats.ts              12 weekly counts for the stat tiles (/api/stats)
     src/catalog/read-catalog-pages.ts           the Category list and page, Products by slug, the Product page with its counts, the Vendor list and page
     src/catalog/read-product-fixes.ts           a Product's Advisories with each Source's stated versions and Patch links (/api/products/:slug/fixes)

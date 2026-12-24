@@ -3,6 +3,7 @@ import type {
   Category,
   CategoryFeed,
   Product,
+  ProductFeed,
   Vendor,
   VendorName,
 } from "../domain/catalog.ts";
@@ -334,15 +335,33 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       });
     }
 
-    const feeds = [...new Set(entry.feeds)];
-    for (const feed of feeds) {
+    const feeds: ProductFeed[] = [];
+    for (const raw of entry.feeds) {
+      const feed: ProductFeed =
+        typeof raw === "string"
+          ? { url: raw, publisher: null, publisherKind: null, terms: null }
+          : {
+              url: raw.url,
+              publisher: raw.publisher ?? null,
+              publisherKind: raw["publisher-kind"] ?? null,
+              terms: raw.terms ?? null,
+            };
+      // The same URL twice in one entry is one feed.
+      if (feeds.some((f) => f.url === feed.url)) continue;
+      feeds.push(feed);
+      if (feed.terms !== null && blocksCommercialUse(feed.terms)) {
+        issues.push({
+          at: at(index, entry.name, "feeds"),
+          message: `feed ${feed.url}: commercial use is ${feed.terms.commercial}; such feeds are left out unless their owner agrees in writing (ADR-0043)`,
+        });
+      }
       // Two spellings of one URL (`PHP.net`, `php.net`) are one feed Source, which serves one Product.
-      const id = feedSourceId(feed);
+      const id = feedSourceId(feed.url);
       const owner = feedOwners.get(id);
       if (owner !== undefined) {
         issues.push({
           at: at(index, entry.name, "feeds"),
-          message: `feed ${feed} already belongs to Product "${owner}"; a feed has one owner (ADR-0012)`,
+          message: `feed ${feed.url} already belongs to Product "${owner}"; a feed has one owner (ADR-0012)`,
         });
       }
       feedOwners.set(id, entry.name);
@@ -350,7 +369,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       if (category !== undefined) {
         issues.push({
           at: at(index, entry.name, "feeds"),
-          message: `feed ${feed} already belongs to Category "${category}"; a feed is owned by Products or Categories, never both (ADR-0042)`,
+          message: `feed ${feed.url} already belongs to Category "${category}"; a feed is owned by Products or Categories, never both (ADR-0042)`,
         });
       }
     }

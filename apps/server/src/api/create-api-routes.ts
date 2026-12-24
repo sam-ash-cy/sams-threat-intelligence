@@ -66,6 +66,9 @@ import { apiErrorResponse, InvalidRequestError } from "./api-error-response.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per-ip.ts";
 import { shareRecentResults } from "./share-recent-results.ts";
 
+/** The Breaking strip shows official and vendor items this recent (ADR-0042). */
+const BREAKING_HOURS = 24;
+
 /**
  * The public, read-only API the website calls (ADR-0029). Every query and
  * path value is checked against the contract in `@sti/core` before it
@@ -137,10 +140,24 @@ export function createApiRoutes(
 
   api.get("/bulletins", async (c) => {
     const sources = new Map((await readSourcesToRun(db)).map((s) => [s.id, s]));
+    const query = readQuery(c, bulletinListQuerySchema);
+    const breaking =
+      query.breaking === undefined
+        ? undefined
+        : {
+            sourceIds: [...sources.values()]
+              .filter((s) => s.publisherKind === "official" || s.publisherKind === "vendor")
+              .map((s) => s.id),
+            since: new Date(Date.now() - BREAKING_HOURS * 3_600_000),
+          };
     const { items, next } = await readBulletinList(
       db,
-      readQuery(c, bulletinListQuerySchema),
-      (id) => sources.get(id)?.attribution.name ?? id,
+      query,
+      (id) => ({
+        name: sources.get(id)?.attribution.name ?? id,
+        publisherKind: sources.get(id)?.publisherKind ?? null,
+      }),
+      breaking,
     );
     return c.json(
       bulletinListResponseSchema.encode({

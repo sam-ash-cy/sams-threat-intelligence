@@ -7,13 +7,20 @@ import {
 } from "./describe-category-fill.ts";
 
 test("a card counts what its kind holds, else the Categories in it", () => {
-  const none = { productCount: 0, totalProductCount: 0, advisoryCount: null, linkCount: 0 };
+  const none = {
+    productCount: 0,
+    totalProductCount: 0,
+    advisoryCount: null,
+    linkCount: 0,
+    feedItemCount: 0,
+  };
   const count = (kind: CategoryKind, has: Partial<typeof none> | object, children = 0) =>
     describeCategoryCount({ kind, ...none, ...has }, children);
   expect(count("products", { totalProductCount: 1 }, 2)).toBe("1 Product");
   expect(count("products", { productCount: 3, totalProductCount: 10 }, 1)).toBe("3 Products");
   expect(count("advisory-filter", { advisoryCount: 3 })).toBe("3 Advisories");
   expect(count("directory", { linkCount: 2 })).toBe("2 official links");
+  expect(count("feed", { feedItemCount: 12 }, 1)).toBe("12 feed items");
   expect(count("feed", {}, 1)).toBe("1 Category");
   expect(count("products", {}, 4)).toBe("4 Categories");
   expect(count("feed", {})).toBeNull();

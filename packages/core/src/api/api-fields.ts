@@ -63,5 +63,7 @@ export const sourceAttributionSchema = z.object({
   termsUrl: z.string(),
   notice: z.string().nullable(),
   licence: z.string().nullable(),
+  /** The licence's page, when the licence asks for a link to it. */
+  licenceUrl: z.string().nullable(),
 });
 export type SourceAttributionResponse = z.output<typeof sourceAttributionSchema>;

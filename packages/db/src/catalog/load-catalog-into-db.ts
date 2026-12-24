@@ -1,4 +1,4 @@
-import type { Catalog, Identifier } from "@sti/core";
+import type { Catalog, Identifier, ProductFeed } from "@sti/core";
 import {
   categoryHasContent,
   describeIdentifier,
@@ -1128,10 +1128,14 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
     };
 
     // ---- Feeds
-    const wantedFeeds = new Map<string, { productId: number; url: string; product: string }>();
+    const wantedFeeds = new Map<string, ProductFeed & { productId: number; product: string }>();
     for (const product of catalog.products) {
-      for (const url of product.feeds) {
-        wantedFeeds.set(url, { productId: idOf(product.slug), url, product: product.name });
+      for (const feed of product.feeds) {
+        wantedFeeds.set(feed.url, {
+          productId: idOf(product.slug),
+          product: product.name,
+          ...feed,
+        });
       }
     }
     const existingFeeds = await inSlices(ids, KEYS_PER_LOOKUP, (slice) =>
@@ -1183,11 +1187,21 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
           `feed ${categoryClash.url}: already belongs to Category "${categoryClash.category}"; a feed is owned by Products or Categories, never both (ADR-0042)`,
         );
       }
-      for (const slice of splitIntoBatches(newFeeds, ROWS_PER_STATEMENT)) {
-        await tx
-          .insert(productFeeds)
-          .values(slice.map(({ productId, url }) => ({ productId, url })));
-      }
+    }
+    // New feeds are inserted; kept ones take the file's publisher, kind and terms (ADR-0042).
+    for (const slice of splitIntoBatches([...wantedFeeds.values()], ROWS_PER_STATEMENT)) {
+      await tx
+        .insert(productFeeds)
+        .values(slice.map(({ product: _product, ...row }) => row))
+        .onConflictDoUpdate({
+          target: productFeeds.url,
+          set: {
+            publisher: sql`excluded.publisher`,
+            publisherKind: sql`excluded.publisher_kind`,
+            terms: sql`excluded.terms`,
+          },
+          setWhere: sql`(${productFeeds.publisher}, ${productFeeds.publisherKind}, ${productFeeds.terms}) IS DISTINCT FROM (excluded.publisher, excluded.publisher_kind, excluded.terms)`,
+        });
     }
     summary.feeds = { added: newFeeds.length, removed: staleFeedIds.length };
 

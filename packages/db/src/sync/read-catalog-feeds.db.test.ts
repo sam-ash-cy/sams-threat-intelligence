@@ -13,7 +13,12 @@ test("lists every Catalog feed with the slug of the Product that lists it", asyn
     handle.db,
     aCatalog()
       .withProduct(
-        aProduct().named("PHP").withFeed("https://www.php.net/releases/feed.php"),
+        aProduct().named("PHP").withFeed({
+          url: "https://www.php.net/releases/feed.php",
+          publisher: "PHP",
+          publisherKind: "project",
+          terms: null,
+        }),
         aProduct().named("Laravel").withFeed("https://github.com/laravel/framework/releases.atom"),
         aProduct().named("No feeds"),
       )
@@ -24,12 +29,14 @@ test("lists every Catalog feed with the slug of the Product that lists it", asyn
       productSlug: "laravel",
       url: "https://github.com/laravel/framework/releases.atom",
       publisher: null,
+      publisherKind: null,
       terms: null,
     },
     {
       productSlug: "php",
       url: "https://www.php.net/releases/feed.php",
-      publisher: null,
+      publisher: "PHP",
+      publisherKind: "project",
       terms: null,
     },
   ]);
@@ -53,6 +60,6 @@ test("lists a feed several Categories own once, with its publisher and no Produc
   );
   const feeds = await readCatalogFeeds(handle.db);
   expect(feeds.filter((f) => f.productSlug === null)).toEqual([
-    { productSlug: null, url: feed.url, publisher: "CISA", terms: null },
+    { productSlug: null, url: feed.url, publisher: "CISA", publisherKind: "official", terms: null },
   ]);
 });

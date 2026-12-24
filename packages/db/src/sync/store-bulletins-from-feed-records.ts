@@ -1,4 +1,4 @@
-import { feedBulletinPayloadSchema } from "@sti/core";
+import { feedBulletinPayloadSchema, newsLinkKey } from "@sti/core";
 import { eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { bulletins, products, sourceRecords } from "../schema.ts";
@@ -61,6 +61,8 @@ export async function storeBulletinsFromFeedRecords(
         url: payload.url,
         summary: payload.summary,
         publishedAt: payload.publishedAt === null ? null : new Date(payload.publishedAt),
+        aliases: payload.aliases,
+        linkKey: newsLinkKey(payload.url),
       },
     ];
   });
@@ -77,6 +79,8 @@ export async function storeBulletinsFromFeedRecords(
           url: sql`excluded.url`,
           summary: sql`excluded.summary`,
           publishedAt: sql`excluded.published_at`,
+          aliases: sql`excluded.aliases`,
+          linkKey: sql`excluded.link_key`,
         },
       });
   }

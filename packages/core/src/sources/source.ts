@@ -1,4 +1,4 @@
-import type { WatchAllKind } from "../domain/catalog.ts";
+import type { PublisherKind, WatchAllKind } from "../domain/catalog.ts";
 import type { Identifier, IdentifierKind } from "../domain/identifier.ts";
 import type { KeyRequirement, Route, SourceRecordDraft, SourceSkip } from "../domain/source.ts";
 import type { ConditionalFetch } from "./conditional-fetch.ts";
@@ -35,6 +35,8 @@ export interface SourceAttribution {
   readonly notice?: string;
   /** The licence the data is published under, such as "CC BY 4.0". */
   readonly licence?: string;
+  /** The licence's own page, for a licence that asks for a link to it (the UK's OGL). */
+  readonly licenceUrl?: string;
   /** The page for one record on the Source's own site, from its external ID, if it has one. */
   readonly recordUrl?: (externalId: string) => string;
 }
@@ -103,6 +105,8 @@ export interface Source {
   readonly attribution: SourceAttribution;
   /** What its terms let us store, show and reuse (ADR-0043). */
   readonly terms: SourceTerms;
+  /** A feed Source's publisher kind, from the Catalog, for its Bulletins' labels (ADR-0042). */
+  readonly publisherKind?: PublisherKind;
   /**
    * The Identifier kinds this Source's records can match a Product by
    * (ADR-0005), for each Product's Coverage (ADR-0034). Missing means none:

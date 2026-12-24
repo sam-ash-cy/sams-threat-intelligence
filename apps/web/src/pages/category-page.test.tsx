@@ -196,7 +196,7 @@ describe("Categories", () => {
           title: "CISA releases a guide",
           url: "https://www.cisa.gov/news-events/news/guide",
           product: null,
-          source: { id: "feed:www.cisa.gov/news.xml", name: "CISA" },
+          source: { id: "feed:www.cisa.gov/news.xml", name: "CISA", publisherKind: "official" },
         }),
       ]),
     });

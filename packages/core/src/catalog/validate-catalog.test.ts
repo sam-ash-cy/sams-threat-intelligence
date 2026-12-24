@@ -554,6 +554,45 @@ describe("parseCatalog: Category feeds (ADR-0042, ADR-0043)", () => {
     expect(parseCatalog(catalogToFile(catalog))).toEqual(catalog);
   });
 
+  test("a Product feed may carry a publisher, kind, terms and a licence link (roadmap 13a)", () => {
+    const ogl = {
+      ...terms,
+      licence: "Open Government Licence v3.0",
+      "licence-url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    };
+    const catalog = parseCatalog({
+      products: [
+        {
+          name: "P",
+          feeds: [
+            "https://p.example.org/a.xml",
+            { url: "https://p.example.org/b.xml", publisher: "P", "publisher-kind": "vendor" },
+            { url: "https://p.example.org/c.xml", terms: ogl },
+          ],
+        },
+      ],
+    });
+    expect(catalog.products[0]?.feeds).toMatchObject([
+      { url: "https://p.example.org/a.xml", publisher: null, publisherKind: null, terms: null },
+      { url: "https://p.example.org/b.xml", publisher: "P", publisherKind: "vendor", terms: null },
+      {
+        publisher: null,
+        terms: { licence: "Open Government Licence v3.0", licenceUrl: ogl["licence-url"] },
+      },
+    ]);
+    expect(parseCatalog(catalogToFile(catalog))).toEqual(catalog);
+    expect(
+      problems({
+        products: [
+          {
+            name: "P",
+            feeds: [{ url: CISA, terms: { ...terms, commercial: "non-commercial" } }],
+          },
+        ],
+      }),
+    ).toEqual([expect.stringContaining("commercial use is non-commercial")]);
+  });
+
   test("two Categories may share a feed described alike, but not a Product too", () => {
     expect(
       problems({

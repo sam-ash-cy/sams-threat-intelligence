@@ -1,4 +1,4 @@
-import type { Catalog, CategoryFeed } from "../domain/catalog.ts";
+import type { Catalog, CatalogFeedTerms, CategoryFeed, ProductFeed } from "../domain/catalog.ts";
 import type { Identifier } from "../domain/identifier.ts";
 import { categoryHasContent } from "./check-category-rules.ts";
 
@@ -21,29 +21,44 @@ function identifierEntry(identifier: Exclude<Identifier, { kind: "keyword" }>): 
   }
 }
 
+/** A feed's terms in catalog-file shape. */
+function termsEntry(terms: CatalogFeedTerms): object {
+  return {
+    "terms-url": terms.termsUrl,
+    credit: terms.credit,
+    store: terms.store,
+    display: terms.display,
+    redistribute: terms.redistribute,
+    commercial: terms.commercial,
+    logos: terms.logos,
+    "reviewed-at": terms.reviewedAt,
+    review: terms.review,
+    ...(terms.caveats !== "" ? { caveats: terms.caveats } : {}),
+    ...(terms.licence !== undefined ? { licence: terms.licence } : {}),
+    ...(terms.licenceUrl !== undefined ? { "licence-url": terms.licenceUrl } : {}),
+  };
+}
+
 /** One Category feed in catalog-file shape, terms included when they were read. */
 function feedEntry(feed: CategoryFeed): object {
-  const { terms } = feed;
   return {
     url: feed.url,
     publisher: feed.publisher,
     "publisher-kind": feed.publisherKind,
-    ...(terms !== null
-      ? {
-          terms: {
-            "terms-url": terms.termsUrl,
-            credit: terms.credit,
-            store: terms.store,
-            display: terms.display,
-            redistribute: terms.redistribute,
-            commercial: terms.commercial,
-            logos: terms.logos,
-            "reviewed-at": terms.reviewedAt,
-            review: terms.review,
-            ...(terms.caveats !== "" ? { caveats: terms.caveats } : {}),
-          },
-        }
-      : {}),
+    ...(feed.terms !== null ? { terms: termsEntry(feed.terms) } : {}),
+  };
+}
+
+/** One Product feed: the bare URL when nothing else is known about it. */
+function productFeedEntry(feed: ProductFeed): string | object {
+  if (feed.publisher === null && feed.publisherKind === null && feed.terms === null) {
+    return feed.url;
+  }
+  return {
+    url: feed.url,
+    ...(feed.publisher !== null ? { publisher: feed.publisher } : {}),
+    ...(feed.publisherKind !== null ? { "publisher-kind": feed.publisherKind } : {}),
+    ...(feed.terms !== null ? { terms: termsEntry(feed.terms) } : {}),
   };
 }
 
@@ -123,7 +138,7 @@ export function catalogToFile(catalog: Catalog): Record<string, unknown> {
         slug: p.slug,
         ...(p.categories.length > 0 ? { categories: p.categories.map(nameOf) } : {}),
         ...(identifiers.length > 0 ? { identifiers } : {}),
-        ...(p.feeds.length > 0 ? { feeds: [...p.feeds] } : {}),
+        ...(p.feeds.length > 0 ? { feeds: p.feeds.map(productFeedEntry) } : {}),
         ...(p.vendor !== null ? { vendor: p.vendor } : {}),
         ...(p.description !== null ? { description: p.description } : {}),
         ...(p.website !== null ? { website: p.website } : {}),

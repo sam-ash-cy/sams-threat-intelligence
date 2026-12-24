@@ -226,6 +226,35 @@ describe("loading an edited catalog", () => {
     expect(rows.feeds.map((f) => f.productId)).toEqual([b?.id as number]);
   });
 
+  test("a Product feed keeps the file's publisher, kind and terms, and follows a change (ADR-0042)", async () => {
+    const url = "https://example.org/feed.xml";
+    const terms = {
+      termsUrl: "https://example.org/terms",
+      credit: "Posts from Example.",
+      store: "full",
+      display: "excerpt",
+      redistribute: "allowed",
+      commercial: "allowed",
+      logos: "not-allowed",
+      reviewedAt: "2026-12-24",
+      review: "reviewed",
+      caveats: "",
+    } as const;
+    const load = (feed: Parameters<ReturnType<typeof aProduct>["withFeed"]>[0]) =>
+      loadCatalog(db, aCatalog().withProduct(aProduct().named("A").withFeed(feed)).build());
+    await load({ url, publisher: "Example", publisherKind: "vendor", terms });
+    const first = await snapshot();
+    expect(first.feeds).toMatchObject([
+      { url, publisher: "Example", publisherKind: "vendor", terms },
+    ]);
+    await load({ url, publisher: "Example", publisherKind: "vendor", terms });
+    expect(await snapshot()).toEqual(first);
+    await load(url);
+    expect((await snapshot()).feeds).toMatchObject([
+      { id: first.feeds[0]?.id as number, url, publisher: null, publisherKind: null, terms: null },
+    ]);
+  });
+
   test("finds a Product by its Identifiers when the file gives it a new slug", async () => {
     await loadCatalog(
       db,
@@ -358,7 +387,14 @@ describe("loading an edited catalog", () => {
         name: `P ${i}`,
         categories: ["bulk"],
         identifiers: Array.from({ length: 6 }, (_, j) => cpe(`cpe:2.3:a:v${i}:p${j}`)),
-        feeds: [`https://feeds.example.org/${i}.xml`],
+        feeds: [
+          {
+            url: `https://feeds.example.org/${i}.xml`,
+            publisher: null,
+            publisherKind: null,
+            terms: null,
+          },
+        ],
         vendor: null,
         description: null,
         website: null,
