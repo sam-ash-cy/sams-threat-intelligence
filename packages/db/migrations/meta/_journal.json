@@ -148,6 +148,20 @@
       "when": 1798127555047,
       "tag": "0020_bulletin_aliases_and_link_key",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798128275179,
+      "tag": "0021_bulletin_title_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798129296785,
+      "tag": "0022_threat_assessments_and_links",
+      "breakpoints": true
     }
   ]
 }

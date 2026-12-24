@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { isNotFound, isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
-import { AdvisorySearchForm } from "./advisory-search-form.tsx";
 import { Button } from "./button.tsx";
+import { SiteSearchForm } from "./site-search-form.tsx";
 
 /** The states every page shares (ADR-0058): a query result always renders one of them. */
 
@@ -186,7 +186,7 @@ export function NotFoundState({ what }: { what: string }) {
     <div className="mx-auto max-w-md space-y-3 py-12 text-center">
       <h1 className="font-semibold text-title">Not found</h1>
       <p className="text-text-secondary">There is no such {what}.</p>
-      <AdvisorySearchForm />
+      <SiteSearchForm />
       <p className="flex justify-center gap-4">
         <Link to="/categories" className="inline-flex min-h-target items-center text-accent">
           Browse Categories
