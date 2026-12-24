@@ -105,7 +105,7 @@ test("a decision applies at once, survives a full rebuild, and is audited", asyn
   ]);
 });
 
-test("undoing a decision makes the Match possible again, through a rebuild, and is audited", async () => {
+test("undoing a decision makes the Match possible again at the next rebuild, and is audited", async () => {
   const decide = (productSlug: string, decision: "confirmed" | "rejected") =>
     decidePossibleMatch(db, { advisoryDisplayId: CVE, productSlug, decision, now: NOW });
   const undo = (productSlug: string) =>
@@ -119,7 +119,8 @@ test("undoing a decision makes the Match possible again, through a rebuild, and 
 
   expect(await undo("page-builders")).toBeTrue();
   expect(await undo("form-plugins")).toBeTrue();
-  expect(await tiers()).toEqual({ "form-plugins": "possible", "page-builders": "possible" });
+  // Unchanged until the rebuild, which matches the pending Advisory afresh.
+  expect(await tiers()).toEqual({ "page-builders": "name" });
   expect(await readMatchDecisions(db)).toEqual([]);
   const pending = await db
     .select({ pending: schema.sourceRecords.mergePending })

@@ -140,12 +140,13 @@ test("the Admin confirms a possible Match from the review queue, and it is audit
     },
   ]);
 
-  // Undone, the Match is back in the queue.
+  // Undone, the Match is back in the queue after the next rebuild.
   const decisions = (await (await admin("/review/decisions")).json()) as { items: unknown[] };
   expect(decisions.items).toMatchObject([{ productSlug: "page-builders", decision: "confirmed" }]);
   const pair = { advisoryDisplayId: CVE, productSlug: "page-builders" };
   expect((await admin("/review/decisions/undo", pair)).status).toBe(204);
   expect((await admin("/review/decisions/undo", pair)).status).toBe(404);
+  await rebuildAdvisories(db, { readers: fixtureAdvisoryDraftReaders, now: NOW });
   expect(((await (await admin("/review/matches")).json()) as { items: unknown[] }).items).toEqual([
     expect.objectContaining(pair),
   ]);

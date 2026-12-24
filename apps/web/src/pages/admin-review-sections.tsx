@@ -105,7 +105,7 @@ function PossibleMatchQueue({ csrfToken }: { csrfToken: string }) {
   );
 }
 
-/** The latest decisions, each with Undo: the Match goes back to the queue. */
+/** The latest decisions, each with Undo: the Match is back in the queue after the next rebuild. */
 function MatchDecisionList({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const decisions = useQuery({ queryKey: DECISIONS_KEY, queryFn: readMatchDecisions });
@@ -120,6 +120,10 @@ function MatchDecisionList({ csrfToken }: { csrfToken: string }) {
   });
   return (
     <PageSection title="Decided Matches">
+      <p className="text-text-secondary">
+        An undone Match is matched again by the next rebuild, after a Sync, and comes back to the
+        queue if it is still possible.
+      </p>
       {undo.isError && (
         <p role="alert" className="text-text-secondary">
           Could not undo that decision. It may already be undone; the list is reloaded.

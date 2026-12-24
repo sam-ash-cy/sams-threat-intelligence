@@ -125,8 +125,9 @@ export async function readMatchDecisions(db: Database, limit = 100) {
 
 /**
  * Undoes one decision, with its audit entry, under the rebuild lock: the
- * decision is forgotten, the Match is a possible one again at once, and the
- * Advisory's records are marked pending so the next rebuild matches it afresh.
+ * decision is forgotten and the Advisory's records are marked pending, so the
+ * next rebuild matches it afresh and the Match is back at the tier the matcher
+ * gives it, a possible one back in the queue.
  * Returns false, changing nothing, when there is no such decision.
  */
 export async function undoMatchDecision(
@@ -150,32 +151,9 @@ export async function undoMatchDecision(
       .select({ id: advisories.id })
       .from(advisories)
       .where(eq(advisories.displayId, input.advisoryDisplayId));
-    const [product] = await tx
-      .select({ id: products.id })
-      .from(products)
-      .where(eq(products.slug, input.productSlug));
-    if (advisory !== undefined && product !== undefined) {
-      const thisMatch = and(
-        eq(advisoryProducts.advisoryId, advisory.id),
-        eq(advisoryProducts.productId, product.id),
-      );
-      if (undone.decision === "confirmed") {
-        await tx
-          .update(advisoryProducts)
-          .set({ tier: "possible" })
-          .where(and(thisMatch, eq(advisoryProducts.tier, "name")));
-      } else {
-        await tx
-          .insert(advisoryProducts)
-          .values({
-            advisoryId: advisory.id,
-            productId: product.id,
-            tier: "possible",
-            matchedAt: input.now,
-          })
-          .onConflictDoNothing();
-      }
-      // The next rebuild matches this Advisory again, in case its Matches changed since.
+    // Only the matcher knows the Match's tier without the decision, so the next
+    // rebuild matches this Advisory again instead of guessing it here.
+    if (advisory !== undefined) {
       await tx
         .update(sourceRecords)
         .set({ mergePending: true })

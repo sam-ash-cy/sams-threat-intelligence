@@ -1,5 +1,9 @@
 import { type Catalog, CatalogError, catalogToFile } from "@sti/core";
-import { CatalogConflictError, loadCatalog } from "../catalog/load-catalog-into-db.ts";
+import {
+  CatalogConflictError,
+  findProductsByIdentifiers,
+  loadCatalog,
+} from "../catalog/load-catalog-into-db.ts";
 import { parseCatalogYaml } from "../catalog/read-catalog-file.ts";
 import { readCatalogFromDb } from "../catalog/read-catalog-from-db.ts";
 import { countAdvisories } from "../catalog/read-catalog-pages.ts";
@@ -56,6 +60,17 @@ export async function saveCatalogEdit(
   });
   try {
     await db.transaction(async (tx) => {
+      // The importer would move a Product with a new slug onto the one owning its
+      // Identifiers; in the editor that hides an overwrite, so it is refused.
+      const resolved = (await findProductsByIdentifiers(tx, parsed)).catalog.products;
+      parsed.products.forEach((p, i) => {
+        const owner = resolved[i]?.slug;
+        if (owner !== undefined && owner !== p.slug) {
+          throw new CatalogConflictError(
+            `Product "${p.name}": its Identifiers belong to Product "${owner}"; open "${owner}" to edit it, or change the Identifiers`,
+          );
+        }
+      });
       await loadCatalog(tx, parsed);
       await recordAdminAudit(tx, {
         at: now,

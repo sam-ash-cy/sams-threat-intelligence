@@ -75,6 +75,8 @@ test("a refused edit names its problems and changes nothing", async () => {
     // A cycle: Web Servers under its own child.
     "categories: [{ name: Web Servers, slug: web-servers, parents: [{ name: proxies }] }]",
     "vendors: [{ name: Someone }]",
+    // A new slug with nginx's Identifier would overwrite nginx.
+    "products: [{ name: nginx plus, identifiers: [{ package: { ecosystem: npm, name: nginx } }] }]",
     "products: [: broken",
   ];
   for (const yaml of cases) {

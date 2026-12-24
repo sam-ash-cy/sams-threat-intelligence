@@ -116,7 +116,7 @@ function identifierData(identifier: Identifier): Record<string, string> {
  * file also names by slug is not taken over: the file is moving Identifiers
  * between its own Products.
  */
-async function findProductsByIdentifiers(
+export async function findProductsByIdentifiers(
   tx: Database,
   catalog: Catalog,
 ): Promise<{ catalog: Catalog; found: number }> {
