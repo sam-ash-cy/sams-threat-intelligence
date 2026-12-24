@@ -1,0 +1,209 @@
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import {
+  ADMIN_CSRF_HEADER,
+  adminLoginRequestSchema,
+  adminSessionResponseSchema,
+  type Secret,
+} from "@sti/core";
+import {
+  type AdminSessionLimits,
+  type Database,
+  deleteAdminSession,
+  deleteEndedAdminSessions,
+  saveAdminSession,
+  useLiveAdminSession,
+} from "@sti/db";
+import { type Context, Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { apiErrorResponse } from "../api/api-error-response.ts";
+import {
+  clientIp,
+  limitRequestsPerIp,
+  type RateLimitSettings,
+  rateLimitKey,
+} from "../api/limit-requests-per-ip.ts";
+import { checkAdminPassword } from "./check-admin-password.ts";
+import { lockOutFailedLogins } from "./lock-out-failed-logins.ts";
+
+export interface AdminSettings {
+  /** The Admin's argon2id hash; unset, the login refuses every password. */
+  readonly passwordHash?: Secret | undefined;
+  /** Send the cookie only over https. Turn off only for a plain-http host that is not localhost. */
+  readonly cookieSecure?: boolean;
+}
+
+/** A session ends after 30 minutes unused, or 8 hours after login (ADR-0022). */
+export const ADMIN_SESSION_LIMITS: AdminSessionLimits = {
+  idleMs: 30 * 60_000,
+  maxAgeMs: 8 * 3_600_000,
+};
+/** Most login attempts one client may make per minute, before the lockout counts failures. */
+export const ADMIN_LOGINS_PER_MINUTE = 10;
+
+/** 32 random bytes as base64url: the session ID and CSRF token format. */
+const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+const SAFE_METHOD = /^(GET|HEAD)$/;
+
+type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken: string } } };
+
+/**
+ * The Admin API under `/api/admin` (ADR-0015, ADR-0022, ADR-0051):
+ *
+ *   POST /login    { password } → sets the session cookie, answers { csrfToken }
+ *   GET  /session  { csrfToken } while signed in, else 401
+ *   POST /logout   deletes the session
+ *
+ * Every route after the guard below is Admin-only: it needs a live session,
+ * and a state-changing one also needs the session's CSRF token in the
+ * `x-csrf-token` header. Wave F2's editors add their routes after it.
+ */
+export function createAdminRoutes(
+  db: Database,
+  settings: AdminSettings,
+  rateLimit: RateLimitSettings,
+) {
+  const admin = new Hono<AdminEnv>();
+  const clock = rateLimit.now ?? Date.now;
+  const secure = settings.cookieSecure ?? true;
+  // `__Host-` makes browsers refuse the cookie unless it is Secure, path / and host-only.
+  const cookieName = secure ? "__Host-sti-admin" : "sti-admin";
+  const lockout = lockOutFailedLogins({ now: clock });
+
+  // Never cached, by a browser or a CDN (ADR-0051).
+  admin.use(async (c, next) => {
+    await next();
+    c.header("Cache-Control", "no-store");
+  });
+  admin.use(limitRequestsPerIp(rateLimit));
+  admin.use(
+    bodyLimit({ maxSize: 4096, onError: (c) => apiErrorResponse(c, 400, "invalid-request") }),
+  );
+  // CSRF, first layer: a browser's cross-site write is refused before anything
+  // runs. SameSite=Strict and the CSRF token are the other two.
+  admin.use(async (c, next) => {
+    if (!SAFE_METHOD.test(c.req.method) && isCrossSite(c)) {
+      return apiErrorResponse(c, 403, "forbidden");
+    }
+    await next();
+  });
+
+  admin.post(
+    "/login",
+    limitRequestsPerIp({ ...rateLimit, requestsPerMinute: ADMIN_LOGINS_PER_MINUTE }),
+    async (c) => {
+      const client = rateLimitKey(clientIp(c, rateLimit.trustedProxyIpHeader));
+      const wait = lockout.secondsLocked(client);
+      if (wait > 0) {
+        c.header("Retry-After", String(wait));
+        return apiErrorResponse(c, 429, "rate-limited");
+      }
+      // JSON only: a cross-site form cannot send it without a CORS preflight.
+      const isJson = c.req.header("content-type")?.split(";")[0]?.trim() === "application/json";
+      const body = adminLoginRequestSchema.safeParse(
+        isJson ? await c.req.json().catch(() => null) : null,
+      );
+      if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+
+      if (!(await checkAdminPassword(body.data.password, settings.passwordHash))) {
+        lockout.recordFailure(client);
+        // Never the password, the IP or the cookie (ADR-0022).
+        console.warn("Admin login failed");
+        return apiErrorResponse(c, 401, "unauthorized");
+      }
+      lockout.clear(client);
+
+      const now = new Date(clock());
+      await deleteEndedAdminSessions(db, now, ADMIN_SESSION_LIMITS);
+      const previous = getCookie(c, cookieName);
+      if (previous !== undefined && TOKEN.test(previous)) {
+        await deleteAdminSession(db, sha256Hex(previous));
+      }
+      const sessionId = randomToken();
+      const csrfToken = randomToken();
+      await saveAdminSession(db, { idHash: sha256Hex(sessionId), csrfToken, now });
+      setCookie(c, cookieName, sessionId, {
+        httpOnly: true,
+        secure,
+        sameSite: "Strict",
+        path: "/",
+        maxAge: ADMIN_SESSION_LIMITS.maxAgeMs / 1000,
+      });
+      console.info("Admin signed in");
+      return c.json(adminSessionResponseSchema.encode({ csrfToken }));
+    },
+  );
+
+  // The Admin-only guard: every route registered after this needs the session.
+  admin.use(async (c, next) => {
+    const sessionId = getCookie(c, cookieName);
+    const idHash =
+      sessionId !== undefined && TOKEN.test(sessionId) ? sha256Hex(sessionId) : undefined;
+    const session =
+      idHash === undefined
+        ? null
+        : await useLiveAdminSession(db, idHash, new Date(clock()), ADMIN_SESSION_LIMITS);
+    if (idHash === undefined || session === null) {
+      if (sessionId !== undefined) deleteCookie(c, cookieName, { path: "/", secure });
+      return apiErrorResponse(c, 401, "unauthorized");
+    }
+    if (
+      !SAFE_METHOD.test(c.req.method) &&
+      !sameSecret(c.req.header(ADMIN_CSRF_HEADER), session.csrfToken)
+    ) {
+      return apiErrorResponse(c, 403, "forbidden");
+    }
+    c.set("adminSession", { idHash, csrfToken: session.csrfToken });
+    await next();
+  });
+
+  admin.get("/session", (c) =>
+    c.json(adminSessionResponseSchema.encode({ csrfToken: c.get("adminSession").csrfToken })),
+  );
+
+  admin.post("/logout", async (c) => {
+    await deleteAdminSession(db, c.get("adminSession").idHash);
+    deleteCookie(c, cookieName, { path: "/", secure });
+    console.info("Admin signed out");
+    return c.body(null, 204);
+  });
+
+  // Unknown Admin paths are a 404 for the signed-in Admin, a 401 for anyone else.
+  admin.all("*", (c) => apiErrorResponse(c, 404, "not-found"));
+
+  return admin;
+}
+
+/**
+ * True for a browser request from another site: `Sec-Fetch-Site` other than
+ * same-origin, or an `Origin` whose host is not this one. Clients that send
+ * neither (curl, scripts) pass here and still need the session's CSRF token.
+ */
+function isCrossSite(c: Context): boolean {
+  const site = c.req.header("sec-fetch-site");
+  if (site !== undefined && site !== "same-origin") return true;
+  const origin = c.req.header("origin");
+  if (origin === undefined) return false;
+  try {
+    return new URL(origin).host !== (c.req.header("host") ?? new URL(c.req.url).host);
+  } catch {
+    return true; // "null" and other opaque origins
+  }
+}
+
+function randomToken(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+function sha256Hex(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+/** Constant-time equality, hashing first so different lengths take the same time. */
+function sameSecret(given: string | undefined, expected: string): boolean {
+  if (given === undefined) return false;
+  return timingSafeEqual(
+    createHash("sha256").update(given).digest(),
+    createHash("sha256").update(expected).digest(),
+  );
+}

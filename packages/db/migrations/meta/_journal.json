@@ -113,6 +113,13 @@
       "when": 1798071687181,
       "tag": "0015_product_lifecycles",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798118518234,
+      "tag": "0016_admin_sessions",
+      "breakpoints": true
     }
   ]
 }

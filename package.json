@@ -34,6 +34,7 @@
     "catalog:gaps": "bun packages/db/src/cli/catalog-gaps.ts",
     "catalog:seed-taxonomy": "bun packages/db/src/cli/load-catalog.ts catalog/taxonomy.yaml",
     "sync": "bun packages/sync/src/cli/sync.ts",
+    "admin:hash-password": "bun apps/server/src/admin/print-admin-password-hash.ts",
     "rebuild-advisories": "bun packages/sync/src/cli/rebuild-advisories.ts",
     "site:up": "docker compose up -d --build --wait && echo 'Site running on http://localhost:3000'",
     "site:down": "docker compose down",

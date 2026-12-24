@@ -12,6 +12,7 @@ From a working vulnerability reader to the product-first intelligence platform o
 - **Advisory page (D2):** `/advisories/:id` in ADR-0059's order, with each CWE's CAPEC attack patterns and the vendor-fix panel from CSAF and MSRC (ADR-0046, roadmap 10b).
 - **Catalog growth** (ADR-0061): C5, C6 and D3, about 2,000 Products and 390 Vendors in `catalog/`.
 - **Scale phase:** the Catalog in the database (ADR-0036, PR #17) and bulk Syncs (ADR-0037, PR #18).
+- **Admin login (F1):** `/admin` sign-in with the argon2id hash in `ADMIN_PASSWORD_HASH` (`bun run admin:hash-password`), server-side sessions in `admin_sessions` (migration 0016), CSRF token and cross-site check, login lockout, and the Admin-only guard F2's routes sit behind (ADR-0015, ADR-0022, ADR-0051).
 
 ## Waves
 
@@ -24,7 +25,7 @@ The phases below say what is built; the waves say when. Sessions in a wave run i
 | **C**            | C1 CWE and CAPEC catalogues and the filter compiler [0041, 0044] · C2 Fix this first [0047] · C3 endoflife.date [0045] · C4 CSAF and MSRC [0046] · **C5 Catalog growth 1: vendors, languages, operating systems, databases, web servers, browsers and desktop [0061]** · **C6 Catalog growth 2: cloud and containers, network and infrastructure, security products, IoT and industrial [0061]** | B1, B2, B3; B6 for C5 and C6           |
 | **D**            | D1 Product page [0059] (done) · D2 Advisory page [0059] (done) · **D3 Catalog growth 3 (done): frameworks and libraries, packages by ecosystem, CMS and web apps [0061]** · D4 Vendor page [0060, 0059] (done)                                                                                                                                                                                   | C                                      |
 | **E**            | E1 Category feeds, official first [0042] · E2 Breaking strip, publisher labels, news per CVE [0042] · E3 search [0048] · E4 Latest, Categories and Category pages [0059] · E5 Following (with Vendors) and About pages [0059, 0060] (done)                                                                                                                                                       | D; E1 before E2 and E3                 |
-| **F**            | F1 Admin login → F2 editors, review queue, audit log, Sync now button [0051, 0063] → F3 `/suggest`                                                                                                                                                                                                                                                                                               | E                                      |
+| **F**            | F1 Admin login (done) → F2 editors, review queue, audit log, Sync now button [0051, 0063] → F3 `/suggest`                                                                                                                                                                                                                                                                                        | E                                      |
 | **G**            | G1 ATT&CK and MISP profiles [0052] → G2 profile pages and reviewed links                                                                                                                                                                                                                                                                                                                         | F2 for G2                              |
 | **H** (optional) | H0 AI provider ADR → H1 AI suggestions [0053]                                                                                                                                                                                                                                                                                                                                                    | E, F                                   |
 | **I**            | I1 SEO [0050] · I2 operations [0055] · I3 launch checklist [0055, 0043] · I4 full UI and site review                                                                                                                                                                                                                                                                                             | everything above                       |
@@ -93,7 +94,7 @@ Steps 9 and 10 can run beside 8.
 
 ## Phase 6: Admin and Suggestions
 
-16. **Admin login** [0015, 0022], then **editors, review queue, `match_decisions`, `failing_since`, audit log** [0051], with an Admin-only **Sync now** button per Source [0063], then **`/suggest`** [0015, 0016].
+16. **Admin login** [0015, 0022] (done, F1), then **editors, review queue, `match_decisions`, `failing_since`, audit log** [0051], with an Admin-only **Sync now** button per Source [0063], then **`/suggest`** [0015, 0016].
 
 ## Phase 7: Navigation and home page
 

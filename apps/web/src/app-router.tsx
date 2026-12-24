@@ -96,6 +96,11 @@ const routes = [
     path: "/about",
     component: lazyRouteComponent(() => import("./pages/about-page.tsx"), "AboutPage"),
   }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminPage"),
+  }),
 ];
 
 export function createAppRouter(history?: RouterHistory) {
