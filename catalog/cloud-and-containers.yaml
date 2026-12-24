@@ -62,6 +62,7 @@ products:
       - cve-name: { vendor: "moby", product: "moby" }
       - package: { ecosystem: Go, name: "github.com/docker/docker" }
       - package: { ecosystem: Go, name: "github.com/moby/moby" }
+      - package: { ecosystem: Go, name: "github.com/moby/moby/v2" }
       - github-repo: moby/moby
 
   - name: "Docker Desktop"
@@ -85,6 +86,7 @@ products:
     identifiers:
       - cve-name: { vendor: "Docker", product: "Compose" }
       - package: { ecosystem: Go, name: "github.com/docker/compose/v2" }
+      - package: { ecosystem: Go, name: "github.com/docker/compose/v5" }
       - github-repo: docker/compose
 
   - name: "containerd"

@@ -44,7 +44,8 @@ vendors:
     description: "Amazon's cloud company."
     website: https://aws.amazon.com
     security-url: https://aws.amazon.com/security/
-    cpe-vendors: [amazon]
+    cpe-vendors: [amazon, aws]
+    cve-vendors: ["Amazon", "AWS"]
 
   - name: "AnyDesk"
     slug: anydesk
@@ -1345,6 +1346,7 @@ vendors:
     website: https://www.suse.com
     security-url: https://www.suse.com/support/security/
     cpe-vendors: [opensuse, suse]
+    cve-vendors: ["SUSE"]
 
   - name: "Synology"
     slug: synology
