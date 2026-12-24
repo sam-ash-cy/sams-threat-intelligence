@@ -166,6 +166,9 @@ const feedTermsEntry = z
     "reviewed-at": z.iso.date(),
     review: z.enum(TERMS_REVIEW),
     caveats: z.string().trim().max(1_000).default(""),
+    /** A licence that asks for a link to it, such as the UK's Open Government Licence. */
+    licence: text(100).optional(),
+    "licence-url": httpsUrl("licence URL").optional(),
   })
   .transform(
     (t): CatalogFeedTerms => ({
@@ -179,6 +182,8 @@ const feedTermsEntry = z
       reviewedAt: t["reviewed-at"],
       review: t.review,
       caveats: t.caveats,
+      ...(t.licence !== undefined ? { licence: t.licence } : {}),
+      ...(t["licence-url"] !== undefined ? { licenceUrl: t["licence-url"] } : {}),
     }),
   );
 
@@ -225,7 +230,20 @@ export const productEntrySchema = z.strictObject({
     .array(identifierEntry)
     .default([])
     .transform((lists) => lists.flat()),
-  feeds: z.array(httpsUrl("feed URL")).default([]),
+  /** A URL, or the URL with its publisher, kind and terms (ADR-0042, ADR-0043). */
+  feeds: z
+    .array(
+      z.union([
+        httpsUrl("feed URL"),
+        z.strictObject({
+          url: httpsUrl("feed URL"),
+          publisher: text(100).optional(),
+          "publisher-kind": z.enum(PUBLISHER_KINDS).optional(),
+          terms: feedTermsEntry.optional(),
+        }),
+      ]),
+    )
+    .default([]),
   /** The slug of its Vendor, from this file or already in the database (ADR-0060). */
   vendor: slug.optional(),
   description: text(2_000).optional(),

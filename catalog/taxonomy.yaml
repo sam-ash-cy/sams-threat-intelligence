@@ -45,6 +45,8 @@ categories:
           reviewed-at: "2026-12-24"
           review: reviewed
           caveats: Crown copyright under the Open Government Licence v3.0, which requires this acknowledgement and a link to the licence. Third-party material, images and NCSC logos are not covered.
+          licence: Open Government Licence v3.0
+          licence-url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
   - name: Technology News
     slug: technology-news
     kind: feed

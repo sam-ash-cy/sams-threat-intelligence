@@ -67,7 +67,7 @@ export function aBulletin(overrides: Partial<BulletinSummary> = {}): BulletinSum
     summary: "A bug-fix release.",
     publishedAt: new Date("2026-12-17T09:00:00Z"),
     product: { slug: "php", name: "PHP" },
-    source: { id: "feed:www.php.net/feed.atom", name: "php.net" },
+    source: { id: "feed:www.php.net/feed.atom", name: "php.net", publisherKind: null },
     ...overrides,
   };
 }
@@ -91,6 +91,7 @@ export const categoriesWire = (
       totalProductCount: c.productCount,
       advisoryCount: null,
       linkCount: 0,
+      feedItemCount: 0,
       description: null,
       ...c,
     })),
@@ -124,6 +125,7 @@ const nvdAttribution = {
   termsUrl: "https://nvd.nist.gov/developers/terms-of-use",
   notice: "This product uses the NVD API but is not endorsed or certified by the NVD.",
   licence: null,
+  licenceUrl: null,
 };
 
 const nvdTerms = {

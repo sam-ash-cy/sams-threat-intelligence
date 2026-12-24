@@ -1,14 +1,45 @@
 import { Link } from "@tanstack/react-router";
-import { MAX_PRODUCTS_PER_REQUEST, scopeParams, useCategories } from "../api/api-queries.ts";
+import {
+  MAX_PRODUCTS_PER_REQUEST,
+  scopeParams,
+  useBulletinList,
+  useCategories,
+} from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { useFollowed } from "../following/following-store.ts";
 import { AdvisorySearchForm } from "../ui/advisory-search-form.tsx";
+import { BulletinRow } from "../ui/bulletin-row.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 
 /** How many Advisories of each Fix this first list the overview shows. */
 const FIX_FIRST_SHOWN = "5";
+
+/** The Breaking strip shows this many items at most. */
+const BREAKING_SHOWN = "5";
+const BREAKING_PARAMS = new URLSearchParams({ breaking: "true", limit: BREAKING_SHOWN });
+
+/**
+ * Official and vendor items of the last 24 hours (ADR-0042). Shown only when
+ * there are some: a quiet day, a slow request or a failed one leaves no strip.
+ */
+function BreakingStrip() {
+  const items = useBulletinList(BREAKING_PARAMS).data?.pages[0]?.items ?? [];
+  if (items.length === 0) return null;
+  return (
+    <PageSection title="Breaking">
+      <div className="overflow-hidden rounded-control border border-hairline">
+        {items.map((bulletin) => (
+          <BulletinRow
+            key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
+            bulletin={bulletin}
+          />
+        ))}
+      </div>
+    </PageSection>
+  );
+}
 
 /**
  * Latest's ways in and what to fix first (ADR-0059): search, the featured
@@ -21,6 +52,7 @@ export function LatestOverview({ searching }: { searching: boolean }) {
     <div className="space-y-4">
       <AdvisorySearchForm />
       {!searching && <WaysInAndFixFirst />}
+      {!searching && <BreakingStrip />}
     </div>
   );
 }

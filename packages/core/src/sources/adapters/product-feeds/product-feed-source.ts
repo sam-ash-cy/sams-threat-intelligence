@@ -1,4 +1,4 @@
-import type { CatalogFeedTerms } from "../../../domain/catalog.ts";
+import type { CatalogFeedTerms, PublisherKind } from "../../../domain/catalog.ts";
 import { checkPublicHttpsUrl } from "../../../security/check-public-url.ts";
 import type { Source } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
@@ -26,6 +26,8 @@ export interface CatalogFeed {
   readonly url: string;
   /** Our own name for who publishes it; left out, the feed is named after its host. */
   readonly publisher?: string | null;
+  /** Left out, its Bulletins show no publisher label (ADR-0042). */
+  readonly publisherKind?: PublisherKind | null;
   /** Left out, the conservative default: title and link only (ADR-0043). */
   readonly terms?: CatalogFeedTerms | null;
 }
@@ -68,7 +70,7 @@ function checkFeedUrl(feed: CatalogFeed): URL {
 /** The terms the Catalog recorded for the feed, else the conservative default. */
 function sourceTermsOf(feed: CatalogFeed, host: string): SourceTerms {
   if (feed.terms === undefined || feed.terms === null) return defaultFeedTerms(host);
-  const { termsUrl: _termsUrl, ...terms } = feed.terms;
+  const { termsUrl: _termsUrl, licence: _licence, licenceUrl: _licenceUrl, ...terms } = feed.terms;
   return terms;
 }
 
@@ -89,8 +91,11 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
       name: feed.publisher ?? `${host} feed`,
       homepage: `https://${host}/`,
       termsUrl: feed.terms?.termsUrl ?? `https://${host}/`,
+      ...(feed.terms?.licence !== undefined ? { licence: feed.terms.licence } : {}),
+      ...(feed.terms?.licenceUrl !== undefined ? { licenceUrl: feed.terms.licenceUrl } : {}),
     },
     terms,
+    ...(feed.publisherKind ? { publisherKind: feed.publisherKind } : {}),
     async *sync({ request }) {
       const response = await request.fetch(url.href, {
         conditional: true,

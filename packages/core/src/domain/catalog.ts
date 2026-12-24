@@ -82,6 +82,9 @@ export type PublisherKind = (typeof PUBLISHER_KINDS)[number];
 /** A feed's terms as the Catalog records them: the Source terms and the page they were read on (ADR-0043). */
 export interface CatalogFeedTerms extends SourceTerms {
   readonly termsUrl: string;
+  /** The licence the feed is published under, such as "Open Government Licence v3.0", and its page. */
+  readonly licence?: string;
+  readonly licenceUrl?: string;
 }
 
 /**
@@ -94,6 +97,18 @@ export interface CategoryFeed {
   readonly publisher: string;
   readonly publisherKind: PublisherKind;
   /** Null until read: the feed then gets the conservative default, title and link only (ADR-0043). */
+  readonly terms: CatalogFeedTerms | null;
+}
+
+/**
+ * An RSS or Atom feed a Product owns (ADR-0012). Its publisher, kind and
+ * terms are optional: left out, the feed is named after its host, shows no
+ * publisher label and gets the conservative terms (ADR-0042, ADR-0043).
+ */
+export interface ProductFeed {
+  readonly url: string;
+  readonly publisher: string | null;
+  readonly publisherKind: PublisherKind | null;
   readonly terms: CatalogFeedTerms | null;
 }
 
@@ -146,7 +161,7 @@ export interface Product {
   readonly categories: readonly string[];
   readonly identifiers: readonly Identifier[];
   /** RSS/Atom feeds owned by this Product; their posts become Bulletins (ADR-0012). */
-  readonly feeds: readonly string[];
+  readonly feeds: readonly ProductFeed[];
   /** The slug of the Vendor that makes it, if any (ADR-0060). */
   readonly vendor: string | null;
   /** Our own short text, from the Catalog only (ADR-0061). */

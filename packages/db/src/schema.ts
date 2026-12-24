@@ -749,9 +749,15 @@ export const bulletins = pgTable(
     summary: text("summary").notNull().default(""),
     publishedAt: tsz("published_at"),
     firstSeenAt: tsz("first_seen_at").notNull().defaultNow(),
+    /** The CVE, GHSA and PKSA IDs its title and summary name, so an Advisory gathers its news (ADR-0042). */
+    aliases: text("aliases").array().notNull().default(sql`'{}'::text[]`),
+    /** `newsLinkKey(url)`: one item published by several feeds is shown once (ADR-0042); "" for no link. */
+    linkKey: text("link_key").notNull().default(""),
   },
   (t) => [
     uniqueIndex("bulletins_source_external_uq").on(t.sourceId, t.externalId),
+    index("bulletins_aliases_idx").using("gin", t.aliases),
+    index("bulletins_link_key_idx").on(t.linkKey),
     index("bulletins_product_published_idx").on(t.productId, t.publishedAt.desc().nullsLast()),
     index("bulletins_source_published_idx").on(t.sourceId, t.publishedAt.desc().nullsLast()),
   ],

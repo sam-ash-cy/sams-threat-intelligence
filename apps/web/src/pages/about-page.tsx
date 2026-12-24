@@ -140,7 +140,13 @@ function SourceEntry({ source: s }: { source: Source }) {
       <p>{terms.credit}</p>
       <p className="text-text-secondary">
         <ExternalLink href={s.attribution?.termsUrl ?? ""}>Terms of use</ExternalLink> · Licence:{" "}
-        {s.attribution?.licence ?? "not recorded, see the terms"}
+        {s.attribution?.licence == null ? (
+          "not recorded, see the terms"
+        ) : s.attribution.licenceUrl !== null ? (
+          <ExternalLink href={s.attribution.licenceUrl}>{s.attribution.licence}</ExternalLink>
+        ) : (
+          s.attribution.licence
+        )}
       </p>
       <p className="text-text-secondary text-xs">
         Terms: {terms.review === "reviewed" ? "reviewed" : "needs review"} on {terms.reviewedAt} ·

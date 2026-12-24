@@ -141,6 +141,13 @@
       "when": 1798126911418,
       "tag": "0019_admin_review_and_audit",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798127555047,
+      "tag": "0020_bulletin_aliases_and_link_key",
+      "breakpoints": true
     }
   ]
 }

@@ -1,19 +1,27 @@
-import type { BulletinListQuery, BulletinSummary, PageCursor } from "@sti/core";
-import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
+import type { BulletinListQuery, BulletinSummary, PageCursor, PublisherKind } from "@sti/core";
+import { and, eq, gte, inArray, or, type SQL, sql } from "drizzle-orm";
+import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
 import { productIdsChosen, productIdsInCategory } from "../advisories/read-advisory-list.ts";
 import { afterPageCursor } from "../after-page-cursor.ts";
 import type { Database } from "../open-db.ts";
-import { bulletins, categories, categoryFeeds, products } from "../schema.ts";
+import { advisories, aliases, bulletins, categories, categoryFeeds, products } from "../schema.ts";
+
+/** `bulletins` or an alias of it: the columns a filter reads. */
+type BulletinsTable = Record<"productId" | "sourceId" | "aliases" | "publishedAt", AnyPgColumn>;
 
 /**
  * The Bulletins of a Category: its Products' and its own feeds' (ADR-0042).
  * A Category feed's Bulletin is stored once, however many Categories use the feed.
  */
-export function bulletinsInCategory(db: Database, slug: string): SQL | undefined {
+export function bulletinsInCategory(
+  db: Database,
+  slug: string,
+  table: BulletinsTable = bulletins,
+): SQL | undefined {
   return or(
-    inArray(bulletins.productId, productIdsInCategory(db, slug)),
+    inArray(table.productId, productIdsInCategory(db, slug)),
     inArray(
-      bulletins.sourceId,
+      table.sourceId,
       db
         .select({ id: categoryFeeds.sourceId })
         .from(categoryFeeds)
@@ -23,23 +31,81 @@ export function bulletinsInCategory(db: Database, slug: string): SQL | undefined
   );
 }
 
+/** Bulletins naming any Alias of the Advisory known by `id`, its display ID or an Alias (ADR-0042). */
+function bulletinsAboutAdvisory(db: Database, id: string, table: BulletinsTable): SQL {
+  const advisoryIds = db
+    .select({ id: advisories.id })
+    .from(advisories)
+    .leftJoin(aliases, eq(aliases.advisoryId, advisories.id))
+    .where(or(eq(advisories.displayId, id), eq(aliases.alias, id)));
+  const named = db
+    .select({ alias: aliases.alias })
+    .from(aliases)
+    .where(inArray(aliases.advisoryId, advisoryIds));
+  return sql`${table.aliases} && ARRAY(${named})`;
+}
+
+/** The Breaking strip: official and vendor feeds' Bulletins since `since` (ADR-0042). */
+export interface BreakingScope {
+  readonly sourceIds: readonly string[];
+  readonly since: Date;
+}
+
+/** Every filter of the list, on `table`, so a second copy of the table can be scoped the same. */
+function scopeOf(
+  db: Database,
+  query: BulletinListQuery,
+  breaking: BreakingScope | undefined,
+  table: BulletinsTable,
+): (SQL | undefined)[] {
+  const conditions: (SQL | undefined)[] = [];
+  const chosen = productIdsChosen(db, query);
+  if (chosen !== undefined) conditions.push(inArray(table.productId, chosen));
+  if (query.category !== undefined) conditions.push(bulletinsInCategory(db, query.category, table));
+  if (query.advisory !== undefined) {
+    conditions.push(bulletinsAboutAdvisory(db, query.advisory, table));
+  }
+  if (breaking !== undefined) {
+    conditions.push(
+      breaking.sourceIds.length === 0
+        ? sql`false`
+        : inArray(table.sourceId, [...breaking.sourceIds]),
+      gte(table.publishedAt, breaking.since),
+    );
+  }
+  return conditions;
+}
+
 /**
- * The latest Bulletins, newest published first, for a Category or some
- * Products, with the cursor of ADR-0029. `sourceName` names each feed in our
- * own words (ADR-0014). A Category feed's Bulletin has no Product (ADR-0042);
- * the caller cuts its summary to what the feed's terms allow.
+ * The latest Bulletins, newest published first, for a Category, some
+ * Products, an Advisory or the Breaking strip, with the cursor of ADR-0029.
+ * `feedOf` names each feed in our own words (ADR-0014) and gives its
+ * publisher kind. A Category feed's Bulletin has no Product (ADR-0042); the
+ * caller cuts its summary to what the feed's terms allow.
+ *
+ * One item published by several feeds (the same link key) is shown once: the
+ * copy stored first among those in scope (ADR-0042).
  */
 export async function readBulletinList(
   db: Database,
   query: BulletinListQuery,
-  sourceName: (sourceId: string) => string,
+  feedOf: (sourceId: string) => { name: string; publisherKind: PublisherKind | null },
+  breaking?: BreakingScope,
 ): Promise<{ items: BulletinSummary[]; next: PageCursor | null }> {
-  const conditions: (SQL | undefined)[] = [];
-  const chosen = productIdsChosen(db, query);
-  if (chosen !== undefined) conditions.push(inArray(bulletins.productId, chosen));
-  if (query.category !== undefined) {
-    conditions.push(bulletinsInCategory(db, query.category));
-  }
+  const earlier = alias(bulletins, "earlier");
+  const conditions = scopeOf(db, query, breaking, bulletins);
+  conditions.push(
+    sql`(${bulletins.linkKey} = '' OR NOT EXISTS (${db
+      .select({ one: sql`1` })
+      .from(earlier)
+      .where(
+        and(
+          eq(earlier.linkKey, bulletins.linkKey),
+          sql`${earlier.id} < ${bulletins.id}`,
+          ...scopeOf(db, query, breaking, earlier),
+        ),
+      )}))`,
+  );
   if (query.cursor !== undefined) {
     conditions.push(afterPageCursor(query.cursor, bulletins.publishedAt, bulletins.id));
   }
@@ -71,7 +137,7 @@ export async function readBulletinList(
         r.productSlug === null || r.productName === null
           ? null
           : { slug: r.productSlug, name: r.productName },
-      source: { id: r.sourceId, name: sourceName(r.sourceId) },
+      source: { id: r.sourceId, ...feedOf(r.sourceId) },
     })),
     next:
       rows.length > query.limit && last !== undefined

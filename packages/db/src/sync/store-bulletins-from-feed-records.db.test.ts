@@ -54,10 +54,11 @@ test("builds one Bulletin per feed record, for the Product that lists the feed",
   await storeRecords([
     ["a", payload()],
     ["b", payload({ title: "PHP 8.5.14 released!", publishedAt: null, url: "" })],
+    ["c", payload({ url: "https://www.php.net/a?utm_source=rss#x", aliases: ["CVE-2026-1234"] })],
   ]);
-  expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 2, skipped: 0 });
+  expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 3, skipped: 0 });
   const rows = await bulletinRows();
-  expect(rows).toHaveLength(2);
+  expect(rows).toHaveLength(3);
   expect(rows[0]).toMatchObject({
     productId: 1,
     sourceId: SOURCE,
@@ -66,8 +67,12 @@ test("builds one Bulletin per feed record, for the Product that lists the feed",
     url: "https://www.php.net/releases/8_6_1.php",
     summary: "There is a new PHP release in town!",
     publishedAt: new Date("2026-12-17T00:00:00Z"),
+    aliases: [],
+    linkKey: "https://www.php.net/releases/8_6_1.php",
   });
-  expect(rows[1]).toMatchObject({ publishedAt: null, url: "" });
+  expect(rows[1]).toMatchObject({ publishedAt: null, url: "", linkKey: "" });
+  // Its CVEs let the Advisory gather it; its link key drops tracking (ADR-0042).
+  expect(rows[2]).toMatchObject({ aliases: ["CVE-2026-1234"], linkKey: "https://www.php.net/a" });
 });
 
 test("is safe to repeat: updates changed text and keeps when it was first seen", async () => {
