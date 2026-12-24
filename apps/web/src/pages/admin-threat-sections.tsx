@@ -7,6 +7,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import {
   decideThreatLink,
   readAssessedRelations,
@@ -20,24 +21,17 @@ import { Card } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { TextInput } from "../ui/text-input.tsx";
+import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
-const RELATIONS_KEY = ["admin", "threat-relations"];
-const LINKS_KEY = ["admin", "review", "threat-links"];
-const AUDIT_KEY = ["admin", "audit"];
+const RELATIONS_KEY = ADMIN_KEYS.relations;
+const LINKS_KEY = ADMIN_KEYS.threatLinks;
+const AUDIT_KEY = ADMIN_KEYS.audit;
 
 /**
  * The Admin's threat profile work (ADR-0052): the review queue of Advisories
  * and Bulletins that mention a profile's ATT&CK ID, and the Admin's own
  * `assessed` relations, each with a reason. Every write sends the CSRF token.
  */
-export function AdminThreatSections({ csrfToken }: { csrfToken: string }) {
-  return (
-    <div className="space-y-6">
-      <ThreatLinkQueue csrfToken={csrfToken} />
-      <AssessedRelations csrfToken={csrfToken} />
-    </div>
-  );
-}
 
 const refOf = (p: ThreatProfileLink) => ({ sourceId: p.sourceId, externalId: p.externalId });
 
@@ -53,27 +47,31 @@ function ProfileLink({ profile: p }: { profile: ThreatProfileLink }) {
   );
 }
 
-function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
+export function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const candidates = useQuery({ queryKey: LINKS_KEY, queryFn: readThreatLinkCandidates });
+  const [notice, setNotice] = useState<ActionNotice | null>(null);
   const decide = useMutation({
     mutationFn: (body: AdminThreatLinkDecisionRequest) => decideThreatLink(csrfToken, body),
+    onSuccess: (_, body) =>
+      setNotice({
+        done: true,
+        text: `${body.decision === "confirmed" ? "Confirmed" : "Rejected"}: ${body.profile.externalId}.`,
+      }),
+    onError: () =>
+      setNotice({ done: false, text: "Could not save that decision. The list is reloaded." }),
     onSettled: () => {
       void client.invalidateQueries({ queryKey: LINKS_KEY });
       void client.invalidateQueries({ queryKey: AUDIT_KEY });
     },
   });
   return (
-    <PageSection title="Review queue: threat profile mentions">
+    <PageSection id="mentions" title="Threat profile mentions">
       <p className="text-text-secondary">
-        Advisories and Bulletins whose text names a profile's ATT&CK ID. Only confirmed links show
-        on the profile.
+        Advisories and news whose text names a threat profile's ATT&CK ID. Only confirmed links show
+        on the profile. There is no undo, so each asks first.
       </p>
-      {decide.isError && (
-        <p role="alert" className="text-text-secondary">
-          Could not save that decision. The list is reloaded.
-        </p>
-      )}
+      <ActionNoticeLine notice={notice} />
       <QueryState query={candidates} what="the threat profile mentions">
         {({ items }) =>
           items.length === 0 ? (
@@ -81,7 +79,7 @@ function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
           ) : (
             <Card as="ul" className="divide-y divide-hairline">
               {items.map((c) => {
-                const where = c.target.kind === "advisory" ? c.target.displayId : "Bulletin";
+                const where = c.target.kind === "advisory" ? c.target.displayId : "news item";
                 const label = `${c.profile.externalId} in ${where} ${c.title}`;
                 const body = { profile: refOf(c.profile), target: c.target };
                 return (
@@ -92,11 +90,11 @@ function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
                     <div className="min-w-0 flex-1">
                       <div>
                         <ProfileLink profile={c.profile} />{" "}
-                        <span className="font-mono text-text-secondary text-xs">
+                        <span className="font-mono text-dense text-text-secondary">
                           {c.profile.externalId}
                         </span>
                       </div>
-                      <div className="truncate text-text-secondary">
+                      <div className="text-text-secondary">
                         {c.target.kind === "advisory" ? (
                           <Link
                             to="/advisories/$id"
@@ -106,22 +104,28 @@ function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
                             {c.target.displayId}
                           </Link>
                         ) : (
-                          "Bulletin"
-                        )}{" "}
-                        · {c.title}
+                          "News item"
+                        )}
+                        : {c.title}
                       </div>
                     </div>
                     <Button
                       disabled={decide.isPending}
                       aria-label={`Confirm ${label}`}
-                      onClick={() => decide.mutate({ ...body, decision: "confirmed" })}
+                      onClick={() =>
+                        window.confirm(`Confirm that ${where} is about ${c.profile.name}?`) &&
+                        decide.mutate({ ...body, decision: "confirmed" })
+                      }
                     >
                       Confirm
                     </Button>
                     <Button
                       disabled={decide.isPending}
                       aria-label={`Reject ${label}`}
-                      onClick={() => decide.mutate({ ...body, decision: "rejected" })}
+                      onClick={() =>
+                        window.confirm(`Reject the link of ${where} to ${c.profile.name}?`) &&
+                        decide.mutate({ ...body, decision: "rejected" })
+                      }
                     >
                       Reject
                     </Button>
@@ -150,7 +154,7 @@ const FIELDS = [
 ] as const;
 type Field = (typeof FIELDS)[number]["id"];
 
-function AssessedRelations({ csrfToken }: { csrfToken: string }) {
+export function AssessedRelations({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const relations = useQuery({ queryKey: RELATIONS_KEY, queryFn: readAssessedRelations });
   const [form, setForm] = useState<Record<Field, string>>({
@@ -160,6 +164,7 @@ function AssessedRelations({ csrfToken }: { csrfToken: string }) {
     reason: "",
   });
   const [problem, setProblem] = useState<string | null>(null);
+  const [notice, setNotice] = useState<ActionNotice | null>(null);
   const refresh = () => {
     void client.invalidateQueries({ queryKey: RELATIONS_KEY });
     void client.invalidateQueries({ queryKey: AUDIT_KEY });
@@ -167,9 +172,15 @@ function AssessedRelations({ csrfToken }: { csrfToken: string }) {
   const save = useMutation({
     mutationFn: (body: Parameters<typeof saveAssessedRelation>[1]) =>
       saveAssessedRelation(csrfToken, body),
-    onSuccess: () => {
+    onSuccess: (_, body) => {
       setForm({ from: "", type: "", to: "", reason: "" });
       setProblem(null);
+      const { reason: _r, ...key } = body;
+      setNotice({
+        done: true,
+        text: `Saved: ${body.from.externalId} ${body.type} ${body.to.externalId}.`,
+        undo: () => remove.mutate(key),
+      });
     },
     onError: (error) =>
       setProblem(
@@ -179,6 +190,8 @@ function AssessedRelations({ csrfToken }: { csrfToken: string }) {
   });
   const remove = useMutation({
     mutationFn: (body: AdminAssessedRelationRemove) => removeAssessedRelation(csrfToken, body),
+    onSuccess: () => setNotice({ done: true, text: "Relation removed." }),
+    onError: () => setNotice({ done: false, text: "Could not remove it. The list is reloaded." }),
     onSettled: refresh,
   });
   const submit = (event: FormEvent) => {
@@ -199,7 +212,7 @@ function AssessedRelations({ csrfToken }: { csrfToken: string }) {
   };
 
   return (
-    <PageSection title="Assessed threat relations">
+    <PageSection id="relations" title="Assessed threat relations">
       <p className="text-text-secondary">
         Our own statements, shown on both profiles as assessed, with the reason.
       </p>
@@ -230,11 +243,7 @@ function AssessedRelations({ csrfToken }: { csrfToken: string }) {
           Save relation
         </Button>
       </Card>
-      {remove.isError && (
-        <p role="alert" className="text-text-secondary">
-          Could not remove it. The list is reloaded.
-        </p>
-      )}
+      <ActionNoticeLine notice={notice} />
       <QueryState query={relations} what="the assessed relations">
         {({ items }) =>
           items.length === 0 ? (
@@ -260,7 +269,7 @@ function AssessedRelations({ csrfToken }: { csrfToken: string }) {
                     <Button
                       disabled={remove.isPending}
                       aria-label={`Remove ${label}`}
-                      onClick={() => remove.mutate(key)}
+                      onClick={() => window.confirm(`Remove "${label}"?`) && remove.mutate(key)}
                     >
                       Remove
                     </Button>

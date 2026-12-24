@@ -104,5 +104,5 @@ Pages each later stage walks, with the tasks that apply:
 - The Advisory page answer block, the product page body, Zero-Day and Fix-this-first copy.
 - `/exploited` and `/this-week`; then `/ecosystems`, `/status` and feeds.
 - A favicon (the site has none; browsers ask for `/favicon.ico` and get 404).
-- Every Admin screen.
+- Every Admin screen: done in stage 3 (ADR-0069): six tabbed pages, Needs attention first.
 - Fix this first's "Possibly affects" note shows "(ADR-0005)" to visitors; say it in plain words.

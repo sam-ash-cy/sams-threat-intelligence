@@ -18,6 +18,22 @@ import type { CatalogDraft } from "./admin-suggestions.tsx";
 
 type Kind = "products" | "categories";
 
+// Starting points in the catalog files' shape (catalog/README.md); Save names what is missing.
+const PRODUCT_TEMPLATE = `products:
+  - name: "New product"
+    slug: new-product
+    vendor: vendor-slug
+    categories: [Web Servers]
+    description: "One plain sentence."
+    website: https://example.com
+    identifiers:
+      - cpe: "cpe:2.3:a:vendor:product"
+`;
+const CATEGORY_TEMPLATE = `categories:
+  - name: New category
+    parents: [{ name: Software Intelligence & Applications }]
+`;
+
 /**
  * The Catalog editor (ADR-0051): opens one Product (with its Identifiers) or
  * Category as catalog-file YAML, shows each filter's Advisory count as you
@@ -57,9 +73,15 @@ export function AdminCatalogEditor({
   useEffect(() => {
     if (openDraft) open.mutate();
   }, []);
+  // The text as it was before the last save, so Undo can save it back.
+  const [beforeSave, setBeforeSave] = useState<string | null>(null);
   const save = useMutation({
     mutationFn: (text: string) => saveCatalogEdit(csrfToken, text),
-    onSuccess: (_, saved) => setKept(saved),
+    onSuccess: (answer, saved) => {
+      if (answer.result !== "saved") return;
+      setBeforeSave(kept.trim() === "" || kept === saved ? null : kept);
+      setKept(saved);
+    },
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),
   });
   const remove = useMutation({
@@ -100,7 +122,12 @@ export function AdminCatalogEditor({
   };
 
   return (
-    <PageSection title="Catalog editor">
+    <PageSection id="editor" title="Catalog editor">
+      <p className="text-text-secondary">
+        Open a product or category by its slug, change its YAML, and Save. Saving runs the same
+        checks as <code className="font-mono">catalog:load</code>. To add one, start from the
+        template.
+      </p>
       <Card className="space-y-3">
         {draft !== undefined && (
           <div className="space-y-1">
@@ -116,12 +143,22 @@ export function AdminCatalogEditor({
               <option value="categories">Category</option>
             </Select>
           </label>
-          <label className="min-w-0 flex-1 space-y-1">
+          <label className="min-w-48 flex-1 space-y-1">
             <span className="block font-medium">Slug</span>
             <TextInput value={slug} onChange={(e) => setSlug(e.target.value)} />
           </label>
           <Button type="submit" loading={open.isPending}>
             Open
+          </Button>
+          <Button
+            onClick={() => {
+              if (yaml !== kept && !window.confirm("Replace the unsaved text with the template?")) {
+                return;
+              }
+              setYaml(kind === "products" ? PRODUCT_TEMPLATE : CATEGORY_TEMPLATE);
+            }}
+          >
+            New {what.toLowerCase()}
           </Button>
           <Button
             loading={remove.isPending}
@@ -140,8 +177,9 @@ export function AdminCatalogEditor({
           </p>
         )}
         {remove.data?.result === "deleted" && (
-          <p role="status" className="text-text-secondary">
-            Deleted {remove.variables?.slug}.
+          <p role="status" className="rounded-control border border-hairline p-3">
+            Deleted {remove.variables?.slug}. The audit log keeps its YAML, to paste back and Save
+            if you need it again.
           </p>
         )}
         {remove.data?.result === "invalid" && (
@@ -183,11 +221,22 @@ export function AdminCatalogEditor({
           Save
         </Button>
         {save.isError && (
-          <p role="alert" className="text-text-secondary">
+          <p role="alert" className="font-medium">
             Could not save. Try again.
           </p>
         )}
         {save.data && <SaveResult result={save.data} />}
+        {save.data?.result === "saved" && beforeSave !== null && (
+          <Button
+            loading={save.isPending}
+            onClick={() => {
+              setYaml(beforeSave);
+              save.mutate(beforeSave);
+            }}
+          >
+            Undo this save
+          </Button>
+        )}
       </Card>
     </PageSection>
   );
@@ -208,8 +257,8 @@ function SaveResult({ result }: { result: AdminCatalogSaveResponse }) {
   }
   const saved = [...result.products, ...result.categories].join(", ");
   return (
-    <p role="status" className="text-text-secondary">
-      Saved {saved}.
+    <p role="status" className="rounded-control border border-hairline p-3">
+      Saved {saved}. It shows on the site now.
     </p>
   );
 }

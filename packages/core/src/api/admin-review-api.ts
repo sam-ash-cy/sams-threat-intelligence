@@ -17,6 +17,8 @@ export const adminPossibleMatchListSchema = z.strictObject({
       advisoryTitle: z.string(),
       productSlug: z.string(),
       productName: z.string(),
+      /** Why it matched: the Product's keyword found in the Advisory's text, if still known. */
+      matchedKeyword: z.string().nullable(),
       matchedAt: isoDateTime,
     }),
   ),

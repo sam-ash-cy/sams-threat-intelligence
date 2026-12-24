@@ -17,6 +17,7 @@ import {
   sourcesWire,
   statsWire,
 } from "../src/test/api-fixtures.ts";
+import { answerAdmin } from "./fixture-admin-api.ts";
 
 /**
  * A fake `/api` for the end-to-end tests and screenshots: the made-up records of
@@ -196,7 +197,9 @@ const port = Number(process.env["E2E_API_PORT"] ?? 3999);
 Bun.serve({
   port,
   hostname: "127.0.0.1",
-  fetch(request) {
+  async fetch(request) {
+    const admin = await answerAdmin(request);
+    if (admin !== undefined) return admin;
     const body = answer(new URL(request.url));
     if (body === undefined) {
       return Response.json({ error: { code: "not-found", message: "Not found" } }, { status: 404 });

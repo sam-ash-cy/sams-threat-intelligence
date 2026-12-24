@@ -48,6 +48,7 @@ const rootRoute = createRootRoute({
 const tab = <T extends [string, ...string[]]>(values: T) =>
   z.object({ tab: z.enum(values).optional().catch(undefined) });
 
+/** `/admin` and its pages share the sign-in, header and tabs (pages/admin-page.tsx). */
 const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
@@ -151,7 +152,33 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/admin",
-    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminPage"),
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminAttentionPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/review",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminReviewPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/sources",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSourcesPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/catalog",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminCatalogPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/labels",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminLabelsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/audit",
+    validateSearch: z.object({ q: z.string().trim().max(200).optional().catch(undefined) }),
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminAuditPage"),
   }),
 ];
 

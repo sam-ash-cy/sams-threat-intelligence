@@ -132,7 +132,13 @@ test("the Admin confirms a possible Match from the review queue, and it is audit
 
   const admin = await signIn();
   const queue = (await (await admin("/review/matches")).json()) as { items: unknown[] };
-  expect(queue.items).toMatchObject([{ advisoryDisplayId: CVE, productSlug: "page-builders" }]);
+  expect(queue.items).toMatchObject([
+    {
+      advisoryDisplayId: CVE,
+      productSlug: "page-builders",
+      matchedKeyword: "cross site scripting",
+    },
+  ]);
 
   const decision = { advisoryDisplayId: CVE, productSlug: "page-builders", decision: "confirmed" };
   expect((await admin("/review/matches", { ...decision, extra: 1 })).status).toBe(400);

@@ -1,14 +1,17 @@
 import type { AdminSuggestionList, SuggestionKind } from "@sti/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import { decideSuggestion, readWaitingSuggestions } from "../api/admin-review-requests.ts";
 import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
+import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
-const SUGGESTIONS_KEY = ["admin", "review", "suggestions"];
-const AUDIT_KEY = ["admin", "audit"];
+const SUGGESTIONS_KEY = ADMIN_KEYS.suggestions;
+const AUDIT_KEY = ADMIN_KEYS.audit;
 
 const KIND_LABELS: Record<SuggestionKind, string> = {
   product: "New Product",
@@ -53,10 +56,26 @@ export function SuggestionQueue({
 }) {
   const client = useQueryClient();
   const suggestions = useQuery({ queryKey: SUGGESTIONS_KEY, queryFn: readWaitingSuggestions });
+  const [notice, setNotice] = useState<ActionNotice | null>(null);
   const decide = useMutation({
     mutationFn: ({ s, decision }: { s: Suggestion; decision: "accepted" | "rejected" }) =>
       decideSuggestion(csrfToken, { id: s.id, decision }),
-    onSuccess: (_, { s, decision }) => decision === "accepted" && onAccepted(draftFor(s)),
+    onSuccess: (_, { s, decision }) => {
+      if (decision === "rejected") {
+        setNotice({ done: true, text: `Rejected the Suggestion for ${s.productName}.` });
+        return;
+      }
+      setNotice({
+        done: true,
+        text: `Accepted. ${s.productName} is open in the catalog editor below: check it, then Save.`,
+      });
+      onAccepted(draftFor(s));
+    },
+    onError: () =>
+      setNotice({
+        done: false,
+        text: "Could not save that decision. It may already be decided; the list is reloaded.",
+      }),
     onSettled: () => {
       void client.invalidateQueries({ queryKey: SUGGESTIONS_KEY });
       void client.invalidateQueries({ queryKey: AUDIT_KEY });
@@ -64,12 +83,12 @@ export function SuggestionQueue({
   });
 
   return (
-    <PageSection title="Review queue: Suggestions">
-      {decide.isError && (
-        <p role="alert" className="text-text-secondary">
-          Could not save that decision. It may already be decided; the list is reloaded.
-        </p>
-      )}
+    <PageSection id="suggestions" title="Suggestions from visitors">
+      <p className="text-text-secondary">
+        Accept opens the product in the catalog editor, so it is added through the usual checks.
+        Reject only records it.
+      </p>
+      <ActionNoticeLine notice={notice} />
       <QueryState query={suggestions} what="the Suggestions">
         {({ items }) =>
           items.length === 0 ? (
@@ -93,11 +112,12 @@ export function SuggestionQueue({
                         {s.details}
                       </p>
                     )}
-                    <div className="text-text-secondary text-xs">
+                    <div className="text-dense text-text-secondary">
                       Suggested <RelativeTime iso={s.suggestedAt.toISOString()} />
                     </div>
                   </div>
                   <Button
+                    aria-label={`Accept and edit the Suggestion for ${s.productName}`}
                     loading={decide.isPending && decide.variables?.s.id === s.id}
                     onClick={() => mayReplaceEditor() && decide.mutate({ s, decision: "accepted" })}
                   >
@@ -105,7 +125,12 @@ export function SuggestionQueue({
                   </Button>
                   <Button
                     disabled={decide.isPending}
-                    onClick={() => decide.mutate({ s, decision: "rejected" })}
+                    aria-label={`Reject the Suggestion for ${s.productName}`}
+                    onClick={() =>
+                      window.confirm(
+                        `Reject the Suggestion for ${s.productName}? It cannot be undone.`,
+                      ) && decide.mutate({ s, decision: "rejected" })
+                    }
                   >
                     Reject
                   </Button>

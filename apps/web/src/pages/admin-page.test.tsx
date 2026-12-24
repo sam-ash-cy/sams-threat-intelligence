@@ -1,6 +1,6 @@
 import "../test/register-dom.ts";
 import { expect, test } from "bun:test";
-import { fireEvent, waitFor } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
 import { typeInto } from "../test/type-into.ts";
@@ -75,6 +75,35 @@ test("a signed-in Admin goes straight to the Admin area", async () => {
   expect(await app.findByText("You are signed in as the Admin.")).toBeTruthy();
 });
 
+test("Needs attention counts what waits and links straight to each queue", async () => {
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/sources": { items: [] },
+    "/api/admin/review/matches": {
+      items: [
+        {
+          advisoryDisplayId: "CVE-2026-1",
+          advisoryTitle: "A flaw",
+          productSlug: "page-builders",
+          productName: "Page builders",
+          matchedAt: "2026-12-19T12:00:00.000Z",
+          matchedKeyword: "page builder",
+        },
+      ],
+    },
+    "/api/admin/review/threat-links": { items: [] },
+    "/api/admin/review/suggestions": { items: [] },
+    "/api/admin/review/merge-conflicts": refused(500, "internal"),
+  });
+  expect(await app.findByText("1 thing needs you today.")).toBeTruthy();
+  expect(document.title).toContain("Admin: needs attention");
+  const matches = app.getByRole("link", { name: /Possible Matches to confirm or reject/ });
+  expect(matches.getAttribute("href")).toBe("/admin/review#matches");
+  expect(matches.textContent).toContain("1");
+  const conflicts = app.getByRole("link", { name: /Merge conflicts/ });
+  expect(conflicts.textContent).toContain("Could not load.");
+});
+
 test("a failed sign-out says so and keeps the Admin area", async () => {
   const app = renderAppAt("/admin", {
     "/api/admin/session": { csrfToken: TOKEN },
@@ -86,8 +115,8 @@ test("a failed sign-out says so and keeps the Admin area", async () => {
   expect(app.queryByRole("heading", { name: "Admin sign-in" })).toBeNull();
 });
 
-test("the Admin confirms a possible Match and starts a Sync, each with the CSRF token", async () => {
-  const app = renderAppAt("/admin", {
+test("the Admin confirms a possible Match, with its reason and evidence links, and can undo it", async () => {
+  const app = renderAppAt("/admin/review", {
     "/api/admin/session": { csrfToken: TOKEN },
     "/api/admin/review/matches": {
       items: [
@@ -97,9 +126,66 @@ test("the Admin confirms a possible Match and starts a Sync, each with the CSRF 
           productSlug: "page-builders",
           productName: "Page builders",
           matchedAt: "2026-12-19T12:00:00.000Z",
+          matchedKeyword: "page builder",
         },
       ],
     },
+    "/api/admin/review/decisions/undo": new Response(null, { status: 204 }),
+  });
+  const inits = recordInits();
+  expect(
+    await app.findByText(/The Advisory's text has "page builder", a keyword of Page builders/),
+  ).toBeTruthy();
+  expect(app.getByRole("link", { name: "CVE-2026-1" }).getAttribute("href")).toBe(
+    "/advisories/CVE-2026-1",
+  );
+  expect(app.getByRole("link", { name: "Page builders" }).getAttribute("href")).toBe(
+    "/products/page-builders",
+  );
+
+  fireEvent.click(app.getByRole("button", { name: "Confirm CVE-2026-1 and Page builders" }));
+  const status = await app.findByText("Confirmed: CVE-2026-1 and page-builders.");
+  const decision = inits.find(
+    (r) => r.path === "/api/admin/review/matches" && r.init?.method === "POST",
+  )?.init;
+  expect(new Headers(decision?.headers).get("x-csrf-token")).toBe(TOKEN);
+  expect(JSON.parse(String(decision?.body))).toEqual({
+    advisoryDisplayId: "CVE-2026-1",
+    productSlug: "page-builders",
+    decision: "confirmed",
+  });
+
+  fireEvent.click(within(status.closest("[role=status]") as HTMLElement).getByText("Undo"));
+  const undo = await waitForRequest(inits, "/api/admin/review/decisions/undo");
+  expect(JSON.parse(String(undo?.body))).toEqual({
+    advisoryDisplayId: "CVE-2026-1",
+    productSlug: "page-builders",
+  });
+});
+
+test("on a focused possible Match, c confirms and x rejects", async () => {
+  const match = (n: number) => ({
+    advisoryDisplayId: `CVE-2026-${n}`,
+    advisoryTitle: "A flaw",
+    productSlug: "page-builders",
+    productName: "Page builders",
+    matchedAt: "2026-12-19T12:00:00.000Z",
+    matchedKeyword: "page builder",
+  });
+  const app = renderAppAt("/admin/review", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/review/matches": { items: [match(1), match(2)] },
+  });
+  const inits = recordInits();
+  const row = await app.findByRole("listitem", { name: "CVE-2026-1 and Page builders" });
+  fireEvent.keyDown(row, { key: "x" });
+  const sent = await waitForRequest(inits, "/api/admin/review/matches", "POST");
+  expect(JSON.parse(String(sent?.body)).decision).toBe("rejected");
+});
+
+test("a failing Source shows its error first and the Admin starts a Sync", async () => {
+  const app = renderAppAt("/admin/sources", {
+    "/api/admin/session": { csrfToken: TOKEN },
     "/api/admin/sources": {
       items: [
         {
@@ -125,28 +211,14 @@ test("the Admin confirms a possible Match and starts a Sync, each with the CSRF 
       ],
     },
     "/api/admin/sources/osv/sync": { result: "started" },
-    "/api/admin/audit": { items: [] },
   });
   const inits = recordInits();
   expect(await app.findByText("osv.dev answered 503")).toBeTruthy();
-  expect(app.getByText(/failing since/)).toBeTruthy();
-  expect(app.getByText("Terms need a review: osv.")).toBeTruthy();
-  expect(app.getByText(/terms needs-review, read 2026-12-20/)).toBeTruthy();
-  expect(app.getByText("No Admin changes yet.")).toBeTruthy();
+  expect(app.getByText(/Failing since/)).toBeTruthy();
+  expect(app.getByText("Terms need a review (needs-review)")).toBeTruthy();
 
-  fireEvent.click(await app.findByRole("button", { name: "Confirm CVE-2026-1 and Page builders" }));
-  fireEvent.click(app.getByRole("button", { name: "Sync osv now" }));
-  expect((await app.findByRole("status")).textContent).toContain("Sync of osv started");
-
-  const decision = inits.find(
-    (r) => r.path === "/api/admin/review/matches" && r.init?.method === "POST",
-  )?.init;
-  expect(new Headers(decision?.headers).get("x-csrf-token")).toBe(TOKEN);
-  expect(JSON.parse(String(decision?.body))).toEqual({
-    advisoryDisplayId: "CVE-2026-1",
-    productSlug: "page-builders",
-    decision: "confirmed",
-  });
+  fireEvent.click(app.getByRole("button", { name: "Sync now: osv" }));
+  expect((await app.findByRole("status")).textContent).toContain("Sync started");
   const sync = inits.find((r) => r.path === "/api/admin/sources/osv/sync")?.init;
   expect(sync?.method).toBe("POST");
   expect(new Headers(sync?.headers).get("x-csrf-token")).toBe(TOKEN);
@@ -154,7 +226,7 @@ test("the Admin confirms a possible Match and starts a Sync, each with the CSRF 
 
 test("the Admin confirms a threat profile mention and adds an assessed relation", async () => {
   const apt28 = { kind: "actor", sourceId: "mitre-attack", externalId: "G0007", name: "APT28" };
-  const app = renderAppAt("/admin", {
+  const review = renderAppAt("/admin/review", {
     "/api/admin/session": { csrfToken: TOKEN },
     "/api/admin/review/threat-links": {
       items: [
@@ -166,13 +238,19 @@ test("the Admin confirms a threat profile mention and adds an assessed relation"
         },
       ],
     },
-    "/api/admin/threat-relations": { items: [] },
   });
   const inits = recordInits();
-  fireEvent.click(
-    await app.findByRole("button", { name: "Confirm G0007 in CVE-2026-1 Router flaw" }),
-  );
-  await app.findByText("No assessed relations yet.");
+  const confirm = window.confirm;
+  window.confirm = () => true;
+  try {
+    fireEvent.click(
+      await review.findByRole("button", { name: "Confirm G0007 in CVE-2026-1 Router flaw" }),
+    );
+    await review.findByText("Confirmed: G0007.");
+  } finally {
+    window.confirm = confirm;
+  }
+  review.unmount();
   const decided = inits.find((r) => r.path === "/api/admin/review/threat-links" && r.init?.body);
   expect(new Headers(decided?.init?.headers).get("x-csrf-token")).toBe(TOKEN);
   expect(JSON.parse(String(decided?.init?.body))).toEqual({
@@ -181,20 +259,26 @@ test("the Admin confirms a threat profile mention and adds an assessed relation"
     decision: "confirmed",
   });
 
+  const app = renderAppAt("/admin/labels", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/threat-relations": { items: [] },
+  });
+  const sent = recordInits();
+  await app.findByText("No assessed relations yet.");
   typeInto(app.getByLabelText("From profile"), "misp-galaxy/5e0a");
   typeInto(app.getByLabelText("Relation"), "Same As");
   typeInto(app.getByLabelText("To profile"), "mitre-attack/G0007");
   typeInto(app.getByLabelText("Reason"), "Same group per CERT-X.");
   fireEvent.submit(app.getByRole("form", { name: "Add an assessed relation" }));
   expect(await app.findByText(/a relation in lower-case words with hyphens/)).toBeTruthy();
-  expect(inits.some((r) => r.path === "/api/admin/threat-relations" && r.init?.body)).toBe(false);
+  expect(sent.some((r) => r.path === "/api/admin/threat-relations" && r.init?.body)).toBe(false);
 
   typeInto(app.getByLabelText("Relation"), "same-as");
   fireEvent.submit(app.getByRole("form", { name: "Add an assessed relation" }));
   await waitFor(() =>
-    expect(inits.some((r) => r.path === "/api/admin/threat-relations" && r.init?.body)).toBe(true),
+    expect(sent.some((r) => r.path === "/api/admin/threat-relations" && r.init?.body)).toBe(true),
   );
-  const saved = inits.find((r) => r.path === "/api/admin/threat-relations" && r.init?.body);
+  const saved = sent.find((r) => r.path === "/api/admin/threat-relations" && r.init?.body);
   expect(JSON.parse(String(saved?.init?.body))).toEqual({
     from: { sourceId: "misp-galaxy", externalId: "5e0a" },
     to: { sourceId: "mitre-attack", externalId: "G0007" },
@@ -204,7 +288,7 @@ test("the Admin confirms a threat profile mention and adds an assessed relation"
 });
 
 test("the Admin undoes a decision, with the CSRF token", async () => {
-  const app = renderAppAt("/admin", {
+  const app = renderAppAt("/admin/review", {
     "/api/admin/session": { csrfToken: TOKEN },
     "/api/admin/review/decisions": {
       items: [
@@ -232,7 +316,7 @@ test("the Admin undoes a decision, with the CSRF token", async () => {
 test("the Catalog editor opens an entry, previews its filter and shows the save's problems", async () => {
   const yaml =
     "categories:\n  - name: Critical\n    kind: advisory-filter\n    filter: { severity: [critical] }\n";
-  const app = renderAppAt("/admin", {
+  const app = renderAppAt("/admin/catalog", {
     "/api/admin/session": { csrfToken: TOKEN },
     "/api/admin/catalog/categories/critical": { yaml },
     "/api/admin/catalog/preview": {
@@ -257,10 +341,9 @@ test("the Catalog editor opens an entry, previews its filter and shows the save'
   expect(JSON.parse(String(save?.body))).toEqual({ yaml });
 });
 
-test("the Admin sets a zero-day label with an https proof, and sees conflicts and skips", async () => {
-  const app = renderAppAt("/admin", {
+test("the review and data source pages show merge conflicts and skips", async () => {
+  const review = renderAppAt("/admin/review", {
     "/api/admin/session": { csrfToken: TOKEN },
-    "/api/admin/review/zero-days": new Response(null, { status: 204 }),
     "/api/admin/review/merge-conflicts": {
       items: [
         {
@@ -273,6 +356,13 @@ test("the Admin sets a zero-day label with an https proof, and sees conflicts an
         },
       ],
     },
+  });
+  expect((await review.findByRole("link", { name: "CVE-2026-2" })).getAttribute("href")).toBe(
+    "/advisories/CVE-2026-2",
+  );
+  review.unmount();
+  const sources = renderAppAt("/admin/sources", {
+    "/api/admin/session": { csrfToken: TOKEN },
     "/api/admin/review/source-skips": {
       items: [
         {
@@ -286,9 +376,15 @@ test("the Admin sets a zero-day label with an https proof, and sees conflicts an
       ],
     },
   });
+  expect(await sources.findByText("2026-12-18")).toBeTruthy();
+});
+
+test("the Admin sets a zero-day label with an https proof, then can undo it", async () => {
+  const app = renderAppAt("/admin/labels", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/review/zero-days": new Response(null, { status: 204 }),
+  });
   const inits = recordInits();
-  expect(await app.findByText("CVE-2026-1 · CVE-2026-2")).toBeTruthy();
-  expect(await app.findByText("2026-12-18")).toBeTruthy();
 
   const label = {
     advisoryDisplayId: "CVE-2026-1",
@@ -296,10 +392,10 @@ test("the Admin sets a zero-day label with an https proof, and sees conflicts an
     statedBy: "Vendor",
     statedOn: "2026-12-20",
   };
-  typeInto(app.getByLabelText("Advisory display ID"), label.advisoryDisplayId);
+  typeInto(await app.findByLabelText("Advisory ID"), label.advisoryDisplayId);
   typeInto(app.getByLabelText("Proof link (https)"), label.proofUrl);
-  typeInto(app.getByLabelText("Stated by (vendor or CISA)"), label.statedBy);
-  typeInto(app.getByLabelText("Stated on"), label.statedOn);
+  typeInto(app.getByLabelText("Said by (vendor or CISA)"), label.statedBy);
+  typeInto(app.getByLabelText("Said on"), label.statedOn);
   fireEvent.click(app.getByRole("button", { name: "Set label" }));
   expect(await app.findByText(/an https proof link/)).toBeTruthy();
 
@@ -311,10 +407,15 @@ test("the Admin sets a zero-day label with an https proof, and sees conflicts an
     ...label,
     proofUrl: "https://vendor.example.com/psirt/1",
   });
+  const done = await app.findByText(/Labelled CVE-2026-1 as exploited before a fix/);
+  inits.length = 0;
+  fireEvent.click(within(done.closest("[role=status]") as HTMLElement).getByText("Undo"));
+  const removed = await waitForRequest(inits, "/api/admin/review/zero-days/remove", "POST");
+  expect(new Headers(removed?.headers).get("x-csrf-token")).toBe(TOKEN);
 });
 
 test("the Catalog editor deletes an entry, with the CSRF token, and shows a refusal", async () => {
-  const app = renderAppAt("/admin", {
+  const app = renderAppAt("/admin/catalog", {
     "/api/admin/session": { csrfToken: TOKEN },
     "/api/admin/catalog/categories/web": {
       result: "invalid",
@@ -364,7 +465,7 @@ test("the Admin accepts Suggestions into the Catalog editor and rejects one", as
     details: id === 1 ? "<b>not html</b>" : "",
     suggestedAt: "2026-12-24T12:00:00.000Z",
   });
-  const app = renderAppAt("/admin", {
+  const app = renderAppAt("/admin/catalog", {
     "/api/admin/session": { csrfToken: TOKEN },
     // The fake answers GET and POST alike; the decision ignores its body.
     "/api/admin/review/suggestions": {
@@ -379,7 +480,12 @@ test("the Admin accepts Suggestions into the Catalog editor and rejects one", as
   // Visitor text is plain text, never markup.
   expect(await app.findByText("<b>not html</b>")).toBeTruthy();
 
-  const [acceptNew, acceptTracked] = app.getAllByRole("button", { name: "Accept and edit" });
+  const acceptNew = app.getByRole("button", {
+    name: 'Accept and edit the Suggestion for Acme "Router"',
+  });
+  const acceptTracked = app.getByRole("button", {
+    name: "Accept and edit the Suggestion for nginx",
+  });
   fireEvent.click(acceptNew as HTMLElement);
   const decide = await waitForRequest(inits, "/api/admin/review/suggestions", "POST");
   expect(new Headers(decide?.headers).get("x-csrf-token")).toBe(TOKEN);
@@ -418,7 +524,12 @@ test("the Admin accepts Suggestions into the Catalog editor and rejects one", as
   expect((app.getByLabelText("Slug") as HTMLInputElement).value).toBe("nginx");
 
   inits.length = 0;
-  fireEvent.click(app.getAllByRole("button", { name: "Reject" })[0] as HTMLElement);
+  try {
+    window.confirm = () => true;
+    fireEvent.click(app.getByRole("button", { name: 'Reject the Suggestion for Acme "Router"' }));
+  } finally {
+    window.confirm = confirm;
+  }
   const reject = await waitForRequest(inits, "/api/admin/review/suggestions", "POST");
   expect(JSON.parse(String(reject?.body))).toEqual({ id: 1, decision: "rejected" });
 });

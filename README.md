@@ -109,6 +109,8 @@ apps/
     playwright.config.ts            browser tests: starts the fixture API and Vite, Chromium, UTC (`bun run web:e2e`)
     e2e/fixture-api-server.ts       a small /api with five Advisories, Products, Vendors and news, for browser tests and screenshots
     e2e/visitor-tasks.e2e.ts        the visitor tasks of docs/ui-design.md in a browser: find a CVE, is my product affected, what is new, keyboard, phone
+    e2e/fixture-admin-api.ts        a fake /api/admin with state per signed-in browser, for the Admin's browser tests
+    e2e/admin-tasks.e2e.ts          the Admin's tasks in a browser: what needs me, re-run a Source, decide and undo a Match, accept a Suggestion, label a zero-day; axe
     e2e/accessibility-checks.e2e.ts axe-core WCAG 2.2 AA checks of the main pages in light and dark
     e2e/take-screenshots.e2e.ts     full-page screenshots at 375, 768 and 1440 px, light and dark (`bun run --cwd apps/web e2e:screenshots`)
     src/main.tsx                    starts the app: theme, TanStack Query cache, router
@@ -121,6 +123,7 @@ apps/
     src/api/admin-review-requests.ts   /api/admin calls for the review queue, Sources, "Sync now" and the audit log
     src/api/admin-catalog-requests.ts  /api/admin calls for the Catalog editor: open an entry, preview its filters, save it
     src/api/admin-threat-requests.ts   /api/admin calls for assessed threat relations and threat profile mentions
+    src/api/admin-query-keys.ts     the TanStack Query keys of the Admin's lists, shared by the pages and Needs attention
     src/api/suggestion-requests.ts     POST /api/suggestions: sends a Visitor's Suggestion
     src/api/top-level-categories.ts the sections, or parentless Categories until sections exist, for the menu and /categories
     src/filters/advisory-filters.ts the list filters kept in the URL, and the /api/advisories query they make
@@ -131,7 +134,9 @@ apps/
     src/pages/vendors-page.tsx      /vendors: every Vendor A to Z with its Product count, filtered by name in the URL
     src/pages/news-page.tsx         /news: every Bulletin, newest first
     src/pages/products-and-vendors-pages.test.tsx  tests of /products, /vendors, /news and the A to Z helpers
-    src/pages/admin-page.tsx        /admin: the Admin sign-in, then the Admin area
+    src/pages/admin-page.tsx        /admin and its pages: the Admin sign-in, then the header and tabs, and each page's sections (ADR-0069)
+    src/pages/admin-needs-attention.tsx  /admin: counts of what waits for the Admin, each a link to its queue
+    src/pages/admin-action-notice.tsx  the success or problem line after an Admin action, with Undo where the API allows it
     src/pages/admin-review-sections.tsx  the Admin area's review queue, decided Matches with Undo, Sources with "Sync now" and their terms review, and audit log
     src/pages/admin-zero-day-labels.tsx  the Admin area's zero-day labels: set one with its https proof, list and remove them
     src/pages/admin-merge-conflicts-and-skips.tsx  the review queue's read-only lists: merge conflicts and what Syncs skipped

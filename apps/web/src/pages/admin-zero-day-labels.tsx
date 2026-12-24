@@ -1,6 +1,8 @@
 import { adminZeroDayLabelRequestSchema } from "@sti/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import {
   readZeroDayLabels,
   removeZeroDayLabel,
@@ -13,9 +15,10 @@ import { ExternalLink } from "../ui/external-link.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { TextInput } from "../ui/text-input.tsx";
+import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
-const LABELS_KEY = ["admin", "review", "zero-days"];
-const AUDIT_KEY = ["admin", "audit"];
+const LABELS_KEY = ADMIN_KEYS.zeroDays;
+const AUDIT_KEY = ADMIN_KEYS.audit;
 const EMPTY = { advisoryDisplayId: "", proofUrl: "", statedBy: "", statedOn: "" };
 
 /**
@@ -28,13 +31,21 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
   const labels = useQuery({ queryKey: LABELS_KEY, queryFn: readZeroDayLabels });
   const [form, setForm] = useState(EMPTY);
   const [problem, setProblem] = useState<string | null>(null);
+  const [notice, setNotice] = useState<ActionNotice | null>(null);
   const refresh = () => {
     void client.invalidateQueries({ queryKey: LABELS_KEY });
     void client.invalidateQueries({ queryKey: AUDIT_KEY });
   };
   const set = useMutation({
     mutationFn: (body: typeof EMPTY) => setZeroDayLabel(csrfToken, body),
-    onSuccess: () => setForm(EMPTY),
+    onSuccess: (_, body) => {
+      setForm(EMPTY);
+      setNotice({
+        done: true,
+        text: `Labelled ${body.advisoryDisplayId} as exploited before a fix. It shows on the Advisory now.`,
+        undo: () => remove.mutate(body.advisoryDisplayId),
+      });
+    },
     onError: (error) =>
       setProblem(
         error instanceof ApiRequestError && error.status === 404
@@ -45,6 +56,12 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
   });
   const remove = useMutation({
     mutationFn: (id: string) => removeZeroDayLabel(csrfToken, id),
+    onSuccess: (_, id) => setNotice({ done: true, text: `Label removed from ${id}.` }),
+    onError: () =>
+      setNotice({
+        done: false,
+        text: "Could not remove that label. It may already be removed; the list is reloaded.",
+      }),
     onSettled: refresh,
   });
   const submit = (event: FormEvent) => {
@@ -57,11 +74,17 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
     setProblem(null);
     set.mutate(body.data);
   };
-  const field = (name: keyof typeof EMPTY, label: string, placeholder?: string) => (
-    <label className="min-w-0 flex-1 space-y-1">
+  const field = (
+    name: keyof typeof EMPTY,
+    label: string,
+    placeholder?: string,
+    type: "text" | "url" | "date" = "text",
+  ) => (
+    <label className="min-w-0 flex-1 basis-48 space-y-1">
       <span className="block font-medium">{label}</span>
       <TextInput
         required
+        type={type}
         {...(placeholder ? { placeholder } : {})}
         value={form[name]}
         onChange={(e) => setForm({ ...form, [name]: e.target.value })}
@@ -70,13 +93,17 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
   );
 
   return (
-    <PageSection title="Review queue: zero-day labels">
+    <PageSection id="zero-days" title="Zero-day labels">
+      <p className="text-text-secondary">
+        Marks an Advisory "Exploited before a fix". Only with a public https link where the vendor
+        or CISA says so, who said it, and when.
+      </p>
       <Card as="form" onSubmit={submit} className="space-y-3" aria-label="Set a zero-day label">
         <div className="flex flex-wrap gap-3">
-          {field("advisoryDisplayId", "Advisory display ID")}
-          {field("proofUrl", "Proof link (https)", "https://")}
-          {field("statedBy", "Stated by (vendor or CISA)")}
-          {field("statedOn", "Stated on", "YYYY-MM-DD")}
+          {field("advisoryDisplayId", "Advisory ID", "CVE-2026-12345")}
+          {field("proofUrl", "Proof link (https)", "https://", "url")}
+          {field("statedBy", "Said by (vendor or CISA)")}
+          {field("statedOn", "Said on", "YYYY-MM-DD", "date")}
         </div>
         {problem && (
           <p role="alert" className="text-text-secondary">
@@ -87,11 +114,7 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
           Set label
         </Button>
       </Card>
-      {remove.isError && (
-        <p role="alert" className="text-text-secondary">
-          Could not remove that label. It may already be removed; the list is reloaded.
-        </p>
-      )}
+      <ActionNoticeLine notice={notice} />
       <QueryState query={labels} what="the zero-day labels">
         {({ items }) =>
           items.length === 0 ? (
@@ -104,7 +127,13 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
                   className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="font-medium font-mono">{l.advisoryDisplayId}</span>{" "}
+                    <Link
+                      to="/advisories/$id"
+                      params={{ id: l.shownOn ?? l.advisoryDisplayId }}
+                      className="font-medium font-mono text-accent"
+                    >
+                      {l.advisoryDisplayId}
+                    </Link>{" "}
                     <ExternalLink href={l.proofUrl}>
                       Exploited before a fix ({l.statedBy}, {l.statedOn})
                     </ExternalLink>
@@ -121,7 +150,10 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
                   <Button
                     disabled={remove.isPending}
                     aria-label={`Remove the zero-day label of ${l.advisoryDisplayId}`}
-                    onClick={() => remove.mutate(l.advisoryDisplayId)}
+                    onClick={() =>
+                      window.confirm(`Remove the zero-day label of ${l.advisoryDisplayId}?`) &&
+                      remove.mutate(l.advisoryDisplayId)
+                    }
                   >
                     Remove
                   </Button>

@@ -93,3 +93,4 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 ## The website after the UI review
 
 - [0068](0068-home-order-plex-and-plain-words.md) Home page order, IBM Plex, plain words on screen, and the Zero-Day rule stated (supersedes part of 0059 and 0016's font)
+- [0069](0069-admin-pages-needs-attention-and-undo.md) Admin pages, Needs attention first, and confirm or undo on every action (changes 0051's single page)
