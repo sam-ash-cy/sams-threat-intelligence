@@ -90,6 +90,22 @@ test("a cross-site write is refused before the password is checked", async () =>
   expect(sameSite.status).toBe(200);
 });
 
+test("Sec-Fetch-Site decides alone, so a proxy that rewrites Host does not block the Admin", async () => {
+  const res = await login(appWith(), PASSWORD, {
+    origin: "https://intel.example",
+    host: "127.0.0.1:3000",
+    "sec-fetch-site": "same-origin",
+  });
+  expect(res.status).toBe(200);
+});
+
+test("parallel wrong guesses still stop at five", async () => {
+  const app = appWith();
+  const answers = await Promise.all(Array.from({ length: 8 }, () => login(app, "wrong")));
+  expect(answers.filter((r) => r.status === 401)).toHaveLength(5);
+  expect(answers.filter((r) => r.status === 429)).toHaveLength(3);
+});
+
 test("the session answers with its CSRF token; logout needs that token", async () => {
   const app = appWith();
   const signedIn = await login(app, PASSWORD);

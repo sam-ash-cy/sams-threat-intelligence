@@ -36,6 +36,7 @@ export function lockOutFailedLogins({
       if (window === undefined || window.failures < maxFailures) return 0;
       return Math.max(1, Math.ceil((window.startedAt + windowMs - now()) / 1000));
     },
+    /** Counts one attempt; the caller clears the count when the password is right. */
     recordFailure(key: string): void {
       const window = current(key);
       if (window !== undefined) {

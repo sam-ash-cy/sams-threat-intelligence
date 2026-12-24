@@ -74,3 +74,14 @@ test("a signed-in Admin goes straight to the Admin area", async () => {
   const app = renderAppAt("/admin", { "/api/admin/session": { csrfToken: TOKEN } });
   expect(await app.findByText("You are signed in as the Admin.")).toBeTruthy();
 });
+
+test("a failed sign-out says so and keeps the Admin area", async () => {
+  const app = renderAppAt("/admin", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/logout": refused(403, "forbidden"),
+  });
+  fireEvent.click(await app.findByRole("button", { name: "Sign out" }));
+  expect((await app.findByRole("alert")).textContent).toContain("Could not sign out");
+  expect(app.getByRole("heading", { name: "Admin" })).toBeTruthy();
+  expect(app.queryByRole("heading", { name: "Admin sign-in" })).toBeNull();
+});

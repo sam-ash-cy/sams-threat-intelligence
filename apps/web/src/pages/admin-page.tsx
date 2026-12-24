@@ -79,8 +79,10 @@ function AdminArea({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const signOut = useMutation({
     mutationFn: () => signOutAdmin(csrfToken),
-    // Signed out either way: a failed logout still drops the page's session.
-    onSettled: () => client.setQueryData(SESSION_KEY, null),
+    onSuccess: () => client.setQueryData(SESSION_KEY, null),
+    // Never show the sign-in form while the session may still be live: re-read
+    // it, which also picks up a newer CSRF token from a sign-in in another tab.
+    onError: () => client.invalidateQueries({ queryKey: SESSION_KEY }),
   });
   return (
     <div className="space-y-4">
@@ -93,6 +95,11 @@ function AdminArea({ csrfToken }: { csrfToken: string }) {
         }
       >
         <p className="text-text-secondary">You are signed in as the Admin.</p>
+        {signOut.isError && (
+          <p role="alert" className="text-text-secondary">
+            Could not sign out. You are still signed in; try again.
+          </p>
+        )}
       </PageHeader>
       <Card>
         <p>The Catalog editors, the review queue and Source health come here next.</p>

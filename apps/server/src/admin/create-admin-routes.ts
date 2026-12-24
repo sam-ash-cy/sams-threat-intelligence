@@ -98,6 +98,9 @@ export function createAdminRoutes(
         c.header("Retry-After", String(wait));
         return apiErrorResponse(c, 429, "rate-limited");
       }
+      // Every attempt counts at once, before any await, so parallel guesses cannot
+      // all pass the lockout; a correct password clears the count.
+      lockout.recordFailure(client);
       // JSON only: a cross-site form cannot send it without a CORS preflight.
       const isJson = c.req.header("content-type")?.split(";")[0]?.trim() === "application/json";
       const body = adminLoginRequestSchema.safeParse(
@@ -106,7 +109,6 @@ export function createAdminRoutes(
       if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
 
       if (!(await checkAdminPassword(body.data.password, settings.passwordHash))) {
-        lockout.recordFailure(client);
         // Never the password, the IP or the cookie (ADR-0022).
         console.warn("Admin login failed");
         return apiErrorResponse(c, 401, "unauthorized");
@@ -175,13 +177,14 @@ export function createAdminRoutes(
 }
 
 /**
- * True for a browser request from another site: `Sec-Fetch-Site` other than
- * same-origin, or an `Origin` whose host is not this one. Clients that send
- * neither (curl, scripts) pass here and still need the session's CSRF token.
+ * True for a browser request from another site. `Sec-Fetch-Site`, when sent,
+ * decides alone: a proxy may rewrite Host, so Origin is compared with Host
+ * only for older browsers that do not send it. Clients that send neither
+ * (curl, scripts) pass here and still need the session's CSRF token.
  */
 function isCrossSite(c: Context): boolean {
   const site = c.req.header("sec-fetch-site");
-  if (site !== undefined && site !== "same-origin") return true;
+  if (site !== undefined) return site !== "same-origin";
   const origin = c.req.header("origin");
   if (origin === undefined) return false;
   try {
