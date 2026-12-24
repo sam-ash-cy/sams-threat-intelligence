@@ -541,7 +541,27 @@ export const matchDecisions = pgTable(
 );
 
 /**
- two different CVE IDs into one
+ * The Admin's zero-day label on an Advisory (ADR-0047): "Exploited before a
+ * fix", only with a link to a vendor or CISA statement saying so. Keyed by
+ * display ID, not row ID, so it survives rebuilds that recreate the row
+ * (ADR-0026). Nothing sets it automatically.
+ */
+export const zeroDayLabels = pgTable(
+  "zero_day_labels",
+  {
+    advisoryDisplayId: text("advisory_display_id").primaryKey(),
+    /** The statement that it was exploited before a fix existed; https only (ADR-0022). */
+    proofUrl: text("proof_url").notNull(),
+    /** Who made the statement, e.g. the vendor or CISA. */
+    statedBy: text("stated_by").notNull(),
+    statedOn: date("stated_on", { mode: "string" }).notNull(),
+    labelledAt: tsz("labelled_at").notNull().defaultNow(),
+  },
+  () => [check("zero_day_labels_proof_url_check", sql`proof_url LIKE 'https://%'`)],
+);
+
+/**
+ * A merge the rebuild refused: Sources that would join two different CVE IDs into one
  * Advisory, flagged for the Admin instead (ADR-0007, ADR-0026). Rebuilt with
  * the Advisories: a row disappears once the Sources stop disagreeing.
  */

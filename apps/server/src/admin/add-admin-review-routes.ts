@@ -3,23 +3,33 @@ import {
   adminMatchDecisionListSchema,
   adminMatchDecisionRequestSchema,
   adminMatchDecisionUndoRequestSchema,
+  adminMergeConflictListSchema,
   adminPossibleMatchListSchema,
   adminSourceListSchema,
+  adminSourceSkipListSchema,
   adminSyncStartSchema,
+  adminZeroDayLabelListSchema,
+  adminZeroDayLabelRemoveRequestSchema,
+  adminZeroDayLabelRequestSchema,
   sourceIdSchema,
 } from "@sti/core";
 import {
   type Database,
   decidePossibleMatch,
   readAdminAudit,
+  readAllSourceSkips,
   readMatchDecisions,
+  readMergeConflicts,
   readPossibleMatches,
   readSourceHealth,
+  readZeroDayLabels,
   recordAdminAudit,
   recordAdminAuditOutcome,
+  removeZeroDayLabel,
+  setZeroDayLabel,
   undoMatchDecision,
 } from "@sti/db";
-import type { ServerSyncs } from "@sti/sync";
+import { readSourcesToRun, type ServerSyncs } from "@sti/sync";
 import type { Hono } from "hono";
 import { apiErrorResponse } from "../api/api-error-response.ts";
 import type { AdminEnv } from "./create-admin-routes.ts";
@@ -38,7 +48,12 @@ export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
  *   POST /review/matches        { advisoryDisplayId, productSlug, decision }
  *   GET  /review/decisions      the latest decisions, to undo one
  *   POST /review/decisions/undo { advisoryDisplayId, productSlug }
- *   GET  /sources               each Source's health, with `failingSince`
+ *   GET  /review/merge-conflicts  CVE IDs the rebuild refused to merge, read-only
+ *   GET  /review/source-skips     days and records Syncs left out, read-only
+ *   GET  /review/zero-days        every zero-day label
+ *   POST /review/zero-days        { advisoryDisplayId, proofUrl, statedBy, statedOn }
+ *   POST /review/zero-days/remove { advisoryDisplayId }
+ *   GET  /sources               each Source's health, with `failingSince` and its terms
  *   POST /sources/:id/sync      starts a Sync, answers { result } at once
  *   GET  /audit                 the latest Admin writes
  */
@@ -70,9 +85,44 @@ export function addAdminReviewRoutes(
     return undone ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
   });
 
+  admin.get("/review/merge-conflicts", async (c) =>
+    c.json(adminMergeConflictListSchema.encode({ items: await readMergeConflicts(db) })),
+  );
+
+  admin.get("/review/source-skips", async (c) =>
+    c.json(adminSourceSkipListSchema.encode({ items: await readAllSourceSkips(db) })),
+  );
+
+  admin.get("/review/zero-days", async (c) =>
+    c.json(adminZeroDayLabelListSchema.encode({ items: await readZeroDayLabels(db) })),
+  );
+
+  admin.post("/review/zero-days", async (c) => {
+    const body = adminZeroDayLabelRequestSchema.safeParse(await readJson(c.req.raw));
+    if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+    const set = await setZeroDayLabel(db, body.data, new Date(clock()));
+    return set ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
+  });
+
+  admin.post("/review/zero-days/remove", async (c) => {
+    const body = adminZeroDayLabelRemoveRequestSchema.safeParse(await readJson(c.req.raw));
+    if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+    const removed = await removeZeroDayLabel(db, body.data.advisoryDisplayId, new Date(clock()));
+    return removed ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
+  });
+
   admin.get("/sources", async (c) => {
-    const health = await readSourceHealth(db, new Date(clock()));
-    return c.json(adminSourceListSchema.encode({ items: health.map(adminSourceRow) }));
+    const [health, toRun] = await Promise.all([
+      readSourceHealth(db, new Date(clock())),
+      readSourcesToRun(db),
+    ]);
+    const termsFor = new Map(toRun.map((s) => [s.id, s.terms]));
+    // The terms schema keeps only the fields it names.
+    const items = health.map((h) => ({
+      ...adminSourceRow(h),
+      terms: termsFor.get(h.sourceId) ?? null,
+    }));
+    return c.json(adminSourceListSchema.encode({ items }));
   });
 
   // shortcut: limits are per process, in memory; fine for one server (ADR-0023), shared store if it scales out.

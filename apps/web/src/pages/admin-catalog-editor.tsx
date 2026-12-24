@@ -2,6 +2,7 @@ import type { AdminCatalogPreviewResponse, AdminCatalogSaveResponse } from "@sti
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useState } from "react";
 import {
+  deleteCatalogEntry,
   previewCatalogFilters,
   readCatalogEntryYaml,
   saveCatalogEdit,
@@ -20,7 +21,8 @@ type Kind = "products" | "categories";
  * The Catalog editor (ADR-0051): opens one Product (with its Identifiers) or
  * Category as catalog-file YAML, shows each filter's Advisory count as you
  * type (ADR-0041), and saves through the `catalog:load` checks. Leave the
- * text blank and type a new entry to add one.
+ * text blank and type a new entry to add one. Delete removes the entry named
+ * by kind and slug; a Category with child Categories or Products is refused.
  */
 export function AdminCatalogEditor({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
@@ -37,6 +39,19 @@ export function AdminCatalogEditor({ csrfToken }: { csrfToken: string }) {
     mutationFn: () => saveCatalogEdit(csrfToken, yaml),
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),
   });
+  const remove = useMutation({
+    mutationFn: (entry: { kind: Kind; slug: string }) =>
+      deleteCatalogEntry(csrfToken, entry.kind, entry.slug),
+    onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),
+  });
+  const what = kind === "products" ? "Product" : "Category";
+  const confirmDelete = () => {
+    const entry = { kind, slug: slug.trim() };
+    // The audit log keeps the deleted entry's YAML, to paste back if needed.
+    if (entry.slug !== "" && window.confirm(`Delete ${what} "${entry.slug}"?`)) {
+      remove.mutate(entry);
+    }
+  };
 
   useEffect(() => {
     if (!/\bfilter:/.test(yaml)) {
@@ -79,7 +94,34 @@ export function AdminCatalogEditor({ csrfToken }: { csrfToken: string }) {
           <Button type="submit" loading={open.isPending}>
             Open
           </Button>
+          <Button
+            loading={remove.isPending}
+            disabled={slug.trim() === ""}
+            aria-label={`Delete this ${what}`}
+            onClick={confirmDelete}
+          >
+            Delete
+          </Button>
         </form>
+        {remove.isError && (
+          <p role="alert" className="text-text-secondary">
+            {remove.error instanceof ApiRequestError && remove.error.status === 404
+              ? `No ${what} has that slug.`
+              : "Could not delete that entry."}
+          </p>
+        )}
+        {remove.data?.result === "deleted" && (
+          <p role="status" className="text-text-secondary">
+            Deleted {remove.variables?.slug}.
+          </p>
+        )}
+        {remove.data?.result === "invalid" && (
+          <ul role="alert" className="list-disc pl-5 text-text-secondary">
+            {remove.data.problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        )}
         {open.isError && (
           <p role="alert" className="text-text-secondary">
             {open.error instanceof ApiRequestError && open.error.status === 404

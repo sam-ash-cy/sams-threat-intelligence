@@ -162,6 +162,13 @@
       "when": 1798129296785,
       "tag": "0022_threat_assessments_and_links",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798130740915,
+      "tag": "0023_zero_day_labels",
+      "breakpoints": true
     }
   ]
 }

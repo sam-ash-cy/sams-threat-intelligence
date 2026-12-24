@@ -14,6 +14,7 @@ import {
   type SourceAttribution,
 } from "@sti/core";
 import { arrayOverlaps, asc, desc, eq, or } from "drizzle-orm";
+import { readZeroDayLabel } from "../admin/zero-day-labels-store.ts";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
@@ -87,6 +88,8 @@ export async function readAdvisoryPage(
       .where(eq(advisoryWeaknesses.advisoryId, advisory.id)),
     db.select().from(advisorySsvc).where(eq(advisorySsvc.advisoryId, advisory.id)),
   ]);
+  // By display ID, else by an Alias: a label set before a rebuild changed the display ID.
+  const zeroDay = await readZeroDayLabel(db, [advisory.displayId, ...aliasRows.map((a) => a.id)]);
   const ssvc = ssvcRows[0];
   const cweIds = weaknessRows.map((w) => w.cweId);
   const capecRows =
@@ -159,6 +162,10 @@ export async function readAdvisoryPage(
             assessedAt: ssvc.assessedAt,
           },
     hasExploitReference: advisory.hasExploitReference,
+    zeroDay:
+      zeroDay === null
+        ? null
+        : { proofUrl: zeroDay.proofUrl, statedBy: zeroDay.statedBy, statedOn: zeroDay.statedOn },
     scores,
     affected: (
       advisory.affected as { sourceId: string; identifier: Identifier; versions: unknown }[]

@@ -3,9 +3,11 @@ import { aCatalog, aCategory, aProduct, pkg } from "@sti/testing";
 import { sql } from "drizzle-orm";
 import { loadCatalog } from "../catalog/load-catalog-into-db.ts";
 import { readCatalogFromDb } from "../catalog/read-catalog-from-db.ts";
+import { schema } from "../index.ts";
 import { createTestDb } from "../test-database.ts";
 import { readAdminAudit } from "./admin-audit-store.ts";
 import {
+  deleteCatalogEntry,
   previewCatalogFilters,
   readCatalogEntryYaml,
   saveCatalogEdit,
@@ -19,7 +21,7 @@ const NOW = new Date("2026-12-24T12:00:00Z");
 
 beforeEach(async () => {
   await db.execute(
-    sql`TRUNCATE advisories, products, categories, vendors, admin_audit RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE advisories, products, categories, vendors, match_decisions, admin_audit RESTART IDENTITY CASCADE`,
   );
   const web = aCategory().named("Web Servers").withSlug("web-servers");
   await loadCatalog(
@@ -99,4 +101,41 @@ test("the preview counts each filter's Advisories without saving", async () => {
     "invalid",
   );
   expect((await readCatalogFromDb(db)).categories.map((c) => c.slug)).not.toContain("critical");
+});
+
+test("a Category with child Categories or Products is not deleted", async () => {
+  expect(await deleteCatalogEntry(db, "category", "web-servers", NOW)).toEqual({
+    result: "invalid",
+    problems: [
+      'Category "web-servers" still has child Categories; move or delete them first',
+      'Category "web-servers" still has Products; move them to another Category first',
+    ],
+  });
+  expect(await readCatalogEntryYaml(db, "category", "web-servers")).not.toBeNull();
+  expect(await readAdminAudit(db)).toEqual([]);
+});
+
+test("a Product or an empty Category is deleted, its audit row keeping the entry", async () => {
+  await db.insert(schema.matchDecisions).values([
+    { advisoryDisplayId: "CVE-2026-1", productSlug: "nginx", decision: "rejected" },
+    { advisoryDisplayId: "CVE-2026-1", productSlug: "other", decision: "rejected" },
+  ]);
+  expect(await deleteCatalogEntry(db, "product", "nginx", NOW)).toEqual({ result: "deleted" });
+  // Its decisions go too, so a Product added back under the slug starts afresh.
+  expect((await db.select().from(schema.matchDecisions)).map((d) => d.productSlug)).toEqual([
+    "other",
+  ]);
+  expect(await readCatalogEntryYaml(db, "product", "nginx")).toBeNull();
+  const [product] = await readAdminAudit(db, 1);
+  expect(product).toMatchObject({ action: "catalog.delete", target: "product:nginx", after: null });
+  expect(JSON.stringify(product?.before)).toContain("nginx");
+
+  expect(await deleteCatalogEntry(db, "category", "proxies", NOW)).toEqual({ result: "deleted" });
+  // Now childless and empty, the parent goes too.
+  expect(await deleteCatalogEntry(db, "category", "web-servers", NOW)).toEqual({
+    result: "deleted",
+  });
+  expect((await readCatalogFromDb(db)).categories).toEqual([]);
+  expect(await deleteCatalogEntry(db, "product", "nginx", NOW)).toEqual({ result: "not-found" });
+  expect(await readAdminAudit(db)).toHaveLength(3);
 });
