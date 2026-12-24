@@ -8,7 +8,6 @@ import {
   type ProductListResponse,
   type ProductPageResponse,
   type VendorListResponse,
-  type VendorPageResponse,
 } from "@sti/core";
 import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -39,6 +38,11 @@ const newestFirst =
 
 /** The other end of a Category-to-Category link: a parent, child or related Category. */
 const other = alias(categories, "other");
+
+const labelIdentifier = <K extends Identifier["kind"]>(row: { kind: K; data: unknown }) => ({
+  kind: row.kind,
+  label: describeIdentifier({ ...(row.data as object), kind: row.kind } as Identifier),
+});
 
 /** Every active Category with its kind, active parents and Product count, by name (ADR-0029, ADR-0039). */
 export async function readCategoryList(db: Database): Promise<CategoryListResponse> {
@@ -223,10 +227,7 @@ export async function readProductPage(
     description: product.description,
     website: product.website,
     categories: categoryRows,
-    identifiers: identifierRows.map((i) => ({
-      kind: i.kind,
-      label: describeIdentifier({ ...(i.data as object), kind: i.kind } as Identifier),
-    })),
+    identifiers: identifierRows.map(labelIdentifier),
     feeds: feedRows.map((f) => f.url),
     lifecycle: lifecycle.sort(newestFirst((c) => c.cycle)),
     releases: releases.sort(newestFirst((r) => r.version)).slice(0, RECENT_RELEASES),
@@ -256,24 +257,45 @@ export async function readVendorList(
   return { items };
 }
 
-/** One Vendor with its text, links and Products by name, or null when there is none. */
-export async function readVendorPage(
-  db: Database,
-  slug: string,
-): Promise<VendorPageResponse | null> {
+/**
+ * One Vendor with its text, links and Products by name, or null when there is
+ * none. Each Product carries its Identifiers and feeds, from which the caller
+ * works out Coverage, as for the Product page.
+ */
+export async function readVendorPage(db: Database, slug: string) {
   const [vendor] = await db.select().from(vendors).where(eq(vendors.slug, slug));
   if (vendor === undefined) return null;
   const items = await db
-    .select({ slug: products.slug, name: products.name })
+    .select({ id: products.id, slug: products.slug, name: products.name })
     .from(products)
     .where(eq(products.vendorId, vendor.id))
     .orderBy(asc(products.name));
+  const ids = items.map((p) => p.id);
+  const [identifierRows, feedRows] = await Promise.all([
+    db
+      .select({ productId: identifiers.productId, kind: identifiers.kind, data: identifiers.data })
+      .from(identifiers)
+      .where(inArray(identifiers.productId, ids))
+      .orderBy(asc(identifiers.id)),
+    db
+      .select({ productId: productFeeds.productId, url: productFeeds.url })
+      .from(productFeeds)
+      .where(inArray(productFeeds.productId, ids))
+      .orderBy(asc(productFeeds.url)),
+  ]);
+  const identifiersOf = Map.groupBy(identifierRows, (i) => i.productId);
+  const feedsOf = Map.groupBy(feedRows, (f) => f.productId);
   return {
     slug: vendor.slug,
     name: vendor.name,
     description: vendor.description,
     website: vendor.website,
     securityUrl: vendor.securityUrl,
-    products: items,
+    products: items.map(({ id, slug, name }) => ({
+      slug,
+      name,
+      identifiers: (identifiersOf.get(id) ?? []).map(labelIdentifier),
+      feeds: (feedsOf.get(id) ?? []).map((f) => f.url),
+    })),
   };
 }
