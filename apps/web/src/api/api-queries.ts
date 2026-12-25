@@ -8,6 +8,7 @@ import {
   ecosystemListResponseSchema,
   ecosystemPackagesResponseSchema,
   fixFirstResponseSchema,
+  newsPublishersResponseSchema,
   productFixesResponseSchema,
   productListResponseSchema,
   productPageResponseSchema,
@@ -31,6 +32,13 @@ export const useCategories = () =>
   useQuery({
     queryKey: ["categories"],
     queryFn: () => readApi("/api/categories", categoryListResponseSchema),
+  });
+
+/** The kinds of publisher that have posted news, for News's "Posted by" filter. */
+export const useNewsPublishers = () =>
+  useQuery({
+    queryKey: ["news-publishers"],
+    queryFn: () => readApi("/api/bulletins/publishers", newsPublishersResponseSchema),
   });
 
 export const useCategory = (slug: string) =>
@@ -208,6 +216,8 @@ function useCursorList<T extends z.ZodType<{ nextCursor: string | null }>>(
     },
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
+    // The old rows stay while a changed filter loads, so the page keeps its height and place.
+    placeholderData: keepPreviousData,
   });
 }
 

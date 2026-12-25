@@ -80,7 +80,10 @@ function PagedListBody({
     <>
       {outdated}
       {/* A container, so a row lays out by the list's width, not the window's (a narrow aside). */}
-      <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
+      <div
+        aria-busy={query.isPlaceholderData || undefined}
+        className="@container overflow-hidden rounded-button border border-hairline bg-surface aria-busy:opacity-60"
+      >
         {children}
       </div>
       {more !== undefined ? (

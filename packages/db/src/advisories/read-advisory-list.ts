@@ -21,6 +21,7 @@ import {
   aliases,
   bulletins,
   categories,
+  categoryParents,
   productCategories,
   products,
   sourceRecords,
@@ -115,7 +116,7 @@ export async function readAdvisoryList(
           .where(
             and(
               eq(sourceRecords.advisoryId, advisories.id),
-              eq(sourceRecords.sourceId, query.source),
+              inArray(sourceRecords.sourceId, query.source),
             ),
           ),
       ),
@@ -262,7 +263,7 @@ export function matchedToCatalog(
   if (chosen !== undefined) matchConditions.push(inArray(advisoryProducts.productId, chosen));
   if (filter.category !== undefined) {
     matchConditions.push(
-      inArray(advisoryProducts.productId, productIdsInCategory(db, filter.category)),
+      inArray(advisoryProducts.productId, productIdsInCategory(filter.category)),
     );
   }
   return exists(
@@ -310,13 +311,21 @@ export async function readCategoryFilter(
   return row?.filter ?? null;
 }
 
-/** The IDs of the Products in a Category, as a subquery. */
-export const productIdsInCategory = (db: Database, slug: string) =>
-  db
-    .select({ id: productCategories.productId })
-    .from(productCategories)
-    .innerJoin(categories, eq(categories.id, productCategories.categoryId))
-    .where(eq(categories.slug, slug));
+/**
+ * The IDs of the Products in a Category or any active Category under it, as a subquery,
+ * so a group such as Network Security lists what its sub-Categories hold.
+ * UNION, not UNION ALL, so a loop in the tree still ends.
+ */
+export const productIdsInCategory = (slug: string) =>
+  sql`(WITH RECURSIVE under(id) AS (
+    SELECT ${categories.id} FROM ${categories} WHERE ${categories.slug} = ${slug}
+    UNION
+    SELECT cp.child_id FROM ${categoryParents} cp
+    JOIN under ON cp.parent_id = under.id
+    JOIN ${categories} child ON child.id = cp.child_id AND child.active
+  )
+  SELECT ${productCategories.productId} FROM ${productCategories}
+  WHERE ${productCategories.categoryId} IN (SELECT id FROM under))`;
 
 const TIER_ORDER: Record<MatchTier, number> = { exact: 0, name: 1, possible: 2 };
 

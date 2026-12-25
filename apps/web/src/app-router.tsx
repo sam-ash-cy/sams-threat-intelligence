@@ -106,7 +106,14 @@ const routes = [
     path: "/news",
     validateSearch: advisoryFiltersSchema.pick({ published: true }).extend({
       q: z.string().max(200).optional().catch(undefined),
-      publisher: z.enum(PUBLISHER_KINDS).optional().catch(undefined),
+      // One or more kinds, comma-separated; any unknown kind drops the whole filter.
+      publisher: z
+        .string()
+        .refine((v) =>
+          v.split(",").every((k) => (PUBLISHER_KINDS as readonly string[]).includes(k)),
+        )
+        .optional()
+        .catch(undefined),
       scope: z.literal("following").optional().catch(undefined),
     }),
     component: lazyRouteComponent(() => import("./pages/news-page.tsx"), "NewsPage"),
@@ -298,6 +305,14 @@ export function createAppRouter(history?: RouterHistory) {
     ),
     ...(history ? { history } : {}),
   });
+  // A filter, sort or tab changes only the search, so the page must not jump to the top;
+  // a new page still starts at the top. A caller's own resetScroll wins.
+  const commit = router.commitLocation;
+  router.commitLocation = (next) =>
+    commit({
+      ...next,
+      resetScroll: next.resetScroll ?? next.pathname !== router.latestLocation.pathname,
+    });
   return router;
 }
 

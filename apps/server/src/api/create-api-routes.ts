@@ -25,7 +25,9 @@ import {
   fixFirstQuerySchema,
   fixFirstResponseSchema,
   isSourceBehind,
+  newsPublishersResponseSchema,
   osvEcosystemNameSchema,
+  PUBLISHER_KINDS,
   productFixesQuerySchema,
   productFixesResponseSchema,
   productListQuerySchema,
@@ -69,6 +71,7 @@ import {
   readProductList,
   readProductPage,
   readSourceHealth,
+  readSourceIdsWithBulletins,
   readThreatProfileList,
   readThreatProfilePage,
   readVendorList,
@@ -244,6 +247,16 @@ export function createApiRoutes(
         items: shown(items),
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
+    );
+  });
+
+  api.get("/bulletins/publishers", async (c) => {
+    const { sources } = await readFeedSources();
+    const kinds = new Set(
+      (await readSourceIdsWithBulletins(db)).map((id) => sources.get(id)?.publisherKind),
+    );
+    return c.json(
+      newsPublishersResponseSchema.encode({ items: PUBLISHER_KINDS.filter((k) => kinds.has(k)) }),
     );
   });
 

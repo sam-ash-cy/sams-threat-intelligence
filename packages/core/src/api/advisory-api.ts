@@ -43,6 +43,9 @@ const dateOrDateTime = (endOfDay: boolean) =>
 export const ADVISORY_SORTS = ["published", "exploited", "score"] as const;
 export type AdvisorySort = (typeof ADVISORY_SORTS)[number];
 
+/** How many Sources one list may filter by at once. */
+export const MAX_SOURCES_PER_FILTER = 8;
+
 /** `GET /api/advisories` query. Every filter is optional; together they all apply. */
 export const advisoryListQuerySchema = z.object({
   /** Severities to show, e.g. `critical,high`. */
@@ -59,8 +62,8 @@ export const advisoryListQuerySchema = z.object({
    * Following view.
    */
   vendor: commaList(slugSchema, 200).optional(),
-  /** Only Advisories built from a record of this Source. */
-  source: sourceIdSchema.optional(),
+  /** Only Advisories built from a record of one of these Sources, e.g. `nvd,ghsa`. */
+  source: commaList(sourceIdSchema, MAX_SOURCES_PER_FILTER).optional(),
   /**
    * Only Advisories naming a package in this OSV ecosystem, e.g. `npm`. Alone,
    * it reads every such Advisory, matched to the Catalog or not, like an

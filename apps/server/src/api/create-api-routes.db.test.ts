@@ -308,6 +308,7 @@ describe("GET /api/advisories filters", () => {
     ["?product=php&vendor=drupal", ["CVE-2024-4577", "S-4"]],
     ["?vendor=no-such-vendor", []],
     ["?source=nvd", ["CVE-2024-4577"]],
+    ["?source=nvd,github-advisories", ["CVE-2024-4577", "CVE-2021-21263"]],
     ["?publishedFrom=2026-12-06&publishedTo=2026-12-31", ["S-2", "S-1"]],
     ["?publishedFrom=2026-12-10&publishedTo=2026-12-10", ["S-2", "S-1"]],
     ["?publishedTo=2024-06-09T19:52:00Z", ["CVE-2024-4577", "CVE-2021-21263"]],
@@ -645,6 +646,13 @@ categories:
       const bySlug = new Map(list.items.map((c) => [c.slug, c]));
       expect(bySlug.get("software")).toMatchObject({ productCount: 0, totalProductCount: 5 });
       expect(bySlug.get("groups")).toMatchObject({ totalProductCount: 3 });
+      // A group lists what its sub-Categories hold, also two levels down.
+      const cms = await listIds("?category=cms");
+      expect(cms.length).toBeGreaterThan(0);
+      for (const id of cms) expect(await listIds("?category=groups")).toContain(id);
+      expect(await listIds("?category=software")).toEqual(
+        expect.arrayContaining([...cms, ...(await listIds("?category=php-frameworks"))]),
+      );
       const exploited = (await get("/api/categories/exploited")).body as CategoryPageResponse;
       expect(exploited.advisoryCount).toBeGreaterThan(0);
       expect(bySlug.get("exploited")?.advisoryCount).toBe(exploited.advisoryCount as number);
@@ -1552,6 +1560,17 @@ describe("GET /api/bulletins?publisher=", () => {
     expect(outlets).toContain("An outlet's story");
     expect(outlets).not.toContain("CISA releases a guide");
     await expectInvalid("/api/bulletins?publisher=blog", ["publisher"]);
+  });
+
+  test("GET /api/bulletins/publishers names only the kinds that have posted", async () => {
+    const { items } = (await get("/api/bulletins/publishers")).body as { items: string[] };
+    expect(items).toContain("official");
+    expect(items).toContain("outlet");
+    for (const kind of items) {
+      const list = (await get(`/api/bulletins?publisher=${kind}`)).body as BulletinListResponse;
+      expect(list.items.length).toBeGreaterThan(0);
+    }
+    expect(items.length).toBeLessThan(5);
   });
 });
 

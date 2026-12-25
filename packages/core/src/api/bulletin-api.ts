@@ -64,3 +64,9 @@ export const bulletinListResponseSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 export type BulletinListResponse = z.output<typeof bulletinListResponseSchema>;
+
+/** `GET /api/bulletins/publishers`: the publisher kinds that have posted at least one Bulletin, so News offers only filters that can show something. */
+export const newsPublishersResponseSchema = z.object({
+  items: z.array(z.enum(PUBLISHER_KINDS)),
+});
+export type NewsPublishersResponse = z.output<typeof newsPublishersResponseSchema>;

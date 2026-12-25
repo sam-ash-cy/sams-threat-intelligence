@@ -1,12 +1,13 @@
 import "../test/register-dom.ts";
 import { expect, mock, test } from "bun:test";
+import type { CategoryKind } from "@sti/core";
 import { fireEvent, render } from "@testing-library/react";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { ExploitedTag, FixedTag } from "./advisory-tags.tsx";
 import { Badge } from "./badge.tsx";
 import { Button, buttonClass } from "./button.tsx";
 import { Card } from "./card.tsx";
-import { SegmentedControl } from "./filter-panel.tsx";
+import { listsAdvisories, SegmentedControl } from "./filter-panel.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { HERO_GLYPHS, HeroArt } from "./icons.tsx";
 import { Pager } from "./pager.tsx";
@@ -173,6 +174,37 @@ test("a SegmentedControl presses the chosen option and names each in full", () =
   expect(view.getByRole("button", { name: "Any time" }).getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(view.getByRole("button", { name: "Last 24h" }));
   expect(onChange).toHaveBeenCalledWith("24h");
+  // The chosen one is filled and bold, not told apart by a faint shade alone.
+  const chosen = view.getByRole("button", { name: "Any time" }).className;
+  expect(chosen).toContain("aria-pressed:bg-accent");
+  expect(chosen).toContain("aria-pressed:font-bold");
+});
+
+test("the category filter offers only Categories that can list Advisories", () => {
+  const c = (
+    slug: string,
+    kind: CategoryKind,
+    totalProductCount: number,
+    parents: string[] = [],
+  ) => ({
+    slug,
+    kind,
+    totalProductCount,
+    parents: parents.map((p) => ({ slug: p, position: 1 })),
+  });
+  const all = [
+    c("cms", "products", 2),
+    c("empty-group", "products", 0),
+    c("gov-news", "feed", 0),
+    c("exploited", "advisory-filter", 0),
+    c("by-weakness", "advisory-filter", 0),
+    c("sql-injection", "advisory-filter", 0, ["by-weakness"]),
+  ];
+  expect(all.filter(listsAdvisories).map((x) => x.slug)).toEqual([
+    "cms",
+    "exploited",
+    "sql-injection",
+  ]);
 });
 
 test("hero art is decoration: every glyph draws, hidden from screen readers", () => {
