@@ -19,8 +19,11 @@ export interface ZeroDayLabel {
   readonly statedOn: string;
 }
 
+/** The most zero-day labels the Admin page loads: it pages them in the browser. */
+export const ZERO_DAY_LABELS_MAX = 1000;
+
 /**
- * Every label, by display ID, with `shownOn`: the display ID of the Advisory
+ * The labels (at most `ZERO_DAY_LABELS_MAX`), by display ID, with `shownOn`: the display ID of the Advisory
  * it is shown on now, found by display ID or Alias (a rebuild can give a
  * GHSA-only Advisory its CVE as display ID), or null when no Advisory has it.
  */
@@ -42,7 +45,8 @@ export async function readZeroDayLabels(
     .leftJoin(advisories, eq(advisories.displayId, zeroDayLabels.advisoryDisplayId))
     .leftJoin(aliases, eq(aliases.alias, zeroDayLabels.advisoryDisplayId))
     .leftJoin(viaAlias, eq(viaAlias.id, aliases.advisoryId))
-    .orderBy(asc(zeroDayLabels.advisoryDisplayId));
+    .orderBy(asc(zeroDayLabels.advisoryDisplayId))
+    .limit(ZERO_DAY_LABELS_MAX);
   return rows.map(({ direct, aliased, ...label }) => ({ ...label, shownOn: direct ?? aliased }));
 }
 

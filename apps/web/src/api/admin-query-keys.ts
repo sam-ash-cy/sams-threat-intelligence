@@ -11,4 +11,6 @@ export const ADMIN_KEYS = {
   relations: ["admin", "threat-relations"],
   sources: ["admin", "sources"],
   audit: ["admin", "audit"],
+  signIns: ["admin", "sign-ins"],
+  signInSummary: ["admin", "sign-in-summary"],
 } as const;

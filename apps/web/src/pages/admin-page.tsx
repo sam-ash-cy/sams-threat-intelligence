@@ -1,11 +1,11 @@
 import { ADMIN_PAGE_TITLES, type AdminPagePath } from "@sti/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  getRouteApi,
   Link,
   useBlocker,
   useLocation,
   useNavigate,
+  useRouter,
   useRouterState,
 } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
@@ -28,13 +28,12 @@ import {
   PossibleMatchQueue,
   SourceHealthList,
 } from "./admin-review-sections.tsx";
+import { LastSignInBanner, SignInLog } from "./admin-sign-in-log.tsx";
 import { type CatalogDraft, SuggestionQueue } from "./admin-suggestions.tsx";
 import { AssessedRelations, ThreatLinkQueue } from "./admin-threat-sections.tsx";
 import { ZeroDayLabels } from "./admin-zero-day-labels.tsx";
 
 const SESSION_KEY = ADMIN_KEYS.session;
-const auditRoute = getRouteApi("/admin/audit");
-
 /**
  * `/admin` and its pages: the Admin's sign-in, then the Admin area. Not linked from the site, never
  * indexed. Signed in, every page has the same hero and tabs, one tab per queue. Each page is its
@@ -69,7 +68,11 @@ function AdminSignIn() {
   const [password, setPassword] = useState("");
   const signIn = useMutation({
     mutationFn: signInAsAdmin,
-    onSuccess: (session) => client.setQueryData(SESSION_KEY, session),
+    onSuccess: (session) => {
+      client.setQueryData(SESSION_KEY, session);
+      // A new sign-in: the banner must count from it, not show the one before.
+      void client.invalidateQueries({ queryKey: ADMIN_KEYS.signInSummary });
+    },
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -143,7 +146,11 @@ const TABS: readonly { to: AdminPagePath; label: string }[] = [
   { to: "/admin/threats", label: "Threat relations" },
   { to: "/admin/sources", label: "Data sources" },
   { to: "/admin/audit", label: "Audit log" },
+  { to: "/admin/sign-ins", label: "Sign-in log" },
 ];
+
+// Set by a tab click and read when the new tab's page mounts, so only a tab click moves focus.
+let focusAfterTabClick = false;
 
 const shown = (n: number | undefined) => n ?? "–";
 
@@ -157,6 +164,23 @@ function AdminArea({ csrfToken, children }: { csrfToken: string; children: React
     onError: () => client.invalidateQueries({ queryKey: SESSION_KEY }),
   });
   const { loaded, waiting, counts } = useAdminAttention();
+  const content = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  // Each tab is its own lazily loaded route: load them all now, so a tab click never shows a
+  // loading screen that shortens the page and scrolls it.
+  useEffect(() => {
+    for (const t of TABS) void router.loadRouteChunk(router.routesByPath[t.to]);
+  }, [router]);
+  // Each tab is a new page that mounts this area again: move focus to its first heading, for
+  // screen readers, without scrolling.
+  useEffect(() => {
+    if (!focusAfterTabClick) return;
+    focusAfterTabClick = false;
+    const heading = content.current?.querySelector<HTMLElement>("h2");
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, []);
   const stats: HeroStat[] = [
     { label: "Possible matches", value: shown(counts.matches), link: { to: "/admin/matches" } },
     { label: "Suggestions", value: shown(counts.suggestions), link: { to: "/admin/suggestions" } },
@@ -199,7 +223,9 @@ function AdminArea({ csrfToken, children }: { csrfToken: string; children: React
           </p>
         )}
       </PageHero>
-      <div className="space-y-6">
+      {/* No scroll anchoring: a tab swaps the content under the tabs, and Chrome would scroll
+          to keep some removed row in place. */}
+      <div className="space-y-6 [overflow-anchor:none]">
         <nav aria-label="Admin" className="overflow-x-auto border-hairline border-b">
           <ul className="flex gap-1">
             {TABS.map((t) => (
@@ -207,6 +233,10 @@ function AdminArea({ csrfToken, children }: { csrfToken: string; children: React
                 <Link
                   to={t.to}
                   activeOptions={{ exact: true }}
+                  resetScroll={false}
+                  onClick={() => {
+                    focusAfterTabClick = true;
+                  }}
                   className="-mb-px block min-h-control whitespace-nowrap border-transparent border-b-2 px-3 py-1.5 text-text-secondary data-[status=active]:border-text data-[status=active]:font-medium data-[status=active]:text-text"
                 >
                   {t.label}
@@ -215,7 +245,12 @@ function AdminArea({ csrfToken, children }: { csrfToken: string; children: React
             ))}
           </ul>
         </nav>
-        {children}
+        <LastSignInBanner />
+        {/* At least a screen tall, so a tab whose list is still loading never shortens the page
+            and moves the tabs. */}
+        <div ref={content} className="min-h-screen">
+          {children}
+        </div>
       </div>
     </>
   );
@@ -336,16 +371,20 @@ export function AdminSourcesPage() {
   );
 }
 
-/** `/admin/audit`: every Admin change, filtered by `?q=`. */
+/** `/admin/audit`: every Admin change, a page at a time, filtered in the URL. */
 export function AdminAuditPage() {
-  const { q = "" } = auditRoute.useSearch();
-  const navigate = auditRoute.useNavigate();
   return (
     <AdminLayout>
-      <AuditLog
-        q={q}
-        onSearch={(next) => void navigate({ search: { q: next || undefined }, replace: true })}
-      />
+      <AuditLog />
+    </AdminLayout>
+  );
+}
+
+/** `/admin/sign-ins`: every Admin sign-in, failed attempt and sign-out, with IP and browser. */
+export function AdminSignInsPage() {
+  return (
+    <AdminLayout>
+      <SignInLog />
     </AdminLayout>
   );
 }

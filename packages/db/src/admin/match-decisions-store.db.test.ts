@@ -85,7 +85,7 @@ test("a decision applies at once, survives a full rebuild, and is audited", asyn
 
   // Already decided: nothing to decide, nothing logged.
   expect(await decide("page-builders", "rejected")).toBeFalse();
-  expect(await readAdminAudit(db)).toEqual([
+  expect((await readAdminAudit(db, { limit: 100 })).items).toEqual([
     {
       id: 2,
       at: NOW,
@@ -131,7 +131,7 @@ test("undoing a decision makes the Match possible again at the next rebuild, and
   expect(await tiers()).toEqual({ "form-plugins": "possible", "page-builders": "possible" });
   // Nothing left to undo: nothing changes, nothing logged.
   expect(await undo("page-builders")).toBeFalse();
-  const audit = await readAdminAudit(db);
+  const audit = (await readAdminAudit(db, { limit: 100 })).items;
   expect(audit.map((a) => [a.action, a.target, a.before])).toEqual([
     ["match.undo", `${CVE} form-plugins`, { decision: "rejected" }],
     ["match.undo", `${CVE} page-builders`, { decision: "confirmed" }],

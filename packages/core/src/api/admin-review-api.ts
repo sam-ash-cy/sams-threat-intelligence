@@ -2,7 +2,15 @@ import { z } from "zod";
 import { MATCH_DECISIONS } from "../domain/identifier.ts";
 import { COVERAGE_STATUSES, ROUTES, SOURCE_SKIP_KINDS } from "../domain/source.ts";
 import { MAX_SKIP_KEY_LENGTH } from "../sources/check-source-skip.ts";
-import { advisoryIdSchema, isoDateTime, slugSchema, sourceIdSchema } from "./api-fields.ts";
+import {
+  advisoryIdSchema,
+  isoDateTime,
+  pageLimitSchema,
+  pageOffsetSchema,
+  searchTextSchema,
+  slugSchema,
+  sourceIdSchema,
+} from "./api-fields.ts";
 import { sourceTermsSchema } from "./source-api.ts";
 
 /**
@@ -79,8 +87,33 @@ export const adminSyncStartSchema = z.strictObject({
 });
 export type AdminSyncStart = z.output<typeof adminSyncStartSchema>;
 
-/** `GET /api/admin/audit`: the latest Admin writes, newest first. */
+/** A day in a query string, `YYYY-MM-DD`, as midnight UTC. */
+const queryDay = z.iso.date().pipe(z.coerce.date());
+
+/** The date range of an Admin log query: `from` and `to` are whole days, both included. */
+export const adminLogRangeSchema = z.object({ from: queryDay.optional(), to: queryDay.optional() });
+
+/** The end of a range's last day, for a `<` comparison: `to` plus one day. */
+export const endOfDay = (day: Date | undefined) =>
+  day === undefined ? undefined : new Date(day.getTime() + 86_400_000);
+
+/** `GET /api/admin/audit` query: one page, by action, target text and date range. */
+export const adminAuditQuerySchema = adminLogRangeSchema.extend({
+  limit: pageLimitSchema,
+  offset: pageOffsetSchema,
+  action: z
+    .string()
+    .max(100)
+    .regex(/^[a-z-]+\.[a-z-]+$/)
+    .optional(),
+  q: searchTextSchema.optional(),
+});
+export type AdminAuditQuery = z.output<typeof adminAuditQuerySchema>;
+
+/** `GET /api/admin/audit`: one page of the Admin writes, newest first. */
 export const adminAuditListSchema = z.strictObject({
+  /** How many pass the filters, over every page. */
+  total: z.number().int().min(0),
   items: z.array(
     z.strictObject({
       id: z.number().int(),

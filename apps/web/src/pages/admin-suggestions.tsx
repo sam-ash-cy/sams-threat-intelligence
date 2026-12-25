@@ -12,7 +12,8 @@ import {
   rejectSuggestions,
 } from "../api/admin-review-requests.ts";
 import { Button } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
+import { DataTable } from "../ui/data-table.tsx";
+import { ListFilters, matchesText, useListFilters } from "../ui/list-filters.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { PAGE_SIZE, PagedRows, pageOf, usePageNumber } from "../ui/pagination.tsx";
@@ -110,6 +111,10 @@ export function SuggestionQueue({
     onSettled: refresh,
   });
   const page = usePageNumber("suggestionsPage");
+  const { suggestionKind: kind, suggestionQ: q } = useListFilters([
+    "suggestionKind",
+    "suggestionQ",
+  ]);
   const toggle = (id: number) =>
     setSelected((now) => {
       const next = new Set(now);
@@ -127,18 +132,36 @@ export function SuggestionQueue({
       <QueryState query={suggestions} what="the Suggestions">
         {({ items }) => {
           if (items.length === 0) return <EmptyState>No Suggestions waiting.</EmptyState>;
-          // Only ids still waiting count, so a reload never rejects one that is gone.
-          const chosen = items
+          const shown = items.filter(
+            (s) => (kind === "" || s.kind === kind) && matchesText(q, s.productName, s.details),
+          );
+          // Only ids still waiting and shown count: a reload or a filter never rejects one unseen.
+          const chosen = shown
             .filter((s) => selected.has(s.id))
             .slice(0, MAX_BULK_REJECT_SUGGESTIONS)
             .map((s) => s.id);
           // Select all takes only the rows on screen, so no unseen Suggestion is rejected.
-          const last = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-          const all = pageOf(items, Math.min(page, last)).slice(0, MAX_BULK_REJECT_SUGGESTIONS);
+          const last = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+          const all = pageOf(shown, Math.min(page, last)).slice(0, MAX_BULK_REJECT_SUGGESTIONS);
           const allChosen = all.every((s) => selected.has(s.id));
           return (
-            <Card className="space-y-3">
-              <div className="flex flex-wrap items-center gap-3 border-hairline border-b pb-3">
+            <div className="space-y-3">
+              <ListFilters
+                label="Filter the Suggestions"
+                filters={[
+                  {
+                    key: "suggestionKind",
+                    label: "Kind",
+                    type: "select",
+                    options: Object.entries(KIND_LABELS).map(([value, label]) => ({
+                      value,
+                      label,
+                    })),
+                  },
+                  { key: "suggestionQ", label: "Product or details", type: "text" },
+                ]}
+              />
+              <div className="flex flex-wrap items-center gap-3">
                 <label className="flex min-h-control items-center gap-2">
                   <input
                     type="checkbox"
@@ -166,66 +189,95 @@ export function SuggestionQueue({
                   Reject selected ({chosen.length})
                 </Button>
               </div>
-              <PagedRows items={items} field="suggestionsPage" label="Suggestions">
-                {(rows) => (
-                  <ul className="divide-y divide-hairline">
-                    {rows.map((s) => (
-                      <li
-                        key={s.id}
-                        className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
-                      >
-                        <input
-                          type="checkbox"
-                          className="mt-1 size-4"
-                          aria-label={`Select the Suggestion for ${s.productName}`}
-                          checked={selected.has(s.id)}
-                          onChange={() => toggle(s.id)}
-                        />
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div>
-                            <span className="font-medium">{KIND_LABELS[s.kind]}:</span>{" "}
-                            {s.productName}
-                            {s.productSlug !== null && (
-                              <span className="font-mono text-text-secondary">
-                                {" "}
-                                ({s.productSlug})
-                              </span>
-                            )}
-                          </div>
-                          {s.details !== "" && (
-                            <p className="whitespace-pre-wrap break-words text-text-secondary">
-                              {s.details}
-                            </p>
-                          )}
-                          <div className="text-dense text-text-secondary">
-                            Suggested <RelativeTime iso={s.suggestedAt.toISOString()} />
-                          </div>
-                        </div>
-                        <Button
-                          aria-label={`Accept and edit the Suggestion for ${s.productName}`}
-                          loading={decide.isPending && decide.variables?.s.id === s.id}
-                          disabled={rejectMany.isPending}
-                          onClick={() => decide.mutate({ s, decision: "accepted" })}
-                        >
-                          Accept and edit
-                        </Button>
-                        <Button
-                          disabled={decide.isPending || rejectMany.isPending}
-                          aria-label={`Reject the Suggestion for ${s.productName}`}
-                          onClick={() =>
-                            window.confirm(
-                              `Reject the Suggestion for ${s.productName}? It cannot be undone.`,
-                            ) && decide.mutate({ s, decision: "rejected" })
-                          }
-                        >
-                          Reject
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </PagedRows>
-            </Card>
+              {shown.length === 0 ? (
+                <EmptyState>No Suggestions pass these filters.</EmptyState>
+              ) : (
+                <PagedRows items={shown} field="suggestionsPage" label="Suggestions">
+                  {(rows) => (
+                    <DataTable
+                      caption="Suggestions from visitors"
+                      rows={rows}
+                      rowKey={(s) => String(s.id)}
+                      columns={[
+                        {
+                          label: "Select",
+                          hideLabel: true,
+                          className: "w-8",
+                          cell: (s) => (
+                            <input
+                              type="checkbox"
+                              className="size-4"
+                              aria-label={`Select the Suggestion for ${s.productName}`}
+                              checked={selected.has(s.id)}
+                              onChange={() => toggle(s.id)}
+                            />
+                          ),
+                        },
+                        {
+                          label: "Kind",
+                          className: "font-medium",
+                          cell: (s) => KIND_LABELS[s.kind],
+                        },
+                        {
+                          label: "Product",
+                          cell: (s) => (
+                            <div className="space-y-1">
+                              <div>
+                                {s.productName}
+                                {s.productSlug !== null && (
+                                  <span className="font-mono text-text-secondary">
+                                    {" "}
+                                    ({s.productSlug})
+                                  </span>
+                                )}
+                              </div>
+                              {s.details !== "" && (
+                                <p className="whitespace-pre-wrap break-words text-dense text-text-secondary">
+                                  {s.details}
+                                </p>
+                              )}
+                            </div>
+                          ),
+                        },
+                        {
+                          label: "Suggested",
+                          className:
+                            "hidden whitespace-nowrap text-dense text-text-secondary md:table-cell",
+                          cell: (s) => <RelativeTime iso={s.suggestedAt.toISOString()} />,
+                        },
+                        {
+                          label: "Decide",
+                          hideLabel: true,
+                          cell: (s) => (
+                            <div className="flex flex-wrap justify-end gap-2">
+                              <Button
+                                aria-label={`Accept and edit the Suggestion for ${s.productName}`}
+                                loading={decide.isPending && decide.variables?.s.id === s.id}
+                                disabled={rejectMany.isPending}
+                                onClick={() => decide.mutate({ s, decision: "accepted" })}
+                              >
+                                Accept and edit
+                              </Button>
+                              <Button
+                                disabled={decide.isPending || rejectMany.isPending}
+                                aria-label={`Reject the Suggestion for ${s.productName}`}
+                                onClick={() =>
+                                  window.confirm(
+                                    `Reject the Suggestion for ${s.productName}? It cannot be undone.`,
+                                  ) && decide.mutate({ s, decision: "rejected" })
+                                }
+                              >
+                                Reject
+                              </Button>
+                            </div>
+                          ),
+                        },
+                      ]}
+                    />
+                  )}
+                </PagedRows>
+              )}
+            </div>
           );
         }}
       </QueryState>

@@ -53,7 +53,7 @@ test("an entry read as YAML saves back unchanged, and the save is audited", asyn
   expect(await saveCatalogEdit(db, category, NOW)).toMatchObject({ result: "saved" });
   expect(await readCatalogFromDb(db)).toEqual(catalogBefore);
 
-  const [entry] = await readAdminAudit(db, 1);
+  const [entry] = (await readAdminAudit(db, { limit: 1 })).items;
   expect(entry).toMatchObject({ at: NOW, action: "catalog.save", target: "category:proxies" });
   expect(await readCatalogEntryYaml(db, "product", "missing")).toBeNull();
 });
@@ -64,7 +64,7 @@ test("an edit changes Identifiers, and its audit row has before and after", asyn
   expect(await saveCatalogEdit(db, edited, NOW)).toMatchObject({ result: "saved" });
   const nginx = (await readCatalogFromDb(db)).products.find((p) => p.slug === "nginx");
   expect(nginx?.identifiers).toEqual([pkg("PyPI", "nginx")]);
-  const [entry] = await readAdminAudit(db, 1);
+  const [entry] = (await readAdminAudit(db, { limit: 1 })).items;
   expect(JSON.stringify(entry?.before)).toContain("npm");
   expect(JSON.stringify(entry?.after)).toContain("PyPI");
 });
@@ -87,7 +87,7 @@ test("a refused edit names its problems and changes nothing", async () => {
     expect((saved as { problems: string[] }).problems.length).toBeGreaterThan(0);
   }
   expect(await readCatalogFromDb(db)).toEqual(catalogBefore);
-  expect(await readAdminAudit(db)).toEqual([]);
+  expect((await readAdminAudit(db, { limit: 100 })).items).toEqual([]);
 });
 
 test("the preview counts each filter's Advisories without saving", async () => {
@@ -112,7 +112,7 @@ test("a Category with child Categories or Products is not deleted", async () => 
     ],
   });
   expect(await readCatalogEntryYaml(db, "category", "web-servers")).not.toBeNull();
-  expect(await readAdminAudit(db)).toEqual([]);
+  expect((await readAdminAudit(db, { limit: 100 })).items).toEqual([]);
 });
 
 test("a Product or an empty Category is deleted, its audit row keeping the entry", async () => {
@@ -126,7 +126,7 @@ test("a Product or an empty Category is deleted, its audit row keeping the entry
     "other",
   ]);
   expect(await readCatalogEntryYaml(db, "product", "nginx")).toBeNull();
-  const [product] = await readAdminAudit(db, 1);
+  const [product] = (await readAdminAudit(db, { limit: 1 })).items;
   expect(product).toMatchObject({ action: "catalog.delete", target: "product:nginx", after: null });
   expect(JSON.stringify(product?.before)).toContain("nginx");
 
@@ -137,5 +137,5 @@ test("a Product or an empty Category is deleted, its audit row keeping the entry
   });
   expect((await readCatalogFromDb(db)).categories).toEqual([]);
   expect(await deleteCatalogEntry(db, "product", "nginx", NOW)).toEqual({ result: "not-found" });
-  expect(await readAdminAudit(db)).toHaveLength(3);
+  expect((await readAdminAudit(db, { limit: 100 })).items).toHaveLength(3);
 });

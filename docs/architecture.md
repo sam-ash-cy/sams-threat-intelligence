@@ -88,7 +88,12 @@ records that led to them.
   Accounts and alerts come after the public launch.
 - One Admin, behind a password login and, when hosted, Cloudflare Access. Admin
   pages are never linked or indexed. Every Admin action is confirmed or can be
-  undone, and is written to the audit log.
+  undone, and is written to the audit log. Every sign-in attempt, sign-out and
+  ended session is written to the sign-in log (IP, browser, country; never the
+  password), kept 180 days.
+- Every Admin list is one house table with filters in the URL and number paging.
+  Review queues load whole (capped on the server) and page in the browser; the
+  audit and sign-in logs page on the server (offset, limit at most 100, total).
 - Visitors may send Suggestions; nothing about the sender is kept, and nothing is
   published without the Admin.
 - Store as little personal data as possible; the site meets UK GDPR with a privacy
@@ -106,7 +111,8 @@ records that led to them.
 - Long lists are paged by number, about 25 rows a page, with the page in the URL.
   Long text and short lists fold behind Read more or Show all.
 - Only a new page scrolls to the top: a filter, sort, tab or option keeps the
-  reader's place. Reset filters clears every filter and the sort, not the search.
+  reader's place. An Admin tab is a new page that keeps the place too: the tabs
+  never move, and focus goes to the new section's heading. Reset filters clears every filter and the sort, not the search.
 - Filters offer only choices that can show something. Source and News publisher
   take several values (any of them matches); Category stays one choice and covers
   the Categories under it. A Category with only one Product opens that Product.

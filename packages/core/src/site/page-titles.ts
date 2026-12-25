@@ -37,6 +37,7 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/threats": "Admin: threat relations",
   "/admin/sources": "Admin: data sources",
   "/admin/audit": "Admin: audit log",
+  "/admin/sign-ins": "Admin: sign-in log",
 } as const;
 export type AdminPagePath = keyof typeof ADMIN_PAGE_TITLES;
 

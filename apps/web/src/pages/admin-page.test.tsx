@@ -177,7 +177,7 @@ test("on a focused possible Match, c confirms and x rejects", async () => {
     "/api/admin/review/matches": { items: [match(1), match(2)] },
   });
   const inits = recordInits();
-  const row = await app.findByRole("listitem", { name: "CVE-2026-1 and Page builders" });
+  const row = await app.findByRole("row", { name: "CVE-2026-1 and Page builders" });
   fireEvent.keyDown(row, { key: "x" });
   const sent = await waitForRequest(inits, "/api/admin/review/matches", "POST");
   expect(JSON.parse(String(sent?.body)).decision).toBe("rejected");
@@ -602,9 +602,45 @@ test("the Admin accepts Suggestions into the Catalogue tab and rejects one, then
 test("the audit log filter keeps the space being typed", async () => {
   const app = renderAppAt("/admin/audit", {
     "/api/admin/session": { csrfToken: TOKEN },
-    "/api/admin/audit": { items: [] },
+    "/api/admin/audit": { items: [], total: 0 },
   });
-  const box = (await app.findByLabelText("Filter the audit log")) as HTMLInputElement;
+  const box = (await app.findByLabelText("Target")) as HTMLInputElement;
   typeInto(box, "zero ");
   await waitFor(() => expect(box.value).toBe("zero "));
+});
+
+test("the banner shows the last sign-in and the failed attempts since", async () => {
+  const app = renderAppAt("/admin/sign-ins", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/sign-ins/summary": {
+      last: { at: "2026-12-19T12:00:00.000Z", ip: "203.0.113.9", country: "GB" },
+      failedSince: 2,
+    },
+    "/api/admin/sign-ins": {
+      items: [
+        {
+          id: 1,
+          at: "2026-12-19T12:00:00.000Z",
+          event: "login-failure",
+          ip: "198.51.100.4",
+          userAgent: "Firefox",
+          acceptLanguage: "en",
+          country: null,
+          cfRay: null,
+          method: "POST",
+          path: "/api/admin/session",
+          sessionRef: null,
+          failureCount: 1,
+          newIp: true,
+        },
+      ],
+      total: 1,
+    },
+  });
+  expect(await app.findByText("2 failed attempts since your last sign-in.")).toBeTruthy();
+  expect(app.getByRole("status", { name: "" }).textContent ?? "").toContain("203.0.113.9, GB");
+  expect(await app.findByText("New IP")).toBeTruthy();
+  const table = app.getByRole("table", { name: "Sign-in log" });
+  expect(table.textContent).toContain("Wrong password");
+  expect(table.textContent).toContain("198.51.100.4");
 });

@@ -266,14 +266,13 @@ function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
   const { tab = "advisories", ...filters } = route.useSearch();
   const navigate = route.useNavigate();
   return (
-    <>
-      <PageTabs
-        tabs={[
-          { id: "advisories", label: "Advisories" },
-          { id: "fix-first", label: "Fix this first" },
-        ]}
-        current={tab}
-      />
+    <PageTabs
+      tabs={[
+        { id: "advisories", label: "Advisories" },
+        { id: "fix-first", label: "Fix this first" },
+      ]}
+      current={tab}
+    >
       {tab === "fix-first" ? (
         <FixFirstList
           params={new URLSearchParams({ category: slug })}
@@ -288,7 +287,7 @@ function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
           empty={`No Advisories in ${name} match these filters.`}
         />
       )}
-    </>
+    </PageTabs>
   );
 }
 
@@ -336,22 +335,23 @@ function ProductsOfCategory({
           { id: "bulletins", label: "News" },
         ]}
         current={tab}
-      />
-      {tab === "advisories" && (
-        <FilteredAdvisoryList
-          filters={filters}
-          showCategory={false}
-          onChange={(next) => navigate({ search: { ...next, tab } })}
-          params={advisoryListParams(scoped)}
-          empty={`No Advisories for ${name} match these filters.`}
-        />
-      )}
-      {tab === "fix-first" && (
-        <FixFirstList params={scopeParams()} empty={`No Advisories for ${name} yet.`} />
-      )}
-      {tab === "bulletins" && (
-        <BulletinList params={scopeParams()} empty={`No Bulletins for ${name} yet.`} />
-      )}
+      >
+        {tab === "advisories" && (
+          <FilteredAdvisoryList
+            filters={filters}
+            showCategory={false}
+            onChange={(next) => navigate({ search: { ...next, tab } })}
+            params={advisoryListParams(scoped)}
+            empty={`No Advisories for ${name} match these filters.`}
+          />
+        )}
+        {tab === "fix-first" && (
+          <FixFirstList params={scopeParams()} empty={`No Advisories for ${name} yet.`} />
+        )}
+        {tab === "bulletins" && (
+          <BulletinList params={scopeParams()} empty={`No Bulletins for ${name} yet.`} />
+        )}
+      </PageTabs>
     </>
   );
 }

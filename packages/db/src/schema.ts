@@ -865,7 +865,38 @@ export const adminAudit = pgTable(
     before: jsonb("before"),
     after: jsonb("after"),
   },
-  (t) => [index("admin_audit_at_idx").on(t.at.desc())],
+  // Newest first with the ID as tie-break, so every page of the log is stable.
+  (t) => [index("admin_audit_at_id_idx").on(t.at.desc(), t.id.desc())],
+);
+
+/**
+ * Every Admin sign-in attempt, sign-out and ended session, so the
+ * Admin can see who tried to sign in. Holds the client's IP and browser
+ * details (personal data, deleted after `ADMIN_SIGN_IN_KEEP_DAYS`), never the
+ * attempted password, a cookie, the CSRF token or the raw session ID.
+ */
+export const adminSignIn = pgTable(
+  "admin_sign_in",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    at: tsz("at").notNull().defaultNow(),
+    /** `login-success`, `login-failure`, `login-blocked`, `logout` or `session-ended`. */
+    event: text("event").notNull(),
+    /** Null for a session the cleanup ended, which has no request. */
+    ip: text("ip"),
+    userAgent: text("user_agent"),
+    acceptLanguage: text("accept_language"),
+    /** `CF-IPCountry` and `CF-Ray`, only behind the trusted proxy. */
+    country: text("country"),
+    cfRay: text("cf_ray"),
+    method: text("method"),
+    path: text("path"),
+    /** The first 12 hex digits of the session ID's SHA-256, to link a session's rows. */
+    sessionRef: text("session_ref"),
+    /** Failed attempts counted in the lockout window, for failures and blocks. */
+    failureCount: integer("failure_count"),
+  },
+  (t) => [index("admin_sign_in_at_id_idx").on(t.at.desc(), t.id.desc())],
 );
 
 /**

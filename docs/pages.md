@@ -48,7 +48,8 @@ Never linked from public pages, never indexed.
 | `/admin/labels`      | Zero-day labels on Advisories                                              |
 | `/admin/threats`     | Threat profile relations and ATT&CK mentions to confirm or reject          |
 | `/admin/sources`     | Every Source with its health, terms and a "Sync now" button                |
-| `/admin/audit`       | The audit log of Admin actions                                             |
+| `/admin/audit`       | The audit log of Admin actions, paged by the server, with filters          |
+| `/admin/sign-ins`    | The sign-in log: every Admin sign-in, failure and sign-out, with its IP    |
 
 ## Not pages, but served too
 

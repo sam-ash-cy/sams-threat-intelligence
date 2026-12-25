@@ -185,31 +185,32 @@ function VendorDetails({ vendor: v }: { vendor: VendorPageResponse }) {
                 { id: "coverage", label: "Coverage" },
               ]}
               current={tab}
-            />
-            {tab === "advisories" && (
-              <FilteredAdvisoryList
-                filters={filters}
-                onChange={(next) => navigate({ search: { ...next, tab } })}
-                params={advisoryListParams(
-                  { ...filters, product: undefined },
-                  { vendors: [v.slug] },
-                )}
-                empty={`No Advisories for ${v.name}'s Products match these filters.`}
-              />
-            )}
-            {tab === "fix-first" && (
-              <FixFirstList
-                params={new URLSearchParams({ vendor: v.slug })}
-                empty={`No Advisories for ${v.name}'s Products yet.`}
-              />
-            )}
-            {tab === "bulletins" && (
-              <BulletinList
-                params={new URLSearchParams({ vendor: v.slug })}
-                empty={`No Bulletins from ${v.name}'s Products yet.`}
-              />
-            )}
-            {tab === "coverage" && <CoverageTab vendor={v} />}
+            >
+              {tab === "advisories" && (
+                <FilteredAdvisoryList
+                  filters={filters}
+                  onChange={(next) => navigate({ search: { ...next, tab } })}
+                  params={advisoryListParams(
+                    { ...filters, product: undefined },
+                    { vendors: [v.slug] },
+                  )}
+                  empty={`No Advisories for ${v.name}'s Products match these filters.`}
+                />
+              )}
+              {tab === "fix-first" && (
+                <FixFirstList
+                  params={new URLSearchParams({ vendor: v.slug })}
+                  empty={`No Advisories for ${v.name}'s Products yet.`}
+                />
+              )}
+              {tab === "bulletins" && (
+                <BulletinList
+                  params={new URLSearchParams({ vendor: v.slug })}
+                  empty={`No Bulletins from ${v.name}'s Products yet.`}
+                />
+              )}
+              {tab === "coverage" && <CoverageTab vendor={v} />}
+            </PageTabs>
           </>
         )}
       </div>

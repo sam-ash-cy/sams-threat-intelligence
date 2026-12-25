@@ -101,8 +101,21 @@ export async function startSourceSync(
   return adminSyncStartSchema.parse(await response.json());
 }
 
-export async function readAdminAudit(): Promise<AdminAuditList> {
-  const response = await sendAdminRequest("/api/admin/audit");
+/** A list's query string: the page and the filters that are set. */
+export function listQuery(query: Record<string, string | number>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== "" && value !== 0) params.set(key, String(value));
+  }
+  const text = params.toString();
+  return text === "" ? "" : `?${text}`;
+}
+
+/** One page of the audit log, by action, target text (`q`) and day range. */
+export async function readAdminAudit(
+  query: Record<string, string | number> = {},
+): Promise<AdminAuditList> {
+  const response = await sendAdminRequest(`/api/admin/audit${listQuery(query)}`);
   return adminAuditListSchema.parse(await response.json());
 }
 
