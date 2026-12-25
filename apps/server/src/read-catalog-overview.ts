@@ -10,7 +10,7 @@ export interface CategoryWithProducts {
 }
 
 /**
- * Reads every active Category (ADR-0039) with its Products, both sorted by name. Categories with
+ * Reads every active Category with its Products, both sorted by name. Categories with
  * no Products (a directory, say) are included.
  */
 export async function readCatalogOverview(db: Database): Promise<CategoryWithProducts[]> {

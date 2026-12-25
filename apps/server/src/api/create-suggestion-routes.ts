@@ -6,11 +6,11 @@ import { readJson } from "../admin/add-admin-review-routes.ts";
 import { apiErrorResponse } from "./api-error-response.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per-ip.ts";
 
-/** Most Suggestions one client may send per minute (ADR-0022: rate-limited). */
+/** Most Suggestions one client may send per minute (rate-limited). */
 export const SUGGESTIONS_PER_MINUTE = 3;
 
 /**
- * `POST /api/suggestions` (ADR-0015, ADR-0067), the one public write: a
+ * `POST /api/suggestions`, the one public write: a
  * Visitor's Suggestion for the Admin's review queue. JSON only, so another
  * site's form cannot post here without a CORS preflight; small bodies; a
  * spam trap; never cached. Nothing about the sender is kept.

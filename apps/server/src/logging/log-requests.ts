@@ -4,7 +4,7 @@ import { routePath } from "hono/route";
 
 declare module "hono" {
   interface ContextVariableMap {
-    /** This request's logger: the app's, with `requestId` (ADR-0072). */
+    /** This request's logger: the app's, with `requestId`. */
     log: Logger;
   }
 }
@@ -17,7 +17,7 @@ const QUIET_PATH = /^\/(health(\/|$)|assets\/)/;
  * Gives each request an ID (the caller's `X-Request-Id` when it looks like one,
  * else a new UUID), echoes it in the response, puts a logger carrying it on the
  * context, and logs one line per request: method, route pattern, path, status
- * and duration. Never the query, the IP or any header (ADR-0022).
+ * and duration. Never the query, the IP or any header.
  */
 export function logRequests(logger: Logger): MiddlewareHandler {
   return async (c, next) => {

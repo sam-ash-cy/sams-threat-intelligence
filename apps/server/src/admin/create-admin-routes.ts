@@ -38,11 +38,11 @@ export interface AdminSettings {
   readonly passwordHash?: Secret | undefined;
   /** Send the cookie only over https. Turn off only for a plain-http host that is not localhost. */
   readonly cookieSecure?: boolean;
-  /** The server's Syncs, for "Sync now" (ADR-0063); unset, every Source answers 404. */
+  /** The server's Syncs, for "Sync now"; unset, every Source answers 404. */
   readonly syncs?: Pick<ServerSyncs, "syncSourceNow"> | undefined;
 }
 
-/** A session ends after 30 minutes unused, or 8 hours after login (ADR-0022). */
+/** A session ends after 30 minutes unused, or 8 hours after login. */
 export const ADMIN_SESSION_LIMITS: AdminSessionLimits = {
   idleMs: 30 * 60_000,
   maxAgeMs: 8 * 3_600_000,
@@ -50,9 +50,9 @@ export const ADMIN_SESSION_LIMITS: AdminSessionLimits = {
 /** Most login attempts one client may make per minute, before the lockout counts failures. */
 export const ADMIN_LOGINS_PER_MINUTE = 10;
 /**
- * The login lockout (ADR-0022): after this many wrong passwords from one client
+ * The login lockout: after this many wrong passwords from one client
  * within the window, that client is refused until the window ends. Counted in
- * Postgres, so every server instance shares it (ADR-0055).
+ * Postgres, so every server instance shares it.
  */
 const LOCKOUT = { maxFailures: 5, windowMs: 15 * 60_000 };
 
@@ -64,7 +64,7 @@ const CATALOG_PATH = /\/catalog(\/|$)/;
 export type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken: string } } };
 
 /**
- * The Admin API under `/api/admin` (ADR-0015, ADR-0022, ADR-0051):
+ * The Admin API under `/api/admin`:
  *
  *   POST /login    { password } → sets the session cookie, answers { csrfToken }
  *   GET  /session  { csrfToken } while signed in, else 401
@@ -87,7 +87,7 @@ export function createAdminRoutes(
   // `__Host-` makes browsers refuse the cookie unless it is Secure, path / and host-only.
   const cookieName = secure ? "__Host-sti-admin" : "sti-admin";
 
-  // Never cached, by a browser or a CDN (ADR-0051).
+  // Never cached, by a browser or a CDN.
   admin.use(async (c, next) => {
     await next();
     c.header("Cache-Control", "no-store");
@@ -138,7 +138,7 @@ export function createAdminRoutes(
       if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
 
       if (!(await checkAdminPassword(body.data.password, settings.passwordHash))) {
-        // Never the password, the IP or the cookie (ADR-0022).
+        // Never the password, the IP or the cookie.
         requestLog(c).warn("Admin login failed", { failures: failures.count });
         return apiErrorResponse(c, 401, "unauthorized");
       }

@@ -98,7 +98,7 @@ const page = async (target: ReturnType<typeof createApp>, path: string) => {
   return { res, html: await res.text() };
 };
 
-describe("the server-rendered <head> (ADR-0050)", () => {
+describe("the server-rendered <head>", () => {
   test("a Product page has its title, description, canonical URL, Open Graph and JSON-LD", async () => {
     const { html } = await page(launched, "/products/wordpress/?tab=fixes");
     expect(html).toContain("<title>WordPress by Automattic | Threat Intel</title>");
@@ -125,7 +125,7 @@ describe("the server-rendered <head> (ADR-0050)", () => {
     );
   });
 
-  test("escapes every value, and JSON-LD can never close its script tag (ADR-0022)", async () => {
+  test("escapes every value, and JSON-LD can never close its script tag", async () => {
     const { html } = await page(launched, "/products/script-test");
     expect(html).not.toContain("<script>alert");
     expect(html).toContain("&lt;/script&gt;&lt;script&gt;alert(&quot;x&quot;)");
@@ -195,7 +195,7 @@ describe("the server-rendered <head> (ADR-0050)", () => {
   });
 });
 
-describe("robots.txt and sitemaps (ADR-0050)", () => {
+describe("robots.txt and sitemaps", () => {
   test("robots.txt disallows everything until the launch, then points at the sitemap", async () => {
     expect(await (await app.request("/robots.txt")).text()).toBe("User-agent: *\nDisallow: /\n");
     const live = await (await launched.request("/robots.txt")).text();

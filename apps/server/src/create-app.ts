@@ -23,14 +23,14 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
  *
  *   /api/admin/...    the Admin login and Admin-only API, in admin/create-admin-routes.ts
  *   POST /api/suggestions  a Visitor's Suggestion, in api/create-suggestion-routes.ts
- *   POST /api/client-errors  an error from the website, logged (ADR-0072)
+ *   POST /api/client-errors  an error from the website, logged
  *   GET /api/catalog  each Category with its Products, as JSON
- *   GET /api/...      the public read API (ADR-0029), in api/create-api-routes.ts
+ *   GET /api/...      the public read API, in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
- *   GET /health/sync  503 when a Source has failed for a day or the data is stale (ADR-0055)
+ *   GET /health/sync  503 when a Source has failed for a day or the data is stale
  *   GET /feeds/...    Atom feeds of the Exploited list, a Product and a Vendor, in feeds/create-feed-routes.ts
- *   GET /robots.txt, /sitemap.xml, /sitemaps/...  for search engines (ADR-0050)
- *   GET anything else the built website (ADR-0016), from `websiteDir`
+ *   GET /robots.txt, /sitemap.xml, /sitemaps/...  for search engines
+ *   GET anything else the built website, from `websiteDir`
  *
  * `rateLimit` caps /api requests per client IP; tests pass their own.
  * `syncIntervalMinutes` is the schedule's default, for /api/sources' freshness.
@@ -59,7 +59,7 @@ export function createApp(
   const app = new Hono();
   app.use(logRequests(logger.child({ component: "http" })));
 
-  // Strict security headers on every response (ADR-0022). The website loads
+  // Strict security headers on every response. The website loads
   // only its own scripts; Radix sets a few inline styles, so styles allow them.
   app.use(
     secureHeaders({
@@ -77,7 +77,7 @@ export function createApp(
     }),
   );
 
-  // Before the launch nothing is indexed; the API and Admin pages never are (ADR-0050).
+  // Before the launch nothing is indexed; the API and Admin pages never are.
   app.use(async (c, next) => {
     await next();
     const path = c.req.path;
@@ -100,7 +100,7 @@ export function createApp(
   );
 
   // Product, Vendor, Category, Advisory and threat profile pages read the database
-  // for their <head>, so they share one per-IP limit like /api (ADR-0029).
+  // for their <head>, so they share one per-IP limit like /api.
   const limitPages = limitRequestsPerIp(db, rateLimit, "pages");
   for (const section of [
     "products",
@@ -113,7 +113,7 @@ export function createApp(
     app.use(`/${section}/*`, limitPages);
   }
 
-  // For an uptime monitor: its alert is the Admin's (ADR-0055). Only Source IDs, never errors.
+  // For an uptime monitor: its alert is the Admin's. Only Source IDs, never errors.
   app.get("/health/sync", limitPages, async (c) => {
     const health = await checkSyncHealth(db, syncIntervalMinutes);
     if (!health.healthy) requestLog(c).warn("Sync health check failed", { health });
@@ -130,7 +130,7 @@ export function createApp(
     isApi(c.req.path) ? apiErrorResponse(c, 404, "not-found") : c.text("Not found", 404),
   );
 
-  // Never send stack traces or internals to the browser (ADR-0022).
+  // Never send stack traces or internals to the browser.
   app.onError((error, c) => {
     if (error instanceof InvalidRequestError) {
       return apiErrorResponse(c, 400, "invalid-request", error.fields);

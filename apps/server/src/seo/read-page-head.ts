@@ -29,7 +29,7 @@ const NOT_FOUND = (path: string): PageHead => ({
   notFound: true,
 });
 
-/** A fixed page's head, by path; `noindex` ones are never indexed (ADR-0050). */
+/** A fixed page's head, by path; `noindex` ones are never indexed. */
 const FIXED: Record<string, Omit<PageHead, "path">> = {
   "/": {
     title: FIXED_PAGE_TITLES["/"],
@@ -119,8 +119,8 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
 };
 
 /**
- * The `<head>` for a page path of the website, from our own database only
- * (ADR-0008, ADR-0050). Unknown paths, and pages whose Product, Vendor,
+ * The `<head>` for a page path of the website, from our own database only.
+ * Unknown paths, and pages whose Product, Vendor,
  * Category or Advisory does not exist, are `noindex`.
  */
 export async function readPageHead(db: Database, rawPath: string): Promise<PageHead> {
@@ -129,7 +129,7 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
   if (fixed !== undefined) {
     return { ...fixed, path };
   }
-  // Admin pages are never indexed, whatever their sub-path (ADR-0050).
+  // Admin pages are never indexed, whatever their sub-path.
   if (path.startsWith("/admin/")) {
     const title = ADMIN_PAGE_TITLES[path as AdminPagePath] ?? FIXED_PAGE_TITLES["/admin"];
     return { ...NOT_FOUND(path), title, notFound: false };
@@ -196,7 +196,7 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
         `Security advisories for ${category.name}.`;
       return {
         title: category.seoTitle ?? category.name,
-        // The Admin's SEO title is the whole title (ADR-0039).
+        // The Admin's SEO title is the whole title.
         fullTitle: category.seoTitle !== null,
         description,
         path: `/categories/${slug.data}`,
@@ -255,7 +255,7 @@ const KIND_LABEL = {
   technique: "ATT&CK technique",
 } as const;
 
-/** `/threat-profiles/:sourceId/:externalId` (ADR-0052). */
+/** `/threat-profiles/:sourceId/:externalId`. */
 async function readThreatProfileHead(
   db: Database,
   path: string,

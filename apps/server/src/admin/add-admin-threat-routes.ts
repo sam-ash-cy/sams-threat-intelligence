@@ -19,7 +19,7 @@ import { readJson } from "./add-admin-review-routes.ts";
 import type { AdminEnv } from "./create-admin-routes.ts";
 
 /**
- * The Admin's threat profile routes (ADR-0052): `assessed` relations and the
+ * The Admin's threat profile routes: `assessed` relations and the
  * review queue of profile mentions, added after the guard in
  * `createAdminRoutes`, so each needs the session and each write the CSRF
  * token. Every write records an `admin_audit` row. Paths and bodies are in

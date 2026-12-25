@@ -1,5 +1,5 @@
 import { fullPageTitle, SITE_NAME } from "@sti/core";
-/** What one page's server-rendered `<head>` says (ADR-0050). */
+/** What one page's server-rendered `<head>` says. */
 export interface PageHead {
   /** The page's own title; the site name is added unless `fullTitle` is set. */
   title: string;
@@ -17,7 +17,7 @@ export interface PageHead {
   jsonLd?: Record<string, unknown>;
 }
 
-/** The launch switch and the public address canonical URLs start with (ADR-0050). */
+/** The launch switch and the public address canonical URLs start with. */
 export interface SearchEngineSettings {
   /** The public origin, without a trailing slash, such as `https://example.org`. */
   siteUrl: string;
@@ -27,7 +27,7 @@ export interface SearchEngineSettings {
 
 const DESCRIPTION_MAX = 160;
 
-/** Escapes text for an HTML text node or a quoted attribute (ADR-0022). */
+/** Escapes text for an HTML text node or a quoted attribute. */
 export function escapeHtml(text: string): string {
   return text
     .replaceAll("&", "&amp;")
@@ -37,7 +37,7 @@ export function escapeHtml(text: string): string {
     .replaceAll("'", "&#39;");
 }
 
-/** JSON for a `<script>`: `<`, `>` and `&` escaped so no text can close the tag (ADR-0022). */
+/** JSON for a `<script>`: `<`, `>` and `&` escaped so no text can close the tag. */
 export function jsonForScript(value: unknown): string {
   return JSON.stringify(value)
     .replaceAll("<", "\\u003c")

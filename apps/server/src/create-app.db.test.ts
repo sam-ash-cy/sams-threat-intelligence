@@ -118,7 +118,7 @@ describe("with a loaded Catalog", () => {
     const body = (await res.json()) as {
       categories: { name: string; products: { name: string }[] }[];
     };
-    // An empty Category is loaded inactive, so it is left out (ADR-0039).
+    // An empty Category is loaded inactive, so it is left out.
     expect(body.categories.map((c) => c.name)).toEqual(["CMS"]);
     expect(body.categories[0]?.products.map((p) => p.name)).toEqual([
       "<script>alert(1)</script>",

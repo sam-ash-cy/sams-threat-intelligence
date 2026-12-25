@@ -19,7 +19,7 @@ export interface AtomFeed {
 // biome-ignore lint/suspicious/noControlCharactersInRegex: removing them is the point.
 const NOT_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
 
-/** Text for an XML text node or a quoted attribute, so no Source text can add markup (ADR-0022). */
+/** Text for an XML text node or a quoted attribute, so no Source text can add markup. */
 export function escapeXml(text: string): string {
   return text
     .replace(NOT_XML, "")

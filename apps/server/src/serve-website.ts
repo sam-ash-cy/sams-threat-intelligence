@@ -19,11 +19,11 @@ export const builtWebsiteDir = fileURLToPath(new URL("../../web/dist/", import.m
 const isApiPath = (path: string) => path === "/api" || path.startsWith("/api/");
 
 /**
- * Serves the built website (ADR-0016): its files, then index.html for every
+ * Serves the built website: its files, then index.html for every
  * other page path, so the browser's router takes over. Hashed files under
  * /assets/ are cached for a year; index.html is always re-checked. `/api`
  * paths are never answered here. index.html goes out with the page's own
- * `<head>` from the database (ADR-0050), so `/` and `/index.html` skip the
+ * `<head>` from the database, so `/` and `/index.html` skip the
  * plain file.
  */
 export function serveWebsite(

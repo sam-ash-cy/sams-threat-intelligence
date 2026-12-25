@@ -4,7 +4,7 @@ import { z } from "zod";
 import { shareRecentResults } from "../api/share-recent-results.ts";
 import { escapeHtml, type SearchEngineSettings } from "./render-page-head.ts";
 
-/** The fixed pages worth indexing; search and Following are `noindex` (ADR-0050). */
+/** The fixed pages worth indexing; search and Following are `noindex`. */
 const FIXED_PAGES = [
   "/",
   "/products",
@@ -36,7 +36,7 @@ const XML = "application/xml; charset=utf-8";
 
 /**
  * /robots.txt, the /sitemap.xml index and its /sitemaps/<kind>-<page>.xml
- * pages, built from our database (ADR-0050). Before the launch robots.txt
+ * pages, built from our database. Before the launch robots.txt
  * disallows everything.
  */
 export function addSearchEngineRoutes(
