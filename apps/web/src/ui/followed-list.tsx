@@ -1,14 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import { useRef } from "react";
 import type { FollowKind } from "../following/following-store.ts";
-import { IconButton } from "./icon-button.tsx";
+import { Button } from "./button.tsx";
+import { Card } from "./card.tsx";
+import { PAGE_SIZE, Pagination, pageOf, usePageNumber } from "./pagination.tsx";
 
-/** Above this many, chips give way to a compact list. */
-const MOST_CHIPS = 20;
+const cell = "py-2 pr-3 align-middle";
 
 /**
- * The Followed Products or Vendors, each a link with an unfollow button: chips
- * while there are few, else a compact list in columns. A slug with no name yet
- * is shown as it is; one the Catalog no longer has is marked, not linked.
+ * The Followed Products or Vendors as a table, a page at a time, each a link with an
+ * Unfollow button. A slug with no name yet is shown as it is; one the Catalog no longer
+ * has is marked, not linked.
  */
 export function FollowedList({
   kind,
@@ -23,80 +25,68 @@ export function FollowedList({
   untracked: (slug: string) => boolean;
   onUnfollow: (slug: string) => void;
 }) {
-  const compact = slugs.length > MOST_CHIPS;
+  const field = kind === "vendors" ? "vendorsPage" : "productsPage";
+  // Unfollowing the last row of the last page shows the page before it.
+  const page = Math.min(usePageNumber(field), Math.max(1, Math.ceil(slugs.length / PAGE_SIZE)));
+  const top = useRef<HTMLDivElement>(null);
+  const noun = kind === "vendors" ? "Vendor" : "Product";
   return (
-    <ul
-      aria-label={kind === "vendors" ? "Followed Vendors" : "Followed Products"}
-      className={
-        compact
-          ? "grid gap-x-4 rounded-control border border-hairline bg-surface px-3 py-1 sm:grid-cols-2 lg:grid-cols-4"
-          : "flex flex-wrap gap-2"
-      }
-    >
-      {slugs.map((slug) => (
-        <FollowedEntry
-          key={slug}
-          kind={kind}
-          slug={slug}
-          name={nameOf.get(slug)}
-          untracked={untracked(slug)}
-          compact={compact}
-          onUnfollow={onUnfollow}
-        />
-      ))}
-    </ul>
-  );
-}
-
-function FollowedEntry({
-  kind,
-  slug,
-  name,
-  untracked,
-  compact,
-  onUnfollow,
-}: {
-  kind: FollowKind;
-  slug: string;
-  name: string | undefined;
-  untracked: boolean;
-  compact: boolean;
-  onUnfollow: (slug: string) => void;
-}) {
-  const label = untracked ? (
-    <span className="min-w-0 wrap-anywhere text-text-secondary text-dense">
-      <span className="font-mono">{slug}</span> (no longer tracked)
-    </span>
-  ) : (
-    <Link
-      to={kind === "vendors" ? "/vendors/$slug" : "/products/$slug"}
-      params={{ slug }}
-      className={`inline-flex min-h-target min-w-0 items-center wrap-anywhere text-dense ${name ? "" : "font-mono"}`}
-    >
-      {name ?? slug}
-    </Link>
-  );
-  const remove = (
-    <IconButton
-      // A Vendor and a Product can share a name (Wazuh), so the Vendor's button says which.
-      label={`Unfollow ${kind === "vendors" ? "Vendor " : ""}${name ?? slug}`}
-      onClick={() => onUnfollow(slug)}
-      className="size-target shrink-0 text-text-secondary"
-    >
-      ×
-    </IconButton>
-  );
-  return compact ? (
-    <li className="flex items-center justify-between gap-2">
-      {label}
-      {remove}
-    </li>
-  ) : (
-    <li>
-      <span className="inline-flex min-h-target items-center gap-1 rounded-control border border-hairline bg-surface pr-0 pl-2 text-dense">
-        {label}
-        {remove}
-      </span>
-    </li>
+    <div ref={top} className="scroll-mt-24 space-y-3">
+      <Card className="p-0! px-4!">
+        <table className="w-full border-collapse text-left">
+          <caption className="sr-only">Followed {noun}s</caption>
+          <thead className="text-dense text-text-secondary">
+            <tr>
+              <th scope="col" className={`${cell} font-normal`}>
+                {noun}
+              </th>
+              <th scope="col" className={`${cell} pr-0 text-right font-normal`}>
+                <span className="sr-only">Unfollow</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {pageOf(slugs, page).map((slug) => {
+              const name = nameOf.get(slug);
+              return (
+                <tr key={slug} className="border-hairline border-t">
+                  <th scope="row" className={`${cell} font-normal`}>
+                    {untracked(slug) ? (
+                      <span className="wrap-anywhere text-text-secondary">
+                        <span className="font-mono">{slug}</span> (no longer tracked)
+                      </span>
+                    ) : (
+                      <Link
+                        to={kind === "vendors" ? "/vendors/$slug" : "/products/$slug"}
+                        params={{ slug }}
+                        className={`font-semibold text-accent wrap-anywhere hover:underline ${name ? "" : "font-mono"}`}
+                      >
+                        {name ?? slug}
+                      </Link>
+                    )}
+                  </th>
+                  <td className={`${cell} pr-0 text-right`}>
+                    <Button
+                      // A Vendor and a Product can share a name (Wazuh), so the Vendor's button says which.
+                      aria-label={`Unfollow ${kind === "vendors" ? "Vendor " : ""}${name ?? slug}`}
+                      onClick={() => onUnfollow(slug)}
+                    >
+                      Unfollow
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </Card>
+      <Pagination
+        page={page}
+        total={slugs.length}
+        field={field}
+        label={`Followed ${noun}s`}
+        top={top}
+      />
+    </div>
   );
 }

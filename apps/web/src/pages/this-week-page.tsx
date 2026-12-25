@@ -9,8 +9,8 @@ import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 
-/** Rows per list; each list links to its full one. */
-const SHOWN = "5";
+/** Rows per page of each list; each list also links to its full one. */
+const SHOWN = "10";
 
 const fullList = "inline-flex min-h-target items-center text-accent hover:underline";
 
@@ -54,7 +54,7 @@ function useWeekStats(): HeroStat[] {
 }
 
 /**
- * `/this-week`: the home sentence's three counts as three short lists, the
+ * `/this-week`: the home sentence's three counts as three paged lists, the
  * same sets the counts count, each linking to its full list.
  */
 export function ThisWeekPage() {
@@ -92,34 +92,31 @@ export function ThisWeekPage() {
           <AdvisoryList
             params={short(advisoryListParams({ exploited: true, sort: "exploited", added: "7d" }))}
             empty="CISA added no advisory to its exploited list in the last 7 days."
-            more={
-              <Link to="/exploited" search={{ added: "7d" }} className={fullList}>
-                See every advisory added to CISA KEV in the last 7 days
-              </Link>
-            }
+            pageField="exploitedPage"
           />
+          <Link to="/exploited" search={{ added: "7d" }} className={fullList}>
+            See every advisory added to CISA KEV in the last 7 days
+          </Link>
         </PageSection>
         <PageSection title="New critical advisories">
           <AdvisoryList
             params={short(advisoryListParams({ severity: "critical", published: "7d" }))}
             empty="No critical advisory was published in the last 7 days."
-            more={
-              <Link to="/" search={{ severity: "critical", published: "7d" }} className={fullList}>
-                See every critical advisory from the last 7 days
-              </Link>
-            }
+            pageField="criticalPage"
           />
+          <Link to="/" search={{ severity: "critical", published: "7d" }} className={fullList}>
+            See every critical advisory from the last 7 days
+          </Link>
         </PageSection>
         <PageSection title="Latest news">
           <BulletinList
             params={short(news)}
             empty="No news in the last 7 days."
-            more={
-              <Link to="/news" search={{ published: "7d" }} className={fullList}>
-                See all news from the last 7 days
-              </Link>
-            }
+            pageField="newsPage"
           />
+          <Link to="/news" search={{ published: "7d" }} className={fullList}>
+            See all news from the last 7 days
+          </Link>
         </PageSection>
       </div>
     </>

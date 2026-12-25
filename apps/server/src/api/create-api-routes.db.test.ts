@@ -188,6 +188,13 @@ async function expectNotFound(path: string) {
 }
 
 describe("GET /api/advisories", () => {
+  test("pages by offset, keeping the count over every page", async () => {
+    const all = (await get("/api/advisories")).body as AdvisoryListResponse;
+    const second = (await get("/api/advisories?limit=1&offset=1")).body as AdvisoryListResponse;
+    expect(second.total).toBe(all.total);
+    expect(second.items.map((a) => a.id)).toEqual([all.items[1]?.id ?? ""]);
+  });
+
   test("counts each severity with every filter but severity, for the severity buttons", async () => {
     const all = (await get("/api/advisories")).body as AdvisoryListResponse;
     const counts = Object.values(all.bySeverity);
@@ -502,6 +509,14 @@ describe("GET /api/advisories/:id/source-records", () => {
 });
 
 describe("GET /api/bulletins", () => {
+  test("counts every Bulletin and pages by offset", async () => {
+    const all = (await get("/api/bulletins")).body as BulletinListResponse;
+    const second = (await get("/api/bulletins?limit=1&offset=1")).body as BulletinListResponse;
+    expect(second.total).toBe(all.items.length);
+    expect(second.items.map((b) => b.title)).toEqual([all.items[1]?.title ?? ""]);
+    await expectInvalid("/api/bulletins?offset=-1", ["offset"]);
+  });
+
   test("lists Bulletins newest first with their Product and feed name", async () => {
     const list = (await get("/api/bulletins")).body as BulletinListResponse;
     expect(list.nextCursor).toBeNull();

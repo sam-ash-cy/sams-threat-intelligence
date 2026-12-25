@@ -20,7 +20,6 @@ import {
   ecosystemPackagesResponseSchema,
   encodePageCursor,
   endoflifeDateSource,
-  FIX_FIRST_MAX_LIMIT,
   type FixFirstResponse,
   fixFirstQuerySchema,
   fixFirstResponseSchema,
@@ -185,20 +184,12 @@ export function createApiRoutes(
   });
 
   // Ranking a large Category reads every Advisory in it (about 2 s for 150,000), so each
-  // scope is read once a minute at the largest limit and shared; `limit` only cuts it.
+  // page of each scope is read once a minute and shared.
   const shareFixFirst = shareRecentResults<FixFirstResponse>(60_000, 1_000);
   api.get("/fix-first", async (c) => {
-    const { limit, ...scope } = readQuery(c, fixFirstQuerySchema);
-    const list = await shareFixFirst(JSON.stringify(scope), () =>
-      readFixFirstList(db, { ...scope, limit: FIX_FIRST_MAX_LIMIT }),
-    );
-    return c.json(
-      fixFirstResponseSchema.encode({
-        ...list,
-        items: list.items.slice(0, limit),
-        possible: list.possible.slice(0, limit),
-      }),
-    );
+    const query = readQuery(c, fixFirstQuerySchema);
+    const list = await shareFixFirst(JSON.stringify(query), () => readFixFirstList(db, query));
+    return c.json(fixFirstResponseSchema.encode(list));
   });
 
   /** Each feed's name and publisher kind, and its Bulletins with only the excerpt their terms allow. */
@@ -238,10 +229,11 @@ export function createApiRoutes(
         : [...sources.values()]
             .filter((s) => s.publisherKind != null && query.publisher?.includes(s.publisherKind))
             .map((s) => s.id);
-    const { items, next } = await readBulletinList(db, query, feedOf, breaking, fromSources);
+    const { items, total, next } = await readBulletinList(db, query, feedOf, breaking, fromSources);
     return c.json(
       bulletinListResponseSchema.encode({
         items: shown(items),
+        total,
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
     );
@@ -324,6 +316,7 @@ export function createApiRoutes(
     return c.json(
       productFixesResponseSchema.encode({
         items: page.items,
+        total: page.total,
         nextCursor: page.next === null ? null : encodePageCursor(page.next),
       }),
     );

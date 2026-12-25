@@ -9,7 +9,6 @@ import { Card } from "./card.tsx";
 import { SegmentedControl } from "./filter-panel.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { HERO_GLYPHS, HeroArt } from "./icons.tsx";
-import { Pager } from "./pager.tsx";
 import { SearchInput } from "./search-input.tsx";
 import { Select } from "./select.tsx";
 import { SeverityScore } from "./severity-score.tsx";
@@ -146,16 +145,6 @@ test("a Toolbar announces its count and keeps controls and actions beside it", (
   expect(view.getByText("3 advisories").closest("[aria-live]")).toBeTruthy();
   expect(view.getByText("Newest first")).toBeTruthy();
   expect(view.getByRole("button", { name: "Export CSV" })).toBeTruthy();
-});
-
-test("a Pager counts what is shown and adds the next page only while there is one", () => {
-  const onMore = mock();
-  const view = render(<Pager shown={50} total={1234} hasMore loading={false} onMore={onMore} />);
-  expect(view.getByText("Showing 1–50 of 1,234")).toBeTruthy();
-  fireEvent.click(view.getByRole("button", { name: "Show more" }));
-  expect(onMore).toHaveBeenCalledTimes(1);
-  view.rerender(<Pager shown={50} total={50} hasMore={false} loading={false} onMore={onMore} />);
-  expect(view.queryByRole("button", { name: "Show more" })).toBeNull();
 });
 
 test("a SegmentedControl presses the chosen option and names each in full", () => {

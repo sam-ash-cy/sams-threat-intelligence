@@ -13,6 +13,7 @@ import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { PagedRows } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
@@ -65,44 +66,55 @@ export function MergeConflictList({ csrfToken }: { csrfToken: string }) {
           items.length === 0 ? (
             <EmptyState>No merge conflicts.</EmptyState>
           ) : (
-            <Card as="ul" className="divide-y divide-hairline border-l-4 border-l-warning">
-              {items.map((c) => (
-                <li
-                  key={c.key}
-                  className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex flex-wrap gap-x-3 font-medium font-mono">
-                      {c.cveIds.map((id) => (
-                        <Link key={id} to="/advisories/$id" params={{ id }} className="text-accent">
-                          {id}
-                        </Link>
-                      ))}
-                    </div>
-                    <p className="text-dense text-text-secondary">
-                      {c.recordCount} records, {c.heldBackCount} held back.{" "}
-                      {c.sharedAliases.length > 0 && <>They share {c.sharedAliases.join(", ")}. </>}
-                      First seen <RelativeTime iso={c.firstDetectedAt.toISOString()} />.
-                    </p>
-                  </div>
-                  <Button
-                    disabled={act.isPending}
-                    aria-label={`Resolve the conflict for ${c.cveIds.join(", ")}`}
-                    onClick={() => ask(c, "resolve")}
-                  >
-                    Resolve
-                  </Button>
-                  <Button
-                    variant="quiet"
-                    disabled={act.isPending}
-                    aria-label={`Dismiss the conflict for ${c.cveIds.join(", ")}`}
-                    onClick={() => ask(c, "dismiss")}
-                  >
-                    Dismiss
-                  </Button>
-                </li>
-              ))}
-            </Card>
+            <PagedRows items={items} field="conflictsPage" label="Merge conflicts">
+              {(rows) => (
+                <Card as="ul" className="divide-y divide-hairline border-l-4 border-l-warning">
+                  {rows.map((c) => (
+                    <li
+                      key={c.key}
+                      className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex flex-wrap gap-x-3 font-medium font-mono">
+                          {c.cveIds.map((id) => (
+                            <Link
+                              key={id}
+                              to="/advisories/$id"
+                              params={{ id }}
+                              className="text-accent"
+                            >
+                              {id}
+                            </Link>
+                          ))}
+                        </div>
+                        <p className="text-dense text-text-secondary">
+                          {c.recordCount} records, {c.heldBackCount} held back.{" "}
+                          {c.sharedAliases.length > 0 && (
+                            <>They share {c.sharedAliases.join(", ")}. </>
+                          )}
+                          First seen <RelativeTime iso={c.firstDetectedAt.toISOString()} />.
+                        </p>
+                      </div>
+                      <Button
+                        disabled={act.isPending}
+                        aria-label={`Resolve the conflict for ${c.cveIds.join(", ")}`}
+                        onClick={() => ask(c, "resolve")}
+                      >
+                        Resolve
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        disabled={act.isPending}
+                        aria-label={`Dismiss the conflict for ${c.cveIds.join(", ")}`}
+                        onClick={() => ask(c, "dismiss")}
+                      >
+                        Dismiss
+                      </Button>
+                    </li>
+                  ))}
+                </Card>
+              )}
+            </PagedRows>
           )
         }
       </QueryState>
@@ -149,38 +161,42 @@ export function SourceSkipList({ csrfToken }: { csrfToken: string }) {
           items.length === 0 ? (
             <EmptyState>Nothing skipped.</EmptyState>
           ) : (
-            <Card as="ul" className="divide-y divide-hairline">
-              {items.map((s) => (
-                <li
-                  key={`${s.sourceId} ${s.kind} ${s.key}`}
-                  className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
-                >
-                  <div className="flex min-w-0 flex-1 flex-wrap gap-x-3">
-                    <span className="font-medium">{s.sourceId}</span>
-                    <span className="break-all font-mono">{s.key}</span>
-                    <span className="text-text-secondary">
-                      {s.kind === "gap" ? "day not read" : "record not stored"}: {s.reason}, last
-                      seen <RelativeTime iso={s.lastSeenAt.toISOString()} />
-                    </span>
-                  </div>
-                  <Button
-                    disabled={act.isPending}
-                    aria-label={`Resolve ${s.sourceId} ${s.key}`}
-                    onClick={() => ask(s, "resolve")}
-                  >
-                    Resolve
-                  </Button>
-                  <Button
-                    variant="quiet"
-                    disabled={act.isPending}
-                    aria-label={`Dismiss ${s.sourceId} ${s.key}`}
-                    onClick={() => ask(s, "dismiss")}
-                  >
-                    Dismiss
-                  </Button>
-                </li>
-              ))}
-            </Card>
+            <PagedRows items={items} field="skipsPage" label="Skipped records">
+              {(rows) => (
+                <Card as="ul" className="divide-y divide-hairline">
+                  {rows.map((s) => (
+                    <li
+                      key={`${s.sourceId} ${s.kind} ${s.key}`}
+                      className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex min-w-0 flex-1 flex-wrap gap-x-3">
+                        <span className="font-medium">{s.sourceId}</span>
+                        <span className="break-all font-mono">{s.key}</span>
+                        <span className="text-text-secondary">
+                          {s.kind === "gap" ? "day not read" : "record not stored"}: {s.reason},
+                          last seen <RelativeTime iso={s.lastSeenAt.toISOString()} />
+                        </span>
+                      </div>
+                      <Button
+                        disabled={act.isPending}
+                        aria-label={`Resolve ${s.sourceId} ${s.key}`}
+                        onClick={() => ask(s, "resolve")}
+                      >
+                        Resolve
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        disabled={act.isPending}
+                        aria-label={`Dismiss ${s.sourceId} ${s.key}`}
+                        onClick={() => ask(s, "dismiss")}
+                      >
+                        Dismiss
+                      </Button>
+                    </li>
+                  ))}
+                </Card>
+              )}
+            </PagedRows>
           )
         }
       </QueryState>

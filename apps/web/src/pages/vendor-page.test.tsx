@@ -101,7 +101,7 @@ describe("the Vendor page", () => {
       "/api/fix-first": fixFirstWire(),
     });
     expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
-    expect(app.requests).toContain("/api/fix-first?vendor=microsoft");
+    expect(app.requests).toContain("/api/fix-first?vendor=microsoft&limit=25");
   });
 
   test("sums up the Coverage of its Products", async () => {

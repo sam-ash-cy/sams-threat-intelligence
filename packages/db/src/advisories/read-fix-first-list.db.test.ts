@@ -169,6 +169,21 @@ test("applies the limit after ranking", async () => {
   expect(list.items.map((i) => i.id)).toEqual(expectedOrder(sure(["wordpress"])).slice(0, 2));
 });
 
+test("pages by offset and counts every ranked row, in all and by tier", async () => {
+  const order = expectedOrder(sure(["wordpress"]));
+  const page = await readFixFirstList(db, { product: ["wordpress"], limit: 5, offset: 5 });
+  expect(page.items.map((i) => i.id)).toEqual(order.slice(5, 10));
+  expect(page.total).toBe(order.length);
+  expect(page.tierCounts).toEqual([1, 1, 3, 3, 4]);
+  expect(page.possibleTotal).toBe(2);
+  const possible = await readFixFirstList(db, {
+    product: ["wordpress"],
+    limit: 1,
+    possibleOffset: 1,
+  });
+  expect(possible.possible.map((i) => i.id)).toEqual(["CVE-2026-0014"]);
+});
+
 test("ranks over a Category's Products and over a Following list of Products and Vendors", async () => {
   const cms = await readFixFirstList(db, { category: "cms", limit: 100 });
   expect(cms.items.map((i) => i.id)).toEqual(expectedOrder(sure(["wordpress", "drupal"])));

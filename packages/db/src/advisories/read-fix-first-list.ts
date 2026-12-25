@@ -51,29 +51,39 @@ export async function readFixFirstList(
   };
   const inFilter = filter === null ? undefined : advisoryFilterCondition(db, filter);
   const sure = matchedToCatalog(db, { ...scope, tiers: SURE });
-  const [items, possible] = await Promise.all([
-    rankAdvisories(db, and(inFilter, sure) as SQL, query.limit, SURE),
+  const [sureList, possibleList] = await Promise.all([
+    rankAdvisories(db, and(inFilter, sure) as SQL, query.limit, query.offset ?? 0, SURE),
     rankAdvisories(
       db,
       and(inFilter, matchedToCatalog(db, { ...scope, tiers: ["possible"] }), not(sure)) as SQL,
       query.limit,
+      query.possibleOffset ?? 0,
       ["exact", "name", "possible"],
     ),
   ]);
-  return { method: FIX_FIRST_METHOD, items, possible };
+  return {
+    method: FIX_FIRST_METHOD,
+    items: sureList.items,
+    total: sureList.total,
+    tierCounts: sureList.tierCounts,
+    possible: possibleList.items,
+    possibleTotal: possibleList.total,
+  };
 }
 
 /**
- * The first `limit` Advisories meeting `where`, in Fix this first order. The
- * tier CASE is `fixFirstTier` in SQL, so the limit applies after ranking; the
- * DB test checks the two agree.
+ * `limit` Advisories meeting `where` after the first `offset`, in Fix this first
+ * order, with how many meet it in all and in each tier. The tier CASE is
+ * `fixFirstTier` in SQL, so the limit applies after ranking; the DB test checks
+ * the two agree.
  */
 async function rankAdvisories(
   db: Database,
   where: SQL,
   limit: number,
+  offset: number,
   chipTiers: MatchTier[],
-): Promise<FixFirstItem[]> {
+): Promise<{ items: FixFirstItem[]; total: number; tierCounts: number[] }> {
   // An Advisory has one CVE; if it ever has more, the highest score counts.
   // A lateral join, not a subquery in the select list: Postgres inlines
   // `candidates`, so a select-list lookup ran twice per Advisory in scope,
@@ -113,8 +123,31 @@ async function rankAdvisories(
     WHEN ${c.epss} >= ${FIX_FIRST_EPSS_THRESHOLD} OR ${c.ssvcExploitation} = 'poc' OR ${c.hasExploitReference} THEN 3
     WHEN ${c.cvssScore} >= 9 OR (${c.cvssScore} >= 7 AND ${c.cvssVector} ~ '(^|/)AV:N(/|$)') THEN 4
     ELSE 5 END`;
+  // Window counts are taken over every candidate before the limit, in the same scan as the sort.
   const rows = await db
-    .select()
+    .select({
+      id: c.id,
+      displayId: c.displayId,
+      title: c.title,
+      severity: c.severity,
+      cvssScore: c.cvssScore,
+      cvssVersion: c.cvssVersion,
+      cvssVector: c.cvssVector,
+      publishedAt: c.publishedAt,
+      exploitedAt: c.exploitedAt,
+      kevRansomwareUse: c.kevRansomwareUse,
+      hasExploitReference: c.hasExploitReference,
+      ssvcExploitation: c.ssvcExploitation,
+      ssvcAssessedAt: c.ssvcAssessedAt,
+      epss: c.epss,
+      total: sql<number>`count(*) over ()`.mapWith(Number),
+      ...Object.fromEntries(
+        FIX_FIRST_TIER_LABELS.map((_, i) => [
+          `tier${i + 1}`,
+          sql<number>`count(*) filter (where ${tier} = ${i + 1}) over ()`.mapWith(Number),
+        ]),
+      ),
+    })
     .from(candidates)
     .orderBy(
       tier,
@@ -123,7 +156,15 @@ async function rankAdvisories(
       sql`${c.publishedAt} DESC NULLS LAST`,
       desc(c.id),
     )
-    .limit(limit);
+    .limit(limit)
+    .offset(offset);
+  const first = rows[0];
+  // shortcut: a page past the end has no row to carry the counts, so they read 0; count apart if that matters.
+  const total = first?.total ?? 0;
+  const tierCounts = FIX_FIRST_TIER_LABELS.map(
+    (_, i) =>
+      ((first as Record<string, unknown> | undefined)?.[`tier${i + 1}`] as number | undefined) ?? 0,
+  );
 
   const ids = rows.map((r) => r.id);
   const [productsByAdvisory, epssById, affectedById, packagesById] = await Promise.all([
@@ -132,7 +173,7 @@ async function rankAdvisories(
     readAffected(db, ids),
     readMatchedPackages(db, ids, chipTiers),
   ]);
-  return rows.map((row) => {
+  const items = rows.map((row) => {
     const cvssScore = row.cvssScore === null ? null : Number(row.cvssScore);
     const signals: FixFirstSignals = {
       exploitedAt: row.exploitedAt,
@@ -165,6 +206,7 @@ async function rankAdvisories(
       reasons: fixFirstReasons(signals),
     };
   });
+  return { items, total, tierCounts };
 }
 
 /** Each Advisory's affected ranges as stored, read only for the rows shown. */

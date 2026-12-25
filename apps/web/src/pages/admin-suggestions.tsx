@@ -15,6 +15,7 @@ import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { PagedRows } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
@@ -158,57 +159,65 @@ export function SuggestionQueue({
                   Reject selected ({chosen.length})
                 </Button>
               </div>
-              <ul className="divide-y divide-hairline">
-                {items.map((s) => (
-                  <li
-                    key={s.id}
-                    className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <input
-                      type="checkbox"
-                      className="mt-1 size-4"
-                      aria-label={`Select the Suggestion for ${s.productName}`}
-                      checked={selected.has(s.id)}
-                      onChange={() => toggle(s.id)}
-                    />
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div>
-                        <span className="font-medium">{KIND_LABELS[s.kind]}:</span> {s.productName}
-                        {s.productSlug !== null && (
-                          <span className="font-mono text-text-secondary"> ({s.productSlug})</span>
-                        )}
-                      </div>
-                      {s.details !== "" && (
-                        <p className="whitespace-pre-wrap break-words text-text-secondary">
-                          {s.details}
-                        </p>
-                      )}
-                      <div className="text-dense text-text-secondary">
-                        Suggested <RelativeTime iso={s.suggestedAt.toISOString()} />
-                      </div>
-                    </div>
-                    <Button
-                      aria-label={`Accept and edit the Suggestion for ${s.productName}`}
-                      loading={decide.isPending && decide.variables?.s.id === s.id}
-                      disabled={rejectMany.isPending}
-                      onClick={() => decide.mutate({ s, decision: "accepted" })}
-                    >
-                      Accept and edit
-                    </Button>
-                    <Button
-                      disabled={decide.isPending || rejectMany.isPending}
-                      aria-label={`Reject the Suggestion for ${s.productName}`}
-                      onClick={() =>
-                        window.confirm(
-                          `Reject the Suggestion for ${s.productName}? It cannot be undone.`,
-                        ) && decide.mutate({ s, decision: "rejected" })
-                      }
-                    >
-                      Reject
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+              <PagedRows items={items} field="suggestionsPage" label="Suggestions">
+                {(rows) => (
+                  <ul className="divide-y divide-hairline">
+                    {rows.map((s) => (
+                      <li
+                        key={s.id}
+                        className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
+                      >
+                        <input
+                          type="checkbox"
+                          className="mt-1 size-4"
+                          aria-label={`Select the Suggestion for ${s.productName}`}
+                          checked={selected.has(s.id)}
+                          onChange={() => toggle(s.id)}
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div>
+                            <span className="font-medium">{KIND_LABELS[s.kind]}:</span>{" "}
+                            {s.productName}
+                            {s.productSlug !== null && (
+                              <span className="font-mono text-text-secondary">
+                                {" "}
+                                ({s.productSlug})
+                              </span>
+                            )}
+                          </div>
+                          {s.details !== "" && (
+                            <p className="whitespace-pre-wrap break-words text-text-secondary">
+                              {s.details}
+                            </p>
+                          )}
+                          <div className="text-dense text-text-secondary">
+                            Suggested <RelativeTime iso={s.suggestedAt.toISOString()} />
+                          </div>
+                        </div>
+                        <Button
+                          aria-label={`Accept and edit the Suggestion for ${s.productName}`}
+                          loading={decide.isPending && decide.variables?.s.id === s.id}
+                          disabled={rejectMany.isPending}
+                          onClick={() => decide.mutate({ s, decision: "accepted" })}
+                        >
+                          Accept and edit
+                        </Button>
+                        <Button
+                          disabled={decide.isPending || rejectMany.isPending}
+                          aria-label={`Reject the Suggestion for ${s.productName}`}
+                          onClick={() =>
+                            window.confirm(
+                              `Reject the Suggestion for ${s.productName}? It cannot be undone.`,
+                            ) && decide.mutate({ s, decision: "rejected" })
+                          }
+                        >
+                          Reject
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </PagedRows>
             </Card>
           );
         }}

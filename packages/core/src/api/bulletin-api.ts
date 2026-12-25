@@ -5,6 +5,7 @@ import {
   commaList,
   isoDateTime,
   pageLimitSchema,
+  pageOffsetSchema,
   productLinkSchema,
   searchTextSchema,
   slugSchema,
@@ -32,6 +33,8 @@ export const bulletinListQuerySchema = z.object({
   publishedFrom: z.iso.datetime({ offset: true }).pipe(z.coerce.date()).optional(),
   cursor: pageCursorSchema.optional(),
   limit: pageLimitSchema,
+  /** Items to skip, for a page by number; with `cursor`, counted after it. */
+  offset: pageOffsetSchema,
 });
 export type BulletinListQuery = z.output<typeof bulletinListQuerySchema>;
 
@@ -61,6 +64,9 @@ export type BulletinSummary = z.output<typeof bulletinSummarySchema>;
 
 export const bulletinListResponseSchema = z.object({
   items: z.array(bulletinSummarySchema),
+  /** How many pass the filters, over every page. */
+  total: z.number().int().min(0),
+  /** Pass as `cursor` for the next page; null on the last page. */
   nextCursor: z.string().nullable(),
 });
 export type BulletinListResponse = z.output<typeof bulletinListResponseSchema>;

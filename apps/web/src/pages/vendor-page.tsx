@@ -22,6 +22,7 @@ import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { SeverityCounts, totalOf } from "../ui/severity-counts.tsx";
+import { ShowMoreList } from "../ui/show-more.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -132,28 +133,32 @@ function ProductTiles({ vendor: v }: { vendor: VendorPageResponse }) {
   );
   return (
     <PageSection title={`Products (${v.products.length.toLocaleString("en")})`}>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {v.products.map((p) => {
-          const advisories = counts.get(p.slug);
-          return (
-            <li key={p.slug}>
-              <Link
-                to="/products/$slug"
-                params={{ slug: p.slug }}
-                className={`${cardClass("interactive")} h-full space-y-2 p-4!`}
-              >
-                <span className="block font-semibold text-accent">{p.name}</span>
-                {advisories !== undefined && (
-                  <SeverityCounts
-                    bySeverity={advisories.bySeverity}
-                    label={`Advisories of ${p.name} by severity`}
-                  />
-                )}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <ShowMoreList items={v.products} shown={8} noun="products">
+        {(shown) => (
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {shown.map((p) => {
+              const advisories = counts.get(p.slug);
+              return (
+                <li key={p.slug}>
+                  <Link
+                    to="/products/$slug"
+                    params={{ slug: p.slug }}
+                    className={`${cardClass("interactive")} h-full space-y-2 p-4!`}
+                  >
+                    <span className="block font-semibold text-accent">{p.name}</span>
+                    {advisories !== undefined && (
+                      <SeverityCounts
+                        bySeverity={advisories.bySeverity}
+                        label={`Advisories of ${p.name} by severity`}
+                      />
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </ShowMoreList>
     </PageSection>
   );
 }

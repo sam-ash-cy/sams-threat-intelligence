@@ -46,6 +46,9 @@ export const queryBoolean = z.stringbool();
 export const PAGE_LIMIT_MAX = 100;
 export const pageLimitSchema = z.coerce.number().int().min(1).max(PAGE_LIMIT_MAX).default(25);
 
+/** How many items to skip before the page starts: page N of `limit` items is `offset=(N-1)*limit`. */
+export const pageOffsetSchema = z.coerce.number().int().min(0).max(1_000_000).optional();
+
 /** A short, trimmed text to search for. */
 export const searchTextSchema = z.string().trim().min(1).max(200);
 
