@@ -122,7 +122,7 @@ test("exploited this week: the home number opens /exploited for the same days", 
   await expect(
     page.getByRole("heading", { level: 1, name: "Known exploited advisories" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Last 7 days" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Last 7 days", exact: true })).toHaveAttribute(
     "aria-current",
     "page",
   );

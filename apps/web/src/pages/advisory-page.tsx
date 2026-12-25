@@ -1,15 +1,17 @@
 import { type AdvisoryPageResponse, describeStatedVersions, type ReferenceType } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAdvisory, useAdvisorySourceRecords } from "../api/api-queries.ts";
 import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { ExploitedTag } from "../ui/advisory-tags.tsx";
-import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { buttonClass } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
-import { ExternalLink } from "../ui/external-link.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
+import { CopyButton } from "../ui/copy-button.tsx";
+import { ExternalLink, isWebUrl } from "../ui/external-link.tsx";
+import { FollowButton } from "../ui/follow-button.tsx";
+import { CheckIcon, ExternalIcon, FlameIcon } from "../ui/icons.tsx";
+import { PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage, SkeletonRows } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
@@ -66,9 +68,10 @@ const TIER_WORDS = {
 const FIXES_SHOWN = 4;
 
 /**
- * The page: an answer block first (how bad, exploited, fixed, what it
- * affects), then the versions each Source states, the description, vendor
- * fixes, weaknesses, news, references, Sources, timeline and raw records.
+ * The page: the navy hero (ID, aliases, the key actions and the score, exploited and fix
+ * tiles), then the answer block, the versions each Source states, the description, vendor
+ * fixes, timeline, Sources with their raw records, news and references; beside them the
+ * EPSS estimate, weaknesses and CISA's enrichment, the aliases and how to report a problem.
  */
 function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
   const first = a.products[0];
@@ -86,11 +89,13 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
     ...item,
     stated: describeStatedVersions(item.sourceId, item.versions, Number.POSITIVE_INFINITY),
   }));
+  const fixes = [...new Set(versions.flatMap((v) => v.stated.fixed))];
+  const vendorAdvisory = a.references.find((r) => r.type === "advisory" && isWebUrl(r.url));
 
   return (
-    <article className="space-y-6">
-      <Breadcrumbs
-        items={[
+    <article>
+      <PageHero
+        crumbs={[
           { label: "Advisories", link: { to: "/" } },
           first && {
             label: first.name,
@@ -98,107 +103,220 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           },
           { label: a.id, mono: true },
         ]}
-      />
-      <PageHeader title={a.title}>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-text-secondary">
-          <ul aria-label="Aliases" className="flex flex-wrap items-center gap-2 font-mono">
-            {a.aliases.map((alias) => (
-              <li key={alias.id}>{alias.id}</li>
-            ))}
-            <li>
-              <CopyButton text={a.aliases.map((alias) => alias.id).join(" ")} />
-            </li>
-          </ul>
-          <span>Published {day(a.publishedAt)}</span>
-          <span>Updated {day(a.modifiedAt)}</span>
-        </div>
-      </PageHeader>
-
-      <AnswerBlock advisory={a} versions={versions} sourceName={sourceName} />
-      <StatedVersionsTable versions={versions} sourceName={sourceName} />
-
-      <PageSection title="Description">
-        {/* Plain text from Sources; React escapes it. */}
-        <p className="max-w-prose whitespace-pre-line">
-          {a.description || "No description published."}
-        </p>
-      </PageSection>
-      <VendorFixPanel remediations={a.remediations} sourceName={sourceName} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <EnrichmentCard advisory={a} sourceName={sourceName} />
-        <ExploitPrediction epss={a.epss} />
-      </div>
-      <PageSection title="News">
-        {/* Bulletins naming one of its Aliases, from every feed: its stories gathered. */}
-        <BulletinList
-          params={new URLSearchParams({ advisory: a.id, limit: "5" })}
-          empty="No news item names this advisory yet."
-        />
-      </PageSection>
-      <PageSection title="References">
-        {a.references.length === 0 && (
-          <p className="text-text-secondary">No references published.</p>
-        )}
-        {REFERENCE_GROUPS.map(({ type, label }) => {
-          const links = a.references.filter((r) => r.type === type);
-          if (links.length === 0) return null;
-          return (
-            <div key={type} className="mb-3 last:mb-0">
-              <SectionHeading level={3}>{label}</SectionHeading>
-              <ul className="space-y-1">
-                {links.map((r) => (
-                  <li key={r.url} className="break-all">
-                    <ExternalLink href={r.url} />
+        eyebrow={first ? `Advisory · ${first.name}` : "Advisory"}
+        title={a.title}
+        description={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body">
+            <span className="font-mono">{a.id}</span>
+            <span>Published {day(a.publishedAt)}</span>
+            <span>Updated {day(a.modifiedAt)}</span>
+          </div>
+        }
+        actions={
+          <>
+            {first && <FollowButton slug={first.slug} name={first.name} />}
+            <CopyButton
+              text={a.aliases.map((alias) => alias.id).join(" ")}
+              variant="on-dark"
+              size="large"
+            >
+              Copy IDs
+            </CopyButton>
+            {vendorAdvisory && (
+              <a
+                href={vendorAdvisory.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonClass("on-dark", "large")}
+              >
+                <ExternalIcon />
+                Vendor advisory
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </>
+        }
+      >
+        <HeroTiles advisory={a} fixes={fixes} />
+      </PageHero>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1 space-y-6">
+          <AnswerBlock advisory={a} fixes={fixes} sourceName={sourceName} />
+          <StatedVersionsTable versions={versions} sourceName={sourceName} />
+          <PageSection title="Description">
+            {/* Plain text from Sources; React escapes it. */}
+            <Card>
+              <p className="max-w-prose whitespace-pre-line">
+                {a.description || "No description published."}
+              </p>
+            </Card>
+          </PageSection>
+          <VendorFixPanel remediations={a.remediations} sourceName={sourceName} />
+          <PageSection title="Timeline">
+            <Card>
+              {timeline.length === 0 && <p className="text-text-secondary">No dates published.</p>}
+              <ol className="space-y-2">
+                {timeline.map((e) => (
+                  <li key={e.label} className="flex gap-4">
+                    <time
+                      dateTime={e.at.toISOString()}
+                      className="w-28 shrink-0 font-mono text-dense text-text-secondary tabular-nums"
+                    >
+                      {day(e.at)}
+                    </time>
+                    <span className="font-medium">{e.label}</span>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          </PageSection>
+          <PageSection title="Sources">
+            <Card className="space-y-4">
+              <ul className="space-y-2">
+                {a.sources.map((s) => (
+                  <li key={`${s.sourceId} ${s.externalId}`}>
+                    {s.recordUrl ? (
+                      <ExternalLink href={s.recordUrl}>{sourceName(s.sourceId)}</ExternalLink>
+                    ) : (
+                      <span>{sourceName(s.sourceId)}</span>
+                    )}
+                    {s.attribution?.licence && (
+                      <span className="text-text-secondary">
+                        {" "}
+                        (
+                        <ExternalLink href={s.attribution.licenceUrl ?? s.attribution.termsUrl}>
+                          {s.attribution.licence}
+                        </ExternalLink>
+                        )
+                      </span>
+                    )}
+                    {s.attribution?.notice && (
+                      <p className="text-dense text-text-secondary">{s.attribution.notice}</p>
+                    )}
                   </li>
                 ))}
               </ul>
-            </div>
-          );
-        })}
-      </PageSection>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <PageSection title="Sources">
-          <ul className="space-y-2">
-            {a.sources.map((s) => (
-              <li key={`${s.sourceId} ${s.externalId}`}>
-                {s.recordUrl ? (
-                  <ExternalLink href={s.recordUrl}>{sourceName(s.sourceId)}</ExternalLink>
-                ) : (
-                  <span>{sourceName(s.sourceId)}</span>
-                )}
-                {s.attribution?.licence && (
-                  <span className="text-text-secondary">
-                    {" "}
-                    (
-                    <ExternalLink href={s.attribution.licenceUrl ?? s.attribution.termsUrl}>
-                      {s.attribution.licence}
-                    </ExternalLink>
-                    )
-                  </span>
-                )}
-                {s.attribution?.notice && (
-                  <p className="text-dense text-text-secondary">{s.attribution.notice}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </PageSection>
-        <PageSection title="Timeline">
-          {timeline.length === 0 && <p className="text-text-secondary">No dates published.</p>}
-          <ol className="space-y-1">
-            {timeline.map((e) => (
-              <li key={e.label} className="flex justify-between gap-2">
-                <span>{e.label}</span>
-                <time dateTime={e.at.toISOString()} className="tabular-nums">
-                  {day(e.at)}
-                </time>
-              </li>
-            ))}
-          </ol>
-        </PageSection>
+              <RawSourceRecords id={a.id} count={a.sources.length} sourceName={sourceName} />
+            </Card>
+          </PageSection>
+          <PageSection title="News">
+            {/* Bulletins naming one of its Aliases, from every feed: its stories gathered. */}
+            <BulletinList
+              params={new URLSearchParams({ advisory: a.id, limit: "5" })}
+              empty="No news item names this advisory yet."
+            />
+          </PageSection>
+          <PageSection title="References">
+            <Card>
+              {a.references.length === 0 && (
+                <p className="text-text-secondary">No references published.</p>
+              )}
+              {REFERENCE_GROUPS.map(({ type, label }) => {
+                const links = a.references.filter((r) => r.type === type);
+                if (links.length === 0) return null;
+                return (
+                  <div key={type} className="mb-3 last:mb-0">
+                    <SectionHeading level={3}>{label}</SectionHeading>
+                    <ul className="space-y-1">
+                      {links.map((r) => (
+                        <li key={r.url} className="break-all">
+                          <ExternalLink href={r.url} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </Card>
+          </PageSection>
+        </div>
+        <aside aria-label="More about this advisory" className="space-y-4 lg:w-80 lg:shrink-0">
+          <ExploitPrediction epss={a.epss} />
+          <EnrichmentCard advisory={a} sourceName={sourceName} />
+          <Card>
+            <SectionHeading>Also known as</SectionHeading>
+            <ul aria-label="Aliases" className="flex flex-wrap gap-1.5">
+              {a.aliases.map((alias) => (
+                <li
+                  key={alias.id}
+                  className="rounded-control bg-page px-2 py-0.5 font-mono text-dense"
+                >
+                  {alias.id}
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card className="space-y-3">
+            <SectionHeading>Wrong product or details?</SectionHeading>
+            <p className="text-text-secondary">Tell us and an admin will check it.</p>
+            <Link to="/suggest" className={buttonClass()}>
+              Report a problem
+            </Link>
+          </Card>
+        </aside>
       </div>
-      <RawSourceRecords id={a.id} count={a.sources.length} sourceName={sourceName} />
     </article>
+  );
+}
+
+const tileBox = "rounded-button border border-[#233149] bg-navy-raised p-4";
+
+/** The hero's three tiles: how bad, whether it is exploited, and whether a fix is stated. */
+function HeroTiles({ advisory: a, fixes }: { advisory: AdvisoryPageResponse; fixes: string[] }) {
+  const vendorFix = a.remediations.some((r) => r.kind === "vendor-fix");
+  const fixed = fixes.length > 0 || vendorFix;
+  return (
+    <ul aria-label="At a glance" className="grid gap-3 pt-2 sm:grid-cols-3 lg:max-w-3xl">
+      <li className={tileBox}>
+        <span className="block text-dense text-on-navy-secondary">
+          {a.cvssVersion ? `CVSS ${a.cvssVersion}` : "Severity"}
+        </span>
+        <span className="mt-2 flex items-center gap-3">
+          <SeverityScore severity={a.severity} score={a.cvssScore} />
+          <span className="font-bold">{SEVERITY_LABELS[a.severity]}</span>
+        </span>
+      </li>
+      <li className={tileBox}>
+        <span className="block text-dense text-on-navy-secondary">Exploited</span>
+        <span className="mt-2 flex items-center gap-3">
+          <span
+            className={`flex size-10 items-center justify-center rounded-control ${a.exploitedAt ? "bg-exploited" : "bg-navy-control"}`}
+          >
+            <FlameIcon />
+          </span>
+          <span>
+            <span className={`block font-bold ${a.exploitedAt ? "text-on-navy-critical" : ""}`}>
+              {a.exploitedAt ? "Yes" : "Not known"}
+            </span>
+            <span className="block text-dense text-on-navy-secondary">
+              {a.exploitedAt ? `since ${day(a.exploitedAt)}` : "not in CISA KEV"}
+            </span>
+          </span>
+        </span>
+      </li>
+      <li className={tileBox}>
+        <span className="block text-dense text-on-navy-secondary">Fix</span>
+        <span className="mt-2 flex items-center gap-3">
+          <span
+            className={`flex size-10 items-center justify-center rounded-control ${fixed ? "bg-fixed" : "bg-navy-control"}`}
+          >
+            <CheckIcon size={18} />
+          </span>
+          <span>
+            <span className={`block font-bold ${fixed ? "text-on-navy-fixed" : ""}`}>
+              {fixed ? "Available" : "None stated"}
+            </span>
+            <span className="block break-all text-dense text-on-navy-secondary">
+              {fixes.length > 0
+                ? `fixed in ${fixes.slice(0, 2).join(", ")}${fixes.length > 2 ? " and more" : ""}`
+                : vendorFix
+                  ? "the vendor gives a fix"
+                  : "no fixed version stated"}
+            </span>
+          </span>
+        </span>
+      </li>
+    </ul>
   );
 }
 
@@ -209,15 +327,14 @@ type StatedRow = AdvisoryPageResponse["affected"][number] & {
 /** One term per row, with its value: the visitor's questions answered before any detail. */
 function AnswerBlock({
   advisory: a,
-  versions,
+  fixes,
   sourceName,
 }: {
   advisory: AdvisoryPageResponse;
-  versions: readonly StatedRow[];
+  fixes: readonly string[];
   sourceName: (id: string) => string;
 }) {
   const scorer = a.scores.find((s) => s.score === a.cvssScore && s.version === a.cvssVersion);
-  const fixes = [...new Set(versions.flatMap((v) => v.stated.fixed))];
   const vendorFix = a.remediations.some((r) => r.kind === "vendor-fix");
   return (
     <Card as="section" aria-labelledby="answer-heading">
@@ -388,15 +505,22 @@ function percent(share: number) {
 /** A probability estimate, kept apart from severity and Exploited. */
 function ExploitPrediction({ epss }: { epss: AdvisoryPageResponse["epss"] }) {
   return (
-    <PageSection title="Likelihood of exploitation (estimate)">
+    <Card as="section" aria-labelledby="epss-heading" className="space-y-2">
+      <SectionHeading id="epss-heading">Likelihood of exploitation (estimate)</SectionHeading>
       {epss === null ? (
         <p className="text-text-secondary">No data.</p>
       ) : (
         <>
           <p>
-            <span className="font-semibold tabular-nums">{percent(epss.score)}</span> estimated
-            chance of exploitation in the next 30 days.
+            <span className="font-bold text-[28px] tabular-nums">{percent(epss.score)}</span>{" "}
+            estimated chance of exploitation in the next 30 days.
           </p>
+          <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-page">
+            <div
+              className="h-full bg-accent"
+              style={{ width: `${Math.round(epss.percentile * 100)}%` }}
+            />
+          </div>
           <p>Percentile: {percent(epss.percentile)} of scored CVEs are at or below this.</p>
           <p className="text-dense text-text-secondary">
             A model's estimate (EPSS), not a fact from a Source. Scored {epss.scoreDate}, model{" "}
@@ -405,7 +529,7 @@ function ExploitPrediction({ epss }: { epss: AdvisoryPageResponse["epss"] }) {
           </p>
         </>
       )}
-    </PageSection>
+    </Card>
   );
 }
 
@@ -423,8 +547,9 @@ function EnrichmentCard({
   sourceName: (id: string) => string;
 }) {
   return (
-    <PageSection title="Weaknesses and exploitation">
-      <dl className="space-y-2">
+    <Card as="section" aria-labelledby="enrichment-heading">
+      <SectionHeading id="enrichment-heading">Weaknesses and exploitation</SectionHeading>
+      <dl className="space-y-3">
         <div>
           <dt className="text-text-secondary">Weaknesses (CWE)</dt>
           <dd>
@@ -488,7 +613,7 @@ function EnrichmentCard({
           </div>
         )}
       </dl>
-    </PageSection>
+    </Card>
   );
 }
 
@@ -517,21 +642,6 @@ function AttackPatterns({
         ))}
       </ul>
     </details>
-  );
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      aria-label="Copy IDs"
-      onClick={() => void navigator.clipboard?.writeText(text).then(() => setCopied(true))}
-      className="inline-flex min-h-target items-center gap-1 rounded-control px-1 hover:bg-hairline"
-    >
-      <Copy size={16} aria-hidden="true" />
-      {copied && <span role="status">Copied</span>}
-    </button>
   );
 }
 

@@ -15,6 +15,7 @@ import type { Database } from "../open-db.ts";
 import {
   advisories,
   aliases,
+  bulletins,
   categories,
   products,
   threatProfileAliases,
@@ -50,6 +51,23 @@ export async function searchEverything(
   const { text, filter } = parseSearchQuery(q);
   const contains = `%${escapeLike(text)}%`;
   const none = Promise.resolve([]);
+  const productWhere = or(ilike(products.name, contains), ilike(products.slug, contains));
+  const vendorWhere = or(ilike(vendors.name, contains), ilike(vendors.slug, contains));
+  const profileWhere = or(
+    ilike(threatProfiles.name, contains),
+    ilike(threatProfiles.externalId, escapeLike(text)),
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(threatProfileAliases)
+        .where(
+          and(
+            eq(threatProfileAliases.profileId, threatProfiles.id),
+            ilike(threatProfileAliases.alias, contains),
+          ),
+        ),
+    ),
+  );
   const [idHit, advisoryRows, productRows, vendorRows, categoryRows, bulletinList, profileRows] =
     await Promise.all([
       text === "" ? none : findAdvisoryByAlias(db, text, filter),
@@ -59,7 +77,7 @@ export async function searchEverything(
         : db
             .select({ slug: products.slug, name: products.name })
             .from(products)
-            .where(or(ilike(products.name, contains), ilike(products.slug, contains)))
+            .where(productWhere)
             .orderBy(...byName(products.name, text))
             .limit(LIMIT),
       text === ""
@@ -67,7 +85,7 @@ export async function searchEverything(
         : db
             .select({ slug: vendors.slug, name: vendors.name })
             .from(vendors)
-            .where(or(ilike(vendors.name, contains), ilike(vendors.slug, contains)))
+            .where(vendorWhere)
             .orderBy(...byName(vendors.name, text))
             .limit(LIMIT),
       searchCategories(db, text, filter?.cwe ?? []),
@@ -82,27 +100,23 @@ export async function searchEverything(
               name: threatProfiles.name,
             })
             .from(threatProfiles)
-            .where(
-              or(
-                ilike(threatProfiles.name, contains),
-                ilike(threatProfiles.externalId, escapeLike(text)),
-                exists(
-                  db
-                    .select({ one: sql`1` })
-                    .from(threatProfileAliases)
-                    .where(
-                      and(
-                        eq(threatProfileAliases.profileId, threatProfiles.id),
-                        ilike(threatProfileAliases.alias, contains),
-                      ),
-                    ),
-                ),
-              ),
-            )
+            .where(profileWhere)
             .orderBy(...byName(threatProfiles.name, text), asc(threatProfiles.id))
             .limit(LIMIT),
     ]);
 
+  const [counts, [advisoryCount]] = await Promise.all([
+    text === ""
+      ? { products: 0, vendors: 0, bulletins: 0, threatProfiles: 0 }
+      : countMatches(db, { productWhere, vendorWhere, profileWhere, text }),
+    // Every Advisory the group's rows are drawn from, not only those Matched to the Catalog.
+    text === "" && filter === null
+      ? [{ n: 0 }]
+      : db
+          .select({ n: sql<number>`count(*)::int` })
+          .from(advisories)
+          .where(and(...advisorySearchConditions(db, text, filter))),
+  ]);
   const found = [...idHit, ...advisoryRows.filter((a) => a.id !== idHit[0]?.id)];
   // Only a CWE ID: its weakness Category opens at once.
   const onlyOneCwe = text === "" && filter?.cwe?.length === 1 && Object.keys(filter).length === 1;
@@ -121,6 +135,44 @@ export async function searchEverything(
     categories: categoryRows.map(({ slug, name }) => ({ slug, name })),
     bulletins: bulletinList?.items ?? [],
     threatProfiles: profileRows,
+    counts: {
+      ...counts,
+      advisories: Math.max(advisoryCount?.n ?? 0, found.length),
+      categories: categoryRows.length,
+    },
+  };
+}
+
+/** How many match in each group with more than one page, counted as their own lists count them. */
+async function countMatches(
+  db: Database,
+  where: {
+    productWhere: SQL | undefined;
+    vendorWhere: SQL | undefined;
+    profileWhere: SQL | undefined;
+    text: string;
+  },
+) {
+  const n = sql<number>`count(*)::int`;
+  const [[p], [v], [t], [b]] = await Promise.all([
+    db.select({ n }).from(products).where(where.productWhere),
+    db.select({ n }).from(vendors).where(where.vendorWhere),
+    db.select({ n }).from(threatProfiles).where(where.profileWhere),
+    db
+      .select({
+        // One item from several feeds (the same link key) counts once, as the News list shows it.
+        n: sql<number>`count(distinct case when ${bulletins.linkKey} = '' then 'id:' || ${bulletins.id} else ${bulletins.linkKey} end)::int`,
+      })
+      .from(bulletins)
+      .where(
+        sql`to_tsvector('english', ${bulletins.title}) @@ websearch_to_tsquery('english', ${where.text})`,
+      ),
+  ]);
+  return {
+    products: p?.n ?? 0,
+    vendors: v?.n ?? 0,
+    threatProfiles: t?.n ?? 0,
+    bulletins: b?.n ?? 0,
   };
 }
 
@@ -150,11 +202,17 @@ function findAdvisoryByAlias(db: Database, text: string, filter: AdvisoryFilter 
  * Every Advisory, not only Matched ones: the filter's newest when there are
  * no words, else the newest word matches ranked by `ts_rank`.
  */
+const advisorySearchConditions = (
+  db: Database,
+  text: string,
+  filter: AdvisoryFilter | null,
+): (SQL | undefined)[] => [
+  filter === null ? undefined : advisoryFilterCondition(db, filter),
+  text === "" ? undefined : advisoryTextMatches(text),
+];
+
 function searchAdvisories(db: Database, text: string, filter: AdvisoryFilter | null) {
-  const conditions: (SQL | undefined)[] = [
-    filter === null ? undefined : advisoryFilterCondition(db, filter),
-    text === "" ? undefined : advisoryTextMatches(text),
-  ];
+  const conditions = advisorySearchConditions(db, text, filter);
   const newest = [
     sql`${advisories.publishedAt} DESC NULLS LAST`,
     sql`${advisories.id} DESC NULLS LAST`,

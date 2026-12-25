@@ -60,7 +60,7 @@ export function PageHero({
       )}
       <div className="relative mx-auto max-w-page space-y-4">
         {crumbs && (
-          <div className="text-on-navy-secondary [&_a]:hover:text-on-navy [&_a]:underline [&_a]:underline-offset-4">
+          <div className="text-on-navy-secondary [&_a]:hover:text-on-navy [&_nav]:text-on-navy-secondary [&_a]:underline [&_a]:underline-offset-4">
             <Breadcrumbs items={crumbs} />
           </div>
         )}

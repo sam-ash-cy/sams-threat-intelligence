@@ -155,33 +155,24 @@ describe("Latest", () => {
     expect(app.getByRole("searchbox", { name: "Search everything" })).toBeTruthy();
   });
 
-  test("Following's stat tiles show the last 7 days, the change and a 12-week sparkline", async () => {
+  test("Following's hero counts this week's new Advisories against the week before", async () => {
     follow("products", "php");
     const app = renderAppAt("/following", api);
-    const tiles = await app.findByRole("region", { name: "Last 7 days" });
-    await within(tiles).findByText("+3 vs the 7 days before");
-    expect(within(tiles).getAllByText("Same as the 7 days before")).toHaveLength(2);
-    const spark = within(tiles).getByRole("img", { name: /^New Advisories per week/ });
-    expect(spark.getAttribute("aria-label")).toEndWith("0, 0, 2, 5");
-    expect(spark.querySelector("rect:last-of-type title")?.textContent).toBe("Dec 13 – Dec 19: 5");
+    const tile = await app.findByRole("link", { name: /^New this week/ });
+    await waitFor(() => expect(tile.textContent).toContain("+3 vs the 7 days before"));
+    expect(tile.getAttribute("href")).toBe("/following?published=7d");
     expect(app.requests.some((r) => r.startsWith("/api/stats"))).toBe(true);
     unfollow("products", "php");
   });
 
-  test("Following's stat tiles stay, marked unavailable with a retry, when /api/stats fails", async () => {
+  test("Following's list still loads when /api/stats fails", async () => {
     follow("products", "php");
     const app = renderAppAt("/following", {
       ...api,
       "/api/stats": new Response("", { status: 500 }),
     });
-    const tiles = await app.findByRole("region", { name: "Last 7 days" });
-    expect(await within(tiles).findAllByText("Unavailable")).toHaveLength(4);
-    expect(within(tiles).getByRole("alert").textContent).toContain("weekly counts");
-    fireEvent.click(within(tiles).getByRole("button", { name: "Try again" }));
-    await waitFor(() =>
-      expect(app.requests.filter((r) => r.startsWith("/api/stats"))).toHaveLength(2),
-    );
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
+    expect(app.getByRole("link", { name: /^New this week/ }).textContent).toContain("–");
     unfollow("products", "php");
   });
 
@@ -218,7 +209,7 @@ describe("Latest", () => {
       ...api,
       "/api/advisories": advisoryListWire([anAdvisorySummary()], "abc"),
     });
-    const more = await app.findByRole("button", { name: "Show more" });
+    const more = await app.findByRole("button", { name: "Next" });
     globalThis.fetch = (async () => new Response("", { status: 500 })) as unknown as typeof fetch;
     fireEvent.click(more);
     expect(await app.findByText("Could not load more Advisories.")).toBeTruthy();
@@ -317,8 +308,27 @@ describe("Latest", () => {
       ...api,
       "/api/advisories": advisoryListWire([anAdvisorySummary()], "abc"),
     });
-    fireEvent.click(await app.findByRole("button", { name: "Show more" }));
+    fireEvent.click(await app.findByRole("button", { name: "Next" }));
     await waitFor(() => expect(app.requests).toContain("/api/advisories?cursor=abc"));
+  });
+
+  test("Next shows the next page alone, and Previous goes back without a request", async () => {
+    const first = anAdvisorySummary({ id: "CVE-2026-10001" });
+    const second = anAdvisorySummary({ id: "CVE-2026-10002" });
+    const app = renderAppAt("/", {
+      ...api,
+      "/api/advisories": advisoryListWire([first], "abc"),
+      "/api/advisories?cursor=abc": advisoryListWire([second]),
+    });
+    const previous = await app.findByRole("button", { name: "Previous" });
+    expect(previous.hasAttribute("disabled")).toBe(true);
+    await app.findByText("CVE-2026-10001");
+    fireEvent.click(app.getByRole("button", { name: "Next" }));
+    expect(await app.findByText("CVE-2026-10002")).toBeTruthy();
+    expect(app.queryByText("CVE-2026-10001")).toBeNull();
+    fireEvent.click(app.getByRole("button", { name: "Previous" }));
+    expect(await app.findByText("CVE-2026-10001")).toBeTruthy();
+    expect(app.requests.filter((r) => r.startsWith("/api/advisories?cursor"))).toHaveLength(1);
   });
 
   test("j and k move focus through the rows", async () => {

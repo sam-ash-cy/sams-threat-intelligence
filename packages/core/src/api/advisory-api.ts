@@ -26,6 +26,7 @@ import { pageCursorSchema } from "./page-cursor.ts";
  * The Advisory routes:
  *
  *   GET /api/advisories                       the latest Advisories, filtered, newest first
+ *   GET /api/advisories.csv                   the same list as CSV, every page up to a cap
  *   GET /api/advisories/:id                   one Advisory, by its display ID or any Alias
  *   GET /api/advisories/:id/source-records    the raw Source Records it was built from
  */
@@ -39,7 +40,7 @@ const dateOrDateTime = (endOfDay: boolean) =>
     );
 
 /** The orders of `GET /api/advisories`. */
-export const ADVISORY_SORTS = ["published", "exploited"] as const;
+export const ADVISORY_SORTS = ["published", "exploited", "score"] as const;
 export type AdvisorySort = (typeof ADVISORY_SORTS)[number];
 
 /** `GET /api/advisories` query. Every filter is optional; together they all apply. */
@@ -70,7 +71,10 @@ export const advisoryListQuerySchema = z.object({
   publishedFrom: dateOrDateTime(false).optional(),
   /** Published on or before this date (`2026-12-01` includes that whole UTC day) or ISO date-time. */
   publishedTo: dateOrDateTime(true).optional(),
-  /** Words in the title or description, or an exact Alias. */
+  /**
+   * Words in the title or description, or an exact Alias, with the search's field
+   * filters (`kev:true cwe:89 epss>0.5`), as `GET /api/search` reads them.
+   */
   q: searchTextSchema.optional(),
   /** Added to CISA KEV on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */
   exploitedFrom: dateOrDateTime(false).optional(),
@@ -80,7 +84,8 @@ export const advisoryListQuerySchema = z.object({
   possible: queryBoolean.optional(),
   /**
    * `published` (default): newest published first. `exploited`: newest added
-   * to CISA KEV first, so only Exploited Advisories.
+   * to CISA KEV first, so only Exploited Advisories. `score`: highest CVSS
+   * score first, unscored last.
    */
   sort: z.enum(ADVISORY_SORTS).optional(),
   /** `nextCursor` from the previous page, from a list in the same sort. */

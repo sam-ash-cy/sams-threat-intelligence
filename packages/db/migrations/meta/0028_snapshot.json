@@ -1,5 +1,5 @@
 {
-  "id": "e2e6c3fe-da80-4312-9fb5-ad12e3e05665",
+  "id": "29883cd8-b125-48e4-8754-a4b3a752cac1",
   "prevId": "1c7166fd-52ae-49c8-806b-9b214b24351b",
   "version": "7",
   "dialect": "postgresql",
@@ -256,6 +256,27 @@
           "columns": [
             {
               "expression": "published_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "advisories_score_id_idx": {
+          "name": "advisories_score_id_idx",
+          "columns": [
+            {
+              "expression": "cvss_score",
               "isExpression": false,
               "asc": false,
               "nulls": "last"
@@ -1806,12 +1827,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "dismissed_at": {
-          "name": "dismissed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {},
@@ -2594,12 +2609,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "dismissed_at": {
-          "name": "dismissed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {

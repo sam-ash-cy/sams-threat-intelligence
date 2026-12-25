@@ -126,7 +126,14 @@ export async function readBulletinList(
       )}))`,
   );
   if (query.cursor !== undefined) {
-    conditions.push(afterPageCursor(query.cursor, bulletins.publishedAt, bulletins.id));
+    conditions.push(
+      afterPageCursor(
+        query.cursor.publishedAt,
+        query.cursor.id,
+        bulletins.publishedAt,
+        bulletins.id,
+      ),
+    );
   }
   const rows = await db
     .select({

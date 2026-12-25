@@ -67,6 +67,7 @@ export function clearFilters(filters: AdvisoryFilters): AdvisoryFilters {
 export const SORT_LABELS = {
   published: "Newest published first",
   exploited: "Newest added to CISA KEV first",
+  score: "Highest score first",
 } as const;
 
 /** "Last 7 days" for a window key. */
@@ -147,7 +148,7 @@ export function advisoryListParams(
     params.set("publishedFrom", publishedSince(filters.published, now).toISOString());
   }
   if (filters.added) params.set("exploitedFrom", addedSince(filters.added, now).toISOString());
-  if (filters.sort === "exploited") params.set("sort", "exploited");
+  if (filters.sort) params.set("sort", filters.sort);
   if (filters.category) params.set("category", filters.category);
   const productList = filters.product ? [filters.product] : products;
   if (productList.length > 0) params.set("product", productList.join(","));
