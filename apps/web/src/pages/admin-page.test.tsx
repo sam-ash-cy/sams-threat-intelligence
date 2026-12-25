@@ -376,7 +376,10 @@ test("the Admin resolves a merge conflict and dismisses a skip, with the CSRF to
     );
     expect(new Headers(resolved?.headers).get("x-csrf-token")).toBe(TOKEN);
     expect(JSON.parse(String(resolved?.body))).toEqual({ key: "CVE-2026-1 CVE-2026-2" });
-    expect(await conflicts.findByText(/Sent CVE-2026-1, CVE-2026-2 back/)).toBeTruthy();
+    // The notice shows in the page and in a toast; the page one carries Undo.
+    expect(
+      await within(conflicts.getByRole("main")).findByText(/Sent CVE-2026-1, CVE-2026-2 back/),
+    ).toBeTruthy();
     conflicts.unmount();
 
     const sources = renderAppAt("/admin/sources", {
@@ -437,7 +440,9 @@ test("the Admin sets a zero-day label with an https proof, then can undo it", as
     ...label,
     proofUrl: "https://vendor.example.com/psirt/1",
   });
-  const done = await app.findByText(/Labelled CVE-2026-1 as exploited before a fix/);
+  const done = await within(app.getByRole("main")).findByText(
+    /Labelled CVE-2026-1 as exploited before a fix/,
+  );
   inits.length = 0;
   fireEvent.click(within(done.closest("[role=status]") as HTMLElement).getByText("Undo"));
   const removed = await waitForRequest(inits, "/api/admin/review/zero-days/remove", "POST");
@@ -588,7 +593,7 @@ test("the Admin accepts Suggestions into the Catalogue tab and rejects one, then
     const bulk = await waitForRequest(inits, "/api/admin/review/suggestions/reject", "POST");
     expect(new Headers(bulk?.headers).get("x-csrf-token")).toBe(TOKEN);
     expect(JSON.parse(String(bulk?.body))).toEqual({ ids: [1, 2] });
-    expect(await app.findByText("Rejected 2 Suggestions.")).toBeTruthy();
+    expect(await within(app.getByRole("main")).findByText("Rejected 2 Suggestions.")).toBeTruthy();
   } finally {
     window.confirm = confirm;
   }

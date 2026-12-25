@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Button } from "../ui/button.tsx";
+import { showToast } from "../ui/toast.tsx";
 
 /** What the Admin's last action did: done (with an Undo when it has one) or a problem. */
 export type ActionNotice = { done: boolean; text: string; undo?: (() => void) | undefined };
@@ -8,6 +10,10 @@ export type ActionNotice = { done: boolean; text: string; undo?: (() => void) | 
  * status, a problem an alert, so a screen reader hears both.
  */
 export function ActionNoticeLine({ notice }: { notice: ActionNotice | null }) {
+  // Each new notice also shows as a toast, so it is seen wherever the Admin has scrolled to.
+  useEffect(() => {
+    if (notice) showToast(notice.text, notice.done ? "success" : "error");
+  }, [notice]);
   if (notice === null) return null;
   return (
     <div

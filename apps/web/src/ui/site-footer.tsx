@@ -1,18 +1,18 @@
-import { NVD_NOTICE, type SourceListResponse } from "@sti/core";
+import type { SourceListResponse } from "@sti/core";
 import { Link } from "@tanstack/react-router";
 import { useSources } from "../api/api-queries.ts";
 import { SiteLogo } from "./icons.tsx";
 import { RelativeTime } from "./relative-time.tsx";
 
 /**
- * What the site is, the links, the NVD notice its terms ask for and
- * the one freshness line, judged by the server.
+ * What the site is, the links and the one freshness line, judged by the server.
+ * The NVD notice its terms ask for is on /about and /terms.
  */
 export function SiteFooter() {
   const sources = useSources();
   return (
     <footer className="mt-12 border-hairline border-t bg-surface px-4 text-dense text-text-secondary lg:px-10">
-      <div className="mx-auto flex max-w-page flex-col gap-4 py-6 lg:flex-row lg:justify-between">
+      <div className="mx-auto max-w-page py-6">
         <div className="space-y-1">
           <p className="flex items-center gap-2 font-bold text-body text-text">
             <SiteLogo />
@@ -40,7 +40,6 @@ export function SiteFooter() {
             ))}
           </nav>
         </div>
-        <p className="max-w-md lg:text-right">{NVD_NOTICE}</p>
       </div>
     </footer>
   );

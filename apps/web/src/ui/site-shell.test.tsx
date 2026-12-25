@@ -230,8 +230,20 @@ describe("header, footer and filter panel", () => {
       "/threat-profiles",
     );
     expect(
-      within(nav.closest("header") as HTMLElement).getByRole("button", { name: "Search" }),
+      within(nav.closest("header") as HTMLElement).getByRole("searchbox", { name: "Search" }),
     ).toBeTruthy();
+  });
+
+  test("the header search is a plain field: it shows what is typed and Enter opens /search", async () => {
+    const app = renderAppAt("/about", api);
+    const header = (await app.findByRole("navigation", { name: "Main" })).closest("header");
+    const box = within(header as HTMLElement).getByRole("searchbox", { name: "Search" });
+    typeInto(box, "  wordpress ");
+    expect((box as HTMLInputElement).value).toBe("  wordpress ");
+    expect(app.queryByRole("dialog")).toBeNull();
+    fireEvent.submit(box.closest("form") as HTMLFormElement);
+    await waitFor(() => expect(app.router.state.location.pathname).toBe("/search"));
+    expect(app.router.state.location.search).toEqual({ q: "wordpress" });
   });
 
   test("the footer links About, data sources, suggestions, ecosystems, threat profiles, privacy and terms", async () => {
@@ -250,7 +262,8 @@ describe("header, footer and filter panel", () => {
       "Privacy",
       "Terms of use",
     ]);
-    expect(app.getAllByText(/not endorsed or certified by the NVD/).length).toBeGreaterThan(0);
+    // The NVD notice lives on /about and /terms only.
+    expect(app.queryByText(/not endorsed or certified by the NVD/)).toBeNull();
   });
 
   test("the panel's severity buttons count Advisories, and Reset clears the filters", async () => {

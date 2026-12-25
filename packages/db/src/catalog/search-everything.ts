@@ -68,55 +68,58 @@ export async function searchEverything(
         ),
     ),
   );
-  const [idHit, advisoryRows, productRows, vendorRows, categoryRows, bulletinList, profileRows] =
-    await Promise.all([
-      text === "" ? none : findAdvisoryByAlias(db, text, filter),
-      text === "" && filter === null ? none : searchAdvisories(db, text, filter),
-      text === ""
-        ? none
-        : db
-            .select({ slug: products.slug, name: products.name })
-            .from(products)
-            .where(productWhere)
-            .orderBy(...byName(products.name, text))
-            .limit(LIMIT),
-      text === ""
-        ? none
-        : db
-            .select({ slug: vendors.slug, name: vendors.name })
-            .from(vendors)
-            .where(vendorWhere)
-            .orderBy(...byName(vendors.name, text))
-            .limit(LIMIT),
-      searchCategories(db, text, filter?.cwe ?? []),
-      text === "" ? null : readBulletinList(db, { q: text, limit: LIMIT }, feedOf),
-      text === ""
-        ? none
-        : db
-            .select({
-              kind: threatProfiles.kind,
-              sourceId: threatProfiles.sourceId,
-              externalId: threatProfiles.externalId,
-              name: threatProfiles.name,
-            })
-            .from(threatProfiles)
-            .where(profileWhere)
-            .orderBy(...byName(threatProfiles.name, text), asc(threatProfiles.id))
-            .limit(LIMIT),
-    ]);
-
-  const [counts, [advisoryCount]] = await Promise.all([
-    text === ""
-      ? { products: 0, vendors: 0, bulletins: 0, threatProfiles: 0 }
-      : countMatches(db, { productWhere, vendorWhere, profileWhere, text }),
+  // The counts run alongside the rows, not after them: counting the word matches of a
+  // common phrase takes as long as finding them. One statement, so a search holds at most
+  // one connection more than its row reads.
+  const countsRead = countMatches(db, {
+    productWhere,
+    vendorWhere,
+    profileWhere,
+    text,
     // Every Advisory the group's rows are drawn from, not only those Matched to the Catalog.
-    text === "" && filter === null
-      ? [{ n: 0 }]
+    advisoryWhere:
+      text === "" && filter === null ? null : and(...advisorySearchConditions(db, text, filter)),
+  });
+  const rowsRead = Promise.all([
+    text === "" ? none : findAdvisoryByAlias(db, text, filter),
+    text === "" && filter === null ? none : searchAdvisories(db, text, filter),
+    text === ""
+      ? none
       : db
-          .select({ n: sql<number>`count(*)::int` })
-          .from(advisories)
-          .where(and(...advisorySearchConditions(db, text, filter))),
+          .select({ slug: products.slug, name: products.name })
+          .from(products)
+          .where(productWhere)
+          .orderBy(...byName(products.name, text))
+          .limit(LIMIT),
+    text === ""
+      ? none
+      : db
+          .select({ slug: vendors.slug, name: vendors.name })
+          .from(vendors)
+          .where(vendorWhere)
+          .orderBy(...byName(vendors.name, text))
+          .limit(LIMIT),
+    searchCategories(db, text, filter?.cwe ?? []),
+    text === "" ? null : readBulletinList(db, { q: text, limit: LIMIT }, feedOf),
+    text === ""
+      ? none
+      : db
+          .select({
+            kind: threatProfiles.kind,
+            sourceId: threatProfiles.sourceId,
+            externalId: threatProfiles.externalId,
+            name: threatProfiles.name,
+          })
+          .from(threatProfiles)
+          .where(profileWhere)
+          .orderBy(...byName(threatProfiles.name, text), asc(threatProfiles.id))
+          .limit(LIMIT),
   ]);
+
+  const [
+    [idHit, advisoryRows, productRows, vendorRows, categoryRows, bulletinList, profileRows],
+    { advisories: advisoryCount, ...counts },
+  ] = await Promise.all([rowsRead, countsRead]);
   const found = [...idHit, ...advisoryRows.filter((a) => a.id !== idHit[0]?.id)];
   // Only a CWE ID: its weakness Category opens at once.
   const onlyOneCwe = text === "" && filter?.cwe?.length === 1 && Object.keys(filter).length === 1;
@@ -137,42 +140,63 @@ export async function searchEverything(
     threatProfiles: profileRows,
     counts: {
       ...counts,
-      advisories: Math.max(advisoryCount?.n ?? 0, found.length),
+      advisories: Math.max(advisoryCount, found.length),
       categories: categoryRows.length,
     },
   };
 }
 
-/** How many match in each group with more than one page, counted as their own lists count them. */
+/**
+ * How many match in each group with more than one page, counted as their own lists
+ * count them, in one statement. No text counts nothing; no text and no filter counts no
+ * Advisory.
+ */
 async function countMatches(
   db: Database,
   where: {
     productWhere: SQL | undefined;
     vendorWhere: SQL | undefined;
     profileWhere: SQL | undefined;
+    advisoryWhere: SQL | undefined | null;
     text: string;
   },
 ) {
-  const n = sql<number>`count(*)::int`;
-  const [[p], [v], [t], [b]] = await Promise.all([
-    db.select({ n }).from(products).where(where.productWhere),
-    db.select({ n }).from(vendors).where(where.vendorWhere),
-    db.select({ n }).from(threatProfiles).where(where.profileWhere),
-    db
-      .select({
-        // One item from several feeds (the same link key) counts once, as the News list shows it.
-        n: sql<number>`count(distinct case when ${bulletins.linkKey} = '' then 'id:' || ${bulletins.id} else ${bulletins.linkKey} end)::int`,
-      })
-      .from(bulletins)
-      .where(
-        sql`to_tsvector('english', ${bulletins.title}) @@ websearch_to_tsquery('english', ${where.text})`,
-      ),
-  ]);
+  const none = { products: 0, vendors: 0, bulletins: 0, threatProfiles: 0 };
+  if (where.text === "" && where.advisoryWhere === null) return { ...none, advisories: 0 };
+  const n = sql`count(*)`;
+  const advisoryCountSql =
+    where.advisoryWhere === null
+      ? sql`0`
+      : sql`(${db.select({ n }).from(advisories).where(where.advisoryWhere)})`;
+  if (where.text === "") {
+    const [row] = await db
+      .select({ advisories: sql<number>`${advisoryCountSql}::int` })
+      .from(sql`(SELECT 1) AS one`);
+    return { ...none, advisories: row?.advisories ?? 0 };
+  }
+  const [row] = await db
+    .select({
+      advisories: sql<number>`${advisoryCountSql}::int`,
+      products: sql<number>`(${db.select({ n }).from(products).where(where.productWhere)})::int`,
+      vendors: sql<number>`(${db.select({ n }).from(vendors).where(where.vendorWhere)})::int`,
+      threatProfiles: sql<number>`(${db.select({ n }).from(threatProfiles).where(where.profileWhere)})::int`,
+      // One item from several feeds (the same link key) counts once, as the News list shows it.
+      bulletins: sql<number>`(${db
+        .select({
+          n: sql`count(distinct case when ${bulletins.linkKey} = '' then 'id:' || ${bulletins.id} else ${bulletins.linkKey} end)`,
+        })
+        .from(bulletins)
+        .where(
+          sql`to_tsvector('english', ${bulletins.title}) @@ websearch_to_tsquery('english', ${where.text})`,
+        )})::int`,
+    })
+    .from(sql`(SELECT 1) AS one`);
   return {
-    products: p?.n ?? 0,
-    vendors: v?.n ?? 0,
-    threatProfiles: t?.n ?? 0,
-    bulletins: b?.n ?? 0,
+    advisories: row?.advisories ?? 0,
+    products: row?.products ?? 0,
+    vendors: row?.vendors ?? 0,
+    threatProfiles: row?.threatProfiles ?? 0,
+    bulletins: row?.bulletins ?? 0,
   };
 }
 
@@ -185,13 +209,19 @@ const advisoryColumns = {
 /** The Advisory with this display ID or Alias that passes the filter, as a list of zero or one. */
 function findAdvisoryByAlias(db: Database, text: string, filter: AdvisoryFilter | null) {
   const id = parseAlias(text).id;
+  // Two index lookups joined by UNION ALL: an OR across a join to `aliases` made Postgres
+  // scan every Advisory (over a second for a word that is no ID).
+  const byDisplayId = db
+    .select({ id: advisories.id })
+    .from(advisories)
+    .where(eq(advisories.displayId, id));
+  const byAlias = db.select({ id: aliases.advisoryId }).from(aliases).where(eq(aliases.alias, id));
   return db
     .select(advisoryColumns)
     .from(advisories)
-    .leftJoin(aliases, eq(aliases.advisoryId, advisories.id))
     .where(
       and(
-        or(eq(advisories.displayId, id), eq(aliases.alias, id)),
+        sql`${advisories.id} IN (${byDisplayId} UNION ALL ${byAlias})`,
         filter === null ? undefined : advisoryFilterCondition(db, filter),
       ),
     )

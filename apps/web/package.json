@@ -17,7 +17,6 @@
     "@sti/core": "workspace:*",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-router": "1.171.0",
-    "cmdk": "1.1.1",
     "lucide-react": "1.94.0",
     "radix-ui": "1.9.1",
     "react": "19.3.1",

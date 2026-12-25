@@ -110,3 +110,4 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 - [0077](0077-privacy-notice-terms-and-uk-gdpr.md) Privacy notice, terms of use and UK GDPR before launch: no cookie banner, contact alias, ICO fee, processor agreements (adds to 0055)
 - [0078](0078-filters-keep-their-place-and-pick-several.md) Filters keep the page in place, pick several Sources or publishers, show only choices with items, and a group Category lists its sub-Categories
 - [0079](0079-numbered-pages-in-the-url-and-show-more.md) Numbered pages in the URL, about 25 rows a page, offset paging in the API, and one Read more and Show all toggle (supersedes part of 0074)
+- [0080](0080-plain-header-search-toasts-and-legal-pages.md) A plain header search field, toasts, no public Admin hints, ICO-ordered privacy notice with PRIVACY_CONTACT_EMAIL, rewritten terms, the NVD notice once on /about (supersedes the ⌘K palette and part of 0077)

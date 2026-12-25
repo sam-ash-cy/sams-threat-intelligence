@@ -10,7 +10,7 @@ keepDomForThisFile();
 test("About gives the method, who runs the site, the NVD notice and a link to the status page", async () => {
   const app = renderAppAt("/about", { "/api/sources": sourcesWire() });
   expect(await app.findByRole("heading", { name: "How matching works" })).toBeTruthy();
-  expect(app.getByRole("heading", { name: "NVD notice" })).toBeTruthy();
+  expect(app.getAllByText(/not endorsed or certified by the NVD/)).toHaveLength(1);
   expect(app.getByText(/not affiliated with, endorsed by or sponsored by/)).toBeTruthy();
   const main = within(app.getByRole("main"));
   expect(main.getByRole("link", { name: "data sources and status" }).getAttribute("href")).toBe(

@@ -24,6 +24,7 @@ import { DownloadIcon, HeroArt, StarIcon } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { usePageNumber } from "../ui/pagination.tsx";
+import { showToast } from "../ui/toast.tsx";
 
 const route = getRouteApi("/fix-first");
 
@@ -79,6 +80,9 @@ export function FixFirstPage() {
       top.set("limit", String(FIX_FIRST_MAX_LIMIT));
       const all = await readApi("/api/fix-first", fixFirstResponseSchema, top);
       downloadText("fix-this-first.csv", fixFirstToCsv(all.items));
+      showToast("Downloaded fix-this-first.csv.");
+    } catch {
+      showToast("Could not make the CSV. Try again.", "error");
     } finally {
       setExporting(false);
     }

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { SiteLogo } from "./icons.tsx";
 import { NavigationDrawer } from "./navigation-drawer.tsx";
-import { SearchPalette } from "./search-palette.tsx";
+import { SiteSearchForm } from "./site-search-form.tsx";
 
 // The current page is white on a raised tile, not marked by colour alone.
 const barLink =
@@ -49,7 +49,7 @@ function NavLinks({ className, onNavigate }: { className: string; onNavigate?: (
 
 /**
  * The sticky 64 px navy bar: name, navigation, search. Under 1024 px the
- * navigation moves into the menu drawer.
+ * navigation moves into the menu drawer, and under 768 px the search field too.
  */
 export function SiteHeader() {
   return (
@@ -66,7 +66,9 @@ export function SiteHeader() {
           <NavLinks className={barLink} />
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <SearchPalette />
+          <div className="hidden w-60 md:block xl:w-72">
+            <SiteSearchForm inHeader />
+          </div>
           <NavigationDrawer
             links={(close) => <NavLinks className={drawerLink} onNavigate={close} />}
           />
