@@ -211,6 +211,8 @@ export const categoryEntrySchema = z.strictObject({
   active: z.boolean().optional(),
   featured: z.boolean().default(false),
   section: z.boolean().default(false),
+  /** A section's place among the sections; left out, its place in the file. */
+  position: z.number().int().min(0).max(10_000).optional(),
   /** The closed Advisory filter; unknown fields are refused. */
   filter: advisoryFilterSchema.optional(),
   links: z

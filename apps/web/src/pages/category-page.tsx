@@ -1,28 +1,34 @@
 import type { CategoryPageResponse } from "@sti/core";
-import { getRouteApi } from "@tanstack/react-router";
-import { useCategory } from "../api/api-queries.ts";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { useAdvisoryList, useCategory } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
+import { followAll, unfollow, useFollowed } from "../following/following-store.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
-import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
+import { Button } from "../ui/button.tsx";
+import { Card, cardClass } from "../ui/card.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
-import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
+import { HeroArt, PlusIcon } from "../ui/icons.tsx";
+import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { CategoryIcon } from "./category-icon.tsx";
-import { describeCategoryFill, isOnlyAGroup } from "./describe-category-fill.ts";
+import {
+  CATEGORY_KIND_LABELS,
+  describeCategoryFill,
+  isOnlyAGroup,
+} from "./describe-category-fill.ts";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/categories/$slug");
 
 /**
  * `/categories/:slug`: what the Category is and how it is filled, then by kind:
- * a products Category shows its Products as chips (one click
+ * a products Category shows its Products as toggle buttons (one click
  * filters the list to it) and everything for those Products; an
  * advisory-filter Category lists the Advisories its filter passes. A Category
  * with feeds of its own shows their news. Links, child and related
@@ -47,67 +53,175 @@ export function CategoryPage() {
   );
 }
 
-function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
+/** A Category that lists Advisories counts them in its hero; a group or directory does not. */
+function CategoryHero({ category: c }: { category: CategoryPageResponse }) {
+  const counted = !isOnlyAGroup(c) && (c.kind !== "directory" || c.products.length > 0);
+  return counted ? <CountedHero category={c} /> : <CategoryHeroWith category={c} stats={[]} />;
+}
+
+function CountedHero({ category: c }: { category: CategoryPageResponse }) {
+  const count = (filter: Record<string, string>) =>
+    new URLSearchParams({ category: c.slug, limit: "1", ...filter });
+  // The list's total and severity counts are the Category's own counts.
+  const all = useAdvisoryList(count({})).data?.pages[0];
+  const exploited = useAdvisoryList(count({ exploited: "true" })).data?.pages[0];
+  const shown = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString("en"));
+  const here = { to: "/categories/$slug", params: { slug: c.slug } } as const;
+  return (
+    <CategoryHeroWith
+      category={c}
+      stats={[
+        ...(c.kind === "advisory-filter"
+          ? []
+          : [{ label: "Products", value: c.products.length.toLocaleString("en") }]),
+        { label: "Advisories", value: shown(all?.total) },
+        {
+          label: "Exploited",
+          value: shown(exploited?.total),
+          detail: "in CISA KEV",
+          tone: "red",
+          link: { ...here, search: { tab: "advisories", exploited: true } },
+        },
+        {
+          label: "Critical",
+          value: shown(all?.bySeverity.critical),
+          tone: "red",
+          link: { ...here, search: { tab: "advisories", severity: "critical" } },
+        },
+      ]}
+    />
+  );
+}
+
+function CategoryHeroWith({
+  category: c,
+  stats,
+}: {
+  category: CategoryPageResponse;
+  stats: readonly HeroStat[];
+}) {
   const [parent] = c.parents;
+  return (
+    <PageHero
+      crumbs={[
+        { label: "Categories", link: { to: "/categories" } },
+        parent !== undefined && {
+          label: parent.name,
+          link: { to: "/categories/$slug", params: { slug: parent.slug } },
+        },
+        { label: c.name },
+      ]}
+      eyebrow={`Category · ${CATEGORY_KIND_LABELS[c.kind]}`}
+      title={c.name}
+      description={
+        <div className="space-y-2">
+          {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them. */}
+          {c.description !== null && <p>{c.description}</p>}
+          <p className="text-body">{describeCategoryFill(c)}</p>
+        </div>
+      }
+      actions={
+        c.kind === "products" && c.products.length > 0 ? <FollowAllButton category={c} /> : null
+      }
+      stats={stats}
+      art={<HeroArt glyph="grid" />}
+    />
+  );
+}
+
+/** Follows every Product in the Category at once, or unfollows them when all are followed. */
+function FollowAllButton({ category: c }: { category: CategoryPageResponse }) {
+  const followed = useFollowed().products;
+  const [problem, setProblem] = useState<string | null>(null);
+  const slugs = c.products.map((p) => p.slug);
+  const missing = slugs.filter((s) => !followed.includes(s));
+  const toggle = () => {
+    try {
+      if (missing.length === 0) for (const s of slugs) unfollow("products", s);
+      else followAll("products", missing);
+      setProblem(null);
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : "Could not save your Following list.");
+    }
+  };
+  return (
+    <span className="inline-flex flex-col gap-1">
+      <Button variant="on-dark" size="large" pressed={missing.length === 0} onClick={toggle}>
+        <PlusIcon />
+        {missing.length === 0
+          ? `Following all ${slugs.length}`
+          : `Follow all ${slugs.length.toLocaleString("en")}`}
+      </Button>
+      {problem && (
+        <span role="status" className="text-dense text-on-navy">
+          {problem}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
   const links = c.links.length > 0 && (
     <PageSection title="Official links">
-      <ul className="space-y-1">
-        {c.links.map((link) => (
-          <li key={link.url}>
-            <ExternalLink href={link.url}>{link.label}</ExternalLink>
-          </li>
-        ))}
-      </ul>
+      <Card>
+        <ul className="space-y-1">
+          {c.links.map((link) => (
+            <li key={link.url}>
+              <ExternalLink href={link.url}>{link.label}</ExternalLink>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </PageSection>
   );
   return (
-    <div className="space-y-4">
-      <Breadcrumbs
-        items={[
-          { label: "Categories", link: { to: "/categories" } },
-          parent !== undefined && {
-            label: parent.name,
-            link: { to: "/categories/$slug", params: { slug: parent.slug } },
-          },
-          { label: c.name },
-        ]}
-      />
-      <PageHeader
-        title={
-          <span className="flex items-center gap-2">
-            <CategoryIcon name={c.icon} size={22} />
-            {c.name}
-          </span>
-        }
-      >
-        {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them. */}
-        {c.description !== null && <p className="max-w-prose">{c.description}</p>}
-        <p className="text-text-secondary">{describeCategoryFill(c)}</p>
-      </PageHeader>
-      {/* A directory is its text and links first; its related Products follow. */}
-      {c.kind === "directory" && links}
-      {!isOnlyAGroup(c) && <CategoryMainList category={c} />}
-      {/* A products Category's Bulletins tab already holds its feeds' news. */}
-      {c.kind !== "products" && c.feeds.length > 0 && (
-        <PageSection title="News">
-          <BulletinList
-            params={new URLSearchParams({ category: c.slug })}
-            empty={`No news in ${c.name} yet.`}
-          />
-        </PageSection>
-      )}
-      {c.kind !== "directory" && links}
-      {c.children.length > 0 && (
-        <PageSection title="In this Category">
-          <CategoryLinks label="In this Category" categories={c.children} />
-        </PageSection>
-      )}
-      {c.related.length > 0 && (
-        <PageSection title="Related">
-          <CategoryLinks label="Related" categories={c.related} />
-        </PageSection>
-      )}
-    </div>
+    <>
+      <CategoryHero category={c} />
+      <div className="space-y-6">
+        {/* A directory is its text and links first; its related Products follow. */}
+        {c.kind === "directory" && links}
+        {c.children.length > 0 && (
+          <PageSection title={`In ${c.name}`}>
+            <ul
+              aria-label={`In ${c.name}`}
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {c.children.map((child) => (
+                <li key={child.slug}>
+                  <Link
+                    to="/categories/$slug"
+                    params={{ slug: child.slug }}
+                    className={`${cardClass("interactive")} flex h-full flex-col gap-1`}
+                  >
+                    <span className="font-semibold text-accent">{child.name}</span>
+                    <span className="text-dense text-text-secondary">
+                      {CATEGORY_KIND_LABELS[child.kind]}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </PageSection>
+        )}
+        {!isOnlyAGroup(c) && <CategoryMainList category={c} />}
+        {/* A products Category's News tab already holds its feeds' news. */}
+        {c.kind !== "products" && c.feeds.length > 0 && (
+          <PageSection title="News">
+            <BulletinList
+              params={new URLSearchParams({ category: c.slug })}
+              empty={`No news in ${c.name} yet.`}
+            />
+          </PageSection>
+        )}
+        {c.kind !== "directory" && links}
+        {c.related.length > 0 && (
+          <PageSection title="Related">
+            <CategoryLinks label="Related" categories={c.related} />
+          </PageSection>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -154,7 +268,7 @@ function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
   );
 }
 
-/** A products Category's Products as chips, then their Advisories, Fix this first and Bulletins in tabs. */
+/** A products Category's Products as toggle buttons, then their Advisories, Fix this first and Bulletins in tabs. */
 function ProductsOfCategory({
   slug,
   name,
@@ -178,14 +292,15 @@ function ProductsOfCategory({
           const selected = filters.product === p.slug;
           return (
             <li key={p.slug}>
-              <Chip
+              <Button
+                size="small"
                 pressed={selected}
                 onClick={() =>
                   navigate({ search: { tab, ...filters, product: selected ? undefined : p.slug } })
                 }
               >
                 {p.name}
-              </Chip>
+              </Button>
             </li>
           );
         })}

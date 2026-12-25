@@ -240,6 +240,10 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
         description: `The latest security advisories for ${name.data} packages, newest first.`,
         path: `/ecosystems/${encodeURIComponent(name.data)}`,
         noindex: false,
+        feed: {
+          title: `Advisories for ${name.data} packages`,
+          path: feedPaths.ecosystem(name.data),
+        },
       };
     }
     default:

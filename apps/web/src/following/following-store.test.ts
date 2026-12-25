@@ -5,6 +5,7 @@ import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import {
   exportFollowing,
   follow,
+  followAll,
   importFollowing,
   unfollow,
   useFollowed,
@@ -24,6 +25,15 @@ describe("the Following store", () => {
     expect(result.current).toEqual(["php", "wordpress"]);
     act(() => unfollow("products", "php"));
     expect(result.current).toEqual(["wordpress"]);
+  });
+
+  test("follows many in one save, without repeats", () => {
+    const { result } = renderHook(() => useFollowed().products);
+    act(() => followAll("products", ["php", "nginx", "wordpress"]));
+    expect(result.current).toEqual(["nginx", "php", "wordpress"]);
+    act(() => {
+      for (const slug of ["nginx", "php", "wordpress"]) unfollow("products", slug);
+    });
   });
 
   test("exports a file that imports back", () => {

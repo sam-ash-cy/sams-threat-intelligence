@@ -66,6 +66,8 @@ export const advisoryListQuerySchema = z.object({
    * advisory-filter Category.
    */
   ecosystem: osvEcosystemNameSchema.optional(),
+  /** With `ecosystem`: only Advisories naming this package of it, by its exact name. */
+  package: z.string().trim().min(1).max(300).optional(),
   /** Published on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */
   publishedFrom: dateOrDateTime(false).optional(),
   /** Published on or before this date (`2026-12-01` includes that whole UTC day) or ISO date-time. */

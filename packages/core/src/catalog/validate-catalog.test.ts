@@ -49,6 +49,7 @@ describe("parseCatalog: valid files", () => {
         active: null,
         featured: false,
         section: false,
+        position: 0,
         filter: null,
         links: [],
         feeds: [],
@@ -362,6 +363,31 @@ describe("parseCatalog: the Category tree and kinds", () => {
     expect(problems({ categories: [under("A", "B"), under("B", "A")] })).toEqual([
       'categories[0] "A": parents form a cycle: a > b > a',
     ]);
+  });
+
+  test("sections keep their place in the file, or the position they name", () => {
+    const catalog = parseCatalog({
+      categories: [
+        { name: "Zeta", section: true },
+        { name: "Leaf" },
+        { name: "Alpha", section: true },
+        { name: "Moved", section: true, position: 7 },
+      ],
+    });
+    expect(catalog.categories.map((c) => [c.name, c.position])).toEqual([
+      ["Zeta", 0],
+      ["Leaf", 0],
+      ["Alpha", 1],
+      ["Moved", 7],
+    ]);
+    expect(
+      problems({
+        categories: [
+          { name: "S", section: true },
+          { name: "A", position: 1 },
+        ],
+      }),
+    ).toEqual(['categories[1] "A" > position: only a section has a position']);
   });
 
   test("a section has no parent", () => {

@@ -109,6 +109,7 @@ async function readCatalogRows(db: Database): Promise<Catalog> {
         active: c.active,
         featured: c.featured,
         section: c.section,
+        position: c.position,
         filter: c.filter,
         links: c.links,
         feeds: (feedsOf.get(c.id) ?? []).map((f) => ({

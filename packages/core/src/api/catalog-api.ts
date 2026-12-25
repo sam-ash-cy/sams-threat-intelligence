@@ -37,6 +37,7 @@ const categoryIconSchema = z.enum(CATEGORY_ICONS).nullable();
  * Inactive Categories are left out everywhere, also as parents,
  * children and related Categories.
  */
+/** Sections in their file order, then the rest; each by name within its place. */
 export const categoryListResponseSchema = z.object({
   items: z.array(
     categoryLinkSchema.extend({
@@ -217,9 +218,28 @@ export type ProductFixesResponse = z.output<typeof productFixesResponseSchema>;
 export const productListQuerySchema = z.object({ slug: commaList(slugSchema, 200).optional() });
 export type ProductListQuery = z.output<typeof productListQuerySchema>;
 
-/** The Products found, by name, each with its Vendor's name. A slug not in the Catalog is left out. */
+/**
+ * Advisories counted by severity, and how many are Exploited (in CISA KEV): exact and
+ * name Matches only, as Fix this first ranks them. An Advisory counts once.
+ */
+export const advisoryCountsSchema = z.object({
+  bySeverity: z.record(z.enum(SEVERITIES), z.number().int()),
+  exploited: z.number().int(),
+});
+export type AdvisoryCounts = z.output<typeof advisoryCountsSchema>;
+
+/**
+ * The Products found, by name, each with its Vendor's name, its first Category by name
+ * and its Advisories counted. A slug not in the Catalog is left out.
+ */
 export const productListResponseSchema = z.object({
-  items: z.array(productLinkSchema.extend({ vendor: z.string().nullable() })),
+  items: z.array(
+    productLinkSchema.extend({
+      vendor: z.string().nullable(),
+      category: categoryLinkSchema.nullable(),
+      advisories: advisoryCountsSchema,
+    }),
+  ),
 });
 export type ProductListResponse = z.output<typeof productListResponseSchema>;
 
@@ -232,7 +252,13 @@ export type VendorListQuery = z.output<typeof vendorListQuerySchema>;
  * every Product it has now. A slug not in the Catalog is left out.
  */
 export const vendorListResponseSchema = z.object({
-  items: z.array(vendorLinkSchema.extend({ productSlugs: z.array(z.string()) })),
+  items: z.array(
+    vendorLinkSchema.extend({
+      productSlugs: z.array(z.string()),
+      /** Its Products' Advisories together, each counted once. */
+      advisories: advisoryCountsSchema,
+    }),
+  ),
 });
 export type VendorListResponse = z.output<typeof vendorListResponseSchema>;
 

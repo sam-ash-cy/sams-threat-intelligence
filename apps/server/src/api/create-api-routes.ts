@@ -12,7 +12,9 @@ import {
   categoryPageResponseSchema,
   createProductFeedSource,
   type EcosystemListResponse,
+  type EcosystemPackagesResponse,
   ecosystemListResponseSchema,
+  ecosystemPackagesResponseSchema,
   encodePageCursor,
   endoflifeDateSource,
   FIX_FIRST_MAX_LIMIT,
@@ -20,6 +22,7 @@ import {
   fixFirstQuerySchema,
   fixFirstResponseSchema,
   isSourceBehind,
+  osvEcosystemNameSchema,
   productFixesQuerySchema,
   productFixesResponseSchema,
   productListQuerySchema,
@@ -49,6 +52,7 @@ import {
   attributionResponse,
   countAdvisories,
   type Database,
+  hasEcosystemAdvisories,
   readAdvisoryList,
   readAdvisoryPage,
   readAdvisorySourceRecords,
@@ -56,6 +60,7 @@ import {
   readCategoryList,
   readCategoryPage,
   readEcosystemList,
+  readEcosystemPackages,
   readFixFirstList,
   readProductFixes,
   readProductList,
@@ -218,6 +223,17 @@ export function createApiRoutes(
       ),
     ),
   );
+
+  const sharePackages = shareRecentResults<EcosystemPackagesResponse>(10 * 60_000, 50);
+  api.get("/ecosystems/:name/packages", async (c) => {
+    const name = readParam(c, "name", osvEcosystemNameSchema);
+    if (!(await hasEcosystemAdvisories(db, name))) return notFound(c);
+    return c.json(
+      ecosystemPackagesResponseSchema.encode(
+        await sharePackages(name, () => readEcosystemPackages(db, name)),
+      ),
+    );
+  });
 
   api.get("/categories/:slug", async (c) => {
     const page = await readCategoryPage(db, readParam(c, "slug", slugSchema));

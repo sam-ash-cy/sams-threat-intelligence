@@ -102,6 +102,12 @@ export function follow(kind: FollowKind, slug: string) {
   writeFollowed({ ...followed, [kind]: [...followed[kind], slug] });
 }
 
+/** Follows many in one save, so a cap stops all of them or none. */
+export function followAll(kind: FollowKind, slugs: readonly string[]) {
+  const followed = readFollowed();
+  writeFollowed({ ...followed, [kind]: [...followed[kind], ...slugs] });
+}
+
 export function unfollow(kind: FollowKind, slug: string) {
   const followed = readFollowed();
   writeFollowed({ ...followed, [kind]: followed[kind].filter((s) => s !== slug) });

@@ -134,6 +134,8 @@ export interface Category {
   readonly featured: boolean;
   /** A top-level section of the navigation. A section has no parent. */
   readonly section: boolean;
+  /** A section's place among the sections, first 0; 0 for any other Category. */
+  readonly position: number;
   /** The saved Advisory filter, `advisory-filter` kind only. Its schema is closed. */
   readonly filter: AdvisoryFilter | null;
   readonly links: readonly CategoryLink[];

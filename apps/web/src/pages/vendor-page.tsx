@@ -1,28 +1,35 @@
 import type { VendorPageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useVendor } from "../api/api-queries.ts";
+import {
+  MAX_PRODUCTS_PER_REQUEST,
+  useProductList,
+  useVendor,
+  useVendorList,
+} from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
-import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
-import { Card } from "../ui/card.tsx";
-import { Chip } from "../ui/chip.tsx";
-import { ExternalLink } from "../ui/external-link.tsx";
-import { FeedLink } from "../ui/feed-link.tsx";
+import { buttonClass } from "../ui/button.tsx";
+import { cardClass } from "../ui/card.tsx";
+import { isWebUrl } from "../ui/external-link.tsx";
+import { HeroFeedLink } from "../ui/feed-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
+import { ExternalIcon, FlameIcon, HeroArt } from "../ui/icons.tsx";
+import { PageHero } from "../ui/page-hero.tsx";
+import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { SeverityCounts, totalOf } from "../ui/severity-counts.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/vendors/$slug");
 
 /**
- * `/vendors/:slug`: a Vendor's text, links and Products, then tabs for those
- * Products' Advisories, Fix this first, Bulletins and Coverage.
+ * `/vendors/:slug`: the hero with its links and counts, its Products as tiles, then
+ * tabs for those Products' Advisories, Fix this first, Bulletins and Coverage.
  */
 export function VendorPage() {
   const { slug } = route.useParams();
@@ -41,84 +48,167 @@ export function VendorPage() {
   );
 }
 
+function VendorHero({ vendor: v }: { vendor: VendorPageResponse }) {
+  // The Vendors list counts each Advisory once over its Products; it has this one too.
+  const counts = useVendorList([v.slug]).data?.items[0]?.advisories;
+  const total = counts && totalOf(counts.bySeverity);
+  const shown = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString("en"));
+  const advisories = { to: "/vendors/$slug", params: { slug: v.slug } } as const;
+  return (
+    <PageHero
+      crumbs={[{ label: "Vendors", link: { to: "/vendors" } }, { label: v.name }]}
+      eyebrow="Vendor"
+      title={v.name}
+      description={v.description ?? undefined}
+      actions={
+        <>
+          <FollowButton kind="vendors" slug={v.slug} name={v.name} />
+          {counts !== undefined && counts.exploited > 0 && (
+            <Link
+              {...advisories}
+              search={{ tab: "advisories", exploited: true }}
+              className={buttonClass("red", "large")}
+            >
+              <FlameIcon />
+              {counts.exploited.toLocaleString("en")} exploited
+            </Link>
+          )}
+          {v.securityUrl && isWebUrl(v.securityUrl) && (
+            <HeroExternalLink href={v.securityUrl}>Security page</HeroExternalLink>
+          )}
+          {v.website && isWebUrl(v.website) && (
+            <HeroExternalLink href={v.website}>Website</HeroExternalLink>
+          )}
+          <HeroFeedLink href={`/feeds/vendors/${v.slug}.atom`} what={`${v.name} advisories`} />
+        </>
+      }
+      stats={[
+        { label: "Products", value: v.products.length.toLocaleString("en") },
+        {
+          label: "Advisories",
+          value: shown(total),
+          link: { ...advisories, search: { tab: "advisories" } },
+        },
+        {
+          label: "Exploited",
+          value: shown(counts?.exploited),
+          detail: "in CISA KEV",
+          tone: "red",
+          link: { ...advisories, search: { tab: "advisories", exploited: true } },
+        },
+        {
+          label: "Critical",
+          value: shown(counts?.bySeverity.critical),
+          tone: "red",
+          link: { ...advisories, search: { tab: "advisories", severity: "critical" } },
+        },
+      ]}
+      art={<HeroArt glyph="building" />}
+    />
+  );
+}
+
+/** A link out of the site as a key action in the navy hero. */
+function HeroExternalLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={buttonClass("on-dark", "large")}
+    >
+      {children}
+      <ExternalIcon />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
+}
+
+/** The Vendor's Products as tiles, each with its Advisories by severity. */
+function ProductTiles({ vendor: v }: { vendor: VendorPageResponse }) {
+  const slugs = v.products.slice(0, MAX_PRODUCTS_PER_REQUEST).map((p) => p.slug);
+  const counts = new Map(
+    (useProductList(slugs).data?.items ?? []).map((p) => [p.slug, p.advisories] as const),
+  );
+  return (
+    <PageSection title={`Products (${v.products.length.toLocaleString("en")})`}>
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {v.products.map((p) => {
+          const advisories = counts.get(p.slug);
+          return (
+            <li key={p.slug}>
+              <Link
+                to="/products/$slug"
+                params={{ slug: p.slug }}
+                className={`${cardClass("interactive")} h-full space-y-2 p-4!`}
+              >
+                <span className="block font-semibold text-accent">{p.name}</span>
+                {advisories !== undefined && (
+                  <SeverityCounts
+                    bySeverity={advisories.bySeverity}
+                    label={`Advisories of ${p.name} by severity`}
+                  />
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </PageSection>
+  );
+}
+
 function VendorDetails({ vendor: v }: { vendor: VendorPageResponse }) {
   const { tab = "advisories", ...filters } = route.useSearch();
   const navigate = route.useNavigate();
   return (
-    <div className="space-y-4">
-      <Breadcrumbs items={[{ label: "Latest", link: { to: "/" } }, { label: v.name }]} />
-      <PageHeader
-        title={v.name}
-        eyebrow={<span className="text-text-secondary text-dense">Vendor</span>}
-        actions={
-          <>
-            <FeedLink href={`/feeds/vendors/${v.slug}.atom`} what={`${v.name} advisories`} />
-            <FollowButton kind="vendors" slug={v.slug} name={v.name} />
-          </>
-        }
-      >
-        {v.description && <p className="text-text-secondary">{v.description}</p>}
-        {(v.website || v.securityUrl) && (
-          <p className="flex flex-wrap gap-4">
-            {v.website && <ExternalLink href={v.website}>Website</ExternalLink>}
-            {v.securityUrl && <ExternalLink href={v.securityUrl}>Security page</ExternalLink>}
-          </p>
-        )}
-      </PageHeader>
-      <Card variant="compact" as="section" aria-label="Products">
+    <>
+      <VendorHero vendor={v} />
+      <div className="space-y-6">
         {v.products.length === 0 ? (
-          <p className="text-text-secondary">No Products of {v.name} are in the Catalog yet.</p>
+          <EmptyState>
+            No Products of {v.name} are in the Catalog yet, so it has no Advisories or Bulletins.
+          </EmptyState>
         ) : (
-          <ul className="flex flex-wrap gap-2">
-            {v.products.map((p) => (
-              <li key={p.slug}>
-                <Chip>
-                  <Link to="/products/$slug" params={{ slug: p.slug }}>
-                    {p.name}
-                  </Link>
-                </Chip>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ProductTiles vendor={v} />
+            <PageTabs
+              tabs={[
+                { id: "advisories", label: "Advisories" },
+                { id: "fix-first", label: "Fix this first" },
+                { id: "bulletins", label: "Bulletins" },
+                { id: "coverage", label: "Coverage" },
+              ]}
+              current={tab}
+            />
+            {tab === "advisories" && (
+              <FilteredAdvisoryList
+                filters={filters}
+                onChange={(next) => navigate({ search: { ...next, tab } })}
+                params={advisoryListParams(
+                  { ...filters, product: undefined },
+                  { vendors: [v.slug] },
+                )}
+                empty={`No Advisories for ${v.name}'s Products match these filters.`}
+              />
+            )}
+            {tab === "fix-first" && (
+              <FixFirstList
+                params={new URLSearchParams({ vendor: v.slug })}
+                empty={`No Advisories for ${v.name}'s Products yet.`}
+              />
+            )}
+            {tab === "bulletins" && (
+              <BulletinList
+                params={new URLSearchParams({ vendor: v.slug })}
+                empty={`No Bulletins from ${v.name}'s Products yet.`}
+              />
+            )}
+            {tab === "coverage" && <CoverageTab vendor={v} />}
+          </>
         )}
-      </Card>
-      {v.products.length === 0 ? (
-        <EmptyState>No Advisories or Bulletins until {v.name} has Products.</EmptyState>
-      ) : (
-        <>
-          <PageTabs
-            tabs={[
-              { id: "advisories", label: "Advisories" },
-              { id: "fix-first", label: "Fix this first" },
-              { id: "bulletins", label: "Bulletins" },
-              { id: "coverage", label: "Coverage" },
-            ]}
-            current={tab}
-          />
-          {tab === "advisories" && (
-            <FilteredAdvisoryList
-              filters={filters}
-              onChange={(next) => navigate({ search: { ...next, tab } })}
-              params={advisoryListParams({ ...filters, product: undefined }, { vendors: [v.slug] })}
-              empty={`No Advisories for ${v.name}'s Products match these filters.`}
-            />
-          )}
-          {tab === "fix-first" && (
-            <FixFirstList
-              params={new URLSearchParams({ vendor: v.slug })}
-              empty={`No Advisories for ${v.name}'s Products yet.`}
-            />
-          )}
-          {tab === "bulletins" && (
-            <BulletinList
-              params={new URLSearchParams({ vendor: v.slug })}
-              empty={`No Bulletins from ${v.name}'s Products yet.`}
-            />
-          )}
-          {tab === "coverage" && <CoverageTab vendor={v} />}
-        </>
-      )}
-    </div>
+      </div>
+    </>
   );
 }
 

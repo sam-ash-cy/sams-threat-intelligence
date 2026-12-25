@@ -42,6 +42,33 @@ const api = {
   "/api/bulletins": { items: [], nextCursor: null },
   "/api/sources": sourcesWire(),
   "/api/categories": { items: [] },
+  "/api/vendors": {
+    items: [
+      {
+        slug: "microsoft",
+        name: "Microsoft",
+        productSlugs: ["edge", "windows"],
+        advisories: {
+          bySeverity: { critical: 4, high: 1, medium: 0, low: 0, unscored: 0 },
+          exploited: 2,
+        },
+      },
+    ],
+  },
+  "/api/products": {
+    items: [
+      {
+        slug: "windows",
+        name: "Windows",
+        vendor: "Microsoft",
+        category: null,
+        advisories: {
+          bySeverity: { critical: 4, high: 0, medium: 0, low: 0, unscored: 0 },
+          exploited: 2,
+        },
+      },
+    ],
+  },
 };
 
 describe("the Vendor page", () => {
@@ -52,9 +79,18 @@ describe("the Vendor page", () => {
     expect(app.getByRole("link", { name: /Security page/ }).getAttribute("href")).toBe(
       "https://msrc.microsoft.com",
     );
-    expect(app.getByRole("link", { name: "Windows" }).getAttribute("href")).toBe(
+    expect(app.getByRole("link", { name: /Website/ }).getAttribute("href")).toBe(
+      "https://www.microsoft.com",
+    );
+    expect(app.getByRole("link", { name: /^Windows/ }).getAttribute("href")).toBe(
       "/products/windows",
     );
+    expect(
+      await app.findByRole("list", { name: "Advisories of Windows by severity" }),
+    ).toBeTruthy();
+    const exploited = await app.findByRole("link", { name: /2 exploited/ });
+    expect(exploited.getAttribute("href")).toBe("/vendors/microsoft?tab=advisories&exploited=true");
+    expect(app.requests).toContain("/api/products?slug=edge,windows");
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/advisories?vendor=microsoft");
   });

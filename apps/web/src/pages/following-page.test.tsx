@@ -13,15 +13,37 @@ import { renderAppAt } from "../test/render-app-at.tsx";
 
 keepDomForThisFile();
 
+const noAdvisories = {
+  bySeverity: { critical: 0, high: 0, medium: 0, low: 0, unscored: 0 },
+  exploited: 0,
+};
+
 const api = {
   "/api/advisories": advisoryListWire([anAdvisorySummary()]),
   "/api/bulletins": { items: [], nextCursor: null },
   "/api/fix-first": fixFirstWire(),
   "/api/sources": sourcesWire(),
   "/api/categories": { items: [] },
-  "/api/products": { items: [{ slug: "php", name: "PHP", vendor: "The PHP Group" }] },
+  "/api/products": {
+    items: [
+      {
+        slug: "php",
+        name: "PHP",
+        vendor: "The PHP Group",
+        category: null,
+        advisories: noAdvisories,
+      },
+    ],
+  },
   "/api/vendors": {
-    items: [{ slug: "microsoft", name: "Microsoft", productSlugs: ["edge", "windows"] }],
+    items: [
+      {
+        slug: "microsoft",
+        name: "Microsoft",
+        productSlugs: ["edge", "windows"],
+        advisories: noAdvisories,
+      },
+    ],
   },
 };
 

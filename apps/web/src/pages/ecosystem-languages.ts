@@ -1,0 +1,42 @@
+/**
+ * What a package ecosystem holds, for the Ecosystems table and an ecosystem's eyebrow:
+ * a language for a language registry, else the kind of thing. OSV's own spellings;
+ * one not here shows no language.
+ */
+export const ECOSYSTEM_LANGUAGES: Readonly<Record<string, string>> = {
+  AlmaLinux: "Linux distribution",
+  Alpine: "Linux distribution",
+  Android: "Android",
+  Bioconductor: "R",
+  Bitnami: "Container images",
+  Chainguard: "Container images",
+  ConanCenter: "C and C++",
+  CRAN: "R",
+  "crates.io": "Rust",
+  Debian: "Linux distribution",
+  GHC: "Haskell",
+  "GitHub Actions": "CI workflows",
+  Go: "Go",
+  Hackage: "Haskell",
+  Hex: "Erlang and Elixir",
+  Linux: "Linux kernel",
+  Mageia: "Linux distribution",
+  Maven: "Java and Kotlin",
+  MinimOS: "Container images",
+  npm: "JavaScript",
+  NuGet: ".NET",
+  openEuler: "Linux distribution",
+  openSUSE: "Linux distribution",
+  "OSS-Fuzz": "Open source projects",
+  Packagist: "PHP",
+  "Photon OS": "Linux distribution",
+  Pub: "Dart",
+  PyPI: "Python",
+  "Red Hat": "Linux distribution",
+  "Rocky Linux": "Linux distribution",
+  RubyGems: "Ruby",
+  SUSE: "Linux distribution",
+  SwiftURL: "Swift",
+  Ubuntu: "Linux distribution",
+  Wolfi: "Container images",
+};
