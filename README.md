@@ -240,6 +240,11 @@ packages/
       advisory.ts                     Advisory, Alias (CVE/GHSA ids), Severity, Match, Bulletin
       source.ts                       Source Routes, Source Records, Coverage
       slug.ts                         turns a name into a URL-safe slug
+    src/matching/match-advisory-to-products.ts  matches an Advisory to the Catalog's Products by Identifier, in three tiers
+    src/matching/cpe-prefix-covers.ts  whether a Catalog CPE prefix covers a CPE, version-agnostic
+    src/matching/wordpress-slugs-from-references.ts  WordPress plugin and theme slugs named by a CVE record's reference links
+    src/merge/group-drafts-by-alias.ts  groups Advisory drafts that share an Alias, transitively: each group is one Advisory
+    src/merge/merge-advisory-drafts.ts  merges each group of drafts into one Advisory, the same whatever the order
     src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
     src/merge/describe-stated-versions.ts  one Source's stored versions in words: affected ranges and the versions it says fix them (ADR-0045)
     src/site/page-titles.ts           the site name and the fixed pages' titles, shared by the server's <head> and the browser tab (ADR-0068)
@@ -309,6 +314,7 @@ packages/
       adapters/mitre-attack/mitre-attack-source.ts  MITRE ATT&CK Enterprise's STIX bundle: groups, software, campaigns, techniques and their relations, streamed weekly (ADR-0052)
       adapters/mitre-attack/read-json-array-items.ts  reads the items of one array in a large JSON document (a STIX bundle's `objects`), in flat memory
       adapters/misp-galaxy/misp-galaxy-source.ts  the MISP galaxy's threat-actor and tool clusters, with the ATT&CK IDs they cite, weekly (ADR-0052)
+      adapters/fetch-listed-document.ts    fetches one document a provider lists (CSAF, MSRC); a missing, huge or non-JSON one is a skip, not a failure
       adapters/pick-changed-batch.ts       picks the documents changed since the cursor, oldest first, a batch per Sync
       adapters/csaf/csaf-source.ts         generic CSAF 2.0 adapter over a ROLIE feed; Siemens and CISA ICS providers (ADR-0046)
       adapters/csaf/read-csaf-document.ts  validates a CSAF document; one payload per CVE with its affected products
