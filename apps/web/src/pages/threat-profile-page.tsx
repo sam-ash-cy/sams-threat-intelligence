@@ -122,7 +122,7 @@ function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageRespon
                         </div>
                         <div className="text-dense text-text-secondary">
                           {r.claim === "assessed"
-                            ? `Assessed by the Admin: ${r.reason ?? ""}`
+                            ? `Our assessment: ${r.reason ?? ""}`
                             : `Reported by ${sourceName(r.sourceId)}`}
                         </div>
                       </li>

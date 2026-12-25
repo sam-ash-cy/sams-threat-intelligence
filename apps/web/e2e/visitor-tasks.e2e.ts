@@ -36,6 +36,30 @@ test("find a CVE: typing its ID in the home search opens the Advisory", async ({
   await expect(page).toHaveTitle(/^CVE-2026-00001.* \| Threat Intel$/);
 });
 
+test("search boxes: typed text shows, Enter opens /search, which shows and reruns the query", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about");
+  const header = page.getByRole("banner").getByRole("searchbox", { name: "Search" });
+  await header.fill("php");
+  await header.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=php$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const box = page.getByRole("main").getByRole("searchbox", { name: "Search everything" });
+  await expect(box).toHaveValue("php");
+  // The text must be visible: not the hero's white on the field's white.
+  const colours = await box.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return [s.color, s.backgroundColor];
+  });
+  expect(colours[0]).not.toBe(colours[1]);
+  await box.fill("openssl");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=openssl$/);
+  await expect(box).toHaveValue("openssl");
+});
+
 test("is my product affected by anything exploited: Products, filter, product page", async ({
   page,
 }) => {

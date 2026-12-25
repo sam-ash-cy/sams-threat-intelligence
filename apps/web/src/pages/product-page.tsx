@@ -110,7 +110,7 @@ function ProductHero({ product: p }: { product: ProductPageResponse }) {
           "Product"
         ) : (
           <>
-            Product ·{" "}
+            <span>Product</span>
             <Link to="/vendors/$slug" params={{ slug: p.vendor.slug }} className={heroLink}>
               {p.vendor.name}
             </Link>

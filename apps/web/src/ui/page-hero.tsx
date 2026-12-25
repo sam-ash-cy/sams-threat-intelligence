@@ -37,6 +37,7 @@ export function PageHero({
   children,
 }: {
   crumbs?: readonly (Crumb | false | null | undefined)[];
+  /** Short parts in a fragment sit apart with a gap, never a dot between them. */
   eyebrow?: ReactNode;
   title: ReactNode;
   titleId?: string;
@@ -66,7 +67,7 @@ export function PageHero({
         )}
         <div className="max-w-3xl space-y-3">
           {eyebrow && (
-            <p className="font-semibold text-[12px] text-on-navy-secondary uppercase tracking-[0.08em]">
+            <p className="flex flex-wrap gap-x-4 font-semibold text-[12px] text-on-navy-secondary uppercase tracking-[0.08em]">
               {eyebrow}
             </p>
           )}

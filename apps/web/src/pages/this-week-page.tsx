@@ -64,7 +64,14 @@ export function ThisWeekPage() {
   return (
     <>
       <PageHero
-        eyebrow={`This week · ${dayMonth(since)} to ${dayMonth(new Date())}`}
+        eyebrow={
+          <>
+            <span>This week</span>
+            <span>
+              {dayMonth(since)} to {dayMonth(new Date())}
+            </span>
+          </>
+        }
         title="This week"
         description={
           <p>

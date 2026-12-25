@@ -76,7 +76,7 @@ export function CategoriesPage() {
       >
         {({ items }) =>
           items.length === 0 ? (
-            <EmptyState>No Categories yet. The Admin adds them to the Catalog.</EmptyState>
+            <EmptyState>No categories yet.</EmptyState>
           ) : q.trim() !== "" ? (
             <Matches items={items} q={q.trim()} />
           ) : (

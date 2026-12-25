@@ -59,13 +59,13 @@ test("accept or reject a match: the reason shows, c confirms, x rejects", async 
   );
   await first.focus();
   await page.keyboard.press("c");
-  await expect(page.getByText("Confirmed: CVE-2026-00002 and elementor.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Confirmed: CVE-2026-00002 and elementor.")).toBeVisible();
   // Focus moved to the next row: x rejects it.
   await expect(
     page.getByRole("listitem", { name: "CVE-2026-00003 and WP File Manager" }),
   ).toBeFocused();
   await page.keyboard.press("x");
-  await expect(page.getByText("Rejected: CVE-2026-00003 and wp-file-manager.")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Rejected: CVE-2026-00003 and wp-file-manager.")).toBeVisible();
   await expect(page.getByText("No possible Matches to review.")).toBeVisible();
 });
 

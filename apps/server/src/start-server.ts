@@ -1,7 +1,7 @@
 // Starts the web server: `bun run dev` locally, or the `site` service in Docker.
 // Reads settings from the environment, applies migrations, starts the Sync
 // schedule, then listens.
-import { createLoggerFromEnv, type LogEntry, loadEnv } from "@sti/core";
+import { createLoggerFromEnv, type LogEntry, loadEnv, PRIVACY_EMAIL } from "@sti/core";
 import { dbConfigFromEnv, openDb } from "@sti/db";
 import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
@@ -78,6 +78,7 @@ const server = Bun.serve({
     searchEngines: {
       siteUrl: env.SITE_URL ?? `http://localhost:${env.PORT}`,
       indexing: env.SITE_INDEXING,
+      privacyEmail: env.PRIVACY_CONTACT_EMAIL ?? PRIVACY_EMAIL,
     },
     admin: {
       passwordHash: env.ADMIN_PASSWORD_HASH,

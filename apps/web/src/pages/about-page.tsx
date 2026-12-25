@@ -1,4 +1,4 @@
-import { FIXED_PAGE_TITLES } from "@sti/core";
+import { FIXED_PAGE_TITLES, NVD_NOTICE } from "@sti/core";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { buttonClass } from "../ui/button.tsx";
@@ -91,15 +91,13 @@ export function AboutPage() {
             page lists every source, when it last synced, whether it is working, and its terms of
             use.
           </p>
+          <p>{NVD_NOTICE}</p>
         </AboutCard>
         <AboutCard glyph="building" title="Who runs this site">
           <p>
             This site is run independently. It is not affiliated with, endorsed by or sponsored by
             any vendor, project or agency it lists, including NIST, CISA and MITRE.
           </p>
-        </AboutCard>
-        <AboutCard glyph="info" title="NVD notice">
-          <p>This product uses the NVD API but is not endorsed or certified by the NVD.</p>
         </AboutCard>
         <AboutCard glyph="bubble" title="Get in touch">
           <p>

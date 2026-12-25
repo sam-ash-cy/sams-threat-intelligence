@@ -80,7 +80,7 @@ export function ProductsPage() {
       <QueryState query={products} what="the products" loading={<SkeletonRows />}>
         {({ items }) =>
           items.length === 0 ? (
-            <EmptyState>No tracked products yet. The Admin adds them to the Catalog.</EmptyState>
+            <EmptyState>No tracked products yet.</EmptyState>
           ) : (
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
               <DirectoryPanel

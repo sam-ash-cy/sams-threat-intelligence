@@ -178,14 +178,14 @@ apps/
     src/pages/threat-profile-page.tsx   /threat-profiles/:sourceId/:externalId: aliases, description, techniques, software, actors and campaigns with who states each, confirmed Advisories and Bulletins, licence notices
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/pages/search-page.tsx       /search?q=: one search across everything, grouped by type; an ID opens its record (ADR-0048)
-    src/ui/site-header.tsx          the dark top bar: Advisories, Exploited, Products, Vendors, Categories, Threats, News, Following, search, menu below 1024 px
+    src/ui/site-header.tsx          the dark top bar: Advisories, Exploited, Products, Vendors, Categories, Threats, News, Following, the search field, menu below 1024 px
     src/ui/page-hero.tsx            PageHero: the navy band at the top of a page: crumbs, eyebrow, title, actions, stat tiles, artwork
     src/ui/icons.tsx                the icon set, the hero glyphs and artwork, and the site logo
     src/ui/page-title.ts            usePageTitle: names the browser tab as the server's <head> does
     src/ui/filter-by-name.ts        the name filter and first letters of /products and /vendors
     src/ui/directory-panel.tsx      the side panel of /products and /vendors (exploited, order, first letter) and "search everything" when nothing matches
     src/ui/severity-counts.tsx      SeverityCounts: how many Advisories of each severity, as small coloured squares
-    src/ui/site-search-form.tsx     the search box of Latest, the search page and the not-found state; opens /search
+    src/ui/site-search-form.tsx     the search box of the header, menu, Latest, the search page and the not-found state; opens /search
     src/ui/category-card.tsx        CategoryCard: one linked tile with kind, description and real count
     src/ui/category-links.tsx       Categories as a row of links: featured, child and related
     src/ui/category-menu-list.tsx   the Category tree of the drawer: filter box, two levels, Product counts
@@ -193,8 +193,8 @@ apps/
     src/ui/use-phone-overlay.ts     open state of the drawer and sheet: shut on a new address or a wide window
     src/ui/freshness-banner.tsx     the banner on every page when the server says data is partial or stale
     src/ui/site-shell.test.tsx      tests of the header, footer, drawer, freshness banner, filter panel, chips and sheet
-    src/ui/search-palette.tsx       ⌘K or / search over /api/search: Advisories, Products, Vendors, Categories (cmdk)
-    src/ui/site-footer.tsx          what the site is, About, status, suggest, ecosystem and threat profile links, the freshness line, the NVD notice
+    src/ui/toast.tsx                small notices at the bottom right after an action: showToast and the stack
+    src/ui/site-footer.tsx          what the site is, About, status, suggest, ecosystem and threat profile links, the freshness line
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: toolbar, pager, skeleton, empty and error states
     src/ui/advisory-table.tsx       the Advisory table: its header row and one Advisory as one row link (score, ID, title, Product, Exploited, Fix, date)
     src/ui/download-text.ts         saves text made in the browser as a file, such as Fix this first's CSV

@@ -2,7 +2,9 @@
 
 What personal data the site handles, why, for how long and who processes it
 (ADR-0077). Update it in the same PR as any change that adds personal data, and
-update the privacy notice at `/privacy` to match.
+update the privacy notice at `/privacy` to match. The notice leaves out the rows
+that concern only the site's operator (the Admin session cookie and Cloudflare
+Access login), so it never points visitors at the Admin (ADR-0080).
 
 | Data                                           | Where                                                              | Why                                                                                                                                                | Lawful basis                                            | Kept for                                                                                                        | Processors                             |
 | ---------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
@@ -16,7 +18,7 @@ update the privacy notice at `/privacy` to match.
 | Server logs                                    | Docker log files on the server                                     | Finding faults (ADR-0072)                                                                                                                          | Legitimate interests                                    | Rotated by Docker; IPs, emails and secrets are masked                                                           | Hetzner                                |
 | Browser error reports                          | Server logs, and the error service if `ERROR_REPORTING_DSN` is set | Finding faults in the website (ADR-0072)                                                                                                           | Legitimate interests                                    | As server logs; the error service's own retention                                                               | Hetzner; the error service if used     |
 | Database backups                               | Server, then Cloudflare R2                                         | Restoring the site (ADR-0055)                                                                                                                      | Legitimate interests                                    | 30 days                                                                                                         | Hetzner, Cloudflare                    |
-| Emails to `privacy@<domain>`                   | The owner's inbox, through Cloudflare Email Routing                | Answering visitors                                                                                                                                 | Legitimate interests                                    | Until the matter is closed                                                                                      | Cloudflare, the owner's email provider |
+| Emails to the privacy contact                  | The owner's inbox, through Cloudflare Email Routing                | Answering visitors                                                                                                                                 | Legitimate interests                                    | Until the matter is closed                                                                                      | Cloudflare, the owner's email provider |
 
 **Where it is processed:** the server is in Germany or Finland (Hetzner,
 ADR-0076) and the backups in Cloudflare R2's EU jurisdiction. Both are outside
@@ -25,3 +27,6 @@ may handle requests anywhere, under its data processing addendum.
 
 No accounts, adverts, analytics or tracking. Adding any of them updates this
 record, the privacy notice and ADR-0077 first.
+
+**Privacy contact:** `PRIVACY_CONTACT_EMAIL`, or `privacy@<domain>` when it is
+unset (ADR-0080). It must be on the site's domain, never a personal address.

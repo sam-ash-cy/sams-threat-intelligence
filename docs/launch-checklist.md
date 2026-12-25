@@ -296,10 +296,12 @@ advice.
       and forward `privacy@<domain>` to your own inbox. Email Routing only
       receives, so to reply as `privacy@<domain>` set up a "send mail as"
       alias through an SMTP relay, or use a small mailbox on the domain.
-      Never reply from your personal address. The pages give only
-      `privacy@<domain>`: set `SITE_DOMAIN` in
-      `packages/core/src/site/site-contact.ts` to the domain, and
-      `launch:check` stops flagging it once it matches `SITE_URL`.
+      Never reply from your personal address. The privacy notice and
+      terms give `PRIVACY_CONTACT_EMAIL` from `.env.site` (an address on
+      the site's domain, such as `privacy@<domain>`, never a personal
+      one). Unset, they give `privacy@` the `SITE_DOMAIN` in
+      `packages/core/src/site/site-contact.ts`. `launch:check` flags the
+      contact until its domain matches `SITE_URL`.
 - [ ] **ICO fee**: run the ICO's self-assessment
       (ico.org.uk/for-organisations/data-protection-fee/self-assessment) and
       pay the fee if it says so. The ICO's public register shows the name of

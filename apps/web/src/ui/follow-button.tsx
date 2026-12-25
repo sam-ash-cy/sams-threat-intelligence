@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { type FollowKind, follow, unfollow, useFollowed } from "../following/following-store.ts";
 import { Button } from "./button.tsx";
 import { isTyping } from "./move-through-rows.ts";
+import { showToast } from "./toast.tsx";
 
 /**
  * Follow or unfollow a Product or Vendor in this browser; on a page about one thing,
@@ -26,8 +27,12 @@ export function FollowButton({
       if (following) unfollow(kind, slug);
       else follow(kind, slug);
       setProblem(null);
+      showToast(following ? `Unfollowed ${name}.` : `Following ${name}.`);
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : "Could not save your Following list.");
+      const message =
+        error instanceof Error ? error.message : "Could not save your Following list.";
+      setProblem(message);
+      showToast(message, "error");
     }
   };
 

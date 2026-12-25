@@ -23,9 +23,13 @@ export function findLaunchProblems(
     problems.push("SITE_URL: set it to the site's public https address");
   }
   const host = env.SITE_URL === undefined ? "" : (URL.parse(env.SITE_URL)?.hostname ?? "");
-  if (host !== siteDomain && !host.endsWith(`.${siteDomain}`)) {
+  // The privacy contact must be on the site's own domain, never a personal address.
+  const contactDomain = env.PRIVACY_CONTACT_EMAIL?.split("@")[1]?.toLowerCase() ?? siteDomain;
+  if (host !== contactDomain && !host.endsWith(`.${contactDomain}`)) {
     problems.push(
-      "SITE_DOMAIN: set it to the site's domain in packages/core/src/site/site-contact.ts",
+      env.PRIVACY_CONTACT_EMAIL === undefined
+        ? "SITE_DOMAIN: set it to the site's domain in packages/core/src/site/site-contact.ts, or set PRIVACY_CONTACT_EMAIL"
+        : "PRIVACY_CONTACT_EMAIL: use an address on the site's domain",
     );
   }
   if (!env.SITE_INDEXING) problems.push("SITE_INDEXING: set it to on at launch");

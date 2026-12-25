@@ -185,13 +185,19 @@ const advisoryColumns = {
 /** The Advisory with this display ID or Alias that passes the filter, as a list of zero or one. */
 function findAdvisoryByAlias(db: Database, text: string, filter: AdvisoryFilter | null) {
   const id = parseAlias(text).id;
+  // Two index lookups joined by UNION ALL: an OR across a join to `aliases` made Postgres
+  // scan every Advisory (over a second for a word that is no ID).
+  const byDisplayId = db
+    .select({ id: advisories.id })
+    .from(advisories)
+    .where(eq(advisories.displayId, id));
+  const byAlias = db.select({ id: aliases.advisoryId }).from(aliases).where(eq(aliases.alias, id));
   return db
     .select(advisoryColumns)
     .from(advisories)
-    .leftJoin(aliases, eq(aliases.advisoryId, advisories.id))
     .where(
       and(
-        or(eq(advisories.displayId, id), eq(aliases.alias, id)),
+        sql`${advisories.id} IN (${byDisplayId} UNION ALL ${byAlias})`,
         filter === null ? undefined : advisoryFilterCondition(db, filter),
       ),
     )

@@ -16,6 +16,7 @@ import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { DownloadIcon, HeroArt, StarIcon } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { showToast } from "../ui/toast.tsx";
 
 const route = getRouteApi("/fix-first");
 
@@ -99,7 +100,11 @@ export function FixFirstPage() {
               variant="on-dark"
               size="large"
               disabled={!items || items.length === 0}
-              onClick={() => items && downloadText("fix-this-first.csv", fixFirstToCsv(items))}
+              onClick={() => {
+                if (!items) return;
+                downloadText("fix-this-first.csv", fixFirstToCsv(items));
+                showToast("Downloaded fix-this-first.csv.");
+              }}
             >
               <DownloadIcon />
               Export CSV

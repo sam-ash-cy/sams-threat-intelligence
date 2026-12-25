@@ -1,4 +1,9 @@
-import { type AdvisoryPageResponse, describeStatedVersions, type ReferenceType } from "@sti/core";
+import {
+  type AdvisoryPageResponse,
+  describeStatedVersions,
+  NVD_NOTICE,
+  type ReferenceType,
+} from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAdvisory, useAdvisorySourceRecords } from "../api/api-queries.ts";
@@ -103,7 +108,12 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           },
           { label: a.id, mono: true },
         ]}
-        eyebrow={first ? `Advisory · ${first.name}` : "Advisory"}
+        eyebrow={
+          <>
+            <span>Advisory</span>
+            {first && <span>{first.name}</span>}
+          </>
+        }
         title={a.title}
         description={
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body">
@@ -190,7 +200,8 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                         )
                       </span>
                     )}
-                    {s.attribution?.notice && (
+                    {/* The NVD notice is shown once, on /about and /terms. */}
+                    {s.attribution?.notice && s.attribution.notice !== NVD_NOTICE && (
                       <p className="text-dense text-text-secondary">{s.attribution.notice}</p>
                     )}
                   </li>
@@ -248,7 +259,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           </Card>
           <Card className="space-y-3">
             <SectionHeading>Wrong product or details?</SectionHeading>
-            <p className="text-text-secondary">Tell us and an admin will check it.</p>
+            <p className="text-text-secondary">Tell us and we will check it.</p>
             <Link to="/suggest" className={buttonClass()}>
               Report a problem
             </Link>

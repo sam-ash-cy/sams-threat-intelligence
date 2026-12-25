@@ -4,6 +4,7 @@ import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
 import { CategoryMenuList } from "./category-menu-list.tsx";
 import { IconButton } from "./icon-button.tsx";
+import { SiteSearchForm } from "./site-search-form.tsx";
 import { usePhoneOverlay } from "./use-phone-overlay.ts";
 
 const DRAWER_EXTRA = "flex min-h-control items-center rounded-control px-3 hover:bg-surface-sunken";
@@ -18,7 +19,7 @@ export function NavigationDrawer({ links }: { links: (close: () => void) => Reac
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <IconButton label="Menu" className="text-on-navy hover:bg-navy-control lg:hidden">
+        <IconButton label="Menu" onNavy className="lg:hidden">
           <Menu size={16} />
         </IconButton>
       </Dialog.Trigger>
@@ -36,6 +37,9 @@ export function NavigationDrawer({ links }: { links: (close: () => void) => Reac
                 <X size={16} />
               </IconButton>
             </Dialog.Close>
+          </div>
+          <div className="mb-3 md:hidden">
+            <SiteSearchForm />
           </div>
           <nav aria-label="Menu" className="space-y-3">
             <div className="flex flex-col">

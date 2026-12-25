@@ -145,6 +145,7 @@
   --z-sticky: 40;
   --z-menu: 50;
   --z-dialog: 50;
+  --z-toast: 60;
   --duration-fast: 150ms;
   --ease-standard: ease-out;
 }
@@ -180,6 +181,13 @@ p {
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--accent);
   outline-offset: var(--focus-ring-offset);
+}
+
+/* Text fields: the ring replaces the border, so focus shows as one box, not a box in a ring. */
+input:not([type="checkbox"], [type="radio"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-offset: -1px;
 }
 
 /* Windows high contrast and other forced colours: keep focus and severity shapes visible. */

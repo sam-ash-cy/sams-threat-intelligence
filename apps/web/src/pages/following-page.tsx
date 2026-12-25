@@ -25,6 +25,7 @@ import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, ErrorState } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { showToast } from "../ui/toast.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 type HeroProps = Parameters<typeof PageHero>[0];
@@ -105,22 +106,29 @@ export function FollowingPage() {
     });
     link.click();
     URL.revokeObjectURL(url);
+    showToast("Downloaded following.json.");
   };
   const upload = async (file: File | undefined) => {
     if (!file) return;
     try {
       importFollowing(await file.text());
       setMessage("Imported.");
+      showToast("Imported your Following list.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not import that file.");
+      const message = error instanceof Error ? error.message : "Could not import that file.";
+      setMessage(message);
+      showToast(message, "error");
     }
   };
 
   const remove = (kind: FollowKind) => (slug: string) => {
     try {
       unfollow(kind, slug);
+      showToast("Unfollowed.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not unfollow.");
+      const message = error instanceof Error ? error.message : "Could not unfollow.";
+      setMessage(message);
+      showToast(message, "error");
     }
   };
 

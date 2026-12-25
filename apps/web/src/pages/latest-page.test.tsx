@@ -14,6 +14,7 @@ import {
 } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
+import { typeInto } from "../test/type-into.ts";
 
 keepDomForThisFile();
 
@@ -142,7 +143,7 @@ describe("Latest", () => {
   test("the search box opens the search page", async () => {
     const app = renderAppAt("/", api);
     const box = await app.findByRole("searchbox", { name: "Search everything" });
-    fireEvent.change(box, { target: { value: "php" } });
+    typeInto(box, "php");
     fireEvent.submit(box.closest("form") as HTMLFormElement);
     await waitFor(() => expect(app.router.state.location.pathname).toBe("/search"));
     expect(app.router.state.location.search).toEqual({ q: "php" });
@@ -256,7 +257,7 @@ describe("Latest", () => {
     const app = renderAppAt("/nowhere", api);
     const box = await app.findByRole("searchbox", { name: "Search everything" });
     expect(app.getByRole("link", { name: "Browse Categories" })).toBeTruthy();
-    fireEvent.change(box, { target: { value: "php" } });
+    typeInto(box, "php");
     fireEvent.submit(box.closest("form") as HTMLFormElement);
     await waitFor(() => expect(app.router.state.location.pathname).toBe("/search"));
   });
@@ -367,9 +368,8 @@ describe("Latest", () => {
     expect(document.activeElement).toBe(rows[0] as Element);
   });
 
-  test("the footer says when data was last synced and carries the NVD notice", async () => {
+  test("the footer says when data was last synced", async () => {
     const app = renderAppAt("/", api);
     expect(await app.findByText(/Last synced/)).toBeTruthy();
-    expect(app.getAllByText(/not endorsed or certified by the NVD/).length).toBeGreaterThan(0);
   });
 });

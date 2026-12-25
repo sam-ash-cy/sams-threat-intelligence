@@ -1,4 +1,4 @@
-import { fullPageTitle, SITE_NAME } from "@sti/core";
+import { fullPageTitle, PRIVACY_EMAIL, SITE_NAME } from "@sti/core";
 /** What one page's server-rendered `<head>` says. */
 export interface PageHead {
   /** The page's own title; the site name is added unless `fullTitle` is set. */
@@ -23,6 +23,8 @@ export interface SearchEngineSettings {
   siteUrl: string;
   /** Off until the public launch: then every page is `noindex` and robots.txt disallows all. */
   indexing: boolean;
+  /** The privacy contact (PRIVACY_CONTACT_EMAIL), given to the website in a meta tag. */
+  privacyEmail?: string;
 }
 
 const DESCRIPTION_MAX = 160;
@@ -73,6 +75,7 @@ export function renderPageHead(head: PageHead, settings: SearchEngineSettings): 
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+    `<meta name="privacy-contact" content="${escapeHtml(settings.privacyEmail ?? PRIVACY_EMAIL)}" />`,
   ];
   if (head.feed !== undefined) {
     tags.push(

@@ -71,6 +71,11 @@ export const envSchema = z.object({
    * site. Off by default, so every page is `noindex` and robots.txt disallows all.
    */
   SITE_INDEXING: optional(z.enum(["on", "off"]).transform((v) => v === "on")).default(false),
+  /**
+   * The privacy contact the privacy notice and terms give, such as `privacy@example.org`.
+   * Unset, `privacy@` the site's domain. Use an address on the site's domain, never a personal one.
+   */
+  PRIVACY_CONTACT_EMAIL: optional(z.email({ error: "must be an email address" })),
   /** Most /api requests one IP may make per minute. */
   API_REQUESTS_PER_MINUTE: optional(z.coerce.number().int().min(1).max(100_000)).default(300),
   NVD_API_KEY: secret(),

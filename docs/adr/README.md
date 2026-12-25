@@ -108,3 +108,4 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 - [0075](0075-admin-tabs-resolve-and-dismiss.md) Nine Admin tabs, and resolve or dismiss for merge conflicts and skips (changes part of 0069)
 - [0076](0076-host-on-hetzner-behind-cloudflare.md) Host on one Hetzner server behind Cloudflare: Registrar, DNS, Tunnel, Access on the Admin, R2 backups (decides 0055's hosting)
 - [0077](0077-privacy-notice-terms-and-uk-gdpr.md) Privacy notice, terms of use and UK GDPR before launch: no cookie banner, contact alias, ICO fee, processor agreements (adds to 0055)
+- [0080](0080-plain-header-search-toasts-and-legal-pages.md) A plain header search field, toasts, no public Admin hints, ICO-ordered privacy notice with PRIVACY_CONTACT_EMAIL, rewritten terms, the NVD notice once on /about (supersedes the ⌘K palette and part of 0077)

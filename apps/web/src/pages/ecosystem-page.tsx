@@ -56,7 +56,12 @@ function EcosystemDetails({ name }: { name: string }) {
     <>
       <PageHero
         crumbs={[{ label: "Package ecosystems", link: { to: "/ecosystems" } }, { label: name }]}
-        eyebrow={language === undefined ? "Package ecosystem" : `Package ecosystem · ${language}`}
+        eyebrow={
+          <>
+            <span>Package ecosystem</span>
+            {language !== undefined && <span>{language}</span>}
+          </>
+        }
         title={ecosystemPageTitle(name)}
         description={`Advisories that name a ${name} package, including packages that are not in the catalog.`}
         actions={

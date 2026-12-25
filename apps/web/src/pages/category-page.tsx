@@ -17,6 +17,7 @@ import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { showToast } from "../ui/toast.tsx";
 import {
   CATEGORY_KIND_LABELS,
   describeCategoryFill,
@@ -111,7 +112,12 @@ function CategoryHeroWith({
         },
         { label: c.name },
       ]}
-      eyebrow={`Category · ${CATEGORY_KIND_LABELS[c.kind]}`}
+      eyebrow={
+        <>
+          <span>Category</span>
+          <span>{CATEGORY_KIND_LABELS[c.kind]}</span>
+        </>
+      }
       title={c.name}
       description={
         <div className="space-y-2">
@@ -140,8 +146,16 @@ function FollowAllButton({ category: c }: { category: CategoryPageResponse }) {
       if (missing.length === 0) for (const s of slugs) unfollow("products", s);
       else followAll("products", missing);
       setProblem(null);
+      showToast(
+        missing.length === 0
+          ? `Unfollowed the ${slugs.length.toLocaleString("en")} products in ${c.name}.`
+          : `Following the ${slugs.length.toLocaleString("en")} products in ${c.name}.`,
+      );
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : "Could not save your Following list.");
+      const message =
+        error instanceof Error ? error.message : "Could not save your Following list.";
+      setProblem(message);
+      showToast(message, "error");
     }
   };
   return (
