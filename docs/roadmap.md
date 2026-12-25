@@ -98,7 +98,7 @@ Steps 9 and 10 can run beside 8.
 ## Phase 5: Search
 
 15. **`/api/search`** across everything, ID lookup, field filters on the 0041 compiler [0048].
-    - **Done (E3):** `/api/search` groups Advisories (any Alias first, then words ranked among the newest 200 matches, narrowed by field filters compiled by the 0041 compiler), Products, Vendors, Categories (a CWE's weakness Categories first), Bulletins (words in the title, migration 0021) and threat profiles; a query that is only an ID returns `idMatch`. The `/search` page shows the groups and opens an ID match at once; Latest's box and the ⌘K palette lead there. Threat profiles show on the page too (pre-launch follow-ups). Left: paging past 5 per group, field filters on `/api/advisories`, and saved searches and history in the browser.
+    - **Done (E3):** `/api/search` groups Advisories (any Alias first, then words ranked among the newest 200 matches, narrowed by field filters compiled by the 0041 compiler), Products, Vendors, Categories (a CWE's weakness Categories first), Bulletins (words in the title, migration 0021) and threat profiles; a query that is only an ID returns `idMatch`. The `/search` page shows the groups and opens an ID match at once; Latest's box and the ⌘K palette lead there. Threat profiles show on the page too (pre-launch follow-ups). Each group now carries its full match count, with an "All N" link to its list page, and `/api/advisories` takes the same field filters in `q`. Left: paging past 5 per group in the search page itself, and saved searches and history in the browser.
 
 ## Phase 6: Admin and Suggestions
 

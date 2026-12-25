@@ -3,7 +3,14 @@ import { Button } from "./button.tsx";
 import { SearchInput } from "./search-input.tsx";
 
 /** The search box of Latest, the search page and the not-found state: opens `/search`. */
-export function SiteSearchForm({ defaultValue = "" }: { defaultValue?: string }) {
+export function SiteSearchForm({
+  defaultValue = "",
+  large = false,
+}: {
+  defaultValue?: string;
+  /** The search page's own box: taller, with bigger text. */
+  large?: boolean;
+}) {
   const navigate = useNavigate();
   return (
     <search>
@@ -20,9 +27,11 @@ export function SiteSearchForm({ defaultValue = "" }: { defaultValue?: string })
           defaultValue={defaultValue}
           aria-label="Search everything"
           placeholder="Product, vendor, CVE ID or words"
-          className="min-w-0 flex-1"
+          className={`min-w-0 flex-1 ${large ? "[&_input]:min-h-14 [&_input]:text-[17px]" : ""}`}
         />
-        <Button type="submit">Search</Button>
+        <Button type="submit" {...(large && { variant: "primary", size: "large" })}>
+          Search
+        </Button>
       </form>
     </search>
   );

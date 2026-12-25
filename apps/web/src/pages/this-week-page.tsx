@@ -1,8 +1,11 @@
 import { FIXED_PAGE_TITLES } from "@sti/core";
 import { Link } from "@tanstack/react-router";
+import { useStats } from "../api/api-queries.ts";
 import { advisoryListParams, publishedSince } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
+import { buttonClass } from "../ui/button.tsx";
+import { FlagIcon, FlameIcon, HeroArt } from "../ui/icons.tsx";
+import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 
@@ -16,54 +19,109 @@ const short = (params: URLSearchParams) => {
   return params;
 };
 
+const dayMonth = (date: Date) =>
+  date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** The hero's tiles: the last of the 12 weeks `/api/stats` counts, each a link to its list. */
+function useWeekStats(): HeroStat[] {
+  const stats = useStats().data;
+  const n = (weeks: number[] | undefined) => weeks?.at(-1)?.toLocaleString("en") ?? "–";
+  return [
+    {
+      label: "New advisories",
+      value: n(stats?.newAdvisories),
+      link: { to: "/", search: { published: "7d" } },
+    },
+    {
+      label: "New critical",
+      value: n(stats?.critical),
+      tone: "red",
+      link: { to: "/", search: { severity: "critical", published: "7d" } },
+    },
+    {
+      label: "Newly exploited",
+      value: n(stats?.exploited),
+      detail: "added to CISA KEV",
+      tone: "red",
+      link: { to: "/exploited", search: { added: "7d" } },
+    },
+    {
+      label: "News items",
+      value: n(stats?.bulletins),
+      link: { to: "/news", search: { published: "7d" } },
+    },
+  ];
+}
+
 /**
  * `/this-week`: the home sentence's three counts as three short lists, the
  * same sets the counts count, each linking to its full list.
  */
 export function ThisWeekPage() {
   usePageTitle(FIXED_PAGE_TITLES["/this-week"]);
-  const news = new URLSearchParams({ publishedFrom: publishedSince("7d").toISOString() });
+  const since = publishedSince("7d");
+  const news = new URLSearchParams({ publishedFrom: since.toISOString() });
   return (
-    <div className="space-y-8">
-      <PageHeader title="This week">
-        <p className="max-w-prose text-text-secondary">
-          The last 7 days: advisories newly known to be exploited, new critical ones, and the latest
-          news from product feeds.
-        </p>
-      </PageHeader>
-      <PageSection title="Newly known to be exploited">
-        <AdvisoryList
-          params={short(advisoryListParams({ exploited: true, sort: "exploited", added: "7d" }))}
-          empty="CISA added no advisory to its exploited list in the last 7 days."
-          more={
-            <Link to="/exploited" search={{ added: "7d" }} className={fullList}>
-              See every advisory added to CISA KEV in the last 7 days
+    <>
+      <PageHero
+        eyebrow={`This week · ${dayMonth(since)} to ${dayMonth(new Date())}`}
+        title="This week"
+        description={
+          <p>
+            The last 7 days: advisories newly known to be exploited, new critical ones, and the
+            latest news from product feeds.
+          </p>
+        }
+        actions={
+          <>
+            <Link to="/fix-first" className={buttonClass("primary", "large")}>
+              <FlagIcon />
+              Fix this first
             </Link>
-          }
-        />
-      </PageSection>
-      <PageSection title="New critical advisories">
-        <AdvisoryList
-          params={short(advisoryListParams({ severity: "critical", published: "7d" }))}
-          empty="No critical advisory was published in the last 7 days."
-          more={
-            <Link to="/" search={{ severity: "critical", published: "7d" }} className={fullList}>
-              See every critical advisory from the last 7 days
+            <Link to="/exploited" className={buttonClass("on-dark", "large")}>
+              <FlameIcon />
+              Every exploited advisory
             </Link>
-          }
-        />
-      </PageSection>
-      <PageSection title="Latest news">
-        <BulletinList
-          params={short(news)}
-          empty="No news in the last 7 days."
-          more={
-            <Link to="/news" search={{ published: "7d" }} className={fullList}>
-              See all news from the last 7 days
-            </Link>
-          }
-        />
-      </PageSection>
-    </div>
+          </>
+        }
+        stats={useWeekStats()}
+        art={<HeroArt glyph="calendar" />}
+      />
+      <div className="space-y-8">
+        <PageSection title="Newly known to be exploited">
+          <AdvisoryList
+            params={short(advisoryListParams({ exploited: true, sort: "exploited", added: "7d" }))}
+            empty="CISA added no advisory to its exploited list in the last 7 days."
+            more={
+              <Link to="/exploited" search={{ added: "7d" }} className={fullList}>
+                See every advisory added to CISA KEV in the last 7 days
+              </Link>
+            }
+          />
+        </PageSection>
+        <PageSection title="New critical advisories">
+          <AdvisoryList
+            params={short(advisoryListParams({ severity: "critical", published: "7d" }))}
+            empty="No critical advisory was published in the last 7 days."
+            more={
+              <Link to="/" search={{ severity: "critical", published: "7d" }} className={fullList}>
+                See every critical advisory from the last 7 days
+              </Link>
+            }
+          />
+        </PageSection>
+        <PageSection title="Latest news">
+          <BulletinList
+            params={short(news)}
+            empty="No news in the last 7 days."
+            more={
+              <Link to="/news" search={{ published: "7d" }} className={fullList}>
+                See all news from the last 7 days
+              </Link>
+            }
+          />
+        </PageSection>
+      </div>
+    </>
   );
 }

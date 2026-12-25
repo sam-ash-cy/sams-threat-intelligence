@@ -1,0 +1,1 @@
+CREATE INDEX "advisories_score_id_idx" ON "advisories" USING btree ("cvss_score" DESC NULLS LAST,"id" DESC NULLS LAST);

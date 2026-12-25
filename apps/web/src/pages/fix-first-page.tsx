@@ -1,15 +1,20 @@
-import { FIX_FIRST_MAX_LIMIT, FIXED_PAGE_TITLES } from "@sti/core";
+import { FIX_FIRST_MAX_LIMIT, FIXED_PAGE_TITLES, fixFirstToCsv } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import {
   MAX_PRODUCTS_PER_REQUEST,
   scopeParams,
   useCategory,
+  useFixFirst,
   useProduct,
   useVendor,
 } from "../api/api-queries.ts";
 import { useFollowed } from "../following/following-store.ts";
+import { Button, buttonClass } from "../ui/button.tsx";
+import { CopyButton } from "../ui/copy-button.tsx";
+import { downloadText } from "../ui/download-text.ts";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
+import { DownloadIcon, HeroArt, StarIcon } from "../ui/icons.tsx";
+import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 
 const route = getRouteApi("/fix-first");
@@ -44,77 +49,128 @@ export function FixFirstPage() {
       : new URLSearchParams({ catalog: "true" });
   params.set("limit", String(FIX_FIRST_MAX_LIMIT));
 
+  // The same query as the list's, so the tiles and the CSV cost no extra request.
+  const list = useFixFirst(params).data;
+  const items = list?.items;
+  const count = (tier: number) =>
+    items?.filter((i) => i.tier === tier).length.toLocaleString("en") ?? "–";
+  const stats: HeroStat[] = [
+    { label: "Exploited", value: count(1), detail: "fix these today", tone: "red" },
+    { label: "Exploitation reported", value: count(2), tone: "amber" },
+    {
+      label: "Ranked",
+      value: items?.length.toLocaleString("en") ?? "–",
+      detail: `the top ${FIX_FIRST_MAX_LIMIT} at most`,
+    },
+  ];
+  // What you follow lives in this browser only, so a link to it would show the reader's own.
+  const shareable = named !== undefined || !(scope === "following" && following);
+
   return (
-    <div className="space-y-4">
-      <PageHeader title="Fix this first">
-        <p className="text-text-secondary">
-          {search.product ? (
-            <ProductScope slug={search.product} />
-          ) : search.vendor ? (
-            <VendorScope slug={search.vendor} />
-          ) : search.category ? (
-            <CategoryScope slug={search.category} />
-          ) : scope === "following" && following ? (
-            "For the products and vendors you follow."
-          ) : (
-            "For every tracked product."
-          )}
-        </p>
-      </PageHeader>
-      {named ? (
-        <Link to="/fix-first" search={{ scope: "everything" }} className={scopeLink}>
-          Show every tracked product instead
-        </Link>
-      ) : (
-        following && (
-          <nav aria-label="Whose list" className="flex flex-wrap gap-x-4">
-            <Link
-              to="/fix-first"
-              search={{ scope: "following" }}
-              activeOptions={{ exact: true, includeSearch: true }}
-              aria-current={scope === "following" ? "page" : undefined}
-              className={tabLink}
-            >
-              What you follow
-            </Link>
-            <Link
-              to="/fix-first"
-              search={{ scope: "everything" }}
-              activeOptions={{ exact: true, includeSearch: true }}
-              aria-current={scope === "everything" ? "page" : undefined}
-              className={tabLink}
-            >
-              Every tracked product
-            </Link>
-          </nav>
-        )
-      )}
-      <FixFirstList
-        params={params}
-        ruleOpen
-        empty={
-          named
-            ? "No advisory affects it yet."
-            : scope === "following" && following
-              ? "No advisory affects what you follow yet."
-              : "No advisory affects a tracked product yet."
+    <>
+      <PageHero
+        eyebrow="Fix this first"
+        title="Fix this first"
+        description={
+          <>
+            <p>
+              {search.product ? (
+                <ProductScope slug={search.product} />
+              ) : search.vendor ? (
+                <VendorScope slug={search.vendor} />
+              ) : search.category ? (
+                <CategoryScope slug={search.category} />
+              ) : scope === "following" && following ? (
+                "For the products and vendors you follow."
+              ) : (
+                "For every tracked product."
+              )}
+            </p>
+            <p>Exploited first, then the rest by how likely and how bad. Work from the top.</p>
+          </>
         }
+        actions={
+          <>
+            <Link to="/following" className={buttonClass("primary", "large")}>
+              <StarIcon />
+              Manage what I follow
+            </Link>
+            <Button
+              variant="on-dark"
+              size="large"
+              disabled={!items || items.length === 0}
+              onClick={() => items && downloadText("fix-this-first.csv", fixFirstToCsv(items))}
+            >
+              <DownloadIcon />
+              Export CSV
+            </Button>
+            {shareable && (
+              <CopyButton text={window.location.href} variant="on-dark" size="large">
+                Copy share link
+              </CopyButton>
+            )}
+          </>
+        }
+        stats={stats}
+        art={<HeroArt glyph="target" />}
       />
-      <p className="text-dense text-text-secondary">
-        Shows the top {FIX_FIRST_MAX_LIMIT} of each list.
-      </p>
-    </div>
+      <div className="space-y-4">
+        {named ? (
+          <Link to="/fix-first" search={{ scope: "everything" }} className={scopeLink}>
+            Show every tracked product instead
+          </Link>
+        ) : (
+          following && (
+            <nav aria-label="Whose list" className="flex flex-wrap gap-x-4">
+              <Link
+                to="/fix-first"
+                search={{ scope: "following" }}
+                activeOptions={{ exact: true, includeSearch: true }}
+                aria-current={scope === "following" ? "page" : undefined}
+                className={tabLink}
+              >
+                What you follow
+              </Link>
+              <Link
+                to="/fix-first"
+                search={{ scope: "everything" }}
+                activeOptions={{ exact: true, includeSearch: true }}
+                aria-current={scope === "everything" ? "page" : undefined}
+                className={tabLink}
+              >
+                Every tracked product
+              </Link>
+            </nav>
+          )
+        )}
+        <FixFirstList
+          params={params}
+          ruleOpen
+          empty={
+            named
+              ? "No advisory affects it yet."
+              : scope === "following" && following
+                ? "No advisory affects what you follow yet."
+                : "No advisory affects a tracked product yet."
+          }
+        />
+        <p className="text-dense text-text-secondary">
+          Shows the top {FIX_FIRST_MAX_LIMIT} of each list.
+        </p>
+      </div>
+    </>
   );
 }
 
 const scopeLink = "text-accent underline underline-offset-2";
+const heroLink = "font-semibold text-on-navy underline underline-offset-2";
 
 function ProductScope({ slug }: { slug: string }) {
   const name = useProduct(slug).data?.name ?? slug;
   return (
     <>
       For{" "}
-      <Link to="/products/$slug" params={{ slug }} className={scopeLink}>
+      <Link to="/products/$slug" params={{ slug }} className={heroLink}>
         {name}
       </Link>
       .
@@ -127,7 +183,7 @@ function VendorScope({ slug }: { slug: string }) {
   return (
     <>
       For every product by{" "}
-      <Link to="/vendors/$slug" params={{ slug }} className={scopeLink}>
+      <Link to="/vendors/$slug" params={{ slug }} className={heroLink}>
         {name}
       </Link>
       .
@@ -140,7 +196,7 @@ function CategoryScope({ slug }: { slug: string }) {
   return (
     <>
       For the products in{" "}
-      <Link to="/categories/$slug" params={{ slug }} className={scopeLink}>
+      <Link to="/categories/$slug" params={{ slug }} className={heroLink}>
         {name}
       </Link>
       .

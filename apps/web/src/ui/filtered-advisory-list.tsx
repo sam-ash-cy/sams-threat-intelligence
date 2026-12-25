@@ -1,3 +1,4 @@
+import { ADVISORY_SORTS, type AdvisorySort } from "@sti/core";
 import { type ReactNode, useRef } from "react";
 import { useAdvisoryList, useCategories, useSources } from "../api/api-queries.ts";
 import {
@@ -23,6 +24,8 @@ export function FilteredAdvisoryList({
   params,
   empty,
   showCategory = true,
+  showExploited = true,
+  defaultSort = "published",
   panelExtra,
 }: {
   filters: AdvisoryFilters;
@@ -31,6 +34,10 @@ export function FilteredAdvisoryList({
   params: URLSearchParams;
   empty: string;
   showCategory?: boolean;
+  /** False where every Advisory listed is exploited, such as the Exploited page. */
+  showExploited?: boolean;
+  /** The sort when the URL names none; choosing it leaves `sort` out of the URL. */
+  defaultSort?: AdvisorySort;
   panelExtra?: ReactNode;
 }) {
   const categories = useCategories();
@@ -44,7 +51,9 @@ export function FilteredAdvisoryList({
   const active = describeActiveFilters(filters, {
     category: (slug) => categories.data?.items.find((c) => c.slug === slug)?.name,
     source: (id) => sources.data?.items.find((s) => s.id === id)?.attribution?.name,
-  }).filter((f) => showCategory || f.key !== "category");
+  }).filter(
+    (f) => (showCategory || f.key !== "category") && (showExploited || f.key !== "exploited"),
+  );
 
   // A removed pill or Reset button unmounts, so focus moves to the results first.
   const results = useRef<HTMLElement>(null);
@@ -62,6 +71,7 @@ export function FilteredAdvisoryList({
             onChange={onChange}
             counts={counts}
             showCategory={showCategory}
+            showExploited={showExploited}
             extra={panelExtra}
             onReset={() => change(clearFilters(filters))}
           />
@@ -75,6 +85,7 @@ export function FilteredAdvisoryList({
           count={active.length}
           counts={counts}
           showCategory={showCategory}
+          showExploited={showExploited}
         />
       </div>
       <section
@@ -100,13 +111,14 @@ export function FilteredAdvisoryList({
               <label className="ml-auto flex min-w-0 max-w-full items-center gap-2 text-dense">
                 <span className="font-semibold text-text-secondary">Sort</span>
                 <select
-                  value={filters.sort ?? "published"}
-                  onChange={(e) =>
+                  value={filters.sort ?? defaultSort}
+                  onChange={(e) => {
+                    const sort = e.currentTarget.value;
                     onChange({
                       ...filters,
-                      sort: e.currentTarget.value === "exploited" ? "exploited" : undefined,
-                    })
-                  }
+                      sort: ADVISORY_SORTS.find((known) => known === sort && known !== defaultSort),
+                    });
+                  }}
                   className="min-h-control min-w-0 max-w-full rounded-control border border-border bg-surface px-2.5"
                 >
                   {Object.entries(SORT_LABELS).map(([value, label]) => (

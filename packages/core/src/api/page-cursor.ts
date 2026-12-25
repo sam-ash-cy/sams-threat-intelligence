@@ -8,16 +8,23 @@ import { z } from "zod";
 export interface PageCursor {
   readonly publishedAt: Date | null;
   readonly id: number;
+  /** The last item's CVSS score, in a list sorted highest score first. */
+  readonly score?: number | null;
 }
 
 const cursorJsonSchema = z.strictObject({
   p: z.iso.datetime({ offset: true }).nullable(),
   // Database IDs are Postgres integers.
   i: z.number().int().positive().max(2_147_483_647),
+  s: z.number().min(0).max(10).nullable().optional(),
 });
 
 export function encodePageCursor(cursor: PageCursor): string {
-  const json = JSON.stringify({ p: cursor.publishedAt?.toISOString() ?? null, i: cursor.id });
+  const json = JSON.stringify({
+    p: cursor.publishedAt?.toISOString() ?? null,
+    i: cursor.id,
+    ...(cursor.score === undefined ? {} : { s: cursor.score }),
+  });
   return btoa(json).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
@@ -30,6 +37,7 @@ export function decodePageCursor(text: string): PageCursor | null {
     return {
       publishedAt: parsed.data.p === null ? null : new Date(parsed.data.p),
       id: parsed.data.i,
+      ...(parsed.data.s === undefined ? {} : { score: parsed.data.s }),
     };
   } catch {
     return null;
