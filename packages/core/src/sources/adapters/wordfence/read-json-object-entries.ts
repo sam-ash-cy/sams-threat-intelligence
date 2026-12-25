@@ -88,7 +88,7 @@ export async function* readJsonObjectEntries(
     }
   };
 
-  const process = function* (text: string): Generator<JsonObjectEntry, void, void> {
+  const readEntriesFrom = function* (text: string): Generator<JsonObjectEntry, void, void> {
     start = 0;
     for (let i = 0; i < text.length; i += 1) {
       const c = text[i] as string;
@@ -184,9 +184,9 @@ export async function* readJsonObjectEntries(
   };
 
   for await (const chunk of chunks) {
-    yield* process(decoder.decode(chunk, { stream: true }));
+    yield* readEntriesFrom(decoder.decode(chunk, { stream: true }));
   }
-  yield* process(decoder.decode());
+  yield* readEntriesFrom(decoder.decode());
   const end = state as State; // Changed inside `process`, which TypeScript cannot see.
   if (end !== "done") {
     throw new JsonStreamError(

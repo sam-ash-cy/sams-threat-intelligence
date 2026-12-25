@@ -52,3 +52,8 @@ export function describeUrlForErrors(url: URL | string): string {
     return "an invalid URL";
   }
 }
+
+/** An "invalid-response" error that names the URL and what was wrong with its body. */
+export function invalidResponseError(url: string, problem: string): SourceFetchError {
+  return new SourceFetchError("invalid-response", `${describeUrlForErrors(url)} ${problem}`);
+}

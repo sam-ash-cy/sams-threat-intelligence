@@ -4,7 +4,7 @@ import type { SourceRecordDraft } from "../../../domain/source.ts";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { ConditionalFetch } from "../../conditional-fetch.ts";
 import type { Source, SourceSyncInput, SyncCursor } from "../../source.ts";
-import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
+import { invalidResponseError, SourceFetchError } from "../../source-fetch-error.ts";
 import { readZipEntries, ZipFormatError, type ZipLimits } from "../cve-list/read-zip-entries.ts";
 import { isFromBlockedUpstream } from "./osv-upstreams.ts";
 import { readTextLines, TextLineError } from "./read-text-lines.ts";
@@ -139,10 +139,6 @@ export function osvRecordUrl(ecosystem: string, id: string): string {
   return osvExportUrl(ecosystem, `${id}.json`);
 }
 
-function invalidResponse(url: string, problem: string): SourceFetchError {
-  return new SourceFetchError("invalid-response", `${describeUrlForErrors(url)} ${problem}`);
-}
-
 /**
  * The export folders to read: one per ecosystem named in a package
  * Identifier, suffix dropped. Ecosystems OSV does not know go to `unsupported`.
@@ -220,7 +216,8 @@ async function changedRows(
       rows.push({ id, modified });
     }
   } catch (error) {
-    if (error instanceof TextLineError) throw invalidResponse(url, error.message.toLowerCase());
+    if (error instanceof TextLineError)
+      throw invalidResponseError(url, error.message.toLowerCase());
     throw error;
   } finally {
     await response.discardBody();
@@ -358,7 +355,7 @@ async function* recordsInZip(
   let zip: Uint8Array;
   try {
     const response = await request.fetch(url);
-    if (response.bytes === undefined) throw invalidResponse(url, "gave no binary body");
+    if (response.bytes === undefined) throw invalidResponseError(url, "gave no binary body");
     zip = response.bytes();
   } catch (error) {
     if (!(error instanceof SourceFetchError && error.failure === "too-large")) throw error;

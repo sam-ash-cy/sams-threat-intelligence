@@ -46,7 +46,7 @@ const csafDocumentSchema = z.looseObject({
   vulnerabilities: z.array(z.unknown()).max(MAX_CSAF_VULNERABILITIES).optional(),
 });
 
-const helperSchema = z
+const productIdentificationHelperSchema = z
   .looseObject({
     cpe: text(500).optional().catch(undefined),
     purl: text(1_000).optional().catch(undefined),
@@ -57,7 +57,7 @@ const helperSchema = z
 const fullProductNameSchema = z.looseObject({
   product_id: text(200),
   name: text(1_000),
-  product_identification_helper: helperSchema,
+  product_identification_helper: productIdentificationHelperSchema,
 });
 
 const relationshipSchema = z.looseObject({
