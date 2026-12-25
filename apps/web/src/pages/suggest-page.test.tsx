@@ -24,7 +24,7 @@ test("sends a new Product Suggestion with the empty spam trap, asking nothing pe
   typeInto(app.getByLabelText("Details (optional)"), "https://acme.example.com");
   expect(app.container.querySelector('input[type="email"]')).toBeNull();
   fireEvent.click(app.getByRole("button", { name: "Send suggestion" }));
-  expect(await app.findByText("Thank you. The Admin will review your Suggestion.")).toBeTruthy();
+  expect(await app.findByText("Thank you. We will review your suggestion.")).toBeTruthy();
   expect(posts).toEqual([
     {
       kind: "product",

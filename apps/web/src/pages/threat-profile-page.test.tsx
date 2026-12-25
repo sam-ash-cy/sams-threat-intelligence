@@ -153,7 +153,7 @@ describe("the threat profile pages", () => {
     expect(app.getByRole("link", { name: "Mimikatz" }).getAttribute("href")).toBe(
       "/threat-profiles/mitre-attack/S0002",
     );
-    expect(app.getByText("Assessed by the Admin: Same group per CERT-X.")).toBeTruthy();
+    expect(app.getByText("Our assessment: Same group per CERT-X.")).toBeTruthy();
     expect((await app.findAllByText("Reported by MITRE ATT&CK®")).length).toBe(2);
 
     expect(app.getByRole("link", { name: "CVE-2026-1" }).getAttribute("href")).toBe(

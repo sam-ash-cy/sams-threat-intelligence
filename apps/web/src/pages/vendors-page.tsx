@@ -80,7 +80,7 @@ export function VendorsPage() {
       >
         {({ items }) =>
           items.length === 0 ? (
-            <EmptyState>No vendors yet. The Admin adds them to the Catalog.</EmptyState>
+            <EmptyState>No vendors yet.</EmptyState>
           ) : (
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
               <DirectoryPanel

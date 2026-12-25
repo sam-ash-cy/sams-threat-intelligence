@@ -20,6 +20,7 @@ import { usePageTitle } from "../ui/page-title.ts";
 import { Select } from "../ui/select.tsx";
 import { SiteSearchForm } from "../ui/site-search-form.tsx";
 import { TextInput } from "../ui/text-input.tsx";
+import { showToast } from "../ui/toast.tsx";
 
 const FIX_LABELS: Record<Exclude<SuggestionKind, "product">, string> = {
   correction: "Something is wrong",
@@ -43,7 +44,12 @@ export function SuggestPage() {
   const [problem, setProblem] = useState<string | null>(null);
   const send = useMutation({
     mutationFn: sendSuggestion,
-    onSuccess: (answer) => answer.result === "received" && setForm(EMPTY),
+    onSuccess: (answer) => {
+      if (answer.result !== "received") return;
+      setForm(EMPTY);
+      showToast("Suggestion sent. Thank you.");
+    },
+    onError: () => showToast("Could not send your suggestion. Try again.", "error"),
   });
   const forTracked = form.kind !== "product";
 
@@ -83,7 +89,7 @@ export function SuggestPage() {
         art={<HeroArt glyph="bubble" />}
         description={
           <p>
-            Tell us what to track, or what to fix. The Admin checks every Suggestion before anything
+            Tell us what to track, or what to fix. We check every suggestion before anything
             changes. No account is needed, and we ask for nothing about you.
           </p>
         }
@@ -173,7 +179,7 @@ export function SuggestPage() {
           )}
           {send.data?.result === "received" && (
             <p role="status" className="text-text-secondary">
-              Thank you. The Admin will review your Suggestion.
+              Thank you. We will review your suggestion.
             </p>
           )}
           {send.data?.result === "already-tracked" && (
@@ -211,8 +217,8 @@ export function SuggestPage() {
               What happens next
             </h2>
             <ol className="list-decimal space-y-1 pl-5 text-text-secondary">
-              <li>Your Suggestion goes to the Admin's review queue.</li>
-              <li>The Admin checks it against the data sources.</li>
+              <li>We read your suggestion.</li>
+              <li>We check it against the data sources.</li>
               <li>If it is right, the product or fix appears on the site.</li>
             </ol>
           </Card>

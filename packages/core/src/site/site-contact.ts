@@ -5,5 +5,8 @@
  */
 export const SITE_DOMAIN = "domain.invalid";
 
-/** Forwarded to the owner by Cloudflare Email Routing (docs/launch-checklist.md). */
+/**
+ * The default privacy contact, forwarded to the owner by Cloudflare Email Routing
+ * (docs/launch-checklist.md). PRIVACY_CONTACT_EMAIL replaces it.
+ */
 export const PRIVACY_EMAIL = `privacy@${SITE_DOMAIN}`;

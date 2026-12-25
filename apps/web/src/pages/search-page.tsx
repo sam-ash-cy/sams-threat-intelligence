@@ -51,7 +51,7 @@ export function SearchPage() {
         art={<HeroArt glyph="search" />}
       >
         <div className="max-w-3xl">
-          <SiteSearchForm key={q} defaultValue={q} large />
+          <SiteSearchForm defaultValue={q} large />
         </div>
       </PageHero>
       {q === "" ? (

@@ -63,10 +63,9 @@ export function AdvisoryTableRow({
         <span className="block font-mono font-semibold text-dense">{advisory.id}</span>
         <span className="line-clamp-2">{advisory.title}</span>
         {(advisory.zeroDay || named > 0) && (
-          <span className="mt-0.5 block text-dense text-text-secondary">
+          <span className="mt-0.5 flex flex-wrap gap-x-3 text-dense text-text-secondary">
             {advisory.zeroDay && <span className="font-semibold text-text">Zero-day</span>}
-            {advisory.zeroDay && named > 0 && " · "}
-            {named > 0 && (named === 1 ? "1 news item" : `${named} news items`)}
+            {named > 0 && <span>{named === 1 ? "1 news item" : `${named} news items`}</span>}
           </span>
         )}
       </span>

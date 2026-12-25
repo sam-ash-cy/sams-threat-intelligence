@@ -123,10 +123,9 @@ export function EcosystemsPage() {
                           >
                             {e.name}
                           </Link>
-                          <span className="block text-dense text-text-secondary tabular-nums md:hidden">
-                            {[e.detail, `${count(e.packageCount)} packages`]
-                              .filter(Boolean)
-                              .join(" · ")}
+                          <span className="flex flex-wrap gap-x-3 text-dense text-text-secondary tabular-nums md:hidden">
+                            {e.detail && <span>{e.detail}</span>}
+                            <span>{count(e.packageCount)} packages</span>
                           </span>
                         </th>
                         <td className={`${cell} hidden text-text-secondary md:table-cell`}>

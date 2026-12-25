@@ -1,5 +1,5 @@
 import type { SourceListResponse } from "@sti/core";
-import { FIXED_PAGE_TITLES } from "@sti/core";
+import { FIXED_PAGE_TITLES, NVD_NOTICE } from "@sti/core";
 import { getRouteApi } from "@tanstack/react-router";
 import { useSources } from "../api/api-queries.ts";
 import { Card } from "../ui/card.tsx";
@@ -350,7 +350,10 @@ function SourceRow({ source: s }: { source: Source }) {
               {terms.review === "reviewed" ? "reviewed" : "not yet reviewed"} on {terms.reviewedAt}
             </p>
             <p>Shown here: {plain(terms.display)}</p>
-            {s.attribution?.notice && <p>{s.attribution.notice}</p>}
+            {/* The NVD notice is shown once, on /about and /terms. */}
+            {s.attribution?.notice && s.attribution.notice !== NVD_NOTICE && (
+              <p>{s.attribution.notice}</p>
+            )}
             {terms.caveats && <p>Limits: {terms.caveats}</p>}
           </div>
         </details>

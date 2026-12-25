@@ -14,6 +14,7 @@ import { controlBox } from "../ui/control-style.ts";
 import { PageSection } from "../ui/page-section.tsx";
 import { Select } from "../ui/select.tsx";
 import { TextInput } from "../ui/text-input.tsx";
+import { showToast } from "../ui/toast.tsx";
 import type { CatalogDraft } from "./admin-suggestions.tsx";
 
 type Kind = "products" | "categories";
@@ -81,17 +82,27 @@ export function AdminCatalogEditor({
   const save = useMutation({
     mutationFn: (text: string) => saveCatalogEdit(csrfToken, text),
     onSuccess: (answer, saved) => {
-      if (answer.result !== "saved") return;
+      if (answer.result !== "saved") {
+        showToast("Not saved: see the problems under the editor.", "error");
+        return;
+      }
+      showToast(`Saved ${[...answer.products, ...answer.categories].join(", ")}.`);
       // Undo saves the old text back, so only when the old text is the same entry.
       const sameEntry = slugIn(kept) !== null && slugIn(kept) === slugIn(saved);
       setBeforeSave(sameEntry && kept !== saved ? kept : null);
       setKept(saved);
     },
+    onError: () => showToast("Could not save. Try again.", "error"),
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),
   });
   const remove = useMutation({
     mutationFn: (entry: { kind: Kind; slug: string }) =>
       deleteCatalogEntry(csrfToken, entry.kind, entry.slug),
+    onSuccess: (answer, entry) =>
+      answer.result === "deleted"
+        ? showToast(`Deleted ${entry.slug}.`)
+        : showToast(`Could not delete ${entry.slug}.`, "error"),
+    onError: () => showToast("Could not delete. Try again.", "error"),
     onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),
   });
   const what = kind === "products" ? "Product" : "Category";

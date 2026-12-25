@@ -76,7 +76,7 @@ Rules for every page:
 
 ## Pages and navigation
 
-Header, left to right at 1024 px and wider: **Advisories** (`/`), **Exploited**, **Products**, **Vendors**, **Categories** (`/categories`), **Threats** (`/threat-profiles`), **News**, **Following**; then search (`/` or ⌘K). Below 1024 px these move into the menu drawer, with the Category tree, Package ecosystems and About. Footer: About, Data sources and status, Suggest a product, Package ecosystems, Threat profiles, Privacy, Terms of use, the freshness line and the NVD notice.
+Header, left to right at 1024 px and wider: **Advisories** (`/`), **Exploited**, **Products**, **Vendors**, **Categories** (`/categories`), **Threats** (`/threat-profiles`), **News**, **Following**; then a plain search field that opens `/search` (`/` focuses it). Below 768 px the field moves into the menu drawer; below 1024 px the links do, with the Category tree, Package ecosystems and About. Footer: About, Data sources and status, Suggest a product, Package ecosystems, Threat profiles, Privacy, Terms of use and the freshness line. The NVD notice is shown once, on `/about`, and in the terms. No link or text a visitor sees names the Admin. A small toast at the bottom right confirms an action (follow, copy, download, suggestion sent, Admin saves) or says it failed.
 
 | Page                                    | Where it is linked                                                                    |
 | --------------------------------------- | ------------------------------------------------------------------------------------- |

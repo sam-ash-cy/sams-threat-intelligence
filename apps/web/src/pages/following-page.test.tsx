@@ -150,6 +150,8 @@ describe("Following", () => {
     const input = (await app.findByLabelText("Following file to import")) as HTMLInputElement;
     const file = new File(["nope"], "following.json", { type: "application/json" });
     fireEvent.change(input, { target: { files: [file] } });
-    expect(await app.findByText("That file is not a Following export.")).toBeTruthy();
+    expect(
+      await within(app.getByRole("main")).findByText("That file is not a Following export."),
+    ).toBeTruthy();
   });
 });

@@ -17,12 +17,23 @@ test("launch settings with only reviewed Sources have no problems", () => {
 
 test("a privacy contact domain that is not the site's own blocks the launch", () => {
   const problem =
-    "SITE_DOMAIN: set it to the site's domain in packages/core/src/site/site-contact.ts";
+    "SITE_DOMAIN: set it to the site's domain in packages/core/src/site/site-contact.ts, or set PRIVACY_CONTACT_EMAIL";
   expect(findLaunchProblems(loadEnv(launchEnv), [])).toEqual([problem]);
   expect(findLaunchProblems(loadEnv(launchEnv), [], "ample.org")).toEqual([problem]);
   expect(findLaunchProblems(loadEnv(launchEnv), [], "www.example.org")).toEqual([problem]);
   const onWww = loadEnv({ ...launchEnv, SITE_URL: "https://www.example.org" });
   expect(findLaunchProblems(onWww, [], "example.org")).toEqual([]);
+});
+
+test("PRIVACY_CONTACT_EMAIL replaces SITE_DOMAIN, and must be on the site's domain", () => {
+  const withContact = (email: string) => loadEnv({ ...launchEnv, PRIVACY_CONTACT_EMAIL: email });
+  expect(findLaunchProblems(withContact("privacy@example.org"), [])).toEqual([]);
+  expect(findLaunchProblems(withContact("someone@mail.example"), [], "example.org")).toEqual([
+    "PRIVACY_CONTACT_EMAIL: use an address on the site's domain",
+  ]);
+  expect(() => loadEnv({ PRIVACY_CONTACT_EMAIL: "not an email" })).toThrow(
+    "PRIVACY_CONTACT_EMAIL: must be an email address",
+  );
 });
 
 test("the default settings name every setting the launch needs, never a value", () => {

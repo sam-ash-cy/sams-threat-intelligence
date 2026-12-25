@@ -112,7 +112,18 @@ records that led to them.
   the Categories under it. A Category with only one Product opens that Product.
 - Feed posts with the same generic title get the advisory ID from their link in
   front, so they read apart.
-- One search across everything, in Postgres; an exact ID opens its record.
+- One search across everything, in Postgres; an exact ID opens its record. Every
+  search box is a plain field that opens `/search?q=` on Enter; the header has one,
+  and `/` focuses it. There is no search palette.
+- Small toasts at the bottom right confirm actions (follow, copy, download, send,
+  Admin saves) and report failed ones. They are house code, not a library.
+- Visitors see no hint of the Admin: no link, text or notice row names it, and
+  robots.txt does not list `/admin`.
+- The privacy notice follows the ICO's order. Its contact is
+  `PRIVACY_CONTACT_EMAIL`, on the site's domain, or `privacy@` the domain. The
+  terms of use are under the law of England and Wales.
+- The NVD notice appears on `/about` and in the terms, not on every page.
+- Items are separated by space, never by middle dots.
 - Search engines get a server-rendered `<head>` and a sitemap; the body stays a
   browser app.
 

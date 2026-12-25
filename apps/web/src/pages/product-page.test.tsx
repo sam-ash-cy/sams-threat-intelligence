@@ -1,7 +1,7 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { productFixesResponseSchema, productPageResponseSchema } from "@sti/core";
-import { fireEvent, waitFor } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import {
   advisoryListWire,
   anAdvisorySummary,
@@ -159,7 +159,9 @@ describe("Product page", () => {
     });
     try {
       fireEvent.click(button);
-      expect(await app.findByText(/does not let the site save/)).toBeTruthy();
+      expect(
+        await within(app.getByRole("main")).findByText(/does not let the site save/),
+      ).toBeTruthy();
       fireEvent.keyDown(document.body, { key: "f" });
       expect(app.getByRole("status").textContent).toContain("does not let the site save");
     } finally {
