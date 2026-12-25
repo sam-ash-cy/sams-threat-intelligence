@@ -187,6 +187,8 @@ test("every page has its own tab title", async ({ page }) => {
   ]) {
     await page.goto(path);
     await settled(page);
+    // A lazy page sets its title once its code loads, after the shell's bare "Threat Intel".
+    await expect(page).toHaveTitle(/ \| Threat Intel$/);
     titles.add(await page.title());
   }
   expect(titles.size).toBe(12);
