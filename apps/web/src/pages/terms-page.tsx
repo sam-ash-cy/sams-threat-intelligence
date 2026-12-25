@@ -6,7 +6,7 @@ import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { inlineLink, NoticeSection, PrivacyEmailLink } from "./privacy-page.tsx";
 
-/** `/terms`: the terms of use, written from ADR-0077. */
+/** `/terms`: the terms of use. */
 export function TermsPage() {
   usePageTitle(FIXED_PAGE_TITLES["/terms"]);
   return (

@@ -1,4 +1,4 @@
-# Browsers and desktop software. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Browsers and desktop software. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: Desktop Applications
     parents: [{ name: Software Intelligence & Applications, position: 10 }]

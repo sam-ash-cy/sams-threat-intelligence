@@ -1,6 +1,6 @@
 # Component catalog
 
-One entry per shared component in `apps/web/src/ui/` (ADR-0056): what it is for, its variants and where it is used. Add an entry in the same PR as a new component. Tokens live in `apps/web/src/styles.css`; their contrast is checked by `apps/web/src/token-contrast.test.ts`.
+One entry per shared component in `apps/web/src/ui/`: what it is for, its variants and where it is used. Add an entry in the same PR as a new component. Tokens live in `apps/web/src/styles.css`; their contrast is checked by `apps/web/src/token-contrast.test.ts`.
 
 ## Primitives
 
@@ -26,7 +26,7 @@ One entry per shared component in `apps/web/src/ui/` (ADR-0056): what it is for,
 | `SectionHeading` (`section-heading.tsx`) | An `<h2>` for a section, or an `<h3>` (`level={3}`) for a muted group inside it.                     | Advisory page                                               |
 | `Breadcrumbs` (`breadcrumbs.tsx`)        | "Categories / CMS / WordPress": typed links, the last crumb is `aria-current="page"`.                | Advisory, Product and Category pages                        |
 
-## Page states (`page-states.tsx`, ADR-0058)
+## Page states (`page-states.tsx`)
 
 A query result always renders one of these, never nothing. Checks for each: the retry is a `Button` reached by Tab with the global focus ring, at least 32 px high; both themes use token colours only; blocks fit a 360 px screen.
 
@@ -42,12 +42,12 @@ A query result always renders one of these, never nothing. Checks for each: the 
 
 The stat tiles have their own loading ("–") and "Unavailable" looks in the same space.
 
-## Responsive patterns (ADR-0058)
+## Responsive patterns
 
 - **Wide table:** scrolls sideways in a focusable, named region with a sticky first column. Used by the Product Coverage table.
 - **Latest news:** on Latest and Following, under the Advisory list, with a link to `/news`.
 
-## Shell and filters (ADR-0057)
+## Shell and filters
 
 | Component (file)                                      | Purpose                                                                                                                                                                                           | Variants and states                                      | Used in                                               |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------- |
@@ -87,4 +87,4 @@ The stat tiles have their own loading ("–") and "Unavailable" looks in the sam
 
 ## Not built yet
 
-`RecordList`, `DataTable`, `StatCard`, `StatGrid`, `Sparkline`, `MetadataList`, `Timeline`, `ProductCard`, `CoverageBadge`, `ConfidenceBadge` and `SourceCoverageTable` (ADR-0056's data display and domain families) come with the page steps that need them.
+`RecordList`, `DataTable`, `StatCard`, `StatGrid`, `Sparkline`, `MetadataList`, `Timeline`, `ProductCard`, `CoverageBadge`, `ConfidenceBadge` and `SourceCoverageTable` come with the page steps that need them.

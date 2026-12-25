@@ -1,4 +1,4 @@
-# Network devices, firewalls, VPNs, network services and backup. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Network devices, firewalls, VPNs, network services and backup. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "Network Operating Systems"
     parents: [{ name: "Network Security & Infrastructure", position: 1 }]

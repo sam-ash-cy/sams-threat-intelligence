@@ -1,4 +1,4 @@
-# Vendors of every domain file (ADR-0060, ADR-0061), in slug order. PHP's and the CMS
+# Vendors of every domain file, in slug order. PHP's and the CMS
 # vendors are in starter.yaml. Load after taxonomy.yaml and before the domain files.
 vendors:
   - name: "3CX"

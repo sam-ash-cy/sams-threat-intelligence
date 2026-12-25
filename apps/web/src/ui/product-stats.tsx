@@ -22,7 +22,7 @@ const BAR: Record<(typeof SEVERITIES)[number], string> = {
 const YEARS_SHOWN = 10;
 
 /**
- * A Product's Advisories counted, by severity and per year (roadmap step 11), as two
+ * A Product's Advisories counted, by severity and per year, as two
  * bar charts whose numbers are written out, so they read without the bars. Exact and
  * name Matches only, as Fix this first ranks them. Nothing when it has no Advisories.
  */

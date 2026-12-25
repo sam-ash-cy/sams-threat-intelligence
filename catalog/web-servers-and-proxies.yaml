@@ -1,4 +1,4 @@
-# Web servers, proxies and application servers. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Web servers, proxies and application servers. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: Web Servers
     parents: [{ name: Software Intelligence & Applications, position: 8 }]

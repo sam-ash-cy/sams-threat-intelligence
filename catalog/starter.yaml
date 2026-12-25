@@ -1,4 +1,4 @@
-# Starter catalog for testing. Identifier kinds are described in catalog/README.md and ADR-0005.
+# Starter catalog for testing. Identifier kinds are described in catalog/README.md.
 vendors:
   - name: The PHP Group
     slug: php-group

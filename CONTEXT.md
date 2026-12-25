@@ -23,7 +23,7 @@ The full set of Products and Categories being watched. It lives in the database;
 _Avoid_: Watchlist, config
 
 **Vendor**:
-The company or project that makes a Product, such as Microsoft, Cisco or the PHP Group. Curated by the Admin; not used for matching (ADR-0060). A Product has at most one.
+The company or project that makes a Product, such as Microsoft, Cisco or the PHP Group. Curated by the Admin; not used for matching. A Product has at most one.
 _Avoid_: Manufacturer, publisher (a publisher is who wrote a Bulletin or feed)
 
 **Identifier**:
@@ -63,55 +63,55 @@ One of the IDs an Advisory is known by, such as a CVE, GHSA or PKSA ID.
 _Avoid_: Reference
 
 **Match**:
-The link between an Advisory and a Product it affects, with its tier: exact (by package, CPE, slug or repository), name (by vendor and product name) or possible (by keyword). The Admin confirms or rejects possible Matches in the review queue; a confirmed one is kept at the name tier, a rejected one is dropped, across rebuilds (ADR-0051).
+The link between an Advisory and a Product it affects, with its tier: exact (by package, CPE, slug or repository), name (by vendor and product name) or possible (by keyword). The Admin confirms or rejects possible Matches in the review queue; a confirmed one is kept at the name tier, a rejected one is dropped, across rebuilds.
 _Avoid_: Hit, mapping
 
 **Bulletin**:
-A post from a vendor or project feed, such as a release announcement, attached to the Product whose feed it came from. A post from a feed a Category owns, such as a CISA alert, is a Bulletin with no Product (ADR-0042). It is not an Advisory and has no severity.
+A post from a vendor or project feed, such as a release announcement, attached to the Product whose feed it came from. A post from a feed a Category owns, such as a CISA alert, is a Bulletin with no Product. It is not an Advisory and has no severity.
 _Avoid_: News, post, article
 
 **Breaking strip**:
-The official and vendor Bulletins of the last 24 hours, at the top of Latest (ADR-0042).
+The official and vendor Bulletins of the last 24 hours, at the top of Latest.
 _Avoid_: Ticker, alerts bar
 
 **Publisher**:
-Who wrote a Bulletin or publishes a feed, in our own words, with its kind: official (government or CERT), vendor, project, research or outlet (ADR-0042). A Bulletin's label says "Official", "Vendor" or "Reported by" the publisher.
+Who wrote a Bulletin or publishes a feed, in our own words, with its kind: official (government or CERT), vendor, project, research or outlet. A Bulletin's label says "Official", "Vendor" or "Reported by" the publisher.
 _Avoid_: Author, outlet on its own, Vendor (a Vendor makes Products)
 
 **Category kind**:
-What fills a Category's main list: its Products, a saved Advisory filter, its own feeds, or curated directory text and links (ADR-0039).
+What fills a Category's main list: its Products, a saved Advisory filter, its own feeds, or curated directory text and links.
 _Avoid_: Type, template
 
 **Section**:
-A top-level Category, marked as a section, shown in the top bar's Categories menu and on `/categories` (ADR-0039, ADR-0040). Planned.
+A top-level Category, marked as a section, shown in the top bar's Categories menu and on `/categories`. Planned.
 _Avoid_: Division, menu
 
 **Release**:
-A published version of a Product, with its date and link, as a Source states it (ADR-0045).
+A published version of a Product, with its date and link, as a Source states it.
 _Avoid_: Update, build
 
 **Lifecycle**:
-A Product's release cycles and their support and end-of-life dates, as a Source states them (ADR-0045).
+A Product's release cycles and their support and end-of-life dates, as a Source states them.
 _Avoid_: Support status, EOL on its own
 
 **Fix**:
-The version or vendor instruction that a Source says resolves an Advisory. Never inferred from the latest Release (ADR-0045).
-_Avoid_: Patch (a Patch is a reference type, ADR-0033), solution
+The version or vendor instruction that a Source says resolves an Advisory. Never inferred from the latest Release.
+_Avoid_: Patch (a Patch is a reference type), solution
 
 **Weakness**:
-The CWE type an Advisory is classified under (ADR-0044).
+The CWE type an Advisory is classified under.
 _Avoid_: Vulnerability type, category
 
 **Fix-first tier**:
-Where an Advisory ranks in "Fix this first", with the reasons shown (ADR-0047). Planned.
+Where an Advisory ranks in "Fix this first", with the reasons shown. Planned.
 _Avoid_: Risk score, priority score
 
 **Terms**:
-What a Source allows us to store, show and reuse, recorded with the Source (ADR-0043). Planned.
+What a Source allows us to store, show and reuse, recorded with the Source. Planned.
 _Avoid_: Licence on its own, compliance
 
 **Threat profile**:
-A reference page for a threat actor, malware family, tool, campaign or technique, as one Source describes it, such as ATT&CK or the MISP galaxy (ADR-0052), at `/threat-profiles`. Each relation is `reported` by a Source or `assessed` by the Admin with a reason; an Advisory or Bulletin is linked only after the Admin confirms it mentions the profile's ATT&CK ID.
+A reference page for a threat actor, malware family, tool, campaign or technique, as one Source describes it, such as ATT&CK or the MISP galaxy, at `/threat-profiles`. Each relation is `reported` by a Source or `assessed` by the Admin with a reason; an Advisory or Bulletin is linked only after the Admin confirms it mentions the profile's ATT&CK ID.
 _Avoid_: Threat, actor database
 
 **Exploited**:
@@ -119,7 +119,7 @@ Describes an Advisory listed in CISA's Known Exploited Vulnerabilities catalog.
 _Avoid_: Active, critical, zero-day
 
 **Zero-day label**:
-"Exploited before a fix": set by the Admin on an Advisory, only with a link to a vendor or CISA statement saying so, and shown on its Advisory page (ADR-0047). Never set automatically.
+"Exploited before a fix": set by the Admin on an Advisory, only with a link to a vendor or CISA statement saying so, and shown on its Advisory page. Never set automatically.
 _Avoid_: Zero-day on its own for news or unlabelled Advisories
 
 ### People
@@ -137,5 +137,5 @@ A Visitor's choice to keep a Product or a Vendor (every Product it has) in their
 _Avoid_: Subscribe, watch, star
 
 **Suggestion**:
-A Visitor's request to add a Product to the Catalog, or an Identifier, feed or correction to a tracked one, waiting for the Admin (ADR-0067).
+A Visitor's request to add a Product to the Catalog, or an Identifier, feed or correction to a tracked one, waiting for the Admin.
 _Avoid_: Request, submission

@@ -1,6 +1,6 @@
 # @sti/web
 
-The website (ADR-0016): React and Vite, TanStack Router (filters kept in the URL) and TanStack Query, Tailwind on the ADR-0016 tokens, Radix and cmdk for the menu and the search palette. It reads only our own API under `/api` (ADR-0001, ADR-0029) and checks every response with the zod contract in `@sti/core`. It may import types and pure functions from `@sti/core`, never from `@sti/db`.
+The website: React and Vite, TanStack Router (filters kept in the URL) and TanStack Query, Tailwind on the design tokens, Radix and cmdk for the menu and the search palette. It reads only our own API under `/api` and checks every response with the zod contract in `@sti/core`. It may import types and pure functions from `@sti/core`, never from `@sti/db`.
 
 - `bun run web:dev`: live reload on http://localhost:5173, sending `/api` to `bun run dev` on :3000.
 - `bun run web:build`: writes `dist/`, which `apps/server` serves (and the Docker image builds).

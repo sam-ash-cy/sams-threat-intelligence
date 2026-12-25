@@ -1,4 +1,4 @@
-# Operating systems and Linux distributions. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Operating systems and Linux distributions. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: Operating Systems
     parents: [{ name: Software Intelligence & Applications, position: 5 }]

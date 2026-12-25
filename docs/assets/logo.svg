@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 28 28">
+  <title>Threat Intel</title>
+  <!-- The site mark from the header: a shield round a crosshair. -->
+  <path d="M14 2 25 7v7c0 6.5-4.6 11-11 12C7.6 25 3 20.5 3 14V7z" fill="#1D5BFF"/>
+  <circle cx="14" cy="13" r="4.5" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M14 4.5v4M14 17.5v4M5.5 13h4M18.5 13h4" stroke="#bfd0ff" stroke-width="1.6"/>
+</svg>

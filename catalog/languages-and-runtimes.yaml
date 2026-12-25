@@ -1,4 +1,4 @@
-# Programming languages and runtimes (PHP is in starter.yaml). ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Programming languages and runtimes (PHP is in starter.yaml). Load after taxonomy.yaml and vendors.yaml.
 products:
   - name: "Python"
     slug: python

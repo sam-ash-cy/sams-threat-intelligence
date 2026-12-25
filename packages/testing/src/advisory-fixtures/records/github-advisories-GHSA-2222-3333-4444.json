@@ -4,7 +4,7 @@
   "url": "https://api.github.com/advisories/GHSA-2222-3333-4444",
   "html_url": "https://github.com/advisories/GHSA-2222-3333-4444",
   "summary": "A made-up advisory whose identifiers name two different CVEs",
-  "description": "Fixture for the merge-conflict rule (ADR-0007): two CVE IDs must never be merged.",
+  "description": "Fixture for the merge-conflict rule: two CVE IDs must never be merged.",
   "type": "reviewed",
   "severity": "high",
   "identifiers": [

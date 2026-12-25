@@ -1,6 +1,6 @@
 # Website design
 
-How the website looks and is organised, what is planned, and the walkthrough every UI change repeats. ADR-0074 decides the look (it supersedes part of ADR-0016 and ADR-0068); this file explains it and says how to build a page. Code names follow CONTEXT.md; screen text uses plain words (ADR-0068).
+How the website looks and is organised, and the walkthrough every UI change repeats. This file sets the look and says how to build a page. Code names follow CONTEXT.md; screen text uses plain words.
 
 ## Direction
 
@@ -78,30 +78,29 @@ Rules for every page:
 
 Header, left to right at 1024 px and wider: **Advisories** (`/`), **Exploited**, **Products**, **Vendors**, **Categories** (`/categories`), **Threats** (`/threat-profiles`), **News**, **Following**; then search (`/` or ⌘K). Below 1024 px these move into the menu drawer, with the Category tree, Package ecosystems and About. Footer: About, Data sources and status, Suggest a product, Package ecosystems, Threat profiles, Privacy, Terms of use, the freshness line and the NVD notice.
 
-| Page                                    | Status                 | Nav slot                                                                              |
-| --------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
-| `/` Advisories                          | built, reordered       | header, first                                                                         |
-| `/products`, `/vendors`                 | built (stage 1)        | header, after Advisories                                                              |
-| `/news`                                 | built (stage 1)        | header, after Categories                                                              |
-| `/exploited`                            | built (stage 2a)       | header, second (after Advisories); the home page's "newly known to be exploited" link |
-| `/this-week`                            | built (stage 2a)       | not in the header; the home page's "In the last 7 days" sentence links to it          |
-| `/ecosystems`, `/ecosystems/:name`      | built (stage 2b)       | footer, "Package ecosystems", and the menu drawer                                     |
-| `/watchlist`                            | exists as `/following` | header "Following"; no new page, `/watchlist` may redirect to it                      |
-| `/status`                               | built (stage 2b)       | footer, "Data sources and status"; the freshness banner and `/about` link to it       |
-| Atom feeds (product, vendor, exploited) | built (stage 2b)       | a "Feed" link in each page's header actions, and `<link rel="alternate">`             |
-| `/fix-first`                            | built (stage 2a)       | not in the header; linked from the home page, product pages and Following             |
-| `/privacy`, `/terms`                    | built                  | footer, "Privacy" and "Terms of use" (ADR-0077)                                       |
+| Page | Where it is linked |
+| --- | --- |
+| `/` Advisories | header, first |
+| `/products`, `/vendors` | header, after Advisories |
+| `/news` | header, after Categories |
+| `/exploited` | header, second (after Advisories); the home page's "newly known to be exploited" link |
+| `/this-week` | not in the header; the home page's "In the last 7 days" sentence links to it |
+| `/ecosystems`, `/ecosystems/:name` | footer, "Package ecosystems", and the menu drawer |
+| `/status` | footer, "Data sources and status"; the freshness banner and `/about` link to it |
+| Atom feeds (product, vendor, exploited) | a "Feed" link in each page's header actions, and `<link rel="alternate">` |
+| `/fix-first` | not in the header; linked from the home page, product pages and Following |
+| `/privacy`, `/terms` | footer, "Privacy" and "Terms of use" |
 
 - **`/exploited`**: known-exploited Advisories, newest first, by the date CISA KEV added them, with the Admin's zero-day labels and their proof. Its rule is stated in one sentence above the list.
-- **`/fix-first`**: the whole Fix this first list, for what the visitor follows or every tracked product, or one product, vendor or category from the URL, with the ranking rule in words above it (ADR-0070).
+- **`/fix-first`**: the whole Fix this first list, for what the visitor follows or every tracked product, or one product, vendor or category from the URL, with the ranking rule in words above it.
 - **`/this-week`**: the last 7 days in three short lists (newly exploited, new critical, new news), each linking to its full filtered list.
 - **`/ecosystems/:name`**: npm, PyPI, Maven, Go, crates.io and the rest from OSV data; the latest Advisories for packages in that ecosystem.
 - **`/status`**: every Source with its last Sync, health (shape and word) and terms. No secrets and no internal error text.
-- **Feeds**: Atom only, the 50 newest Advisories of the page they mirror, linked from it (ADR-0071).
+- **Feeds**: Atom only, the 50 newest Advisories of the page they mirror, linked from it.
 
 ## Visitor-task walkthrough
 
-Every UI stage walks these tasks on the pages it changes, in a browser, before its PR. For each task note the clicks it takes, the empty, loading and error states, whether filters and sort survive Back and a shared link, keyboard-only use, and 375 px. Record problems and fixes in the PR's "Usability findings" table. `apps/web/e2e/visitor-tasks.e2e.ts` automates the stage 1 tasks; add each stage's to it.
+Every UI change walks these tasks on the pages it changes, in a browser, before its PR. For each task note the clicks it takes, the empty, loading and error states, whether filters and sort survive Back and a shared link, keyboard-only use, and 375 px. Record problems and fixes in the PR's "Usability findings" table. `apps/web/e2e/visitor-tasks.e2e.ts` automates the stage 1 tasks; add each stage's to it.
 
 1. **Is my product affected by anything exploited?** From the home page, find a product (by search, or `/products`), open it, and see whether any of its Advisories are known to be exploited.
 2. **Find CVE-XXXX.** Type the ID anywhere search is offered; land on the Advisory in one step.
@@ -109,29 +108,25 @@ Every UI stage walks these tasks on the pages it changes, in a browser, before i
 4. **What should I fix first?** For followed products, read Fix this first and understand why each item is ranked where it is.
 5. **Can I trust this?** From any Advisory, see which data sources said what, and when each was last synced.
 
-Pages each later stage walks, with the tasks that apply:
+Each page and the tasks that apply to it:
 
-| Page                              | Stage | Tasks                                                             |
-| --------------------------------- | ----- | ----------------------------------------------------------------- |
-| Advisory list (`/`, filters)      | 2     | 1, 3; filters kept in the URL, empty filter result, paging        |
-| Advisory page                     | 2     | 2, 5; the answer first: affected, fixed in, exploited, what to do |
-| News (`/news`, home aside)        | 2     | 3; publisher, date, link out                                      |
-| Search results                    | 2     | 1, 2; no results, an ID with no Advisory, a product name          |
-| Threat profiles                   | 2     | 5; who states each relation                                       |
-| Fix this first                    | 2     | 4; tiers and reasons readable at 375 px                           |
-| Zero-Day / `/exploited`           | 2     | 1; the rule stated beside the list                                |
-| About and data sources            | 3     | 5; each source's terms, health and last sync                      |
-| Admin: sign-in                    | 3     | wrong password, locked out, keyboard only                         |
-| Admin: review queue and Matches   | 3     | decide ten Matches quickly; Undo                                  |
-| Admin: Sources and "Sync now"     | 3     | start a sync, see it finish or fail                               |
-| Admin: zero-day labels            | 3     | add one with proof, remove it                                     |
-| Admin: Catalog editor             | 3     | open, change, see the importer's problems, save                   |
-| Admin: Suggestions                | 3     | accept into the editor, reject one, reject the selected ones      |
-| Admin: merge conflicts and skips  | 3     | resolve or dismiss one, each asked first                          |
-| Admin: threat mentions, relations | 3     | review a mention, add and remove a relation                       |
-| Admin: audit log                  | 3     | find who changed what                                             |
+| Page | Tasks |
+| --- | --- |
+| Advisory list (`/`, filters) | 1, 3; filters kept in the URL, empty filter result, paging |
+| Advisory page | 2, 5; the answer first: affected, fixed in, exploited, what to do |
+| News (`/news`, home aside) | 3; publisher, date, link out |
+| Search results | 1, 2; no results, an ID with no Advisory, a product name |
+| Threat profiles | 5; who states each relation |
+| Fix this first | 4; tiers and reasons readable at 375 px |
+| Zero-Day / `/exploited` | 1; the rule stated beside the list |
+| About and data sources | 5; each source's terms, health and last sync |
+| Admin: sign-in | wrong password, locked out, keyboard only |
+| Admin: review queue and Matches | decide ten Matches quickly; Undo |
+| Admin: Sources and "Sync now" | start a sync, see it finish or fail |
+| Admin: zero-day labels | add one with proof, remove it |
+| Admin: Catalog editor | open, change, see the importer's problems, save |
+| Admin: Suggestions | accept into the editor, reject one, reject the selected ones |
+| Admin: merge conflicts and skips | resolve or dismiss one, each asked first |
+| Admin: threat mentions, relations | review a mention, add and remove a relation |
+| Admin: audit log | find who changed what |
 
-## Stages 2 and 3 (done)
-
-- Done: Tailwind's `text-xs` and `text-sm` are replaced with `text-dense` and `text-body`, and no `·` meta strings are left (stage 2a, ADR-0070, then the code cleanup).
-- Every Admin screen: done in stage 3 (ADR-0069): six tabbed pages, Needs attention first. The redesign makes them nine tabs, one per queue (ADR-0075).
