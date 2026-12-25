@@ -33,13 +33,13 @@ Products in their own browser.
 
 ## Screenshots
 
-| Home | Advisory |
-| --- | --- |
+| Home                                                               | Advisory                                           |
+| ------------------------------------------------------------------ | -------------------------------------------------- |
 | ![Home page with the latest Advisories](docs/screenshots/home.png) | ![An Advisory page](docs/screenshots/advisory.png) |
-| **Product** | **Search results** |
-| ![A Product page](docs/screenshots/product.png) | ![Search results](docs/screenshots/search.png) |
-| **Fix this first** | **News** |
-| ![The Fix this first list](docs/screenshots/fix-first.png) | ![The News page](docs/screenshots/news.png) |
+| **Product**                                                        | **Search results**                                 |
+| ![A Product page](docs/screenshots/product.png)                    | ![Search results](docs/screenshots/search.png)     |
+| **Fix this first**                                                 | **News**                                           |
+| ![The Fix this first list](docs/screenshots/fix-first.png)         | ![The News page](docs/screenshots/news.png)        |
 
 <p align="center"><img src="docs/screenshots/mobile.png" alt="The home page on a 375 px phone" width="300"></p>
 

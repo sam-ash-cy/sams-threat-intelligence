@@ -28,25 +28,25 @@ the test needs a database).
 
 ## Inside each `src/`
 
-| Folder                                | What is in it                                                                      |
-| ------------------------------------- | ---------------------------------------------------------------------------------- |
-| `apps/server/src/api`                 | the public read API routes, rate limits, Suggestions and browser error reports    |
-| `apps/server/src/admin`               | the Admin login, session and every Admin-only route                                |
-| `apps/server/src/feeds`               | the Atom feeds                                                                     |
-| `apps/server/src/seo`                 | each page's server-rendered `<head>`, robots.txt and the sitemaps                  |
-| `apps/server/src/logging`             | request logs and optional error reporting                                          |
-| `apps/web/src/pages`                  | one file per page (see [pages.md](pages.md))                                       |
-| `apps/web/src/ui`                     | the shared components: header, footer, tables, filters, pagination, severity      |
-| `apps/web/src/api`                    | one query hook per API route, and the Admin's requests                            |
-| `apps/web/src/filters`, `following`   | list filters kept in the URL; the followed list kept in the browser               |
-| `apps/web/e2e`                        | Playwright browser tests against a fixture API                                    |
-| `packages/core/src/sources`           | the Source interface, the guarded fetch layer and one adapter per Source          |
-| `packages/core/src/merge`, `matching` | turning Source records into Advisories, and matching them to Products             |
-| `packages/core/src/ranking`           | the Fix this first tiers and order                                                |
-| `packages/core/src/api`               | the API contract as zod schemas, shared by server and website                     |
-| `packages/core/src/catalog`, `category` | catalog file validation; Category kinds and Advisory filters                    |
-| `packages/core/src/config`, `security`, `logging` | `loadEnv` and `Secret`, URL and IP checks, the redacting logger       |
-| `packages/core/src/domain`, `site`    | the domain types (Advisory, Product, Identifier, Source); the site name and page titles |
-| `packages/db/src`                     | queries by area (advisories, bulletins, catalog, admin, sync, threats) and the CLIs |
-| `packages/db/migrations`              | generated SQL migrations; never edited by hand                                    |
-| `packages/sync/src`                   | the Sync runner and schedule, the registered Sources, and the `sync`, `rebuild-advisories` and `launch:check` CLIs        |
+| Folder                                            | What is in it                                                                                                      |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `apps/server/src/api`                             | the public read API routes, rate limits, Suggestions and browser error reports                                     |
+| `apps/server/src/admin`                           | the Admin login, session and every Admin-only route                                                                |
+| `apps/server/src/feeds`                           | the Atom feeds                                                                                                     |
+| `apps/server/src/seo`                             | each page's server-rendered `<head>`, robots.txt and the sitemaps                                                  |
+| `apps/server/src/logging`                         | request logs and optional error reporting                                                                          |
+| `apps/web/src/pages`                              | one file per page (see [pages.md](pages.md))                                                                       |
+| `apps/web/src/ui`                                 | the shared components: header, footer, tables, filters, pagination, severity                                       |
+| `apps/web/src/api`                                | one query hook per API route, and the Admin's requests                                                             |
+| `apps/web/src/filters`, `following`               | list filters kept in the URL; the followed list kept in the browser                                                |
+| `apps/web/e2e`                                    | Playwright browser tests against a fixture API                                                                     |
+| `packages/core/src/sources`                       | the Source interface, the guarded fetch layer and one adapter per Source                                           |
+| `packages/core/src/merge`, `matching`             | turning Source records into Advisories, and matching them to Products                                              |
+| `packages/core/src/ranking`                       | the Fix this first tiers and order                                                                                 |
+| `packages/core/src/api`                           | the API contract as zod schemas, shared by server and website                                                      |
+| `packages/core/src/catalog`, `category`           | catalog file validation; Category kinds and Advisory filters                                                       |
+| `packages/core/src/config`, `security`, `logging` | `loadEnv` and `Secret`, URL and IP checks, the redacting logger                                                    |
+| `packages/core/src/domain`, `site`                | the domain types (Advisory, Product, Identifier, Source); the site name and page titles                            |
+| `packages/db/src`                                 | queries by area (advisories, bulletins, catalog, admin, sync, threats) and the CLIs                                |
+| `packages/db/migrations`                          | generated SQL migrations; never edited by hand                                                                     |
+| `packages/sync/src`                               | the Sync runner and schedule, the registered Sources, and the `sync`, `rebuild-advisories` and `launch:check` CLIs |

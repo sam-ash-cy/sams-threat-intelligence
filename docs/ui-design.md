@@ -78,18 +78,18 @@ Rules for every page:
 
 Header, left to right at 1024 px and wider: **Advisories** (`/`), **Exploited**, **Products**, **Vendors**, **Categories** (`/categories`), **Threats** (`/threat-profiles`), **News**, **Following**; then search (`/` or ⌘K). Below 1024 px these move into the menu drawer, with the Category tree, Package ecosystems and About. Footer: About, Data sources and status, Suggest a product, Package ecosystems, Threat profiles, Privacy, Terms of use, the freshness line and the NVD notice.
 
-| Page | Where it is linked |
-| --- | --- |
-| `/` Advisories | header, first |
-| `/products`, `/vendors` | header, after Advisories |
-| `/news` | header, after Categories |
-| `/exploited` | header, second (after Advisories); the home page's "newly known to be exploited" link |
-| `/this-week` | not in the header; the home page's "In the last 7 days" sentence links to it |
-| `/ecosystems`, `/ecosystems/:name` | footer, "Package ecosystems", and the menu drawer |
-| `/status` | footer, "Data sources and status"; the freshness banner and `/about` link to it |
-| Atom feeds (product, vendor, exploited) | a "Feed" link in each page's header actions, and `<link rel="alternate">` |
-| `/fix-first` | not in the header; linked from the home page, product pages and Following |
-| `/privacy`, `/terms` | footer, "Privacy" and "Terms of use" |
+| Page                                    | Where it is linked                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------- |
+| `/` Advisories                          | header, first                                                                         |
+| `/products`, `/vendors`                 | header, after Advisories                                                              |
+| `/news`                                 | header, after Categories                                                              |
+| `/exploited`                            | header, second (after Advisories); the home page's "newly known to be exploited" link |
+| `/this-week`                            | not in the header; the home page's "In the last 7 days" sentence links to it          |
+| `/ecosystems`, `/ecosystems/:name`      | footer, "Package ecosystems", and the menu drawer                                     |
+| `/status`                               | footer, "Data sources and status"; the freshness banner and `/about` link to it       |
+| Atom feeds (product, vendor, exploited) | a "Feed" link in each page's header actions, and `<link rel="alternate">`             |
+| `/fix-first`                            | not in the header; linked from the home page, product pages and Following             |
+| `/privacy`, `/terms`                    | footer, "Privacy" and "Terms of use"                                                  |
 
 - **`/exploited`**: known-exploited Advisories, newest first, by the date CISA KEV added them, with the Admin's zero-day labels and their proof. Its rule is stated in one sentence above the list.
 - **`/fix-first`**: the whole Fix this first list, for what the visitor follows or every tracked product, or one product, vendor or category from the URL, with the ranking rule in words above it.
@@ -110,23 +110,22 @@ Every UI change walks these tasks on the pages it changes, in a browser, before 
 
 Each page and the tasks that apply to it:
 
-| Page | Tasks |
-| --- | --- |
-| Advisory list (`/`, filters) | 1, 3; filters kept in the URL, empty filter result, paging |
-| Advisory page | 2, 5; the answer first: affected, fixed in, exploited, what to do |
-| News (`/news`, home aside) | 3; publisher, date, link out |
-| Search results | 1, 2; no results, an ID with no Advisory, a product name |
-| Threat profiles | 5; who states each relation |
-| Fix this first | 4; tiers and reasons readable at 375 px |
-| Zero-Day / `/exploited` | 1; the rule stated beside the list |
-| About and data sources | 5; each source's terms, health and last sync |
-| Admin: sign-in | wrong password, locked out, keyboard only |
-| Admin: review queue and Matches | decide ten Matches quickly; Undo |
-| Admin: Sources and "Sync now" | start a sync, see it finish or fail |
-| Admin: zero-day labels | add one with proof, remove it |
-| Admin: Catalog editor | open, change, see the importer's problems, save |
-| Admin: Suggestions | accept into the editor, reject one, reject the selected ones |
-| Admin: merge conflicts and skips | resolve or dismiss one, each asked first |
-| Admin: threat mentions, relations | review a mention, add and remove a relation |
-| Admin: audit log | find who changed what |
-
+| Page                              | Tasks                                                             |
+| --------------------------------- | ----------------------------------------------------------------- |
+| Advisory list (`/`, filters)      | 1, 3; filters kept in the URL, empty filter result, paging        |
+| Advisory page                     | 2, 5; the answer first: affected, fixed in, exploited, what to do |
+| News (`/news`, home aside)        | 3; publisher, date, link out                                      |
+| Search results                    | 1, 2; no results, an ID with no Advisory, a product name          |
+| Threat profiles                   | 5; who states each relation                                       |
+| Fix this first                    | 4; tiers and reasons readable at 375 px                           |
+| Zero-Day / `/exploited`           | 1; the rule stated beside the list                                |
+| About and data sources            | 5; each source's terms, health and last sync                      |
+| Admin: sign-in                    | wrong password, locked out, keyboard only                         |
+| Admin: review queue and Matches   | decide ten Matches quickly; Undo                                  |
+| Admin: Sources and "Sync now"     | start a sync, see it finish or fail                               |
+| Admin: zero-day labels            | add one with proof, remove it                                     |
+| Admin: Catalog editor             | open, change, see the importer's problems, save                   |
+| Admin: Suggestions                | accept into the editor, reject one, reject the selected ones      |
+| Admin: merge conflicts and skips  | resolve or dismiss one, each asked first                          |
+| Admin: threat mentions, relations | review a mention, add and remove a relation                       |
+| Admin: audit log                  | find who changed what                                             |

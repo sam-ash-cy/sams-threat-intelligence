@@ -6,7 +6,7 @@ header work is in `docs/operations.md`.
 
 `bun run launch:check` checks the parts a program can check: the settings
 below, and every Source that will run whose terms still need review
- or whose `commercial` value is not `allowed`. It names settings
+or whose `commercial` value is not `allowed`. It names settings
 and Source IDs, never their values, and exits 1 while anything is left. Run it where the site runs, with the site's own
 environment:
 

@@ -34,14 +34,14 @@ Suggestions, and watch the Sources. Visitors have no accounts.
 Every piece of data on the site comes from a named Source, and each Source's terms
 are recorded beside its code. The `/status` page lists them with their health.
 
-| Data                         | Sources                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------- |
+| Data                         | Sources                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------- |
 | Vulnerabilities              | CVE List (CVE Program), NVD, GitHub Advisories, OSV, Wordfence Intelligence |
-| Vendor advisories            | CSAF providers (Siemens, CISA ICS), Microsoft MSRC                           |
+| Vendor advisories            | CSAF providers (Siemens, CISA ICS), Microsoft MSRC                          |
 | Exploitation and likelihood  | CISA Known Exploited Vulnerabilities (KEV), FIRST EPSS                      |
-| Weakness and attack patterns | MITRE CWE and CAPEC                                                          |
-| Releases and support dates   | endoflife.date                                                               |
-| Threat profiles              | MITRE ATT&CK, MISP galaxy                                                    |
+| Weakness and attack patterns | MITRE CWE and CAPEC                                                         |
+| Releases and support dates   | endoflife.date                                                              |
+| Threat profiles              | MITRE ATT&CK, MISP galaxy                                                   |
 | News                         | RSS and Atom feeds of vendors, projects and official bodies (CISA, UK NCSC) |
 
 The site never scrapes when a structured source exists, never fetches when a
