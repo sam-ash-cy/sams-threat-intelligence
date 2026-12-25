@@ -41,8 +41,6 @@ Products in their own browser.
 | **Fix this first**                                                 | **News**                                           |
 | ![The Fix this first list](docs/screenshots/fix-first.png)         | ![The News page](docs/screenshots/news.png)        |
 
-<p align="center"><img src="docs/screenshots/mobile.png" alt="The home page on a 375 px phone" width="300"></p>
-
 ## Quick start
 
 You need [Bun](https://bun.com) 1.5. The local database is PGlite, so nothing else is needed.
