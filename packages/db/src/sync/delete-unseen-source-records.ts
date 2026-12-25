@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { sourceRecords } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 const IDS_PER_DELETE = 1_000;
 

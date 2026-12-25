@@ -2,7 +2,6 @@ import type { MatchDecision } from "@sti/core";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { lockRebuild } from "../advisories/mark-records-pending.ts";
 import type { WantedMatch } from "../advisories/save-matches.ts";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
@@ -12,6 +11,7 @@ import {
   products,
   sourceRecords,
 } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**

@@ -8,9 +8,9 @@ import {
   type SourcedAdvisoryDraft,
 } from "@sti/core";
 import { and, asc, eq, inArray, ne, or, sql } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { aliases, sourceRecords } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 /**
  * Picks the next batch of records to merge, and reads them: up to `PENDING_RECORDS_PER_BATCH`

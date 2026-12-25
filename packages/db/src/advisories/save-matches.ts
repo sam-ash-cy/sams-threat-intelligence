@@ -1,8 +1,8 @@
 import type { MatchTier } from "@sti/core";
 import { and, eq, inArray } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { advisoryProducts } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 /**
  * Makes the stored Matches (`advisory_products`) of the Advisories in scope

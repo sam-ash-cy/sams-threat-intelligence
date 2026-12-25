@@ -25,6 +25,7 @@ import {
   vendorNames,
   vendors,
 } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 import { storeLifecyclesFromRecords } from "../sync/store-lifecycles-from-records.ts";
 import { readCatalogFromDb } from "./read-catalog-from-db.ts";
 
@@ -87,12 +88,6 @@ const keyOf = (kind: string, value: string) => `${kind}\u0000${value}`;
  */
 const ROWS_PER_STATEMENT = 1_000;
 const KEYS_PER_LOOKUP = 10_000;
-
-export function splitIntoBatches<T>(items: readonly T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
-  return out;
-}
 
 /** Runs `query` once per slice of `keys` and concatenates the results. */
 async function inSlices<K, R>(

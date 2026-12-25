@@ -2,6 +2,7 @@ import { feedBulletinPayloadSchema, feedSourceId, newsLinkKey } from "@sti/core"
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { bulletins, products, sourceRecords } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 import { readCatalogFeeds } from "./read-catalog-feeds.ts";
 
 /**
@@ -65,10 +66,10 @@ export async function storeBulletinsFromFeedRecords(
     ];
   });
 
-  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+  for (const batch of splitIntoBatches(rows, BATCH_SIZE)) {
     await db
       .insert(bulletins)
-      .values(rows.slice(i, i + BATCH_SIZE))
+      .values(batch)
       .onConflictDoUpdate({
         target: [bulletins.sourceId, bulletins.externalId],
         set: {

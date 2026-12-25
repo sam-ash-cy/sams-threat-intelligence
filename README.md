@@ -348,6 +348,7 @@ packages/
     src/open-db.ts                  connects to PGlite or a Postgres server
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
+    src/split-into-batches.ts       slices long ID and row lists to stay under Postgres's bind-parameter limit
     src/admin/admin-audit-store.ts    the Admin audit log (admin_audit): record a write, add its outcome, read the latest, and when a restore test last passed
     src/admin/match-decisions-store.ts  the review queue's possible Matches, the Admin's decisions on them (match_decisions) and undoing one, and the matcher applying them
     src/admin/admin-session-store.ts  Admin sessions by the hash of their ID: save, use while live (idle and absolute expiry), delete
@@ -357,7 +358,7 @@ packages/
     src/admin/suggestions-store.ts  Visitor Suggestions (suggestions, ADR-0067): save (a tracked Product is linked instead, the queue is capped), read the waiting ones, accept or reject with an audit row (one or many), delete decided ones after 180 days
     src/admin/read-merge-conflicts-and-skips.ts  the review queue's merge conflicts and every Source's skips, read-only
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
-    src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
+    src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat), or only its entries the database lacks
     src/catalog/read-catalog-files-in-load-order.ts  every file in catalog/, each after the files it needs
     src/catalog/load-catalog-domain-files.db.test.ts  every file in catalog/ loads, with no duplicates (ADR-0061)
     src/catalog/read-catalog-from-db.ts   reads the whole Catalog back from the database, and whether it is empty

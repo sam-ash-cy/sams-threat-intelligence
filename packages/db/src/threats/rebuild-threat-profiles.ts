@@ -9,9 +9,9 @@ import {
   type ThreatProfileKind,
 } from "@sti/core";
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { sourceRecords, threatProfileAliases, threatProfiles, threatRelations } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 const ROWS_PER_INSERT = 500;
 /** An arbitrary constant naming the threat profile rebuild lock: "STIT" in ASCII. */

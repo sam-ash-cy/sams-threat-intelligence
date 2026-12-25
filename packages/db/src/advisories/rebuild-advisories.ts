@@ -1,9 +1,9 @@
 import { type AdvisoryDraftReader, matchAdvisoryToProducts, mergeAdvisoryDrafts } from "@sti/core";
 import { and, eq, inArray, isNotNull, notExists, sql } from "drizzle-orm";
 import { applyMatchDecisions } from "../admin/match-decisions-store.ts";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { advisories, aliases, mergeConflicts, sourceRecords } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 import { lockRebuild, markRecordsPending } from "./mark-records-pending.ts";
 import { readCatalogMatchIndex } from "./read-catalog-match-index.ts";
 import { readLatestKevCatalog } from "./read-latest-kev-catalog.ts";

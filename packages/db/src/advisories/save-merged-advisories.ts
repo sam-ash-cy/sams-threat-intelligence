@@ -1,6 +1,5 @@
 import type { MergeConflict, MergedAdvisory } from "@sti/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
@@ -10,6 +9,7 @@ import {
   mergeConflicts,
   sourceRecords,
 } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 /**
  * Makes the stored Advisories, Aliases, record links and merge conflicts in
