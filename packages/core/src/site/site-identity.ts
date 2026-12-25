@@ -24,8 +24,9 @@ const ascii = (text: string) => [...text].map((c) => c.charCodeAt(0));
 
 // Anything in an SVG that can run code, load another file or pull in an entity.
 const UNSAFE_SVG = [
-  /<script/i,
-  /<foreignObject/i,
+  // With or without a namespace prefix, such as <s:script>.
+  /<([\w.-]+:)?script/i,
+  /<([\w.-]+:)?foreignObject/i,
   /<!ENTITY|<!DOCTYPE/i,
   /\son[a-z]+\s*=/i,
   /javascript:/i,

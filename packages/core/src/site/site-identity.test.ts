@@ -27,6 +27,8 @@ test("an SVG that can run code or load another file is refused", () => {
   for (const svg of [
     "<svg><script>alert(1)</script></svg>",
     "<svg><foreignObject><p>x</p></foreignObject></svg>",
+    '<svg xmlns:s="http://www.w3.org/2000/svg"><s:script>alert(1)</s:script></svg>',
+    '<svg xmlns:s="http://www.w3.org/2000/svg"><s:foreignObject/></svg>',
     '<svg onload="alert(1)"/>',
     '<svg><a href="javascript:alert(1)"><circle/></a></svg>',
     '<svg><image href="https://evil.example/x.png"/></svg>',

@@ -8,12 +8,12 @@ import type { SiteIdentityStore } from "./site-identity-store.ts";
 /**
  * The site's name and logo, for every page:
  *
- *   GET /api/site          { name, logoUrl }, cached a minute
+ *   GET /api/site          { name, logoUrl }, never served from cache unchecked
  *   GET /api/site/logo?v=  the logo file; cached for good when `v` is the current version
  */
 /** The logo's own policy: an SVG opened on its own runs nothing and loads nothing. */
 export const LOGO_CONTENT_SECURITY_POLICY =
-  "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+  "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'";
 
 export function createSiteRoutes(
   db: Database,
@@ -23,7 +23,8 @@ export function createSiteRoutes(
   const site = new Hono();
   site.use(limitRequestsPerIp(db, rateLimit));
   site.get("/", async (c) => {
-    c.header("Cache-Control", "public, max-age=60");
+    // Asked again each time, so an Admin change shows on the next read, not a minute later.
+    c.header("Cache-Control", "no-cache");
     return c.json(siteIdentitySchema.encode((await store.current()).identity));
   });
   site.get("/logo", async (c) => {

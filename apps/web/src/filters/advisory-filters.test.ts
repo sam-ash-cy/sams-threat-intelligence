@@ -83,6 +83,20 @@ describe("several values per filter", () => {
     expect(clearFilters(filters)).toEqual({ q: "sql" });
   });
 
+  test("Reset on Fix this first clears only its own filters, keeping the Advisories tab's", () => {
+    const filters = advisoryFiltersSchema.parse({
+      severity: "critical",
+      exploited: true,
+      published: "7d",
+      source: "nvd",
+      sort: "score",
+      q: "sql",
+    });
+    expect(clearFilters(filters, true)).toEqual(
+      advisoryFiltersSchema.parse({ source: "nvd", sort: "score", q: "sql" }),
+    );
+  });
+
   test("sources toggle in and out of a comma list, and each has its own pill", () => {
     expect(toggleInList([], "nvd")).toBe("nvd");
     expect(toggleInList(["nvd"], "osv")).toBe("nvd,osv");

@@ -192,7 +192,7 @@ function FilterLayout({
             showExploited={showExploited}
             ranked={ranked}
             extra={panelExtra}
-            onReset={() => change(clearFilters(filters))}
+            onReset={() => change(clearFilters(filters, ranked))}
           />
         </Card>
       </aside>

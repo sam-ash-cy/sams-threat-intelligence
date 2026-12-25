@@ -82,6 +82,8 @@ test("the Admin's name shows in /api/site, page titles and share tags, and reset
   const admin = await signIn(site);
   expect((await admin("/name", "PUT", { name: "  Acme <b>Intel</b>  " })).status).toBe(200);
   expect(await shownName(site)).toBe("Acme <b>Intel</b>");
+  // The browser must ask again, or the header keeps the old name after a save.
+  expect((await site.request("/api/site")).headers.get("cache-control")).toBe("no-cache");
   const html = await (await site.request("/")).text();
   expect(html).toContain(
     "<title>Latest security advisories | Acme &lt;b&gt;Intel&lt;/b&gt;</title>",
@@ -110,6 +112,7 @@ test("a logo is checked by its bytes, served safely with a cache-busting URL, an
   expect(logo.headers.get("content-type")).toBe("image/svg+xml");
   expect(logo.headers.get("x-content-type-options")).toBe("nosniff");
   expect(logo.headers.get("content-security-policy")).toContain("sandbox");
+  expect(logo.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
   expect(logo.headers.get("cache-control")).toContain("immutable");
   expect(new Uint8Array(await logo.arrayBuffer())).toEqual(SVG);
   // The tab icon follows it.

@@ -76,9 +76,15 @@ export const SEVERITY_LABELS: Record<Severity, string> = {
   unscored: "Unscored",
 };
 
-/** Every filter, picked Product and sort off; only a search (`q`) stays, as it has its own Clear. */
-export function clearFilters(filters: AdvisoryFilters): AdvisoryFilters {
-  return { q: filters.q };
+/**
+ * Every filter, picked Product and sort off; only a search (`q`) stays, as it has its own Clear.
+ * On a ranked (Fix this first) list only its own filters go: the rest belong to the hidden Advisories tab.
+ */
+export function clearFilters(filters: AdvisoryFilters, ranked = false): AdvisoryFilters {
+  if (!ranked) return { q: filters.q };
+  const kept = { ...filters };
+  for (const key of FIX_FIRST_FILTER_KEYS) delete kept[key];
+  return kept;
 }
 
 /** The sort's words, beside the result count. */

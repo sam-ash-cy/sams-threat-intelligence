@@ -69,7 +69,7 @@ export function FilterSheet({
             />
           </div>
           <div className="flex justify-between gap-2 border-hairline border-t px-4 py-2">
-            <Button variant="quiet" onClick={() => setDraft(clearFilters(draft))}>
+            <Button variant="quiet" onClick={() => setDraft(clearFilters(draft, ranked))}>
               Reset
             </Button>
             <Button
