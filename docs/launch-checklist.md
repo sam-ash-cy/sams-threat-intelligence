@@ -46,18 +46,34 @@ before buying.
       run the `cloudflared service install <token>` command it shows on the
       server, and add a public hostname for the domain pointing to
       `http://127.0.0.1:3000`. The token is a secret: never commit or paste it
-      anywhere else.
+      anywhere else. Leave the hostname's "HTTP Host Header" setting empty:
+      then the site gets the visitor's own Host, which the Admin CSRF check
+      compares with Origin for browsers that do not send `Sec-Fetch-Site`.
+      Cloudflare's docs do not say what an empty setting sends, so check it
+      once after launch: an Admin sign-in and a "Sync now" work.
 - [ ] **Visitor IP**: set `TRUSTED_PROXY_IP_HEADER=CF-Connecting-IP` in
       `.env.site` (section 2). The Tunnel is the only way in, so the header is
       safe to trust.
 - [ ] **Cloudflare settings** for the domain: SSL/TLS mode Full (strict),
       "Always Use HTTPS" on, minimum TLS 1.2, and HSTS on (SSL/TLS, Edge
       Certificates: max-age 6 months or more, include subdomains). Add no "Cache Everything" rule:
-      `/api` and `/admin` answers must not be cached.
+      `/api` and `/admin` answers must not be cached. In Rules, Settings,
+      keep URL normalization on for incoming URLs with the type
+      "Cloudflare" (not "RFC 3986", which leaves backslashes), so Access sees
+      `/api\admin`, `/api/%2e/admin` and `//api/admin` as `/api/admin`. The
+      site itself refuses an Admin path that is only reached by
+      percent-decoding or written in other letter case, such as
+      `/api/%61dmin` or `/API/admin`.
 - [ ] **Access on the Admin**: in Zero Trust, Access, Applications, add a
-      self-hosted application for `<domain>/admin` and `<domain>/api/admin`,
-      with a policy allowing only your email. The Admin password still applies
-      behind it.
+      self-hosted application with four paths: `admin`, `admin/*`,
+      `api/admin` and `api/admin/*`, with a policy allowing only your email.
+      Cloudflare's docs say a wildcard path does not cover its parent, and do
+      not say whether a bare path covers its sub-paths, so list both. The
+      Admin password still applies behind it. Check after launch, in a private
+      window: `/admin`, `/admin/matches`, `/api/admin/session`,
+      `/api/%2e/admin/session` and `curl --path-as-is 'https://<domain>/api\admin/session'`
+      each show the Access login, never the Admin; `/API/admin/session` and
+      `/ADMIN` are a 404.
 - [ ] **R2 bucket for backups**: create a bucket (for example
       `sti-backups`) in the EU jurisdiction, add a lifecycle rule deleting
       objects after 30 days, and make an R2 API token limited to that bucket.
@@ -232,6 +248,25 @@ the host's settings, never a committed file, a command line or a log.
     split. Each finding is fixed, or written down with why it can wait.
 
   Its report and the PRs that fix it are linked from the launch PR.
+
+  The security half ran on 2026-12-25 (branch `chore/security-audit`). Left
+  for the launch:
+  - [ ] Turn on GitHub secret scanning and push protection (Settings,
+        Advanced Security): the repository is public and both are off.
+  - [ ] `bun audit` lists one moderate advisory, GHSA-67mh-4wv8-2f99, in
+        esbuild 0.18 under `drizzle-kit`. It affects esbuild's dev server
+        only, which nothing here runs, and drizzle-kit is a dev tool that is
+        not in the image. Clear it when drizzle-kit moves to a newer esbuild.
+  - [ ] Trivy found no high or critical issue in the app's packages and no
+        secret in the image. Its high findings are all in Debian packages of
+        the Bun base image (util-linux, glibc, sqlite, ncurses, perl, login),
+        most with no Debian fix yet; the server uses none of them and runs
+        read-only, unprivileged, with no capabilities. Rebuild on the newest
+        `oven/bun` digest (Dependabot opens it) and scan again before launch:
+        `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+        aquasec/trivy image --timeout 40m --severity HIGH,CRITICAL <image>`.
+  - [ ] The Cloudflare checks above: Access on all four Admin paths, URL
+        normalization on, the Tunnel's Host header left empty.
 
 - [ ] **Security testing** (ADR-0022): run a baseline scan against the
       deployed site before indexing is on, and fix what it finds:

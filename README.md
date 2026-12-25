@@ -249,6 +249,8 @@ packages/
     src/matching/match-advisory-to-products.ts  matches an Advisory to the Catalog's Products by Identifier, in three tiers
     src/matching/cpe-prefix-covers.ts  whether a Catalog CPE prefix covers a CPE, version-agnostic
     src/matching/wordpress-slugs-from-references.ts  WordPress plugin and theme slugs named by a CVE record's reference links
+    src/merge/advisory-draft.ts       the Advisory draft every Source's reader returns, and its check (ADR-0026)
+    src/merge/latest-kev-catalog.ts   the CVEs the latest stored CISA KEV catalog list names: the only ones Exploited
     src/merge/group-drafts-by-alias.ts  groups Advisory drafts that share an Alias, transitively: each group is one Advisory
     src/merge/merge-advisory-drafts.ts  merges each group of drafts into one Advisory, the same whatever the order
     src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
