@@ -225,6 +225,13 @@
       "when": 1798222578131,
       "tag": "0031_advisories_counted_index",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798239750058,
+      "tag": "0032_site_settings",
+      "breakpoints": true
     }
   ]
 }

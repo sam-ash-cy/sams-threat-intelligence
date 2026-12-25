@@ -54,6 +54,7 @@ export * from "./security/check-public-url.ts";
 export * from "./security/is-public-ip-address.ts";
 export * from "./site/page-titles.ts";
 export * from "./site/site-contact.ts";
+export * from "./site/site-identity.ts";
 export * from "./sources/adapters/cisa-kev/cisa-kev-advisory-draft-reader.ts";
 export * from "./sources/adapters/cisa-kev/cisa-kev-source.ts";
 export * from "./sources/adapters/csaf/csaf-advisory-draft-reader.ts";

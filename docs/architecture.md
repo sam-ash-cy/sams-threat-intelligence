@@ -110,6 +110,14 @@ records that led to them.
 - Filters offer only choices that can show something. Source and News publisher
   take several values (any of them matches); Category stays one choice and covers
   the Categories under it. A Category with only one Product opens that Product.
+- A long option list (filter groups, a Category's Product buttons) shows its
+  top 8 by count, its selected options, and "Show all N". A group of 15 or more
+  gets a find box once open. Nothing past the top 8 is drawn until then.
+- Fix this first takes severity, exploited and published-date filters. They narrow
+  the set and never change the tier order inside it.
+- The site name and logo come from `SITE_NAME` and `SITE_LOGO_PATH` first, then
+  the Admin's setting, then "Threat Intel" and the built-in logo. A field set by
+  env cannot be changed by the Admin.
 - Feed posts with the same generic title get the advisory ID from their link in
   front, so they read apart.
 - One search across everything, in Postgres; an exact ID opens its record. Every

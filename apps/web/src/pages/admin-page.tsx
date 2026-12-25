@@ -28,6 +28,7 @@ import {
   PossibleMatchQueue,
   SourceHealthList,
 } from "./admin-review-sections.tsx";
+import { SiteSettings } from "./admin-site-settings.tsx";
 import { type CatalogDraft, SuggestionQueue } from "./admin-suggestions.tsx";
 import { AssessedRelations, ThreatLinkQueue } from "./admin-threat-sections.tsx";
 import { ZeroDayLabels } from "./admin-zero-day-labels.tsx";
@@ -143,6 +144,7 @@ const TABS: readonly { to: AdminPagePath; label: string }[] = [
   { to: "/admin/threats", label: "Threat relations" },
   { to: "/admin/sources", label: "Data sources" },
   { to: "/admin/audit", label: "Audit log" },
+  { to: "/admin/settings", label: "Site name and logo" },
 ];
 
 const shown = (n: number | undefined) => n ?? "–";
@@ -332,6 +334,16 @@ export function AdminSourcesPage() {
         <SourceHealthList csrfToken={csrfToken} />
         <SourceSkipList csrfToken={csrfToken} />
       </div>
+    </AdminLayout>
+  );
+}
+
+/** `/admin/settings`: the site's name and logo. */
+export function AdminSettingsPage() {
+  const csrfToken = useCsrfToken();
+  return (
+    <AdminLayout>
+      <SiteSettings csrfToken={csrfToken} />
     </AdminLayout>
   );
 }

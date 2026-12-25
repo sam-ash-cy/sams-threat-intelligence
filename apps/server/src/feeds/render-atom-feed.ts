@@ -1,4 +1,4 @@
-import { type AdvisorySummary, SITE_NAME } from "@sti/core";
+import type { AdvisorySummary } from "@sti/core";
 
 /** One Atom feed (RFC 4287): its own address, the page it mirrors, and its Advisories. */
 export interface AtomFeed {
@@ -8,6 +8,8 @@ export interface AtomFeed {
   /** The page it mirrors, absolute. */
   readonly pageUrl: string;
   readonly siteUrl: string;
+  /** The feed's author: the site. */
+  readonly siteName: string;
   readonly advisories: readonly AdvisorySummary[];
   /** Which date an entry is "updated" by: when KEV added it, or when it was published. */
   readonly datedBy: "exploitedAt" | "publishedAt";
@@ -76,7 +78,7 @@ export function renderAtomFeed(feed: AtomFeed): string {
   <updated>${(newest ?? feed.now).toISOString()}</updated>
   <link rel="self" type="application/atom+xml" href="${escapeXml(feed.selfUrl)}"/>
   <link rel="alternate" type="text/html" href="${escapeXml(feed.pageUrl)}"/>
-  <author><name>${escapeXml(SITE_NAME)}</name><uri>${escapeXml(feed.siteUrl)}/</uri></author>
+  <author><name>${escapeXml(feed.siteName)}</name><uri>${escapeXml(feed.siteUrl)}/</uri></author>
 ${entries.join("\n")}
 </feed>
 `;

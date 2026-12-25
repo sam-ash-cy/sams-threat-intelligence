@@ -58,6 +58,14 @@ Or, with Docker running, `bun run site:up` starts the site and Postgres on
 http://localhost:3000. Advisories appear after `bun run sync`. See
 [docs/development.md](docs/development.md) for everything else.
 
+## Configuration
+
+Settings come from environment variables (see [.env.example](.env.example)).
+Two set the site's identity and override what the Admin sets at `/admin/settings`:
+
+- `SITE_NAME`: the name in the header, titles and feeds (1 to 60 characters).
+- `SITE_LOGO_PATH`: an absolute path to a PNG, WebP or SVG of up to 256 KB. Never a URL.
+
 ## Documentation
 
 - [Overview](docs/overview.md): what the site does, who it is for, where the data comes from

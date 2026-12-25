@@ -6,8 +6,12 @@ import { dbConfigFromEnv, openDb } from "@sti/db";
 import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
 import { createErrorSender } from "./logging/send-errors-to-dsn.ts";
+import { readEnvLogo } from "./site/read-env-logo.ts";
 
 const env = loadEnv(process.env);
+// A bad SITE_LOGO_PATH file stops the start, like any other bad setting.
+const envLogo =
+  env.SITE_LOGO_PATH === undefined ? undefined : await readEnvLogo(env.SITE_LOGO_PATH);
 const quietLog = createLoggerFromEnv(env).child({ component: "error-reporting" });
 // Error reporting is off unless ERROR_REPORTING_DSN is set.
 const errorSender = (maxPerMinute: number) =>
@@ -52,6 +56,8 @@ serverLog.info("Server starting", {
   siteIndexing: env.SITE_INDEXING,
   adminLogin: env.ADMIN_PASSWORD_HASH !== undefined,
   errorReporting: sendError !== undefined,
+  siteNameFromEnv: env.SITE_NAME !== undefined,
+  siteLogoFromEnv: envLogo !== undefined,
 });
 
 const handle = await openDb(dbConfigFromEnv(env)).catch((error: unknown) => {
@@ -89,6 +95,7 @@ const server = Bun.serve({
       requestsPerMinute: env.API_REQUESTS_PER_MINUTE,
       trustedProxyIpHeader: env.TRUSTED_PROXY_IP_HEADER,
     },
+    siteIdentity: { name: env.SITE_NAME, logo: envLogo },
   }).fetch,
 });
 

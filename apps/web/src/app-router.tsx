@@ -287,6 +287,11 @@ const routes = [
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/admin/settings",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSettingsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/admin/audit",
     // No trim: the filter box is bound to q, so a trim would eat each space as it is typed.
     validateSearch: z.object({

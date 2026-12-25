@@ -33,6 +33,7 @@ the test needs a database).
 | `apps/server/src/api`                             | the public read API routes, rate limits, Suggestions and browser error reports                                     |
 | `apps/server/src/admin`                           | the Admin login, session and every Admin-only route                                                                |
 | `apps/server/src/feeds`                           | the Atom feeds                                                                                                     |
+| `apps/server/src/site`                            | the site name and logo: env, then the Admin's setting, then the default; `/api/site`                               |
 | `apps/server/src/seo`                             | each page's server-rendered `<head>`, robots.txt and the sitemaps                                                  |
 | `apps/server/src/logging`                         | request logs and optional error reporting                                                                          |
 | `apps/web/src/pages`                              | one file per page (see [pages.md](pages.md))                                                                       |
@@ -46,7 +47,7 @@ the test needs a database).
 | `packages/core/src/api`                           | the API contract as zod schemas, shared by server and website                                                      |
 | `packages/core/src/catalog`, `category`           | catalog file validation; Category kinds and Advisory filters                                                       |
 | `packages/core/src/config`, `security`, `logging` | `loadEnv` and `Secret`, URL and IP checks, the redacting logger                                                    |
-| `packages/core/src/domain`, `site`                | the domain types (Advisory, Product, Identifier, Source); the site name and page titles                            |
-| `packages/db/src`                                 | queries by area (advisories, bulletins, catalog, admin, sync, threats) and the CLIs                                |
+| `packages/core/src/domain`, `site`                | the domain types (Advisory, Product, Identifier, Source); the site name, logo rules and page titles                |
+| `packages/db/src`                                 | queries by area (advisories, bulletins, catalog, admin, site, sync, threats) and the CLIs                          |
 | `packages/db/migrations`                          | generated SQL migrations; never edited by hand                                                                     |
 | `packages/sync/src`                               | the Sync runner and schedule, the registered Sources, and the `sync`, `rebuild-advisories` and `launch:check` CLIs |

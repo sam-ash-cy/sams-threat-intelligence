@@ -14,6 +14,7 @@ const advisory = {
 
 const render = (advisories: (typeof advisory)[], datedBy: "exploitedAt" | "publishedAt") =>
   renderAtomFeed({
+    siteName: "Threat Intel",
     title: "Feed & title",
     selfUrl: "https://example.test/feeds/exploited.atom",
     pageUrl: "https://example.test/exploited",

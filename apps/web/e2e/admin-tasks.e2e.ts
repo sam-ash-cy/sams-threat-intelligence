@@ -138,9 +138,10 @@ const ADMIN_PAGES = [
   "/admin/threats",
   "/admin/sources",
   "/admin/audit",
+  "/admin/settings",
 ];
 test("the Admin pages have no axe violations", async ({ page }) => {
-  // Nine pages, while the other browser tests run beside it.
+  // Ten pages, while the other browser tests run beside it.
   test.setTimeout(240_000);
   await signIn(page);
   for (const path of ADMIN_PAGES) {
@@ -155,4 +156,22 @@ test("the Admin pages have no axe violations", async ({ page }) => {
       ),
     ).toEqual([]);
   }
+});
+
+test("the Admin renames the site: the header and tab title follow, and reset brings it back", async ({
+  page,
+}) => {
+  await signIn(page, "/admin/settings");
+  await expect(page).toHaveTitle(/^Admin: site name and logo/);
+  const header = page.getByRole("banner");
+  await expect(header).toContainText("Threat Intel");
+  const name = page.getByRole("form", { name: "Site name" });
+  await name.getByLabel("Site name").fill("Acme Intel");
+  await name.getByRole("button", { name: "Save name" }).click();
+  await expect(header).toContainText("Acme Intel");
+  await expect(page).toHaveTitle("Admin: site name and logo | Acme Intel");
+
+  await name.getByRole("button", { name: "Reset to default" }).click();
+  await expect(header).toContainText("Threat Intel");
+  await expect(page).toHaveTitle("Admin: site name and logo | Threat Intel");
 });

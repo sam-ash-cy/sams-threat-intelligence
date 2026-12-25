@@ -1,4 +1,4 @@
-import { type AdvisorySummary, osvEcosystemNameSchema, SITE_NAME, slugSchema } from "@sti/core";
+import { type AdvisorySummary, osvEcosystemNameSchema, slugSchema } from "@sti/core";
 import {
   type Database,
   hasEcosystemAdvisories,
@@ -11,6 +11,7 @@ import { type Context, Hono } from "hono";
 import { limitRequestsPerIp, type RateLimitSettings } from "../api/limit-requests-per-ip.ts";
 import { shareRecentResults } from "../api/share-recent-results.ts";
 import type { SearchEngineSettings } from "../seo/render-page-head.ts";
+import type { SiteIdentityStore } from "../site/site-identity-store.ts";
 import { renderAtomFeed } from "./render-atom-feed.ts";
 
 /** Entries per feed: about a month of a busy Product, and what readers keep. */
@@ -56,6 +57,7 @@ export function createFeedRoutes(
   db: Database,
   rateLimit: RateLimitSettings,
   { siteUrl }: SearchEngineSettings,
+  site: SiteIdentityStore,
 ) {
   const feeds = new Hono();
   feeds.use(
@@ -67,15 +69,17 @@ export function createFeedRoutes(
   );
   const reuse = shareRecentResults<string | null>(FEED_REUSE_MS, 1000);
 
-  const render = (
+  const render = async (
     path: string,
     pagePath: string,
     title: string,
     advisories: readonly AdvisorySummary[],
     datedBy: "exploitedAt" | "publishedAt",
-  ) =>
-    renderAtomFeed({
-      title: `${title} | ${SITE_NAME}`,
+  ) => {
+    const siteName = (await site.current()).identity.name;
+    return renderAtomFeed({
+      title: `${title} | ${siteName}`,
+      siteName,
       selfUrl: `${siteUrl}${path}`,
       pageUrl: `${siteUrl}${pagePath}`,
       siteUrl,
@@ -83,6 +87,7 @@ export function createFeedRoutes(
       datedBy,
       now: new Date(),
     });
+  };
 
   /** The feed at `path`, rendered or reused; null is "no such feed". */
   const send = async (c: Context, path: string, compute: () => Promise<string | null>) => {
