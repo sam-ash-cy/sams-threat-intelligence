@@ -13,7 +13,9 @@ import {
   type Database,
   deleteAdminSession,
   deleteEndedAdminSessions,
+  recordAdminSignIn,
   saveAdminSession,
+  sessionRefOf,
   useLiveAdminSession,
 } from "@sti/db";
 import type { ServerSyncs } from "@sti/sync";
@@ -30,8 +32,10 @@ import {
 import { requestLog } from "../logging/log-requests.ts";
 import { addAdminCatalogRoutes } from "./add-admin-catalog-routes.ts";
 import { addAdminReviewRoutes } from "./add-admin-review-routes.ts";
+import { addAdminSignInRoutes } from "./add-admin-sign-in-routes.ts";
 import { addAdminThreatRoutes } from "./add-admin-threat-routes.ts";
 import { checkAdminPassword } from "./check-admin-password.ts";
+import { signInRequestDetails } from "./sign-in-request-details.ts";
 
 export interface AdminSettings {
   /** The Admin's argon2id hash; unset, the login refuses every password. */
@@ -61,7 +65,13 @@ const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const SAFE_METHOD = /^(GET|HEAD)$/;
 const CATALOG_PATH = /\/catalog(\/|$)/;
 
-export type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken: string } } };
+export type AdminEnv = {
+  Variables: {
+    adminSession: { idHash: string; csrfToken: string };
+    /** Set once the login handler has written its sign-in row. */
+    signInRecorded?: true;
+  };
+};
 
 /**
  * The Admin API under `/api/admin`:
@@ -69,6 +79,7 @@ export type AdminEnv = { Variables: { adminSession: { idHash: string; csrfToken:
  *   POST /login    { password } → sets the session cookie, answers { csrfToken }
  *   GET  /session  { csrfToken } while signed in, else 401
  *   POST /logout   deletes the session
+ *   ...            the sign-in log, in add-admin-sign-in-routes.ts
  *   ...            the review queue, Sources and audit log, in add-admin-review-routes.ts
  *   ...            the Catalog editor, in add-admin-catalog-routes.ts
  *
@@ -107,8 +118,28 @@ export function createAdminRoutes(
     await next();
   });
 
+  const signIn = (
+    c: Context<AdminEnv>,
+    event: Parameters<typeof recordAdminSignIn>[1]["event"],
+    extra: { sessionRef?: string; failureCount?: number } = {},
+  ) =>
+    recordAdminSignIn(db, {
+      at: new Date(clock()),
+      event,
+      ...signInRequestDetails(c, rateLimit.trustedProxyIpHeader),
+      sessionRef: extra.sessionRef ?? null,
+      failureCount: extra.failureCount ?? null,
+    });
+
   admin.post(
     "/login",
+    // A login the per-minute limit refuses never reaches the handler: record it here.
+    async (c, next) => {
+      await next();
+      if (c.res.status === 429 && c.get("signInRecorded") !== true) {
+        await signIn(c, "login-blocked");
+      }
+    },
     limitRequestsPerIp(
       db,
       { ...rateLimit, requestsPerMinute: ADMIN_LOGINS_PER_MINUTE },
@@ -128,6 +159,8 @@ export function createAdminRoutes(
             minutes: Math.round(LOCKOUT.windowMs / 60_000),
           });
         }
+        await signIn(c, "login-blocked", { failureCount: failures.count - 1 });
+        c.set("signInRecorded", true);
         return apiErrorResponse(c, 429, "rate-limited");
       }
       // JSON only: a cross-site form cannot send it without a CORS preflight.
@@ -140,6 +173,7 @@ export function createAdminRoutes(
       if (!(await checkAdminPassword(body.data.password, settings.passwordHash))) {
         // Never the password, the IP or the cookie.
         requestLog(c).warn("Admin login failed", { failures: failures.count });
+        await signIn(c, "login-failure", { failureCount: failures.count });
         return apiErrorResponse(c, 401, "unauthorized");
       }
       await clearRateLimit(db, lockoutKey);
@@ -152,7 +186,9 @@ export function createAdminRoutes(
       }
       const sessionId = randomToken();
       const csrfToken = randomToken();
-      await saveAdminSession(db, { idHash: sha256Hex(sessionId), csrfToken, now });
+      const idHash = sha256Hex(sessionId);
+      await saveAdminSession(db, { idHash, csrfToken, now });
+      await signIn(c, "login-success", { sessionRef: sessionRefOf(idHash) });
       setCookie(c, cookieName, sessionId, {
         httpOnly: true,
         secure,
@@ -174,7 +210,10 @@ export function createAdminRoutes(
       idHash === undefined
         ? null
         : await useLiveAdminSession(db, idHash, new Date(clock()), ADMIN_SESSION_LIMITS);
-    if (idHash === undefined || session === null) {
+    if (idHash !== undefined && session === "ended") {
+      await signIn(c, "session-ended", { sessionRef: sessionRefOf(idHash) });
+    }
+    if (idHash === undefined || session === null || session === "ended") {
       if (sessionId !== undefined) deleteCookie(c, cookieName, { path: "/", secure });
       return apiErrorResponse(c, 401, "unauthorized");
     }
@@ -193,7 +232,9 @@ export function createAdminRoutes(
   );
 
   admin.post("/logout", async (c) => {
-    await deleteAdminSession(db, c.get("adminSession").idHash);
+    const { idHash } = c.get("adminSession");
+    await deleteAdminSession(db, idHash);
+    await signIn(c, "logout", { sessionRef: sessionRefOf(idHash) });
     deleteCookie(c, cookieName, { path: "/", secure });
     requestLog(c).info("Admin signed out");
     return c.body(null, 204);
@@ -202,6 +243,7 @@ export function createAdminRoutes(
   addAdminReviewRoutes(admin, db, settings.syncs, clock);
   addAdminThreatRoutes(admin, db, clock);
   addAdminCatalogRoutes(admin, db, clock);
+  addAdminSignInRoutes(admin, db);
 
   // Unknown Admin paths are a 404 for the signed-in Admin, a 401 for anyone else.
   admin.all("*", (c) => apiErrorResponse(c, 404, "not-found"));

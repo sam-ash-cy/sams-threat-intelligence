@@ -77,6 +77,12 @@ const DATA: readonly { what: string; why: string; basis: string; kept: string }[
     kept: "Deleted 180 days after a decision on them",
   },
   {
+    what: "Your IP address, browser, language and country, if you try to sign in",
+    why: "A security log of sign-in attempts to the site's operator account, to spot and block break-ins",
+    basis: "Legitimate interests: securing the service",
+    kept: "Deleted after 180 days. Never any password, or any part of one.",
+  },
+  {
     what: "Server logs and browser error reports",
     why: "Finding and fixing faults",
     basis: "Legitimate interests",
