@@ -31,8 +31,32 @@ export function PagedList({
   label: string;
   empty: ReactNode;
   more?: ReactNode;
-  /** Shown over the list once it has loaded, rows or none. */
+  /** Shown over the list in every state, so its filters and sort stay while it loads or fails. */
   toolbar?: ReactNode;
+  children: ReactNode;
+}) {
+  // One wrapper in every state, so the toolbar never remounts and keeps its focus.
+  return (
+    <section aria-label={label} className="space-y-3">
+      {toolbar}
+      <PagedListBody query={query} label={label} empty={empty} more={more}>
+        {children}
+      </PagedListBody>
+    </section>
+  );
+}
+
+function PagedListBody({
+  query,
+  label,
+  empty,
+  more,
+  children,
+}: {
+  query: ListQuery;
+  label: string;
+  empty: ReactNode;
+  more?: ReactNode;
   children: ReactNode;
 }) {
   if (query.isPending) return <SkeletonRows />;
@@ -43,14 +67,12 @@ export function PagedList({
   if (first?.items.length === 0)
     return (
       <>
-        {toolbar}
         {outdated}
         <EmptyState>{empty}</EmptyState>
       </>
     );
   return (
-    <section aria-label={label} className="space-y-3">
-      {toolbar}
+    <>
       {outdated}
       {/* A container, so a row lays out by the list's width, not the window's (a narrow aside). */}
       <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
@@ -74,7 +96,7 @@ export function PagedList({
           onMore={() => query.fetchNextPage()}
         />
       )}
-    </section>
+    </>
   );
 }
 
@@ -106,12 +128,13 @@ export function AdvisoryList({
       more={more}
       toolbar={
         <Toolbar
-          count={resultCount(total)}
+          count={query.data ? resultCount(total) : "Advisories"}
           detail={SORT_LABELS[byExploited ? "exploited" : "published"]}
           controls={controls}
           actions={
             <Button
               title="Saves the rows shown as a CSV file"
+              disabled={items.length === 0}
               onClick={() => downloadText("advisories.csv", advisoriesToCsv(items))}
             >
               <DownloadIcon />

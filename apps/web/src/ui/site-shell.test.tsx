@@ -176,6 +176,16 @@ describe("filters", () => {
     expect(document.activeElement).toBe(app.getByRole("region", { name: "Results" }));
   });
 
+  test("a failed list keeps its filter chips and sort, so the filter can be removed", async () => {
+    const app = renderAppAt("/?exploited=true", {
+      ...api,
+      "/api/advisories": { not: "the contract" },
+    });
+    expect((await app.findAllByRole("button", { name: "Try again" })).length).toBeGreaterThan(0);
+    expect(app.getByRole("button", { name: /^Remove filter / })).toBeTruthy();
+    expect(app.getByRole("combobox", { name: "Sort" })).toBeTruthy();
+  });
+
   test("the phone sheet changes the URL only on Apply", async () => {
     const app = renderAppAt("/?exploited=true", api);
     const open = await app.findByRole("button", { name: "Filters (1)" });
