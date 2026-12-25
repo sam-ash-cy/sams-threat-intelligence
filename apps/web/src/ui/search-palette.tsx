@@ -48,19 +48,19 @@ export function SearchPalette() {
   };
   const trimmed = text.trim();
   // Only results for what is typed now: never the last query's while the next loads.
-  const data = q === trimmed && !results.isPlaceholderData ? results.data : undefined;
+  const found = q === trimmed && !results.isPlaceholderData ? results.data : undefined;
 
   // When results arrive, highlight the best hit, so Enter on a pasted CVE ID opens it.
   const [selected, setSelected] = useState("");
   const firstHit =
-    data?.idMatch?.kind === "category"
-      ? `category ${data.idMatch.slug}`
-      : data?.advisories[0]
-        ? `advisory ${data.advisories[0].id}`
-        : data?.products[0]
-          ? `product ${data.products[0].slug}`
-          : data?.categories[0]
-            ? `category ${data.categories[0].slug}`
+    found?.idMatch?.kind === "category"
+      ? `category ${found.idMatch.slug}`
+      : found?.advisories[0]
+        ? `advisory ${found.advisories[0].id}`
+        : found?.products[0]
+          ? `product ${found.products[0].slug}`
+          : found?.categories[0]
+            ? `category ${found.categories[0].slug}`
             : "full search";
   useEffect(() => setSelected(firstHit), [firstHit]);
 
@@ -95,11 +95,11 @@ export function SearchPalette() {
           className="w-full border-hairline border-b bg-transparent px-3 py-3 outline-none"
         />
         <Command.List className="max-h-96 overflow-y-auto p-1">
-          {trimmed !== "" && data && (
+          {trimmed !== "" && found && (
             <>
-              {data.advisories.length > 0 && (
+              {found.advisories.length > 0 && (
                 <Command.Group heading="Advisories" className={groupClass}>
-                  {data.advisories.map((a) => (
+                  {found.advisories.map((a) => (
                     <Command.Item
                       key={a.id}
                       value={`advisory ${a.id}`}
@@ -115,9 +115,9 @@ export function SearchPalette() {
                   ))}
                 </Command.Group>
               )}
-              {data.products.length > 0 && (
+              {found.products.length > 0 && (
                 <Command.Group heading="Products" className={groupClass}>
-                  {data.products.map((p) => (
+                  {found.products.map((p) => (
                     <Command.Item
                       key={p.slug}
                       value={`product ${p.slug}`}
@@ -131,9 +131,9 @@ export function SearchPalette() {
                   ))}
                 </Command.Group>
               )}
-              {data.vendors.length > 0 && (
+              {found.vendors.length > 0 && (
                 <Command.Group heading="Vendors" className={groupClass}>
-                  {data.vendors.map((v) => (
+                  {found.vendors.map((v) => (
                     <Command.Item
                       key={v.slug}
                       value={`vendor ${v.slug}`}
@@ -147,9 +147,9 @@ export function SearchPalette() {
                   ))}
                 </Command.Group>
               )}
-              {data.categories.length > 0 && (
+              {found.categories.length > 0 && (
                 <Command.Group heading="Categories" className={groupClass}>
-                  {data.categories.map((c) => (
+                  {found.categories.map((c) => (
                     <Command.Item
                       key={c.slug}
                       value={`category ${c.slug}`}

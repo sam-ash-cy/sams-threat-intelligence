@@ -5,35 +5,33 @@ import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import {
   exportFollowing,
   follow,
-  followProduct,
   importFollowing,
-  unfollowProduct,
+  unfollow,
   useFollowed,
-  useFollowedProductSlugs,
 } from "./following-store.ts";
 
 keepDomForThisFile();
 
 describe("the Following store", () => {
   test("follows and unfollows, keeping a sorted list without repeats", () => {
-    const { result } = renderHook(() => useFollowedProductSlugs());
+    const { result } = renderHook(() => useFollowed().products);
     expect(result.current).toEqual([]);
     act(() => {
-      followProduct("wordpress");
-      followProduct("php");
-      followProduct("php");
+      follow("products", "wordpress");
+      follow("products", "php");
+      follow("products", "php");
     });
     expect(result.current).toEqual(["php", "wordpress"]);
-    act(() => unfollowProduct("php"));
+    act(() => unfollow("products", "php"));
     expect(result.current).toEqual(["wordpress"]);
   });
 
   test("exports a file that imports back", () => {
-    followProduct("php");
+    follow("products", "php");
     const file = exportFollowing();
     localStorage.clear();
     importFollowing(file);
-    followProduct("laravel");
+    follow("products", "laravel");
     expect(JSON.parse(exportFollowing()).productSlugs).toEqual(["laravel", "php"]);
   });
 
@@ -41,7 +39,7 @@ describe("the Following store", () => {
     const { result } = renderHook(() => useFollowed());
     act(() => {
       follow("vendors", "microsoft");
-      followProduct("php");
+      follow("products", "php");
     });
     expect(result.current).toEqual({ products: ["php"], vendors: ["microsoft"] });
     const file = exportFollowing();
@@ -62,14 +60,14 @@ describe("the Following store", () => {
   });
 
   test("refuses a file that is not an export, and keeps the list", () => {
-    followProduct("php");
+    follow("products", "php");
     expect(() => importFollowing("not json")).toThrow("not a Following export");
     expect(() => importFollowing('{"version":1,"productSlugs":["<script>"]}')).toThrow();
     expect(JSON.parse(exportFollowing()).productSlugs).toEqual(["php"]);
   });
 
   test("refuses an import past the limit, keeping the list readable", () => {
-    followProduct("php");
+    follow("products", "php");
     const big = JSON.stringify({
       version: 1,
       productSlugs: Array.from({ length: 5000 }, (_, i) => `p${i}`),
@@ -89,7 +87,7 @@ describe("the Following store", () => {
     });
     try {
       expect(JSON.parse(exportFollowing()).productSlugs).toEqual([]);
-      expect(() => followProduct("php")).toThrow("does not let the site save");
+      expect(() => follow("products", "php")).toThrow("does not let the site save");
     } finally {
       Object.defineProperty(window, "localStorage", { configurable: true, value: original });
     }

@@ -1,7 +1,7 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { fireEvent, waitFor, within } from "@testing-library/react";
-import { followProduct, unfollowProduct } from "../following/following-store.ts";
+import { follow, unfollow } from "../following/following-store.ts";
 import {
   aBulletin,
   advisoryListWire,
@@ -106,19 +106,19 @@ describe("Latest", () => {
   });
 
   test("Fix this first is over what the Visitor Follows, when they Follow something", async () => {
-    followProduct("php");
+    follow("products", "php");
     try {
       const app = renderAppAt("/", api);
       await app.findByText("Across what you follow.");
       await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=php&limit=5"));
     } finally {
-      unfollowProduct("php");
+      unfollow("products", "php");
     }
   });
 
   test("Fix this first asks about at most 200 followed Products", async () => {
     const slugs = Array.from({ length: 201 }, (_, i) => `p${i + 100}`);
-    for (const slug of slugs) followProduct(slug);
+    for (const slug of slugs) follow("products", slug);
     try {
       const app = renderAppAt("/", api);
       await app.findByText(/the first 200 products you follow/);
@@ -127,7 +127,7 @@ describe("Latest", () => {
         200,
       );
     } finally {
-      for (const slug of slugs) unfollowProduct(slug);
+      for (const slug of slugs) unfollow("products", slug);
     }
   });
 
@@ -148,7 +148,7 @@ describe("Latest", () => {
   });
 
   test("Following's stat tiles show the last 7 days, the change and a 12-week sparkline", async () => {
-    followProduct("php");
+    follow("products", "php");
     const app = renderAppAt("/following", api);
     const tiles = await app.findByRole("region", { name: "Last 7 days" });
     await within(tiles).findByText("+3 vs the 7 days before");
@@ -157,11 +157,11 @@ describe("Latest", () => {
     expect(spark.getAttribute("aria-label")).toEndWith("0, 0, 2, 5");
     expect(spark.querySelector("rect:last-of-type title")?.textContent).toBe("Dec 13 – Dec 19: 5");
     expect(app.requests.some((r) => r.startsWith("/api/stats"))).toBe(true);
-    unfollowProduct("php");
+    unfollow("products", "php");
   });
 
   test("Following's stat tiles stay, marked unavailable with a retry, when /api/stats fails", async () => {
-    followProduct("php");
+    follow("products", "php");
     const app = renderAppAt("/following", {
       ...api,
       "/api/stats": new Response("", { status: 500 }),
@@ -174,7 +174,7 @@ describe("Latest", () => {
       expect(app.requests.filter((r) => r.startsWith("/api/stats"))).toHaveLength(2),
     );
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
-    unfollowProduct("php");
+    unfollow("products", "php");
   });
 
   test("names what is missing when only some requests fail", async () => {

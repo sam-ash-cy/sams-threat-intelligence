@@ -95,11 +95,6 @@ export function useFollowed(): Followed {
   return useSyncExternalStore(subscribe, readFollowed, () => NOTHING);
 }
 
-/** The followed Product slugs, re-rendering when they change. */
-export function useFollowedProductSlugs(): readonly string[] {
-  return useFollowed().products;
-}
-
 export type FollowKind = keyof Followed;
 
 export function follow(kind: FollowKind, slug: string) {
@@ -111,9 +106,6 @@ export function unfollow(kind: FollowKind, slug: string) {
   const followed = readFollowed();
   writeFollowed({ ...followed, [kind]: followed[kind].filter((s) => s !== slug) });
 }
-
-export const followProduct = (slug: string) => follow("products", slug);
-export const unfollowProduct = (slug: string) => unfollow("products", slug);
 
 /** The lists as the text of a downloadable file. */
 export function exportFollowing(): string {
