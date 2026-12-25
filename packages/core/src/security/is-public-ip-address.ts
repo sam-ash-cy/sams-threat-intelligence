@@ -1,5 +1,5 @@
 /**
- * Decides whether a resolved IP address is safe to fetch from (ADR-0022, SSRF).
+ * Decides whether a resolved IP address is safe to fetch from (SSRF).
  *
  * The second SSRF layer after `checkPublicHttpsUrl`: a public host name can
  * still resolve to a private, loopback, link-local or cloud metadata address,

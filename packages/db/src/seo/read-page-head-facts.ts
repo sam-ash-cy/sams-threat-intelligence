@@ -12,7 +12,7 @@ import {
 } from "../schema.ts";
 
 /**
- * What a page's server-rendered `<head>` needs (ADR-0050): short reads of our
+ * What a page's server-rendered `<head>` needs: short reads of our
  * own database, one per page kind, each null when the page has nothing to show.
  */
 
@@ -20,7 +20,7 @@ const child = alias(categories, "child");
 
 /**
  * A Category with something to show: any kind but `products`, or a
- * `products` one with a Product or an active child (ADR-0050: empty ones are
+ * `products` one with a Product or an active child (empty ones are
  * `noindex` and left out of the sitemap).
  */
 export const categoryHasContent: SQL = sql`(${categories.kind} <> 'products'
@@ -45,7 +45,7 @@ export async function readVendorHeadFacts(db: Database, slug: string) {
   return row ?? null;
 }
 
-/** An active Category's text and SEO fields (ADR-0039), and whether it has content. */
+/** An active Category's text and SEO fields, and whether it has content. */
 export async function readCategoryHeadFacts(db: Database, slug: string) {
   const [row] = await db
     .select({
@@ -68,7 +68,7 @@ export async function readAdvisoryHeadFacts(db: Database, idOrAlias: string) {
   return { displayId, title, description, publishedAt, modifiedAt };
 }
 
-/** A threat profile's name, kind and description (ADR-0052), or null. */
+/** A threat profile's name, kind and description, or null. */
 export async function readThreatProfileHeadFacts(
   db: Database,
   sourceId: string,

@@ -1,4 +1,4 @@
-# Lint, typecheck and tests (ADR-0019, ADR-0021). The "required" job is the one
+# Lint, typecheck and tests. The "required" job is the one
 # to mark as required in branch protection: it passes only if all others pass.
 name: CI
 
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Bun refuses test.only when CI is set (ADR-0021).
+  # Bun refuses test.only when CI is set.
   CI: "true"
 
 jobs:
@@ -105,7 +105,7 @@ jobs:
         run: bun test db.test --coverage --coverage-reporter=lcov --coverage-dir=coverage
       - name: Load the starter catalog with the CLI
         run: |
-          bun run catalog:load && bun run catalog:load && bun run catalog:load --if-empty
+          bun run catalog:load && bun run catalog:load && bun run catalog:load --new-only
           bun run catalog:export "$RUNNER_TEMP/catalog.yaml"
           bun run catalog:load "$RUNNER_TEMP/catalog.yaml"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

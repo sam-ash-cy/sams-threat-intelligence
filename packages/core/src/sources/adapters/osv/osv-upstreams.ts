@@ -1,8 +1,8 @@
 import { blocksCommercialUse, type SourceTerms } from "../../source-terms.ts";
 
 /**
- * OSV gathers records from many databases, each under its own licence
- * (ADR-0043). The licences are as stated on https://google.github.io/osv.dev/data/
+ * OSV gathers records from many databases, each under its own licence.
+ * The licences are as stated on https://google.github.io/osv.dev/data/
  * (read 2026-12-20); the ID prefixes are OSV's own naming. A prefix not listed
  * here has an unknown upstream.
  */
@@ -87,7 +87,7 @@ export function osvUpstreamFor(osvId: string): OsvUpstream | undefined {
   return dash === -1 ? undefined : UPSTREAM_BY_PREFIX.get(osvId.slice(0, dash));
 }
 
-/** True for a record the site cannot use while it may be commercial (ADR-0043). */
+/** True for a record the site cannot use while it may be commercial. */
 export function isFromBlockedUpstream(osvId: string): boolean {
   const upstream = osvUpstreamFor(osvId);
   return upstream !== undefined && blocksCommercialUse(upstream);

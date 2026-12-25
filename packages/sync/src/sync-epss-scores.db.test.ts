@@ -6,7 +6,7 @@ import { createFakeFetch, fakeResolveHostAddresses } from "@sti/testing";
 import { asc } from "drizzle-orm";
 import { createSyncRunner } from "./create-sync-runner.ts";
 
-/** The EPSS Source through the real runner and database (ADR-0044). */
+/** The EPSS Source through the real runner and database. */
 
 const handle = await createTestDb();
 const db = handle.db;

@@ -14,6 +14,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { lockRebuild, markRecordsPending } from "../advisories/mark-records-pending.ts";
 import type { Database } from "../open-db.ts";
 import {
+  adminAudit,
   categories,
   categoryFeeds,
   categoryParents,
@@ -25,20 +26,22 @@ import {
   vendorNames,
   vendors,
 } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 import { storeLifecyclesFromRecords } from "../sync/store-lifecycles-from-records.ts";
+import { readCatalogFromDb } from "./read-catalog-from-db.ts";
 
 /**
- * Writes a Catalog into the database (ADR-0004). Idempotent: loading the same
+ * Writes a Catalog into the database. Idempotent: loading the same
  * Catalog twice leaves every row, ID and timestamp as it was.
  *
  * Categories are upserted by slug. A Product is found by its slug, or else by
- * its exact or name Identifiers (ADR-0017, ADR-0036): a file entry with a new
+ * its exact or name Identifiers: a file entry with a new
  * slug whose Identifiers belong to a Product the file does not name updates
  * that Product, which keeps its slug. Each loaded Product's Categories,
  * Identifiers and feeds are made to equal the file: new ones are added,
  * removed ones deleted, unchanged ones untouched (so the IDs that Matches point
  * at stay stable). Products and Categories missing from the file are left
- * alone; pruning is a deliberate Admin action for a later wave.
+ * alone: pruning is a deliberate Admin action, never a load.
  */
 
 export interface LoadCounts {
@@ -49,7 +52,7 @@ export interface LoadCounts {
 
 export interface LoadSummary {
   readonly vendors: LoadCounts;
-  /** Vendors' outside names (ADR-0060), which the Vendor counts leave out. */
+  /** Vendors' outside names, which the Vendor counts leave out. */
   readonly vendorNames: { readonly added: number; readonly removed: number };
   readonly categories: LoadCounts;
   readonly products: LoadCounts;
@@ -57,7 +60,7 @@ export interface LoadSummary {
   readonly productsFoundByIdentifiers: number;
   readonly identifiers: { readonly added: number; readonly removed: number };
   readonly feeds: { readonly added: number; readonly removed: number };
-  /** Feeds the file's Categories own (ADR-0042). */
+  /** Feeds the file's Categories own. */
   readonly categoryFeeds: { readonly added: number; readonly removed: number };
   readonly links: { readonly added: number; readonly removed: number };
 }
@@ -87,12 +90,6 @@ const keyOf = (kind: string, value: string) => `${kind}\u0000${value}`;
 const ROWS_PER_STATEMENT = 1_000;
 const KEYS_PER_LOOKUP = 10_000;
 
-export function splitIntoBatches<T>(items: readonly T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
-  return out;
-}
-
 /** Runs `query` once per slice of `keys` and concatenates the results. */
 async function inSlices<K, R>(
   keys: readonly K[],
@@ -112,7 +109,7 @@ function identifierData(identifier: Identifier): Record<string, string> {
 /**
  * Gives each file Product whose slug is not in the database the slug of the
  * Product that already owns its exact or name Identifiers, so importing a file
- * again updates Products instead of duplicating them (ADR-0017). A Product the
+ * again updates Products instead of duplicating them. A Product the
  * file also names by slug is not taken over: the file is moving Identifiers
  * between its own Products.
  */
@@ -176,6 +173,120 @@ export async function findProductsByIdentifiers(
   return { catalog: { ...catalog, products: resolved }, found };
 }
 
+export interface NewCatalogEntries {
+  readonly catalog: Catalog;
+  /** New Products left out because an Identifier of theirs belongs to a Product in the database. */
+  readonly productsWithHeldIdentifiers: readonly string[];
+}
+
+/**
+ * Keeps only the Categories, Vendors and Products the database does not hold
+ * yet, so loading the result adds new catalog entries and never changes a row
+ * the Admin may have edited. Entries the Admin deleted stay deleted. A Product
+ * whose exact or name Identifier belongs to a Product in the database is left
+ * out and named, since taking that Identifier would change the held Product.
+ * One exception, before the database has any section: a held Category with no
+ * parent takes the file's parents and keeps everything else, so a database
+ * seeded before the taxonomy can load it.
+ */
+export async function keepNewCatalogEntries(
+  tx: Database,
+  catalog: Catalog,
+): Promise<NewCatalogEntries> {
+  const heldSlugs = async (
+    table: typeof categories | typeof vendors | typeof products,
+    slugs: readonly string[],
+  ) =>
+    new Set(
+      (
+        await inSlices(slugs, KEYS_PER_LOOKUP, (slice) =>
+          tx.select({ slug: table.slug }).from(table).where(inArray(table.slug, slice)),
+        )
+      ).map((r) => r.slug),
+    );
+  const heldCategories = await heldSlugs(
+    categories,
+    catalog.categories.map((c) => c.slug),
+  );
+  const heldVendors = await heldSlugs(
+    vendors,
+    catalog.vendors.map((v) => v.slug),
+  );
+  const heldProducts = await heldSlugs(
+    products,
+    catalog.products.map((p) => p.slug),
+  );
+  const deleted = new Set(
+    (
+      await tx
+        .select({ target: adminAudit.target })
+        .from(adminAudit)
+        .where(eq(adminAudit.action, "catalog.delete"))
+    ).map((r) => r.target),
+  );
+
+  const unknown = catalog.products.filter(
+    (p) => !heldProducts.has(p.slug) && !deleted.has(`product:${p.slug}`),
+  );
+  const matchable = (p: Catalog["products"][number]) =>
+    p.identifiers.filter((i) => i.kind !== "keyword");
+  const values = [...new Set(unknown.flatMap((p) => matchable(p).map((i) => identifierKey(i))))];
+  const owned = new Set(
+    (
+      await inSlices(values, KEYS_PER_LOOKUP, (slice) =>
+        tx
+          .select({ kind: identifiers.kind, value: identifiers.value })
+          .from(identifiers)
+          .where(and(ne(identifiers.kind, "keyword"), inArray(identifiers.value, slice))),
+      )
+    ).map((o) => keyOf(o.kind, o.value)),
+  );
+  const holdsIdentifier = (p: Catalog["products"][number]) =>
+    matchable(p).some((i) => owned.has(keyOf(i.kind, identifierKey(i))));
+
+  const [section] = await tx
+    .select({ id: categories.id })
+    .from(categories)
+    .where(eq(categories.section, true))
+    .limit(1);
+  const child = alias(categories, "child");
+  const withParent =
+    section !== undefined
+      ? heldCategories
+      : new Set(
+          (
+            await inSlices([...heldCategories], KEYS_PER_LOOKUP, (slugs) =>
+              tx
+                .select({ slug: child.slug })
+                .from(categoryParents)
+                .innerJoin(child, eq(child.id, categoryParents.childId))
+                .where(inArray(child.slug, slugs)),
+            )
+          ).map((r) => r.slug),
+        );
+  const orphans = catalog.categories.filter(
+    (c) => heldCategories.has(c.slug) && !withParent.has(c.slug) && c.parents.length > 0,
+  );
+  const held = orphans.length === 0 ? [] : (await readCatalogFromDb(tx)).categories;
+  const adopted = orphans.flatMap((c) => {
+    const inDb = held.find((h) => h.slug === c.slug);
+    return inDb === undefined ? [] : [{ ...inDb, parents: c.parents }];
+  });
+  return {
+    catalog: {
+      categories: [
+        ...catalog.categories.filter(
+          (c) => !heldCategories.has(c.slug) && !deleted.has(`category:${c.slug}`),
+        ),
+        ...adopted,
+      ],
+      vendors: catalog.vendors.filter((v) => !heldVendors.has(v.slug)),
+      products: unknown.filter((p) => !holdsIdentifier(p)),
+    },
+    productsWithHeldIdentifiers: unknown.filter(holdsIdentifier).map((p) => p.slug),
+  };
+}
+
 /** The SQL names of the Category columns a catalog file sets. */
 const CATEGORY_COLUMNS = (
   [
@@ -227,8 +338,8 @@ async function keepDatabaseParents(tx: Database, catalog: Catalog): Promise<Cata
 }
 
 /**
- * Refuses a load that would make the tree deeper than three or cyclic
- * (ADR-0039), before anything is written: the file's Categories get the
+ * Refuses a load that would make the tree deeper than three or cyclic,
+ * before anything is written: the file's Categories get the
  * file's parents, every other Category keeps the parents it has.
  */
 async function refuseBadCategoryTree(tx: Database, catalog: Catalog): Promise<void> {
@@ -251,7 +362,7 @@ async function refuseBadCategoryTree(tx: Database, catalog: Catalog): Promise<vo
 }
 
 /**
- * Whether each file Category is active once loaded (ADR-0039). Content counts
+ * Whether each file Category is active once loaded. Content counts
  * the file's Products and those already in the database that the file leaves
  * alone. A left-out `active` follows the content; `true` with none is refused.
  */
@@ -308,7 +419,7 @@ async function settleCategoryActive(tx: Database, catalog: Catalog): Promise<Map
     }
   }
 
-  // Once there are sections, every other active Category sits under one (ADR-0040).
+  // Once there are sections, every other active Category sits under one.
   // Before then (Catalogs from before the taxonomy), parentless Categories are the top level.
   const sectionsInDb = await tx
     .select({ slug: categories.slug })
@@ -357,7 +468,7 @@ async function settleCategoryActive(tx: Database, catalog: Catalog): Promise<Map
 
 /**
  * After a load moves Products out of Categories, hides those left with
- * nothing to show, so an active Category is never empty (ADR-0039).
+ * nothing to show, so an active Category is never empty.
  * shortcut: one level only; a parent emptied by this stays active until its next load.
  */
 async function hideEmptiedCategories(tx: Database, categoryIds: readonly number[]): Promise<void> {
@@ -456,10 +567,10 @@ async function findNamedCategories(tx: Database, catalog: Catalog): Promise<numb
 
 /**
  * Switches on the Categories `findNamedCategories` found hidden only for being
- * empty, once the load gave them a Product or an active child (ADR-0039), so
+ * empty, once the load gave them a Product or an active child, so
  * a file can fill a seeded section or group without declaring it again.
  * Only those under a parent, or sections, so none shows outside the tree;
- * before any section exists, parentless Categories are the top level (ADR-0040).
+ * before any section exists, parentless Categories are the top level.
  */
 async function showNamedCategoriesNowFilled(tx: Database, ids: readonly number[]): Promise<void> {
   if (ids.length === 0) return;
@@ -481,7 +592,7 @@ async function showNamedCategoriesNowFilled(tx: Database, ids: readonly number[]
 }
 
 /**
- * Makes each file Category's feeds equal the file's (ADR-0042). A feed URL a
+ * Makes each file Category's feeds equal the file's. A feed URL a
  * Product owns is refused, and so is one another Category in the database
  * lists with a different publisher or terms: one URL is one Source.
  */
@@ -540,7 +651,7 @@ async function writeCategoryFeeds(
     ).find((row) => wantedIds.has(feedSourceId(row.url)));
     if (productClash !== undefined) {
       throw new CatalogConflictError(
-        `feed ${productClash.url}: already belongs to Product "${productClash.product}" in the database; a feed is owned by Products or Categories, never both (ADR-0042)`,
+        `feed ${productClash.url}: already belongs to Product "${productClash.product}" in the database; a feed is owned by Products or Categories, never both`,
       );
     }
     const others = await inSlices(
@@ -705,7 +816,7 @@ async function writeCategoryTree(tx: Database, catalog: Catalog): Promise<void> 
 
 /**
  * Upserts the file's Vendors by slug and makes each one's outside names equal
- * the file's (ADR-0060). Refuses a name that another Vendor already holds.
+ * the file's. Refuses a name that another Vendor already holds.
  * Returns every Vendor ID by slug, for the Products' `vendor`.
  */
 async function writeVendors(
@@ -835,7 +946,7 @@ async function writeVendors(
 
 export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
   const summary = await importCatalog(db, file);
-  // Lifecycles follow their Identifier at once, not at the next daily Sync (ADR-0045).
+  // Lifecycles follow their Identifier at once, not at the next daily Sync.
   if (summary.identifiers.added + summary.identifiers.removed > 0) {
     await storeLifecyclesFromRecords(db, ENDOFLIFE_DATE_SOURCE_ID);
   }
@@ -845,7 +956,7 @@ export async function loadCatalog(db: Database, file: Catalog): Promise<LoadSumm
 function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
   return db.transaction(async (tx) => {
     // First, before any row lock: a rebuild batch running now finishes, and
-    // none starts until this Catalog is committed (ADR-0035).
+    // none starts until this Catalog is committed.
     await lockRebuild(tx);
     const now = new Date();
     const byIdentifiers = await findProductsByIdentifiers(tx, file);
@@ -1078,7 +1189,7 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
       await tx.delete(identifiers).where(inArray(identifiers.id, slice));
     }
 
-    // An exact or name Identifier can belong to one Product only (ADR-0005).
+    // An exact or name Identifier can belong to one Product only.
     const wanted = [...wantedIdentifiers.values()];
     const exclusive = wanted.filter((i) => i.kind !== "keyword");
     if (exclusive.length > 0) {
@@ -1184,11 +1295,11 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
       );
       if (categoryClash !== undefined) {
         throw new CatalogConflictError(
-          `feed ${categoryClash.url}: already belongs to Category "${categoryClash.category}"; a feed is owned by Products or Categories, never both (ADR-0042)`,
+          `feed ${categoryClash.url}: already belongs to Category "${categoryClash.category}"; a feed is owned by Products or Categories, never both`,
         );
       }
     }
-    // New feeds are inserted; kept ones take the file's publisher, kind and terms (ADR-0042).
+    // New feeds are inserted; kept ones take the file's publisher, kind and terms.
     for (const slice of splitIntoBatches([...wantedFeeds.values()], ROWS_PER_STATEMENT)) {
       await tx
         .insert(productFeeds)
@@ -1206,7 +1317,7 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
     summary.feeds = { added: newFeeds.length, removed: staleFeedIds.length };
 
     // Matches come from Identifiers only: re-match every Advisory at the next
-    // rebuild (ADR-0035). Last, so its row locks are held only until commit.
+    // rebuild. Last, so its row locks are held only until commit.
     if (summary.identifiers.added + summary.identifiers.removed > 0) await markRecordsPending(tx);
     return summary;
   });

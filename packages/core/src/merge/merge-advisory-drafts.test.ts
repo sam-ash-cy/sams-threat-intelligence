@@ -87,7 +87,7 @@ describe("merging by Alias", () => {
     expect(mergeAdvisoryDrafts(drafts)).toEqual(mergeAdvisoryDrafts(drafts));
   });
 
-  test("keeps every contributing Source and record for attribution (ADR-0014)", () => {
+  test("keeps every contributing Source and record for attribution", () => {
     const advisory = only([
       aDraft("nvd").withAliases("CVE-2024-4577").withRecordId(30).build(),
       aDraft("cve-record").withAliases("CVE-2024-4577").withRecordId(10).build(),
@@ -98,7 +98,7 @@ describe("merging by Alias", () => {
   });
 });
 
-describe("two different CVE IDs are never merged (ADR-0007)", () => {
+describe("two different CVE IDs are never merged", () => {
   test("a GHSA naming two CVEs is held back and flagged; the CVEs stay apart", () => {
     const ghsa = aDraft("github")
       .withAliases("GHSA-2222-3333-4444", "CVE-2024-0001", "CVE-2024-0002")
@@ -160,7 +160,7 @@ describe("two different CVE IDs are never merged (ADR-0007)", () => {
   });
 });
 
-describe("choosing severity (ADR-0007)", () => {
+describe("choosing severity", () => {
   test.each<[string, () => SourcedAdvisoryDraft[], number | null, CvssVersion | null, Severity]>([
     [
       "the CVE record's score beats NVD's and GitHub's",
@@ -260,7 +260,7 @@ describe("choosing severity (ADR-0007)", () => {
   });
 });
 
-describe("choosing the title (ADR-0007)", () => {
+describe("choosing the title", () => {
   test.each<[string, () => SourcedAdvisoryDraft[], string]>([
     [
       "GitHub's summary first",
@@ -322,7 +322,7 @@ describe("choosing the title (ADR-0007)", () => {
   });
 });
 
-describe("Exploited, only from CISA KEV (ADR-0007)", () => {
+describe("Exploited, only from CISA KEV", () => {
   const advisory = aDraft("nvd").withAliases("CVE-2024-4577").published("2024-06-09T20:15:00Z");
   const kev = aDraft("kev").withAliases("CVE-2024-4577").exploited("2024-06-12T00:00:00Z");
 
@@ -382,7 +382,7 @@ describe("dates, affected Products and references", () => {
     expect(advisory.firstSeenAt.toISOString()).toBe("2026-12-01T00:00:00.000Z");
   });
 
-  test("keeps every affected Product with its versions exactly as published (ADR-0011)", () => {
+  test("keeps every affected Product with its versions exactly as published", () => {
     const ranges = [{ type: "ECOSYSTEM", events: [{ introduced: "0" }, { fixed: "8.4.2" }] }];
     const advisory = only([
       aDraft("osv")
@@ -528,7 +528,7 @@ describe("Exploited only while in the latest KEV catalog", () => {
   });
 });
 
-describe("weaknesses, vector, SSVC and ransomware use (ADR-0044)", () => {
+describe("weaknesses, vector, SSVC and ransomware use", () => {
   const cve = "CVE-2024-4577";
 
   test("keeps every CWE once, with the Sources that gave it and CISA's credit, sorted by number", () => {

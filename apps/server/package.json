@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The web server: website pages and API (ADR-0001, ADR-0019)",
+  "description": "The web server: website pages and API",
   "scripts": {
     "typecheck": "tsc --noEmit -p ."
   },

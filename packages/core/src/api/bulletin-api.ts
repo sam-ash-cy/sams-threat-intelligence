@@ -12,21 +12,21 @@ import {
 import { pageCursorSchema } from "./page-cursor.ts";
 
 /**
- * `GET /api/bulletins`: the latest Bulletins (ADR-0012), newest first, for
- * the Latest list, a Category's or a Product's Bulletins tab (ADR-0029).
+ * `GET /api/bulletins`: the latest Bulletins, newest first, for
+ * the Latest list, a Category's or a Product's Bulletins tab.
  */
 export const bulletinListQuerySchema = z.object({
   category: slugSchema.optional(),
   product: commaList(slugSchema, 200).optional(),
-  /** A Product of one of these Vendors; with `product`, either one counts (ADR-0060). */
+  /** A Product of one of these Vendors; with `product`, either one counts. */
   vendor: commaList(slugSchema, 200).optional(),
-  /** Only feeds of these publisher kinds, e.g. `official,vendor` (ADR-0042). */
+  /** Only feeds of these publisher kinds, e.g. `official,vendor`. */
   publisher: commaList(z.enum(PUBLISHER_KINDS), PUBLISHER_KINDS.length).optional(),
-  /** Words in the title (ADR-0048). */
+  /** Words in the title. */
   q: searchTextSchema.optional(),
-  /** Bulletins naming one of this Advisory's Aliases: its news (ADR-0042). */
+  /** Bulletins naming one of this Advisory's Aliases: its news. */
   advisory: advisoryIdSchema.optional(),
-  /** Only the Breaking strip: official and vendor items of the last 24 hours (ADR-0042). */
+  /** Only the Breaking strip: official and vendor items of the last 24 hours. */
   breaking: z.literal("true").optional(),
   /** Published on or after this ISO date-time: the This week page's news. */
   publishedFrom: z.iso.datetime({ offset: true }).pipe(z.coerce.date()).optional(),
@@ -41,15 +41,15 @@ export const bulletinSummarySchema = z.object({
   url: z.string(),
   /**
    * Plain text; feed HTML was stripped before storing. Only the excerpt its
-   * feed's terms allow, often "": "" until the terms are written (ADR-0042, ADR-0043).
+   * feed's terms allow, often "": "" until the terms are written.
    */
   summary: z.string(),
   publishedAt: isoDateTime.nullable(),
-  /** Null for a Bulletin from a feed Categories own (ADR-0042). */
+  /** Null for a Bulletin from a feed Categories own. */
   product: productLinkSchema.nullable(),
   /**
    * The feed's Source, e.g. `feed:www.php.net/feed.atom`, its name in our own
-   * words, and its publisher kind from the Catalog; null when not recorded (ADR-0042).
+   * words, and its publisher kind from the Catalog; null when not recorded.
    */
   source: z.object({
     id: z.string(),

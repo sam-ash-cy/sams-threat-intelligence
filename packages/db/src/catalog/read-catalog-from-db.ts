@@ -15,16 +15,8 @@ import {
   vendors,
 } from "../schema.ts";
 
-/** True when the database holds no Category, Product or Vendor yet, so it can be seeded. */
-export async function catalogIsEmpty(db: Database): Promise<boolean> {
-  const [category] = await db.select({ id: categories.id }).from(categories).limit(1);
-  const [product] = await db.select({ id: products.id }).from(products).limit(1);
-  const [vendor] = await db.select({ id: vendors.id }).from(vendors).limit(1);
-  return category === undefined && product === undefined && vendor === undefined;
-}
-
 /**
- * Reads the whole Catalog from the database, its source of truth (ADR-0017),
+ * Reads the whole Catalog from the database, its source of truth,
  * for export. Categories and Products are sorted by name, the rest by ID.
  */
 export async function readCatalogFromDb(db: Database): Promise<Catalog> {

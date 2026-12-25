@@ -5,7 +5,7 @@ import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error
 import { isRateLimitError, readResponseShape } from "../read-response-shape.ts";
 
 /**
- * GitHub Advisories: the global security advisories REST API (ADR-0006). It
+ * GitHub Advisories: the global security advisories REST API. It
  * has reviewed advisories for package ecosystems (npm, pip, Composer...),
  * with the affected package names and version ranges.
  *
@@ -17,9 +17,9 @@ import { isRateLimitError, readResponseShape } from "../read-response-shape.ts";
  *
  * Unreviewed advisories (copies of NVD records, without package data) and
  * malware are left out: NVD and the CVE List cover the first, and the second
- * is not a vulnerability. The first Sync goes back 365 days (ADR-0008).
+ * is not a vulnerability. The first Sync goes back 365 days.
  *
- * Rate limits (ADR-0010, ADR-0025): without a token GitHub allows 60 requests
+ * Rate limits: without a token GitHub allows 60 requests
  * an hour, so a Sync reads at most 40 pages and saves the paging cursor, and
  * the next one carries on from that page. `GITHUB_TOKEN` (any token, no scopes) raises that to 5,000 an hour.
  * GitHub refuses with 403 or 429 and `x-ratelimit-remaining: 0` or
@@ -159,7 +159,7 @@ export const githubAdvisoriesSource: Source = {
     logos: "not-allowed",
     reviewedAt: "2026-12-20",
     review: "reviewed",
-    caveats: "Attribution and a link to the licence are required (ADR-0014).",
+    caveats: "Attribution and a link to the licence are required.",
   },
   async *sync({ cursor, request, hasKey, now }) {
     const saved = cursorSchema.safeParse(cursor);

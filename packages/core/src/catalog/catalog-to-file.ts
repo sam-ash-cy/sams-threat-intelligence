@@ -64,7 +64,7 @@ function productFeedEntry(feed: ProductFeed): string | object {
 
 /**
  * A Catalog in catalog-file shape (catalog/README.md), the import and export
- * format (ADR-0036). `parseCatalog` reads it back to the same Catalog. Keys at
+ * format. `parseCatalog` reads it back to the same Catalog. Keys at
  * their default are left out, so an old-style Catalog writes an old-style file.
  */
 export function catalogToFile(catalog: Catalog): Record<string, unknown> {

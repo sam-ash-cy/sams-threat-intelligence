@@ -65,7 +65,7 @@ async function storeFixture(sourceId: string, externalId: string, fetchedAt = NO
   );
 }
 
-/** Stores the KEV adapter's list of the latest catalog's CVEs (ADR-0026). */
+/** Stores the KEV adapter's list of the latest catalog's CVEs. */
 async function storeKevList(
   cveIds: readonly string[],
   fetchedAt = NOW,
@@ -231,7 +231,7 @@ describe("rebuilding from recorded CVE List, NVD, KEV, GitHub and OSV records", 
     expect(describeRebuild(summary)).toContain("Advisories: 4 new");
   });
 
-  test("keeps attribution: each Source Record points at its Advisory (ADR-0014)", async () => {
+  test("keeps attribution: each Source Record points at its Advisory", async () => {
     await storeAllFixtures();
     await rebuild();
     const php = await advisory("CVE-2024-4577");
@@ -254,7 +254,7 @@ describe("rebuilding from recorded CVE List, NVD, KEV, GitHub and OSV records", 
   });
 });
 
-describe("enrichment from stored records (ADR-0044, ADR-0047)", () => {
+describe("enrichment from stored records", () => {
   type CveRecord = { containers: Record<string, unknown> & { cna: Record<string, unknown> } };
   type NvdRecord = { cve: Record<string, unknown> };
   const cwe = (cweId: string) => [{ descriptions: [{ type: "CWE", cweId, lang: "en" }] }];
@@ -390,7 +390,7 @@ describe("the KEV Exploited flag, whichever arrives first", () => {
   });
 });
 
-describe("Exploited follows the latest KEV catalog only (ADR-0026)", () => {
+describe("Exploited follows the latest KEV catalog only", () => {
   test("a CVE in one catalog list and missing from the next stops being Exploited", async () => {
     await storeFixture("nvd", "CVE-2024-4577");
     await storeFixture("cisa-kev", "CVE-2024-4577");
@@ -447,7 +447,7 @@ describe("Exploited follows the latest KEV catalog only (ADR-0026)", () => {
   });
 });
 
-describe("conflicting CVE IDs (ADR-0007)", () => {
+describe("conflicting CVE IDs", () => {
   test("are flagged, not merged, and the flag clears when the Sources agree again", async () => {
     await storeFixture("cve-list", "CVE-2026-10002");
     await storeFixture("cve-list", "CVE-2026-10003");
@@ -611,7 +611,7 @@ describe("matching follows the Catalog", () => {
   });
 });
 
-describe("a Catalog load re-matches existing Advisories (ADR-0028)", () => {
+describe("a Catalog load re-matches existing Advisories", () => {
   const royalAddons = () =>
     aCatalog()
       .withProduct(
@@ -735,7 +735,7 @@ describe("a reader that breaks never deletes Advisories", () => {
   });
 });
 
-describe("merging only what changed (ADR-0028)", () => {
+describe("merging only what changed", () => {
   const changedOnly = (now = LATER) =>
     rebuildAdvisories(db, { readers: fixtureAdvisoryDraftReaders, now, onlyChanged: true });
 

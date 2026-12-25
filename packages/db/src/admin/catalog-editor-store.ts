@@ -20,8 +20,8 @@ import {
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
- * The Admin's Catalog editor (ADR-0051). The database is the Catalog's source
- * of truth (ADR-0017, ADR-0036), so an edit is written there, never to the
+ * The Admin's Catalog editor. The database is the Catalog's source
+ * of truth, so an edit is written there, never to the
  * files in catalog/: an entry is shown and edited as catalog-file YAML and
  * saved by `loadCatalog`, the importer of `catalog:load`, with the same
  * validation, tree checks and re-matching. Each save is one `admin_audit` row.
@@ -100,7 +100,7 @@ export async function saveCatalogEdit(
   return { result: "saved", products: productSlugs, categories: categorySlugs };
 }
 
-/** How many Advisories each filter in the YAML would show (ADR-0041), saving nothing. */
+/** How many Advisories each filter in the YAML would show, saving nothing. */
 export async function previewCatalogFilters(
   db: Database,
   yaml: string,

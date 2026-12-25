@@ -3,10 +3,10 @@ import { sourceKeysFromEnv } from "./source-keys-from-env.ts";
 
 /**
  * What still stops the public launch in these settings and Sources
- * (`docs/launch-checklist.md`, ADR-0055): the hosted database, the public
+ * (`docs/launch-checklist.md`): the hosted database, the public
  * https address, the indexing switch, the Admin login, and every Source that
  * will run whose terms still need review or do not allow commercial use
- * (ADR-0043: the site is treated as possibly commercial, and unknown is not
+ * (the site is treated as possibly commercial, and unknown is not
  * permission). Names settings and Source IDs only, never a value.
  */
 export function findLaunchProblems(env: Env, sources: readonly Source[]): string[] {
@@ -18,7 +18,7 @@ export function findLaunchProblems(env: Env, sources: readonly Source[]): string
   if (env.SITE_URL === undefined || !env.SITE_URL.startsWith("https://")) {
     problems.push("SITE_URL: set it to the site's public https address");
   }
-  if (!env.SITE_INDEXING) problems.push("SITE_INDEXING: set it to on at launch (ADR-0050)");
+  if (!env.SITE_INDEXING) problems.push("SITE_INDEXING: set it to on at launch");
   if (env.ADMIN_PASSWORD_HASH === undefined) {
     problems.push("ADMIN_PASSWORD_HASH: not set (bun run admin:hash-password)");
   }
@@ -26,18 +26,18 @@ export function findLaunchProblems(env: Env, sources: readonly Source[]): string
 
   const keys = sourceKeysFromEnv(env);
   for (const source of sources) {
-    // A Source missing its required key never runs (ADR-0010), so its terms do not block.
+    // A Source missing its required key never runs, so its terms do not block.
     if (source.key === "required" && !keys.has(source.id)) continue;
     if (source.terms.review === "needs-review") {
-      problems.push(`Source ${source.id}: terms need review (ADR-0043)`);
+      problems.push(`Source ${source.id}: terms need review`);
     } else if (blocksCommercialUse(source.terms) || source.terms.commercial === "unknown") {
-      problems.push(`Source ${source.id}: terms do not allow commercial use (ADR-0043)`);
+      problems.push(`Source ${source.id}: terms do not allow commercial use`);
     }
   }
   return problems;
 }
 
-/** A restore test is due every quarter (ADR-0055, ADR-0072). */
+/** A restore test is due every quarter. */
 export const RESTORE_TEST_EVERY_DAYS = 90;
 
 /** A reminder when no restore test passed in the last 90 days, else undefined. */

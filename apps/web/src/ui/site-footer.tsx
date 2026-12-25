@@ -4,8 +4,8 @@ import { useSources } from "../api/api-queries.ts";
 import { RelativeTime } from "./relative-time.tsx";
 
 /**
- * What the site is, the links, the NVD notice its terms ask for (ADR-0014) and
- * the one freshness line, judged by the server (ADR-0057).
+ * What the site is, the links, the NVD notice its terms ask for and
+ * the one freshness line, judged by the server.
  */
 export function SiteFooter() {
   const sources = useSources();

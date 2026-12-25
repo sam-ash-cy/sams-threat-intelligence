@@ -10,9 +10,9 @@ import {
 } from "../product-feeds/html-to-plain-text.ts";
 
 /**
- * The CWE and CAPEC catalogues (ADR-0044): MITRE's names and short
+ * The CWE and CAPEC catalogues: MITRE's names and short
  * descriptions of every weakness and attack pattern, so a page can say what
- * CWE-89 is and a filter can reach CWEs through a CAPEC (ADR-0041). Reference
+ * CWE-89 is and a filter can reach CWEs through a CAPEC. Reference
  * data, not Source Records: the runner stores the drafts in `cwe_entries` and
  * `capec_entries` (`stores`). Checked weekly. The runner keeps one ETag per
  * Source, so only the CWE zip is asked for conditionally (an unchanged one
@@ -21,7 +21,7 @@ import {
  *   GET https://cwe.mitre.org/data/xml/cwec_latest.xml.zip   (one XML file inside)
  *   GET https://capec.mitre.org/data/xml/capec_latest.xml
  *
- * The XML is parsed with entities off and size-capped (ADR-0027). An entry
+ * The XML is parsed with entities off and size-capped. An entry
  * that does not parse is left out and recorded; a file with none fails the Sync.
  */
 
@@ -31,7 +31,7 @@ export const CAPEC_HOST = "capec.mitre.org";
 export const CWE_ZIP_URL = `https://${CWE_HOST}/data/xml/cwec_latest.xml.zip`;
 export const CAPEC_XML_URL = `https://${CAPEC_HOST}/data/xml/capec_latest.xml`;
 
-/** The CWE file is about 19 MiB inflated in 2026; a zip bomb stops here (ADR-0022). */
+/** The CWE file is about 19 MiB inflated in 2026; a zip bomb stops here. */
 const CWE_ZIP_LIMITS = {
   maxEntries: 4,
   maxEntryBytes: 64 * 1024 * 1024,
@@ -75,7 +75,7 @@ const nodes = (value: unknown): XmlNode[] => (Array.isArray(value) ? (value as X
 /**
  * XML text to plain text: real (xhtml) tags are removed first, then entities
  * decoded once, so a description that writes `&lt;script&gt;` keeps it as
- * words. Pages show it escaped (ADR-0022).
+ * words. Pages show it escaped.
  */
 function plain(value: unknown, maxLength: number): string {
   if (typeof value !== "string") return "";
@@ -140,7 +140,7 @@ export const cweCapecSource: Source = {
   rateLimit: { requests: 2, perSeconds: 10 },
   allowedHosts: [CWE_HOST, CAPEC_HOST],
   timeoutMs: 2 * 60_000,
-  // ADR-0044 asks for monthly; the runner's longest interval is a week, and a 304 costs nothing.
+  // Monthly is enough; the runner's longest interval is a week, and a 304 costs nothing.
   syncIntervalMinutes: 7 * 24 * 60,
   stores: "weakness-catalog",
   attribution: {

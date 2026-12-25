@@ -4,7 +4,7 @@ import type { Database } from "../open-db.ts";
 import { sources, syncCursors } from "../schema.ts";
 
 /**
- * Each Source's Sync state in `sync_cursors` (ADR-0008, ADR-0023): its cursor,
+ * Each Source's Sync state in `sync_cursors`: its cursor,
  * ETag / Last-Modified, health, and the lease that stops two runs syncing the
  * same Source at once. The lease is a row update, not a database lock, so it
  * works the same on PGlite and a Postgres server, across processes, and never
@@ -146,7 +146,7 @@ export async function recordSyncFailure(
     .where(and(eq(syncCursors.sourceId, input.sourceId), eq(syncCursors.lockToken, input.token)));
 }
 
-/** Marks a Source that needs a key nobody configured (ADR-0010). */
+/** Marks a Source that needs a key nobody configured. */
 export async function recordSyncNeedsKey(db: Database, sourceId: string, now: Date): Promise<void> {
   await db
     .update(syncCursors)

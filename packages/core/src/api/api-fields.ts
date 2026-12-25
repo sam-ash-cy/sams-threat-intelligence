@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Field schemas every API area shares (ADR-0029). Responses send dates as
+ * Field schemas every API area shares. Responses send dates as
  * ISO 8601 strings: `schema.parse(json)` (or `.decode`) gives `Date`s back,
  * and the server's `schema.encode(value)` turns `Date`s into strings.
  */
@@ -56,7 +56,7 @@ export const categoryLinkSchema = z.object({ slug: z.string(), name: z.string() 
 /** A Catalog Identifier, e.g. `{ kind: "package", label: "package Packagist/laravel/framework" }`. */
 export const identifierLabelSchema = z.object({ kind: z.string(), label: z.string() });
 
-/** How to credit a Source (ADR-0014). Written in our own code, never from Source data. */
+/** How to credit a Source. Written in our own code, never from Source data. */
 export const sourceAttributionSchema = z.object({
   name: z.string(),
   homepage: z.string(),

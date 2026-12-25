@@ -16,11 +16,11 @@ function cpeVendorIn(label: string): string | undefined {
 
 /**
  * The Sources that can find Advisories or Bulletins for one Product, in the
- * order given (ADR-0034). Derived from our own Source definitions
+ * order given. Derived from our own Source definitions
  * (`Source.matchesOn`), never from Source data: an Identifier Source covers
  * the Product through each Identifier of a kind it matches on, and a feed
  * Source covers the Product that lists the feed. Keywords count only for a
- * Product with no other Identifier, as in matching (ADR-0005).
+ * Product with no other Identifier, as in matching.
  */
 export function sourcesCoveringProduct<
   S extends Pick<Source, "id" | "matchesOn" | "coverageCpeVendors">,

@@ -14,7 +14,7 @@ import { ErrorState } from "./page-states.tsx";
 import { Select } from "./select.tsx";
 
 /**
- * The filter controls (ADR-0016), in the desktop sidebar and the phone sheet. They
+ * The filter controls, in the desktop sidebar and the phone sheet. They
  * only read `filters` and call `onChange`; the caller decides when the URL changes.
  */
 export function FilterSidebar({
@@ -33,7 +33,7 @@ export function FilterSidebar({
   const publishedName = useId();
   const set = (patch: Partial<AdvisoryFilters>) => onChange({ ...filters, ...patch });
 
-  // shortcut: no counts beside each severity; add them when the API returns them (ADR-0029).
+  // shortcut: no counts beside each severity; add them when the API returns them.
   return (
     <div className="space-y-4">
       <FilterGroup title="Severity">

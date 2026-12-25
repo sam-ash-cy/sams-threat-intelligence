@@ -5,7 +5,7 @@ import { epssScores } from "../schema.ts";
 import type { StoredRecordCounts } from "./store-source-records.ts";
 
 /**
- * Keeps the latest EPSS score of each CVE (ADR-0044). Safe to repeat: the same
+ * Keeps the latest EPSS score of each CVE. Safe to repeat: the same
  * file changes nothing, and an older file never replaces a newer score. A score
  * needs no Advisory yet; it waits for one.
  */

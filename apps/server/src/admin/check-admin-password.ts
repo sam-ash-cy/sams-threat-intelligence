@@ -4,7 +4,7 @@ import type { Secret } from "@sti/core";
 let standIn: Promise<string> | undefined;
 
 /**
- * True when `password` matches the Admin's argon2id hash (ADR-0022). Bun's
+ * True when `password` matches the Admin's argon2id hash. Bun's
  * verify compares in constant time. With no hash set, the login is off: every
  * password is refused, after the same slow hash, so timing does not tell.
  */

@@ -11,7 +11,7 @@ import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per
 export const CLIENT_ERRORS_PER_MINUTE = 10;
 
 /**
- * `POST /api/client-errors` (ADR-0072): the website reports an error from a
+ * `POST /api/client-errors`: the website reports an error from a
  * Visitor's browser. It is logged at error level, so error reporting gets it
  * too. JSON only, small, rate-limited per IP; nothing about the sender is kept.
  */

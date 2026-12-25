@@ -22,8 +22,7 @@ const route = getRouteApi("/vendors/$slug");
 
 /**
  * `/vendors/:slug`: a Vendor's text, links and Products, then tabs for those
- * Products' Advisories, Fix this first (ADR-0047), Bulletins and Coverage
- * (ADR-0034, ADR-0060).
+ * Products' Advisories, Fix this first, Bulletins and Coverage.
  */
 export function VendorPage() {
   const { slug } = route.useParams();
@@ -50,7 +49,7 @@ function VendorDetails({ vendor: v }: { vendor: VendorPageResponse }) {
       <Breadcrumbs items={[{ label: "Latest", link: { to: "/" } }, { label: v.name }]} />
       <PageHeader
         title={v.name}
-        eyebrow={<span className="text-text-secondary text-xs">Vendor</span>}
+        eyebrow={<span className="text-text-secondary text-dense">Vendor</span>}
         actions={
           <>
             <FeedLink href={`/feeds/vendors/${v.slug}.atom`} what={`${v.name} advisories`} />
@@ -137,7 +136,7 @@ function CoverageTab({ vendor: v }: { vendor: VendorPageResponse }) {
         </p>
       )}
       {sources.length > 0 && (
-        // Wide table pattern (ADR-0058): scrolls sideways, first column stays.
+        // Wide table pattern: scrolls sideways, first column stays.
         <section
           aria-label="Coverage table"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
@@ -165,7 +164,7 @@ function CoverageTab({ vendor: v }: { vendor: VendorPageResponse }) {
                   <th scope="row" className="sticky left-0 bg-page py-2 pr-3 font-normal">
                     {s.name}
                     {s.feedUrl !== null && (
-                      <div className="max-w-48 break-all font-mono text-text-secondary text-xs">
+                      <div className="max-w-48 break-all font-mono text-text-secondary text-dense">
                         {s.feedUrl}
                       </div>
                     )}

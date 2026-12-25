@@ -33,7 +33,7 @@ const RELATION_GROUPS: { title: string; kinds: ThreatProfileKind[] }[] = [
 
 /**
  * `/threat-profiles/:sourceId/:externalId`: one threat profile as its Source
- * describes it (ADR-0052): aliases, description, related techniques,
+ * describes it: aliases, description, related techniques,
  * software, actors and campaigns with who states each (a Source, or the Admin
  * with a reason), the Advisories and Bulletins the Admin confirmed mention it,
  * and each Source's licence notice.
@@ -234,7 +234,7 @@ export function useSourceNames() {
   return (id: string) => sources.data?.items.find((s) => s.id === id)?.attribution?.name ?? id;
 }
 
-/** The credit, licence and terms each Source asks for (ADR-0014, ADR-0043). */
+/** The credit, licence and terms each Source asks for. */
 export function ThreatSourceNotices({ sourceIds }: { sourceIds: string[] }) {
   const sources = useSources();
   const shown = (sources.data?.items ?? []).filter(

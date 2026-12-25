@@ -4,8 +4,8 @@ import { CVE_ID_PATTERN, parseSourceDate } from "../read-source-fields.ts";
 import { CISA_KEV_CATALOG_LIST_ID, CISA_KEV_SOURCE_ID } from "./cisa-kev-source.ts";
 
 /**
- * Reads a stored KEV entry into an Advisory draft (ADR-0026). KEV is the only
- * origin that marks an Advisory Exploited (ADR-0007). The record that lists
+ * Reads a stored KEV entry into an Advisory draft. KEV is the only
+ * origin that marks an Advisory Exploited. The record that lists
  * the latest catalog's CVEs is not a vulnerability and gives null.
  */
 

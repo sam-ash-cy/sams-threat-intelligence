@@ -36,11 +36,11 @@ const byName = (name: PgColumn, text: string) => [
 ];
 
 /**
- * One search across everything (ADR-0048): an Advisory by any Alias on top,
- * Advisories by words and the field filters of ADR-0041 (compiled by the
+ * One search across everything: an Advisory by any Alias on top,
+ * Advisories by words and the Advisory filter fields (compiled by the
  * same code as advisory-filter Categories), and Products, Vendors,
  * Categories, Bulletins and threat profiles by words. Every value is a
- * bound parameter (ADR-0022). `feedOf` names each feed in our words.
+ * bound parameter. `feedOf` names each feed in our words.
  */
 export async function searchEverything(
   db: Database,

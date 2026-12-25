@@ -4,18 +4,18 @@ import type { Identifier } from "./identifier.ts";
 import { normaliseName } from "./identifier.ts";
 
 /**
- * Identifier kinds a Category may ask to watch in full (ADR-0027): a Source
+ * Identifier kinds a Category may ask to watch in full: a Source
  * that lists every item of that kind (Wordfence) then keeps all of them, not
  * only the slugs the Catalog names.
  */
 export const WATCH_ALL_KINDS = ["wordpress-plugin", "wordpress-theme"] as const;
 export type WatchAllKind = (typeof WATCH_ALL_KINDS)[number];
 
-/** What fills a Category's main list (ADR-0039). */
+/** What fills a Category's main list. */
 export const CATEGORY_KINDS = ["products", "advisory-filter", "feed", "directory"] as const;
 export type CategoryKind = (typeof CATEGORY_KINDS)[number];
 
-/** Lucide icon names the website bundles; a Category may use only these (ADR-0039). */
+/** Lucide icon names the website bundles; a Category may use only these. */
 export const CATEGORY_ICONS = [
   "book-open",
   "brain",
@@ -60,10 +60,10 @@ export function knownCategoryIcon(name: string | null): CategoryIcon | null {
     : null;
 }
 
-/** Categories nest at most this deep: section, group, leaf (ADR-0039). */
+/** Categories nest at most this deep: section, group, leaf. */
 export const MAX_CATEGORY_DEPTH = 3;
 
-/** An official link on a Category page; always https (ADR-0039, ADR-0022). */
+/** An official link on a Category page; always https. */
 export interface CategoryLink {
   readonly label: string;
   readonly url: string;
@@ -75,11 +75,11 @@ export interface CategoryParent {
   readonly position: number;
 }
 
-/** Who publishes a feed, from our own configuration, never the feed (ADR-0042). */
+/** Who publishes a feed, from our own configuration, never the feed. */
 export const PUBLISHER_KINDS = ["official", "vendor", "project", "research", "outlet"] as const;
 export type PublisherKind = (typeof PUBLISHER_KINDS)[number];
 
-/** A feed's terms as the Catalog records them: the Source terms and the page they were read on (ADR-0043). */
+/** A feed's terms as the Catalog records them: the Source terms and the page they were read on. */
 export interface CatalogFeedTerms extends SourceTerms {
   readonly termsUrl: string;
   /** The licence the feed is published under, such as "Open Government Licence v3.0", and its page. */
@@ -88,7 +88,7 @@ export interface CatalogFeedTerms extends SourceTerms {
 }
 
 /**
- * An RSS or Atom feed a Category owns (ADR-0042). Its items become Bulletins
+ * An RSS or Atom feed a Category owns. Its items become Bulletins
  * with no Product; one feed URL may serve several Categories, never a Product too.
  */
 export interface CategoryFeed {
@@ -96,14 +96,14 @@ export interface CategoryFeed {
   /** Our own name for who publishes it, such as "CISA". */
   readonly publisher: string;
   readonly publisherKind: PublisherKind;
-  /** Null until read: the feed then gets the conservative default, title and link only (ADR-0043). */
+  /** Null until read: the feed then gets the conservative default, title and link only. */
   readonly terms: CatalogFeedTerms | null;
 }
 
 /**
- * An RSS or Atom feed a Product owns (ADR-0012). Its publisher, kind and
+ * An RSS or Atom feed a Product owns. Its publisher, kind and
  * terms are optional: left out, the feed is named after its host, shows no
- * publisher label and gets the conservative terms (ADR-0042, ADR-0043).
+ * publisher label and gets the conservative terms.
  */
 export interface ProductFeed {
   readonly url: string;
@@ -114,12 +114,12 @@ export interface ProductFeed {
 
 /**
  * A label that groups Products for browsing. Categories form a shallow tree
- * (several parents allowed), and each has a kind (ADR-0039).
+ * (several parents allowed), and each has a kind.
  */
 export interface Category {
   readonly slug: string;
   readonly name: string;
-  /** Kinds this Category watches in full; usually empty, `products` kind only (ADR-0027). */
+  /** Kinds this Category watches in full; usually empty, `products` kind only. */
   readonly watchAll: readonly WatchAllKind[];
   readonly kind: CategoryKind;
   readonly description: string | null;
@@ -127,17 +127,17 @@ export interface Category {
   readonly seoTitle: string | null;
   readonly seoDescription: string | null;
   /**
-   * Shown in navigation only once it has content (ADR-0039). Null when a
+   * Shown in navigation only once it has content. Null when a
    * catalog file leaves it out: the import makes it active once it has content.
    */
   readonly active: boolean | null;
   readonly featured: boolean;
-  /** A top-level section of the navigation (ADR-0040). A section has no parent. */
+  /** A top-level section of the navigation. A section has no parent. */
   readonly section: boolean;
-  /** The saved Advisory filter, `advisory-filter` kind only. Its closed schema is ADR-0041. */
+  /** The saved Advisory filter, `advisory-filter` kind only. Its schema is closed. */
   readonly filter: AdvisoryFilter | null;
   readonly links: readonly CategoryLink[];
-  /** The feeds it owns, shown as its news (ADR-0042). Any kind may own feeds. */
+  /** The feeds it owns, shown as its news. Any kind may own feeds. */
   readonly feeds: readonly CategoryFeed[];
   /** Once sections exist, every active Category other than a section has at least one. */
   readonly parents: readonly CategoryParent[];
@@ -152,7 +152,7 @@ export interface Category {
 
 /**
  * A technology being watched. It sits in any number of Categories and carries
- * the Identifiers used to Match Advisories to it (ADR-0004, ADR-0005).
+ * the Identifiers used to Match Advisories to it.
  */
 export interface Product {
   readonly slug: string;
@@ -160,17 +160,17 @@ export interface Product {
   /** Category slugs. */
   readonly categories: readonly string[];
   readonly identifiers: readonly Identifier[];
-  /** RSS/Atom feeds owned by this Product; their posts become Bulletins (ADR-0012). */
+  /** RSS/Atom feeds owned by this Product; their posts become Bulletins. */
   readonly feeds: readonly ProductFeed[];
-  /** The slug of the Vendor that makes it, if any (ADR-0060). */
+  /** The slug of the Vendor that makes it, if any. */
   readonly vendor: string | null;
-  /** Our own short text, from the Catalog only (ADR-0061). */
+  /** Our own short text, from the Catalog only. */
   readonly description: string | null;
-  /** Its official https website (ADR-0061). */
+  /** Its official https website. */
   readonly website: string | null;
 }
 
-/** Kinds of a Vendor's name in outside systems (ADR-0060). Never used to match Advisories. */
+/** Kinds of a Vendor's name in outside systems. Never used to match Advisories. */
 export const VENDOR_NAME_KINDS = ["cpe-vendor", "cve-vendor"] as const;
 export type VendorNameKind = (typeof VENDOR_NAME_KINDS)[number];
 
@@ -188,7 +188,7 @@ export function vendorNameKey(name: VendorName): string {
   return name.kind === "cpe-vendor" ? name.value.trim().toLowerCase() : normaliseName(name.value);
 }
 
-/** The company or project that makes Products; a curated record (ADR-0060). */
+/** The company or project that makes Products; a curated record. */
 export interface Vendor {
   readonly slug: string;
   readonly name: string;

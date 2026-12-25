@@ -12,8 +12,8 @@ type ListQuery =
   | ReturnType<typeof useProductFixes>;
 
 /**
- * A list paged by cursor, with loading, empty, error and "Show more" states
- * (ADR-0058). `more` replaces "Show more", for a short list that links to its
+ * A list paged by cursor, with loading, empty, error and "Show more" states.
+ * `more` replaces "Show more", for a short list that links to its
  * full one.
  */
 export function PagedList({

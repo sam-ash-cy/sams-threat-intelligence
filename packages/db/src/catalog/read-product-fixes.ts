@@ -20,11 +20,11 @@ type FixItem = ProductFixesResponse["items"][number];
 
 /**
  * A Product's Advisories, newest first and paged as the Advisory list pages
- * them, each with what its Sources state for this Product (ADR-0045): the
+ * them, each with what its Sources state for this Product: the
  * stored affected entries whose Identifier matches one of the Product's,
  * read into affected and fixed versions, and the Patch links typed in each
- * Source's record that names this Product (ADR-0033), with the vendor
- * remediations in those records that name it (ADR-0046). Null when there is no such Product.
+ * Source's record that names this Product, with the vendor
+ * remediations in those records that name it. Null when there is no such Product.
  */
 export async function readProductFixes(
   db: Database,
@@ -51,7 +51,7 @@ export async function readProductFixes(
   if (ids.length === 0) return { items: [], next: list.next };
 
   // The Product's own Identifiers as a one-Product index, so "is this entry
-  // this Product's" follows the matching rules exactly (ADR-0005).
+  // this Product's" follows the matching rules exactly.
   const index = buildCatalogMatchIndex(
     identifierRows.map((r) => ({
       identifierId: r.id,
@@ -98,7 +98,7 @@ export async function readProductFixes(
     if (mine.length === 0) continue;
     const patches = patchesById.get(record.advisoryId) ?? new Map<string, string>();
     for (const r of draft.references) {
-      // Shown as links, so only http(s) (ADR-0022).
+      // Shown as links, so only http(s).
       if (r.type === "patch" && /^https?:\/\//i.test(r.url) && !patches.has(r.url))
         patches.set(r.url, sources.nameOf(record.sourceId));
     }

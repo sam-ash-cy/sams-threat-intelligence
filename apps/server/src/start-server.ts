@@ -9,7 +9,7 @@ import { createErrorSender } from "./logging/send-errors-to-dsn.ts";
 
 const env = loadEnv(process.env);
 const quietLog = createLoggerFromEnv(env).child({ component: "error-reporting" });
-// Error reporting is off unless ERROR_REPORTING_DSN is set (ADR-0072).
+// Error reporting is off unless ERROR_REPORTING_DSN is set.
 const errorSender = (maxPerMinute: number) =>
   env.ERROR_REPORTING_DSN === undefined
     ? undefined
@@ -65,8 +65,8 @@ await handle.migrate().catch((error: unknown) => {
 });
 serverLog.info("Migrations applied");
 
-// Sources sync on a timer inside the server, never when a page loads (ADR-0008);
-// the Admin's "Sync now" uses the same runner (ADR-0063).
+// Sources sync on a timer inside the server, never when a page loads;
+// the Admin's "Sync now" uses the same runner.
 const syncs = await startServerSyncSchedule(handle.db, env, log);
 
 const server = Bun.serve({

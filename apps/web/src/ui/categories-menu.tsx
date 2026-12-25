@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CategoryMenuList } from "./category-menu-list.tsx";
 
 /**
- * "Categories ▾" in the desktop header (ADR-0016, ADR-0057). A Popover rather
+ * "Categories ▾" in the desktop header. A Popover rather
  * than a menu, so typing in the filter box stays text.
  */
 export function CategoriesMenu({ className }: { className: string }) {

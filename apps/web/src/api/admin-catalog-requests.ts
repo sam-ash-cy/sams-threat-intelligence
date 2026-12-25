@@ -9,7 +9,7 @@ import {
 } from "@sti/core";
 import { sendAdminRequest } from "./admin-session-requests.ts";
 
-/** The Catalog editor under `/api/admin/catalog` (ADR-0051): entries as catalog-file YAML. */
+/** The Catalog editor under `/api/admin/catalog`: entries as catalog-file YAML. */
 
 export async function readCatalogEntryYaml(
   kind: "products" | "categories",

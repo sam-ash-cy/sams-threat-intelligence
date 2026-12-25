@@ -12,7 +12,7 @@ test("every registered Source is well formed, with a unique ID and attribution",
   expect(new Set(sources.map((s) => s.id)).size).toBe(sources.length);
 });
 
-test("every registered Source records its terms, with https links and a reviewed date (ADR-0043)", () => {
+test("every registered Source records its terms, with https links and a reviewed date", () => {
   for (const { id, terms } of registeredSources()) {
     expect(terms, id).toBeDefined();
     expect(terms.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);

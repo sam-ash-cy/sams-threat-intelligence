@@ -19,7 +19,7 @@ type CardProps = HTMLAttributes<HTMLElement> & {
   as?: ElementType;
 };
 
-/** A bordered box on the surface colour. The one card of the site (ADR-0056). */
+/** A bordered box on the surface colour. The one card of the site. */
 export function Card({ variant = "default", as: Tag = "div", className, ...rest }: CardProps) {
   return <Tag {...rest} className={`${cardClass(variant)} ${className ?? ""}`.trim()} />;
 }

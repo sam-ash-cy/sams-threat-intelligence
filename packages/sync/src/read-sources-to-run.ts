@@ -4,7 +4,7 @@ import { registeredSources } from "./registered-sources.ts";
 
 /**
  * The Sources to run: every registered Source, then one feed Source for each
- * RSS or Atom feed in the Catalog, Products' and Categories' (ADR-0012, ADR-0042). Read when the server starts or
+ * RSS or Atom feed in the Catalog, Products' and Categories'. Read when the server starts or
  * `bun run sync` runs, so a feed added to the Catalog is picked up then.
  *
  * A feed URL the fetch layer would refuse (the Catalog loader already checks

@@ -1,7 +1,7 @@
 import type { LogEntry, Secret } from "@sti/core";
 
 /**
- * Sends error log entries to a Sentry-compatible DSN (ADR-0072), as Sentry's
+ * Sends error log entries to a Sentry-compatible DSN, as Sentry's
  * envelope format over plain fetch, so no SDK is needed. Best effort: it never
  * waits, never throws, gives up after `timeoutMs`, and drops entries past
  * `maxPerMinute` or while `maxInFlight` sends are open, so a down or slow

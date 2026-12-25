@@ -25,7 +25,7 @@ import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
 /**
  * The Admin's possible Matches with Undo, the Sources with "Sync now" and their
- * terms, and the audit log (ADR-0051, ADR-0063, ADR-0043). Every write sends
+ * terms, and the audit log. Every write sends
  * the session's CSRF token.
  */
 
@@ -335,7 +335,7 @@ export function SourceHealthList({ csrfToken }: { csrfToken: string }) {
   );
 }
 
-/** A Source's terms, folded: the summary says whether they need a review (ADR-0043). */
+/** A Source's terms, folded: the summary says whether they need a review. */
 function SourceTerms({ source: s }: { source: AdminSource }) {
   if (s.terms === null) {
     return <p className="text-dense text-text-secondary">Not run any more, so no terms.</p>;

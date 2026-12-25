@@ -33,7 +33,7 @@ test("a feed URL the fetch layer would refuse is left out and logged", async () 
   const sources = await readSourcesToRun(handle.db, logger);
   expect(sources.filter((s) => s.route === "feed")).toHaveLength(1);
   expect(lines).toEqual([
-    // IPv4 addresses are masked in every log line (ADR-0072).
+    // IPv4 addresses are masked in every log line.
     "Feed of php left out: Refused feed [ip]/feed: must use https",
   ]);
 });

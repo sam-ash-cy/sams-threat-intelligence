@@ -15,7 +15,7 @@ import type {
 import { catalogToFile, slugify } from "@sti/core";
 
 /**
- * Test-data builders (ADR-0021). Every builder starts from a valid default, so a
+ * Test-data builders. Every builder starts from a valid default, so a
  * test only states what it is about: `aProduct().withIdentifier(cpe("..."))`.
  */
 
@@ -75,32 +75,32 @@ export class CategoryBuilder {
     return this;
   }
 
-  /** Directory text and links (ADR-0039). */
+  /** Directory text and links. */
   describedAs(description: string, ...links: CategoryLink[]): this {
     this.#description = description;
     this.#links = links;
     return this;
   }
 
-  /** A top-level section of the navigation (ADR-0040). */
+  /** A top-level section of the navigation. */
   asSection(): this {
     this.#section = true;
     return this;
   }
 
-  /** Left unset, the import makes the Category active once it has content (ADR-0039). */
+  /** Left unset, the import makes the Category active once it has content. */
   active(active = true): this {
     this.#active = active;
     return this;
   }
 
-  /** Feeds the Category owns (ADR-0042); terms left out get the conservative default. */
+  /** Feeds the Category owns; terms left out get the conservative default. */
   withFeeds(...feeds: CategoryFeed[]): this {
     this.#feeds = feeds;
     return this;
   }
 
-  /** Marks the Category to watch these kinds in full (ADR-0027). */
+  /** Marks the Category to watch these kinds in full. */
   watchingAll(...kinds: WatchAllKind[]): this {
     this.#watchAll = kinds;
     return this;
@@ -131,7 +131,6 @@ export class CategoryBuilder {
 export class ProductBuilder {
   #name = `Product ${nextId()}`;
   #slug: string | undefined;
-  #watchAll: WatchAllKind[] = [];
   #categories: string[] = [];
   #identifiers: Identifier[] = [];
   #feeds: ProductFeed[] = [];
@@ -158,7 +157,7 @@ export class ProductBuilder {
     return this;
   }
 
-  /** A feed URL, or a feed with its publisher, kind and terms (ADR-0042). */
+  /** A feed URL, or a feed with its publisher, kind and terms. */
   withFeed(...feeds: Array<string | ProductFeed>): this {
     this.#feeds.push(
       ...feeds.map((f) =>
@@ -168,7 +167,7 @@ export class ProductBuilder {
     return this;
   }
 
-  /** A Vendor slug or Vendor (ADR-0060). */
+  /** A Vendor slug or Vendor. */
   byVendor(vendor: string | Vendor): this {
     this.#vendor = typeof vendor === "string" ? vendor : vendor.slug;
     return this;

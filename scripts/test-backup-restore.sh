@@ -1,5 +1,5 @@
 #!/bin/sh
-# Restores a backup into a fresh database and checks it (ADR-0055), against
+# Restores a backup into a fresh database and checks it, against
 # the Postgres from `bun run site:up`:
 #
 #   bun run db:test-restore [dump]      # no dump: makes one first
@@ -52,7 +52,7 @@ case "$restored" in
   "migrations|0"*) echo "Restore check failed: no migrations in the restored database." >&2; exit 1 ;;
 esac
 # Recorded in the live database, so `bun run launch:check` can warn when the
-# quarterly test is overdue (ADR-0072). It also shows in the Admin audit log.
+# quarterly test is overdue. It also shows in the Admin audit log.
 psql --dbname=sti --command="INSERT INTO admin_audit (action, target, after)
   VALUES ('database.restore-test', 'sti', '{\"result\":\"passed\"}')" >/dev/null
 log "passed"

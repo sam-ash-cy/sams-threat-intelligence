@@ -20,7 +20,7 @@ import { readJson } from "./add-admin-review-routes.ts";
 import type { AdminEnv } from "./create-admin-routes.ts";
 
 /**
- * The Admin-only Catalog editor (ADR-0051), added after the guard in
+ * The Admin-only Catalog editor, added after the guard in
  * `createAdminRoutes`. An entry is edited as catalog-file YAML and saved into
  * the database by the `catalog:load` importer, with its validation and an
  * `admin_audit` row.

@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button } from "./button.tsx";
 import { SearchInput } from "./search-input.tsx";
 
-/** The search box of Latest, the search page and the not-found state: opens `/search` (ADR-0048). */
+/** The search box of Latest, the search page and the not-found state: opens `/search`. */
 export function SiteSearchForm({ defaultValue = "" }: { defaultValue?: string }) {
   const navigate = useNavigate();
   return (

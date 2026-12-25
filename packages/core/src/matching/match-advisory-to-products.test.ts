@@ -69,7 +69,7 @@ const advisory = (input: Partial<AdvisoryMatchInput>): AdvisoryMatchInput => ({
   ...input,
 });
 
-describe("the three tiers (ADR-0005)", () => {
+describe("the three tiers", () => {
   test.each<[string, AdvisoryMatchInput, [number, MatchTier, number][]]>([
     [
       "exact by package",

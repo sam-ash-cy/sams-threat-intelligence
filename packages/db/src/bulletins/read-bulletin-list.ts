@@ -13,7 +13,7 @@ type BulletinsTable = Record<
 >;
 
 /**
- * The Bulletins of a Category: its Products' and its own feeds' (ADR-0042).
+ * The Bulletins of a Category: its Products' and its own feeds'.
  * A Category feed's Bulletin is stored once, however many Categories use the feed.
  */
 export function bulletinsInCategory(
@@ -34,7 +34,7 @@ export function bulletinsInCategory(
   );
 }
 
-/** Bulletins naming any Alias of the Advisory known by `id`, its display ID or an Alias (ADR-0042). */
+/** Bulletins naming any Alias of the Advisory known by `id`, its display ID or an Alias. */
 function bulletinsAboutAdvisory(db: Database, id: string, table: BulletinsTable): SQL {
   const advisoryIds = db
     .select({ id: advisories.id })
@@ -48,7 +48,7 @@ function bulletinsAboutAdvisory(db: Database, id: string, table: BulletinsTable)
   return sql`${table.aliases} && ARRAY(${named})`;
 }
 
-/** The Breaking strip: official and vendor feeds' Bulletins since `since` (ADR-0042). */
+/** The Breaking strip: official and vendor feeds' Bulletins since `since`. */
 export interface BreakingScope {
   readonly sourceIds: readonly string[];
   readonly since: Date;
@@ -95,13 +95,13 @@ function scopeOf(
 
 /**
  * The latest Bulletins, newest published first, for a Category, some
- * Products, an Advisory or the Breaking strip, with the cursor of ADR-0029.
- * `feedOf` names each feed in our own words (ADR-0014) and gives its
- * publisher kind. A Category feed's Bulletin has no Product (ADR-0042); the
+ * Products, an Advisory or the Breaking strip, with the page cursor.
+ * `feedOf` names each feed in our own words and gives its
+ * publisher kind. A Category feed's Bulletin has no Product; the
  * caller cuts its summary to what the feed's terms allow.
  *
  * One item published by several feeds (the same link key) is shown once: the
- * copy stored first among those in scope (ADR-0042).
+ * copy stored first among those in scope.
  */
 export async function readBulletinList(
   db: Database,

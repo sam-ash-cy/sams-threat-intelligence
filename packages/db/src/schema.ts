@@ -1,11 +1,9 @@
 /**
- * The database schema (ADR-0020). One TypeScript definition gives the row types
+ * The database schema. One TypeScript definition gives the row types
  * and, through drizzle-kit, the committed SQL migrations in ../migrations.
  *
- * Wave 1 only writes the Catalog tables. The rest are laid down now, lean, so
- * later waves add code rather than reshape storage: Sources and Sync cursors
- * (ADR-0008, ADR-0013), raw Source Records (ADR-0007), Advisories and Aliases
- * (ADR-0007), Matches with their tier (ADR-0005) and Bulletins (ADR-0012).
+ * It holds the Catalog, Sources and Sync cursors, raw Source Records,
+ * Advisories and Aliases, Matches with their tier, and Bulletins.
  *
  * Conventions: identity primary keys, timestamptz everywhere, a unique
  * constraint on every natural key so that every write can be an idempotent upsert.
@@ -67,21 +65,21 @@ export const categories = pgTable(
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     slug: text("slug").notNull().unique(),
     name: text("name").notNull().unique(),
-    /** Identifier kinds this Category watches in full, sorted (ADR-0027). */
+    /** Identifier kinds this Category watches in full, sorted. */
     watchAll: text("watch_all").array().notNull().default(sql`'{}'::text[]`),
-    /** What fills its main list (ADR-0039). */
+    /** What fills its main list. */
     kind: text("kind", { enum: CATEGORY_KINDS }).notNull().default("products"),
     description: text("description"),
     /** One of CATEGORY_ICONS, checked at import; no constraint so the list can grow without a migration. */
     icon: text("icon").$type<CategoryIcon>(),
     seoTitle: text("seo_title"),
     seoDescription: text("seo_description"),
-    /** Shown in navigation only once it has content (ADR-0039). */
+    /** Shown in navigation only once it has content. */
     active: boolean("active").notNull().default(true),
     featured: boolean("featured").notNull().default(false),
-    /** A top-level section of the navigation; it has no parent (ADR-0040). */
+    /** A top-level section of the navigation; it has no parent. */
     section: boolean("section").notNull().default(false),
-    /** The saved Advisory filter of an `advisory-filter` Category (ADR-0041). */
+    /** The saved Advisory filter of an `advisory-filter` Category. */
     filter: jsonb("filter").$type<AdvisoryFilter>(),
     /** Official https links, `{ label, url }`, for any kind. */
     links: jsonb("links").$type<CategoryLink[]>().notNull().default(sql`'[]'::jsonb`),
@@ -94,13 +92,13 @@ export const categories = pgTable(
       sql.raw(`watch_all <@ ARRAY[${WATCH_ALL_KINDS.map((k) => `'${k}'`).join(", ")}]::text[]`),
     ),
     check("categories_kind_check", oneOf("kind", CATEGORY_KINDS)),
-    // Watch-all is for products Categories, and a filter for advisory-filter ones (ADR-0039).
+    // Watch-all is for products Categories, and a filter for advisory-filter ones.
     check("categories_watch_all_kind_check", sql`kind = 'products' OR watch_all = '{}'`),
     check("categories_filter_kind_check", sql`kind = 'advisory-filter' OR filter IS NULL`),
   ],
 );
 
-/** The Category tree: a child may have several parents, each with its place among siblings (ADR-0039). */
+/** The Category tree: a child may have several parents, each with its place among siblings. */
 export const categoryParents = pgTable(
   "category_parents",
   {
@@ -119,7 +117,7 @@ export const categoryParents = pgTable(
   ],
 );
 
-/** "See also" links between Categories (ADR-0039). */
+/** "See also" links between Categories. */
 export const categoryRelated = pgTable(
   "category_related",
   {
@@ -136,14 +134,14 @@ export const categoryRelated = pgTable(
   ],
 );
 
-/** A curated company or project that makes Products (ADR-0060). Text from the Catalog only. */
+/** A curated company or project that makes Products. Text from the Catalog only. */
 export const vendors = pgTable("vendors", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   slug: text("slug").notNull().unique(),
   /** Unique like a Category's, so an export always loads back. */
   name: text("name").notNull().unique(),
   description: text("description"),
-  /** https only, checked at import (ADR-0022). */
+  /** https only, checked at import. */
   website: text("website"),
   securityUrl: text("security_url"),
   createdAt: createdAt(),
@@ -152,7 +150,7 @@ export const vendors = pgTable("vendors", {
 
 /**
  * A Vendor's names in CPEs and CVE records, as written. They find missing
- * Products (`catalog:gaps`), never match Advisories (ADR-0060).
+ * Products (`catalog:gaps`), never match Advisories.
  */
 export const vendorNames = pgTable(
   "vendor_names",
@@ -177,9 +175,9 @@ export const products = pgTable(
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
     slug: text("slug").notNull().unique(),
     name: text("name").notNull(),
-    /** At most one Vendor (ADR-0060); none until a Catalog file gives one. */
+    /** At most one Vendor; none until a Catalog file gives one. */
     vendorId: integer("vendor_id").references(() => vendors.id, { onDelete: "set null" }),
-    /** Our own text and the official https website, from the Catalog only (ADR-0061). */
+    /** Our own text and the official https website, from the Catalog only. */
     description: text("description"),
     website: text("website"),
     createdAt: createdAt(),
@@ -188,7 +186,7 @@ export const products = pgTable(
   (t) => [index("products_vendor_idx").on(t.vendorId)],
 );
 
-/** Many-to-many: a Product sits in any number of Categories (ADR-0004). */
+/** Many-to-many: a Product sits in any number of Categories. */
 export const productCategories = pgTable(
   "product_categories",
   {
@@ -223,12 +221,12 @@ export const identifiers = pgTable(
     check("identifiers_kind_check", oneOf("kind", IDENTIFIER_KINDS)),
     // Also serves lookups by product_id, its leading column.
     uniqueIndex("identifiers_product_kind_value_uq").on(t.productId, t.kind, t.value),
-    // An exact or name Identifier names one Product only; keywords may be shared (ADR-0005).
+    // An exact or name Identifier names one Product only; keywords may be shared.
     uniqueIndex("identifiers_kind_value_uq").on(t.kind, t.value).where(sql`kind <> 'keyword'`),
   ],
 );
 
-/** RSS/Atom feeds; each belongs to exactly one Product (ADR-0012). */
+/** RSS/Atom feeds; each belongs to exactly one Product. */
 export const productFeeds = pgTable(
   "product_feeds",
   {
@@ -237,10 +235,10 @@ export const productFeeds = pgTable(
       .notNull()
       .references(() => products.id, { onDelete: "cascade" }),
     url: text("url").notNull().unique(),
-    /** Our own name for who publishes it, and its kind; null until the Catalog says (ADR-0042). */
+    /** Our own name for who publishes it, and its kind; null until the Catalog says. */
     publisher: text("publisher"),
     publisherKind: text("publisher_kind", { enum: PUBLISHER_KINDS }),
-    /** The feed's terms as read; null means the conservative feed default (ADR-0043). */
+    /** The feed's terms as read; null means the conservative feed default. */
     terms: jsonb("terms").$type<CatalogFeedTerms>(),
     createdAt: createdAt(),
   },
@@ -254,7 +252,7 @@ export const productFeeds = pgTable(
 );
 
 /**
- * RSS/Atom feeds a Category owns (ADR-0042). One URL may serve several
+ * RSS/Atom feeds a Category owns. One URL may serve several
  * Categories and is still one Source; never a Product's feed as well.
  */
 export const categoryFeeds = pgTable(
@@ -269,7 +267,7 @@ export const categoryFeeds = pgTable(
     sourceId: text("source_id").notNull(),
     publisher: text("publisher").notNull(),
     publisherKind: text("publisher_kind", { enum: PUBLISHER_KINDS }).notNull(),
-    /** The feed's terms as read; null means the conservative feed default (ADR-0043). */
+    /** The feed's terms as read; null means the conservative feed default. */
     terms: jsonb("terms").$type<CatalogFeedTerms>(),
     createdAt: createdAt(),
   },
@@ -282,7 +280,7 @@ export const categoryFeeds = pgTable(
 
 // ---------------------------------------------------------------- Fetching
 
-/** One outside provider of data, e.g. "osv" or "feed:<url>" (ADR-0013). */
+/** One outside provider of data, e.g. "osv" or "feed:<url>". */
 export const sources = pgTable(
   "sources",
   {
@@ -293,7 +291,7 @@ export const sources = pgTable(
   () => [check("sources_route_check", oneOf("route", ROUTES))],
 );
 
-/** Where each Source's last successful Sync stopped, plus health (ADR-0008, ADR-0023). */
+/** Where each Source's last successful Sync stopped, plus health. */
 export const syncCursors = pgTable(
   "sync_cursors",
   {
@@ -307,9 +305,9 @@ export const syncCursors = pgTable(
     status: text("status", { enum: COVERAGE_STATUSES }),
     lastAttemptAt: tsz("last_attempt_at"),
     lastSuccessAt: tsz("last_success_at"),
-    /** A short summary written by the runner, never a raw upstream message (ADR-0022). */
+    /** A short summary written by the runner, never a raw upstream message. */
     lastError: text("last_error"),
-    /** When the current run of failures began; null while working (ADR-0051). */
+    /** When the current run of failures began; null while working. */
     failingSince: tsz("failing_since"),
     /** Sync lease: a run holds it until this time, so overlapping runs never double-sync. */
     lockedUntil: tsz("locked_until"),
@@ -331,25 +329,25 @@ export const advisories = pgTable(
   "advisories",
   {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-    /** The ID shown: the CVE when there is one (ADR-0007). */
+    /** The ID shown: the CVE when there is one. */
     displayId: text("display_id").notNull().unique(),
     title: text("title").notNull(),
     description: text("description").notNull().default(""),
     cvssScore: numeric("cvss_score", { precision: 3, scale: 1 }),
     cvssVersion: text("cvss_version"),
-    /** The chosen score's vector (ADR-0044). */
+    /** The chosen score's vector. */
     cvssVector: text("cvss_vector"),
     severity: text("severity", { enum: SEVERITIES }).notNull().default("unscored"),
-    /** Affected version ranges exactly as published (ADR-0011). */
+    /** Affected version ranges exactly as published. */
     affected: jsonb("affected").notNull().default(sql`'[]'::jsonb`),
     publishedAt: tsz("published_at"),
     modifiedAt: tsz("modified_at"),
     firstSeenAt: tsz("first_seen_at").notNull().defaultNow(),
-    /** Set only from CISA KEV (ADR-0007). */
+    /** Set only from CISA KEV. */
     exploitedAt: tsz("exploited_at"),
-    /** KEV's `knownRansomwareCampaignUse`: true "Known", false "Unknown", null when not Exploited (ADR-0044). */
+    /** KEV's `knownRansomwareCampaignUse`: true "Known", false "Unknown", null when not Exploited. */
     kevRansomwareUse: boolean("kev_ransomware_use"),
-    /** Some merged reference is typed Exploit (ADR-0047). */
+    /** Some merged reference is typed Exploit. */
     hasExploitReference: boolean("has_exploit_reference").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -357,16 +355,16 @@ export const advisories = pgTable(
   (t) => [
     check("advisories_severity_check", oneOf("severity", SEVERITIES)),
     check("advisories_cvss_range_check", sql`cvss_score IS NULL OR cvss_score BETWEEN 0 AND 10`),
-    // "Newest" means published date (ADR-0008); the ID breaks ties for cursor pages (ADR-0029).
+    // "Newest" means published date; the ID breaks ties for cursor pages.
     index("advisories_published_id_idx").on(t.publishedAt.desc().nullsLast(), t.id.desc()),
-    // The Newly Exploited stat tile counts by KEV date (ADR-0030); few Advisories have one.
+    // The Newly Exploited stat tile counts by KEV date; few Advisories have one.
     index("advisories_exploited_at_idx").on(t.exploitedAt).where(sql`exploited_at IS NOT NULL`),
-    // Full-text search over the title and description (ADR-0029). Queries must repeat this expression.
+    // Full-text search over the title and description. Queries must repeat this expression.
     index("advisories_text_search_idx").using(
       "gin",
       sql`to_tsvector('english', ${t.title} || ' ' || ${t.description})`,
     ),
-    // One index per Advisory-filter field (ADR-0041); the compiler repeats these expressions.
+    // One index per Advisory-filter field; the compiler repeats these expressions.
     index("advisories_severity_idx").on(t.severity),
     index("advisories_ransomware_idx").on(t.id).where(sql`kev_ransomware_use`),
     index("advisories_exploit_reference_idx").on(t.id).where(sql`has_exploit_reference`),
@@ -377,7 +375,7 @@ export const advisories = pgTable(
   ],
 );
 
-/** The CWEs an Advisory is classified under, with the Sources that gave each (ADR-0044). */
+/** The CWEs an Advisory is classified under, with the Sources that gave each. */
 export const advisoryWeaknesses = pgTable(
   "advisory_weaknesses",
   {
@@ -393,12 +391,12 @@ export const advisoryWeaknesses = pgTable(
   (t) => [
     primaryKey({ columns: [t.advisoryId, t.cweId] }),
     check("advisory_weaknesses_cwe_id_check", sql`cwe_id ~ '^CWE-[0-9]{1,7}$'`),
-    // Weakness Categories filter by CWE (ADR-0041).
+    // Weakness Categories filter by CWE.
     index("advisory_weaknesses_cwe_idx").on(t.cweId),
   ],
 );
 
-/** CISA's SSVC decision on an Advisory, from Vulnrichment (ADR-0044). Never sets Exploited. */
+/** CISA's SSVC decision on an Advisory, from Vulnrichment. Never sets Exploited. */
 export const advisorySsvc = pgTable(
   "advisory_ssvc",
   {
@@ -422,7 +420,7 @@ export const advisorySsvc = pgTable(
   ],
 );
 
-/** Every ID an Advisory is known by. An Alias names one Advisory (ADR-0007). */
+/** Every ID an Advisory is known by. An Alias names one Advisory. */
 export const aliases = pgTable(
   "aliases",
   {
@@ -434,12 +432,12 @@ export const aliases = pgTable(
   },
   (t) => [
     index("aliases_advisory_idx").on(t.advisoryId),
-    // OSV's malicious-package reports, for the `maliciousPackage` filter (ADR-0041).
+    // OSV's malicious-package reports, for the `maliciousPackage` filter.
     index("aliases_malicious_idx").on(t.advisoryId).where(sql`alias LIKE 'MAL-%'`),
   ],
 );
 
-/** One item exactly as a Source returned it, kept raw so merges can be rebuilt (ADR-0007). */
+/** One item exactly as a Source returned it, kept raw so merges can be rebuilt. */
 export const sourceRecords = pgTable(
   "source_records",
   {
@@ -457,10 +455,10 @@ export const sourceRecords = pgTable(
     /**
      * The record's own Aliases, in canonical form, as its reader last read
      * them, so a rebuild finds the records that share one without reading
-     * every payload (ADR-0028). Null until a rebuild has read it.
+     * every payload. Null until a rebuild has read it.
      */
     aliases: jsonb("aliases"),
-    /** Stored or changed since a rebuild last merged it (ADR-0028). */
+    /** Stored or changed since a rebuild last merged it. */
     mergePending: boolean("merge_pending").notNull().default(true),
   },
   (t) => [
@@ -472,10 +470,10 @@ export const sourceRecords = pgTable(
 );
 
 /**
- * What a Sync left out (ADR-0024): a day not read (`gap`) or a record not
+ * What a Sync left out: a day not read (`gap`) or a record not
  * stored (`skipped-record`), kept so it can be queried and reloaded later.
  * Only the key (a day or the Source's record ID) and a short reason, never
- * record text (ADR-0022). Seen again, a row only moves `last_seen_at`.
+ * record text. Seen again, a row only moves `last_seen_at`.
  */
 export const sourceSkips = pgTable(
   "source_skips",
@@ -496,7 +494,7 @@ export const sourceSkips = pgTable(
   ],
 );
 
-/** A Match: an Advisory affects a Product, at a tier (ADR-0005). */
+/** A Match: an Advisory affects a Product, at a tier. */
 export const advisoryProducts = pgTable(
   "advisory_products",
   {
@@ -521,7 +519,7 @@ export const advisoryProducts = pgTable(
 );
 
 /**
- * The Admin's verdict on a possible Match (ADR-0051), kept across rebuilds and
+ * The Admin's verdict on a possible Match, kept across rebuilds and
  * read by the matcher: `rejected` drops the Match, `confirmed` keeps it at the
  * name tier. Keyed by display ID and slug, not row IDs, because a rebuild can
  * recreate an Advisory row with a new ID.
@@ -541,16 +539,16 @@ export const matchDecisions = pgTable(
 );
 
 /**
- * The Admin's zero-day label on an Advisory (ADR-0047): "Exploited before a
+ * The Admin's zero-day label on an Advisory: "Exploited before a
  * fix", only with a link to a vendor or CISA statement saying so. Keyed by
- * display ID, not row ID, so it survives rebuilds that recreate the row
- * (ADR-0026). Nothing sets it automatically.
+ * display ID, not row ID, so it survives rebuilds that recreate the row.
+ * Nothing sets it automatically.
  */
 export const zeroDayLabels = pgTable(
   "zero_day_labels",
   {
     advisoryDisplayId: text("advisory_display_id").primaryKey(),
-    /** The statement that it was exploited before a fix existed; https only (ADR-0022). */
+    /** The statement that it was exploited before a fix existed; https only. */
     proofUrl: text("proof_url").notNull(),
     /** Who made the statement, e.g. the vendor or CISA. */
     statedBy: text("stated_by").notNull(),
@@ -562,7 +560,7 @@ export const zeroDayLabels = pgTable(
 
 /**
  * A merge the rebuild refused: Sources that would join two different CVE IDs into one
- * Advisory, flagged for the Admin instead (ADR-0007, ADR-0026). Rebuilt with
+ * Advisory, flagged for the Admin instead. Rebuilt with
  * the Advisories: a row disappears once the Sources stop disagreeing.
  */
 export const mergeConflicts = pgTable("merge_conflicts", {
@@ -581,7 +579,7 @@ export const mergeConflicts = pgTable("merge_conflicts", {
 });
 
 /**
- * The latest EPSS score of each CVE (ADR-0044). Keyed by CVE ID, not by
+ * The latest EPSS score of each CVE. Keyed by CVE ID, not by
  * Advisory, so a score waits for its Advisory. FIRST keeps the history.
  */
 export const epssScores = pgTable(
@@ -608,7 +606,7 @@ const endedOrDate = (column: string) =>
   sql.raw(`${column} IS NULL OR ${column} ~ '^(yes|no|[0-9]{4}-[0-9]{2}-[0-9]{2})$'`);
 
 /**
- * A release cycle (branch) of a Product and its support dates (ADR-0045),
+ * A release cycle (branch) of a Product and its support dates,
  * rebuilt from the Source's records. `support_until` and `eol` say when active
  * support and all support end: a date, `yes` (ended) or `no` (not ended).
  */
@@ -637,7 +635,7 @@ export const productLifecycles = pgTable(
   ],
 );
 
-/** A published version with its date and link, only from Sources that state them (ADR-0045). */
+/** A published version with its date and link, only from Sources that state them. */
 export const productReleases = pgTable(
   "product_releases",
   {
@@ -654,7 +652,7 @@ export const productReleases = pgTable(
   (t) => [primaryKey({ columns: [t.productId, t.version] })],
 );
 
-/** MITRE's CWE catalogue: each weakness's name and short description (ADR-0044). */
+/** MITRE's CWE catalogue: each weakness's name and short description. */
 export const cweEntries = pgTable(
   "cwe_entries",
   {
@@ -668,7 +666,7 @@ export const cweEntries = pgTable(
   () => [check("cwe_entries_id_check", sql`id ~ '^CWE-[0-9]{1,7}$'`)],
 );
 
-/** MITRE's CAPEC catalogue, with the CWEs each attack pattern relates to (ADR-0044). */
+/** MITRE's CAPEC catalogue, with the CWEs each attack pattern relates to. */
 export const capecEntries = pgTable(
   "capec_entries",
   {
@@ -686,7 +684,7 @@ export const capecEntries = pgTable(
 // ---------------------------------------------------------------- Threat intelligence
 
 /**
- * A threat profile (ADR-0052): an actor, malware family, tool, campaign or
+ * A threat profile: an actor, malware family, tool, campaign or
  * technique as one Source describes it, rebuilt from that Source's records.
  * Never merged across Sources; `external_id` is the Source's own ID (an
  * ATT&CK ID such as `G0007`, a MISP cluster value's UUID).
@@ -701,7 +699,7 @@ export const threatProfiles = pgTable(
       .references(() => sources.id, { onDelete: "cascade" }),
     externalId: text("external_id").notNull(),
     name: text("name").notNull(),
-    /** Plain text with https Markdown links only; shown escaped (ADR-0022). */
+    /** Plain text with https Markdown links only; shown escaped. */
     description: text("description").notNull(),
     sourceModifiedAt: tsz("source_modified_at"),
   },
@@ -727,8 +725,8 @@ export const threatProfileAliases = pgTable(
 /**
  * A relation between two threat profiles, such as an actor that `uses` a
  * technique, with who says so: `reported` when the Source states it,
- * `assessed` for the Admin's own curated statement, with its reason
- * (ADR-0052). An assessed row's `source_id` is the `from` profile's Source:
+ * `assessed` for the Admin's own curated statement, with its reason.
+ * An assessed row's `source_id` is the `from` profile's Source:
  * it says where the profile is filed, not that the Source states the relation.
  * Rebuilds replace only `reported` rows.
  */
@@ -757,7 +755,7 @@ export const threatRelations = pgTable(
   ],
 );
 
-/** A post from a Product's or a Category's feed. Never has a severity (ADR-0012, ADR-0042). */
+/** A post from a Product's or a Category's feed. Never has a severity. */
 export const bulletins = pgTable(
   "bulletins",
   {
@@ -771,13 +769,13 @@ export const bulletins = pgTable(
     externalId: text("external_id").notNull(),
     title: text("title").notNull(),
     url: text("url").notNull(),
-    /** Plain text only; feed HTML is stripped before storing (ADR-0022). */
+    /** Plain text only; feed HTML is stripped before storing. */
     summary: text("summary").notNull().default(""),
     publishedAt: tsz("published_at"),
     firstSeenAt: tsz("first_seen_at").notNull().defaultNow(),
-    /** The CVE, GHSA and PKSA IDs its title and summary name, so an Advisory gathers its news (ADR-0042). */
+    /** The CVE, GHSA and PKSA IDs its title and summary name, so an Advisory gathers its news. */
     aliases: text("aliases").array().notNull().default(sql`'{}'::text[]`),
-    /** `newsLinkKey(url)`: one item published by several feeds is shown once (ADR-0042); "" for no link. */
+    /** `newsLinkKey(url)`: one item published by several feeds is shown once; "" for no link. */
     linkKey: text("link_key").notNull().default(""),
   },
   (t) => [
@@ -786,14 +784,14 @@ export const bulletins = pgTable(
     index("bulletins_link_key_idx").on(t.linkKey),
     index("bulletins_product_published_idx").on(t.productId, t.publishedAt.desc().nullsLast()),
     index("bulletins_source_published_idx").on(t.sourceId, t.publishedAt.desc().nullsLast()),
-    // The search's words in a title (ADR-0048). Queries must repeat this expression.
+    // The search's words in a title. Queries must repeat this expression.
     index("bulletins_title_search_idx").using("gin", sql`to_tsvector('english', ${t.title})`),
   ],
 );
 
 /**
  * The Admin's decision on a threat profile mentioned by an Advisory or a
- * Bulletin (ADR-0052): only `confirmed` links show on the profile page, and a
+ * Bulletin: only `confirmed` links show on the profile page, and a
  * decided mention leaves the review queue. The Advisory is keyed by its
  * display ID, which survives rebuilds (as in `match_decisions`); profiles and
  * Bulletins keep their row IDs across Syncs.
@@ -823,7 +821,7 @@ export const threatProfileLinks = pgTable(
 );
 
 /**
- * Signed-in Admin sessions (ADR-0022). The cookie holds a random ID; only its
+ * Signed-in Admin sessions. The cookie holds a random ID; only its
  * SHA-256 is stored, so a copy of this table cannot sign anyone in. A session
  * ends after inactivity or a fixed lifetime, whichever comes first, and
  * logging out deletes its row.
@@ -842,7 +840,7 @@ export const adminSessions = pgTable(
 );
 
 /**
- * Every Admin write (ADR-0051): what was done, to what, and the values before
+ * Every Admin write: what was done, to what, and the values before
  * and after. Never personal data, keys, session IDs or upstream text.
  */
 export const adminAudit = pgTable(
@@ -861,7 +859,7 @@ export const adminAudit = pgTable(
 );
 
 /**
- * A Visitor's Suggestion (ADR-0015, ADR-0067), waiting for the Admin until
+ * A Visitor's Suggestion, waiting for the Admin until
  * `decision` is set. Only what the form asks for: never an IP address, email
  * or anything else about who sent it.
  */
@@ -890,7 +888,7 @@ export const suggestions = pgTable(
 // ---------------------------------------------------------------- Operations
 
 /**
- * Rate-limit counters shared by every server instance (ADR-0055): the public
+ * Rate-limit counters shared by every server instance: the public
  * API's per-IP limit, the Admin login lockout and the Sync now limits. One row
  * per key and fixed window. The migration makes it UNLOGGED: losing the counts
  * on a database crash is acceptable, and skipping the WAL keeps each hit cheap.

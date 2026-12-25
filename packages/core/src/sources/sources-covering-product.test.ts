@@ -26,7 +26,7 @@ describe("sourcesCoveringProduct", () => {
       },
       sources,
     );
-    // The keyword is ignored: the Product has another Identifier (ADR-0005).
+    // The keyword is ignored: the Product has another Identifier.
     expect(ids(covering)).toEqual([
       ["nvd", ["cpe a", "cpe b"]],
       [feedSourceId(FEED), [FEED]],
@@ -60,7 +60,7 @@ describe("sourcesCoveringProduct", () => {
     expect(sourcesCoveringProduct(product("cpe:2.3:a:php:php"), [msrc])).toEqual([]);
   });
 
-  test("an endoflife-date name finds no Advisories, so keywords still count (ADR-0045)", () => {
+  test("an endoflife-date name finds no Advisories, so keywords still count", () => {
     const covering = sourcesCoveringProduct(
       {
         identifiers: [

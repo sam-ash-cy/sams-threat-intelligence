@@ -4,7 +4,7 @@ import type { CsafSigningKey } from "./check-csaf-signature.ts";
  * The OpenPGP keys each CSAF provider signs its documents with, copied from
  * the `public_openpgp_keys` of its `provider-metadata.json` on 2026-12-24
  * (only keys not yet expired then). Pinned here, so a host that serves a
- * changed document or key cannot also make it pass (ADR-0046). When a
+ * changed document or key cannot also make it pass. When a
  * provider rotates its key, its Syncs fail (no document verifies) until the
  * new key is added here; the cursor does not move meanwhile, so nothing is lost.
  */

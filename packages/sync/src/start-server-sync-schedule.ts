@@ -8,7 +8,7 @@ import { resolveHostAddresses } from "./resolve-host-addresses.ts";
 import { sourceKeysFromEnv } from "./source-keys-from-env.ts";
 import { startSyncSchedule } from "./start-sync-schedule.ts";
 
-/** The server's Syncs: the schedule, and the Admin's "Sync now" (ADR-0063). */
+/** The server's Syncs: the schedule, and the Admin's "Sync now". */
 export interface ServerSyncs {
   /**
    * Starts one Source's Sync now, on the same runner, lease and rebuilder as
@@ -21,10 +21,10 @@ export interface ServerSyncs {
 }
 
 /**
- * The hook `apps/server` calls at start-up (ADR-0008): every registered Source,
+ * The hook `apps/server` calls at start-up: every registered Source,
  * and one feed Source per Catalog feed, each on its timer, with the real fetch,
  * DNS and clock, and Advisories rebuilt after Syncs that stored new Advisory
- * records, at most once every 5 minutes (ADR-0026, ADR-0028). `SYNC_INTERVAL_MINUTES=0`
+ * records, at most once every 5 minutes. `SYNC_INTERVAL_MINUTES=0`
  * turns the schedule off; `bun run sync` and the Admin's "Sync now" still work.
  */
 export async function startServerSyncSchedule(

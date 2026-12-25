@@ -15,7 +15,7 @@ const PAGE_SIZE = 200;
 
 /**
  * `/threat-profiles`: threat actors, malware, tools, campaigns and techniques
- * by name, each as one Source describes it (ADR-0052), filtered by kind and
+ * by name, each as one Source describes it, filtered by kind and
  * by name or alias, with each Source's licence notice.
  */
 export function ThreatProfilesPage() {

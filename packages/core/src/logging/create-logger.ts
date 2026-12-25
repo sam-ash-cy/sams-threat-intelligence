@@ -1,14 +1,14 @@
 /**
- * The app's one logger (ADR-0072). Each entry is a level, a message and fields.
+ * The app's one logger. Each entry is a level, a message and fields.
  * In production it writes one JSON object per line to stdout, so Docker and any
  * log collector can read it; in development, one readable line. Error entries
  * also go to `onError`, such as the optional error reporting.
  *
  * Secrets never reach a log line: `Secret` values print as "[redacted]", fields
  * named like a token, password, key, cookie, IP or email are replaced, and
- * emails and URL passwords inside text are masked (ADR-0022).
+ * emails and URL passwords inside text are masked.
  *
- * Runtime-neutral (ADR-0019): it writes through `console.log` unless given `write`.
+ * Runtime-neutral: it writes through `console.log` unless given `write`.
  */
 
 export type LogLevel = "debug" | "info" | "warn" | "error";

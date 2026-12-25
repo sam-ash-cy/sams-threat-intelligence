@@ -46,7 +46,7 @@ export const feedPaths = {
  *   GET /feeds/products/<slug>.atom    a Product's latest Advisories
  *   GET /feeds/vendors/<slug>.atom     every Product of a Vendor's latest Advisories
  *
- * Public, so per-IP limited, in their own larger bucket (ADR-0069). Each feed
+ * Public, so per-IP limited, in their own larger bucket. Each feed
  * is rendered at most once in five minutes, and a CDN may keep it as long.
  */
 export function createFeedRoutes(

@@ -17,7 +17,7 @@ const linkColumns = {
   name: threatProfiles.name,
 };
 
-/** Threat profiles by name, of one kind or all (ADR-0052). */
+/** Threat profiles by name, of one kind or all. */
 export async function readThreatProfileList(
   db: Database,
   query: ThreatProfileListQuery,

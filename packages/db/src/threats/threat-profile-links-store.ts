@@ -12,7 +12,7 @@ import { advisories, bulletins, threatProfileLinks, threatProfiles } from "../sc
 import { threatProfileIdOf } from "./assessed-threat-relations-store.ts";
 
 /**
- * Links from threat profiles to Advisories and Bulletins (ADR-0052), only
+ * Links from threat profiles to Advisories and Bulletins, only
  * where the Advisory or Bulletin mentions the profile's ATT&CK ID (`G0007`,
  * `T1059.001`), and only once the Admin confirmed it in the review queue.
  * Never by name. A decision is kept in `threat_profile_links`.

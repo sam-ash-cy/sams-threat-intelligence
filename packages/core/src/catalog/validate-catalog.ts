@@ -135,7 +135,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
     });
   });
 
-  // One feed URL is one Source (ADR-0027): Categories may share it if they describe it alike.
+  // One feed URL is one Source: Categories may share it if they describe it alike.
   const categoryFeedOwners = new Map<string, { category: string; feed: CategoryFeed }>();
   const categories: Category[] = [];
   const categoryByName = new Map<string, Category>();
@@ -150,7 +150,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
     } else if (categorySlugs.has(slug)) {
       issues.push({ at: where, message: `duplicate Category slug "${slug}"` });
     }
-    // Watch-all and filters belong to one kind each (ADR-0027, ADR-0039).
+    // Watch-all and filters belong to one kind each.
     if (entry.kind !== "products" && entry["watch-all"].length > 0) {
       issues.push({
         at: `${where} > watch-all`,
@@ -182,7 +182,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       if (feed.terms !== null && blocksCommercialUse(feed.terms)) {
         issues.push({
           at: `${feedAt} > terms`,
-          message: `commercial use is ${feed.terms.commercial}; such feeds are left out unless their owner agrees in writing (ADR-0043)`,
+          message: `commercial use is ${feed.terms.commercial}; such feeds are left out unless their owner agrees in writing`,
         });
       }
       const earlier = categoryFeedOwners.get(id);
@@ -238,7 +238,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       if (slug !== undefined && !parents.has(slug)) parents.set(slug, parent.position);
     });
     if (entry.section && (entry.parents ?? []).length > 0) {
-      issues.push({ at: `${where} > parents`, message: "a section has no parent (ADR-0040)" });
+      issues.push({ at: `${where} > parents`, message: "a section has no parent" });
     }
     const related = new Set<string>();
     entry.related.forEach((name, i) => {
@@ -289,12 +289,12 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       }
     });
 
-    // ADR-0005: keywords are only for a Product with no other Identifier.
+    // Keywords are only for a Product with no other Identifier.
     const kinds = new Set(entry.identifiers.map((i) => i.kind));
     if (kinds.has("keyword") && [...kinds].some(replacesKeywords)) {
       issues.push({
         at: at(index, entry.name, "identifiers"),
-        message: "keywords are only allowed on a Product with no other Identifier (ADR-0005)",
+        message: "keywords are only allowed on a Product with no other Identifier",
       });
     }
 
@@ -327,7 +327,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       return true;
     });
 
-    // Two names would mix two products' cycles in one unlabelled table (ADR-0045).
+    // Two names would mix two products' cycles in one unlabelled table.
     if (identifiers.filter((i) => i.kind === "endoflife-date").length > 1) {
       issues.push({
         at: at(index, entry.name, "identifiers"),
@@ -361,7 +361,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       if (feed.terms !== null && blocksCommercialUse(feed.terms)) {
         issues.push({
           at: at(index, entry.name, "feeds"),
-          message: `feed ${feed.url}: commercial use is ${feed.terms.commercial}; such feeds are left out unless their owner agrees in writing (ADR-0043)`,
+          message: `feed ${feed.url}: commercial use is ${feed.terms.commercial}; such feeds are left out unless their owner agrees in writing`,
         });
       }
       // Two spellings of one URL (`PHP.net`, `php.net`) are one feed Source, which serves one Product.
@@ -370,7 +370,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       if (owner !== undefined) {
         issues.push({
           at: at(index, entry.name, "feeds"),
-          message: `feed ${feed.url} already belongs to Product "${owner}"; a feed has one owner (ADR-0012)`,
+          message: `feed ${feed.url} already belongs to Product "${owner}"; a feed has one owner`,
         });
       }
       feedOwners.set(id, entry.name);
@@ -378,7 +378,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       if (category !== undefined) {
         issues.push({
           at: at(index, entry.name, "feeds"),
-          message: `feed ${feed.url} already belongs to Category "${category}"; a feed is owned by Products or Categories, never both (ADR-0042)`,
+          message: `feed ${feed.url} already belongs to Category "${category}"; a feed is owned by Products or Categories, never both`,
         });
       }
     }

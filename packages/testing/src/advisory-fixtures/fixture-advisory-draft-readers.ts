@@ -10,7 +10,7 @@ import {
 /**
  * Trimmed real-shaped records in `records/` (CVE List, NVD, GitHub, OSV and
  * CISA KEV), and the readers that read them: the real adapters' readers from
- * `@sti/core`, so the rebuild tests run end to end with them (ADR-0026).
+ * `@sti/core`, so the rebuild tests run end to end with them.
  */
 
 const FIXTURE_DIR = `${import.meta.dir}/records`;

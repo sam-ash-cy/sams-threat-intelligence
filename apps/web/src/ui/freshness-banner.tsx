@@ -2,8 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { useSources } from "../api/api-queries.ts";
 
 /**
- * The quiet banner on every page when the server says data is partial or stale
- * (ADR-0016, ADR-0057). Nothing while loading, after a failure, or when unknown.
+ * The quiet banner on every page when the server says data is partial or stale.
+ * Nothing while loading, after a failure, or when unknown.
  */
 export function FreshnessBanner() {
   const { data } = useSources();

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { checkPublicHttpsUrl } from "./check-public-url.ts";
 
-describe("checkPublicHttpsUrl (SSRF, ADR-0022)", () => {
+describe("checkPublicHttpsUrl (SSRF)", () => {
   test.each([
     "https://www.php.net/releases/feed.php",
     "https://wordpress.org/news/category/security/feed/",

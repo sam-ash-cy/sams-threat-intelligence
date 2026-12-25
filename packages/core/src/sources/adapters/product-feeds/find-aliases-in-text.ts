@@ -2,8 +2,8 @@ import { parseAlias } from "../../../domain/advisory.ts";
 
 /**
  * Finds the CVE, GHSA and PKSA IDs written in a Bulletin's text, so the
- * Bulletin can later be linked to the Advisories it mentions (ADR-0012).
- * Linking itself happens after merging (ADR-0007); this only reads the text.
+ * Bulletin can later be linked to the Advisories it mentions.
+ * Linking itself happens after merging; this only reads the text.
  */
 
 const ALIAS_PATTERN =

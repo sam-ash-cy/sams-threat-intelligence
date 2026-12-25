@@ -10,7 +10,7 @@ import { SearchInput } from "../ui/search-input.tsx";
 
 const route = getRouteApi("/news");
 
-/** Who posted it, in plain words (ADR-0042). */
+/** Who posted it, in plain words. */
 const PUBLISHER_LABELS: Record<PublisherKind, string> = {
   official: "Official",
   vendor: "Vendors",
@@ -23,8 +23,8 @@ const PUBLISHER_LABELS: Record<PublisherKind, string> = {
 const TYPING_PAUSE_MS = 300;
 
 /**
- * `/news`: every Bulletin, newest first, from official, vendor and other feeds
- * (ADR-0068), with words and who posted it as filters in the URL; `?published=7d`
+ * `/news`: every Bulletin, newest first, from official, vendor and other feeds,
+ * with words and who posted it as filters in the URL; `?published=7d`
  * keeps the last 7 days, as the This week page links.
  */
 export function NewsPage() {

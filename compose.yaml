@@ -6,8 +6,8 @@
 #   bun run site:down                   # stop everything (data is kept in a volume)
 #
 # Or start only the database, to try the hosted driver (Bun.sql) from your machine.
-# Without DATABASE_URL the app and the tests use PGlite instead, in-process
-# (ADR-0020), so you do not need Docker for everyday work:
+# Without DATABASE_URL the app and the tests use PGlite instead, in-process,
+# so you do not need Docker for everyday work:
 #
 #   bun run pg:up                       # start Postgres on 127.0.0.1:5432
 #   bun run test:pg                     # run the Postgres-server tests against it
@@ -15,7 +15,7 @@
 #   bun run pg:down                     # stop it (data is kept in a volume)
 #
 # The credentials below are for this local, loopback-only container. Never
-# reuse them anywhere else (ADR-0022).
+# reuse them anywhere else.
 name: sams-threat-intelligence
 
 services:
@@ -24,7 +24,7 @@ services:
     # Comes back after a crash or a host reboot, unless stopped by hand.
     restart: unless-stopped
     # Optional settings for the site, such as ADMIN_PASSWORD_HASH or
-    # TRUSTED_PROXY_IP_HEADER, from a git-ignored .env.site (ADR-0022). Compose
+    # TRUSTED_PROXY_IP_HEADER, from a git-ignored .env.site. Compose
     # expands $NAME there, so wrap an argon2id hash in single quotes:
     #   ADMIN_PASSWORD_HASH='$argon2id$v=19$...'
     env_file:
@@ -33,7 +33,7 @@ services:
     environment:
       # Talks to the postgres service below over Docker's private network.
       DATABASE_URL: postgres://sti:sti@postgres:5432/sti
-      # The public address and the launch switch (ADR-0050), from the shell or .env.
+      # The public address and the launch switch, from the shell or .env.
       SITE_URL: ${SITE_URL:-http://localhost:3000}
       SITE_INDEXING: ${SITE_INDEXING:-off}
     ports:
@@ -44,7 +44,7 @@ services:
       postgres:
         condition: service_healthy
     read_only: true
-    # The site logs JSON lines to stdout (ADR-0072): `bun run site:logs` follows
+    # The site logs JSON lines to stdout: `bun run site:logs` follows
     # them. Rotated so they never fill the disk: at most 5 files of 10 MB.
     logging: &rotated-logs
       driver: json-file
@@ -55,7 +55,7 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   postgres:
-    # Pinned by digest so every machine and CI run the same image (ADR-0022).
+    # Pinned by digest so every machine and CI run the same image.
     restart: unless-stopped
     image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     environment:

@@ -1,5 +1,5 @@
 /**
- * Threat profiles (ADR-0052): reference pages for threat actors, malware
+ * Threat profiles: reference pages for threat actors, malware
  * families, tools, campaigns and techniques, each from one Source. Profiles
  * from two Sources are never merged by name; they are linked only when a
  * Source says so (a MISP cluster citing an ATT&CK ID).
@@ -10,7 +10,7 @@ export type ThreatProfileKind = (typeof THREAT_PROFILE_KINDS)[number];
 
 /**
  * `reported` when a Source states the relation; `assessed` only for the
- * Admin's own curated statements, written with a reason (G2).
+ * Admin's own curated statements, written with a reason.
  */
 export const THREAT_RELATION_CLAIMS = ["reported", "assessed"] as const;
 export type ThreatRelationClaim = (typeof THREAT_RELATION_CLAIMS)[number];
@@ -23,7 +23,7 @@ export const MAX_THREAT_DESCRIPTION_CHARACTERS = 8000;
 export const MAX_THREAT_ALIASES = 100;
 
 /**
- * Upstream description text to the plain text we store (ADR-0052, ADR-0022):
+ * Upstream description text to the plain text we store:
  * ATT&CK's `(Citation: ...)` markers removed, Markdown links kept only when
  * they point to https (any other link keeps just its words), HTML tags and
  * control characters removed, paragraphs kept. Pages show it escaped.

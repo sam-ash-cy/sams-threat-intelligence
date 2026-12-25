@@ -6,7 +6,7 @@ import { vendorLinkSchema } from "./catalog-api.ts";
 import { threatProfileLinkSchema } from "./threat-profile-api.ts";
 
 /**
- * `GET /api/search?q=`: one search across everything (ADR-0048), for the ⌘K
+ * `GET /api/search?q=`: one search across everything, for the ⌘K
  * palette and the search page. Words, an ID (CVE, GHSA or any Alias, a
  * CWE) and field filters (`kev:true cwe:89 epss>0.5`) in one text; at most
  * `SEARCH_MATCHES_PER_GROUP` results per group.
@@ -39,7 +39,7 @@ export const searchResponseSchema = z.object({
   categories: z.array(categoryLinkSchema),
   /** Newest first: Product and Category feed posts whose title has the words. */
   bulletins: z.array(bulletinSummarySchema),
-  /** ATT&CK and MISP profiles by name, alias or exact ID (ADR-0052). */
+  /** ATT&CK and MISP profiles by name, alias or exact ID. */
   threatProfiles: z.array(threatProfileLinkSchema),
 });
 export type SearchResponse = z.output<typeof searchResponseSchema>;

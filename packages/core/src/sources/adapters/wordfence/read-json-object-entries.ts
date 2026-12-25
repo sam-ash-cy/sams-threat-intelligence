@@ -2,7 +2,7 @@
  * Reads one top-level JSON object, `{ "<key>": <value>, ... }`, from a stream
  * of bytes, and yields each entry as soon as its value is complete. Only one
  * entry's text is held at a time, so a feed of any size is read in flat
- * memory (ADR-0027). This is the shape of the Wordfence production feed.
+ * memory. This is the shape of the Wordfence production feed.
  *
  * It finds where each value ends by counting brackets outside strings, then
  * hands that slice to `JSON.parse`. So:
@@ -88,7 +88,7 @@ export async function* readJsonObjectEntries(
     }
   };
 
-  const process = function* (text: string): Generator<JsonObjectEntry, void, void> {
+  const readEntriesFrom = function* (text: string): Generator<JsonObjectEntry, void, void> {
     start = 0;
     for (let i = 0; i < text.length; i += 1) {
       const c = text[i] as string;
@@ -184,9 +184,9 @@ export async function* readJsonObjectEntries(
   };
 
   for await (const chunk of chunks) {
-    yield* process(decoder.decode(chunk, { stream: true }));
+    yield* readEntriesFrom(decoder.decode(chunk, { stream: true }));
   }
-  yield* process(decoder.decode());
+  yield* readEntriesFrom(decoder.decode());
   const end = state as State; // Changed inside `process`, which TypeScript cannot see.
   if (end !== "done") {
     throw new JsonStreamError(

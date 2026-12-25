@@ -6,9 +6,9 @@ import { WORDFENCE_SOURCE_ID } from "../sources/adapters/wordfence/wordfence-sou
 
 /**
  * What one Source says about one affected Identifier's versions, in short
- * words: the affected ranges and the versions it says fix them (ADR-0045).
+ * words: the affected ranges and the versions it says fix them.
  * Read from the versions stored exactly as published; nothing is evaluated
- * against a version (ADR-0011), and nothing is called a fix unless the
+ * against a version, and nothing is called a fix unless the
  * Source says so: OSV `fixed` events, CVE `lessThan`, `changes` to
  * unaffected and ranges marked unaffected from a version, Wordfence's patched versions. NVD's end of range and GitHub's
  * range text say what is affected, never what fixes it.
@@ -21,7 +21,7 @@ export interface StatedVersions {
 /** The most of either list kept for one Identifier: the Advisory page has them all. */
 export const STATED_VERSIONS_LIMIT = 10;
 
-/** A version string as a Source states it: untrusted text, escaped on output (ADR-0022). */
+/** A version string as a Source states it: untrusted text, escaped on output. */
 const version = z.string().trim().min(1).max(100);
 
 const osvVersionsSchema = z.looseObject({

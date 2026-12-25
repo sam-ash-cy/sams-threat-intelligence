@@ -9,7 +9,7 @@ import { GITHUB_ADVISORIES_SOURCE_ID } from "./github-advisories-source.ts";
 
 /**
  * Reads a stored GitHub Advisory Database advisory (REST API) into an
- * Advisory draft (ADR-0026). Withdrawn advisories give null. GitHub's
+ * Advisory draft. Withdrawn advisories give null. GitHub's
  * ecosystem names are changed to OSV's, which the Catalog uses.
  */
 
@@ -119,7 +119,7 @@ export const githubAdvisoriesAdvisoryDraftReader: AdvisoryDraftReader = {
       modifiedAt: parseSourceDate(ghsa.updated_at),
       exploitedAt: null,
       affected,
-      // GitHub gives bare URLs, so every reference is Other (ADR-0033).
+      // GitHub gives bare URLs, so every reference is Other.
       references: (ghsa.references ?? []).map((url) => ({ url, type: "other" })),
       weaknesses: cweIdsIn((ghsa.cwes ?? []).map((c) => c.cwe_id)).map((cweId) => ({ cweId })),
     };

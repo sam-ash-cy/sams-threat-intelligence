@@ -1,9 +1,8 @@
 import type { SourceRecordDraft } from "../domain/source.ts";
 
 /**
- * Checks a draft a Source yielded before the runner stores it (ADR-0013,
- * ADR-0022): it must belong to the Source being synced, have a usable
- * external ID, and carry a JSON payload of a sane size. A bad draft fails the
+ * Checks a draft a Source yielded before the runner stores it: it must belong to the Source being
+ * synced, have a usable external ID, and carry a JSON payload of a sane size. A bad draft fails the
  * Sync instead of being half-stored.
  */
 
@@ -25,7 +24,7 @@ function isStorableText(text: string): boolean {
 /**
  * Returns the payload as JSON text, ready to store and hash. Error messages
  * never quote the draft (not even its external ID): they are stored as the
- * Source's last error and shown publicly (ADR-0022).
+ * Source's last error and shown publicly.
  */
 export function checkSourceRecordDraft(draft: SourceRecordDraft, sourceId: string): string {
   const fail = (problem: string): never => {

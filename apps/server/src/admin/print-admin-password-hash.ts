@@ -1,5 +1,5 @@
 // `bun run admin:hash-password`: makes the Admin's password hash for
-// ADMIN_PASSWORD_HASH (ADR-0015, ADR-0022). The password is read from stdin,
+// ADMIN_PASSWORD_HASH. The password is read from stdin,
 // never from the command line, where shell history and `ps` would keep it:
 // typed twice with echo off at a terminal, or piped in (`... < file`).
 // Prints a ready-to-paste .env line; the password itself is never printed.

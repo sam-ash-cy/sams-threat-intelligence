@@ -1,5 +1,5 @@
 /**
- * CPE matching for the exact tier (ADR-0005), version-agnostic (ADR-0011).
+ * CPE matching for the exact tier, version-agnostic.
  *
  * A Catalog CPE is a prefix such as `cpe:2.3:a:php:php`: part, vendor and
  * product, and optionally more. An Advisory's CPE, such as

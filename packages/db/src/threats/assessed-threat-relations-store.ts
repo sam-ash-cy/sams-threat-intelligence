@@ -6,7 +6,7 @@ import { threatProfiles, threatRelations } from "../schema.ts";
 import { THREAT_REBUILD_LOCK_KEY } from "./rebuild-threat-profiles.ts";
 
 /**
- * The Admin's `assessed` threat relations (ADR-0052): our own curated
+ * The Admin's `assessed` threat relations: our own curated
  * statements, each with a reason, kept in `threat_relations` beside the
  * Sources' `reported` ones and never touched by a rebuild. One is filed under
  * its `from` profile's Source. Every write records an `admin_audit` row in

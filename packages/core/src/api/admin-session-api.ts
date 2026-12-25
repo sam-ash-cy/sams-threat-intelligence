@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The Admin login's contract (ADR-0015, ADR-0022, ADR-0051). There is one
+ * The Admin login's contract. There is one
  * Admin, so the login takes only the password: no user name to enumerate.
  */
 

@@ -7,7 +7,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { MIGRATIONS_DIR } from "./open-db.ts";
 
-/** Migration 0010 (ADR-0039) from an empty database and from one at 0009 holding Categories. */
+/** Migration 0010 from an empty database and from one at 0009 holding Categories. */
 
 const dirs: string[] = [];
 afterAll(async () => {

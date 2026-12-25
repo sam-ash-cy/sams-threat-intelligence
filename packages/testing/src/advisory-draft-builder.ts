@@ -13,7 +13,7 @@ import type {
 } from "@sti/core";
 
 /**
- * Builds Advisory drafts for merge and matching tests (ADR-0021, ADR-0026).
+ * Builds Advisory drafts for merge and matching tests.
  * Starts from a valid draft with one Alias and nothing else, so a test only
  * states what it is about:
  *

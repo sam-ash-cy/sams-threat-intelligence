@@ -1,8 +1,8 @@
 import type { ClientErrorRequest } from "@sti/core";
 
 /**
- * Sends errors from the Visitor's browser to `POST /api/client-errors`
- * (ADR-0072), where the server logs them. Only the error and the page's path:
+ * Sends errors from the Visitor's browser to `POST /api/client-errors`,
+ * where the server logs them. Only the error and the page's path:
  * never cookies, page text or the query string. At most `MAX_REPORTS` per page
  * load, each message once, and a failed send is dropped.
  */

@@ -3,8 +3,8 @@ import type { Database } from "../open-db.ts";
 import { mergeConflicts, sourceSkips } from "../schema.ts";
 
 /**
- * The review queue's read-only lists (ADR-0051): merge conflicts (ADR-0026)
- * and what Syncs skipped (ADR-0024). Neither has an Admin action: a conflict
+ * The review queue's read-only lists: merge conflicts
+ * and what Syncs skipped. Neither has an Admin action: a conflict
  * goes once its Sources stop disagreeing, and a skip waits for a reload.
  */
 

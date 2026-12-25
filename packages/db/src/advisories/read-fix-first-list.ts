@@ -30,13 +30,13 @@ import { matchedToCatalog, readCategoryFilter, readMatchedProducts } from "./rea
 const SURE: MatchTier[] = ["exact", "name"];
 
 /**
- * "Fix this first" for a Category, some Products or some Vendors (ADR-0047):
+ * "Fix this first" for a Category, some Products or some Vendors:
  * exact and name Matches ranked in tiers, and apart from them the Advisories
  * with only possible Matches, ranked the same way. Read from stored data at
  * request time, so no score goes stale.
  *
  * An advisory-filter Category ranks the Advisories its filter passes that are
- * Matched to some Product in the Catalog (ADR-0041): one Matched to nothing
+ * Matched to some Product in the Catalog: one Matched to nothing
  * has nothing to fix here. Product or Vendor still narrow it.
  */
 export async function readFixFirstList(

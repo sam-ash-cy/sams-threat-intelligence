@@ -20,9 +20,8 @@ const head = "py-1 pr-3 font-normal";
 
 /**
  * The latest version and which release cycles are still supported, then
- * every cycle's dates on request, from the lifecycle Source (ADR-0045,
- * ADR-0059 section 2). Shown only when a Source gives cycles. A version here
- * is never called a fix: only Advisory data says what fixes what.
+ * every cycle's dates on request, from the lifecycle Source. Shown only when a Source gives cycles.
+ * A version here is never called a fix: only Advisory data says what fixes what.
  */
 export function LifecycleSummary({ product }: { product: ProductPageResponse }) {
   const { lifecycle, name } = product;
@@ -77,7 +76,7 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
         <summary className="min-h-target cursor-pointer">
           All release cycles ({lifecycle.length})
         </summary>
-        {/* Wide table pattern (ADR-0058): scrolls sideways, first column stays. */}
+        {/* Wide table pattern: scrolls sideways, first column stays. */}
         <section
           aria-label="Lifecycle table"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
@@ -120,7 +119,7 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
   );
 }
 
-/** The credit the lifecycle Source asks for, wherever its data is shown (ADR-0014, ADR-0043). */
+/** The credit the lifecycle Source asks for, wherever its data is shown. */
 function LifecycleCredit({ product: { lifecycleSource } }: { product: ProductPageResponse }) {
   if (lifecycleSource === null) return null;
   return (
@@ -131,7 +130,7 @@ function LifecycleCredit({ product: { lifecycleSource } }: { product: ProductPag
   );
 }
 
-/** The newest releases a Source states, with their links and its credit (ADR-0045). */
+/** The newest releases a Source states, with their links and its credit. */
 export function RecentReleases({ product }: { product: ProductPageResponse }) {
   if (product.releases.length === 0) return null;
   return (

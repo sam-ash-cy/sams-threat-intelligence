@@ -5,7 +5,7 @@ import { categories } from "../schema.ts";
 
 /**
  * The Identifier kinds any Catalog Category watches in full, once each and
- * sorted, for the `watchAll` a Source such as Wordfence reads (ADR-0027).
+ * sorted, for the `watchAll` a Source such as Wordfence reads.
  */
 export async function readCatalogWatchAll(db: Database): Promise<WatchAllKind[]> {
   const rows = await db

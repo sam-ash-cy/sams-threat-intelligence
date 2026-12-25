@@ -99,9 +99,7 @@ Pages each later stage walks, with the tasks that apply:
 | Admin: threat mentions, relations | 3     | review a mention, add and remove a relation                       |
 | Admin: audit log                  | 3     | find who changed what                                             |
 
-## Left for stages 2 and 3
+## Stages 2 and 3 (done)
 
-- Replace Tailwind's `text-xs` and `text-sm` (about 27 files) with `text-dense` and `text-body`.
-- Replace the `·` meta strings and pill badges with plain text and the severity shape.
-- Done in stage 2a (ADR-0070): the Advisory page answer block, the product page body, Zero-Day and Fix-this-first copy, `/exploited`, `/this-week`, `/fix-first`, and the Advisory list's count and sort. Left: `text-xs` and `·` outside those pages.
+- Done: Tailwind's `text-xs` and `text-sm` are replaced with `text-dense` and `text-body`, and no `·` meta strings are left (stage 2a, ADR-0070, then the code cleanup).
 - Every Admin screen: done in stage 3 (ADR-0069): six tabbed pages, Needs attention first.

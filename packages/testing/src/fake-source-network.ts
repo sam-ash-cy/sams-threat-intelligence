@@ -1,7 +1,7 @@
 import type { FetchFunction, ResolveHostAddresses } from "@sti/core";
 
 /**
- * Fakes for the Source fetch layer (ADR-0013, ADR-0021). Real network is
+ * Fakes for the Source fetch layer. Real network is
  * blocked in tests, so the runner and adapters get a fake `fetch` that answers
  * from recorded responses, and a fake DNS resolver.
  */

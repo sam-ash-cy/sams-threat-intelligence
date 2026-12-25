@@ -9,9 +9,9 @@ import {
   type ThreatProfileKind,
 } from "@sti/core";
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { sourceRecords, threatProfileAliases, threatProfiles, threatRelations } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 const ROWS_PER_INSERT = 500;
 /** An arbitrary constant naming the threat profile rebuild lock: "STIT" in ASCII. */
@@ -46,7 +46,7 @@ const keyOf = (sourceId: string, externalId: string) => `${sourceId} ${externalI
 
 /**
  * Rebuilds every threat profile, alias and `reported` relation of ATT&CK and
- * the MISP galaxy from their stored Source Records (ADR-0052), in one
+ * the MISP galaxy from their stored Source Records, in one
  * transaction. Both together, because a MISP value links to ATT&CK profiles:
  * a fresh ATT&CK Sync keeps MISP's links, and the other way round. Profiles
  * keep their IDs; one no record names any more is deleted with its relations.

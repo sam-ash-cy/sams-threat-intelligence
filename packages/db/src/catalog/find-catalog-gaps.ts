@@ -2,6 +2,7 @@ import { type Identifier, vendorNameKey, vendorsNamedInAffected } from "@sti/cor
 import { and, desc, eq, gte, inArray, like, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { advisories, advisoryProducts, products, vendorNames, vendors } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 /** A recent CVE that names a known Vendor but matched none of its Products. */
 export interface CatalogGapAdvisory {
@@ -22,7 +23,7 @@ const ADVISORIES_PER_LOOKUP = 10_000;
 const NO_VENDOR = -1;
 
 /**
- * The Catalog's gaps (ADR-0060, ADR-0061): CVEs published since `since`
+ * The Catalog's gaps: CVEs published since `since`
  * whose CPE vendor or CVE vendor belongs to a known Vendor, but which have no
  * exact or name Match to any of that Vendor's Products, nor to a Product with
  * no Vendor (whose maker is unknown, so it may be one). Grouped by Vendor, by
@@ -70,8 +71,8 @@ export async function findCatalogGaps(
     .orderBy(sql`${advisories.publishedAt} DESC NULLS LAST`, desc(advisories.id));
 
   const matchedVendors = new Map<number, Set<number>>();
-  for (let i = 0; i < rows.length; i += ADVISORIES_PER_LOOKUP) {
-    const ids = rows.slice(i, i + ADVISORIES_PER_LOOKUP).map((r) => r.id);
+  for (const slice of splitIntoBatches(rows, ADVISORIES_PER_LOOKUP)) {
+    const ids = slice.map((r) => r.id);
     const matches = await db
       .select({ advisoryId: advisoryProducts.advisoryId, vendorId: products.vendorId })
       .from(advisoryProducts)

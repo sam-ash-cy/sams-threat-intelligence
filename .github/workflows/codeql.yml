@@ -1,4 +1,4 @@
-# Static analysis with CodeQL (ADR-0022). While the repository is private and
+# Static analysis with CodeQL. While the repository is private and
 # has no code scanning, results are not uploaded: the job fails instead if
 # CodeQL finds anything, and the SARIF file is kept as an artifact.
 # Visibility is read from the API, because scheduled runs have no

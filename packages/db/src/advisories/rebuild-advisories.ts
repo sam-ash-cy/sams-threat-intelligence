@@ -1,9 +1,9 @@
 import { type AdvisoryDraftReader, matchAdvisoryToProducts, mergeAdvisoryDrafts } from "@sti/core";
 import { and, eq, inArray, isNotNull, notExists, sql } from "drizzle-orm";
 import { applyMatchDecisions } from "../admin/match-decisions-store.ts";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { advisories, aliases, mergeConflicts, sourceRecords } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 import { lockRebuild, markRecordsPending } from "./mark-records-pending.ts";
 import { readCatalogMatchIndex } from "./read-catalog-match-index.ts";
 import { readLatestKevCatalog } from "./read-latest-kev-catalog.ts";
@@ -12,15 +12,14 @@ import { type SavedMatchCounts, saveMatches, type WantedMatch } from "./save-mat
 import { type SavedAdvisoryCounts, saveMergedAdvisories } from "./save-merged-advisories.ts";
 
 /**
- * Rebuilds Advisories and Matches from the stored Source Records (ADR-0007,
- * ADR-0005, ADR-0026), in batches (ADR-0028):
+ * Rebuilds Advisories and Matches from the stored Source Records, in batches:
  *
  *   1. take up to 500 records stored or changed since they were last merged,
  *      and every record related to them by an Alias or an Advisory;
  *   2. read each as a checked draft, and merge them by Alias (pure, in
  *      `@sti/core`), Exploited only for CVEs in the latest KEV catalog list;
  *   3. match each of those Advisories to the Catalog's Products, applying the
- *      Admin's decisions on possible Matches (`match_decisions`, ADR-0051);
+ *      Admin's decisions on possible Matches (`match_decisions`);
  *   4. write only the differences, and mark the records merged;
  *
  * until no record is pending. Then Advisories no record of a Source with a
@@ -170,7 +169,7 @@ async function rebuildOneBatch(
     );
     for (const m of matches) matched.push({ advisoryId, ...m });
   }
-  // The Admin's confirmed and rejected possible Matches survive every rebuild (ADR-0051).
+  // The Admin's confirmed and rejected possible Matches survive every rebuild.
   const displayIdById = new Map([...saved.idByDisplayId].map(([displayId, id]) => [id, displayId]));
   const wanted = await applyMatchDecisions(db, matched, (id) => displayIdById.get(id));
   // Frozen Advisories (linked to an unreadable record) keep their Matches as they are.
@@ -239,7 +238,7 @@ async function removeUnbackedAdvisories(
   return removed.length;
 }
 
-/** One line for logs and the CLI. Counts only: never record content (ADR-0022). */
+/** One line for logs and the CLI. Counts only: never record content. */
 export function describeRebuild(summary: RebuildSummary): string {
   const a = summary.advisories;
   const m = summary.matches;

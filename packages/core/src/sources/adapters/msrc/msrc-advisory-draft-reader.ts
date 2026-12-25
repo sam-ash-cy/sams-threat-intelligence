@@ -14,14 +14,14 @@ import { MSRC_SOURCE_ID } from "./msrc-source.ts";
 
 /**
  * Reads a stored MSRC Source Record (one CVE of one CVRF month, see
- * `readMsrcDocument`) into an Advisory draft (ADR-0026, ADR-0046).
+ * `readMsrcDocument`) into an Advisory draft.
  *
  * - Affected products become CPE Identifiers from `FullProductName`'s CPEs.
  * - The description is the "Description" note (CVRF note type 2), as plain text.
  * - Published and modified come from the vulnerability's revision history.
- * - CVSS scores are kept; they rank last, after every other Source (ADR-0007).
+ * - CVSS scores are kept; they rank last, after every other Source.
  * - Vendor-fix remediation links (type 2) are Patch references, and the CVE's
- *   page in the Security Update Guide is an Advisory reference (ADR-0033).
+ *   page in the Security Update Guide is an Advisory reference.
 
  * - Remediations are read for the page, one per kind, text and link, with the
  *   names of the affected products they apply to.

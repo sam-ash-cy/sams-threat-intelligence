@@ -4,10 +4,10 @@ import type { Database } from "../open-db.ts";
 import { sourceSkips } from "../schema.ts";
 
 /**
- * Stores what a Sync left out (ADR-0024): days not read and records not
+ * Stores what a Sync left out: days not read and records not
  * stored, by Source, so they can be queried and reloaded later. Only the key
  * and a short reason the runner checked with `isValidSourceSkip`, never record
- * text (ADR-0022). A skip seen again keeps its `first_seen_at` and moves
+ * text. A skip seen again keeps its `first_seen_at` and moves
  * `last_seen_at` and its reason.
  */
 export async function recordSourceSkips(

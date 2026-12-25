@@ -1,5 +1,5 @@
 /**
- * @sti/core: the framework-free, runtime-neutral domain (ADR-0003, ADR-0019).
+ * @sti/core: the framework-free, runtime-neutral domain.
  * Nothing exported from here may use Bun-, Node- or browser-only APIs, so the
  * website and a future native app can import it too.
  */

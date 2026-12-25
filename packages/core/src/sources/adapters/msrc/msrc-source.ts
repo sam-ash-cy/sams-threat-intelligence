@@ -8,7 +8,7 @@ import { CVE_ID_PATTERN, parseSourceDate } from "../read-source-fields.ts";
 
 /**
  * MSRC: Microsoft's security updates as CVRF documents, one a month, from the
- * Security Update Guide API (ADR-0046). No key.
+ * Security Update Guide API. No key.
  *
  *   GET https://api.msrc.microsoft.com/cvrf/v3.0/updates      (the list)
  *   GET https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/<ID>    (one month)
@@ -21,7 +21,7 @@ import { CVE_ID_PATTERN, parseSourceDate } from "../read-source-fields.ts";
  * Each CVE of a month becomes one Source Record, `<month ID>/<CVE>`, with the
  * vulnerability as published and the affected products (status "Known
  * Affected") with their names and CPEs. MSRC's `FullProductName` entries now
- * carry CPEs, so Products match by CPE (ADR-0062). Non-CVE entries (`ADV...`)
+ * carry CPEs, so Products match by CPE. Non-CVE entries (`ADV...`)
  * have no Alias to merge by and are left out. Document URLs are built here
  * from the month ID, never taken from the list.
  */

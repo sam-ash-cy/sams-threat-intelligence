@@ -22,7 +22,7 @@ const AUDIT_KEY = ADMIN_KEYS.audit;
 const EMPTY = { advisoryDisplayId: "", proofUrl: "", statedBy: "", statedOn: "" };
 
 /**
- * Zero-day labels (ADR-0047): the Admin sets "Exploited before a fix" on an
+ * Zero-day labels: the Admin sets "Exploited before a fix" on an
  * Advisory, only with an https link to the vendor's or CISA's statement, who
  * made it and when. Shown on the Advisory page with that link.
  */

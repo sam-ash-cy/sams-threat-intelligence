@@ -1,6 +1,5 @@
 import type { MergeConflict, MergedAdvisory } from "@sti/core";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
@@ -10,10 +9,11 @@ import {
   mergeConflicts,
   sourceRecords,
 } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 /**
  * Makes the stored Advisories, Aliases, record links and merge conflicts in
- * scope equal the merge's result (ADR-0007, ADR-0026, ADR-0028). The scope is
+ * scope equal the merge's result. The scope is
  * one batch of the rebuild: the Advisories linked to its records or holding
  * one of their Aliases, and the conflicts naming one of its records; nothing
  * outside it is read or written. It compares and writes only the differences,
@@ -253,8 +253,8 @@ async function saveAliases(
 }
 
 /**
- * Makes each merged Advisory's weaknesses and SSVC rows equal the merge's
- * (ADR-0044), writing only differences. Deleted Advisories lose theirs by
+ * Makes each merged Advisory's weaknesses and SSVC rows equal the merge's,
+ * writing only differences. Deleted Advisories lose theirs by
  * ON DELETE CASCADE; frozen ones keep theirs.
  */
 async function saveWeaknessesAndSsvc(
@@ -352,7 +352,7 @@ async function saveWeaknessesAndSsvc(
   }
 }
 
-/** Points each Source Record at its Advisory (ADR-0014), or at none if it is held back or skipped. */
+/** Points each Source Record at its Advisory, or at none if it is held back or skipped. */
 async function linkSourceRecords(
   db: Database,
   merged: readonly MergedAdvisory[],

@@ -13,7 +13,7 @@ import { FilterSheet } from "./filter-sheet.tsx";
 import { FilterSidebar } from "./filter-sidebar.tsx";
 
 /**
- * The one filter layout of every Advisory list (ADR-0057): a sidebar from 768 px,
+ * The one filter layout of every Advisory list: a sidebar from 768 px,
  * a bottom sheet below it, and the active filters as chips above the list.
  */
 export function FilteredAdvisoryList({

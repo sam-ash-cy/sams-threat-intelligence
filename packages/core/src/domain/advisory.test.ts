@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { parseAlias, primaryAlias, severityFromScore } from "./advisory.ts";
 
-describe("severityFromScore (ADR-0007 bands)", () => {
+describe("severityFromScore bands", () => {
   test.each([
     [10, "critical"],
     [9.0, "critical"],

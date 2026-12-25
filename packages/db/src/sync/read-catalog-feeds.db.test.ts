@@ -42,7 +42,7 @@ test("lists every Catalog feed with the slug of the Product that lists it", asyn
   ]);
 });
 
-test("lists a feed several Categories own once, with its publisher and no Product (ADR-0042)", async () => {
+test("lists a feed several Categories own once, with its publisher and no Product", async () => {
   const feed = {
     url: "https://www.cisa.gov/news.xml",
     publisher: "CISA",

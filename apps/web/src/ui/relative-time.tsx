@@ -17,7 +17,7 @@ export function relativeTimeText(iso: string, now = Date.now()): string {
   return "just now";
 }
 
-/** Relative time, with the exact date on hover, in fixed-width digits (ADR-0016). */
+/** Relative time, with the exact date on hover, in fixed-width digits. */
 export function RelativeTime({ iso }: { iso: string | null }) {
   if (!iso) return <span className="text-text-secondary">no date</span>;
   return (

@@ -6,7 +6,7 @@ import { readTextLines, TextLineError } from "../osv/read-text-lines.ts";
 import { CVE_ID_PATTERN } from "../read-source-fields.ts";
 
 /**
- * EPSS (ADR-0044): FIRST's daily estimate of how likely each CVE is to be
+ * EPSS: FIRST's daily estimate of how likely each CVE is to be
  * exploited, one gzip CSV for every CVE, never one request per CVE.
  *
  *   GET https://epss.empiricalsecurity.com/epss_scores-current.csv.gz
@@ -23,7 +23,7 @@ export const EPSS_SOURCE_ID = "epss";
 export const EPSS_HOST = "epss.empiricalsecurity.com";
 export const EPSS_URL = `https://${EPSS_HOST}/epss_scores-current.csv.gz`;
 
-/** About 13 MiB in 2026; a gzip bomb stops here (ADR-0022). */
+/** About 13 MiB in 2026; a gzip bomb stops here. */
 const MAX_CSV_BYTES = 100 * 1024 * 1024;
 const MAX_LINE_CHARACTERS = 200;
 /** More bad rows than this means the format changed, not that a row is broken. */

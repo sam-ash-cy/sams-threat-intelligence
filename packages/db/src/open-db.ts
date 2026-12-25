@@ -12,7 +12,7 @@ import { claimPgliteDataDir } from "./claim-pglite-data-dir.ts";
 import * as schema from "./schema.ts";
 
 /**
- * Database access for both targets (ADR-0020): PGlite in-process for local runs
+ * Database access for both targets: PGlite in-process for local runs
  * and tests, a Postgres server through Bun's built-in `Bun.sql` when hosted.
  * Callers only see `Database`, so code never branches on the target.
  */
@@ -67,7 +67,7 @@ export async function openDb(config: DbConfig): Promise<DbHandle> {
       },
     };
   }
-  // The URL is revealed only here, never logged (ADR-0022).
+  // The URL is revealed only here, never logged.
   const client = new SQL(config.url.reveal(), { max: config.maxConnections ?? 10 });
   const db = drizzleBunSql({ client, schema });
   return {

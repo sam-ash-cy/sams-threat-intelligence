@@ -1,5 +1,5 @@
 #!/bin/sh
-# Backs up the site's Postgres database from `bun run site:up` (ADR-0055):
+# Backs up the site's Postgres database from `bun run site:up`:
 #
 #   bun run db:back-up [folder]         # default folder: backups/
 #

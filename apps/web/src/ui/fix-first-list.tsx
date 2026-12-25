@@ -6,7 +6,7 @@ import { EmptyState, QueryState } from "./page-states.tsx";
 import { SectionHeading } from "./section-heading.tsx";
 
 /**
- * "Fix this first" (ADR-0047): sure Matches in tiers, each row with its
+ * "Fix this first": sure Matches in tiers, each row with its
  * reasons, then the possible (keyword) Matches apart, and how it is ranked:
  * open above the list on its own page (`ruleOpen`), folded elsewhere.
  */

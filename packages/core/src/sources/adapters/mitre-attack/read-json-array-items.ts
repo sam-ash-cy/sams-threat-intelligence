@@ -46,7 +46,7 @@ export async function* readJsonArrayItems(
   let partsLength = 0;
   let start = -1;
 
-  const process = function* (text: string): Generator<JsonArrayItem> {
+  const readItemsFrom = function* (text: string): Generator<JsonArrayItem> {
     for (let i = 0; i < text.length; i += 1) {
       const c = text[i] as string;
       if (inString) {
@@ -122,8 +122,8 @@ export async function* readJsonArrayItems(
     }
   };
 
-  for await (const chunk of chunks) yield* process(decoder.decode(chunk, { stream: true }));
-  yield* process(decoder.decode());
+  for await (const chunk of chunks) yield* readItemsFrom(decoder.decode(chunk, { stream: true }));
+  yield* readItemsFrom(decoder.decode());
   if (!started || depth !== 0) throw new JsonStreamError("the document ended early");
   if (!foundArray) throw new JsonStreamError(`the document has no "${options.arrayKey}" array`);
 }

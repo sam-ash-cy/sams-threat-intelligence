@@ -1,4 +1,4 @@
-// The checks of ADR-0061 on every file in catalog/: they load together into an empty database.
+// The domain-file checks on every file in catalog/: they load together into an empty database.
 import { afterAll, expect, test } from "bun:test";
 import { matchTierFor, parseCatalog } from "@sti/core";
 import { createTestDb } from "../test-database.ts";
@@ -8,7 +8,7 @@ import { readCatalogFilesInLoadOrder } from "./read-catalog-files-in-load-order.
 const folder = `${import.meta.dir}/../../../../catalog`;
 const ordered = await readCatalogFilesInLoadOrder(folder);
 const files = ordered.map((one) => one.file);
-// taxonomy.yaml and starter.yaml are older than the ADR-0061 rules for a domain file.
+// taxonomy.yaml and starter.yaml are older than the domain-file rules.
 const domainFiles = ordered.filter((one) => !/(taxonomy|starter|vendors)\.yaml$/.test(one.file));
 
 const handle = await createTestDb();

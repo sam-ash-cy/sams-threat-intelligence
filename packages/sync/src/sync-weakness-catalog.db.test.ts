@@ -13,7 +13,7 @@ import { createFakeFetch, fakeResolveHostAddresses } from "@sti/testing";
 import { asc } from "drizzle-orm";
 import { createSyncRunner } from "./create-sync-runner.ts";
 
-/** The CWE and CAPEC Source through the real runner and database (ADR-0044). */
+/** The CWE and CAPEC Source through the real runner and database. */
 
 const handle = await createTestDb();
 const db = handle.db;

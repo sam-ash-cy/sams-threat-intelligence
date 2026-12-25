@@ -71,7 +71,7 @@ test("builds one Bulletin per feed record, for the Product that lists the feed",
     linkKey: "https://www.php.net/releases/8_6_1.php",
   });
   expect(rows[1]).toMatchObject({ publishedAt: null, url: "", linkKey: "" });
-  // Its CVEs let the Advisory gather it; its link key drops tracking (ADR-0042).
+  // Its CVEs let the Advisory gather it; its link key drops tracking.
   expect(rows[2]).toMatchObject({ aliases: ["CVE-2026-1234"], linkKey: "https://www.php.net/a" });
 });
 
@@ -101,7 +101,7 @@ test("refuses a record that is not a Bulletin payload", async () => {
   await expect(storeBulletinsFromFeedRecords(db, SOURCE)).rejects.toThrow();
 });
 
-test("a feed moved to a Category takes its items along without a new fetch (ADR-0042)", async () => {
+test("a feed moved to a Category takes its items along without a new fetch", async () => {
   await storeRecords([["old", payload()]]);
   await storeBulletinsFromFeedRecords(db, SOURCE);
   const moved = aCatalog()

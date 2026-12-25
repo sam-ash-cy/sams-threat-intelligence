@@ -1,7 +1,7 @@
 import type { SyncClock } from "./sync-clock.ts";
 
 /**
- * Keeps one Source within its rate limit (ADR-0008, ADR-0013): at most
+ * Keeps one Source within its rate limit: at most
  * `requests` in any `perSeconds` window. Callers wait their turn instead of
  * being refused. After a 429, `pauseUntil` holds every request back until the
  * time the Source asked for. One limiter per Source, shared by all its Syncs

@@ -3,7 +3,7 @@ import { THREAT_PROFILE_KINDS, THREAT_RELATION_CLAIMS } from "../domain/threat-p
 import { isoDateTime, sourceAttributionSchema, sourceIdSchema } from "./api-fields.ts";
 
 /**
- * The threat profile routes (ADR-0052), read-only reference data:
+ * The threat profile routes, read-only reference data:
  *
  *   GET /api/threat-profiles?kind=actor               profiles by name, of one kind or all
  *   GET /api/threat-profiles/:sourceId/:externalId    one profile, its aliases and relations
@@ -45,14 +45,14 @@ export const threatProfilePageResponseSchema = threatProfileLinkSchema.extend({
   url: z.string().nullable(),
   aliases: z.array(z.string()),
   sourceModifiedAt: isoDateTime.nullable(),
-  /** Our own credit for the Source (ADR-0014, ADR-0043). */
+  /** Our own credit for the Source. */
   attribution: sourceAttributionSchema.nullable(),
   relations: z.array(
     z.object({
       type: z.string(),
       /** `out`: this profile is the subject (it `uses` the other); `in`: the other is. */
       direction: z.enum(["out", "in"]),
-      /** Who states it (ADR-0052): `reported` by the Source, or `assessed` by the Admin. */
+      /** Who states it: `reported` by the Source, or `assessed` by the Admin. */
       claim: z.enum(THREAT_RELATION_CLAIMS),
       sourceId: sourceIdSchema,
       /** The Admin's reason, for an `assessed` relation only; plain text shown escaped. */
@@ -60,7 +60,7 @@ export const threatProfilePageResponseSchema = threatProfileLinkSchema.extend({
       profile: threatProfileLinkSchema,
     }),
   ),
-  /** Advisories that mention this profile, linked once the Admin confirmed it (ADR-0052). */
+  /** Advisories that mention this profile, linked once the Admin confirmed it. */
   advisories: z.array(z.object({ displayId: z.string(), title: z.string() })),
   /** Bulletins that mention this profile, linked once the Admin confirmed it. */
   bulletins: z.array(

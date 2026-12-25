@@ -8,7 +8,7 @@ import { advisories, bulletins } from "../schema.ts";
 const WEEK_MS = 7 * 24 * 3600 * 1000;
 
 /**
- * The stat tiles' counts (ADR-0030): 12 weeks of 7 days ending at `to`,
+ * The stat tiles' counts: 12 weeks of 7 days ending at `to`,
  * oldest first, for the whole Catalog, a Category or some Products.
  */
 export async function readWeeklyStats(

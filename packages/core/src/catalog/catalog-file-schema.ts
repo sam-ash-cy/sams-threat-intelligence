@@ -135,7 +135,7 @@ const httpsUrl = (what: string) =>
 
 /**
  * `watch-all: [wordpress-plugin]` keeps every plugin Wordfence knows about,
- * not only the Catalog's slugs (ADR-0027). Only these kinds can be watched in
+ * not only the Catalog's slugs. Only these kinds can be watched in
  * full: a Source must list every item of the kind for it to mean anything.
  */
 const watchAll = z
@@ -147,13 +147,13 @@ const watchAll = z
   .default([])
   .transform((kinds) => [...new Set(kinds)].sort());
 
-/** A parent Category by name, and the place among its children (ADR-0039). */
+/** A parent Category by name, and the place among its children. */
 const parentEntry = z.strictObject({
   name: text(100),
   position: z.number().int().min(0).max(10_000).default(0),
 });
 
-/** A feed's terms as read on `terms-url` (ADR-0043); left out, the feed shows title and link only. */
+/** A feed's terms as read on `terms-url`; left out, the feed shows title and link only. */
 const feedTermsEntry = z
   .strictObject({
     "terms-url": httpsUrl("terms URL"),
@@ -187,7 +187,7 @@ const feedTermsEntry = z
     }),
   );
 
-/** A feed a Category owns (ADR-0042): the publisher and its kind come from us, not the feed. */
+/** A feed a Category owns: the publisher and its kind come from us, not the feed. */
 const categoryFeedEntry = z.strictObject({
   url: httpsUrl("feed URL"),
   publisher: text(100),
@@ -204,16 +204,14 @@ export const categoryEntrySchema = z.strictObject({
   parents: z.array(parentEntry).max(10).optional(),
   related: z.array(text(100)).max(50).default([]),
   description: text(5_000).optional(),
-  icon: z
-    .enum(CATEGORY_ICONS, { error: "must be one of the icons the site bundles (ADR-0039)" })
-    .optional(),
+  icon: z.enum(CATEGORY_ICONS, { error: "must be one of the icons the site bundles" }).optional(),
   "seo-title": text(100).optional(),
   "seo-description": text(300).optional(),
   /** Left out: active once it has content. True on an empty Category is refused at import. */
   active: z.boolean().optional(),
   featured: z.boolean().default(false),
   section: z.boolean().default(false),
-  /** The closed Advisory filter of ADR-0041; unknown fields are refused. */
+  /** The closed Advisory filter; unknown fields are refused. */
   filter: advisoryFilterSchema.optional(),
   links: z
     .array(z.strictObject({ label: text(200), url: httpsUrl("link URL") }))
@@ -230,7 +228,7 @@ export const productEntrySchema = z.strictObject({
     .array(identifierEntry)
     .default([])
     .transform((lists) => lists.flat()),
-  /** A URL, or the URL with its publisher, kind and terms (ADR-0042, ADR-0043). */
+  /** A URL, or the URL with its publisher, kind and terms. */
   feeds: z
     .array(
       z.union([
@@ -244,7 +242,7 @@ export const productEntrySchema = z.strictObject({
       ]),
     )
     .default([]),
-  /** The slug of its Vendor, from this file or already in the database (ADR-0060). */
+  /** The slug of its Vendor, from this file or already in the database. */
   vendor: slug.optional(),
   description: text(2_000).optional(),
   website: httpsUrl("website").optional(),
@@ -264,7 +262,7 @@ export const vendorEntrySchema = z.strictObject({
   description: text(2_000).optional(),
   website: httpsUrl("website").optional(),
   "security-url": httpsUrl("security URL").optional(),
-  /** Its names in CPEs and CVE records; they find missing Products, never match (ADR-0060). */
+  /** Its names in CPEs and CVE records; they find missing Products, never match. */
   "cpe-vendors": z.array(cpeVendor).max(50).default([]),
   "cve-vendors": z.array(nameForCve).max(50).default([]),
 });

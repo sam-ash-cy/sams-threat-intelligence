@@ -3,7 +3,7 @@ import type { Database } from "../open-db.ts";
 import { adminAudit } from "../schema.ts";
 
 /**
- * The Admin audit log (ADR-0051): one row per Admin write. Callers pass only
+ * The Admin audit log: one row per Admin write. Callers pass only
  * our own values (slugs, IDs, decisions, outcomes), never personal data, keys,
  * session IDs or upstream text.
  */
@@ -53,7 +53,7 @@ export async function readAdminAudit(
     .limit(limit);
 }
 
-/** What `bun run db:test-restore` records when a restore test passes (ADR-0072). */
+/** What `bun run db:test-restore` records when a restore test passes. */
 export const RESTORE_TEST_ACTION = "database.restore-test";
 
 /** When a restore test last passed, or null if it never has. */

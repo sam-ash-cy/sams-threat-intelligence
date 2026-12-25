@@ -17,7 +17,7 @@ import { ErrorState, SkeletonPage } from "./ui/page-states.tsx";
 import { SiteFooter } from "./ui/site-footer.tsx";
 import { SiteHeader } from "./ui/site-header.tsx";
 
-/** Every page of the website (ADR-0016), with its filters typed and kept in the URL. */
+/** Every page of the website, with its filters typed and kept in the URL. */
 // Each page's code loads only when it is first visited, so the first download stays small.
 
 function SiteLayout() {

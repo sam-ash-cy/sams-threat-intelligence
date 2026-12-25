@@ -11,7 +11,7 @@ import { createTestDb } from "@sti/db/testing";
 import { captureLogMessages, createFakeFetch, fakeResolveHostAddresses } from "@sti/testing";
 import { createSyncRunner } from "./create-sync-runner.ts";
 
-/** endoflife.date through the real runner and database (ADR-0045). */
+/** endoflife.date through the real runner and database. */
 
 const handle = await createTestDb();
 const db = handle.db;

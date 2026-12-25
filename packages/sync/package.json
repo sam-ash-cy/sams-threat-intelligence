@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Runs Syncs: fetches each Source safely and stores its Source Records (ADR-0008, ADR-0013)",
+  "description": "Runs Syncs: fetches each Source safely and stores its Source Records",
   "exports": {
     ".": "./src/index.ts"
   },

@@ -8,24 +8,23 @@ import {
   type SourcedAdvisoryDraft,
 } from "@sti/core";
 import { and, asc, eq, inArray, ne, or, sql } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { aliases, sourceRecords } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 /**
- * Picks the next batch of records to merge, and reads them (ADR-0026,
- * ADR-0028): up to `PENDING_RECORDS_PER_BATCH` records stored or changed
- * since they were last merged, then every record that shares an Alias with
- * them or is linked to the same Advisory, again and again until nothing new
- * joins. That closed set is exactly what the merge needs to rebuild those
- * Advisories, so a rebuild never reads the records nothing touched.
+ * Picks the next batch of records to merge, and reads them: up to `PENDING_RECORDS_PER_BATCH`
+ * records stored or changed since they were last merged, then every record that shares an Alias
+ * with them or is linked to the same Advisory, again and again until nothing new joins. That closed
+ * set is exactly what the merge needs to rebuild those Advisories, so a rebuild never reads the
+ * records nothing touched.
  *
  * Each record is turned into a checked draft. A record its reader returns
  * null for (withdrawn, rejected, not an Advisory) is skipped. A record whose
  * reader throws, or whose draft fails the check, is unreadable: counted, and
  * its Advisory is frozen as it is (`frozenAdvisoryIds`), so a broken reader
  * or an upstream format change never deletes stored Advisories. Nothing from
- * a record is logged (ADR-0022).
+ * a record is logged.
  */
 
 export const PENDING_RECORDS_PER_BATCH = 500;
@@ -215,7 +214,7 @@ export async function markRecordsMerged(
 
 /**
  * True when a record of a Source with a reader waits to be merged: stored by
- * another process, or marked pending by a Catalog load (ADR-0028).
+ * another process, or marked pending by a Catalog load.
  */
 export async function hasRecordsToMerge(
   db: Database,

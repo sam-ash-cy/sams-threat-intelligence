@@ -8,8 +8,7 @@ const route = getRouteApi("/");
 
 /**
  * `/`: one line on what the site is, the search box, then the Advisory list in
- * the first screen; Fix this first and the ways in sit under it (ADR-0068,
- * superseding the order of ADR-0059).
+ * the first screen; Fix this first and the ways in sit under it.
  */
 export function LatestPage() {
   usePageTitle(FIXED_PAGE_TITLES["/"]);

@@ -152,7 +152,7 @@ beforeAll(async () => {
       externalId: "b",
       title: "PHP 8.4.2 released",
       url: "https://www.php.net/b",
-      // Not shown: the php.net feed's terms are not written (ADR-0043).
+      // Not shown: the php.net feed's terms are not written.
       summary: "Release notes.",
       publishedAt: new Date("2026-12-15T00:00:00Z"),
     },
@@ -500,7 +500,7 @@ describe("Catalog routes", () => {
     } as never);
   });
 
-  test("Categories form a tree with kinds; inactive ones are left out (ADR-0039)", async () => {
+  test("Categories form a tree with kinds; inactive ones are left out", async () => {
     const tree = parseCatalogYaml(`
 categories:
   - { name: Standards, kind: directory, icon: scale, featured: true, active: false }
@@ -731,7 +731,7 @@ describe("GET /api/products", () => {
   });
 });
 
-describe("Vendor routes (ADR-0060)", () => {
+describe("Vendor routes", () => {
   test("GET /api/vendors lists every Vendor with its Products' slugs, or some by slug", async () => {
     const all = (await get("/api/vendors")).body as { items: { slug: string }[] };
     expect(all.items.map((v) => v.slug)).toEqual([
@@ -762,7 +762,7 @@ describe("Vendor routes (ADR-0060)", () => {
   });
 });
 
-describe("a Vendor's Coverage (ADR-0034, ADR-0060)", () => {
+describe("a Vendor's Coverage", () => {
   test("lists each covering Source once, and the Products no working Source covers", async () => {
     const vendor = (await get("/api/vendors/php-group")).body as VendorPageResponse;
     const product = (await get("/api/products/php")).body as ProductPageResponse;
@@ -961,7 +961,7 @@ describe("GET /api/stats", () => {
     expect((await get("/api/stats?vendor=Not%20A%20Slug")).status).toBe(400);
   });
 
-  test("counts a Vendor's Products like those Products (ADR-0060)", async () => {
+  test("counts a Vendor's Products like those Products", async () => {
     const byVendor = statsResponseSchema.parse((await get("/api/stats?vendor=php-group")).body);
     const byProduct = statsResponseSchema.parse((await get("/api/stats?product=php")).body);
     expect(byVendor.newAdvisories).toEqual(byProduct.newAdvisories);
@@ -970,7 +970,7 @@ describe("GET /api/stats", () => {
 });
 
 describe("GET /api/fix-first", () => {
-  test("ranks a scope's Advisories with the method and reasons (ADR-0047)", async () => {
+  test("ranks a scope's Advisories with the method and reasons", async () => {
     const { status, body } = await get("/api/fix-first?product=php,wordpress");
     expect(status).toBe(200);
     const list = fixFirstResponseSchema.parse(body);
@@ -979,7 +979,7 @@ describe("GET /api/fix-first", () => {
     expect(list.items[0]?.reasons[0]).toStartWith("Exploited (KEV, ");
   });
 
-  test("ranks the whole Catalog only when asked to (ADR-0059)", async () => {
+  test("ranks the whole Catalog only when asked to", async () => {
     const { status, body } = await get("/api/fix-first?catalog=true");
     expect(status).toBe(200);
     const list = fixFirstResponseSchema.parse(body);
@@ -1238,7 +1238,7 @@ describe("GET /api/threat-profiles", () => {
 });
 
 // Last in the file: these Bulletins would change the unscoped lists above.
-describe("Category feeds (ADR-0042)", () => {
+describe("Category feeds", () => {
   const CISA = "https://www.cisa.gov/news.xml";
   const OUTLET = "https://news.example.org/feed";
 
@@ -1302,7 +1302,7 @@ categories:
       {
         title: "An outlet's story",
         url: "https://news.example.org/story",
-        // Terms not read: title, publisher, date and link only (ADR-0043).
+        // Terms not read: title, publisher, date and link only.
         summary: "",
         publishedAt: "2026-12-19T00:00:00.000Z" as never,
         product: null,
@@ -1322,7 +1322,7 @@ categories:
     });
   });
 
-  test("one link from two feeds shows once; Breaking and an Advisory's news filter it (ADR-0042)", async () => {
+  test("one link from two feeds shows once; Breaking and an Advisory's news filter it", async () => {
     const hourAgo = new Date(Date.now() - 3_600_000);
     await db.insert(schema.bulletins).values([
       {
@@ -1376,7 +1376,7 @@ categories:
     expect(await titles("?advisory=GHSA-x7p5-p2c9-phvg")).toEqual([]);
     expect(await titles("?advisory=CVE-1999-0001")).toEqual([]);
     await expectInvalid("/api/bulletins?breaking=yes", ["breaking"]);
-    // Its card counts its feeds' Bulletins, the shared link once (ADR-0059).
+    // Its card counts its feeds' Bulletins, the shared link once.
     const cards = (await get("/api/categories")).body as CategoryListResponse;
     expect(cards.items.find((c) => c.slug === "gov-news")?.feedItemCount).toBe(4);
     // An Advisory in a list counts the Bulletins that name it.

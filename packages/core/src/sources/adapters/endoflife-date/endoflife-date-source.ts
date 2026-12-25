@@ -3,7 +3,7 @@ import type { Source, SyncCursor } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
 
 /**
- * endoflife.date (ADR-0045): release cycles, latest versions and support dates.
+ * endoflife.date: release cycles, latest versions and support dates.
  *
  *   GET https://endoflife.date/api/v1/products/full
  *
@@ -11,7 +11,7 @@ import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error
  * unchanged file costs a 304. One Source Record per product, all of them, so a
  * new `endoflife-date` Identifier needs no new download. The runner rebuilds
  * `product_lifecycles` and `product_releases` from the records (`builds`).
- * Only dates, versions and links are kept: no descriptions (ADR-0045).
+ * Only dates, versions and links are kept: no descriptions.
  */
 
 export const ENDOFLIFE_DATE_SOURCE_ID = "endoflife-date";

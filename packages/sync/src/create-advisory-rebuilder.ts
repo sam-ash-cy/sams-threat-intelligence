@@ -9,7 +9,7 @@ import {
 import type { SyncOutcome } from "./create-sync-runner.ts";
 
 /**
- * Merges and matches after Syncs (ADR-0007, ADR-0026). The schedule calls
+ * Merges and matches after Syncs. The schedule calls
  * `afterSync` with each outcome; when a Source that has a reader stored new
  * or changed Source Records, every Advisory and Match is rebuilt from the
  * database. A feed of Bulletins has no reader, so its Syncs never rebuild.
@@ -17,7 +17,7 @@ import type { SyncOutcome } from "./create-sync-runner.ts";
  * `rebuildAdvisories` stops two processes overlapping.
  *
  * After a Sync, only the records it changed, and those related to them, are
- * merged again (ADR-0028); `rebuild()` and the first rebuild of a rebuilder
+ * merged again; `rebuild()` and the first rebuild of a rebuilder
  * made with `pendingAtStart` merge and match everything, which also picks up
  * Catalog changes. Changes that arrive while one runs, or within
  * `minRebuildGapMs` of the last start, wait as "pending" and are all taken by
@@ -93,7 +93,7 @@ export function createAdvisoryRebuilder(deps: AdvisoryRebuilderDeps): AdvisoryRe
     },
     async afterSync(outcome) {
       if (syncChangedAdvisoryRecords(outcome, deps.readers)) pending = true;
-      // A Catalog load, or another process, can leave records waiting (ADR-0028).
+      // A Catalog load, or another process, can leave records waiting.
       else if (!pending && !rebuilding) {
         pending = await hasRecordsToMerge(deps.db, deps.readers).catch(() => false);
       }
@@ -112,7 +112,7 @@ export function createAdvisoryRebuilder(deps: AdvisoryRebuilderDeps): AdvisoryRe
         return summary;
       } catch (error) {
         pending = true;
-        // The name only: a database error could quote record text (ADR-0022).
+        // The name only: a database error could quote record text.
         log.error("Rebuilding Advisories failed; the next Sync tries again", {
           error: { name: (error as Error).name },
         });

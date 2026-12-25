@@ -20,7 +20,7 @@ import { NotFoundPage } from "./not-found-page.tsx";
 const route = getRouteApi("/advisories/$id");
 const day = (date: Date | null) => date?.toISOString().slice(0, 10) ?? "unknown";
 
-/** `/advisories/:id`: one Advisory; any Alias moves the URL to its display ID (ADR-0016). */
+/** `/advisories/:id`: one Advisory; any Alias moves the URL to its display ID. */
 export function AdvisoryPage() {
   const { id } = route.useParams();
   const navigate = route.useNavigate();
@@ -47,7 +47,7 @@ export function AdvisoryPage() {
   );
 }
 
-/** The order references are grouped in on the page (ADR-0016, ADR-0033). */
+/** The order references are grouped in on the page. */
 const REFERENCE_GROUPS: readonly { type: ReferenceType; label: string }[] = [
   { type: "advisory", label: "Advisory" },
   { type: "patch", label: "Patch" },
@@ -117,7 +117,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
       <StatedVersionsTable versions={versions} sourceName={sourceName} />
 
       <PageSection title="Description">
-        {/* Plain text from Sources; React escapes it (ADR-0022). */}
+        {/* Plain text from Sources; React escapes it. */}
         <p className="max-w-prose whitespace-pre-line">
           {a.description || "No description published."}
         </p>
@@ -128,7 +128,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
         <ExploitPrediction epss={a.epss} />
       </div>
       <PageSection title="News">
-        {/* Bulletins naming one of its Aliases, from every feed: its stories gathered (ADR-0042). */}
+        {/* Bulletins naming one of its Aliases, from every feed: its stories gathered. */}
         <BulletinList
           params={new URLSearchParams({ advisory: a.id, limit: "5" })}
           empty="No news item names this advisory yet."
@@ -258,7 +258,7 @@ function AnswerBlock({
             </p>
           )}
           {a.zeroDay && (
-            // Set by the Admin only, with the statement as proof (ADR-0047).
+            // Set by the Admin only, with the statement as proof.
             <p>
               <span className="font-medium">Zero-day:</span> exploited before a fix was out, as{" "}
               <ExternalLink href={a.zeroDay.proofUrl}>
@@ -378,7 +378,7 @@ function percent(share: number) {
   return `${(share * 100).toFixed(1)}%`;
 }
 
-/** A probability estimate, kept apart from severity and Exploited (ADR-0044). */
+/** A probability estimate, kept apart from severity and Exploited. */
 function ExploitPrediction({ epss }: { epss: AdvisoryPageResponse["epss"] }) {
   return (
     <PageSection title="Likelihood of exploitation (estimate)">
@@ -406,7 +406,7 @@ const yesNo = (value: boolean | null) => (value === null ? "no data" : value ? "
 
 /**
  * Weaknesses, vector, CISA's SSVC and KEV's ransomware flag, each under its
- * own label; a missing value says "no data", never zero (ADR-0044).
+ * own label; a missing value says "no data", never zero.
  */
 function EnrichmentCard({
   advisory: a,
@@ -528,7 +528,7 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** Collapsed until opened, then loads the raw records and shows them as escaped text (ADR-0022). */
+/** Collapsed until opened, then loads the raw records and shows them as escaped text. */
 function RawSourceRecords({
   id,
   count,

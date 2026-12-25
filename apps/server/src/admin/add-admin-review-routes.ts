@@ -44,13 +44,13 @@ import { apiErrorResponse } from "../api/api-error-response.ts";
 import { requestLog } from "../logging/log-requests.ts";
 import type { AdminEnv } from "./create-admin-routes.ts";
 
-/** One "Sync now" per Source per minute (ADR-0063). */
+/** One "Sync now" per Source per minute. */
 const SYNC_NOW_GAP_MS = 60_000;
-/** At most this many "Sync now" presses per Admin session per hour (ADR-0063). */
+/** At most this many "Sync now" presses per Admin session per hour. */
 export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
 
 /**
- * The Admin-only review queue, Sources and audit log (ADR-0051, ADR-0063),
+ * The Admin-only review queue, Sources and audit log,
  * added after the guard in `createAdminRoutes`, so each needs the session and
  * each write the CSRF token. Every write records an `admin_audit` row.
  *
@@ -156,7 +156,7 @@ export function addAdminReviewRoutes(
     return c.json(adminSourceListSchema.encode({ items }));
   });
 
-  // Counted in Postgres, so every server instance shares the limits (ADR-0055).
+  // Counted in Postgres, so every server instance shares the limits.
   admin.post("/sources/:id/sync", async (c) => {
     const sourceId = sourceIdSchema.safeParse(c.req.param("id"));
     if (!sourceId.success) return apiErrorResponse(c, 400, "invalid-request");
@@ -199,7 +199,7 @@ export function addAdminReviewRoutes(
     }
     const auditId = await audit("started");
     const log = requestLog(c);
-    // The outcome, once known: only the runner's result word, never upstream text (ADR-0022).
+    // The outcome, once known: only the runner's result word, never upstream text.
     void started.done
       .then((outcome) => recordAdminAuditOutcome(db, auditId, { result: outcome.result }))
       .catch((error: unknown) => {

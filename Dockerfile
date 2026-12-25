@@ -1,7 +1,7 @@
 # The web server image, used by `bun run site:up` to run the site locally in
-# Docker, and later for hosting (ADR-0001, ADR-0019).
+# Docker, and later for hosting.
 #
-# Pinned by digest so every build uses the same Bun (ADR-0022).
+# Pinned by digest so every build uses the same Bun.
 FROM oven/bun:1.5.0-slim@sha256:87bb0c95059d336a4f0eeb75385e4035a6027e7323ac0d91587c2fa83e44123d AS base
 WORKDIR /app
 COPY package.json bun.lock bunfig.toml tsconfig.base.json ./
@@ -12,7 +12,7 @@ COPY packages/db/package.json packages/db/
 COPY packages/sync/package.json packages/sync/
 COPY packages/testing/package.json packages/testing/
 
-# Builds the website (ADR-0016) with the dev tools (Vite, Tailwind); only its
+# Builds the website with the dev tools (Vite, Tailwind); only its
 # output, apps/web/dist, goes into the final image.
 FROM base AS website
 RUN bun install --frozen-lockfile
@@ -31,7 +31,7 @@ COPY apps/server apps/server
 COPY catalog catalog
 COPY --from=website /app/apps/web/dist apps/web/dist
 
-# Run as the image's unprivileged user, never root (ADR-0022).
+# Run as the image's unprivileged user, never root.
 USER bun
 
 # Listen on every interface inside the container; compose.yaml publishes the
@@ -43,5 +43,5 @@ HEALTHCHECK --interval=5s --timeout=3s --retries=20 \
   CMD ["bun", "-e", "const r = await fetch('http://127.0.0.1:3000/health'); process.exit(r.ok ? 0 : 1)"]
 
 # Seed every Catalog file into a new database only (applies migrations first):
-# after that the database is the Catalog's source of truth (ADR-0036). Then serve.
-CMD ["sh", "-c", "bun packages/db/src/cli/load-catalog.ts --all --if-empty && exec bun apps/server/src/start-server.ts"]
+# after that the database is the Catalog's source of truth. Then serve.
+CMD ["sh", "-c", "bun packages/db/src/cli/load-catalog.ts --all --new-only && exec bun apps/server/src/start-server.ts"]

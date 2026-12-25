@@ -10,7 +10,7 @@ export class InvalidRequestError extends Error {
   }
 }
 
-/** The one error body of ADR-0029. Messages are fixed text, never the request's input. */
+/** The one error body every API route uses. Messages are fixed text, never the request's input. */
 export function apiErrorResponse(
   c: Context,
   status: ContentfulStatusCode,

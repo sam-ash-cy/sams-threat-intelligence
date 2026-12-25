@@ -7,7 +7,7 @@ const REBUILD_LOCK_KEY = 0x53544941;
 
 /**
  * Holds the rebuild lock until the transaction ends, so no rebuild batch runs
- * alongside it, in this process or another (ADR-0026, ADR-0028).
+ * alongside it, in this process or another.
  */
 export async function lockRebuild(tx: Database): Promise<void> {
   await tx.execute(sql`SELECT pg_advisory_xact_lock(${REBUILD_LOCK_KEY})`);
@@ -15,7 +15,7 @@ export async function lockRebuild(tx: Database): Promise<void> {
 
 /**
  * Marks Source Records pending under the rebuild lock, so the next rebuild,
- * even a changed-only one, merges and matches them again (ADR-0028): every
+ * even a changed-only one, merges and matches them again: every
  * record, or only those of `sourceIds`. Call it inside a transaction.
  */
 export async function markRecordsPending(

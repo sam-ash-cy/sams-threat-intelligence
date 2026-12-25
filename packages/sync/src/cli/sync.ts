@@ -1,4 +1,4 @@
-// `bun run sync [sourceId]`: runs a Sync of every registered Source, or one, now (ADR-0008).
+// `bun run sync [sourceId]`: runs a Sync of every registered Source, or one, now.
 import { createLoggerFromEnv, loadEnv, systemClock } from "@sti/core";
 import { dbConfigFromEnv, describeRebuild, hasRecordsToMerge, openDb } from "@sti/db";
 import {

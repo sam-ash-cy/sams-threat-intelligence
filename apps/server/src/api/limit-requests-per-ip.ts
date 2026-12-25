@@ -4,7 +4,7 @@ import { requestLog } from "../logging/log-requests.ts";
 import { apiErrorResponse } from "./api-error-response.ts";
 
 /**
- * Per-IP rate limit for the public API (ADR-0015, ADR-0022): at most
+ * Per-IP rate limit for the public API: at most
  * `requestsPerMinute` requests in each fixed one-minute window per client IP.
  *
  * The client IP is the socket address, unless `trustedProxyIpHeader` names
@@ -12,7 +12,7 @@ import { apiErrorResponse } from "./api-error-response.ts";
  * `X-Forwarded-For` is never trusted on its own: any client can send it. When
  * the header holds a list, the right-most entry (the one the proxy added) is used.
  *
- * Counts live in Postgres, so every server instance shares them (ADR-0055).
+ * Counts live in Postgres, so every server instance shares them.
  * The key holds the IP only until its window ends; IPs are never logged.
  */
 
@@ -54,7 +54,7 @@ export function limitRequestsPerIp(
       window = await countRateLimitHit(db, `${name}:${ip}`, WINDOW_MS, time);
     } catch (error) {
       // Fails open: with the database down there is nothing left to protect, and
-      // pages still answer (ADR-0050). The Admin lockout counts itself and fails closed.
+      // pages still answer. The Admin lockout counts itself and fails closed.
       if (sampled("failed", time)) {
         // Only the name: the failed query's parameters hold the client's address.
         const errorName = error instanceof Error ? error.name : typeof error;

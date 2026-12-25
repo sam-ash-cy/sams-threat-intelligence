@@ -1,7 +1,7 @@
 import { osvEcosystemName } from "../sources/adapters/osv/osv-source.ts";
 import { type AdvisoryFilter, advisoryFilterSchema } from "./advisory-filter.ts";
 
-/** The search box's field names (ADR-0048), each an ADR-0041 filter field. */
+/** The search box's field names, each an Advisory filter field. */
 const FIELDS: Record<string, keyof AdvisoryFilter> = {
   cwe: "cwe",
   capec: "capec",
@@ -50,8 +50,8 @@ function readValue(field: keyof AdvisoryFilter, operator: string, raw: string): 
 }
 
 /**
- * Splits a search into its words and its field filters (ADR-0048), parsed
- * into the closed filter of ADR-0041 so search and Categories compile the
+ * Splits a search into its words and its field filters, parsed
+ * into the closed Advisory filter so search and Categories compile the
  * same way. A token with an unknown field or a value the filter refuses
  * stays a plain word, never an error. List fields given twice add up.
  */

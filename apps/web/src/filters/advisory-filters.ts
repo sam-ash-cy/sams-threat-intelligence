@@ -2,8 +2,8 @@ import { ADVISORY_SORTS, SEVERITIES, type Severity, slugSchema, sourceIdSchema }
 import { z } from "zod";
 
 /**
- * The list filters, kept in the page URL so any view can be bookmarked or shared
- * (ADR-0016). A value that does not fit is dropped rather than failing the page.
+ * The list filters, kept in the page URL so any view can be bookmarked or shared.
+ * A value that does not fit is dropped rather than failing the page.
  */
 export const PUBLISHED_WINDOWS = { "24h": 1, "7d": 7, "30d": 30, "90d": 90 } as const;
 export type PublishedWindow = keyof typeof PUBLISHED_WINDOWS;

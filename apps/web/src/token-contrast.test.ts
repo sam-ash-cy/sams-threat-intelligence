@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
-// Reads the real stylesheet, so a palette edit that breaks contrast fails here (ADR-0056).
+// Reads the real stylesheet, so a palette edit that breaks contrast fails here.
 const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
 
 function tokensIn(block: string): Record<string, string> {
@@ -47,10 +47,10 @@ const PAIRS: [string, string, number, string][] = [
   ["accent", "surface", TEXT, "accent link text on cards"],
   ["accent", "surface", NON_TEXT, "focus ring on cards"],
   ["accent", "page", NON_TEXT, "focus ring on the page"],
-  // WCAG 1.4.11: control borders need 3:1 (ADR-0016's amended greys).
+  // WCAG 1.4.11: control borders need 3:1.
   ["border", "surface", NON_TEXT, "control borders on cards"],
   ["border", "page", NON_TEXT, "control borders on the page"],
-  // Severity shapes are graphics beside their word (WCAG 1.4.11, ADR-0068).
+  // Severity shapes are graphics beside their word (WCAG 1.4.11).
   ["critical", "surface", NON_TEXT, "Critical shape on cards"],
   ["critical", "page", NON_TEXT, "Critical shape on the page"],
   ["high", "surface", NON_TEXT, "High shape on cards"],

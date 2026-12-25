@@ -7,7 +7,7 @@ describe("advisoryListQuerySchema", () => {
     expect(advisoryListQuerySchema.parse({})).toEqual({ limit: 50 });
   });
 
-  test("reads Vendor slugs as a comma list of at most 200 (ADR-0060)", () => {
+  test("reads Vendor slugs as a comma list of at most 200", () => {
     expect(advisoryListQuerySchema.parse({ vendor: "microsoft,cisco" }).vendor).toEqual([
       "microsoft",
       "cisco",

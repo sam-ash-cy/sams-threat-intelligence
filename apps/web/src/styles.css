@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* The visual system of ADR-0016: every value is a CSS variable, light and dark
+/* The visual system: every value is a CSS variable, light and dark
    both designed. The OS setting is the default; the toggle sets data-theme. */
 
-/* IBM Plex Sans and Mono (OFL-1.1), self-hosted from @fontsource: no font CDN
-   (ADR-0068). Each file covers one script through unicode-range, so a page in
+/* IBM Plex Sans and Mono (OFL-1.1), self-hosted from @fontsource: no font CDN.
+   Each file covers one script through unicode-range, so a page in
    English downloads only the Latin files. */
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
@@ -21,7 +21,7 @@
   --text-secondary: #666666;
   --accent: #2273ce;
   /* Severity shapes reach 3:1 on page and surface; the word beside each shape
-     carries the meaning, so hue is never the only cue (ADR-0016, ADR-0068). */
+     carries the meaning, so hue is never the only cue. */
   --critical: #c4213f;
   --high: #b85c00;
   --medium: #8a6a00;
@@ -58,7 +58,7 @@
 }
 
 /* Roles, not raw colours: components say "surface" or "text-secondary", and a
-   theme change edits only the :root blocks above (ADR-0056). */
+   theme change edits only the :root blocks above. */
 @theme {
   --color-page: var(--page);
   --color-surface: var(--surface);
@@ -98,7 +98,7 @@
   --radius-control: 6px;
   --radius-pill: 9999px;
 
-  /* Content widths and breakpoints (768 px is the phone line of ADR-0016). */
+  /* Content widths and breakpoints (768 px is the phone line). */
   --container-page: 96rem;
   --container-prose: 48rem;
   --breakpoint-sm: 40rem;
@@ -151,7 +151,7 @@ p {
   text-wrap: pretty;
 }
 
-/* A visible 2 px focus ring in the accent colour (ADR-0016). */
+/* A visible 2 px focus ring in the accent colour. */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--accent);
   outline-offset: var(--focus-ring-offset);

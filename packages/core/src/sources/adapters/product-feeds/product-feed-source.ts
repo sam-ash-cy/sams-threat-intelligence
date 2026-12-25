@@ -9,30 +9,30 @@ import { truncateText } from "./html-to-plain-text.ts";
 import { FeedParseError, parseFeedXml, stableHash } from "./parse-feed-xml.ts";
 
 /**
- * The feed Route (ADR-0006, ADR-0012): one generic adapter, and one Source per
+ * The feed Route: one generic adapter, and one Source per
  * RSS or Atom feed listed in the Catalog (`product_feeds`, `category_feeds`). Each feed is its
  * own Source so it has its own health, its own ETag / Last-Modified (one URL
- * per Source, ADR-0023) and its own one-host allow-list: a feed may only
+ * per Source) and its own one-host allow-list: a feed may only
  * redirect within its own host, and never to a private address.
  *
  * Each item becomes a Source Record whose payload is the Bulletin in plain
  * text (`FeedBulletinPayload`); the runner turns those into Bulletins for the
- * Product that lists the feed, or with no Product for a Category's feed (ADR-0042).
+ * Product that lists the feed, or with no Product for a Category's feed.
  */
 
 export interface CatalogFeed {
-  /** The Product whose Catalog entry lists this feed; null for a feed Categories own (ADR-0042). */
+  /** The Product whose Catalog entry lists this feed; null for a feed Categories own. */
   readonly productSlug: string | null;
   readonly url: string;
   /** Our own name for who publishes it; left out, the feed is named after its host. */
   readonly publisher?: string | null;
-  /** Left out, its Bulletins show no publisher label (ADR-0042). */
+  /** Left out, its Bulletins show no publisher label. */
   readonly publisherKind?: PublisherKind | null;
-  /** Left out, the conservative default: title and link only (ADR-0043). */
+  /** Left out, the conservative default: title and link only. */
   readonly terms?: CatalogFeedTerms | null;
 }
 
-/** A news item keeps the feed's own summary, cut to this; never the article (ADR-0042). */
+/** A news item keeps the feed's own summary, cut to this; never the article. */
 export const MAX_NEWS_SUMMARY_LENGTH = 500;
 
 /** Feeds are small; a bigger response is refused rather than parsed. */
@@ -87,7 +87,7 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
     allowedHosts: [host],
     maxResponseBytes: MAX_FEED_RESPONSE_BYTES,
     attribution: {
-      // Our own words, never the feed's title (ADR-0014).
+      // Our own words, never the feed's title.
       name: feed.publisher ?? `${host} feed`,
       homepage: `https://${host}/`,
       termsUrl: feed.terms?.termsUrl ?? `https://${host}/`,
@@ -129,7 +129,7 @@ export function createProductFeedSource(feed: CatalogFeed): Source {
           feedUrl: url.href,
           title: item.title || item.url || "Untitled post",
           url: item.url,
-          // Terms that allow metadata only keep no summary at all (ADR-0043).
+          // Terms that allow metadata only keep no summary at all.
           summary:
             terms.store === "metadata-only"
               ? ""

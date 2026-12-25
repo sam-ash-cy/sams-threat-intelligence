@@ -6,13 +6,13 @@ import { describeStatedVersions } from "../merge/describe-stated-versions.ts";
 import { OSV_SOURCE_ID } from "../sources/adapters/osv/osv-source.ts";
 
 /**
- * "Fix this first" (ADR-0047): ranked tiers with the reasons shown, no hidden
+ * "Fix this first": ranked tiers with the reasons shown, no hidden
  * score. Changing any rule here bumps `FIX_FIRST_METHOD`, and the SQL that
  * orders the list (`read-fix-first-list.ts`) must change with it.
  */
 export const FIX_FIRST_METHOD = "fix-first-1";
 
-/** EPSS at or above this is "Likely to be exploited": a starting value (ADR-0047). */
+/** EPSS at or above this is "Likely to be exploited": a starting value. */
 export const FIX_FIRST_EPSS_THRESHOLD = 0.1;
 
 export const FIX_FIRST_TIER_LABELS = [
@@ -37,7 +37,7 @@ export interface FixFirstSignals {
   readonly cvssScore: number | null;
   readonly cvssVector: string | null;
   readonly publishedAt: Date | null;
-  /** The versions OSV says fix it: a reason shown, never a tier input (ADR-0047). */
+  /** The versions OSV says fix it: a reason shown, never a tier input. */
   readonly osvFixedVersions?: readonly string[];
 }
 
@@ -45,7 +45,7 @@ export interface FixFirstSignals {
 export const hasNetworkAttackVector = (vector: string | null) =>
   vector !== null && /(^|\/)AV:N(\/|$)/.test(vector);
 
-/** The tier of ADR-0047's table, 1 (Exploited) to 5 (Other). */
+/** The fix-first tier, 1 (Exploited) to 5 (Other). */
 export function fixFirstTier(s: FixFirstSignals): FixFirstTier {
   if (s.exploitedAt !== null) return 1;
   if (s.ssvcExploitation === "active") return 2;
@@ -88,7 +88,7 @@ const osvAffectedSchema = z.looseObject({
 });
 
 /**
- * The `fixed` versions in an Advisory's stored OSV ranges (ADR-0045), in the
+ * The `fixed` versions in an Advisory's stored OSV ranges, in the
  * order published, each once, for the packages in `packages` only (their
  * `matchKey`s): another package's or a distro's fix is not this Product's.
  * Read by `describeStatedVersions`, as the Fixes tab reads them, so GIT
@@ -131,7 +131,7 @@ const SEVERITY_WORDS: Record<Severity, string> = {
 };
 
 /**
- * Why it ranks where it does, in the words of ADR-0047, e.g. "Exploited
+ * Why it ranks where it does, in plain words, e.g. "Exploited
  * (KEV, 2026-11-03)", "EPSS 0.94 (2026-12-19)", "Critical 9.8", "Fixed in
  * 8.3.4 (OSV)". EPSS and CVSS are always named, so a missing one reads "no
  * EPSS score", never zero. A fix is named only when OSV states one: its

@@ -50,8 +50,8 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:unit` / `test:db` | Only unit tests / only `*.db.test.ts`                                                                        |
 | `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`                           |
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                                        |
-| `bun run catalog:load [file]`   | Validate a catalog file and import it into the database (idempotent; `--if-empty` seeds a new database only) |
-| `bun run catalog:load-all`      | Load every file in `catalog/`, in dependency order (`--if-empty` seeds a new database only)                  |
+| `bun run catalog:load [file]`   | Validate a catalog file and import it into the database (idempotent; `--new-only` adds only missing entries) |
+| `bun run catalog:load-all`      | Load every file in `catalog/`, in dependency order (`--new-only` adds only missing entries)                  |
 | `bun run catalog:seed-taxonomy` | Load the navigation taxonomy, `catalog/taxonomy.yaml` (ADR-0040), into the database; safe to repeat          |
 | `bun run catalog:export [file]` | Write the Catalog in the database to a catalog YAML file (default `catalog/export.yaml`)                     |
 | `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first                              |
@@ -240,6 +240,11 @@ packages/
       advisory.ts                     Advisory, Alias (CVE/GHSA ids), Severity, Match, Bulletin
       source.ts                       Source Routes, Source Records, Coverage
       slug.ts                         turns a name into a URL-safe slug
+    src/matching/match-advisory-to-products.ts  matches an Advisory to the Catalog's Products by Identifier, in three tiers
+    src/matching/cpe-prefix-covers.ts  whether a Catalog CPE prefix covers a CPE, version-agnostic
+    src/matching/wordpress-slugs-from-references.ts  WordPress plugin and theme slugs named by a CVE record's reference links
+    src/merge/group-drafts-by-alias.ts  groups Advisory drafts that share an Alias, transitively: each group is one Advisory
+    src/merge/merge-advisory-drafts.ts  merges each group of drafts into one Advisory, the same whatever the order
     src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
     src/merge/describe-stated-versions.ts  one Source's stored versions in words: affected ranges and the versions it says fix them (ADR-0045)
     src/site/page-titles.ts           the site name and the fixed pages' titles, shared by the server's <head> and the browser tab (ADR-0068)
@@ -309,6 +314,7 @@ packages/
       adapters/mitre-attack/mitre-attack-source.ts  MITRE ATT&CK Enterprise's STIX bundle: groups, software, campaigns, techniques and their relations, streamed weekly (ADR-0052)
       adapters/mitre-attack/read-json-array-items.ts  reads the items of one array in a large JSON document (a STIX bundle's `objects`), in flat memory
       adapters/misp-galaxy/misp-galaxy-source.ts  the MISP galaxy's threat-actor and tool clusters, with the ATT&CK IDs they cite, weekly (ADR-0052)
+      adapters/fetch-listed-document.ts    fetches one document a provider lists (CSAF, MSRC); a missing, huge or non-JSON one is a skip, not a failure
       adapters/pick-changed-batch.ts       picks the documents changed since the cursor, oldest first, a batch per Sync
       adapters/csaf/csaf-source.ts         generic CSAF 2.0 adapter over a ROLIE feed; Siemens and CISA ICS providers (ADR-0046)
       adapters/csaf/read-csaf-document.ts  validates a CSAF document; one payload per CVE with its affected products
@@ -342,6 +348,7 @@ packages/
     src/open-db.ts                  connects to PGlite or a Postgres server
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
+    src/split-into-batches.ts       slices long ID and row lists to stay under Postgres's bind-parameter limit
     src/admin/admin-audit-store.ts    the Admin audit log (admin_audit): record a write, add its outcome, read the latest, and when a restore test last passed
     src/admin/match-decisions-store.ts  the review queue's possible Matches, the Admin's decisions on them (match_decisions) and undoing one, and the matcher applying them
     src/admin/admin-session-store.ts  Admin sessions by the hash of their ID: save, use while live (idle and absolute expiry), delete
@@ -351,7 +358,7 @@ packages/
     src/admin/suggestions-store.ts  Visitor Suggestions (suggestions, ADR-0067): save (a tracked Product is linked instead, the queue is capped), read the waiting ones, accept or reject with an audit row (one or many), delete decided ones after 180 days
     src/admin/read-merge-conflicts-and-skips.ts  the review queue's merge conflicts and every Source's skips, read-only
     src/catalog/read-catalog-file.ts      reads a catalog YAML file from disk
-    src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat)
+    src/catalog/load-catalog-into-db.ts   imports a Catalog into the database, Products found by slug or Identifiers (safe to repeat), or only its entries the database lacks
     src/catalog/read-catalog-files-in-load-order.ts  every file in catalog/, each after the files it needs
     src/catalog/load-catalog-domain-files.db.test.ts  every file in catalog/ loads, with no duplicates (ADR-0061)
     src/catalog/read-catalog-from-db.ts   reads the whole Catalog back from the database, and whether it is empty

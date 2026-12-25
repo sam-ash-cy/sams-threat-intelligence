@@ -3,7 +3,7 @@ import type { Database } from "../open-db.ts";
 import { adminSessions } from "../schema.ts";
 
 /**
- * Storage for Admin sessions (ADR-0022). Callers pass the SHA-256 of the
+ * Storage for Admin sessions. Callers pass the SHA-256 of the
  * cookie's session ID, never the ID itself, and the clock.
  */
 

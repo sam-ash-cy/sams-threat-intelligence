@@ -11,15 +11,15 @@ import type { SourceRateLimiter } from "./source-rate-limiter.ts";
 import type { SyncClock } from "./sync-clock.ts";
 
 /**
- * The fetch a Source receives in `sync()` (ADR-0013 `request`). On top of the
+ * The fetch a Source receives in `sync()`. On top of the
  * SSRF guard it adds, for every adapter alike:
  *   - the Source's rate limit, waited for before each request;
  *   - retries with exponential backoff for timeouts, network faults and
  *     502/503/504, and for 429/503 waiting as long as Retry-After asks, up to
  *     a cap (a longer wait fails the Sync rather than stall the worker);
  *   - ETag / Last-Modified for a request marked `conditional`, so an unchanged
- *     Source costs one small 304 (ADR-0008);
- *   - the API key, added as a header the adapter never sees (ADR-0010).
+ *     Source costs one small 304;
+ *   - the API key, added as a header the adapter never sees.
  */
 
 export interface SourceRequestOptions {
@@ -179,7 +179,7 @@ export function createConditionalFetch(options: ConditionalFetchOptions): Condit
     }
     const sensitiveHeaders: string[] = [];
     if (keyHeader !== undefined && options.key !== null) {
-      // The only place a Source key is revealed (ADR-0022).
+      // The only place a Source key is revealed.
       const secret = options.key.reveal();
       headers[keyHeader.header] =
         keyHeader.scheme === undefined ? secret : `${keyHeader.scheme} ${secret}`;

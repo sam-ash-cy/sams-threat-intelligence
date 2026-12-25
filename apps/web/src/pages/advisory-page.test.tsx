@@ -18,7 +18,7 @@ const api = {
 };
 
 describe("Advisory page", () => {
-  test("gathers the Bulletins naming its Aliases, each with its publisher label (ADR-0042)", async () => {
+  test("gathers the Bulletins naming its Aliases, each with its publisher label", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", {
       ...api,
       "/api/bulletins": bulletinListWire([
@@ -167,7 +167,7 @@ describe("Advisory page", () => {
     expect(app.getByText("No Source published version ranges.")).toBeTruthy();
   });
 
-  test("an Admin's zero-day label shows with its proof link (ADR-0047)", async () => {
+  test("an Admin's zero-day label shows with its proof link", async () => {
     const proofUrl = "https://vendor.example.com/psirt/1";
     const app = renderAppAt("/advisories/CVE-2026-00001", {
       ...api,
@@ -181,7 +181,7 @@ describe("Advisory page", () => {
     expect(link.getAttribute("href")).toBe(proofUrl);
   });
 
-  test("sections follow ADR-0070's order", async () => {
+  test("sections come in the Advisory page order", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", {
       ...api,
       "/api/advisories/CVE-2026-00001": advisoryPageWire({

@@ -23,8 +23,8 @@ import { createSyncRunner } from "./create-sync-runner.ts";
 import { readSourcesToRun } from "./read-sources-to-run.ts";
 
 /**
- * The feed and Wordfence Sources through the real runner and database
- * (ADR-0012, ADR-0010): Bulletins stored for the right Product, health and
+ * The feed and Wordfence Sources through the real runner and database:
+ * Bulletins stored for the right Product, health and
  * ETag saved, and Wordfence skipped without a key.
  */
 
@@ -104,7 +104,7 @@ describe("a feed Source", () => {
     expect(source).toMatchObject({ id: wordpressFeed.id, route: "feed" });
   });
 
-  test("a feed Categories own stores Bulletins with no Product, read from the Catalog (ADR-0042)", async () => {
+  test("a feed Categories own stores Bulletins with no Product, read from the Catalog", async () => {
     const CISA_ALERTS = "https://www.cisa.gov/cybersecurity-advisories/alerts.xml";
     await loadCatalog(
       db,

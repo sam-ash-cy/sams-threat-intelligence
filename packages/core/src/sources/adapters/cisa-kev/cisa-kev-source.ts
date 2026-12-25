@@ -3,18 +3,18 @@ import type { Source, SyncCursor } from "../../source.ts";
 import { readResponseShape } from "../read-response-shape.ts";
 
 /**
- * CISA KEV: the Known Exploited Vulnerabilities catalog (ADR-0006, ADR-0018),
+ * CISA KEV: the Known Exploited Vulnerabilities catalog,
  * one JSON file of every CVE CISA knows is exploited. Its records later mark
  * Advisories as Exploited (CONTEXT.md); that is the matcher's job, not this
  * adapter's.
  *
  *   GET https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
  *
- * Each Sync makes one conditional request (ADR-0008): an unchanged catalog
+ * Each Sync makes one conditional request: an unchanged catalog
  * costs a 304 and changes nothing. A changed one is yielded whole, one draft
  * per CVE; storing skips the ones whose payload did not change. No key.
  *
- * Removals (ADR-0025): after the CVE records, one more record lists every CVE
+ * Removals: after the CVE records, one more record lists every CVE
  * in this catalog. A CVE counts as Exploited only while that list holds it,
  * which `cveIdsInLatestKevCatalog` reads. It is one row, stored last, so a Sync
  * that stops part way leaves the previous list whole. A catalog that is empty

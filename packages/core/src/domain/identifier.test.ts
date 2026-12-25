@@ -38,7 +38,7 @@ describe("normaliseName", () => {
     expect(normaliseName(input)).toBe(expected);
   });
 
-  test("never makes a longer name equal a shorter one (ADR-0005)", () => {
+  test("never makes a longer name equal a shorter one", () => {
     expect(normaliseName("Royal Addons for Elementor")).not.toBe(normaliseName("Elementor"));
   });
 });

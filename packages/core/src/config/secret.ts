@@ -2,7 +2,7 @@ const REDACTED = "[redacted]";
 
 /**
  * Wraps a secret (API key, token, database URL) so it cannot leak by accident
- * into logs, error messages or JSON responses (ADR-0022). Call `reveal()` only
+ * into logs, error messages or JSON responses. Call `reveal()` only
  * at the point of use, such as setting a request header.
  */
 export class Secret {

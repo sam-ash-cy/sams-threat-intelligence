@@ -5,8 +5,8 @@ import { categoryFeeds, productFeeds, products } from "../schema.ts";
 
 /**
  * Every RSS or Atom feed in the Catalog: each Product feed with the Product
- * that lists it (ADR-0012), then each feed Categories own, once, with no
- * Product (ADR-0042). Each becomes its own feed Source.
+ * that lists it, then each feed Categories own, once, with no
+ * Product. Each becomes its own feed Source.
  */
 export async function readCatalogFeeds(db: Database): Promise<CatalogFeed[]> {
   const [productRows, categoryRows] = await Promise.all([

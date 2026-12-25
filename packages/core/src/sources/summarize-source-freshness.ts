@@ -1,6 +1,6 @@
 import type { CoverageStatus } from "../domain/source.ts";
 
-/** How fresh the site's data is (ADR-0057). The server decides; the browser only shows it. */
+/** How fresh the site's data is. The server decides; the browser only shows it. */
 export const FRESHNESS_STATES = ["current", "partial", "stale", "unknown"] as const;
 export type Freshness = (typeof FRESHNESS_STATES)[number];
 
@@ -12,7 +12,7 @@ export interface SourceFreshnessInput {
   readonly syncIntervalMinutes: number | null;
 }
 
-/** A Source is overdue, and the newest Sync stale, past twice its interval (ADR-0016). */
+/** A Source is overdue, and the newest Sync stale, past twice its interval. */
 const isOverdue = (source: SourceFreshnessInput, now: Date) =>
   source.lastSuccessAt !== null &&
   source.syncIntervalMinutes !== null &&

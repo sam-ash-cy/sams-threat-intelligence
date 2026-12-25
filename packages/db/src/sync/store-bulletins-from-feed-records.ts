@@ -2,17 +2,18 @@ import { feedBulletinPayloadSchema, feedSourceId, newsLinkKey } from "@sti/core"
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { bulletins, products, sourceRecords } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 import { readCatalogFeeds } from "./read-catalog-feeds.ts";
 
 /**
- * Builds the Bulletins of one feed Source from its stored Source Records
- * (ADR-0012). The records are the raw truth (ADR-0007), so this can be run
+ * Builds the Bulletins of one feed Source from its stored Source Records.
+ * The records are the raw truth, so this can be run
  * again at any time: Bulletins are upserted by (Source, external ID), and the
  * first time a Bulletin was seen is kept.
  *
  * Every record goes to the feed's owner in the Catalog now: the Product that
  * lists it, or none for a feed Categories own, so a moved feed takes its older
- * items along, even after a 304 (ADR-0042). A feed no longer in the Catalog
+ * items along, even after a 304. A feed no longer in the Catalog
  * stores nothing. A payload that is not a Bulletin fails, because only the
  * feed adapter writes these records.
  */
@@ -65,10 +66,10 @@ export async function storeBulletinsFromFeedRecords(
     ];
   });
 
-  for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+  for (const batch of splitIntoBatches(rows, BATCH_SIZE)) {
     await db
       .insert(bulletins)
-      .values(rows.slice(i, i + BATCH_SIZE))
+      .values(batch)
       .onConflictDoUpdate({
         target: [bulletins.sourceId, bulletins.externalId],
         set: {

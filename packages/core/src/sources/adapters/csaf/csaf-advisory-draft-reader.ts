@@ -14,15 +14,15 @@ import { packageFromPurl } from "./package-from-purl.ts";
 
 /**
  * Reads a stored CSAF Source Record (one CVE of one CSAF document, see
- * `readCsafDocument`) into an Advisory draft (ADR-0026, ADR-0046).
+ * `readCsafDocument`) into an Advisory draft.
  *
  * - The CVE is the only Alias: the document's tracking ID names a whole
  *   document of many CVEs, so it would merge them into one Advisory.
  * - Affected products become CPE or package Identifiers from their
  *   `product_identification_helper`; a product with only a name gives none.
- * - CVSS scores are kept; they rank last, after every other Source (ADR-0007).
+ * - CVSS scores are kept; they rank last, after every other Source.
  * - The document's own links are Advisory references; vendor-fix remediation
- *   links are Patch references (ADR-0033). The remediations themselves, with
+ *   links are Patch references. The remediations themselves, with
  *   the names of the affected products they name, are read for the page.
  */
 

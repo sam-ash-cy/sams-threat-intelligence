@@ -3,7 +3,7 @@ import type { FollowKind } from "../following/following-store.ts";
 import { Chip } from "./chip.tsx";
 import { IconButton } from "./icon-button.tsx";
 
-/** Above this many, chips give way to a compact list (ADR-0059). */
+/** Above this many, chips give way to a compact list. */
 const MOST_CHIPS = 20;
 
 /**
@@ -65,14 +65,14 @@ function FollowedEntry({
   onUnfollow: (slug: string) => void;
 }) {
   const label = untracked ? (
-    <span className="min-w-0 wrap-anywhere text-text-secondary text-xs">
+    <span className="min-w-0 wrap-anywhere text-text-secondary text-dense">
       <span className="font-mono">{slug}</span> (no longer tracked)
     </span>
   ) : (
     <Link
       to={kind === "vendors" ? "/vendors/$slug" : "/products/$slug"}
       params={{ slug }}
-      className={`inline-flex min-h-target min-w-0 items-center wrap-anywhere text-xs ${name ? "" : "font-mono"}`}
+      className={`inline-flex min-h-target min-w-0 items-center wrap-anywhere text-dense ${name ? "" : "font-mono"}`}
     >
       {name ?? slug}
     </Link>

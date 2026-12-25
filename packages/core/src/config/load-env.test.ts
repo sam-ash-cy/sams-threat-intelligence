@@ -5,7 +5,7 @@ import { Secret } from "./secret.ts";
 const HASH = "$argon2id$v=19$m=65536,t=2,p=1$c2FsdA$aGFzaA";
 
 describe("loadEnv", () => {
-  test("runs with no keys at all (ADR-0010)", () => {
+  test("runs with no keys at all", () => {
     const env = loadEnv({});
     expect(env.NODE_ENV).toBe("development");
     expect(env.PGLITE_DATA_DIR).toBe("./data/pglite");
@@ -56,7 +56,7 @@ describe("loadEnv", () => {
     expect(env.ADMIN_PASSWORD_HASH?.reveal()).toBe(HASH);
   });
 
-  test("never echoes a value in its errors (ADR-0022)", () => {
+  test("never echoes a value in its errors", () => {
     const leaked = "postgres-password-should-not-appear";
     let message = "";
     try {
@@ -83,7 +83,7 @@ describe("loadEnv", () => {
     expect(() => loadEnv({ ADMIN_COOKIE_SECURE: "no" })).toThrow(EnvError);
   });
 
-  test("keeps indexing off until the launch switch, which needs SITE_URL (ADR-0050)", () => {
+  test("keeps indexing off until the launch switch, which needs SITE_URL", () => {
     expect(loadEnv({}).SITE_INDEXING).toBe(false);
     expect(loadEnv({ SITE_URL: "https://example.org/" }).SITE_URL).toBe("https://example.org");
     const on = loadEnv({ SITE_INDEXING: "on", SITE_URL: "https://example.org" });

@@ -1,5 +1,5 @@
 // `bun run catalog:export [file]`: writes the Catalog in the database to a
-// catalog YAML file, the import and export format (ADR-0017, ADR-0036).
+// catalog YAML file, the import and export format.
 import { loadEnv } from "@sti/core";
 import { formatCatalogYaml } from "../catalog/format-catalog-yaml.ts";
 import { MAX_CATALOG_BYTES } from "../catalog/read-catalog-file.ts";

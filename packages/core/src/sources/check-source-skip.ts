@@ -1,7 +1,7 @@
 import { SOURCE_SKIP_KINDS, type SourceSkip } from "../domain/source.ts";
 
 /**
- * Checks a skip a Source recorded before the runner stores it (ADR-0022): a
+ * Checks a skip a Source recorded before the runner stores it: a
  * known kind, and a key and reason that are short, plain text. Keys are IDs
  * and days, reasons a few words, so anything longer is not what an adapter
  * should send, and is refused rather than truncated.

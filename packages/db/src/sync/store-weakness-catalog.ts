@@ -5,7 +5,7 @@ import { capecEntries, cweEntries } from "../schema.ts";
 import type { StoredRecordCounts } from "./store-source-records.ts";
 
 /**
- * Keeps MITRE's CWE and CAPEC entries (ADR-0044), one row each, written over
+ * Keeps MITRE's CWE and CAPEC entries, one row each, written over
  * when MITRE changes one. Safe to repeat: the same file changes nothing.
  * Entries MITRE drops stay, as an Advisory may still name them.
  */

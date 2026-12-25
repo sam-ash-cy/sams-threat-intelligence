@@ -5,7 +5,7 @@ import net from "node:net";
 import { isLoopback, NetworkBlockedError } from "./block-network.ts";
 
 // The guard is installed by the bunfig.toml preload, as for every test file.
-describe("network guard (ADR-0021)", () => {
+describe("network guard", () => {
   test("fetch to the internet fails before any request is sent", async () => {
     expect(fetch("https://example.com/")).rejects.toBeInstanceOf(NetworkBlockedError);
     expect(fetch(new URL("https://api.osv.dev/v1/query"))).rejects.toThrow(/blocked in tests/);

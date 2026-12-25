@@ -1,12 +1,12 @@
 import type { MatchTier } from "@sti/core";
 import { and, eq, inArray } from "drizzle-orm";
-import { splitIntoBatches } from "../catalog/load-catalog-into-db.ts";
 import type { Database } from "../open-db.ts";
 import { advisoryProducts } from "../schema.ts";
+import { splitIntoBatches } from "../split-into-batches.ts";
 
 /**
  * Makes the stored Matches (`advisory_products`) of the Advisories in scope
- * equal the matcher's result (ADR-0005, ADR-0028): new Matches are added, gone ones removed, and a Match whose tier
+ * equal the matcher's result: new Matches are added, gone ones removed, and a Match whose tier
  * or Identifier changed is updated. Unchanged Matches, and their `matched_at`,
  * are left alone, so running it again writes nothing.
  */

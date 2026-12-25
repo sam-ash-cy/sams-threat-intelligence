@@ -8,14 +8,13 @@ import { isTyping } from "./move-through-rows.ts";
 import { SeverityBadge } from "./severity-badge.tsx";
 
 const groupClass =
-  "px-1 py-1 text-sm [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-xs";
+  "px-1 py-1 text-body [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-dense";
 const itemClass =
   "flex min-h-control cursor-pointer items-center gap-2 rounded-control px-2 data-[selected=true]:bg-hairline";
 
 /**
- * The header search: ⌘K or `/` opens a palette over `/api/search` (ADR-0016,
- * ADR-0048). A pasted CVE ID or any Alias finds its Advisory, a CWE ID its
- * weakness Category; the last item always opens the search page.
+ * The header search: ⌘K or `/` opens a palette over `/api/search`. A pasted CVE ID or any Alias
+ * finds its Advisory, a CWE ID its weakness Category; the last item always opens the search page.
  */
 export function SearchPalette() {
   const [open, setOpen] = useState(false);
@@ -49,19 +48,19 @@ export function SearchPalette() {
   };
   const trimmed = text.trim();
   // Only results for what is typed now: never the last query's while the next loads.
-  const data = q === trimmed && !results.isPlaceholderData ? results.data : undefined;
+  const found = q === trimmed && !results.isPlaceholderData ? results.data : undefined;
 
   // When results arrive, highlight the best hit, so Enter on a pasted CVE ID opens it.
   const [selected, setSelected] = useState("");
   const firstHit =
-    data?.idMatch?.kind === "category"
-      ? `category ${data.idMatch.slug}`
-      : data?.advisories[0]
-        ? `advisory ${data.advisories[0].id}`
-        : data?.products[0]
-          ? `product ${data.products[0].slug}`
-          : data?.categories[0]
-            ? `category ${data.categories[0].slug}`
+    found?.idMatch?.kind === "category"
+      ? `category ${found.idMatch.slug}`
+      : found?.advisories[0]
+        ? `advisory ${found.advisories[0].id}`
+        : found?.products[0]
+          ? `product ${found.products[0].slug}`
+          : found?.categories[0]
+            ? `category ${found.categories[0].slug}`
             : "full search";
   useEffect(() => setSelected(firstHit), [firstHit]);
 
@@ -76,7 +75,7 @@ export function SearchPalette() {
         {/* The visible word is the name, so a voice command "click Search" finds it (WCAG 2.5.3). */}
         <span className="sr-only md:not-sr-only md:flex-1 md:text-left">Search</span>
         <span aria-hidden="true" className="hidden md:inline">
-          <kbd className="font-mono text-xs">⌘K</kbd>
+          <kbd className="font-mono text-dense">⌘K</kbd>
         </span>
       </button>
       <Command.Dialog
@@ -96,11 +95,11 @@ export function SearchPalette() {
           className="w-full border-hairline border-b bg-transparent px-3 py-3 outline-none"
         />
         <Command.List className="max-h-96 overflow-y-auto p-1">
-          {trimmed !== "" && data && (
+          {trimmed !== "" && found && (
             <>
-              {data.advisories.length > 0 && (
+              {found.advisories.length > 0 && (
                 <Command.Group heading="Advisories" className={groupClass}>
-                  {data.advisories.map((a) => (
+                  {found.advisories.map((a) => (
                     <Command.Item
                       key={a.id}
                       value={`advisory ${a.id}`}
@@ -116,9 +115,9 @@ export function SearchPalette() {
                   ))}
                 </Command.Group>
               )}
-              {data.products.length > 0 && (
+              {found.products.length > 0 && (
                 <Command.Group heading="Products" className={groupClass}>
-                  {data.products.map((p) => (
+                  {found.products.map((p) => (
                     <Command.Item
                       key={p.slug}
                       value={`product ${p.slug}`}
@@ -132,9 +131,9 @@ export function SearchPalette() {
                   ))}
                 </Command.Group>
               )}
-              {data.vendors.length > 0 && (
+              {found.vendors.length > 0 && (
                 <Command.Group heading="Vendors" className={groupClass}>
-                  {data.vendors.map((v) => (
+                  {found.vendors.map((v) => (
                     <Command.Item
                       key={v.slug}
                       value={`vendor ${v.slug}`}
@@ -148,9 +147,9 @@ export function SearchPalette() {
                   ))}
                 </Command.Group>
               )}
-              {data.categories.length > 0 && (
+              {found.categories.length > 0 && (
                 <Command.Group heading="Categories" className={groupClass}>
-                  {data.categories.map((c) => (
+                  {found.categories.map((c) => (
                     <Command.Item
                       key={c.slug}
                       value={`category ${c.slug}`}

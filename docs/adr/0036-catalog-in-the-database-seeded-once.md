@@ -1,6 +1,6 @@
 # The database holds the Catalog: YAML is seeded once, imported and exported
 
-Status: Accepted. Refines ADR-0017 (how the Catalog moves into the database) and replaces ADR-0004's "loaded into the database when the server starts". ADR-0035's re-matching after an Identifier change stays.
+Status: Accepted. Partly superseded by ADR-0073: every start now loads the entries the database lacks. Refines ADR-0017 (how the Catalog moves into the database) and replaces ADR-0004's "loaded into the database when the server starts". ADR-0035's re-matching after an Identifier change stays.
 
 ## Decision
 

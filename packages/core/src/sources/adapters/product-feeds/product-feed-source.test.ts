@@ -223,7 +223,7 @@ describe("a Sync of one feed", () => {
   });
 });
 
-describe("a feed Categories own (ADR-0042)", () => {
+describe("a feed Categories own", () => {
   const CISA_ALERTS = "https://www.cisa.gov/cybersecurity-advisories/alerts.xml";
   const terms = {
     termsUrl: "https://www.cisa.gov/notification",
@@ -297,7 +297,7 @@ describe("a feed Categories own (ADR-0042)", () => {
     expect(payload.summary.endsWith("…")).toBe(true);
   });
 
-  test("keeps no summary when its terms allow metadata only (ADR-0043)", async () => {
+  test("keeps no summary when its terms allow metadata only", async () => {
     const source = createProductFeedSource({
       productSlug: null,
       url: CISA_ALERTS,

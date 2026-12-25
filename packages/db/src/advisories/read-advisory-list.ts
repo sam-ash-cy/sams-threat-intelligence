@@ -29,8 +29,8 @@ import { advisoryFilterCondition, isZeroDay } from "./compile-advisory-filter.ts
 /**
  * The latest Advisories matched to the Catalog, newest published first (or,
  * with `sort=exploited`, newest added to CISA KEV first), with the filters
- * and cursor of ADR-0029 and the count over every page. Possible Matches
- * count only when asked for (ADR-0005). The published order walks
+ * and page cursor and the count over every page. Possible Matches
+ * count only when asked for. The published order walks
  * `advisories_published_id_idx`.
  */
 export async function readAdvisoryList(
@@ -40,7 +40,7 @@ export async function readAdvisoryList(
   const tiers: MatchTier[] =
     query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
   // An advisory-filter Category is its filter, over every Advisory, not only
-  // those Matched to the Catalog (ADR-0041); Product or Vendor still narrow it.
+  // those Matched to the Catalog; Product or Vendor still narrow it.
   // An ecosystem alone reads the same way, over every Advisory naming one of its packages.
   const ecosystemFilter: AdvisoryFilter | null =
     query.ecosystem === undefined ? null : { ecosystem: [query.ecosystem] };
@@ -175,7 +175,7 @@ export const advisoryTextMatches = (q: string) =>
 /**
  * An Advisory has a Match at one of `tiers`, for one of `product` or a
  * Product of one of `vendor`, and in `category` when given; all apply to the
- * same Match (ADR-0029, ADR-0060).
+ * same Match.
  */
 export function matchedToCatalog(
   db: Database,
@@ -207,7 +207,7 @@ export function matchedToCatalog(
 
 /**
  * The IDs of the Products named in `product` or made by a Vendor in
- * `vendor`, as a subquery; undefined when neither is given (ADR-0060).
+ * `vendor`, as a subquery; undefined when neither is given.
  */
 export function productIdsChosen(
   db: Database,
@@ -230,7 +230,7 @@ export function productIdsChosen(
     .where(or(...either));
 }
 
-/** The saved filter of an advisory-filter Category, or null for any other Category (ADR-0041). */
+/** The saved filter of an advisory-filter Category, or null for any other Category. */
 export async function readCategoryFilter(
   db: Database,
   slug: string,
@@ -281,7 +281,7 @@ export async function readMatchedProducts(db: Database, advisoryIds: number[], t
 
 /**
  * How many Bulletins name an Alias of each Advisory, one link from several
- * feeds once: those its page lists (ADR-0042).
+ * feeds once: those its page lists.
  */
 async function readBulletinCounts(
   db: Database,
@@ -300,7 +300,7 @@ async function readBulletinCounts(
   return new Map(rows.map((r) => [r.advisoryId, r.n]));
 }
 
-/** Some Source names a version that fixes one of its affected entries (ADR-0045). */
+/** Some Source names a version that fixes one of its affected entries. */
 function statesAFix(affected: unknown): boolean {
   if (!Array.isArray(affected)) return false;
   return affected.some(

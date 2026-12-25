@@ -50,10 +50,10 @@ function FixFirstSection({ product: p }: { product: ProductPageResponse }) {
 }
 
 /**
- * `/products/:slug` in ADR-0059's order: identity, latest version and
- * support (ADR-0045) and Fix this first (ADR-0047) always shown, then tabs
+ * `/products/:slug` in this order: identity, latest version and
+ * support and Fix this first always shown, then tabs
  * for Advisories with their counts, Fixes, Releases and Bulletins, and
- * Coverage (ADR-0034).
+ * Coverage.
  */
 export function ProductPage() {
   const { slug } = route.useParams();
@@ -211,7 +211,7 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
         </p>
       )}
       {coverage.length > 0 && (
-        // Wide table pattern (ADR-0058): scrolls sideways, first column stays.
+        // Wide table pattern: scrolls sideways, first column stays.
         <section
           aria-label="Coverage table"
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard

@@ -14,7 +14,7 @@ type Source = SourceListResponse["items"][number];
 
 const route = getRouteApi("/status");
 
-/** Above this many data sources the list gets a filter (ADR-0059). */
+/** Above this many data sources the list gets a filter. */
 const MOST_UNFILTERED = 20;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -31,7 +31,7 @@ const GROUPS: readonly { title: string; has: (s: Source) => boolean }[] = [
 
 export type Health = "working" | "late" | "failing" | "failing-long" | "needs-key" | "never";
 
-/** Shape, word and colour, so health never rests on colour alone (ADR-0016). */
+/** Shape, word and colour, so health never rests on colour alone. */
 const HEALTH_LOOK: Record<Health, { shape: string; label: string; tone: string }> = {
   working: { shape: "●", label: "Working", tone: "text-text-secondary" },
   late: { shape: "◆", label: "Late", tone: "text-medium" },
@@ -42,7 +42,7 @@ const HEALTH_LOOK: Record<Health, { shape: string; label: string; tone: string }
 };
 
 /**
- * One data source's health, by the rule `/health/sync` alerts on (ADR-0055):
+ * One data source's health, by the rule `/health/sync` alerts on:
  * failing over a day counts most, then failing, then late (behind its interval).
  */
 export function sourceHealth(s: Source, now = Date.now()): Health {
@@ -70,8 +70,8 @@ const plain = (value: string) => PLAIN[value] ?? value.replaceAll("-", " ");
 
 /**
  * `/status`: every data source with its last Sync, health and terms, for
- * anyone checking how fresh the data is or whether they may reuse it
- * (ADR-0014, ADR-0043, ADR-0059). Error text stays on the Admin page.
+ * anyone checking how fresh the data is or whether they may reuse it.
+ * Error text stays on the Admin page.
  */
 export function StatusPage() {
   usePageTitle(FIXED_PAGE_TITLES["/status"]);

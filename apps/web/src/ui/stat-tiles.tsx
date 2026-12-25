@@ -10,8 +10,8 @@ const TILES = [
 
 /**
  * The four stat tiles over the last 7 days, each with the change against the
- * 7 days before and a 12-week sparkline (ADR-0016). If /api/stats fails the
- * tiles stay, marked unavailable, with a retry (ADR-0056, ADR-0058).
+ * 7 days before and a 12-week sparkline. If /api/stats fails the
+ * tiles stay, marked unavailable, with a retry.
  */
 export function StatTiles({ scope }: { scope: FollowScope | undefined }) {
   const stats = useStats(scope);
@@ -54,11 +54,11 @@ function StatTile({
   const before = weeks?.at(-2);
   return (
     <div className="rounded-control border border-hairline bg-surface p-3">
-      <p className="text-sm text-text-secondary">{label}</p>
+      <p className="text-body text-text-secondary">{label}</p>
       <p className="text-display tabular-nums" aria-busy={weeks === undefined && !unavailable}>
         {now ?? "–"}
       </p>
-      <p className="text-sm text-text-secondary tabular-nums">
+      <p className="text-body text-text-secondary tabular-nums">
         {unavailable
           ? "Unavailable"
           : now === undefined || before === undefined

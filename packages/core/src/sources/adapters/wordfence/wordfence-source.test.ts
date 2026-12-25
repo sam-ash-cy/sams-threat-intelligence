@@ -84,7 +84,7 @@ describe("a Sync with a key", () => {
     const [elementor] = run.drafts;
     expect(elementor?.sourceId).toBe("wordfence");
     expect(elementor?.modifiedAt).toEqual(new Date("2026-12-10T02:31:44Z"));
-    // The raw record is stored as sent, copyright notices included (ADR-0007, ADR-0014).
+    // The raw record is stored as sent, copyright notices included.
     expect(elementor?.payload).toEqual((await productionFeed())[ELEMENTOR_ID]);
     expect(run.cursor).toEqual({ feed: "full" });
     // Astra has no `updated`: the published date stands in.

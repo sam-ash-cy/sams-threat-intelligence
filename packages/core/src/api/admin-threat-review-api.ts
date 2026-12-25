@@ -5,8 +5,8 @@ import { advisoryIdSchema, isoDateTime, sourceIdSchema } from "./api-fields.ts";
 import { threatProfileExternalIdSchema, threatProfileLinkSchema } from "./threat-profile-api.ts";
 
 /**
- * The Admin's threat profile work (ADR-0052), under `/api/admin`, behind the
- * session and CSRF token (ADR-0022):
+ * The Admin's threat profile work, under `/api/admin`, behind the
+ * session and CSRF token:
  *
  *   GET  /threat-relations          the Admin's `assessed` relations
  *   POST /threat-relations          { from, to, type, reason } adds or rewords one

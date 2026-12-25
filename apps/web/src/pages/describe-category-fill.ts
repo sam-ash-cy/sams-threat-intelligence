@@ -19,7 +19,7 @@ export const shownProductCount = (c: { productCount: number; totalProductCount: 
   c.productCount || c.totalProductCount;
 
 /**
- * The real count a card shows for its kind (ADR-0059), or how many Categories it
+ * The real count a card shows for its kind, or how many Categories it
  * holds when it has nothing of its own to count; null when there is neither.
  */
 export function describeCategoryCount(
@@ -39,7 +39,7 @@ export function describeCategoryCount(
   return childCount === 1 ? "1 Category" : `${childCount} Categories`;
 }
 
-/** Has nothing of its own to list, only Categories under it, as most sections do (ADR-0040). */
+/** Has nothing of its own to list, only Categories under it, as most sections do. */
 export function isOnlyAGroup(category: CategoryPageResponse): boolean {
   return (
     category.kind !== "feed" &&
@@ -52,14 +52,14 @@ export function isOnlyAGroup(category: CategoryPageResponse): boolean {
   );
 }
 
-/** How a Category page is filled, said plainly (ADR-0039). */
+/** How a Category page is filled, said plainly. */
 export function describeCategoryFill(category: CategoryPageResponse): string {
   if (isOnlyAGroup(category)) return "Grouped into the Categories below.";
   switch (category.kind) {
     case "products":
       return `${plural(category.products.length, "Product")}, with their advisories and news.`;
     case "advisory-filter":
-      // The rule as saved, no more precise than it is (ADR-0041).
+      // The rule as saved, no more precise than it is.
       return category.filterRule === null
         ? "Advisories that pass a saved filter. This Category has no filter yet."
         : `${advisories(category.advisoryCount ?? 0)} from every Source with ${category.filterRule}.`;

@@ -2,10 +2,10 @@ import { z } from "zod";
 
 /**
  * The Source Record a feed Source stores for each feed item, and from which
- * the Bulletin is built (ADR-0012). Every text field is already plain text:
- * feed HTML is stripped before storing (ADR-0022). The Product is the one
+ * the Bulletin is built. Every text field is already plain text:
+ * feed HTML is stripped before storing. The Product is the one
  * whose Catalog entry lists the feed, the single case where a Source names a
- * Product itself (ADR-0013). It is null for a feed Categories own (ADR-0042).
+ * Product itself. It is null for a feed Categories own.
  */
 export const feedBulletinPayloadSchema = z.strictObject({
   productSlug: z.string().min(1).nullable(),

@@ -38,7 +38,7 @@ const twoPages = (overrides: Record<string, FakeRoute> = {}): Record<string, Fak
 const rateLimited403 = (headers: Record<string, string>) =>
   jsonResponse({ message: "API rate limit exceeded for 203.0.113.9." }, { status: 403, headers });
 
-test("is a well-formed Source with the CC BY 4.0 attribution (ADR-0014)", () => {
+test("is a well-formed Source with the CC BY 4.0 attribution", () => {
   expect(() => checkSourceDefinition(githubAdvisoriesSource)).not.toThrow();
   expect(githubAdvisoriesSource.attribution.licence).toBe("CC BY 4.0");
   expect(githubAdvisoriesSource.attribution.notice).toContain(

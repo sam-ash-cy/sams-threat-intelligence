@@ -1,7 +1,7 @@
 import type { PublisherKind, Severity } from "@sti/core";
 import { Badge } from "./badge.tsx";
 
-// A small coloured shape plus the word, so colour is never the only signal (ADR-0016).
+// A small coloured shape plus the word, so colour is never the only signal.
 const LOOK: Record<Severity, { shape: string; label: string; colour: string }> = {
   critical: { shape: "◆", label: "Critical", colour: "text-critical" },
   high: { shape: "▲", label: "High", colour: "text-high" },
@@ -36,7 +36,7 @@ export function SeverityBadge({
 
 /**
  * Where the severity would be, a Bulletin shows this neutral label instead:
- * "Official" or "Vendor" when its feed's publisher is one (ADR-0042).
+ * "Official" or "Vendor" when its feed's publisher is one.
  */
 export function BulletinLabel({ kind = null }: { kind?: PublisherKind | null }) {
   return (

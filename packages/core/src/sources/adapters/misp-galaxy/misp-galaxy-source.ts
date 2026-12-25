@@ -13,10 +13,10 @@ import type { Source } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
 
 /**
- * The MISP galaxy's threat-actor and tool clusters (ADR-0052): MISP's own
+ * The MISP galaxy's threat-actor and tool clusters: MISP's own
  * curated lists, CC0 or BSD-2-Clause. A `dataset` Source, read whole once a
  * week (each file is under 2 MiB). Other clusters are left out: some, such as
- * Malpedia's, are non-commercial (ADR-0043), and the ransomware cluster is
+ * Malpedia's, are non-commercial, and the ransomware cluster is
  * compiled from third-party lists of unclear terms.
  *
  *   GET https://raw.githubusercontent.com/MISP/misp-galaxy/main/clusters/threat-actor.json

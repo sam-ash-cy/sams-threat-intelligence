@@ -5,8 +5,8 @@ import { advisoryIdSchema, isoDateTime, slugSchema } from "./api-fields.ts";
 import { sourceTermsSchema } from "./source-api.ts";
 
 /**
- * The Admin area's review queue, Sources and audit log (ADR-0051, ADR-0063),
- * all under `/api/admin`, behind the session and CSRF token (ADR-0022).
+ * The Admin area's review queue, Sources and audit log,
+ * all under `/api/admin`, behind the session and CSRF token.
  */
 
 /** `GET /api/admin/review/matches`: possible Matches waiting for a decision. */
@@ -65,14 +65,14 @@ export const adminSourceListSchema = z.strictObject({
       lastError: z.string().nullable(),
       failingSince: isoDateTime.nullable(),
       syncing: z.boolean(),
-      /** Its terms and their review status (ADR-0043); null for a Source no longer run. */
+      /** Its terms and their review status; null for a Source no longer run. */
       terms: sourceTermsSchema.nullable(),
     }),
   ),
 });
 export type AdminSourceList = z.output<typeof adminSourceListSchema>;
 
-/** `POST /api/admin/sources/:id/sync` answers at once; the Sync runs on (ADR-0063). */
+/** `POST /api/admin/sources/:id/sync` answers at once; the Sync runs in the background. */
 export const adminSyncStartSchema = z.strictObject({
   result: z.enum(["started", "already-running"]),
 });
@@ -93,7 +93,7 @@ export const adminAuditListSchema = z.strictObject({
 });
 export type AdminAuditList = z.output<typeof adminAuditListSchema>;
 
-/** `GET /api/admin/review/merge-conflicts`: CVE IDs the rebuild refused to merge (ADR-0026). */
+/** `GET /api/admin/review/merge-conflicts`: CVE IDs the rebuild refused to merge. */
 export const adminMergeConflictListSchema = z.strictObject({
   items: z.array(
     z.strictObject({
@@ -108,7 +108,7 @@ export const adminMergeConflictListSchema = z.strictObject({
 });
 export type AdminMergeConflictList = z.output<typeof adminMergeConflictListSchema>;
 
-/** `GET /api/admin/review/source-skips`: days and records Syncs left out (ADR-0024). */
+/** `GET /api/admin/review/source-skips`: days and records Syncs left out. */
 export const adminSourceSkipListSchema = z.strictObject({
   items: z.array(
     z.strictObject({
@@ -123,9 +123,9 @@ export const adminSourceSkipListSchema = z.strictObject({
 });
 export type AdminSourceSkipList = z.output<typeof adminSourceSkipListSchema>;
 
-/** A zero-day label's proof: who said it was exploited before a fix, when, and where (ADR-0047). */
+/** A zero-day label's proof: who said it was exploited before a fix, when, and where. */
 export const zeroDayProofSchema = z.strictObject({
-  // https only: it is shown as a public link (ADR-0022).
+  // https only: it is shown as a public link.
   proofUrl: z.url({ protocol: /^https$/, hostname: z.regexes.domain }).max(2000),
   statedBy: z
     .string()

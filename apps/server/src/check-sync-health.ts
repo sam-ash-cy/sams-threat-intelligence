@@ -2,7 +2,7 @@ import { type SourceFreshnessInput, summarizeSourceFreshness } from "@sti/core";
 import { type Database, readSourceHealth } from "@sti/db";
 import { readSourcesToRun } from "@sti/sync";
 
-/** A Source failing this long is worth an alert (ADR-0055). */
+/** A Source failing this long is worth an alert. */
 const FAILING_TOO_LONG_MS = 24 * 3_600_000;
 
 export interface SyncHealth {
@@ -13,7 +13,7 @@ export interface SyncHealth {
   readonly failingOverADay: string[];
 }
 
-/** The alert rule of ADR-0055, on Sources' health as the runner recorded it. */
+/** The Sync alert rule, on Sources' health as the runner recorded it. */
 export function judgeSyncHealth(
   sources: readonly (SourceFreshnessInput & { id: string; failingSince: Date | null })[],
   now: Date,

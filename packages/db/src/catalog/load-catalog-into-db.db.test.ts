@@ -14,8 +14,13 @@ import { asc, sql } from "drizzle-orm";
 import { schema } from "../index.ts";
 import type { Database } from "../open-db.ts";
 import { createTestDb } from "../test-database.ts";
-import { CatalogConflictError, loadCatalog } from "./load-catalog-into-db.ts";
+import {
+  CatalogConflictError,
+  keepNewCatalogEntries,
+  loadCatalog,
+} from "./load-catalog-into-db.ts";
 import { readCatalogFile } from "./read-catalog-file.ts";
+import { readCatalogFromDb } from "./read-catalog-from-db.ts";
 
 const handle = await createTestDb();
 const db: Database = handle.db;
@@ -55,7 +60,7 @@ async function snapshot() {
 const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
 const TAXONOMY = `${import.meta.dir}/../../../../catalog/taxonomy.yaml`;
 
-describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
+describe("loading the taxonomy over the starter catalog", () => {
   test("seeds the tree inactive, except the paths to the starter's Products, filters and feeds, and loads again unchanged", async () => {
     await loadCatalog(db, await readCatalogFile(STARTER));
     const taxonomy = await readCatalogFile(TAXONOMY);
@@ -84,7 +89,7 @@ describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
         "software-applications",
         "software-intelligence-applications",
         "wordpress-plugins",
-        // Category feeds (ADR-0042) and the sections above them.
+        // Category feeds and the sections above them.
         "cybersecurity-news",
         "cyber-threat-intelligence",
         "threat-intelligence",
@@ -226,7 +231,7 @@ describe("loading an edited catalog", () => {
     expect(rows.feeds.map((f) => f.productId)).toEqual([b?.id as number]);
   });
 
-  test("a Product feed keeps the file's publisher, kind and terms, and follows a change (ADR-0042)", async () => {
+  test("a Product feed keeps the file's publisher, kind and terms, and follows a change", async () => {
     const url = "https://example.org/feed.xml";
     const terms = {
       termsUrl: "https://example.org/terms",
@@ -423,7 +428,7 @@ describe("loading an edited catalog", () => {
   });
 });
 
-describe("loading the Category tree (ADR-0039)", () => {
+describe("loading the Category tree", () => {
   const section = aCategory()
     .named("Section")
     .ofKind("directory")
@@ -472,7 +477,7 @@ describe("loading the Category tree (ADR-0039)", () => {
     expect((await snapshot()).related).toEqual([]);
   });
 
-  test("once there are sections, an active Category needs a parent (ADR-0040)", async () => {
+  test("once there are sections, an active Category needs a parent", async () => {
     await loadCatalog(db, { vendors: [], categories: [section, group, leaf], products });
     const loose = aCategory().named("Loose").build();
     await expect(
@@ -538,7 +543,7 @@ describe("loading the Category tree (ADR-0039)", () => {
     ]);
   });
 
-  test("an empty Category stays inactive; marked active, the load is refused (ADR-0039)", async () => {
+  test("an empty Category stays inactive; marked active, the load is refused", async () => {
     await loadCatalog(db, {
       vendors: [],
       categories: [aCategory().named("Empty").build()],
@@ -655,7 +660,7 @@ describe("loading the Category tree (ADR-0039)", () => {
   });
 });
 
-describe("loading Vendors (ADR-0060)", () => {
+describe("loading Vendors", () => {
   const microsoft = aVendor()
     .named("Microsoft")
     .knownAs(
@@ -748,7 +753,7 @@ describe("loading Vendors (ADR-0060)", () => {
   });
 });
 
-describe("loading Category feeds (ADR-0042)", () => {
+describe("loading Category feeds", () => {
   const CISA = "https://www.cisa.gov/news.xml";
   const NCSC = "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml";
   const feed = (url: string, publisher: string) => ({
@@ -924,5 +929,98 @@ describe("loading Category feeds (ADR-0042)", () => {
       products: [aProduct().named("P").build()],
     });
     expect((await snapshot()).categories.map((c) => c.active)).toEqual([true]);
+  });
+});
+
+describe("keeping only new catalog entries", () => {
+  test("drops entries the database holds by slug or Identifier, so the Admin's edits stay", async () => {
+    const acme = aVendor().named("Acme");
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withVendor(acme)
+        .withCategory(aCategory().named("CMS"))
+        .withProduct(
+          aProduct().named("Old").byVendor("acme").withIdentifier(cpe("cpe:2.3:a:x:old")),
+        )
+        .build(),
+    );
+    // The Admin renames the Category and the Product.
+    await db.update(schema.categories).set({ name: "Edited CMS" });
+    await db.update(schema.products).set({ name: "Edited" });
+
+    const file = aCatalog()
+      .withVendor(acme, aVendor().named("Beta"))
+      .withCategory(aCategory().named("CMS"), aCategory().named("Shops"))
+      .withProduct(
+        aProduct().named("Old").byVendor("acme"),
+        aProduct().named("Renamed").withIdentifier(cpe("cpe:2.3:a:x:old")),
+        aProduct().named("New").byVendor("acme").withIdentifier(keyword("new")),
+      )
+      .build();
+    const { catalog: fresh, productsWithHeldIdentifiers } = await keepNewCatalogEntries(db, file);
+    expect(fresh.vendors.map((v) => v.slug)).toEqual(["beta"]);
+    expect(fresh.categories.map((c) => c.slug)).toEqual(["shops"]);
+    expect(fresh.products.map((p) => p.slug)).toEqual(["new"]);
+    expect(productsWithHeldIdentifiers).toEqual(["renamed"]);
+
+    await loadCatalog(db, fresh);
+    const after = await snapshot();
+    expect(after.categories.map((c) => c.name).sort()).toEqual(["Edited CMS", "Shops"]);
+    expect(after.products.map((p) => p.name).sort()).toEqual(["Edited", "New"]);
+    // Nothing new: the result loads nothing.
+    expect((await keepNewCatalogEntries(db, file)).catalog).toEqual({
+      categories: [],
+      vendors: [],
+      products: [],
+    });
+  });
+
+  test("leaves out the Products and Categories the Admin deleted", async () => {
+    await db.insert(schema.adminAudit).values([
+      { action: "catalog.delete", target: "product:gone" },
+      { action: "catalog.delete", target: "category:old-cms" },
+    ]);
+    try {
+      const file = aCatalog()
+        .withCategory(aCategory().named("Old CMS"), aCategory().named("CMS"))
+        .withProduct(aProduct().named("Gone"), aProduct().named("Kept"))
+        .build();
+      const { catalog } = await keepNewCatalogEntries(db, file);
+      expect(catalog.categories.map((c) => c.slug)).toEqual(["cms"]);
+      expect(catalog.products.map((p) => p.slug)).toEqual(["kept"]);
+    } finally {
+      await db.execute(sql`TRUNCATE admin_audit`);
+    }
+  });
+
+  test("a held Category with no parent takes the file's parents and keeps the Admin's name", async () => {
+    await loadCatalog(
+      db,
+      aCatalog().withCategory(aCategory().named("CMS")).withProduct(aProduct().named("P")).build(),
+    );
+    await db.update(schema.categories).set({ name: "Edited CMS" });
+    const web = aCategory().named("Web").asSection();
+    const file = aCatalog().withCategory(web, aCategory().named("CMS").under("web")).build();
+
+    await loadCatalog(db, (await keepNewCatalogEntries(db, file)).catalog);
+    const tree = await readCatalogFromDb(db);
+    const cms = tree.categories.find((c) => c.slug === "cms");
+    expect(cms?.name).toBe("Edited CMS");
+    expect(cms?.parents.map((p) => p.slug)).toEqual(["web"]);
+  });
+
+  test("once sections exist, a Category the Admin took out of the tree stays out", async () => {
+    const web = aCategory().named("Web").asSection();
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(web, aCategory().named("CMS").under("web"))
+        .withProduct(aProduct().named("P").inCategories("cms"))
+        .build(),
+    );
+    await db.execute(sql`DELETE FROM category_parents`);
+    const file = aCatalog().withCategory(web, aCategory().named("CMS").under("web")).build();
+    expect((await keepNewCatalogEntries(db, file)).catalog.categories).toEqual([]);
   });
 });

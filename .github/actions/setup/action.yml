@@ -1,5 +1,5 @@
 # Shared setup for every job: Bun at the version pinned in package.json, a
-# cached package store, and a frozen-lockfile install (ADR-0019, ADR-0022).
+# cached package store, and a frozen-lockfile install.
 name: Set up Bun and dependencies
 description: Install Bun from package.json and run bun install --frozen-lockfile
 runs:

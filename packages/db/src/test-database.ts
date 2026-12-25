@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { type DbHandle, MIGRATIONS_DIR, openDb } from "./open-db.ts";
 
 /**
- * A throwaway, fully migrated PGlite database for DB tests (ADR-0021).
+ * A throwaway, fully migrated PGlite database for DB tests.
  *
  * Creating a PGlite instance and migrating it costs about 1.5 s, mostly initdb.
  * So the migrated data folder is dumped once into a template file, keyed by a

@@ -57,7 +57,7 @@ describe("createLogger", () => {
     expect(() => broken.error("still fine")).not.toThrow();
   });
 
-  test("never logs secrets, IPs or emails (ADR-0022)", () => {
+  test("never logs secrets, IPs or emails", () => {
     const { logger, lines } = capture();
     logger.info("signed in as ana@example.org", {
       key: new Secret("k-123"),

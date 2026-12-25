@@ -4,7 +4,7 @@ import { ExploitedBadge } from "./exploited-badge.tsx";
 import { RelativeTime } from "./relative-time.tsx";
 import { SeverityBadge } from "./severity-badge.tsx";
 
-/** Product names shown before "and N more" (ADR-0016). */
+/** Product names shown before "and N more". */
 const MAX_PRODUCTS = 2;
 
 type RowAdvisory = AdvisorySummary & {
@@ -17,9 +17,8 @@ type RowAdvisory = AdvisorySummary & {
 /**
  * One Advisory as one line, in the fixed order: severity, ID, title, the
  * Products it affects, Exploited and zero-day, whether a fix is stated, news
- * that names it, then the date. The whole row is one link (ADR-0016,
- * ADR-0042). `date="exploited"` shows the day CISA KEV added it instead of
- * the published time: the Exploited page's order.
+ * that names it, then the date. The whole row is one link. `date="exploited"` shows the day CISA
+ * KEV added it instead of the published time: the Exploited page's order.
  */
 export function AdvisoryRow({
   advisory,

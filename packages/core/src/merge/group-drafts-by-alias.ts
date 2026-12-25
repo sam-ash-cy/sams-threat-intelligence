@@ -2,8 +2,8 @@ import { type Alias, parseAlias } from "../domain/advisory.ts";
 import type { SourcedAdvisoryDraft } from "./advisory-draft.ts";
 
 /**
- * Groups Advisory drafts that share an Alias: each group becomes one Advisory
- * (ADR-0007). Grouping is transitive (A shares an ID with B, B with C) and does
+ * Groups Advisory drafts that share an Alias: each group becomes one Advisory.
+ * Grouping is transitive (A shares an ID with B, B with C) and does
  * not depend on the order of the drafts.
  *
  * If a group would hold two different CVE IDs, it is not merged. It is

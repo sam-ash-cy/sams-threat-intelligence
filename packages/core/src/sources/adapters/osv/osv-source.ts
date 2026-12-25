@@ -4,15 +4,14 @@ import type { SourceRecordDraft } from "../../../domain/source.ts";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { ConditionalFetch } from "../../conditional-fetch.ts";
 import type { Source, SourceSyncInput, SyncCursor } from "../../source.ts";
-import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
+import { invalidResponseError, SourceFetchError } from "../../source-fetch-error.ts";
 import { readZipEntries, ZipFormatError, type ZipLimits } from "../cve-list/read-zip-entries.ts";
 import { isFromBlockedUpstream } from "./osv-upstreams.ts";
 import { readTextLines, TextLineError } from "./read-text-lines.ts";
 
 /**
- * OSV (osv.dev), synced in bulk from its public data export (ADR-0018,
- * ADR-0037), for every ecosystem the Catalog names in a package Identifier.
- * Each ecosystem's folder in the export bucket holds:
+ * OSV (osv.dev), synced in bulk from its public data export, for every ecosystem the Catalog names
+ * in a package Identifier. Each ecosystem's folder in the export bucket holds:
  *
  *   - `modified_id.csv`: `<modified>,<id>` for every record, newest first.
  *   - `all.zip`: every record, one `<id>.json` per entry.
@@ -27,11 +26,11 @@ import { readTextLines, TextLineError } from "./read-text-lines.ts";
  *      per Sync; a longer backlog carries on next Sync.
  *
  * Every record in the ecosystem is kept, whichever Product it affects; the
- * matcher links records to Products later by Identifier (ADR-0005, ADR-0013).
+ * matcher links records to Products later by Identifier.
  * The cursor is `{ ecosystems: { <name>: <modified time to read from> } }`,
  * at the CSV's nanosecond precision and never after the Sync's `now`.
  *
- * Bad data is skipped and recorded, never fatal (ADR-0024): a row or record
+ * Bad data is skipped and recorded, never fatal: a row or record
  * that is not usable is a `skipped-record`, a zip that is too large or
  * unreadable a `gap` keyed by the ecosystem. An ecosystem that fails to
  * download keeps its cursor and is tried again next Sync; the Sync fails only
@@ -140,10 +139,6 @@ export function osvRecordUrl(ecosystem: string, id: string): string {
   return osvExportUrl(ecosystem, `${id}.json`);
 }
 
-function invalidResponse(url: string, problem: string): SourceFetchError {
-  return new SourceFetchError("invalid-response", `${describeUrlForErrors(url)} ${problem}`);
-}
-
 /**
  * The export folders to read: one per ecosystem named in a package
  * Identifier, suffix dropped. Ecosystems OSV does not know go to `unsupported`.
@@ -221,7 +216,8 @@ async function changedRows(
       rows.push({ id, modified });
     }
   } catch (error) {
-    if (error instanceof TextLineError) throw invalidResponse(url, error.message.toLowerCase());
+    if (error instanceof TextLineError)
+      throw invalidResponseError(url, error.message.toLowerCase());
     throw error;
   } finally {
     await response.discardBody();
@@ -251,7 +247,7 @@ function draftFromRecord(value: unknown, expectedId: string): SourceRecordDraft 
   const parsed = vulnerabilitySchema.safeParse(value);
   // Its ID must be the one asked for, so one record cannot overwrite another.
   if (!parsed.success || parsed.data.id !== expectedId) return "unreadable";
-  // Not stored while the site may be commercial (ADR-0043).
+  // Not stored while the site may be commercial.
   if (isFromBlockedUpstream(parsed.data.id)) return "non-commercial-upstream";
   const draft: SourceRecordDraft = {
     sourceId: OSV_SOURCE_ID,
@@ -359,7 +355,7 @@ async function* recordsInZip(
   let zip: Uint8Array;
   try {
     const response = await request.fetch(url);
-    if (response.bytes === undefined) throw invalidResponse(url, "gave no binary body");
+    if (response.bytes === undefined) throw invalidResponseError(url, "gave no binary body");
     zip = response.bytes();
   } catch (error) {
     if (!(error instanceof SourceFetchError && error.failure === "too-large")) throw error;

@@ -1,6 +1,6 @@
 /**
- * WordPress plugin and theme slugs named by reference links in CVE records
- * (ADR-0005): `plugins.trac.wordpress.org/browser/<slug>/...` or
+ * WordPress plugin and theme slugs named by reference links in CVE records:
+ * `plugins.trac.wordpress.org/browser/<slug>/...` or
  * `wordpress.org/plugins/<slug>/` (and the same for themes). The host must be
  * exactly one of these, so `wordpress.org.example.com` or a path that merely
  * contains "wordpress.org" never count.

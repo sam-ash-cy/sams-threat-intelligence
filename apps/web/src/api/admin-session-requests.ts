@@ -6,7 +6,7 @@ import {
 import { ApiRequestError } from "./read-api.ts";
 
 /**
- * Calls to `/api/admin/*` (ADR-0051). The session cookie is httpOnly, so the
+ * Calls to `/api/admin/*`. The session cookie is httpOnly, so the
  * page never sees it; the CSRF token goes in a header on every write.
  */
 

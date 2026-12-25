@@ -77,11 +77,11 @@ import { apiErrorResponse, InvalidRequestError } from "./api-error-response.ts";
 import { limitRequestsPerIp, type RateLimitSettings } from "./limit-requests-per-ip.ts";
 import { shareRecentResults } from "./share-recent-results.ts";
 
-/** The Breaking strip shows official and vendor items this recent (ADR-0042). */
+/** The Breaking strip shows official and vendor items this recent. */
 const BREAKING_HOURS = 24;
 
 /**
- * The public, read-only API the website calls (ADR-0029). Every query and
+ * The public, read-only API the website calls. Every query and
  * path value is checked against the contract in `@sti/core` before it
  * reaches a query, and every response is encoded through its schema, so
  * only the fields the contract lists leave the server.
@@ -90,12 +90,12 @@ export function createApiRoutes(
   db: Database,
   readers: readonly AdvisoryDraftReader[],
   rateLimit: RateLimitSettings,
-  /** The schedule's default minutes between Syncs; 0 when it is off (ADR-0008). */
+  /** The schedule's default minutes between Syncs; 0 when it is off. */
   syncIntervalMinutes: number,
 ) {
   const api = new Hono();
 
-  // Data changes only at a Sync, so a CDN may serve successes for a minute (ADR-0015).
+  // Data changes only at a Sync, so a CDN may serve successes for a minute.
   api.use(async (c, next) => {
     await next();
     c.header(
@@ -163,7 +163,7 @@ export function createApiRoutes(
         publisherKind: sources.get(id)?.publisherKind ?? null,
       }),
       // Every feed's item shows only the excerpt its feed's terms allow, Product feeds'
-      // too; a feed whose terms are not written gets title and link only (ADR-0042, ADR-0043).
+      // too; a feed whose terms are not written gets title and link only.
       shown: (items: BulletinSummary[]) =>
         items.map((b) => ({
           ...b,
@@ -387,7 +387,7 @@ const fieldsOf = (error: z.ZodError) => [
 ];
 
 /**
- * The Sources that cover a Product, each with its Sync health (ADR-0034). Only
+ * The Sources that cover a Product, each with its Sync health. Only
  * that Product's own feeds, not every feed in the Catalog. The Catalog loader
  * already refused any feed URL that would throw here.
  */
@@ -437,7 +437,7 @@ function summarizeVendorCoverage(
   return { uncoveredProducts, sources: [...sources.values()] };
 }
 
-/** Each Source's attribution, from our own Source definitions (ADR-0014), feeds included. */
+/** Each Source's attribution, from our own Source definitions, feeds included. */
 async function readAttributions(db: Database) {
   const byId = new Map<string, SourceAttribution>(
     (await readSourcesToRun(db)).map((s) => [s.id, s.attribution]),

@@ -1,7 +1,7 @@
 /**
  * Why a Source request failed. The message names the host and path only, never
  * the query string, headers or body, so it is safe to store as a Source's last
- * error and to log (ADR-0022).
+ * error and to log.
  */
 export type SourceFetchFailure =
   | "blocked-url" // failed the static check: not https, IP literal, internal name...
@@ -51,4 +51,9 @@ export function describeUrlForErrors(url: URL | string): string {
   } catch {
     return "an invalid URL";
   }
+}
+
+/** An "invalid-response" error that names the URL and what was wrong with its body. */
+export function invalidResponseError(url: string, problem: string): SourceFetchError {
+  return new SourceFetchError("invalid-response", `${describeUrlForErrors(url)} ${problem}`);
 }

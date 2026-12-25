@@ -11,7 +11,7 @@ import "./styles.css";
 applyRememberedTheme();
 reportUncaughtClientErrors();
 
-// Data changes only at each Sync (ADR-0008), so a minute's cache is plenty.
+// Data changes only at each Sync, so a minute's cache is plenty.
 const queryClient = new QueryClient({
   // "always": offline, a request fails into the error state instead of pausing on a skeleton.
   defaultOptions: {
