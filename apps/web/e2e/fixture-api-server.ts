@@ -214,6 +214,7 @@ function answer(url: URL): unknown {
       { slug: "cms", name: "CMS and web apps", productCount: 3, featured: true },
     ]);
   }
+  if (path === "/api/bulletins/publishers") return { items: ["vendor"] };
   if (path === "/api/bulletins") return bulletinListWire(q.has("breaking") ? [] : bulletins);
   if (path === "/api/advisories") {
     let items = advisories;

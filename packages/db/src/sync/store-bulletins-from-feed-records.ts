@@ -1,4 +1,4 @@
-import { feedBulletinPayloadSchema, feedSourceId, newsLinkKey } from "@sti/core";
+import { feedBulletinPayloadSchema, feedSourceId, newsLinkKey, titleWithPostId } from "@sti/core";
 import { eq, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { bulletins, products, sourceRecords } from "../schema.ts";
@@ -56,7 +56,7 @@ export async function storeBulletinsFromFeedRecords(
         productId,
         sourceId,
         externalId,
-        title: payload.title,
+        title: titleWithPostId(payload.title, payload.url),
         url: payload.url,
         summary: payload.summary,
         publishedAt: payload.publishedAt === null ? null : new Date(payload.publishedAt),

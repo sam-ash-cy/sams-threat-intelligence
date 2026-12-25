@@ -105,6 +105,13 @@ records that led to them.
   same responsive and WCAG 2.2 AA rules, down to 375 px.
 - Long lists are paged by number, about 25 rows a page, with the page in the URL.
   Long text and short lists fold behind Read more or Show all.
+- Only a new page scrolls to the top: a filter, sort, tab or option keeps the
+  reader's place. Reset filters clears every filter and the sort, not the search.
+- Filters offer only choices that can show something. Source and News publisher
+  take several values (any of them matches); Category stays one choice and covers
+  the Categories under it. A Category with only one Product opens that Product.
+- Feed posts with the same generic title get the advisory ID from their link in
+  front, so they read apart.
 - One search across everything, in Postgres; an exact ID opens its record.
 - Search engines get a server-rendered `<head>` and a sitemap; the body stays a
   browser app.

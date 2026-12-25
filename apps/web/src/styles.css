@@ -176,6 +176,18 @@ p {
   text-wrap: pretty;
 }
 
+/* Everything that can be pressed shows the hand cursor (Tailwind's reset gives buttons the arrow). */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input:is([type="checkbox"], [type="radio"]):not(:disabled),
+  label:has(input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
 /* A visible 2 px focus ring in the accent colour. */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--accent);

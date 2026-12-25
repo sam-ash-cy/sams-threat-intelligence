@@ -1,4 +1,11 @@
-import { ADVISORY_SORTS, SEVERITIES, type Severity, slugSchema, sourceIdSchema } from "@sti/core";
+import {
+  ADVISORY_SORTS,
+  MAX_SOURCES_PER_FILTER,
+  SEVERITIES,
+  type Severity,
+  slugSchema,
+  sourceIdSchema,
+} from "@sti/core";
 import { z } from "zod";
 
 /**
@@ -23,7 +30,18 @@ export const advisoryFiltersSchema = z.object({
     .catch(undefined),
   category: slugSchema.optional().catch(undefined),
   product: slugSchema.optional().catch(undefined),
-  source: sourceIdSchema.optional().catch(undefined),
+  /** Comma list of Source IDs, at most MAX_SOURCES_PER_FILTER. */
+  source: z
+    .string()
+    .refine((text) => {
+      const ids = text.split(",");
+      return (
+        ids.length <= MAX_SOURCES_PER_FILTER &&
+        ids.every((id) => sourceIdSchema.safeParse(id).success)
+      );
+    })
+    .optional()
+    .catch(undefined),
   q: z.string().trim().min(1).max(200).optional().catch(undefined),
   possible: z.boolean().optional().catch(undefined),
   /** Added to CISA KEV in this window: the Exploited page and the home sentence. */
@@ -41,6 +59,15 @@ export function selectedSeverities(filters: AdvisoryFilters): Severity[] {
   return SEVERITIES.filter((s) => parts.includes(s));
 }
 
+export const selectedSources = (filters: AdvisoryFilters): string[] =>
+  filters.source?.split(",") ?? [];
+
+/** The comma list with `item` added or taken out; undefined when nothing is left. */
+export function toggleInList(list: readonly string[], item: string): string | undefined {
+  const next = list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+  return next.length > 0 ? next.join(",") : undefined;
+}
+
 export const SEVERITY_LABELS: Record<Severity, string> = {
   critical: "Critical",
   high: "High",
@@ -49,18 +76,9 @@ export const SEVERITY_LABELS: Record<Severity, string> = {
   unscored: "Unscored",
 };
 
-/** Without the filter controls' choices; a search (`q`) and a picked Product stay. */
+/** Every filter, picked Product and sort off; only a search (`q`) stays, as it has its own Clear. */
 export function clearFilters(filters: AdvisoryFilters): AdvisoryFilters {
-  return {
-    ...filters,
-    severity: undefined,
-    exploited: undefined,
-    published: undefined,
-    added: undefined,
-    category: undefined,
-    source: undefined,
-    possible: undefined,
-  };
+  return { q: filters.q };
 }
 
 /** The sort's words, beside the result count. */
@@ -122,7 +140,14 @@ export function describeActiveFilters(
   if (filters.category) {
     add("category", `Category: ${nameOf.category(filters.category) ?? filters.category}`);
   }
-  if (filters.source) add("source", `Source: ${nameOf.source(filters.source) ?? filters.source}`);
+  const sources = selectedSources(filters);
+  for (const id of sources) {
+    active.push({
+      key: "source",
+      label: `Source: ${nameOf.source(id) ?? id}`,
+      without: { ...filters, source: toggleInList(sources, id) },
+    });
+  }
   if (filters.possible) add("possible", "Possible matches included");
   return active;
 }

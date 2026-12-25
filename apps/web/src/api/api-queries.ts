@@ -8,6 +8,7 @@ import {
   ecosystemListResponseSchema,
   ecosystemPackagesResponseSchema,
   fixFirstResponseSchema,
+  newsPublishersResponseSchema,
   productFixesResponseSchema,
   productListResponseSchema,
   productPageResponseSchema,
@@ -32,6 +33,13 @@ export const useCategories = () =>
   useQuery({
     queryKey: ["categories"],
     queryFn: () => readApi("/api/categories", categoryListResponseSchema),
+  });
+
+/** The kinds of publisher that have posted news, for News's "Posted by" filter. */
+export const useNewsPublishers = () =>
+  useQuery({
+    queryKey: ["news-publishers"],
+    queryFn: () => readApi("/api/bulletins/publishers", newsPublishersResponseSchema),
   });
 
 export const useCategory = (slug: string) =>

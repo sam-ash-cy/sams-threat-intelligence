@@ -1,5 +1,5 @@
 import type { CategoryPageResponse } from "@sti/core";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi, Link, Navigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAdvisoryList, useCategory } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
@@ -21,6 +21,7 @@ import {
   CATEGORY_KIND_LABELS,
   describeCategoryFill,
   isOnlyAGroup,
+  soleProductOf,
 } from "./describe-category-fill.ts";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -48,7 +49,15 @@ export function CategoryPage() {
       loading={<SkeletonPage />}
       notFound={<NotFoundPage what="Category" />}
     >
-      {(c) => <CategoryDetails category={c} />}
+      {(c) => {
+        const sole = soleProductOf(c);
+        // Replace, so Back skips a page that would only bounce the reader on again.
+        return sole ? (
+          <Navigate to="/products/$slug" params={{ slug: sole }} replace />
+        ) : (
+          <CategoryDetails category={c} />
+        );
+      }}
     </QueryState>
   );
 }

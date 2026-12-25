@@ -1,17 +1,19 @@
 import { FIXED_PAGE_TITLES, PUBLISHER_KINDS, type PublisherKind } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { MAX_PRODUCTS_PER_REQUEST, scopeParams } from "../api/api-queries.ts";
+import { MAX_PRODUCTS_PER_REQUEST, scopeParams, useNewsPublishers } from "../api/api-queries.ts";
 import {
   PUBLISHED_WINDOWS,
   type PublishedWindow,
   publishedSince,
+  toggleInList,
   windowLabel,
 } from "../filters/advisory-filters.ts";
 import { useFollowed } from "../following/following-store.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
+import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
-import { SegmentedControl } from "../ui/filter-panel.tsx";
+import { Checkbox, SegmentedControl } from "../ui/filter-panel.tsx";
 import { HeroArt } from "../ui/icons.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
@@ -40,9 +42,6 @@ const WINDOW_OPTIONS = [
   })),
 ];
 
-const toggle =
-  "flex min-h-target w-full items-center rounded-control px-3 text-left font-medium text-text-secondary hover:bg-page hover:text-text aria-pressed:bg-accent/10 aria-pressed:text-text";
-
 /**
  * `/news`: every Bulletin, newest first, from official, vendor and other feeds,
  * with words, who posted it, when and Everything or Following as filters in the URL;
@@ -52,6 +51,8 @@ export function NewsPage() {
   usePageTitle(FIXED_PAGE_TITLES["/news"]);
   const { q = "", publisher, published, scope } = route.useSearch();
   const navigate = route.useNavigate();
+  const publishers = useNewsPublishers().data?.items ?? [];
+  const picked = publisher ? publisher.split(",") : [];
   const followed = useFollowed();
   const [typed, setTyped] = useState(q);
   // Only a URL change from elsewhere (Back, "Clear the filters") resets the box:
@@ -78,6 +79,7 @@ export function NewsPage() {
   if (q.trim()) params.set("q", q.trim());
   if (publisher) params.set("publisher", publisher);
   const filtered = q.trim() !== "" || publisher !== undefined || following;
+  const anyFilter = filtered || published !== undefined;
   return (
     <>
       <PageHero
@@ -129,24 +131,36 @@ export function NewsPage() {
               }
             />
           </fieldset>
-          <fieldset className="space-y-1">
-            <legend className="mb-1 font-semibold">Posted by</legend>
-            {PUBLISHER_KINDS.map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                aria-pressed={publisher === kind}
-                className={toggle}
-                onClick={() =>
-                  navigate({
-                    search: (s) => ({ ...s, publisher: publisher === kind ? undefined : kind }),
-                  })
-                }
-              >
-                {PUBLISHER_LABELS[kind]}
-              </button>
-            ))}
-          </fieldset>
+          {/* Only kinds that have posted, so no choice shows an empty list. */}
+          {publishers.length > 0 && (
+            <fieldset className="space-y-1">
+              <legend className="mb-1 font-semibold">Posted by</legend>
+              {PUBLISHER_KINDS.filter((k) => publishers.includes(k) || picked.includes(k)).map(
+                (kind) => (
+                  <Checkbox
+                    key={kind}
+                    checked={picked.includes(kind)}
+                    onChange={() =>
+                      navigate({
+                        // From the URL as it is now, so two quick clicks both count.
+                        search: (s) => ({
+                          ...s,
+                          publisher: toggleInList(s.publisher?.split(",") ?? [], kind),
+                        }),
+                      })
+                    }
+                  >
+                    {PUBLISHER_LABELS[kind]}
+                  </Checkbox>
+                ),
+              )}
+            </fieldset>
+          )}
+          {anyFilter && (
+            <Button className="w-full" onClick={() => navigate({ search: {} })}>
+              Reset filters
+            </Button>
+          )}
         </Card>
         <div className="min-w-0 space-y-3">
           {published && (

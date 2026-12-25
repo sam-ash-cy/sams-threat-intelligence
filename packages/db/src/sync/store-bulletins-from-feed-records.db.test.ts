@@ -117,3 +117,16 @@ test("a feed moved to a Category takes its items along without a new fetch", asy
   expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 1, skipped: 0 });
   expect(await bulletinRows()).toMatchObject([{ externalId: "old", productId: null }]);
 });
+
+test("posts a feed gives one generic title stay apart by their advisory ID", async () => {
+  const title = "Heap-based buffer overflow";
+  await storeRecords([
+    ["x", payload({ title, url: "https://fortiguard.fortinet.com/psirt/FG-IR-26-204" })],
+    ["y", payload({ title, url: "https://fortiguard.fortinet.com/psirt/FG-IR-26-211" })],
+  ]);
+  await storeBulletinsFromFeedRecords(db, SOURCE);
+  expect((await bulletinRows()).map((r) => r.title)).toEqual([
+    "FG-IR-26-204: Heap-based buffer overflow",
+    "FG-IR-26-211: Heap-based buffer overflow",
+  ]);
+});

@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { advisoryListQuerySchema } from "@sti/core";
-import { advisoryFiltersSchema, advisoryListParams } from "./advisory-filters.ts";
+import {
+  advisoryFiltersSchema,
+  advisoryListParams,
+  clearFilters,
+  describeActiveFilters,
+  selectedSources,
+  toggleInList,
+} from "./advisory-filters.ts";
 
 const now = Date.parse("2026-12-19T12:00:30Z");
 
@@ -57,5 +64,44 @@ describe("advisoryListParams", () => {
         sort: "oldest",
       }),
     ).toEqual({});
+  });
+});
+
+describe("several values per filter", () => {
+  test("Reset clears every filter and the sort, keeping only the search", () => {
+    const filters = advisoryFiltersSchema.parse({
+      severity: "critical,high",
+      exploited: true,
+      published: "7d",
+      category: "cms",
+      source: "nvd,github-advisories",
+      sort: "score",
+      possible: true,
+      q: "sql",
+    });
+    expect(clearFilters(filters)).toEqual({ q: "sql" });
+  });
+
+  test("sources toggle in and out of a comma list, and each has its own pill", () => {
+    expect(toggleInList([], "nvd")).toBe("nvd");
+    expect(toggleInList(["nvd"], "osv")).toBe("nvd,osv");
+    expect(toggleInList(["nvd", "osv"], "nvd")).toBe("osv");
+    expect(toggleInList(["nvd"], "nvd")).toBeUndefined();
+    const filters = advisoryFiltersSchema.parse({ source: "nvd,osv" });
+    expect(selectedSources(filters)).toEqual(["nvd", "osv"]);
+    const pills = describeActiveFilters(filters, {
+      category: () => undefined,
+      source: (id) => id.toUpperCase(),
+    });
+    expect(pills.map((p) => [p.label, p.without.source])).toEqual([
+      ["Source: NVD", "osv"],
+      ["Source: OSV", "nvd"],
+    ]);
+  });
+
+  test("a source list that is too long or holds a bad ID is dropped", () => {
+    const nine = Array.from({ length: 9 }, (_, i) => `s${i}`).join(",");
+    expect(advisoryFiltersSchema.parse({ source: nine }).source).toBeUndefined();
+    expect(advisoryFiltersSchema.parse({ source: "nvd,<b>" }).source).toBeUndefined();
   });
 });

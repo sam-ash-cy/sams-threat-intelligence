@@ -37,6 +37,19 @@ const api = {
 };
 
 describe("Categories", () => {
+  test("a Category with only one Product goes straight to it, replacing the history entry", async () => {
+    const app = renderAppAt("/categories/languages", {
+      ...api,
+      "/api/categories/languages": categoryWire({
+        slug: "languages",
+        name: "Languages",
+        products: [{ slug: "php", name: "PHP" }],
+      }),
+    });
+    await waitFor(() => expect(app.router.state.location.pathname).toBe("/products/php"));
+    expect(app.router.history.length).toBe(1);
+  });
+
   test("Fix this first ranks the Category's Products, or the one chip pressed", async () => {
     const app = renderAppAt("/categories/cms?tab=fix-first", api);
     expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
