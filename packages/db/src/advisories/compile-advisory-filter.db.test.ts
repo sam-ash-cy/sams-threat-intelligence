@@ -195,4 +195,19 @@ describe("the list's severity counts", () => {
     expect(list.total).toBe(7);
     expect(list.bySeverity.high).toBe(7);
   });
+
+  test("are a real Promise, so a shared result is not read again each time it is awaited", async () => {
+    let count: Promise<unknown> | undefined;
+    await readAdvisoryList(
+      db,
+      { limit: 1 },
+      {
+        shareCounts: (read) => {
+          count = read();
+          return read();
+        },
+      },
+    );
+    expect(count).toBeInstanceOf(Promise);
+  });
 });

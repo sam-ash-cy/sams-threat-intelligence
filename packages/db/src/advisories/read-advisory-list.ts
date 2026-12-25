@@ -184,7 +184,9 @@ export async function readAdvisoryList(
             .select({ severity: advisories.severity, n: sql<number>`count(*)::int` })
             .from(advisories)
             .where(unlessSeverity)
-            .groupBy(advisories.severity),
+            .groupBy(advisories.severity)
+            // A real Promise: Drizzle's query runs again each time its `then` is called.
+            .execute(),
         )
       : [],
   ]);
