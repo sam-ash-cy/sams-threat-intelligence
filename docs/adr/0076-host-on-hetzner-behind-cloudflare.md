@@ -10,11 +10,11 @@ ADR-0055 and `docs/launch-checklist.md` left the host, its TLS and its proxy or 
 
 - **Server:** one Hetzner Cloud CX22 (2 vCPU, 4 GB RAM, 40 GB disk) in Germany or Finland, running Ubuntu LTS, Docker and the existing `compose.yaml` unchanged. Postgres stays in its compose container. It listens only on loopback and the server has no other users, so its `sti:sti` login stays (launch checklist, section 2).
 - **Domain:** registered with Cloudflare Registrar, which sells at cost and hides the owner's details in WHOIS for free.
-- **DNS, TLS and CDN:** Cloudflare's free plan, with "Always Use HTTPS" on and the SSL mode Full (strict).
+- **DNS, TLS and CDN:** Cloudflare's free plan, with "Always Use HTTPS" on, HSTS on and the SSL mode Full (strict).
 - **Getting traffic in:** a Cloudflare Tunnel. `cloudflared` runs on the server as a systemd service and forwards the site's hostname to `http://127.0.0.1:3000`. The server opens no web ports; its firewall allows only SSH.
 - **Visitor IP:** `TRUSTED_PROXY_IP_HEADER=CF-Connecting-IP`. The Tunnel is the only way in, so the header can be trusted (ADR-0029).
 - **Admin:** a Cloudflare Access application (Zero Trust free plan) in front of `/admin` and `/api/admin`, as a second lock on top of the Admin password.
-- **Off-host backups:** a Cloudflare R2 bucket, written by `rclone copy`, with a lifecycle rule that deletes dumps after 30 days (ADR-0055).
+- **Off-host backups:** a Cloudflare R2 bucket in the EU jurisdiction, written by `rclone copy`, with a lifecycle rule that deletes dumps after 30 days (ADR-0055).
 - **Uptime monitor:** a free external monitor (UptimeRobot or Better Stack) on `/health/sync` and `/health` every 5 minutes, alerting the Admin by email.
 - **SSH:** keys only, with password login off and root login off or key-only. Optionally reached only over Tailscale, so port 22 is closed too.
 

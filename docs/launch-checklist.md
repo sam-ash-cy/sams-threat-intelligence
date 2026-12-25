@@ -24,9 +24,12 @@ before buying.
       Domain Registration). WHOIS privacy is on by default; leave it on.
 - [ ] **Server**: create a Hetzner Cloud CX22 (2 vCPU, 4 GB RAM, 40 GB disk)
       in Germany or Finland, Ubuntu LTS, with your SSH key added at creation.
-- [ ] **Lock SSH down**: in `/etc/ssh/sshd_config` set
-      `PasswordAuthentication no` and `PermitRootLogin prohibit-password` (or
-      make a sudo user and set `no`), then `systemctl restart ssh`.
+- [ ] **Lock SSH down**: put `PasswordAuthentication no` and
+      `PermitRootLogin prohibit-password` (or make a sudo user and set `no`)
+      in `/etc/ssh/sshd_config.d/00-hardening.conf`. Ubuntu reads that folder
+      first and the first value wins, so a cloud-init file there cannot turn
+      passwords back on. Run `systemctl restart ssh`, then check with
+      `sshd -T | grep -E 'passwordauthentication|permitrootlogin'`.
       Optionally install Tailscale and allow SSH only over it.
 - [ ] **Firewall**: a Hetzner Cloud Firewall on the server allowing inbound
       TCP 22 only (none at all if SSH goes over Tailscale). No ports 80 or 443:
@@ -48,15 +51,19 @@ before buying.
       `.env.site` (section 2). The Tunnel is the only way in, so the header is
       safe to trust.
 - [ ] **Cloudflare settings** for the domain: SSL/TLS mode Full (strict),
-      "Always Use HTTPS" on, minimum TLS 1.2. Add no "Cache Everything" rule:
+      "Always Use HTTPS" on, minimum TLS 1.2, and HSTS on (SSL/TLS, Edge
+      Certificates: max-age 6 months or more, include subdomains). Add no "Cache Everything" rule:
       `/api` and `/admin` answers must not be cached.
 - [ ] **Access on the Admin**: in Zero Trust, Access, Applications, add a
       self-hosted application for `<domain>/admin` and `<domain>/api/admin`,
       with a policy allowing only your email. The Admin password still applies
       behind it.
 - [ ] **R2 bucket for backups**: create a bucket (for example
-      `sti-backups`), add a lifecycle rule deleting objects after 30 days, and
-      make an R2 API token limited to that bucket for `rclone` (section 4).
+      `sti-backups`) in the EU jurisdiction, add a lifecycle rule deleting
+      objects after 30 days, and make an R2 API token limited to that bucket.
+      Set up the `rclone` remote (section 4) with `provider = Cloudflare`, the
+      bucket's EU endpoint and `no_check_bucket = true`: a token limited to one
+      bucket may not check or create buckets, so rclone fails without it.
 - [ ] **Uptime monitor**: a free UptimeRobot or Better Stack monitor on
       `https://<domain>/health/sync` and `https://<domain>/health`, every 5
       minutes, emailing you (section 5).
@@ -157,7 +164,7 @@ the host's settings, never a committed file, a command line or a log.
       `on`, run the statement once as the database owner:
 
   ```sh
-  bun run pg:psql -c 'SHOW jit;'
+  docker compose exec postgres psql -U sti -d sti -c 'SHOW jit;'
   # as the owner, if it is on:
   psql "<owner's connection URL>" -c 'ALTER DATABASE sti SET jit = off;'
   ```
@@ -181,8 +188,8 @@ the host's settings, never a committed file, a command line or a log.
       calendar):
 
   ```sh
-  bun run db:test-restore
-  bun run db:test-restore /var/backups/sti/<a dump copied back from off the host>.dump
+  sh scripts/test-backup-restore.sh
+  sh scripts/test-backup-restore.sh /var/backups/sti/<a dump copied back from off the host>.dump
   ```
 
   Test at least one dump fetched back from the off-host copy, not only one
@@ -251,8 +258,11 @@ advice.
       linked from the footer, written from ADR-0077 and
       `docs/privacy-record.md`. Read both pages on the deployed site.
 - [ ] **Contact address**: turn on Cloudflare Email Routing for the domain
-      and forward `privacy@<domain>` to your own inbox. The pages give only
-      that address, never your personal one.
+      and forward `privacy@<domain>` to your own inbox. Email Routing only
+      receives, so to reply as `privacy@<domain>` set up a "send mail as"
+      alias through an SMTP relay, or use a small mailbox on the domain.
+      Never reply from your personal address. The pages give only
+      `privacy@<domain>`.
 - [ ] **ICO fee**: run the ICO's self-assessment
       (ico.org.uk/for-organisations/data-protection-fee/self-assessment) and
       pay the fee if it says so. The ICO's public register shows the name of
@@ -276,7 +286,7 @@ advice.
 - [ ] `docker compose exec site bun run launch:check` prints only problems you
       have accepted, with the indexing switch still off.
 - [ ] Switch indexing on: `SITE_INDEXING=on` next to `SITE_URL` (ADR-0050),
-      then `bun run site:up` (or restart the hosted site).
+      then `docker compose up -d --build --wait` on the server.
 - [ ] `docker compose exec site bun run launch:check` prints "Ready to launch."
 - [ ] `https://<site>/robots.txt` allows crawling and names the sitemap; a page's
       source has no `noindex` and its canonical starts with `SITE_URL`.
