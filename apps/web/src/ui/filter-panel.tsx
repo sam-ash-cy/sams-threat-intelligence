@@ -42,6 +42,7 @@ export function FilterPanel({
   onChange,
   counts,
   showCategory = true,
+  showExploited = true,
   extra,
   onReset,
 }: {
@@ -50,6 +51,8 @@ export function FilterPanel({
   /** How many Advisories each severity has, with every other filter on. */
   counts?: Record<Severity, number> | undefined;
   showCategory?: boolean;
+  /** False where every Advisory listed is exploited, such as the Exploited page. */
+  showExploited?: boolean;
   extra?: ReactNode;
   onReset?: () => void;
 }) {
@@ -113,12 +116,14 @@ export function FilterPanel({
       </fieldset>
 
       <div className="space-y-1">
-        <Switch
-          checked={filters.exploited === true}
-          onCheckedChange={(on) => set({ exploited: on || undefined })}
-        >
-          Exploited only
-        </Switch>
+        {showExploited && (
+          <Switch
+            checked={filters.exploited === true}
+            onCheckedChange={(on) => set({ exploited: on || undefined })}
+          >
+            Exploited only
+          </Switch>
+        )}
         <Switch
           checked={filters.possible === true}
           onCheckedChange={(on) => set({ possible: on || undefined })}

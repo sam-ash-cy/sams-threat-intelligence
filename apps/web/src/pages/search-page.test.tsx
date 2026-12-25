@@ -8,10 +8,8 @@ import { renderAppAt } from "../test/render-app-at.tsx";
 
 keepDomForThisFile();
 
-const results = (overrides: Partial<SearchResponse> = {}) => ({
-  "/api/search": searchResponseSchema.encode({
-    idMatch: null,
-    filter: null,
+const results = (overrides: Partial<SearchResponse> = {}) => {
+  const groups = {
     advisories: [],
     products: [],
     vendors: [],
@@ -19,10 +17,22 @@ const results = (overrides: Partial<SearchResponse> = {}) => ({
     bulletins: [],
     threatProfiles: [],
     ...overrides,
-  }),
-  "/api/categories": { items: [] },
-  "/api/sources": { items: [] },
-});
+  };
+  // Unless a test says otherwise, every match is shown.
+  const counts = {
+    advisories: groups.advisories.length,
+    products: groups.products.length,
+    vendors: groups.vendors.length,
+    categories: groups.categories.length,
+    bulletins: groups.bulletins.length,
+    threatProfiles: groups.threatProfiles.length,
+  };
+  return {
+    "/api/search": searchResponseSchema.encode({ idMatch: null, filter: null, counts, ...groups }),
+    "/api/categories": { items: [] },
+    "/api/sources": { items: [] },
+  };
+};
 
 describe("the search page", () => {
   test("shows each group with its links, and the filter in words", async () => {
@@ -82,8 +92,30 @@ describe("the search page", () => {
         advisories: [{ id: "CVE-2026-00001", title: "Memory corruption", severity: "critical" }],
       }),
     );
-    const all = await app.findByRole("link", { name: /See all advisories matching “memory”/ });
+    const all = await app.findByRole("link", {
+      name: /See the advisories matching “memory”, with filters/,
+    });
     expect(all.getAttribute("href")).toBe("/?q=memory");
+  });
+
+  test("a group with more matches than shown says how many, and links to them all", async () => {
+    const app = renderAppAt(
+      "/search?q=memory",
+      results({
+        advisories: [{ id: "CVE-2026-00001", title: "Memory corruption", severity: "critical" }],
+        counts: {
+          advisories: 40,
+          products: 0,
+          vendors: 0,
+          categories: 0,
+          bulletins: 0,
+          threatProfiles: 0,
+        },
+      }),
+    );
+    const all = await app.findByRole("link", { name: /All 40 advisories matching “memory”/ });
+    expect(all.getAttribute("href")).toBe("/?q=memory");
+    expect(app.getByRole("heading", { name: "Advisories (40)" })).toBeTruthy();
   });
 
   test("says when nothing matches, an unknown ID apart, and gives runnable examples", async () => {

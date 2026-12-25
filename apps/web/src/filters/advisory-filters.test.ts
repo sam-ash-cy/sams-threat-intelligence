@@ -44,13 +44,17 @@ describe("advisoryListParams", () => {
     expect(advisoryListQuerySchema.safeParse(Object.fromEntries(params)).success).toBe(true);
   });
 
+  test("the highest score sort goes to the API", () => {
+    expect(advisoryListParams({ sort: "score" }, { now }).get("sort")).toBe("score");
+  });
+
   test("values that do not fit are dropped, not fatal", () => {
     expect(
       advisoryFiltersSchema.parse({
         published: "1y",
         category: "Not A Slug",
         exploited: "yes",
-        sort: "score",
+        sort: "oldest",
       }),
     ).toEqual({});
   });

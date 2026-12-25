@@ -1,5 +1,8 @@
 import {
+  ADVISORY_CSV_MAX_ROWS,
   type AdvisoryDraftReader,
+  type AdvisoryListItem,
+  advisoriesToCsv,
   advisoryIdSchema,
   advisoryListQuerySchema,
   advisoryListResponseSchema,
@@ -20,6 +23,7 @@ import {
   fixFirstQuerySchema,
   fixFirstResponseSchema,
   isSourceBehind,
+  PAGE_LIMIT_MAX,
   productFixesQuerySchema,
   productFixesResponseSchema,
   productListQuerySchema,
@@ -120,6 +124,26 @@ export function createApiRoutes(
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
     );
+  });
+
+  // Every page of the same list, walked by cursor, up to the cap; the list's own sort and filters.
+  api.get("/advisories.csv", async (c) => {
+    const query = readQuery(c, advisoryListQuerySchema);
+    const items: AdvisoryListItem[] = [];
+    let cursor = query.cursor;
+    while (items.length < ADVISORY_CSV_MAX_ROWS) {
+      const page = await readAdvisoryList(db, {
+        ...query,
+        cursor,
+        limit: Math.min(PAGE_LIMIT_MAX, ADVISORY_CSV_MAX_ROWS - items.length),
+      });
+      items.push(...page.items);
+      if (page.next === null) break;
+      cursor = page.next;
+    }
+    c.header("Content-Type", "text/csv; charset=utf-8");
+    c.header("Content-Disposition", 'attachment; filename="advisories.csv"');
+    return c.body(advisoriesToCsv(items));
   });
 
   api.get("/advisories/:id", async (c) => {

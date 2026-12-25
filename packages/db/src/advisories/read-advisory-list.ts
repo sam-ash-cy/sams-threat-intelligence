@@ -8,6 +8,7 @@ import {
   type MatchTier,
   type PageCursor,
   parseAlias,
+  parseSearchQuery,
   SEVERITIES,
   type Severity,
 } from "@sti/core";
@@ -30,11 +31,12 @@ import { advisoryFilterCondition, isZeroDay } from "./compile-advisory-filter.ts
 
 /**
  * The latest Advisories matched to the Catalog, newest published first (or,
- * with `sort=exploited`, newest added to CISA KEV first), with the filters
+ * with `sort=exploited`, newest added to CISA KEV first, or with `sort=score`
+ * highest CVSS score first), with the filters
  * and page cursor, the count over every page, and the count at each severity
  * with every filter but severity (the severity buttons' counts). Possible Matches
  * count only when asked for. The published order walks
- * `advisories_published_id_idx`.
+ * `advisories_published_id_idx`, the score order `advisories_score_id_idx`.
  */
 export async function readAdvisoryList(
   db: Database,
@@ -100,30 +102,45 @@ export async function readAdvisoryList(
     );
   }
   if (query.q !== undefined) {
-    conditions.push(
-      or(
-        advisoryTextMatches(query.q),
-        inArray(
-          advisories.id,
-          db
-            .select({ id: aliases.advisoryId })
-            .from(aliases)
-            .where(eq(aliases.alias, parseAlias(query.q).id)),
+    // The search's field filters (`kev:true cwe:89`) narrow the list; the words left match text or an Alias.
+    const { text, filter: fields } = parseSearchQuery(query.q);
+    if (fields !== null) conditions.push(advisoryFilterCondition(db, fields));
+    if (text !== "") {
+      conditions.push(
+        or(
+          advisoryTextMatches(text),
+          inArray(
+            advisories.id,
+            db
+              .select({ id: aliases.advisoryId })
+              .from(aliases)
+              .where(eq(aliases.alias, parseAlias(text).id)),
+          ),
         ),
-      ),
-    );
+      );
+    }
   }
   const unlessSeverity = and(...conditions);
   const where =
     query.severity === undefined
       ? unlessSeverity
       : and(unlessSeverity, inArray(advisories.severity, query.severity));
-  // The cursor's date is the sort's own column: published, or added to KEV.
-  const sortedOn = byExploited ? advisories.exploitedAt : advisories.publishedAt;
+  // The cursor's value is the sort's own column: published, added to KEV, or the score.
+  const byScore = query.sort === "score";
+  const sortedOn = byScore
+    ? advisories.cvssScore
+    : byExploited
+      ? advisories.exploitedAt
+      : advisories.publishedAt;
+  const cursorValue = (cursor: PageCursor) =>
+    byScore ? (cursor.score ?? null) : cursor.publishedAt;
   const paged =
     query.cursor === undefined
       ? where
-      : and(where, afterPageCursor(query.cursor, sortedOn, advisories.id));
+      : and(
+          where,
+          afterPageCursor(cursorValue(query.cursor), query.cursor.id, sortedOn, advisories.id),
+        );
 
   const [rows, counted] = await Promise.all([
     db
@@ -179,7 +196,13 @@ export async function readAdvisoryList(
     bySeverity,
     next:
       rows.length > query.limit && last !== undefined
-        ? { publishedAt: byExploited ? last.exploitedAt : last.publishedAt, id: last.id }
+        ? byScore
+          ? {
+              publishedAt: null,
+              id: last.id,
+              score: last.cvssScore === null ? null : Number(last.cvssScore),
+            }
+          : { publishedAt: byExploited ? last.exploitedAt : last.publishedAt, id: last.id }
         : null,
   };
 }

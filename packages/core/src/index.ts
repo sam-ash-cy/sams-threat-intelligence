@@ -9,6 +9,7 @@ export * from "./api/admin-review-api.ts";
 export * from "./api/admin-session-api.ts";
 export * from "./api/admin-threat-review-api.ts";
 export * from "./api/advisory-api.ts";
+export * from "./api/advisory-csv.ts";
 export * from "./api/api-error.ts";
 export * from "./api/api-fields.ts";
 export * from "./api/bulletin-api.ts";

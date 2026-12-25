@@ -6,7 +6,8 @@ import { useSearch } from "../api/api-queries.ts";
 import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
 import { BulletinRow } from "../ui/bulletin-row.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
+import { HeroArt } from "../ui/icons.tsx";
+import { PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
@@ -37,9 +38,22 @@ export function SearchPage() {
   }, [idMatch, navigate]);
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Search" />
-      <SiteSearchForm key={q} defaultValue={q} />
+    <>
+      <PageHero
+        eyebrow="Search"
+        title="Search"
+        description={
+          <p>
+            Find a CVE, product, vendor, category, threat profile or news item. An ID such as a CVE,
+            GHSA or CWE opens its page.
+          </p>
+        }
+        art={<HeroArt glyph="search" />}
+      >
+        <div className="max-w-3xl">
+          <SiteSearchForm key={q} defaultValue={q} large />
+        </div>
+      </PageHero>
       {q === "" ? (
         <SearchHelp />
       ) : (
@@ -47,7 +61,7 @@ export function SearchPage() {
           {(data) => <SearchResults q={q} data={data} />}
         </QueryState>
       )}
-    </div>
+    </>
   );
 }
 
@@ -82,8 +96,49 @@ function SearchHelp() {
   );
 }
 
-/** A section title with how many it found, so a visitor sees where the matches are. */
-const titled = (title: string, n: number) => `${title} (${n})`;
+/** A section title with how many match in all, so a visitor sees where the matches are. */
+const titled = (title: string, n: number) => `${title} (${n.toLocaleString("en")})`;
+
+type Group = { id: string; title: string; count: number };
+
+/** Each group with its count, as links down to its section. Groups with no match are left out. */
+function GroupLinks({ groups }: { groups: readonly Group[] }) {
+  const shown = groups.filter((g) => g.count > 0);
+  if (shown.length < 2) return null;
+  return (
+    <nav aria-label="Result groups">
+      <ul className="flex flex-wrap gap-2">
+        {shown.map((g) => (
+          <li key={g.id}>
+            <a
+              href={`#${g.id}`}
+              className="inline-flex min-h-control items-center gap-2 rounded-full border border-hairline bg-surface px-3.5 font-semibold hover:border-border"
+            >
+              {g.title}
+              <span className="font-mono text-dense text-text-secondary tabular-nums">
+                {g.count.toLocaleString("en")}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** "All N": the group's own list, paged, when it has more than the few shown here. */
+function AllLink({
+  count,
+  shown,
+  children,
+}: {
+  count: number;
+  shown: number;
+  children: ReactNode;
+}) {
+  if (count <= shown) return null;
+  return <div className="pt-1">{children}</div>;
+}
 
 const LOOKS_LIKE_ID = /^(CVE-\d{4}-\d+|GHSA(-[a-z0-9]{4}){3})$/i;
 
@@ -95,8 +150,19 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
     data.categories.length +
     data.bulletins.length +
     data.threatProfiles.length;
+  const { counts } = data;
   return (
     <div className="space-y-6">
+      <GroupLinks
+        groups={[
+          { id: "products", title: "Products", count: counts.products },
+          { id: "vendors", title: "Vendors", count: counts.vendors },
+          { id: "advisories", title: "Advisories", count: counts.advisories },
+          { id: "categories", title: "Categories", count: counts.categories },
+          { id: "threat-profiles", title: "Threat profiles", count: counts.threatProfiles },
+          { id: "news", title: "News", count: counts.bulletins },
+        ]}
+      />
       {data.filter !== null && (
         <p className="text-text-secondary">Advisories filtered to: {data.filter}.</p>
       )}
@@ -108,7 +174,7 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
         </EmptyState>
       )}
       {data.products.length > 0 && (
-        <PageSection title={titled("Products", data.products.length)}>
+        <PageSection id="products" title={titled("Products", counts.products)}>
           <LinkList
             label="Products found"
             items={data.products.map((p) => ({
@@ -120,10 +186,15 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
               ),
             }))}
           />
+          <AllLink count={counts.products} shown={data.products.length}>
+            <Link to="/products" search={{ q }} className={linkClass}>
+              All {counts.products.toLocaleString("en")} products matching “{q}”
+            </Link>
+          </AllLink>
         </PageSection>
       )}
       {data.vendors.length > 0 && (
-        <PageSection title={titled("Vendors", data.vendors.length)}>
+        <PageSection id="vendors" title={titled("Vendors", counts.vendors)}>
           <LinkList
             label="Vendors found"
             items={data.vendors.map((v) => ({
@@ -135,10 +206,15 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
               ),
             }))}
           />
+          <AllLink count={counts.vendors} shown={data.vendors.length}>
+            <Link to="/vendors" search={{ q }} className={linkClass}>
+              All {counts.vendors.toLocaleString("en")} vendors matching “{q}”
+            </Link>
+          </AllLink>
         </PageSection>
       )}
       {data.advisories.length > 0 && (
-        <PageSection title={titled("Advisories", data.advisories.length)}>
+        <PageSection id="advisories" title={titled("Advisories", counts.advisories)}>
           <ul aria-label="Advisories found">
             {data.advisories.map((a) => (
               <li key={a.id}>
@@ -157,20 +233,20 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
               </li>
             ))}
           </ul>
-          {data.filter === null && (
-            <Link to="/" search={{ q }} className={linkClass}>
-              See all advisories matching “{q}”, with filters
-            </Link>
-          )}
+          <Link to="/" search={{ q }} className={linkClass}>
+            {counts.advisories > data.advisories.length
+              ? `All ${counts.advisories.toLocaleString("en")} advisories matching “${q}”, with filters`
+              : `See the advisories matching “${q}”, with filters`}
+          </Link>
         </PageSection>
       )}
       {data.categories.length > 0 && (
-        <PageSection title={titled("Categories", data.categories.length)}>
+        <PageSection id="categories" title={titled("Categories", counts.categories)}>
           <CategoryLinks categories={data.categories} label="Categories found" />
         </PageSection>
       )}
       {data.threatProfiles.length > 0 && (
-        <PageSection title={titled("Threat profiles", data.threatProfiles.length)}>
+        <PageSection id="threat-profiles" title={titled("Threat profiles", counts.threatProfiles)}>
           <LinkList
             label="Threat profiles found"
             items={data.threatProfiles.map((p) => ({
@@ -189,10 +265,15 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
               ),
             }))}
           />
+          <AllLink count={counts.threatProfiles} shown={data.threatProfiles.length}>
+            <Link to="/threat-profiles" search={{ q }} className={linkClass}>
+              All {counts.threatProfiles.toLocaleString("en")} threat profiles matching “{q}”
+            </Link>
+          </AllLink>
         </PageSection>
       )}
       {data.bulletins.length > 0 && (
-        <PageSection title={titled("News", data.bulletins.length)}>
+        <PageSection id="news" title={titled("News", counts.bulletins)}>
           <ul aria-label="News found" className="@container">
             {data.bulletins.map((b) => (
               <li key={`${b.source.id} ${b.url} ${b.title}`}>
@@ -200,6 +281,11 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
               </li>
             ))}
           </ul>
+          <AllLink count={counts.bulletins} shown={data.bulletins.length}>
+            <Link to="/news" search={{ q }} className={linkClass}>
+              All {counts.bulletins.toLocaleString("en")} news items matching “{q}”
+            </Link>
+          </AllLink>
         </PageSection>
       )}
     </div>
