@@ -29,7 +29,7 @@ drop() { psql --dbname=postgres --command="DROP DATABASE IF EXISTS sti_restore_t
 
 log "restoring $dump into sti_restore_test"
 drop
-trap 'status=$?; drop; [ -z "$made" ] || rm -rf "$made"; [ "$status" -eq 0 ] || log "FAILED (exit $status)"' EXIT
+trap 'status=$?; [ -z "$made" ] || rm -rf "$made"; drop || true; [ "$status" -eq 0 ] || log "FAILED (exit $status)"' EXIT
 psql --dbname=postgres --command="CREATE DATABASE sti_restore_test" >/dev/null
 docker compose exec -T postgres \
   pg_restore --username=sti --dbname=sti_restore_test --no-owner --exit-on-error <"$dump"
