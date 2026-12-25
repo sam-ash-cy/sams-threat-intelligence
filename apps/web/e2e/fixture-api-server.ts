@@ -157,11 +157,27 @@ function search(q: string) {
   });
 }
 
+// More Sources than a filter group shows at first, so the e2e checks see a long group.
+const sources = sourcesWire([
+  {},
+  ...Array.from({ length: 19 }, (_, i) => ({
+    id: `feed-${i + 1}`,
+    attribution: {
+      name: `Feed ${i + 1}`,
+      homepage: `https://feed-${i + 1}.example/`,
+      termsUrl: `https://feed-${i + 1}.example/terms`,
+      notice: null,
+      licence: null,
+      licenceUrl: null,
+    },
+  })),
+]);
+
 function answer(url: URL): unknown {
   const path = url.pathname;
   const q = url.searchParams;
   if (path === "/api/stats") return statsWire();
-  if (path === "/api/sources") return sourcesWire();
+  if (path === "/api/sources") return sources;
   if (path === "/api/ecosystems") {
     return {
       items: [

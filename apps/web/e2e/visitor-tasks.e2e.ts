@@ -314,3 +314,29 @@ test.describe("375 px phone", () => {
     }
   });
 });
+
+test("long filter groups: no group draws more than its first options until opened", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const shown = 8; // OPTIONS_SHOWN; a group of one more is shown whole
+  for (const path of ["/", "/exploited", "/fix-first", "/news"]) {
+    await page.goto(path);
+    await expect(page.locator("fieldset").first()).toBeVisible();
+    for (const group of await page.locator("fieldset").all()) {
+      expect(await group.getByRole("checkbox").count()).toBeLessThanOrEqual(shown + 1);
+    }
+  }
+  await page.goto("/");
+  const filters = page.getByRole("complementary", { name: "Filters" });
+  const more = filters.getByRole("button", { name: "Show all 20 sources" });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(filters.getByRole("button", { name: "Show less" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(filters.getByRole("checkbox", { name: /^Feed / })).toHaveCount(19);
+  await filters.getByRole("searchbox", { name: "Find sources" }).fill("feed 1");
+  await expect(filters.getByRole("checkbox", { name: /^Feed / })).toHaveCount(11);
+});
