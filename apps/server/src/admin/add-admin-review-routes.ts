@@ -3,9 +3,11 @@ import {
   adminMatchDecisionListSchema,
   adminMatchDecisionRequestSchema,
   adminMatchDecisionUndoRequestSchema,
+  adminMergeConflictActionRequestSchema,
   adminMergeConflictListSchema,
   adminPossibleMatchListSchema,
   adminSourceListSchema,
+  adminSourceSkipActionRequestSchema,
   adminSourceSkipListSchema,
   adminSuggestionBulkRejectRequestSchema,
   adminSuggestionBulkRejectResponseSchema,
@@ -22,6 +24,8 @@ import {
   type Database,
   decidePossibleMatch,
   decideSuggestion,
+  dismissMergeConflict,
+  dismissSourceSkip,
   readAdminAudit,
   readAllSourceSkips,
   readMatchDecisions,
@@ -34,6 +38,8 @@ import {
   recordAdminAuditOutcome,
   rejectSuggestions,
   removeZeroDayLabel,
+  resolveMergeConflict,
+  resolveSourceSkip,
   setZeroDayLabel,
   takeBackRateLimitHit,
   undoMatchDecision,
@@ -58,8 +64,12 @@ export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
  *   POST /review/matches        { advisoryDisplayId, productSlug, decision }
  *   GET  /review/decisions      the latest decisions, to undo one
  *   POST /review/decisions/undo { advisoryDisplayId, productSlug }
- *   GET  /review/merge-conflicts  CVE IDs the rebuild refused to merge, read-only
- *   GET  /review/source-skips     days and records Syncs left out, read-only
+ *   GET  /review/merge-conflicts  CVE IDs the rebuild refused to merge, not dismissed
+ *   POST /review/merge-conflicts/resolve  { key }: merge its records again at the next rebuild
+ *   POST /review/merge-conflicts/dismiss  { key }: hide it until it changes
+ *   GET  /review/source-skips     days and records Syncs left out, not dismissed
+ *   POST /review/source-skips/resolve  { sourceId, kind, key }: delete it
+ *   POST /review/source-skips/dismiss  { sourceId, kind, key }: hide it until its reason changes
  *   GET  /review/zero-days        every zero-day label
  *   POST /review/zero-days        { advisoryDisplayId, proofUrl, statedBy, statedOn }
  *   POST /review/zero-days/remove { advisoryDisplayId }
@@ -102,9 +112,33 @@ export function addAdminReviewRoutes(
     c.json(adminMergeConflictListSchema.encode({ items: await readMergeConflicts(db) })),
   );
 
+  for (const [action, act] of [
+    ["resolve", resolveMergeConflict],
+    ["dismiss", dismissMergeConflict],
+  ] as const) {
+    admin.post(`/review/merge-conflicts/${action}`, async (c) => {
+      const body = adminMergeConflictActionRequestSchema.safeParse(await readJson(c.req.raw));
+      if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+      const done = await act(db, { key: body.data.key, now: new Date(clock()) });
+      return done ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
+    });
+  }
+
   admin.get("/review/source-skips", async (c) =>
     c.json(adminSourceSkipListSchema.encode({ items: await readAllSourceSkips(db) })),
   );
+
+  for (const [action, act] of [
+    ["resolve", resolveSourceSkip],
+    ["dismiss", dismissSourceSkip],
+  ] as const) {
+    admin.post(`/review/source-skips/${action}`, async (c) => {
+      const body = adminSourceSkipActionRequestSchema.safeParse(await readJson(c.req.raw));
+      if (!body.success) return apiErrorResponse(c, 400, "invalid-request");
+      const done = await act(db, { ...body.data, now: new Date(clock()) });
+      return done ? c.body(null, 204) : apiErrorResponse(c, 404, "not-found");
+    });
+  }
 
   admin.get("/review/zero-days", async (c) =>
     c.json(adminZeroDayLabelListSchema.encode({ items: await readZeroDayLabels(db) })),

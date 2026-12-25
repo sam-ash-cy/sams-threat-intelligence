@@ -6,6 +6,7 @@ import {
   lazyRouteComponent,
   Outlet,
   type RouterHistory,
+  redirect,
 } from "@tanstack/react-router";
 import { z } from "zod";
 import { advisoryFiltersSchema } from "./filters/advisory-filters.ts";
@@ -106,6 +107,7 @@ const routes = [
     validateSearch: advisoryFiltersSchema.pick({ published: true }).extend({
       q: z.string().max(200).optional().catch(undefined),
       publisher: z.enum(PUBLISHER_KINDS).optional().catch(undefined),
+      scope: z.literal("following").optional().catch(undefined),
     }),
     component: lazyRouteComponent(() => import("./pages/news-page.tsx"), "NewsPage"),
   }),
@@ -157,6 +159,7 @@ const routes = [
     path: "/threat-profiles",
     validateSearch: z.object({
       kind: z.enum(THREAT_PROFILE_KINDS).optional().catch(undefined),
+      source: z.string().max(100).optional().catch(undefined),
       q: z.string().max(200).optional().catch(undefined),
     }),
     component: lazyRouteComponent(
@@ -200,7 +203,10 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/status",
-    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+    validateSearch: z.object({
+      q: z.string().max(200).optional().catch(undefined),
+      show: z.literal("problems").optional().catch(undefined),
+    }),
     component: lazyRouteComponent(() => import("./pages/status-page.tsx"), "StatusPage"),
   }),
   createRoute({
@@ -213,15 +219,18 @@ const routes = [
     path: "/admin",
     component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminAttentionPage"),
   }),
+  // The old Review page's main queue moved to its own tab.
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/admin/review",
-    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminReviewPage"),
+    beforeLoad: () => {
+      throw redirect({ to: "/admin/matches", replace: true });
+    },
   }),
   createRoute({
     getParentRoute: () => rootRoute,
-    path: "/admin/sources",
-    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSourcesPage"),
+    path: "/admin/suggestions",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSuggestionsPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -230,8 +239,28 @@ const routes = [
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/admin/matches",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminMatchesPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/conflicts",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminConflictsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/admin/labels",
     component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminLabelsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/threats",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminThreatsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/sources",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSourcesPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,

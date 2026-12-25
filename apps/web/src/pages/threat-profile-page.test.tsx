@@ -1,7 +1,7 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { threatProfileListResponseSchema, threatProfilePageResponseSchema } from "@sti/core";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import { sourcesWire } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
@@ -39,9 +39,18 @@ const api = {
   "/api/sources": sourcesWire([attack, misp]),
   "/api/threat-profiles": threatProfileListResponseSchema.encode({
     items: [
-      { ...profile("actor", "G0007", "APT28"), aliases: ["Fancy Bear", "Sofacy"] },
-      { ...profile("tool", "S0002", "Mimikatz"), aliases: [] },
-      { ...profile("actor", "5e0a", "Sofacy"), sourceId: "misp-galaxy", aliases: [] },
+      {
+        ...profile("actor", "G0007", "APT28"),
+        aliases: ["Fancy Bear", "Sofacy"],
+        advisoryCount: 2,
+      },
+      { ...profile("tool", "S0002", "Mimikatz"), aliases: [], advisoryCount: 0 },
+      {
+        ...profile("actor", "5e0a", "Sofacy"),
+        sourceId: "misp-galaxy",
+        aliases: [],
+        advisoryCount: 0,
+      },
     ],
   }),
   "/api/threat-profiles/mitre-attack/G0007": threatProfilePageResponseSchema.encode({
@@ -105,8 +114,10 @@ describe("the threat profile pages", () => {
     expect(notices).toContain("MITRE ATT&CK® is a registered trademark");
     expect(notices).toContain("CC0-1.0");
 
-    // Each row names its Source, not its ID.
-    expect(app.getAllByText("Actor, from MITRE ATT&CK®").length).toBeGreaterThan(0);
+    // Each row names its Source, not its ID, and counts its confirmed Advisories.
+    const apt28 = within(app.getByRole("row", { name: /^APT28/ }));
+    expect(apt28.getByText("MITRE ATT&CK®")).toBeTruthy();
+    expect(apt28.getByText("2")).toBeTruthy();
 
     typeInto(app.getByLabelText("Filter profiles by name or alias"), "mimi");
     expect(await app.findByRole("link", { name: "Mimikatz" })).toBeTruthy();
@@ -118,9 +129,11 @@ describe("the threat profile pages", () => {
     expect(app.getByText("also known as Fancy Bear")).toBeTruthy();
     typeInto(app.getByLabelText("Filter profiles by name or alias"), "");
 
-    fireEvent.click(app.getByRole("button", { name: "Tool" }));
-    expect(await app.findByRole("button", { name: "Tool", pressed: true })).toBeTruthy();
-    expect(app.requests).toContain("/api/threat-profiles?kind=tool");
+    fireEvent.click(app.getByRole("button", { name: "Tools" }));
+    expect(await app.findByRole("button", { name: "Tools", pressed: true })).toBeTruthy();
+    await waitFor(() => expect(app.queryByRole("link", { name: "APT28" })).toBeNull());
+    expect(app.getByRole("link", { name: "Mimikatz" })).toBeTruthy();
+    expect(app.router.state.location.search).toEqual({ kind: "tool" });
   });
 
   test("a profile shows aliases, safe links, grouped relations with who states each, and linked items", async () => {

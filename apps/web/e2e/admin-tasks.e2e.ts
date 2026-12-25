@@ -5,7 +5,7 @@ import { expect, type Page, test } from "@playwright/test";
  * The Admin's tasks of docs/ui-design.md, walked in a real browser against
  * the fake admin API (e2e/fixture-admin-api.ts): what needs me today, re-run
  * a failing Source, decide a Match, accept a Suggestion, label a zero-day,
- * undo a decision. Plus axe on every Admin page.
+ * undo a decision, resolve a merge conflict. Plus axe on every Admin page.
  */
 
 const settled = (page: Page) =>
@@ -22,12 +22,15 @@ async function signIn(page: Page, path = "/admin") {
 test("what needs me today: counts first, each a link to its queue", async ({ page }) => {
   await signIn(page);
   await expect(page).toHaveTitle(/^Admin: needs attention/);
-  await expect(page.getByText("3 things need you today.")).toBeVisible();
+  await expect(page.getByText("5 things need you today.")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "5 things need your attention." }),
+  ).toBeVisible();
   const matches = page.getByRole("link", { name: /Possible Matches to confirm or reject/ });
   await expect(matches).toContainText("2");
   await matches.click();
-  await expect(page).toHaveURL(/\/admin\/review#matches$/);
-  await expect(page).toHaveTitle(/^Admin: review/);
+  await expect(page).toHaveURL(/\/admin\/matches#matches$/);
+  await expect(page).toHaveTitle(/^Admin: possible matches/);
   await expect(page.getByRole("heading", { name: "Possible Matches" })).toBeVisible();
 });
 
@@ -45,7 +48,9 @@ test("a Source is failing: its error shows first, Sync now re-runs it", async ({
 });
 
 test("accept or reject a match: the reason shows, c confirms, x rejects", async ({ page }) => {
+  // The old Review address still opens the possible Matches.
   await signIn(page, "/admin/review");
+  await expect(page).toHaveURL(/\/admin\/matches$/);
   const first = page.getByRole("listitem", { name: "CVE-2026-00002 and Elementor" });
   await expect(first).toContainText('The Advisory\'s text has "page builder"');
   await expect(first.getByRole("link", { name: "CVE-2026-00002" })).toHaveAttribute(
@@ -65,7 +70,7 @@ test("accept or reject a match: the reason shows, c confirms, x rejects", async 
 });
 
 test("undo a decision: from the message, and from Your decisions", async ({ page }) => {
-  await signIn(page, "/admin/review");
+  await signIn(page, "/admin/matches");
   await page.getByRole("button", { name: "Reject CVE-2026-00002 and Elementor" }).click();
   const notice = page.getByRole("status").filter({ hasText: "Rejected: CVE-2026-00002" });
   await notice.getByRole("button", { name: "Undo" }).click();
@@ -81,14 +86,15 @@ test("undo a decision: from the message, and from Your decisions", async ({ page
 test("accept a Suggestion into the Catalog: it opens in the editor, then Save", async ({
   page,
 }) => {
-  await signIn(page, "/admin/catalog");
+  await signIn(page, "/admin/suggestions");
   await page
     .getByRole("button", { name: "Accept and edit the Suggestion for Acme Router" })
     .click();
-  await expect(page.getByText(/Acme Router is open in the catalog editor below/)).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/catalog$/);
   await expect(page.getByLabel("Catalog YAML")).toHaveValue(/name: "?Acme Router"?/);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: /Saved/ })).toBeVisible();
+  await page.getByRole("link", { name: "Suggestions", exact: true }).click();
   await expect(page.getByText("No Suggestions waiting.")).toBeVisible();
 });
 
@@ -106,16 +112,32 @@ test("label a zero-day with proof: https only, then Undo", async ({ page }) => {
   await expect(page.locator("#zero-days")).not.toContainText("(Vendor, 2026-12-20)");
 });
 
+test("resolve a merge conflict, dismiss a skip: each asks first", async ({ page }) => {
+  await signIn(page, "/admin/conflicts");
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page
+    .getByRole("button", { name: "Resolve the conflict for CVE-2026-00004, CVE-2026-00005" })
+    .click();
+  await expect(page.getByText("No merge conflicts.")).toBeVisible();
+  await page.getByRole("link", { name: "Data sources", exact: true }).click();
+  await page.getByRole("button", { name: "Dismiss cve-list 2026-12-18" }).click();
+  await expect(page.getByText("Nothing skipped.")).toBeVisible();
+});
+
 const ADMIN_PAGES = [
   "/admin",
-  "/admin/review",
-  "/admin/sources",
+  "/admin/suggestions",
   "/admin/catalog",
+  "/admin/matches",
+  "/admin/conflicts",
   "/admin/labels",
+  "/admin/threats",
+  "/admin/sources",
   "/admin/audit",
 ];
 test("the Admin pages have no axe violations", async ({ page }) => {
-  test.setTimeout(120_000);
+  // Nine pages, while the other browser tests run beside it.
+  test.setTimeout(240_000);
   await signIn(page);
   for (const path of ADMIN_PAGES) {
     await page.goto(path);

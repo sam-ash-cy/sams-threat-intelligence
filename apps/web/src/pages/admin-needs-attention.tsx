@@ -6,13 +6,19 @@ import {
   readAdminSources,
   readMergeConflicts,
   readPossibleMatches,
+  readSourceSkips,
   readWaitingSuggestions,
 } from "../api/admin-review-requests.ts";
 import { readThreatLinkCandidates } from "../api/admin-threat-requests.ts";
 import { cardClass } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 
-type AdminPath = "/admin/review" | "/admin/sources" | "/admin/catalog";
+type AdminPath =
+  | "/admin/matches"
+  | "/admin/sources"
+  | "/admin/suggestions"
+  | "/admin/conflicts"
+  | "/admin/threats";
 type Item = {
   label: string;
   query: UseQueryResult<unknown>;
@@ -22,11 +28,10 @@ type Item = {
 };
 
 /**
- * The Admin's first screen: what waits for them, each with a count and a link
- * straight to its queue. Read from the same lists the queues show, so the
- * counts never disagree with them.
+ * What waits for the Admin, each with a count and its queue. Read from the same
+ * lists the queues show, so the counts never disagree with them.
  */
-export function NeedsAttention() {
+export function useAdminAttention() {
   const sources = useQuery({ queryKey: ADMIN_KEYS.sources, queryFn: readAdminSources });
   const matches = useQuery({ queryKey: ADMIN_KEYS.matches, queryFn: readPossibleMatches });
   const mentions = useQuery({
@@ -38,6 +43,7 @@ export function NeedsAttention() {
     queryFn: readWaitingSuggestions,
   });
   const conflicts = useQuery({ queryKey: ADMIN_KEYS.mergeConflicts, queryFn: readMergeConflicts });
+  const skips = useQuery({ queryKey: ADMIN_KEYS.sourceSkips, queryFn: readSourceSkips });
   const sourceItems = sources.data?.items;
   const items: Item[] = [
     {
@@ -51,28 +57,28 @@ export function NeedsAttention() {
       label: "Possible Matches to confirm or reject",
       query: matches,
       count: matches.data?.items.length,
-      to: "/admin/review",
+      to: "/admin/matches",
       hash: "matches",
     },
     {
       label: "Suggestions from visitors",
       query: suggestions,
       count: suggestions.data?.items.length,
-      to: "/admin/catalog",
+      to: "/admin/suggestions",
       hash: "suggestions",
     },
     {
       label: "Merge conflicts holding Advisories back",
       query: conflicts,
       count: conflicts.data?.items.length,
-      to: "/admin/review",
+      to: "/admin/conflicts",
       hash: "conflicts",
     },
     {
       label: "Threat profile mentions to review",
       query: mentions,
       count: mentions.data?.items.length,
-      to: "/admin/review",
+      to: "/admin/threats",
       hash: "mentions",
     },
     {
@@ -82,19 +88,38 @@ export function NeedsAttention() {
       to: "/admin/sources",
       hash: "sources",
     },
+    {
+      label: "Days and records skipped by Syncs",
+      query: skips,
+      count: skips.data?.items.length,
+      to: "/admin/sources",
+      hash: "skips",
+    },
   ];
   const loaded = items.every((i) => i.count !== undefined || i.query.isError);
   const waiting = items.filter((i) => (i.count ?? 0) > 0);
   // What waits comes first; the rest stay, so the Admin sees they were checked.
   const ordered = [...waiting, ...items.filter((i) => !waiting.includes(i))];
+  const counts = {
+    matches: matches.data?.items.length,
+    suggestions: suggestions.data?.items.length,
+    conflicts: conflicts.data?.items.length,
+    failing: items[0]?.count,
+  };
+  return { items: ordered, loaded, waiting: waiting.length, counts };
+}
+
+/** The Admin's first screen: every queue, what waits first. */
+export function NeedsAttention() {
+  const { items: ordered, loaded, waiting } = useAdminAttention();
   return (
     <PageSection id="attention" title="Needs attention">
       <p aria-live="polite">
         {!loaded
           ? "Checking the queues."
-          : waiting.length === 0
+          : waiting === 0
             ? "Nothing needs you today."
-            : `${waiting.length} ${waiting.length === 1 ? "thing needs" : "things need"} you today.`}
+            : `${waiting} ${waiting === 1 ? "thing needs" : "things need"} you today.`}
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {ordered.map((i) => (

@@ -33,7 +33,12 @@ export async function recordSourceSkips(
     )
     .onConflictDoUpdate({
       target: [sourceSkips.sourceId, sourceSkips.kind, sourceSkips.key],
-      set: { reason: sql`excluded.reason`, lastSeenAt: sql`excluded.last_seen_at` },
+      set: {
+        reason: sql`excluded.reason`,
+        lastSeenAt: sql`excluded.last_seen_at`,
+        // Skipped again for another reason: show it again even if it was dismissed.
+        dismissedAt: sql`CASE WHEN ${sourceSkips.reason} = excluded.reason THEN ${sourceSkips.dismissedAt} END`,
+      },
     });
 }
 

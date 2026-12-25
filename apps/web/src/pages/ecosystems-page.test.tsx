@@ -106,6 +106,6 @@ test("the advisories tab asks for one package's advisories, keeping filters in t
 
 test("a name that is not an ecosystem is not found, with no request", async () => {
   const app = renderAppAt("/ecosystems/pypi", {});
-  expect(await app.findByRole("heading", { level: 1, name: "Not found" })).toBeTruthy();
+  expect(await app.findByRole("heading", { level: 1, name: "This page isn't here." })).toBeTruthy();
   expect(app.requests.some((r) => r.startsWith("/api/advisories"))).toBe(false);
 });

@@ -490,6 +490,8 @@ export const sourceSkips = pgTable(
     reason: text("reason").notNull(),
     firstSeenAt: tsz("first_seen_at").notNull().defaultNow(),
     lastSeenAt: tsz("last_seen_at").notNull().defaultNow(),
+    /** Hidden from the Admin's queue until a Sync skips it again for another reason. */
+    dismissedAt: tsz("dismissed_at"),
   },
   (t) => [
     uniqueIndex("source_skips_source_kind_key_uq").on(t.sourceId, t.kind, t.key),
@@ -579,6 +581,8 @@ export const mergeConflicts = pgTable("merge_conflicts", {
   heldBackSourceRecordIds: jsonb("held_back_source_record_ids").notNull(),
   firstDetectedAt: tsz("first_detected_at").notNull().defaultNow(),
   updatedAt: updatedAt(),
+  /** Hidden from the Admin's queue until its records or CVE IDs change. */
+  dismissedAt: tsz("dismissed_at"),
 });
 
 /**

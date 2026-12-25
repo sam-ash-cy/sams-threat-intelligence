@@ -1,6 +1,7 @@
 import "../test/register-dom.ts";
 import { expect, test } from "bun:test";
 import { fireEvent, waitFor } from "@testing-library/react";
+import { follow, unfollow } from "../following/following-store.ts";
 import { aBulletin, bulletinListWire } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
@@ -32,4 +33,12 @@ test("a filter with no news offers to clear the filters", async () => {
   const app = renderAppAt("/news?publisher=research", { "/api/bulletins": bulletinListWire([]) });
   fireEvent.click(await app.findByRole("button", { name: "Clear the filters" }));
   await waitFor(() => expect(app.router.state.location.search).toEqual({}));
+});
+
+test("Following narrows the news to followed Products, and says when nothing is followed", async () => {
+  const app = renderAppAt("/news?scope=following", api);
+  expect(await app.findByText(/You follow nothing yet/)).toBeTruthy();
+  follow("products", "php");
+  await waitFor(() => expect(app.requests).toContain("/api/bulletins?product=php"));
+  unfollow("products", "php");
 });

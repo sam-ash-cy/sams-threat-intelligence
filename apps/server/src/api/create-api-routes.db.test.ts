@@ -1310,6 +1310,7 @@ describe("GET /api/threat-profiles", () => {
         externalId: "S0002",
         name: "Mimikatz",
         aliases: [],
+        advisoryCount: 0,
       },
     ]);
     // Aliases come along, so the list can find APT28 by "Fancy Bear".
