@@ -448,7 +448,8 @@ scripts/test-backup-restore.sh    `bun run db:test-restore`: restores a dump int
 docs/adr/                         architecture decisions and why they were made
 docs/roadmap.md                   the order of the remaining work, phase by phase, with the ADRs each step builds
 docs/operations.md                backups and restore, monitoring, shared rate limits, the proxy header (ADR-0055)
-docs/launch-checklist.md          every owner step before the public launch, each with its command or setting (ADR-0055, ADR-0043)
+docs/launch-checklist.md          every owner step before the public launch, each with its command or setting: hosting, terms, secrets, backups, privacy (ADR-0055, ADR-0043, ADR-0076, ADR-0077)
+docs/privacy-record.md            what personal data the site handles, why, for how long and who processes it (ADR-0077)
 docs/ui/component-catalog.md        every shared UI component: purpose, variants, where used
 docs/ui-design.md                   the website's design direction, tokens, severity scale, planned pages and nav slots, and the visitor-task walkthrough
 docs/research/                    research notes: the requested categories and brief, data sources, competitors, and the brief against the plan

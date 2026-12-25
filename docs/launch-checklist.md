@@ -15,6 +15,52 @@ environment:
 docker compose exec site bun run launch:check
 ```
 
+## 0. Host and domain (ADR-0076)
+
+The site runs on one Hetzner server behind Cloudflare. Check the prices again
+before buying.
+
+- [ ] **Domain**: register it with Cloudflare Registrar (dash.cloudflare.com,
+      Domain Registration). WHOIS privacy is on by default; leave it on.
+- [ ] **Server**: create a Hetzner Cloud CX22 (2 vCPU, 4 GB RAM, 40 GB disk)
+      in Germany or Finland, Ubuntu LTS, with your SSH key added at creation.
+- [ ] **Lock SSH down**: in `/etc/ssh/sshd_config` set
+      `PasswordAuthentication no` and `PermitRootLogin prohibit-password` (or
+      make a sudo user and set `no`), then `systemctl restart ssh`.
+      Optionally install Tailscale and allow SSH only over it.
+- [ ] **Firewall**: a Hetzner Cloud Firewall on the server allowing inbound
+      TCP 22 only (none at all if SSH goes over Tailscale). No ports 80 or 443:
+      the Tunnel reaches out instead.
+- [ ] **Updates**: `apt install unattended-upgrades` and turn it on, so
+      security updates install themselves.
+- [ ] **Docker and the site**: install Docker Engine with its Compose plugin
+      (docs.docker.com/engine/install/ubuntu), clone the repository to
+      `/srv/sams-threat-intelligence`, write `.env.site` (section 2) and run
+      `docker compose up -d --build --wait` (what `bun run site:up` runs; the
+      server needs no Bun). Make the Admin password hash on your own machine.
+      The ports stay on `127.0.0.1` only.
+- [ ] **Cloudflare Tunnel**: in Zero Trust, Networks, Tunnels, create a tunnel,
+      run the `cloudflared service install <token>` command it shows on the
+      server, and add a public hostname for the domain pointing to
+      `http://127.0.0.1:3000`. The token is a secret: never commit or paste it
+      anywhere else.
+- [ ] **Visitor IP**: set `TRUSTED_PROXY_IP_HEADER=CF-Connecting-IP` in
+      `.env.site` (section 2). The Tunnel is the only way in, so the header is
+      safe to trust.
+- [ ] **Cloudflare settings** for the domain: SSL/TLS mode Full (strict),
+      "Always Use HTTPS" on, minimum TLS 1.2. Add no "Cache Everything" rule:
+      `/api` and `/admin` answers must not be cached.
+- [ ] **Access on the Admin**: in Zero Trust, Access, Applications, add a
+      self-hosted application for `<domain>/admin` and `<domain>/api/admin`,
+      with a policy allowing only your email. The Admin password still applies
+      behind it.
+- [ ] **R2 bucket for backups**: create a bucket (for example
+      `sti-backups`), add a lifecycle rule deleting objects after 30 days, and
+      make an R2 API token limited to that bucket for `rclone` (section 4).
+- [ ] **Uptime monitor**: a free UptimeRobot or Better Stack monitor on
+      `https://<domain>/health/sync` and `https://<domain>/health`, every 5
+      minutes, emailing you (section 5).
+
 ## 1. Source terms and permissions (ADR-0043, ADR-0014)
 
 The launch waits while any Source that runs is `needs-review`. For each one,
@@ -155,6 +201,31 @@ the host's settings, never a committed file, a command line or a log.
 
 ## 6. Security and accessibility
 
+- [ ] **Full security sweep and code-quality audit** (roadmap 21a), once
+      every pre-launch PR has merged. One session reviews the whole codebase,
+      not a diff, and its fixes land in PRs before the launch:
+  - **Code security** against ADR-0022: every untrusted input checked with
+    zod; SQL only through Drizzle; secrets only through `loadEnv` and
+    `Secret` and never logged; outbound fetches only to public HTTPS
+    addresses (`checkPublicHttpsUrl`); Admin sign-in, CSRF, session expiry,
+    cookie flags and the lockout; the public writes (Suggestions, browser
+    error reports) and their limits.
+  - **Secrets in git history**: a gitleaks scan of every commit, not only the
+    latest, and no `.env`, `.env.site` or key file ever committed.
+  - **Dependencies**: `bun audit` clean, no open Dependabot or CodeQL
+    alerts, and every GitHub Action pinned by full commit SHA.
+  - **The Docker image**: an image scan (such as
+    `docker scout cves` or Trivy) with no high or critical finding left
+    unexplained; the site container still read-only and unprivileged.
+  - **Response headers**: Content-Security-Policy, `X-Content-Type-Options`,
+    `Referrer-Policy`, frame protection, and HSTS from Cloudflare, checked on
+    the deployed site (for example with the Mozilla HTTP Observatory).
+  - **Code quality**: a whole-repo audit for bugs, what breaks under real
+    load, risky code without tests, slow paths, and code to delete, merge or
+    split. Each finding is fixed, or written down with why it can wait.
+
+  Its report and the PRs that fix it are linked from the launch PR.
+
 - [ ] **Security testing** (ADR-0022): run a baseline scan against the
       deployed site before indexing is on, and fix what it finds:
 
@@ -167,10 +238,40 @@ the host's settings, never a committed file, a command line or a log.
   15 minutes) and the API rate limit through the real proxy.
 
 - [ ] **Full UI and site review** (roadmap I4): every page at phone, tablet and
-      desktop widths, in light and dark modes, keyboard and screen reader
-      (ADR-0016, ADR-0058). Its fixes land before the launch.
+      desktop widths, keyboard and screen reader (ADR-0016, ADR-0058). The
+      site has one light theme (ADR-0074). Its fixes land before the launch.
 
-## 7. Launch day
+## 7. Privacy and legal (ADR-0077)
+
+UK GDPR, the Data Protection Act 2018 and PECR apply. What the site keeps is
+in `docs/privacy-record.md`. This section is the owner's to-do list, not legal
+advice.
+
+- [ ] **Privacy notice at `/privacy`** and **terms of use at `/terms`**, both
+      linked from the footer, written from ADR-0077 and
+      `docs/privacy-record.md`. Read both pages on the deployed site.
+- [ ] **Contact address**: turn on Cloudflare Email Routing for the domain
+      and forward `privacy@<domain>` to your own inbox. The pages give only
+      that address, never your personal one.
+- [ ] **ICO fee**: run the ICO's self-assessment
+      (ico.org.uk/for-organisations/data-protection-fee/self-assessment) and
+      pay the fee if it says so. The ICO's public register shows the name of
+      whoever pays it.
+- [ ] **Processor agreements**: accept Hetzner's data processing agreement in
+      the Hetzner Console, and check that Cloudflare's data processing addendum
+      covers your account. Do the same for the error service if
+      `ERROR_REPORTING_DSN` is set.
+- [ ] **No non-essential cookies**: in the browser's developer tools on the
+      deployed site, check that the only cookies are Cloudflare's security
+      cookie and, on the Admin, the session and Access cookies. Anything else
+      needs a consent banner first (ADR-0077).
+- [ ] **Breach plan**: know how to report to the ICO (ico.org.uk/for-organisations/report-a-breach)
+      within 72 hours of finding a breach that risks visitors' rights.
+- [ ] **Accessibility statement** (optional, good practice): a line on
+      `/about` saying the site aims for WCAG 2.2 AA and how to report a
+      problem.
+
+## 8. Launch day
 
 - [ ] `docker compose exec site bun run launch:check` prints only problems you
       have accepted, with the indexing switch still off.
@@ -186,11 +287,6 @@ the host's settings, never a committed file, a command line or a log.
 
 Not built for the launch, each its own piece of work:
 
-- **Hosting.** Which host, its TLS and its proxy or CDN are the owner's
-  choice. `compose.yaml` runs the site and Postgres with a restart policy, a
-  read-only, unprivileged site container and loopback-only ports; a host in
-  front of it adds TLS. A managed Postgres or a host-specific compose override
-  (its own Postgres password) is part of that choice.
 - **The alert on a failing Source** is the uptime monitor on `/health/sync`
   (section 5); the site sends no email itself.
 - **Cisco's openVuln adapter**, once its API client is registered (roadmap 10a).
