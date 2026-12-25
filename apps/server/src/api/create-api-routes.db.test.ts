@@ -1137,6 +1137,35 @@ describe("GET /api/fix-first", () => {
     expect((await get("/api/fix-first?product=Not%20A%20Slug")).status).toBe(400);
     expect((await get("/api/fix-first?category=cms&limit=101")).status).toBe(400);
   });
+
+  test("narrows the ranking by severity, exploited and published date", async () => {
+    const all = fixFirstResponseSchema.parse(
+      (await get("/api/fix-first?catalog=true&limit=100")).body,
+    );
+    const exploited = fixFirstResponseSchema.parse(
+      (await get("/api/fix-first?catalog=true&limit=100&exploited=true")).body,
+    );
+    expect(exploited.total).toBeGreaterThan(0);
+    expect(exploited.items.every((i) => i.exploitedAt !== null)).toBe(true);
+    // Narrowing keeps the ranking's order.
+    expect(exploited.items.map((i) => i.id)).toEqual(
+      all.items.filter((i) => i.exploitedAt !== null).map((i) => i.id),
+    );
+    const critical = fixFirstResponseSchema.parse(
+      (await get("/api/fix-first?catalog=true&severity=critical")).body,
+    );
+    expect(critical.items.every((i) => i.severity === "critical")).toBe(true);
+    const future = fixFirstResponseSchema.parse(
+      (await get("/api/fix-first?catalog=true&publishedFrom=2999-01-01")).body,
+    );
+    expect(future.total).toBe(0);
+  });
+
+  test("refuses a bad filter", async () => {
+    expect((await get("/api/fix-first?catalog=true&severity=urgent")).status).toBe(400);
+    expect((await get("/api/fix-first?catalog=true&exploited=maybe")).status).toBe(400);
+    expect((await get("/api/fix-first?catalog=true&publishedFrom=yesterday")).status).toBe(400);
+  });
 });
 
 describe("GET /api/sources", () => {

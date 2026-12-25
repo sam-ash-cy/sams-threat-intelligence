@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { siteNameSchema } from "../site/site-identity.ts";
 import { Secret } from "./secret.ts";
 
 /**
@@ -76,6 +77,17 @@ export const envSchema = z.object({
    * Unset, `privacy@` the site's domain. Use an address on the site's domain, never a personal one.
    */
   PRIVACY_CONTACT_EMAIL: optional(z.email({ error: "must be an email address" })),
+  /** The site's name, over the Admin's setting and the default. */
+  SITE_NAME: optional(siteNameSchema),
+  /**
+   * The logo, over the Admin's setting and the default: an absolute path to a local
+   * PNG, WebP or SVG file, never a URL. The server checks the file when it starts.
+   */
+  SITE_LOGO_PATH: optional(
+    z
+      .string()
+      .refine((v) => v.startsWith("/") && !v.startsWith("//"), "must be an absolute file path"),
+  ),
   /** Most /api requests one IP may make per minute. */
   API_REQUESTS_PER_MINUTE: optional(z.coerce.number().int().min(1).max(100_000)).default(300),
   NVD_API_KEY: secret(),

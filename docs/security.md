@@ -80,6 +80,14 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
   `api/admin/*`. The server refuses Admin paths reached only by percent-decoding
   or written in another letter case.
 - Every Admin action is written to the audit log.
+- **Logo uploads** (Admin or `SITE_LOGO_PATH`): PNG, WebP or SVG only, at most
+  256 KB, the type read from the bytes, never from the name or header. An SVG
+  with a script, `foreignObject`, a DOCTYPE or entity, an `on*` attribute, a
+  `javascript:` link or any reference outside itself (`href`, `url()`,
+  `@import`) is refused, not cleaned. The logo is served with its own type,
+  `nosniff`, a sandboxing CSP and a URL that changes with its content.
+  `SITE_LOGO_PATH` is a local absolute path, never a URL; a bad file stops the
+  start. The site name is shown as text only.
 
 ### Abuse
 

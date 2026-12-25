@@ -12,6 +12,7 @@ export const API_ERROR_CODES = [
   "internal-error",
   "unauthorized",
   "forbidden",
+  "locked",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

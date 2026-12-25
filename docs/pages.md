@@ -19,7 +19,7 @@ shared. An unknown address shows the not-found page with a search box.
 | `/news`                                  | Every Bulletin (news post), newest first, searchable and filtered by kind of publisher                  |
 | `/exploited`                             | Every Advisory in CISA's Known Exploited list, newest first, with zero-day marks                        |
 | `/this-week`                             | The last 7 days in three short lists, each linking to its full list                                     |
-| `/fix-first`                             | The whole Fix this first list, with its ranking rule in words and a CSV export                          |
+| `/fix-first`                             | The whole Fix this first list, filtered by severity, exploited and date, with its rule and a CSV export |
 | `/advisories/$id`                        | One Advisory: summary, affected Products and versions, fixes, CWE, EPSS, references, Sources, timeline  |
 | `/threat-profiles`                       | Threat actors, malware, tools, campaigns and techniques, filtered by kind, Source and name              |
 | `/threat-profiles/$sourceId/$externalId` | One threat profile: aliases, description, relations and who states each, linked Advisories              |
@@ -49,6 +49,7 @@ Never linked from public pages, never indexed.
 | `/admin/threats`     | Threat profile relations and ATT&CK mentions to confirm or reject          |
 | `/admin/sources`     | Every Source with its health, terms and a "Sync now" button                |
 | `/admin/audit`       | The audit log of Admin actions                                             |
+| `/admin/settings`    | The site name and logo, each with a reset to the default                   |
 
 ## Not pages, but served too
 
@@ -56,5 +57,6 @@ Never linked from public pages, never indexed.
 | ----------------------------- | ------------------------------------------------------------- |
 | `/api/...`                    | The public read API the website uses (JSON)                   |
 | `/feeds/...atom`              | Atom feeds per Product, Vendor, ecosystem and newly exploited |
+| `/api/site`, `/api/site/logo` | The site name and logo, for the header, footer and tab icon   |
 | `/health`, `/health/sync`     | Health checks for uptime monitors                             |
 | `/robots.txt`, `/sitemap.xml` | For search engines                                            |

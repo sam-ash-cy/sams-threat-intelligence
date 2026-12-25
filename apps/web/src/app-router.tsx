@@ -152,12 +152,14 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/fix-first",
-    validateSearch: z.object({
-      scope: z.enum(["following", "everything"]).optional().catch(undefined),
-      product: slugSchema.optional().catch(undefined),
-      vendor: slugSchema.optional().catch(undefined),
-      category: slugSchema.optional().catch(undefined),
-    }),
+    validateSearch: advisoryFiltersSchema
+      .pick({ severity: true, exploited: true, published: true })
+      .extend({
+        scope: z.enum(["following", "everything"]).optional().catch(undefined),
+        product: slugSchema.optional().catch(undefined),
+        vendor: slugSchema.optional().catch(undefined),
+        category: slugSchema.optional().catch(undefined),
+      }),
     component: lazyRouteComponent(() => import("./pages/fix-first-page.tsx"), "FixFirstPage"),
   }),
   createRoute({
@@ -282,6 +284,11 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: "/admin/sources",
     component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSourcesPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/settings",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSettingsPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,

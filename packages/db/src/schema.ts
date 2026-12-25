@@ -16,6 +16,7 @@ import {
   type CategoryLink,
   COVERAGE_STATUSES,
   IDENTIFIER_KINDS,
+  LOGO_TYPES,
   MATCH_DECISIONS,
   MATCH_TIERS,
   PUBLISHER_KINDS,
@@ -910,3 +911,29 @@ export const rateLimits = pgTable("rate_limits", {
   windowEndsAt: bigint("window_ends_at", { mode: "number" }).notNull(),
   count: integer("count").notNull(),
 });
+
+// ---------------------------------------------------------------- Site identity
+
+/**
+ * The Admin's site name and logo: one row, id 1, or none. A null column means
+ * the default; SITE_NAME and SITE_LOGO_PATH win over both.
+ */
+export const siteSettings = pgTable(
+  "site_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    name: text("name"),
+    /** The logo file, base64. */
+    logo: text("logo"),
+    logoType: text("logo_type"),
+    updatedAt: tsz("updated_at").notNull().defaultNow(),
+  },
+  () => [
+    check("site_settings_one_row_check", sql`id = 1`),
+    check("site_settings_logo_type_check", sql`(logo IS NULL) = (logo_type IS NULL)`),
+    check(
+      "site_settings_logo_type_known_check",
+      sql`logo_type IS NULL OR ${oneOf("logo_type", LOGO_TYPES)}`,
+    ),
+  ],
+);

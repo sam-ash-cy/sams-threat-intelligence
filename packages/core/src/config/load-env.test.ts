@@ -120,4 +120,13 @@ describe("Secret", () => {
     expect(JSON.stringify({ key: secret })).toBe('{"key":"[redacted]"}');
     expect(Bun.inspect({ key: secret })).not.toContain("s3cr3t");
   });
+
+  test("SITE_NAME follows the site-name rules; SITE_LOGO_PATH is a local path, never a URL", () => {
+    expect(loadEnv({ SITE_NAME: "  Acme Intel " }).SITE_NAME).toBe("Acme Intel");
+    expect(() => loadEnv({ SITE_NAME: "x".repeat(61) })).toThrow(EnvError);
+    expect(loadEnv({ SITE_LOGO_PATH: "/config/logo.svg" }).SITE_LOGO_PATH).toBe("/config/logo.svg");
+    expect(() => loadEnv({ SITE_LOGO_PATH: "https://evil.example/logo.svg" })).toThrow(EnvError);
+    expect(() => loadEnv({ SITE_LOGO_PATH: "//evil.example/logo.svg" })).toThrow(EnvError);
+    expect(() => loadEnv({ SITE_LOGO_PATH: "logo.svg" })).toThrow(EnvError);
+  });
 });

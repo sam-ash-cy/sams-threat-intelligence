@@ -17,12 +17,16 @@ export async function sendAdminRequest(
 ): Promise<Response> {
   const headers: Record<string, string> = { accept: "application/json" };
   if (csrfToken !== undefined) headers[ADMIN_CSRF_HEADER] = csrfToken;
-  if (body !== undefined) headers["content-type"] = "application/json";
+  // A file goes as it is; anything else as JSON.
+  const file = body instanceof Blob;
+  if (body !== undefined) {
+    headers["content-type"] = file ? "application/octet-stream" : "application/json";
+  }
   const response = await fetch(path, {
     method,
     headers,
     credentials: "same-origin",
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    ...(body === undefined ? {} : { body: file ? body : JSON.stringify(body) }),
   });
   if (!response.ok) {
     const wait = Number(response.headers.get("retry-after"));

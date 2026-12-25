@@ -19,6 +19,7 @@ import { Button } from "./button.tsx";
 import { ErrorState } from "./page-states.tsx";
 import { Select } from "./select.tsx";
 import { SeverityScore } from "./severity-score.tsx";
+import { LongOptionList } from "./show-more.tsx";
 import { Switch } from "./switch.tsx";
 
 type CategoryItem = CategoryListResponse["items"][number];
@@ -92,6 +93,7 @@ export function FilterPanel({
   counts,
   showCategory = true,
   showExploited = true,
+  ranked = false,
   extra,
   onReset,
 }: {
@@ -102,6 +104,8 @@ export function FilterPanel({
   showCategory?: boolean;
   /** False where every Advisory listed is exploited, such as the Exploited page. */
   showExploited?: boolean;
+  /** A Fix this first list: it shows possible matches apart already and cannot filter by Source. */
+  ranked?: boolean;
   extra?: ReactNode;
   onReset?: () => void;
 }) {
@@ -174,12 +178,14 @@ export function FilterPanel({
             Exploited only
           </Switch>
         )}
-        <Switch
-          checked={filters.possible === true}
-          onCheckedChange={(on) => set({ possible: on || undefined })}
-        >
-          Include possible matches
-        </Switch>
+        {!ranked && (
+          <Switch
+            checked={filters.possible === true}
+            onCheckedChange={(on) => set({ possible: on || undefined })}
+          >
+            Include possible matches
+          </Switch>
+        )}
       </div>
 
       {showCategory &&
@@ -206,7 +212,7 @@ export function FilterPanel({
           </label>
         ))}
 
-      {sources.isError && !sources.data ? (
+      {ranked ? null : sources.isError && !sources.data ? (
         <ErrorState what="Sources" error={sources.error} onRetry={() => void sources.refetch()} />
       ) : (
         <fieldset>
@@ -214,23 +220,30 @@ export function FilterPanel({
           <p className="mb-1 text-dense text-text-secondary">
             Pick up to {MAX_SOURCES_PER_FILTER}; an Advisory from any of them shows.
           </p>
-          <div className="space-y-0.5">
-            {sources.data?.items
-              .filter((s) => s.reportsAdvisories)
-              .map((s) => {
-                const on = picked.includes(s.id);
-                return (
-                  <Checkbox
-                    key={s.id}
-                    checked={on}
-                    disabled={!on && picked.length >= MAX_SOURCES_PER_FILTER}
-                    onChange={() => set({ source: toggleInList(picked, s.id) })}
-                  >
-                    {s.attribution?.name ?? s.id}
-                  </Checkbox>
-                );
-              })}
-          </div>
+          <LongOptionList
+            options={sources.data?.items.filter((s) => s.reportsAdvisories) ?? []}
+            nameOf={(s) => s.attribution?.name ?? s.id}
+            isSelected={(s) => picked.includes(s.id)}
+            noun="sources"
+          >
+            {(shown) => (
+              <div className="space-y-0.5">
+                {shown.map((s) => {
+                  const on = picked.includes(s.id);
+                  return (
+                    <Checkbox
+                      key={s.id}
+                      checked={on}
+                      disabled={!on && picked.length >= MAX_SOURCES_PER_FILTER}
+                      onChange={() => set({ source: toggleInList(picked, s.id) })}
+                    >
+                      {s.attribution?.name ?? s.id}
+                    </Checkbox>
+                  );
+                })}
+              </div>
+            )}
+          </LongOptionList>
         </fieldset>
       )}
 
