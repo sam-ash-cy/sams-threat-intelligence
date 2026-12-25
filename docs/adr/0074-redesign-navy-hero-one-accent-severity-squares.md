@@ -1,6 +1,6 @@
 # Redesign: navy hero, one accent, severity squares
 
-Status: Accepted. Supersedes in part ADR-0016 (its "greys and one blue" look, its dark theme and toggle, and its severity shapes) and ADR-0068 (its home page order and header links). Keeps ADR-0016's layout grid and the rule that severity never relies on colour alone, ADR-0068's IBM Plex type, plain words and tab titles, and ADR-0056's one shared UI layer. ADR-0049's navy look was rejected for being loud and dark throughout; this decision keeps navy to the header and each page's top band, over a light body.
+Status: Accepted; its pager and its rejection of numbered pages are superseded by ADR-0079. Supersedes in part ADR-0016 (its "greys and one blue" look, its dark theme and toggle, and its severity shapes) and ADR-0068 (its home page order and header links). Keeps ADR-0016's layout grid and the rule that severity never relies on colour alone, ADR-0068's IBM Plex type, plain words and tab titles, and ADR-0056's one shared UI layer. ADR-0049's navy look was rejected for being loud and dark throughout; this decision keeps navy to the header and each page's top band, over a light body.
 
 ## Context
 

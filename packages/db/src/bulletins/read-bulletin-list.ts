@@ -120,7 +120,9 @@ export async function readBulletinList(
   breaking?: BreakingScope,
   /** Only these feeds: the caller turns `query.publisher` into their Source IDs. */
   fromSources?: readonly string[],
-): Promise<{ items: BulletinSummary[]; next: PageCursor | null }> {
+  /** May hand back a recent count of the same list, so each page does not count it again. */
+  shareCount: (count: () => Promise<number>) => Promise<number> = (count) => count(),
+): Promise<{ items: BulletinSummary[]; total: number; next: PageCursor | null }> {
   const earlier = alias(bulletins, "earlier");
   const conditions = scopeOf(db, query, breaking, bulletins, fromSources);
   conditions.push(
@@ -135,6 +137,11 @@ export async function readBulletinList(
         ),
       )}))`,
   );
+  // Counted before the cursor narrows it: the count is of the whole list.
+  const counted = db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(bulletins)
+    .where(and(...conditions));
   if (query.cursor !== undefined) {
     conditions.push(
       afterPageCursor(
@@ -145,7 +152,7 @@ export async function readBulletinList(
       ),
     );
   }
-  const rows = await db
+  const rowsQuery = db
     .select({
       id: bulletins.id,
       title: bulletins.title,
@@ -160,7 +167,12 @@ export async function readBulletinList(
     .leftJoin(products, eq(products.id, bulletins.productId))
     .where(and(...conditions))
     .orderBy(sql`${bulletins.publishedAt} DESC NULLS LAST`, sql`${bulletins.id} DESC NULLS LAST`)
-    .limit(query.limit + 1);
+    .limit(query.limit + 1)
+    .offset(query.offset ?? 0);
+  const [rows, total] = await Promise.all([
+    rowsQuery.execute(),
+    shareCount(async () => (await counted.execute())[0]?.n ?? 0),
+  ]);
   const page = rows.slice(0, query.limit);
   const last = page.at(-1);
   return {
@@ -175,6 +187,7 @@ export async function readBulletinList(
           : { slug: r.productSlug, name: r.productName },
       source: { id: r.sourceId, ...feedOf(r.sourceId) },
     })),
+    total,
     next:
       rows.length > query.limit && last !== undefined
         ? { publishedAt: last.publishedAt, id: last.id }

@@ -158,7 +158,7 @@ export function HomeHero({ searching }: { searching: boolean }) {
  * there are some: a quiet day, a slow request or a failed one leaves no strip.
  */
 function BreakingStrip() {
-  const items = useBulletinList(BREAKING_PARAMS).data?.pages[0]?.items ?? [];
+  const items = useBulletinList(BREAKING_PARAMS).data?.items ?? [];
   if (items.length === 0) return null;
   return (
     <PageSection title="Official and vendor news, last 24 hours">
@@ -234,6 +234,7 @@ function FixFirstSection() {
         </Link>
       </p>
       <FixFirstList
+        preview
         params={params}
         empty={
           following

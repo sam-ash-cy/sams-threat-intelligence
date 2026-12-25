@@ -105,7 +105,7 @@ export function AdvisoryFeedView({
             All news
           </Link>
         </div>
-        <BulletinList params={bulletinParams} empty="No news yet." />
+        <BulletinList params={bulletinParams} empty="No news yet." pageField="newsPage" />
       </section>
       {after}
     </div>

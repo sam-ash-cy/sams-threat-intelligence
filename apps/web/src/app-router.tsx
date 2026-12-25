@@ -15,6 +15,7 @@ import { FreshnessBanner } from "./ui/freshness-banner.tsx";
 import { useJkRowKeys } from "./ui/move-through-rows.ts";
 import { PageContainer } from "./ui/page-container.tsx";
 import { ErrorState, SkeletonPage } from "./ui/page-states.tsx";
+import { startListsAgainOnChange } from "./ui/pagination.tsx";
 import { SiteFooter } from "./ui/site-footer.tsx";
 import { SiteHeader } from "./ui/site-header.tsx";
 
@@ -43,6 +44,7 @@ function SiteLayout() {
 
 const rootRoute = createRootRoute({
   component: SiteLayout,
+  search: { middlewares: [startListsAgainOnChange] },
   notFoundComponent: () => <NotFoundPage />,
 });
 

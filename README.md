@@ -195,12 +195,15 @@ apps/
     src/ui/site-shell.test.tsx      tests of the header, footer, drawer, freshness banner, filter panel, chips and sheet
     src/ui/search-palette.tsx       ⌘K or / search over /api/search: Advisories, Products, Vendors, Categories (cmdk)
     src/ui/site-footer.tsx          what the site is, About, status, suggest, ecosystem and threat profile links, the freshness line, the NVD notice
-    src/ui/advisory-list.tsx        Advisory and Bulletin lists: toolbar, pager, skeleton, empty and error states
+    src/ui/advisory-list.tsx        Advisory and Bulletin lists: toolbar, page numbers, skeleton, empty and error states
     src/ui/advisory-table.tsx       the Advisory table: its header row and one Advisory as one row link (score, ID, title, Product, Exploited, Fix, date)
     src/ui/download-text.ts         saves text made in the browser as a file, such as Fix this first's CSV
     src/ui/copy-button.tsx          CopyButton: copies text and says "Copied" to screen readers too
     src/ui/toolbar.tsx              Toolbar: a list's count, its sort, its controls and its actions
-    src/ui/pager.tsx                Pager: "Showing N–M of T" with Show more, or Previous and Next
+    src/ui/pagination.tsx           Pagination: "Showing N–M of T", Previous, page numbers and Next, the page in the URL; PagedRows pages a list the page holds whole
+    src/ui/pagination.test.ts       tests of the page numbers, one page of a list and going back to page 1 on a filter change
+    src/ui/show-more.tsx            ShowMoreText (Read more on long text) and ShowMoreList (Show all N on a long list)
+    src/ui/show-more.test.tsx       tests of Show all N: its count, aria-expanded and Show less
     src/ui/fix-first-list.tsx       Fix this first: rows in tiers with their reasons, possible Matches apart, "How this is ranked"
     src/ui/bulletin-row.tsx         one Bulletin in the same layout with its publisher label, linking to the post
     src/ui/filter-panel.tsx         FilterPanel: severity buttons with counts, published, Exploited and possible-match switches, Category, Source, Reset

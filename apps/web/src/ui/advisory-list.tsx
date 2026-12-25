@@ -1,5 +1,5 @@
 import { ADVISORY_CSV_MAX_ROWS } from "@sti/core";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useRef } from "react";
 import { useAdvisoryList, useBulletinList, type useProductFixes } from "../api/api-queries.ts";
 import { SORT_LABELS } from "../filters/advisory-filters.ts";
 import { AdvisoryTableHead, AdvisoryTableRow } from "./advisory-table.tsx";
@@ -7,7 +7,7 @@ import { BulletinRow, BulletinTableHead } from "./bulletin-row.tsx";
 import { buttonClass } from "./button.tsx";
 import { DownloadIcon } from "./icons.tsx";
 import { EmptyState, ErrorState, OutdatedNotice, SkeletonRows } from "./page-states.tsx";
-import { Pager } from "./pager.tsx";
+import { PAGE_SIZE, Pagination, usePageNumber } from "./pagination.tsx";
 import { Toolbar } from "./toolbar.tsx";
 
 type ListQuery =
@@ -15,9 +15,12 @@ type ListQuery =
   | ReturnType<typeof useBulletinList>
   | ReturnType<typeof useProductFixes>;
 
+/** Which page of a list is shown: the URL field that holds it, and its number. */
+export type ListPage = { field: string; page: number };
+
 /**
- * A list paged by cursor, with loading, empty and error states, and a `Pager`
- * under it. `more` replaces the pager, for a short list that links to its full one.
+ * One page of a list, with loading, empty and error states, and `Pagination` under it.
+ * `more` replaces the pagination, for a short list that links to its full one.
  */
 export function PagedList({
   query,
@@ -26,6 +29,7 @@ export function PagedList({
   more,
   toolbar,
   paging,
+  size = PAGE_SIZE,
   children,
 }: {
   query: ListQuery;
@@ -34,15 +38,25 @@ export function PagedList({
   more?: ReactNode;
   /** Shown over the list in every state, so its filters and sort stay while it loads or fails. */
   toolbar?: ReactNode;
-  /** One page at a time with Previous and Next, instead of Show more adding pages below. */
-  paging?: Paging | undefined;
+  paging: ListPage;
+  /** Rows on a page: the list's `limit`. */
+  size?: number;
   children: ReactNode;
 }) {
+  const top = useRef<HTMLElement>(null);
   // One wrapper in every state, so the toolbar never remounts and keeps its focus.
   return (
-    <section aria-label={label} className="space-y-3">
+    <section ref={top} aria-label={label} className="scroll-mt-24 space-y-3">
       {toolbar}
-      <PagedListBody query={query} label={label} empty={empty} more={more} paging={paging}>
+      <PagedListBody
+        query={query}
+        label={label}
+        empty={empty}
+        more={more}
+        paging={paging}
+        size={size}
+        top={top}
+      >
         {children}
       </PagedListBody>
     </section>
@@ -55,25 +69,40 @@ function PagedListBody({
   empty,
   more,
   paging,
+  size,
+  top,
   children,
 }: {
   query: ListQuery;
   label: string;
   empty: ReactNode;
   more?: ReactNode;
-  paging?: Paging | undefined;
+  paging: ListPage;
+  size: number;
+  top: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
   if (query.isPending) return <SkeletonRows />;
   if (!query.data)
     return <ErrorState what={label} error={query.error} onRetry={() => query.refetch()} />;
   const outdated = query.isRefetchError && <OutdatedNotice what={label} onRetry={query.refetch} />;
-  const first = query.data.pages[0];
-  if (first?.items.length === 0)
+  const { items, total } = query.data;
+  const pager = (
+    <Pagination
+      page={paging.page}
+      total={total}
+      field={paging.field}
+      size={size}
+      label={label}
+      top={top}
+    />
+  );
+  if (items.length === 0)
     return (
       <>
         {outdated}
-        <EmptyState>{empty}</EmptyState>
+        <EmptyState>{total > 0 ? "No rows on this page." : empty}</EmptyState>
+        {total > 0 && pager}
       </>
     );
   return (
@@ -86,52 +115,13 @@ function PagedListBody({
       >
         {children}
       </div>
-      {more !== undefined ? (
-        more
-      ) : query.isFetchNextPageError ? (
-        <ErrorState
-          what={`more ${label}`}
-          error={query.error}
-          onRetry={() => query.fetchNextPage()}
-          retrying={query.isFetchingNextPage}
-        />
-      ) : (
-        <Pager
-          {...(paging === undefined
-            ? { shown: query.data.pages.reduce((n, page) => n + page.items.length, 0) }
-            : {
-                from: rowsBefore(query.data.pages, paging.index) + 1,
-                shown: rowsBefore(query.data.pages, paging.index + 1),
-                onPrevious: paging.index > 0 ? () => paging.onIndex(paging.index - 1) : null,
-              })}
-          total={first && "total" in first ? first.total : undefined}
-          hasMore={
-            paging === undefined
-              ? query.hasNextPage
-              : paging.index < query.data.pages.length - 1 || query.hasNextPage
-          }
-          loading={query.isFetchingNextPage}
-          onMore={() => {
-            if (paging === undefined) return void query.fetchNextPage();
-            const next = paging.index + 1;
-            if (next < (query.data?.pages.length ?? 0)) return paging.onIndex(next);
-            void query.fetchNextPage().then((result) => {
-              if ((result.data?.pages.length ?? 0) > next) paging.onIndex(next);
-            });
-          }}
-        />
-      )}
+      {more !== undefined ? more : pager}
     </>
   );
 }
 
-type Paging = { index: number; onIndex: (index: number) => void };
-
-const rowsBefore = (pages: readonly { items: readonly unknown[] }[], index: number) =>
-  pages.slice(0, index).reduce((n, page) => n + page.items.length, 0);
-
 /**
- * Advisories in the query's sort as a table, paged by cursor, with loading, empty and
+ * Advisories in the query's sort as a table, a page at a time, with loading, empty and
  * error states. Over them a `Toolbar`: the count, the sort, the page's `controls`, and
  * Export CSV of the rows shown.
  */
@@ -141,101 +131,97 @@ export function AdvisoryList({
   more,
   controls,
   dateColumn,
+  pageField = "page",
 }: {
   params: URLSearchParams;
   empty: ReactNode;
   more?: ReactNode;
   controls?: ReactNode;
+  /** The URL field that holds the page, when a page shows more than one paged list. */
+  pageField?: string;
   /** The date shown on each row; by default the sort's own (added to KEV when sorted by it). */
   dateColumn?: "published" | "exploited";
 }) {
-  const query = useAdvisoryList(params);
+  const page = usePageNumber(pageField);
+  const query = useAdvisoryList(params, more === undefined ? page : 1);
   const sort = params.get("sort");
   const sortedBy = sort === "exploited" || sort === "score" ? sort : "published";
   const date = dateColumn ?? (sortedBy === "exploited" ? "exploited" : "published");
-  const total = query.data?.pages[0]?.total ?? 0;
-  // The page shown, back to the first whenever the filters change.
-  const key = params.toString();
-  const [paging, setPaging] = useState({ key, index: 0 });
-  const pages = query.data?.pages ?? [];
-  const index = paging.key === key ? Math.min(paging.index, Math.max(pages.length - 1, 0)) : 0;
-  const top = useRef<HTMLDivElement>(null);
+  const total = query.data?.total ?? 0;
   const csv = new URLSearchParams(params);
   csv.delete("limit");
   csv.delete("cursor");
   return (
-    <div ref={top} className="scroll-mt-24">
-      <PagedList
-        query={query}
-        label="Advisories"
-        empty={empty}
-        more={more}
-        paging={
-          more === undefined
-            ? {
-                index,
-                onIndex: (next) => {
-                  setPaging({ key, index: next });
-                  top.current?.scrollIntoView({ block: "start" });
-                },
-              }
-            : undefined
-        }
-        toolbar={
-          <Toolbar
-            count={query.data ? resultCount(total) : "Advisories"}
-            detail={SORT_LABELS[sortedBy]}
-            controls={controls}
-            actions={
-              <a
-                href={`/api/advisories.csv?${csv}`}
-                download="advisories.csv"
-                title={`Saves every advisory in this list, up to ${ADVISORY_CSV_MAX_ROWS.toLocaleString("en")}, as a CSV file`}
-                aria-disabled={total === 0 || undefined}
-                onClick={(event) => total === 0 && event.preventDefault()}
-                className={buttonClass()}
-              >
-                <DownloadIcon />
-                Export CSV
-              </a>
-            }
-          />
-        }
-      >
-        <AdvisoryTableHead date={date} />
-        {pages[index]?.items.map((advisory) => (
-          <AdvisoryTableRow key={advisory.id} advisory={advisory} date={date} />
-        ))}
-      </PagedList>
-    </div>
+    <PagedList
+      query={query}
+      label="Advisories"
+      empty={empty}
+      more={more}
+      paging={{ field: pageField, page }}
+      size={Number(params.get("limit") ?? PAGE_SIZE)}
+      toolbar={
+        <Toolbar
+          count={query.data ? resultCount(total) : "Advisories"}
+          detail={SORT_LABELS[sortedBy]}
+          controls={controls}
+          actions={
+            <a
+              href={`/api/advisories.csv?${csv}`}
+              download="advisories.csv"
+              title={`Saves every advisory in this list, up to ${ADVISORY_CSV_MAX_ROWS.toLocaleString("en")}, as a CSV file`}
+              aria-disabled={total === 0 || undefined}
+              onClick={(event) => total === 0 && event.preventDefault()}
+              className={buttonClass()}
+            >
+              <DownloadIcon />
+              Export CSV
+            </a>
+          }
+        />
+      }
+    >
+      <AdvisoryTableHead date={date} />
+      {query.data?.items.map((advisory) => (
+        <AdvisoryTableRow key={advisory.id} advisory={advisory} date={date} />
+      ))}
+    </PagedList>
   );
 }
 
 export const resultCount = (n: number) =>
   `${n.toLocaleString("en")} ${n === 1 ? "advisory" : "advisories"}`;
 
-/** Bulletins (shown as News), newest first, paged by cursor. */
+/** Bulletins (shown as News), newest first, a page at a time. */
 export function BulletinList({
   params,
   empty,
   more,
+  pageField = "page",
 }: {
   params: URLSearchParams;
   empty: ReactNode;
   more?: ReactNode;
+  /** The URL field that holds the page, when a page shows more than one paged list. */
+  pageField?: string;
 }) {
-  const query = useBulletinList(params);
+  const page = usePageNumber(pageField);
+  const query = useBulletinList(params, more === undefined ? page : 1);
   return (
-    <PagedList query={query} label="News" empty={empty} more={more}>
+    <PagedList
+      query={query}
+      label="News"
+      empty={empty}
+      more={more}
+      paging={{ field: pageField, page }}
+      size={Number(params.get("limit") ?? PAGE_SIZE)}
+    >
       <BulletinTableHead />
-      {query.data?.pages.flatMap((page) =>
-        page.items.map((bulletin) => (
-          <BulletinRow
-            key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
-            bulletin={bulletin}
-          />
-        )),
-      )}
+      {query.data?.items.map((bulletin) => (
+        <BulletinRow
+          key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
+          bulletin={bulletin}
+        />
+      ))}
     </PagedList>
   );
 }

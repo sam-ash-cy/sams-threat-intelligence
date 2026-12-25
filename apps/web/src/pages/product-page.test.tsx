@@ -102,6 +102,7 @@ const api = {
         remediations: [],
       },
     ],
+    total: 1,
     nextCursor: null,
   }),
   "/api/fix-first": fixFirstWire(),
@@ -314,7 +315,7 @@ describe("Product page", () => {
     const five = Array.from({ length: 5 }, (_, i) => ({ ...one, id: `CVE-2026-1000${i}` }));
     const app = renderAppAt("/products/php?tab=coverage", {
       ...api,
-      "/api/fix-first": { ...fixFirstWire(), items: five },
+      "/api/fix-first": { ...fixFirstWire(), items: five, total: 9 },
     });
     const more = await app.findByRole("link", { name: "See the full Fix this first list for PHP" });
     expect(more.getAttribute("href")).toBe("/fix-first?product=php");

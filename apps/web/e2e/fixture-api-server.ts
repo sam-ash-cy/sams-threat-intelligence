@@ -251,7 +251,7 @@ function answer(url: URL): unknown {
     return summary && advisoryPageWire({ id: summary.id, title: summary.title });
   }
   if (section === "products" && key !== undefined && sub === "fixes") {
-    return productFixesResponseSchema.encode({ items: [], nextCursor: null });
+    return productFixesResponseSchema.encode({ items: [], total: 0, nextCursor: null });
   }
   if (section === "products" && key !== undefined) return productPage(key);
   if (section === "vendors" && key !== undefined) return vendorPage(key);

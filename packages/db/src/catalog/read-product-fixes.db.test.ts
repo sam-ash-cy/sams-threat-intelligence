@@ -150,6 +150,6 @@ test("OSV's fixed version for a package Product, without another Product's Patch
 
 test("pages like the Advisory list, and a Product not in the Catalog is null", async () => {
   expect((await read("php", 1))?.items).toHaveLength(1);
-  expect(await read("wordpress")).toEqual({ items: [], next: null });
+  expect(await read("wordpress")).toEqual({ items: [], total: 0, next: null });
   expect(await read("nothing-here")).toBeNull();
 });

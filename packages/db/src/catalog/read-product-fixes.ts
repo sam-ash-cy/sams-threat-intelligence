@@ -34,21 +34,26 @@ export async function readProductFixes(
     readonly readers: readonly AdvisoryDraftReader[];
     readonly nameOf: (sourceId: string) => string;
   },
-): Promise<{ items: FixItem[]; next: PageCursor | null } | null> {
+): Promise<{ items: FixItem[]; total: number; next: PageCursor | null } | null> {
   const [product] = await db
     .select({ id: products.id })
     .from(products)
     .where(eq(products.slug, slug));
   if (product === undefined) return null;
   const [list, identifierRows] = await Promise.all([
-    readAdvisoryList(db, { product: [slug], cursor: query.cursor, limit: query.limit }),
+    readAdvisoryList(db, {
+      product: [slug],
+      cursor: query.cursor,
+      limit: query.limit,
+      offset: query.offset,
+    }),
     db
       .select({ id: identifiers.id, kind: identifiers.kind, data: identifiers.data })
       .from(identifiers)
       .where(eq(identifiers.productId, product.id)),
   ]);
   const ids = list.items.map((a) => a.id);
-  if (ids.length === 0) return { items: [], next: list.next };
+  if (ids.length === 0) return { items: [], total: list.total, next: list.next };
 
   // The Product's own Identifiers as a one-Product index, so "is this entry
   // this Product's" follows the matching rules exactly.
@@ -144,6 +149,7 @@ export async function readProductFixes(
           .slice(0, STATED_VERSIONS_LIMIT),
       };
     }),
+    total: list.total,
     next: list.next,
   };
 }

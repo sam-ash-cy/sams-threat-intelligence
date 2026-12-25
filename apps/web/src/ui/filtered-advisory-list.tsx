@@ -43,7 +43,7 @@ export function FilteredAdvisoryList({
   const categories = useCategories();
   const sources = useSources();
   // The same query as the list's, so the counts cost no extra request.
-  const latestCounts = useAdvisoryList(params).data?.pages[0]?.bySeverity;
+  const latestCounts = useAdvisoryList(params).data?.bySeverity;
   // While a new filter loads, keep the last counts rather than blank them.
   const lastCounts = useRef(latestCounts);
   if (latestCounts) lastCounts.current = latestCounts;

@@ -1,6 +1,6 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
-import { act, fireEvent, within } from "@testing-library/react";
+import { act, fireEvent, waitFor, within } from "@testing-library/react";
 import { follow } from "../following/following-store.ts";
 import {
   advisoryListWire,
@@ -119,15 +119,17 @@ describe("Following", () => {
     expect(app.getByText(/kept in this browser only/)).toBeTruthy();
   });
 
-  test("more than 20 followed Products become a compact list, each still removable", async () => {
-    for (let i = 10; i < 31; i++) follow("products", `p${i}`);
+  test("followed Products are a table of 25 a page, each still removable", async () => {
+    for (let i = 10; i < 40; i++) follow("products", `p${i}`);
     const app = renderAppAt("/following", api);
-    const list = await app.findByRole("list", { name: "Followed Products" });
-    expect(list.className).toContain("grid");
-    expect(within(list).getAllByRole("button")).toHaveLength(21);
-    act(() => fireEvent.click(within(list).getByRole("button", { name: "Unfollow p30" })));
-    expect(within(list).getAllByRole("button")).toHaveLength(20);
-    expect(list.className).not.toContain("grid");
+    const table = await app.findByRole("table", { name: "Followed Products" });
+    expect(within(table).getAllByRole("button")).toHaveLength(25);
+    expect(app.getByText("Showing 1–25 of 30")).toBeTruthy();
+    fireEvent.click(app.getByRole("link", { name: "Page 2" }));
+    await waitFor(() => expect(within(table).getAllByRole("button")).toHaveLength(5));
+    expect(app.router.state.location.search).toMatchObject({ productsPage: 2 });
+    act(() => fireEvent.click(within(table).getByRole("button", { name: "Unfollow p39" })));
+    expect(within(table).getAllByRole("button")).toHaveLength(4);
   });
 
   test("still lists a followed Vendor's Advisories when its name cannot be read", async () => {
