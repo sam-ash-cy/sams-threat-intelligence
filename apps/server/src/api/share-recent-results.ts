@@ -18,8 +18,11 @@ export function shareRecentResults<T>(
     if (entries.size >= maxEntries) entries.clear();
     const result = compute();
     entries.set(key, { at: now(), result });
-    // A failure is not shared: the next request tries again.
-    result.catch(() => entries.delete(key));
+    // A failure is not shared: the next request tries again. Only this entry
+    // goes: a slow failure must not drop a newer result stored under the same key.
+    result.catch(() => {
+      if (entries.get(key)?.result === result) entries.delete(key);
+    });
     return result;
   };
 }

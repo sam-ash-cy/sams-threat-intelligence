@@ -13,8 +13,12 @@ log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) restore-test: $*" >&2; }
 trap 'status=$?; [ "$status" -eq 0 ] || log "FAILED (exit $status)"' EXIT
 
 dump="${1:-}"
+# A dump made here is a full copy of the database: removed when the test ends.
+made=""
 if [ -z "$dump" ]; then
-  dump=$(sh "$(dirname "$0")/back-up-database.sh" "$(mktemp -d)")
+  made=$(mktemp -d)
+  trap 'status=$?; rm -rf "$made"; [ "$status" -eq 0 ] || log "FAILED (exit $status)"' EXIT
+  dump=$(sh "$(dirname "$0")/back-up-database.sh" "$made")
 fi
 
 psql() {
@@ -25,7 +29,7 @@ drop() { psql --dbname=postgres --command="DROP DATABASE IF EXISTS sti_restore_t
 
 log "restoring $dump into sti_restore_test"
 drop
-trap 'status=$?; drop; [ "$status" -eq 0 ] || log "FAILED (exit $status)"' EXIT
+trap 'status=$?; drop; [ -z "$made" ] || rm -rf "$made"; [ "$status" -eq 0 ] || log "FAILED (exit $status)"' EXIT
 psql --dbname=postgres --command="CREATE DATABASE sti_restore_test" >/dev/null
 docker compose exec -T postgres \
   pg_restore --username=sti --dbname=sti_restore_test --no-owner --exit-on-error <"$dump"
