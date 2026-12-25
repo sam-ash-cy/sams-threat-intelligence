@@ -22,6 +22,8 @@ export const FIXED_PAGE_TITLES = {
   "/admin": "Admin",
   "/ecosystems": "Package ecosystems",
   "/status": "Data sources and status",
+  "/privacy": "Privacy notice",
+  "/terms": "Terms of use",
 } as const;
 
 /** The Admin area's pages; never indexed, whatever the path. */

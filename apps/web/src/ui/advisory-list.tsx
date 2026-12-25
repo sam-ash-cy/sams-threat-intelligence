@@ -3,7 +3,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { useAdvisoryList, useBulletinList, type useProductFixes } from "../api/api-queries.ts";
 import { SORT_LABELS } from "../filters/advisory-filters.ts";
 import { AdvisoryTableHead, AdvisoryTableRow } from "./advisory-table.tsx";
-import { BulletinRow } from "./bulletin-row.tsx";
+import { BulletinRow, BulletinTableHead } from "./bulletin-row.tsx";
 import { buttonClass } from "./button.tsx";
 import { DownloadIcon } from "./icons.tsx";
 import { EmptyState, ErrorState, OutdatedNotice, SkeletonRows } from "./page-states.tsx";
@@ -224,6 +224,7 @@ export function BulletinList({
   const query = useBulletinList(params);
   return (
     <PagedList query={query} label="News" empty={empty} more={more}>
+      <BulletinTableHead />
       {query.data?.pages.flatMap((page) =>
         page.items.map((bulletin) => (
           <BulletinRow

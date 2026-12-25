@@ -18,6 +18,8 @@ const FIXED_PAGES = [
   "/ecosystems",
   "/status",
   "/about",
+  "/privacy",
+  "/terms",
 ];
 
 const URL_PATH = {

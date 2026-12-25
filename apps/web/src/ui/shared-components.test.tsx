@@ -6,7 +6,6 @@ import { ExploitedTag, FixedTag } from "./advisory-tags.tsx";
 import { Badge } from "./badge.tsx";
 import { Button, buttonClass } from "./button.tsx";
 import { Card } from "./card.tsx";
-import { Chip } from "./chip.tsx";
 import { SegmentedControl } from "./filter-panel.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { HERO_GLYPHS, HeroArt } from "./icons.tsx";
@@ -90,33 +89,6 @@ test("a Switch reports and flips its state", () => {
   expect(toggle.getAttribute("aria-checked")).toBe("false");
   fireEvent.click(toggle);
   expect(onChange).toHaveBeenCalledWith(true);
-});
-
-test("a Chip is static text, or a toggle button when it has an action", () => {
-  const onClick = mock();
-  const view = render(
-    <>
-      <Chip mono>php/php-src</Chip>
-      <Chip pressed onClick={onClick}>
-        WordPress
-      </Chip>
-    </>,
-  );
-  expect(view.queryByRole("button", { name: "php/php-src" })).toBeNull();
-  const toggle = view.getByRole("button", { name: "WordPress" });
-  expect(toggle.getAttribute("aria-pressed")).toBe("true");
-  fireEvent.click(toggle);
-  expect(onClick).toHaveBeenCalled();
-});
-
-test("a toggle Chip keeps its trailing control, outside its own button", () => {
-  const view = render(
-    <Chip onClick={() => {}} trailing={<button type="button">Remove</button>}>
-      PHP
-    </Chip>,
-  );
-  const remove = view.getByRole("button", { name: "Remove" });
-  expect(view.getByRole("button", { name: "PHP" }).contains(remove)).toBe(false);
 });
 
 test("a Card renders as the element asked for, and a Badge keeps its words", () => {

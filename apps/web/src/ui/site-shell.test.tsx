@@ -234,7 +234,7 @@ describe("header, footer and filter panel", () => {
     ).toBeTruthy();
   });
 
-  test("the footer links About, data sources, suggestions, ecosystems and threat profiles", async () => {
+  test("the footer links About, data sources, suggestions, ecosystems, threat profiles, privacy and terms", async () => {
     const app = renderAppAt("/", api);
     const nav = await app.findByRole("navigation", { name: "Footer" });
     expect(
@@ -247,6 +247,8 @@ describe("header, footer and filter panel", () => {
       "Suggest a product",
       "Package ecosystems",
       "Threat profiles",
+      "Privacy",
+      "Terms of use",
     ]);
     expect(app.getAllByText(/not endorsed or certified by the NVD/).length).toBeGreaterThan(0);
   });

@@ -9,7 +9,7 @@ import {
 } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { useFollowed } from "../following/following-store.ts";
-import { BulletinRow } from "../ui/bulletin-row.tsx";
+import { BulletinRow, BulletinTableHead } from "../ui/bulletin-row.tsx";
 import { buttonClass } from "../ui/button.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
@@ -63,7 +63,10 @@ function ThisWeekLine() {
 /** The hero's four tiles: this week's counts, each a link to its list, and how many Sources are current. */
 function useHomeStats(): HeroStat[] {
   const stats = useStats().data;
-  const sources = useSources().data?.items;
+  // As the server's freshness judges it: a Source with no key set, or on its first Sync, never had data to be late with.
+  const sources = useSources().data?.items.filter(
+    (s) => s.status !== null && s.status !== "needs-key",
+  );
   const current = sources?.filter((s) => !s.behind && s.lastSuccessAt !== null).length;
   return [
     {
@@ -160,6 +163,7 @@ function BreakingStrip() {
   return (
     <PageSection title="Official and vendor news, last 24 hours">
       <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
+        <BulletinTableHead />
         {items.map((bulletin) => (
           <BulletinRow
             key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
@@ -172,22 +176,43 @@ function BreakingStrip() {
 }
 
 /**
+ * Over the home page's list, a key way in: the featured Categories and a link to them all.
+ * Hidden while the list shows an Advisory search.
+ */
+export function BrowseByCategory({ searching }: { searching: boolean }) {
+  const featured = topLevelCategories(useCategories().data?.items ?? []).filter((c) => c.featured);
+  if (searching) return null;
+  // A failed Categories request leaves the link; the header menu says why.
+  return (
+    <PageSection title="Browse by category">
+      <div className="flex flex-wrap items-center gap-2">
+        {featured.length > 0 && <CategoryLinks label="Featured categories" categories={featured} />}
+        <Link
+          to="/categories"
+          className="inline-flex min-h-target items-center font-semibold text-accent"
+        >
+          All categories
+        </Link>
+      </div>
+    </PageSection>
+  );
+}
+
+/**
  * Under the home page's list: Fix this first for the Following list,
- * or else every tracked product, the featured Categories and today's official
- * news. Hidden while the list shows an Advisory search.
+ * or else every tracked product, and today's official news. Hidden while the list shows an Advisory search.
  */
 export function HomeMore({ searching }: { searching: boolean }) {
   if (searching) return null;
   return (
     <div className="space-y-6">
-      <WaysInAndFixFirst />
+      <FixFirstSection />
       <BreakingStrip />
     </div>
   );
 }
 
-function WaysInAndFixFirst() {
-  const featured = topLevelCategories(useCategories().data?.items ?? []).filter((c) => c.featured);
+function FixFirstSection() {
   const followed = useFollowed();
   const { vendors } = followed;
   const products = followed.products.slice(0, MAX_PRODUCTS_PER_REQUEST);
@@ -197,41 +222,25 @@ function WaysInAndFixFirst() {
     : new URLSearchParams({ catalog: "true" });
   params.set("limit", FIX_FIRST_SHOWN);
   return (
-    <>
-      <PageSection title="Fix this first">
-        <p className="text-dense text-text-secondary">
-          {!following && "Across every tracked product."}
-          {following &&
-            (followed.products.length > products.length
-              ? `Across your vendors and the first ${MAX_PRODUCTS_PER_REQUEST} products you follow.`
-              : "Across what you follow.")}{" "}
-          <Link to="/fix-first" className="font-semibold text-accent underline underline-offset-2">
-            See the full list and how it is ranked
-          </Link>
-        </p>
-        <FixFirstList
-          params={params}
-          empty={
-            following
-              ? "No advisories affect what you follow yet."
-              : "No advisories affect a tracked product yet."
-          }
-        />
-      </PageSection>
-      {/* A failed Categories request leaves the link; the header menu says why. */}
-      <PageSection title="Browse by category">
-        <div className="flex flex-wrap items-center gap-2">
-          {featured.length > 0 && (
-            <CategoryLinks label="Featured categories" categories={featured} />
-          )}
-          <Link
-            to="/categories"
-            className="inline-flex min-h-target items-center font-semibold text-accent"
-          >
-            All categories
-          </Link>
-        </div>
-      </PageSection>
-    </>
+    <PageSection title="Fix this first">
+      <p className="text-dense text-text-secondary">
+        {!following && "Across every tracked product."}
+        {following &&
+          (followed.products.length > products.length
+            ? `Across your vendors and the first ${MAX_PRODUCTS_PER_REQUEST} products you follow.`
+            : "Across what you follow.")}{" "}
+        <Link to="/fix-first" className="font-semibold text-accent underline underline-offset-2">
+          See the full list and how it is ranked
+        </Link>
+      </p>
+      <FixFirstList
+        params={params}
+        empty={
+          following
+            ? "No advisories affect what you follow yet."
+            : "No advisories affect a tracked product yet."
+        }
+      />
+    </PageSection>
   );
 }

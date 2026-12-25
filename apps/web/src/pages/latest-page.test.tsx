@@ -189,6 +189,17 @@ describe("Latest", () => {
     expect(sources.getAttribute("href")).toBe("/status");
   });
 
+  test("a Source with no key set is not counted as behind", async () => {
+    const app = renderAppAt("/", {
+      ...api,
+      "/api/sources": sourcesWire([
+        {},
+        { id: "wordfence", status: "needs-key", lastSuccessAt: null, lastAttemptAt: null },
+      ]),
+    });
+    expect(await app.findByRole("link", { name: /^Data sources up to date 1 \/ 1/ })).toBeTruthy();
+  });
+
   test("the latest news sits under the list, with a link to all of it", async () => {
     const app = renderAppAt("/?severity=high", api);
     const news = await app.findByRole("region", { name: "Latest news" });
@@ -196,6 +207,19 @@ describe("Latest", () => {
     expect(within(news).getByRole("link", { name: "All news" }).getAttribute("href")).toBe("/news");
     const row = await app.findByText("CVE-2026-00002");
     expect(row.compareDocumentPosition(news) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A table, with the advisory table's column names.
+    for (const column of ["Type", "Source", "Published"])
+      expect(within(news).getByText(column)).toBeTruthy();
+  });
+
+  test("Browse by category sits over the advisory list, not at the foot of the page", async () => {
+    const app = renderAppAt("/", api);
+    const browse = await app.findByRole("heading", { name: "Browse by category" });
+    const row = await app.findByText("CVE-2026-00002");
+    expect(browse.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(app.getByRole("link", { name: "All categories" }).getAttribute("href")).toBe(
+      "/categories",
+    );
   });
 
   test("an Advisory row says how many news items name it, only when some do", async () => {

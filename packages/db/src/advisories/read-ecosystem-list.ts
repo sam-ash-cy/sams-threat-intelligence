@@ -63,7 +63,7 @@ export async function readEcosystemList(db: Database) {
  * `ECOSYSTEM_PACKAGES_SHOWN`, with how many there are in all.
  */
 export async function readEcosystemPackages(db: Database, ecosystem: string) {
-  const inEcosystem = sql`${advisories.affected} @> ${JSON.stringify([{ identifier: { kind: "package", ecosystem } }])}::jsonb
+  const inEcosystem = sql`${advisories.affected} @> ${JSON.stringify([{ identifier: { kind: "package", ecosystem } }])}::text::jsonb
     AND e->'identifier'->>'ecosystem' = ${ecosystem}`;
   const [rows, [total]] = await Promise.all([
     db
@@ -97,7 +97,7 @@ export async function hasEcosystemAdvisories(db: Database, ecosystem: string): P
     .select({ one: sql`1` })
     .from(advisories)
     .where(
-      sql`${advisories.affected} @> ${JSON.stringify([{ identifier: { kind: "package", ecosystem } }])}::jsonb`,
+      sql`${advisories.affected} @> ${JSON.stringify([{ identifier: { kind: "package", ecosystem } }])}::text::jsonb`,
     )
     .limit(1);
   return row !== undefined;

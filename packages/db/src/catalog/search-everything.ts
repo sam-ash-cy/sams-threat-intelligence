@@ -225,11 +225,17 @@ function searchAdvisories(db: Database, text: string, filter: AdvisoryFilter | n
       .orderBy(...newest)
       .limit(LIMIT + 1);
   }
+  // `+ interval '0 seconds'` keeps the date index out: walking it reads the text of each
+  // Advisory in date order until enough match (seconds for a word in a few thousand), where
+  // the text index finds every match at once and sorting them is quick.
   const pool = db
     .select({ id: advisories.id })
     .from(advisories)
     .where(and(...conditions))
-    .orderBy(...newest)
+    .orderBy(
+      sql`${advisories.publishedAt} + interval '0 seconds' DESC NULLS LAST`,
+      sql`${advisories.id} DESC NULLS LAST`,
+    )
     .limit(RANKED_POOL);
   return db
     .select(advisoryColumns)
@@ -259,7 +265,7 @@ async function searchCategories(db: Database, text: string, cwes: number[]) {
               eq(categories.kind, "advisory-filter"),
               or(
                 ...cwes.map(
-                  (n) => sql`${categories.filter} @> ${JSON.stringify({ cwe: [n] })}::jsonb`,
+                  (n) => sql`${categories.filter} @> ${JSON.stringify({ cwe: [n] })}::text::jsonb`,
                 ),
               ),
             ),

@@ -91,7 +91,7 @@ export function advisoryFilterCondition(db: Database, filter: AdvisoryFilter): S
     // shortcut: matches the exact OSV name, so `Debian:12` packages miss `Debian`; add a path query if suffixed ecosystems need filters.
     const containing = filter.ecosystem.map(
       (ecosystem) =>
-        sql`${advisories.affected} @> ${JSON.stringify([{ identifier: { kind: "package", ecosystem } }])}::jsonb`,
+        sql`${advisories.affected} @> ${JSON.stringify([{ identifier: { kind: "package", ecosystem } }])}::text::jsonb`,
     );
     clauses.push(sql`(${sql.join(containing, sql` OR `)})`);
   }

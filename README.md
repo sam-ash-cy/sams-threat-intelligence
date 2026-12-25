@@ -171,6 +171,9 @@ apps/
     src/pages/vendor-page.tsx       /vendors/:slug: hero with Follow, Security page, Website, feed and counts, Product tiles, then its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, coverage, who runs it and a link to /status
+    src/pages/privacy-page.tsx      /privacy: the privacy notice, from docs/privacy-record.md, and the shared notice section
+    src/pages/terms-page.tsx        /terms: the terms of use (ADR-0077)
+    src/pages/privacy-and-terms-pages.test.tsx  the two pages give the record's facts and the contact
     src/pages/threat-profiles-page.tsx  /threat-profiles: every threat profile by name with its Advisory count, filtered by kind, Source and name or alias, with each Source's licence notice (ADR-0052)
     src/pages/threat-profile-page.tsx   /threat-profiles/:sourceId/:externalId: aliases, description, techniques, software, actors and campaigns with who states each, confirmed Advisories and Bulletins, licence notices
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
@@ -211,7 +214,6 @@ apps/
     src/ui/product-stats.tsx        a Product's Advisories counted as two bar charts: by severity with share Exploited, and per year
     src/ui/product-fixes-list.tsx   a Product's Advisories with each Source's affected and fixed versions, Patch links and vendor fixes
     src/ui/vendor-fix-panel.tsx     VendorFixPanel: CSAF and MSRC fixes, workarounds and mitigations with product names and Source
-    src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
     src/ui/external-link.tsx        safe links out: http(s) only, new tab, noopener noreferrer
     src/ui/follow-button.tsx        Follow / Unfollow, also on the `f` key
     src/ui/followed-list.tsx        the Followed Products or Vendors with unfollow buttons: chips, or a compact list past 20
@@ -228,10 +230,8 @@ apps/
     src/ui/switch.tsx                  Switch: an on/off setting
     src/ui/control-style.ts            the look every form control shares
     src/ui/badge.tsx                   Badge: the layout shared by the Bulletin label and Category badges
-    src/ui/chip.tsx                    Chip: a small label, or a toggle button
     src/ui/page-container.tsx          the page `<main>` and its width
     src/ui/feed-link.tsx               "Feed": the Atom feed link in a Product or Vendor page header
-    src/ui/page-header.tsx             the page title, badges above it, actions beside it
     src/ui/page-section.tsx            a titled block of a page
     src/ui/section-heading.tsx         h2 and h3 headings inside a page
     src/ui/breadcrumbs.tsx             "Categories / CMS / WordPress" with typed links
@@ -256,6 +256,7 @@ packages/
     src/merge/advisory-reference.ts   a reference's type (Advisory, Patch, Exploit, Other) from Source labels, merged per URL (ADR-0033)
     src/merge/describe-stated-versions.ts  one Source's stored versions in words: affected ranges and the versions it says fix them (ADR-0045)
     src/site/page-titles.ts           the site name and the fixed pages' titles, shared by the server's <head> and the browser tab (ADR-0068)
+    src/site/site-contact.ts          the site's domain, set at launch, and the privacy@ contact built from it (ADR-0077)
     src/ranking/rank-fix-first.ts     Fix this first's tiers, order and reasons ("Fixed in … (OSV)"), method fix-first-1 (ADR-0047)
     src/api/                        the public read API's contract, as zod schemas shared with the website (ADR-0029)
       api-fields.ts                   fields every area shares: ISO dates, slugs, comma lists, page size, attribution
@@ -357,6 +358,7 @@ packages/
     src/open-db.ts                  connects to PGlite or a Postgres server
     src/claim-pglite-data-dir.ts    stops two processes opening the same PGlite folder
     src/jsonb-column.ts             a JSONB column that stores the same value on PGlite and Bun.sql
+    src/jsonb-parameters-cast-through-text.test.ts  every JSON parameter in SQL is cast to jsonb through text, as Bun.sql needs
     src/split-into-batches.ts       slices long ID and row lists to stay under Postgres's bind-parameter limit
     src/admin/admin-audit-store.ts    the Admin audit log (admin_audit): record a write, add its outcome, read the latest, and when a restore test last passed
     src/admin/match-decisions-store.ts  the review queue's possible Matches, the Admin's decisions on them (match_decisions) and undoing one, and the matcher applying them

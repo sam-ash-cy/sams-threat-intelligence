@@ -1,15 +1,19 @@
-import { blocksCommercialUse, type Env, type Source } from "@sti/core";
+import { blocksCommercialUse, type Env, SITE_DOMAIN, type Source } from "@sti/core";
 import { sourceKeysFromEnv } from "./source-keys-from-env.ts";
 
 /**
  * What still stops the public launch in these settings and Sources
  * (`docs/launch-checklist.md`): the hosted database, the public
- * https address, the indexing switch, the Admin login, and every Source that
+ * https address and the domain the privacy contact uses, the indexing switch, the Admin login, and every Source that
  * will run whose terms still need review or do not allow commercial use
  * (the site is treated as possibly commercial, and unknown is not
  * permission). Names settings and Source IDs only, never a value.
  */
-export function findLaunchProblems(env: Env, sources: readonly Source[]): string[] {
+export function findLaunchProblems(
+  env: Env,
+  sources: readonly Source[],
+  siteDomain = SITE_DOMAIN,
+): string[] {
   const problems: string[] = [];
   if (env.NODE_ENV !== "production") problems.push("NODE_ENV: set it to production");
   if (env.DATABASE_URL === undefined) {
@@ -17,6 +21,12 @@ export function findLaunchProblems(env: Env, sources: readonly Source[]): string
   }
   if (env.SITE_URL === undefined || !env.SITE_URL.startsWith("https://")) {
     problems.push("SITE_URL: set it to the site's public https address");
+  }
+  const host = env.SITE_URL === undefined ? "" : (URL.parse(env.SITE_URL)?.hostname ?? "");
+  if (host !== siteDomain && !host.endsWith(`.${siteDomain}`)) {
+    problems.push(
+      "SITE_DOMAIN: set it to the site's domain in packages/core/src/site/site-contact.ts",
+    );
   }
   if (!env.SITE_INDEXING) problems.push("SITE_INDEXING: set it to on at launch");
   if (env.ADMIN_PASSWORD_HASH === undefined) {

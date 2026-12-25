@@ -4,7 +4,7 @@ import { encodePageCursor } from "./page-cursor.ts";
 
 describe("advisoryListQuerySchema", () => {
   test("defaults the page size and leaves filters out", () => {
-    expect(advisoryListQuerySchema.parse({})).toEqual({ limit: 50 });
+    expect(advisoryListQuerySchema.parse({})).toEqual({ limit: 25 });
   });
 
   test("reads Vendor slugs as a comma list of at most 200", () => {

@@ -12,7 +12,7 @@ import { THREAT_KIND_LABELS, ThreatSourceNotices, useSourceNames } from "./threa
 
 const route = getRouteApi("/threat-profiles");
 /** Rows per "Show more"; the filter narrows the rest. */
-const PAGE_SIZE = 200;
+const PAGE_SIZE = 25;
 
 const KIND_PLURALS: Record<ThreatProfileKind, string> = {
   actor: "Actors",

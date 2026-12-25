@@ -78,7 +78,9 @@ const vendors = [
 const bulletins = [
   aBulletin(),
   aBulletin({
-    title: "WordPress 6.9.1 security release",
+    // Long enough to be cut short at 375 px: its link's note must not widen the page.
+    title:
+      "WordPress 6.9.1 security release, fixing three cross-site scripting flaws in the block editor",
     url: "https://wordpress.org/news/6-9-1/",
     publishedAt: day(1),
     product: { slug: "wordpress", name: "WordPress" },

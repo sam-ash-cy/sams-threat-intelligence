@@ -1,0 +1,1 @@
+CREATE INDEX "advisories_counted_idx" ON "advisories" USING btree ("id","severity","exploited_at");

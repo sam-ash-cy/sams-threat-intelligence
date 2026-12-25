@@ -12,7 +12,17 @@ const launchEnv = {
 };
 
 test("launch settings with only reviewed Sources have no problems", () => {
-  expect(findLaunchProblems(loadEnv(launchEnv), [])).toEqual([]);
+  expect(findLaunchProblems(loadEnv(launchEnv), [], "example.org")).toEqual([]);
+});
+
+test("a privacy contact domain that is not the site's own blocks the launch", () => {
+  const problem =
+    "SITE_DOMAIN: set it to the site's domain in packages/core/src/site/site-contact.ts";
+  expect(findLaunchProblems(loadEnv(launchEnv), [])).toEqual([problem]);
+  expect(findLaunchProblems(loadEnv(launchEnv), [], "ample.org")).toEqual([problem]);
+  expect(findLaunchProblems(loadEnv(launchEnv), [], "www.example.org")).toEqual([problem]);
+  const onWww = loadEnv({ ...launchEnv, SITE_URL: "https://www.example.org" });
+  expect(findLaunchProblems(onWww, [], "example.org")).toEqual([]);
 });
 
 test("the default settings name every setting the launch needs, never a value", () => {
@@ -21,6 +31,7 @@ test("the default settings name every setting the launch needs, never a value", 
     "NODE_ENV",
     "DATABASE_URL",
     "SITE_URL",
+    "SITE_DOMAIN",
     "SITE_INDEXING",
     "ADMIN_PASSWORD_HASH",
   ]);
@@ -32,7 +43,7 @@ test("a plain http address and an insecure cookie block the launch", () => {
     SITE_URL: "http://example.org",
     ADMIN_COOKIE_SECURE: "false",
   });
-  expect(findLaunchProblems(env, [])).toEqual([
+  expect(findLaunchProblems(env, [], "example.org")).toEqual([
     "SITE_URL: set it to the site's public https address",
     "ADMIN_COOKIE_SECURE: keep it true over https",
   ]);
@@ -54,11 +65,13 @@ test("a reviewed Source whose terms do not allow commercial use blocks the launc
     terms: { ...msrc.terms, review: "reviewed" as const, commercial },
   });
   const blocked = "Source msrc: terms do not allow commercial use";
-  expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("permission-required")])).toEqual([
+  expect(
+    findLaunchProblems(loadEnv(launchEnv), [reviewed("permission-required")], "example.org"),
+  ).toEqual([blocked]);
+  expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("unknown")], "example.org")).toEqual([
     blocked,
   ]);
-  expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("unknown")])).toEqual([blocked]);
-  expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("allowed")])).toEqual([]);
+  expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("allowed")], "example.org")).toEqual([]);
 });
 
 test("reminds when no restore test passed in the last 90 days", () => {

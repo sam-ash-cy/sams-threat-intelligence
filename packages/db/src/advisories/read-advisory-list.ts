@@ -29,6 +29,9 @@ import {
 } from "../schema.ts";
 import { advisoryFilterCondition, isZeroDay } from "./compile-advisory-filter.ts";
 
+/** How many Advisories a list holds at one severity. */
+export type SeverityCount = { severity: Severity; n: number };
+
 /**
  * The latest Advisories matched to the Catalog, newest published first (or,
  * with `sort=exploited`, newest added to CISA KEV first, or with `sort=score`
@@ -38,12 +41,20 @@ import { advisoryFilterCondition, isZeroDay } from "./compile-advisory-filter.ts
  * count only when asked for. The published order walks
  * `advisories_published_id_idx`, the score order `advisories_score_id_idx`.
  * With `counted: false` (a walk over every page, such as the CSV export) the
- * counts are skipped and come back as 0.
+ * counts are skipped and come back as 0. `shareCounts` may hand back counts
+ * already read for the same filters, such as an earlier page's: the count
+ * reads every matching row, so it costs far more than the page.
  */
 export async function readAdvisoryList(
   db: Database,
   query: AdvisoryListQuery,
-  { counted: withCounts = true }: { counted?: boolean } = {},
+  {
+    counted: withCounts = true,
+    shareCounts = (count) => count(),
+  }: {
+    counted?: boolean;
+    shareCounts?: (count: () => Promise<SeverityCount[]>) => Promise<SeverityCount[]>;
+  } = {},
 ): Promise<{
   items: AdvisoryListItem[];
   total: number;
@@ -82,7 +93,7 @@ export async function readAdvisoryList(
     const named = [
       { identifier: { kind: "package", ecosystem: query.ecosystem, name: query.package } },
     ];
-    conditions.push(sql`${advisories.affected} @> ${JSON.stringify(named)}::jsonb`);
+    conditions.push(sql`${advisories.affected} @> ${JSON.stringify(named)}::text::jsonb`);
   }
   if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
   if (query.exploited === false) conditions.push(sql`${advisories.exploitedAt} IS NULL`);
@@ -115,18 +126,17 @@ export async function readAdvisoryList(
     const { text, filter: fields } = parseSearchQuery(query.q);
     if (fields !== null) conditions.push(advisoryFilterCondition(db, fields));
     if (text !== "") {
-      conditions.push(
-        or(
-          advisoryTextMatches(text),
-          inArray(
-            advisories.id,
-            db
-              .select({ id: aliases.advisoryId })
-              .from(aliases)
-              .where(eq(aliases.alias, parseAlias(text).id)),
-          ),
-        ),
-      );
+      // One list of IDs, not `text OR alias`: Postgres cannot use the text index under an OR,
+      // and reads the text of every Advisory instead (a minute on the full database).
+      const byText = db
+        .select({ id: advisories.id })
+        .from(advisories)
+        .where(advisoryTextMatches(text));
+      const byAlias = db
+        .select({ id: aliases.advisoryId })
+        .from(aliases)
+        .where(eq(aliases.alias, parseAlias(text).id));
+      conditions.push(sql`${advisories.id} IN (${byText} UNION ALL ${byAlias})`);
     }
   }
   const unlessSeverity = and(...conditions);
@@ -169,11 +179,15 @@ export async function readAdvisoryList(
       .orderBy(sql`${sortedOn} DESC NULLS LAST`, sql`${advisories.id} DESC NULLS LAST`)
       .limit(query.limit + 1),
     withCounts
-      ? db
-          .select({ severity: advisories.severity, n: sql<number>`count(*)::int` })
-          .from(advisories)
-          .where(unlessSeverity)
-          .groupBy(advisories.severity)
+      ? shareCounts(() =>
+          db
+            .select({ severity: advisories.severity, n: sql<number>`count(*)::int` })
+            .from(advisories)
+            .where(unlessSeverity)
+            .groupBy(advisories.severity)
+            // A real Promise: Drizzle's query runs again each time its `then` is called.
+            .execute(),
+        )
       : [],
   ]);
   const bySeverity = Object.fromEntries(SEVERITIES.map((s) => [s, 0])) as Record<Severity, number>;

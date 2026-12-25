@@ -87,27 +87,6 @@ export const RssIcon = ({ size = 18 }: IconProps) => (
     <circle cx="4" cy="14" r="1.6" fill="currentColor" />
   </Svg>
 );
-export const RefreshIcon = ({ size = 18 }: IconProps) => (
-  <Svg size={size} box={18}>
-    <path d="M15 9a6 6 0 1 1-1.8-4.3M15 2.5v3.5h-3.5" {...line} />
-  </Svg>
-);
-export const LockIcon = ({ size = 18 }: IconProps) => (
-  <Svg size={size} box={18}>
-    <rect x="3.5" y="8" width="11" height="8" rx="2" {...line} />
-    <path d="M6 8V5.5a3 3 0 0 1 6 0V8" {...line} />
-  </Svg>
-);
-export const HomeIcon = ({ size = 18 }: IconProps) => (
-  <Svg size={size} box={18}>
-    <path
-      d="M2.5 8.5 9 3l6.5 5.5V15a1 1 0 0 1-1 1H11v-4.5H7V16H3.5a1 1 0 0 1-1-1Z"
-      {...line}
-      strokeWidth={1.7}
-    />
-  </Svg>
-);
-export const BoxIcon = ({ size = 18 }: IconProps) => <GlyphIcon glyph="box" size={size} />;
 
 /** The page glyphs: drawn on an 80 px grid, for the hero artwork and for tile icons. */
 export const HERO_GLYPHS = {

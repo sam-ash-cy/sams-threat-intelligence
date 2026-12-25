@@ -25,6 +25,8 @@ const PAGES = [
   ["ecosystem", "/ecosystems/npm"],
   ["status", "/status"],
   ["about", "/about"],
+  ["privacy", "/privacy"],
+  ["terms", "/terms"],
   ["categories", "/categories"],
   ["category", "/categories/cms"],
   ["threat-profiles", "/threat-profiles"],

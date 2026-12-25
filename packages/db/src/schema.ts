@@ -360,6 +360,9 @@ export const advisories = pgTable(
     // "Newest" means published date; the ID breaks ties for cursor pages.
     index("advisories_published_id_idx").on(t.publishedAt.desc().nullsLast(), t.id.desc()),
     index("advisories_score_id_idx").on(t.cvssScore.desc().nullsLast(), t.id.desc()),
+    // The list's severity counts and each Product's and Vendor's counts read only these columns
+    // of every Advisory: this index answers them without reading the much larger table.
+    index("advisories_counted_idx").on(t.id, t.severity, t.exploitedAt),
     // The Newly Exploited stat tile counts by KEV date; few Advisories have one.
     index("advisories_exploited_at_idx").on(t.exploitedAt).where(sql`exploited_at IS NOT NULL`),
     // Full-text search over the title and description. Queries must repeat this expression.

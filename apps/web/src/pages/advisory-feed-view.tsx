@@ -5,20 +5,18 @@ import {
   scopeParams,
   useAdvisoryList,
   useBulletinList,
-  useStats,
 } from "../api/api-queries.ts";
 import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { PartialNotice } from "../ui/page-states.tsx";
-import { StatTiles } from "../ui/stat-tiles.tsx";
 
 const switchClass =
   "flex min-h-8 flex-1 items-center justify-center rounded-[7px] px-3 font-semibold text-dense text-text-secondary hover:text-text";
 const switchActive = { className: "bg-surface text-text shadow-raised" };
 
 /**
- * The Latest view: the stat tiles (Following only), the filtered Advisory list with
+ * The Latest view: the filtered Advisory list with
  * "Everything | Following" at the top of its filter panel, then the newest Bulletins as news.
  * With `following` it is limited to those Products and Vendors (the Following page).
  */
@@ -26,27 +24,25 @@ export function AdvisoryFeedView({
   filters,
   onFiltersChange,
   following,
+  before,
   after,
-  showStats = true,
 }: {
   filters: AdvisoryFilters;
   onFiltersChange: (next: AdvisoryFilters) => void;
   following?: FollowScope;
+  /** Sections over the list: the home page's Browse by category. */
+  before?: ReactNode;
   /** Sections under the list and news: the home page's Fix this first and ways in. */
   after?: ReactNode;
-  /** The four stat tiles; the home page shows its numbers in its hero instead. */
-  showStats?: boolean;
 }) {
   const params = advisoryListParams(filters, following ?? {});
   const bulletinParams = new URLSearchParams({ limit: "10" });
   for (const [key, value] of following ? scopeParams(following) : [])
     bulletinParams.set(key, value);
   // The same query keys as the sections below, so nothing is asked twice.
-  const stats = useStats(following);
   const advisories = useAdvisoryList(params);
   const bulletins = useBulletinList(bulletinParams);
   const parts = [
-    ...(showStats ? [{ name: "the weekly counts", query: stats }] : []),
     { name: "Advisories", query: advisories },
     { name: "News", query: bulletins },
   ].map(({ name, query }) => ({
@@ -58,7 +54,7 @@ export function AdvisoryFeedView({
   return (
     <div className="space-y-6">
       <PartialNotice parts={parts} />
-      {showStats && <StatTiles scope={following} />}
+      {before}
       {filters.q && (
         <p>
           Advisories matching “{filters.q}”{" "}

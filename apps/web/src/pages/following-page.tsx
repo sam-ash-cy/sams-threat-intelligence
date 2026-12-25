@@ -25,7 +25,6 @@ import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, ErrorState } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { changeText } from "../ui/stat-tiles.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 type HeroProps = Parameters<typeof PageHero>[0];
@@ -246,7 +245,6 @@ export function FollowingPage() {
           <>
             {/* A followed Vendor means every Product it has, also ones added later (`vendor=`). */}
             <AdvisoryFeedView
-              showStats={false}
               filters={filters}
               onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
               following={{ products: firstSlugs, vendors: followed.vendors }}
@@ -257,3 +255,8 @@ export function FollowingPage() {
     </>
   );
 }
+
+const changeText = (change: number) =>
+  change === 0
+    ? "Same as the 7 days before"
+    : `${change > 0 ? "+" : "−"}${Math.abs(change)} vs the 7 days before`;
