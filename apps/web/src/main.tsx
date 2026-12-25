@@ -5,10 +5,8 @@ import { createRoot } from "react-dom/client";
 import { shouldRetry } from "./api/read-api.ts";
 import { reportClientError, reportUncaughtClientErrors } from "./api/report-client-errors.ts";
 import { createAppRouter } from "./app-router.tsx";
-import { applyRememberedTheme } from "./ui/theme-toggle.tsx";
 import "./styles.css";
 
-applyRememberedTheme();
 reportUncaughtClientErrors();
 
 // Data changes only at each Sync, so a minute's cache is plenty.

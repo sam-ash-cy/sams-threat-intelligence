@@ -9,7 +9,7 @@ const LOOK: Record<BadgeVariant, string> = {
 
 /**
  * The layout every badge shares: one line, icon or shape then word. It has no
- * meaning of its own; `SeverityBadge` and `ExploitedBadge` add theirs.
+ * meaning of its own; `BulletinLabel` and `CategoryCard` add theirs.
  */
 export function Badge({
   variant = "plain",

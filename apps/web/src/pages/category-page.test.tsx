@@ -1,6 +1,6 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
-import { fireEvent, waitFor } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import {
   aBulletin,
   advisoryListWire,
@@ -105,9 +105,13 @@ describe("Categories", () => {
     expect(app.requests).toContain("/api/bulletins?category=cms");
   });
 
-  test("the Categories menu filters by name and links to each Category", async () => {
+  test("the menu's Categories filter by name and link to each Category", async () => {
     const app = renderAppAt("/about", api);
-    fireEvent.click(await app.findByRole("button", { name: "Categories" }));
+    const header = within(await app.findByRole("navigation", { name: "Main" }));
+    expect(header.getByRole("link", { name: "Categories" }).getAttribute("href")).toBe(
+      "/categories",
+    );
+    fireEvent.click(await app.findByRole("button", { name: "Menu" }));
     const filter = await app.findByLabelText("Filter Categories");
     await app.findByRole("link", { name: /Languages/ });
     typeInto(filter, "cm");

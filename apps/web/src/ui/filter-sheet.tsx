@@ -1,9 +1,10 @@
+import type { Severity } from "@sti/core";
 import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
 import { type AdvisoryFilters, clearFilters } from "../filters/advisory-filters.ts";
 import { Button } from "./button.tsx";
-import { FilterSidebar } from "./filter-sidebar.tsx";
+import { FilterPanel } from "./filter-panel.tsx";
 import { IconButton } from "./icon-button.tsx";
 import { usePhoneOverlay } from "./use-phone-overlay.ts";
 
@@ -16,12 +17,14 @@ export function FilterSheet({
   onApply,
   count,
   showCategory,
+  counts,
 }: {
   filters: AdvisoryFilters;
   onApply: (next: AdvisoryFilters) => void;
   /** How many filters are on, shown on the button. */
   count: number;
   showCategory: boolean;
+  counts?: Record<Severity, number> | undefined;
 }) {
   const { open, setOpen, onCloseAutoFocus } = usePhoneOverlay();
   const [draft, setDraft] = useState(filters);
@@ -34,14 +37,14 @@ export function FilterSheet({
       }}
     >
       <Dialog.Trigger asChild>
-        <Button className="md:hidden">{count > 0 ? `Filters (${count})` : "Filters"}</Button>
+        <Button className="lg:hidden">{count > 0 ? `Filters (${count})` : "Filters"}</Button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-(--z-dialog) bg-black/30" />
+        <Dialog.Overlay className="fixed inset-0 z-(--z-dialog) bg-navy/50" />
         <Dialog.Content
           aria-describedby={undefined}
           onCloseAutoFocus={onCloseAutoFocus}
-          className="fixed inset-x-0 bottom-0 z-(--z-dialog) flex max-h-[85dvh] flex-col rounded-t-control border-border border-t bg-surface"
+          className="fixed inset-x-0 bottom-0 z-(--z-dialog) flex max-h-[85dvh] flex-col rounded-t-card border-hairline border-t bg-surface shadow-overlay"
         >
           <div className="flex items-center justify-between border-hairline border-b px-4 py-2">
             <Dialog.Title className="font-semibold">Filters</Dialog.Title>
@@ -52,7 +55,12 @@ export function FilterSheet({
             </Dialog.Close>
           </div>
           <div className="overflow-y-auto px-4 py-3">
-            <FilterSidebar filters={draft} onChange={setDraft} showCategory={showCategory} />
+            <FilterPanel
+              filters={draft}
+              onChange={setDraft}
+              counts={counts}
+              showCategory={showCategory}
+            />
           </div>
           <div className="flex justify-between gap-2 border-hairline border-t px-4 py-2">
             <Button variant="quiet" onClick={() => setDraft(clearFilters(draft))}>

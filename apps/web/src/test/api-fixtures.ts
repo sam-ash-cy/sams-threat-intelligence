@@ -10,6 +10,8 @@ import {
   categoryListResponseSchema,
   categoryPageResponseSchema,
   fixFirstResponseSchema,
+  SEVERITIES,
+  type Severity,
   type SourceListResponse,
   sourceListResponseSchema,
   statsResponseSchema,
@@ -39,7 +41,14 @@ export function anAdvisorySummary(overrides: Partial<AdvisoryListItem> = {}): Ad
 }
 
 export const advisoryListWire = (items: AdvisoryListItem[], nextCursor: string | null = null) =>
-  advisoryListResponseSchema.encode({ items, total: items.length, nextCursor });
+  advisoryListResponseSchema.encode({
+    items,
+    total: items.length,
+    bySeverity: Object.fromEntries(
+      SEVERITIES.map((s) => [s, items.filter((i) => i.severity === s).length]),
+    ) as Record<Severity, number>,
+    nextCursor,
+  });
 
 /** A Fix this first list of one Exploited Advisory, and one possible Match. */
 export const fixFirstWire = () =>

@@ -8,6 +8,8 @@ import {
   type MatchTier,
   type PageCursor,
   parseAlias,
+  SEVERITIES,
+  type Severity,
 } from "@sti/core";
 import { and, asc, eq, exists, gte, inArray, isNotNull, lte, or, type SQL, sql } from "drizzle-orm";
 import { afterPageCursor } from "../after-page-cursor.ts";
@@ -29,14 +31,20 @@ import { advisoryFilterCondition, isZeroDay } from "./compile-advisory-filter.ts
 /**
  * The latest Advisories matched to the Catalog, newest published first (or,
  * with `sort=exploited`, newest added to CISA KEV first), with the filters
- * and page cursor and the count over every page. Possible Matches
+ * and page cursor, the count over every page, and the count at each severity
+ * with every filter but severity (the severity buttons' counts). Possible Matches
  * count only when asked for. The published order walks
  * `advisories_published_id_idx`.
  */
 export async function readAdvisoryList(
   db: Database,
   query: AdvisoryListQuery,
-): Promise<{ items: AdvisoryListItem[]; total: number; next: PageCursor | null }> {
+): Promise<{
+  items: AdvisoryListItem[];
+  total: number;
+  bySeverity: Record<Severity, number>;
+  next: PageCursor | null;
+}> {
   const tiers: MatchTier[] =
     query.possible === true ? ["exact", "name", "possible"] : ["exact", "name"];
   // An advisory-filter Category is its filter, over every Advisory, not only
@@ -65,7 +73,6 @@ export async function readAdvisoryList(
   if (ecosystemFilter !== null && filter !== ecosystemFilter) {
     conditions.push(advisoryFilterCondition(db, ecosystemFilter));
   }
-  if (query.severity !== undefined) conditions.push(inArray(advisories.severity, query.severity));
   if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
   if (query.exploited === false) conditions.push(sql`${advisories.exploitedAt} IS NULL`);
   const byExploited = query.sort === "exploited";
@@ -106,7 +113,11 @@ export async function readAdvisoryList(
       ),
     );
   }
-  const where = and(...conditions);
+  const unlessSeverity = and(...conditions);
+  const where =
+    query.severity === undefined
+      ? unlessSeverity
+      : and(unlessSeverity, inArray(advisories.severity, query.severity));
   // The cursor's date is the sort's own column: published, or added to KEV.
   const sortedOn = byExploited ? advisories.exploitedAt : advisories.publishedAt;
   const paged =
@@ -114,7 +125,7 @@ export async function readAdvisoryList(
       ? where
       : and(where, afterPageCursor(query.cursor, sortedOn, advisories.id));
 
-  const [rows, [counted]] = await Promise.all([
+  const [rows, counted] = await Promise.all([
     db
       .select({
         id: advisories.id,
@@ -131,8 +142,16 @@ export async function readAdvisoryList(
       .where(paged)
       .orderBy(sql`${sortedOn} DESC NULLS LAST`, sql`${advisories.id} DESC NULLS LAST`)
       .limit(query.limit + 1),
-    db.select({ n: sql<number>`count(*)::int` }).from(advisories).where(where),
+    db
+      .select({ severity: advisories.severity, n: sql<number>`count(*)::int` })
+      .from(advisories)
+      .where(unlessSeverity)
+      .groupBy(advisories.severity),
   ]);
+  const bySeverity = Object.fromEntries(SEVERITIES.map((s) => [s, 0])) as Record<Severity, number>;
+  for (const { severity, n } of counted) bySeverity[severity] = n;
+  let total = 0;
+  for (const s of query.severity ?? SEVERITIES) total += bySeverity[s];
 
   const page = rows.slice(0, query.limit);
   const ids = page.map((r) => r.id);
@@ -156,7 +175,8 @@ export async function readAdvisoryList(
       fixStated: statesAFix(row.affected),
       zeroDay: zeroDays.get(row.id) ?? null,
     })),
-    total: counted?.n ?? 0,
+    total,
+    bySeverity,
     next:
       rows.length > query.limit && last !== undefined
         ? { publishedAt: byExploited ? last.exploitedAt : last.publishedAt, id: last.id }

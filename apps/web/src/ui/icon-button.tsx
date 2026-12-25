@@ -19,7 +19,7 @@ export function IconButton({
       type="button"
       {...rest}
       aria-label={label}
-      className={`grid size-control place-items-center rounded-control hover:bg-hairline disabled:cursor-not-allowed disabled:opacity-50 ${className ?? ""}`.trim()}
+      className={`grid size-control place-items-center rounded-control hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50 ${className ?? ""}`.trim()}
     >
       <span aria-hidden="true" className="contents">
         {children}

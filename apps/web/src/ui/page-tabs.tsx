@@ -19,7 +19,7 @@ export function PageTabs<T extends string>({
           to="."
           search={(prev: Record<string, unknown>) => ({ ...prev, tab: t.id })}
           aria-current={t.id === current ? "page" : undefined}
-          className={`-mb-px min-h-control border-b-2 px-3 py-1.5 ${t.id === current ? "border-text font-medium" : "border-transparent text-text-secondary"}`}
+          className={`-mb-px flex min-h-11 items-center border-b-[3px] px-3 font-semibold ${t.id === current ? "border-accent text-text" : "border-transparent text-text-secondary hover:text-text"}`}
         >
           {t.label}
         </Link>

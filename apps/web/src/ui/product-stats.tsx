@@ -1,5 +1,6 @@
 import { type ProductPageResponse, SEVERITIES } from "@sti/core";
-import { SeverityBadge } from "./severity-badge.tsx";
+import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
+import { SeverityScore } from "./severity-score.tsx";
 
 /** "3%", or "under 1%" so a few Exploited never read as none. */
 export function shareText(part: number, whole: number): string {
@@ -28,8 +29,10 @@ export function ProductStats({ stats }: { stats: ProductPageResponse["stats"] })
       <ul aria-label="By severity" className="flex flex-wrap gap-x-4 gap-y-1">
         {SEVERITIES.map((s) => (
           <li key={s} className="flex items-center gap-1">
-            <SeverityBadge severity={s} />
-            <span className="tabular-nums">{stats.bySeverity[s]}</span>
+            <SeverityScore severity={s} size="small">
+              {stats.bySeverity[s]}
+            </SeverityScore>
+            <span aria-hidden="true">{SEVERITY_LABELS[s]}</span>
           </li>
         ))}
       </ul>

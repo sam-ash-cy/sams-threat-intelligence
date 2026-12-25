@@ -17,10 +17,10 @@ export function FreshnessBanner() {
   return (
     <p
       role="status"
-      className="border-hairline border-b bg-surface px-4 py-2 text-center text-dense"
+      className="border-hairline border-b bg-surface px-4 py-2 text-center text-dense text-text"
     >
       {data.freshness === "stale" ? `Data may be out of date: ${behind}.` : `${behind}.`}{" "}
-      <Link to="/status" className="text-accent">
+      <Link to="/status" className="font-semibold text-accent">
         See data sources and status
       </Link>
     </p>

@@ -166,7 +166,6 @@ export function FollowingPage() {
           {/* A followed Vendor means every Product it has, also ones added later (`vendor=`). */}
           <AdvisoryFeedView
             filters={filters}
-            tab={tab}
             onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
             following={{ products: firstSlugs, vendors: followed.vendors }}
           />

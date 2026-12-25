@@ -10,18 +10,19 @@ import { expect, type Page, test } from "@playwright/test";
 const settled = (page: Page) =>
   expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 10_000 });
 
-test("home says what the site is and shows the Advisory list in the first screen", async ({
+test("home says what the site is, offers its key actions first, then the Advisory list", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Security advisories for the software you run" }),
+    page.getByRole("heading", { level: 1, name: "Know what’s exploited in the software you run." }),
   ).toBeVisible();
-  const firstRow = page.locator('a[href^="/advisories/"]').first();
-  await expect(firstRow).toBeVisible();
-  const box = await firstRow.boundingBox();
+  // The hero's actions are in the first screen; the list follows one scroll down.
+  const fixFirst = page.getByRole("link", { name: "Fix this first" }).first();
+  const box = await fixFirst.boundingBox();
   const viewport = page.viewportSize();
   expect(box && viewport && box.y + box.height <= viewport.height).toBeTruthy();
+  await expect(page.locator('a[href^="/advisories/"]').first()).toBeVisible();
   await expect(page).toHaveTitle("Latest security advisories | Threat Intel");
 });
 

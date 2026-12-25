@@ -1,6 +1,6 @@
 # Website UI: a calm, dense advisory reader
 
-Status: Accepted. Its tokens and top bar stay: ADR-0049's navy look and sidebar were rejected, and only that ADR's home and Product page order applies; ADR-0050 details the server-rendered `<head>`; ADR-0051 widens `/admin`. Amended 2026-12-20: the light accent (was `#257de0`) and both borders (were `#c2c2c2` and `#474747`) were darkened just enough to meet WCAG 2.2 contrast, 4.5:1 for link text and 3:1 for control borders (1.4.3, 1.4.11), checked by `token-contrast.test.ts`.
+Status: Accepted; superseded in part by ADR-0074 (the greys-and-one-blue look, the dark theme and toggle, the severity shapes and the top bar). Its layout grid and the rule that severity never relies on colour alone stay. Before that: ADR-0049's navy look and sidebar were rejected, and only that ADR's home and Product page order applies; ADR-0050 details the server-rendered `<head>`; ADR-0051 widens `/admin`. Amended 2026-12-20: the light accent (was `#257de0`) and both borders (were `#c2c2c2` and `#474747`) were darkened just enough to meet WCAG 2.2 contrast, 4.5:1 for link text and 3:1 for control borders (1.4.3, 1.4.11), checked by `token-contrast.test.ts`.
 
 Visitors come to do three things: see what is new, check one Product, and read one Advisory. The design is built for scanning many rows quickly, for trust (where did this come from, and how fresh is it?) and for calm. Security sites tend to shout; this one does not.
 

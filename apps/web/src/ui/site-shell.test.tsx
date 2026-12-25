@@ -176,23 +176,90 @@ describe("filters", () => {
     expect(document.activeElement).toBe(app.getByRole("region", { name: "Results" }));
   });
 
+  test("a failed list keeps its filter chips and sort, so the filter can be removed", async () => {
+    const app = renderAppAt("/?exploited=true", {
+      ...api,
+      "/api/advisories": { not: "the contract" },
+    });
+    expect((await app.findAllByRole("button", { name: "Try again" })).length).toBeGreaterThan(0);
+    expect(app.getByRole("button", { name: /^Remove filter / })).toBeTruthy();
+    expect(app.getByRole("combobox", { name: "Sort" })).toBeTruthy();
+  });
+
   test("the phone sheet changes the URL only on Apply", async () => {
     const app = renderAppAt("/?exploited=true", api);
     const open = await app.findByRole("button", { name: "Filters (1)" });
     fireEvent.click(open);
     let sheet = await app.findByRole("dialog", { name: "Filters" });
-    fireEvent.click(within(sheet).getByLabelText("Critical"));
+    fireEvent.click(within(sheet).getByRole("button", { name: /^Critical/ }));
     fireEvent.click(within(sheet).getByRole("button", { name: "Close filters" }));
     await waitFor(() => expect(app.queryByRole("dialog")).toBeNull());
     expect(app.router.state.location.search).toEqual({ exploited: true });
 
     fireEvent.click(open);
     sheet = await app.findByRole("dialog", { name: "Filters" });
-    expect((within(sheet).getByLabelText("Critical") as HTMLInputElement).checked).toBe(false);
-    fireEvent.click(within(sheet).getByLabelText("Critical"));
+    const critical = within(sheet).getByRole("button", { name: /^Critical/ });
+    expect(critical.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(critical);
     fireEvent.click(within(sheet).getByRole("button", { name: "Apply" }));
     await waitFor(() =>
       expect(app.router.state.location.search).toEqual({ exploited: true, severity: "critical" }),
     );
+  });
+});
+
+describe("header, footer and filter panel", () => {
+  test("the dark header names each section in order, with search beside it", async () => {
+    const app = renderAppAt("/", api);
+    const nav = await app.findByRole("navigation", { name: "Main" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual([
+      "Advisories",
+      "Exploited",
+      "Products",
+      "Vendors",
+      "Categories",
+      "Threats",
+      "News",
+      "Following",
+    ]);
+    expect(within(nav).getByRole("link", { name: "Threats" }).getAttribute("href")).toBe(
+      "/threat-profiles",
+    );
+    expect(
+      within(nav.closest("header") as HTMLElement).getByRole("button", { name: "Search" }),
+    ).toBeTruthy();
+  });
+
+  test("the footer links About, data sources, suggestions, ecosystems and threat profiles", async () => {
+    const app = renderAppAt("/", api);
+    const nav = await app.findByRole("navigation", { name: "Footer" });
+    expect(
+      within(nav)
+        .getAllByRole("link")
+        .map((l) => l.textContent),
+    ).toEqual([
+      "About",
+      "Data sources and status",
+      "Suggest a product",
+      "Package ecosystems",
+      "Threat profiles",
+    ]);
+    expect(app.getAllByText(/not endorsed or certified by the NVD/).length).toBeGreaterThan(0);
+  });
+
+  test("the panel's severity buttons count Advisories, and Reset clears the filters", async () => {
+    const app = renderAppAt("/?severity=critical", api);
+    const panel = within(await app.findByRole("complementary", { name: "Filters" }));
+    const critical = await panel.findByRole("button", { name: /^Critical ?, 1$/ });
+    expect(critical.getAttribute("aria-pressed")).toBe("true");
+    expect(panel.getByRole("button", { name: /^High ?, 0$/ }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
+    fireEvent.click(panel.getByRole("button", { name: "Reset filters" }));
+    await waitFor(() => expect(app.router.state.location.search).toEqual({}));
   });
 });

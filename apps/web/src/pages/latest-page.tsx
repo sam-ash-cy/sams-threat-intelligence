@@ -2,26 +2,28 @@ import { FIXED_PAGE_TITLES } from "@sti/core";
 import { getRouteApi } from "@tanstack/react-router";
 import { usePageTitle } from "../ui/page-title.ts";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
-import { HomeIntro, HomeMore } from "./latest-overview.tsx";
+import { HomeHero, HomeMore } from "./latest-overview.tsx";
 
 const route = getRouteApi("/");
 
 /**
- * `/`: one line on what the site is, the search box, then the Advisory list in
- * the first screen; Fix this first and the ways in sit under it.
+ * `/`: the navy hero (what the site is, this week, the key actions and the search box), then
+ * the filter panel and the Advisory table, the latest news, Fix this first and the ways in.
  */
 export function LatestPage() {
   usePageTitle(FIXED_PAGE_TITLES["/"]);
   const { tab, ...filters } = route.useSearch();
   const navigate = route.useNavigate();
+  const searching = filters.q !== undefined;
   return (
-    <AdvisoryFeedView
-      filters={filters}
-      tab={tab}
-      showStats={false}
-      overview={<HomeIntro searching={filters.q !== undefined} />}
-      after={<HomeMore searching={filters.q !== undefined} />}
-      onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
-    />
+    <>
+      <HomeHero searching={searching} />
+      <AdvisoryFeedView
+        filters={filters}
+        showStats={false}
+        after={<HomeMore searching={searching} />}
+        onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
+      />
+    </>
   );
 }

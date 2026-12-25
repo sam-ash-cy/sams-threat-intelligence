@@ -1,28 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { CategoriesMenu } from "./categories-menu.tsx";
+import { SiteLogo } from "./icons.tsx";
 import { NavigationDrawer } from "./navigation-drawer.tsx";
 import { SearchPalette } from "./search-palette.tsx";
-import { ThemeToggle } from "./theme-toggle.tsx";
 
-// The current page is underlined too, so it is not marked by colour or weight alone.
-const navClass =
-  "flex min-h-control items-center rounded-control px-2 hover:bg-hairline aria-[current]:font-medium aria-[current]:text-text aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8";
+// The current page is white on a raised tile, not marked by colour alone.
+const barLink =
+  "flex min-h-control items-center rounded-control px-3 font-medium text-on-navy-secondary hover:text-on-navy aria-[current]:bg-navy-control aria-[current]:text-on-navy";
+const drawerLink =
+  "flex min-h-control items-center rounded-control px-3 font-medium hover:bg-surface-sunken aria-[current]:bg-surface-sunken aria-[current]:font-semibold";
 const activeProps = { "aria-current": "page" as const };
 
 /**
  * The primary links, in the header bar and in the menu drawer. The order follows
- * the visitor's questions: what is new, is my product affected, who makes it,
- * what else is out there. docs/ui-design.md keeps the slots planned
- * for Exploited and This week.
+ * the visitor's questions: what is new, what is exploited, is my product affected,
+ * who makes it, what else is out there.
  */
-function NavLinks({
-  onNavigate,
-  withCategories,
-}: {
-  onNavigate?: () => void;
-  withCategories?: boolean;
-}) {
-  const shared = { className: navClass, activeProps, ...(onNavigate && { onClick: onNavigate }) };
+function NavLinks({ className, onNavigate }: { className: string; onNavigate?: () => void }) {
+  const shared = { className, activeProps, ...(onNavigate && { onClick: onNavigate }) };
   return (
     <>
       <Link to="/" activeOptions={{ exact: true, includeSearch: false }} {...shared}>
@@ -37,46 +31,45 @@ function NavLinks({
       <Link to="/vendors" activeOptions={{ includeSearch: false }} {...shared}>
         Vendors
       </Link>
-      {/* In the bar from 1280 px; below, in the Categories menu. Always in the drawer. */}
-      <Link
-        to="/ecosystems"
-        {...shared}
-        className={withCategories ? `${navClass} hidden xl:flex` : navClass}
-      >
-        Ecosystems
+      <Link to="/categories" activeOptions={{ includeSearch: false }} {...shared}>
+        Categories
       </Link>
-      {withCategories && <CategoriesMenu className={navClass} />}
-      <Link to="/news" {...shared}>
+      <Link to="/threat-profiles" activeOptions={{ includeSearch: false }} {...shared}>
+        Threats
+      </Link>
+      <Link to="/news" activeOptions={{ includeSearch: false }} {...shared}>
         News
       </Link>
       <Link to="/following" activeOptions={{ includeSearch: false }} {...shared}>
         Following
-      </Link>
-      <Link to="/about" {...shared}>
-        About
       </Link>
     </>
   );
 }
 
 /**
- * The sticky 56 px top bar: name, navigation, search, theme. Under
- * 1024 px the navigation moves into the menu drawer.
+ * The sticky 64 px navy bar: name, navigation, search. Under 1024 px the
+ * navigation moves into the menu drawer.
  */
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-(--z-sticky) border-hairline border-b bg-page/95">
-      <div className="mx-auto flex min-h-14 max-w-page items-center gap-1 px-4 text-text-secondary">
-        <Link to="/" className="mr-3 whitespace-nowrap font-semibold text-text">
+    <header className="sticky top-0 z-(--z-sticky) bg-navy px-4 text-on-navy lg:px-10">
+      <div className="mx-auto flex min-h-16 max-w-page items-center gap-1">
+        <Link
+          to="/"
+          className="mr-4 flex items-center gap-2.5 whitespace-nowrap font-bold text-[17px]"
+        >
+          <SiteLogo />
           Threat Intel
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          <NavLinks withCategories />
+        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+          <NavLinks className={barLink} />
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <SearchPalette />
-          <ThemeToggle />
-          <NavigationDrawer links={(close) => <NavLinks onNavigate={close} />} />
+          <NavigationDrawer
+            links={(close) => <NavLinks className={drawerLink} onNavigate={close} />}
+          />
         </div>
       </div>
     </header>

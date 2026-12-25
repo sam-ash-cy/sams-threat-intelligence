@@ -1,7 +1,7 @@
 import type { ProductFixesResponse } from "@sti/core";
 import { useProductFixes } from "../api/api-queries.ts";
 import { PagedList } from "./advisory-list.tsx";
-import { AdvisoryRow } from "./advisory-row.tsx";
+import { AdvisoryTableRow } from "./advisory-table.tsx";
 import { ExternalLink } from "./external-link.tsx";
 import { VendorFixPanel } from "./vendor-fix-panel.tsx";
 
@@ -25,8 +25,11 @@ export function ProductFixesList({ slug, name }: { slug: string; name: string })
       <PagedList query={query} label="Fixes" empty={`No Advisories for ${name} yet.`}>
         {query.data?.pages.flatMap((page) =>
           page.items.map((item) => (
-            <div key={item.id} className="border-hairline border-b bg-surface [&>a]:border-b-0">
-              <AdvisoryRow advisory={item} />
+            <div
+              key={item.id}
+              className="border-divider border-b bg-surface last:border-b-0 [&>a]:border-b-0"
+            >
+              <AdvisoryTableRow advisory={item} />
               <StatedFixes item={item} />
               {item.remediations.length > 0 && (
                 <div className="px-3 pb-2">

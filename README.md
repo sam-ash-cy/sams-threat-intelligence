@@ -119,12 +119,12 @@ apps/
     e2e/admin-tasks.e2e.ts          the Admin's tasks in a browser: what needs me, re-run a Source, decide and undo a Match, accept a Suggestion, label a zero-day; axe
     e2e/accessibility-checks.e2e.ts axe-core WCAG 2.2 AA checks of the main pages in light and dark
     e2e/take-screenshots.e2e.ts     full-page screenshots at 375, 768 and 1440 px, light and dark (`bun run --cwd apps/web e2e:screenshots`)
-    src/main.tsx                    starts the app: theme, TanStack Query cache, router
+    src/main.tsx                    starts the app: TanStack Query cache, router
     public/og-image.png             the plain share image every page names in og:image and twitter:card
     src/api/report-client-errors.ts  sends uncaught browser errors and render errors to POST /api/client-errors, 10 per page load
     src/app-router.tsx              every page and its URL filters (TanStack Router), each page's code loaded on first visit, the layout and j/k keys
-    src/styles.css                  the visual system (ADR-0016, ADR-0056): colour, type, radius, width, breakpoint, layer and motion tokens for light and dark, fonts, focus ring
-    src/token-contrast.test.ts      checks the WCAG contrast of the token pairings in both themes
+    src/styles.css                  the visual system (ADR-0074, ADR-0056): navy, light body and one accent; type, radius, shadow, width, breakpoint, layer and motion tokens, fonts, focus ring
+    src/token-contrast.test.ts      checks the WCAG contrast of the token pairings, and that there are no gradients or dark theme
     src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
     src/api/admin-session-requests.ts  /api/admin calls: read the session, sign in, sign out, with the CSRF header on writes
@@ -173,31 +173,34 @@ apps/
     src/pages/threat-profile-page.tsx   /threat-profiles/:sourceId/:externalId: aliases, description, techniques, software, actors and campaigns with who states each, confirmed Advisories and Bulletins, licence notices
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/pages/search-page.tsx       /search?q=: one search across everything, grouped by type; an ID opens its record (ADR-0048)
-    src/ui/site-header.tsx          the sticky top bar: Advisories, Products, Vendors, Categories, News, Following, About, search, theme, menu below 1024 px
+    src/ui/site-header.tsx          the dark top bar: Advisories, Exploited, Products, Vendors, Categories, Threats, News, Following, search, menu below 1024 px
+    src/ui/page-hero.tsx            PageHero: the navy band at the top of a page: crumbs, eyebrow, title, actions, stat tiles, artwork
+    src/ui/icons.tsx                the icon set, the hero glyphs and artwork, and the site logo
     src/ui/page-title.ts            usePageTitle: names the browser tab as the server's <head> does
     src/ui/a-to-z-directory.tsx     the A to Z list of /products and /vendors: name filter, letter jumps, "search everything" when nothing matches
-    src/ui/categories-menu.tsx      "Categories ▾" in the desktop header
     src/ui/site-search-form.tsx     the search box of Latest, the search page and the not-found state; opens /search
     src/ui/category-card.tsx        CategoryCard: kind, description, real count and children
     src/ui/category-links.tsx       Categories as a row of links: featured, child and related
-    src/ui/category-menu-list.tsx   the Category tree of that menu and the drawer: filter box, two levels, Product counts
+    src/ui/category-menu-list.tsx   the Category tree of the drawer: filter box, two levels, Product counts
     src/ui/navigation-drawer.tsx    the phone menu drawer: focus kept inside, Escape, focus back to its button
     src/ui/use-phone-overlay.ts     open state of the drawer and sheet: shut on a new address or a wide window
     src/ui/freshness-banner.tsx     the banner on every page when the server says data is partial or stale
-    src/ui/site-shell.test.tsx      tests of the drawer, freshness banner, filter chips and filter sheet
+    src/ui/site-shell.test.tsx      tests of the header, footer, drawer, freshness banner, filter panel, chips and sheet
     src/ui/search-palette.tsx       ⌘K or / search over /api/search: Advisories, Products, Vendors, Categories (cmdk)
-    src/ui/site-footer.tsx          what the site is, About, status and ecosystem links, the freshness line, the NVD notice
-    src/ui/advisory-list.tsx        Advisory and Bulletin lists: paging, skeleton, empty and error states
-    src/ui/advisory-row.tsx         one Advisory as one link: severity, ID, title, chips, Exploited, time
+    src/ui/site-footer.tsx          what the site is, About, status, suggest, ecosystem and threat profile links, the freshness line, the NVD notice
+    src/ui/advisory-list.tsx        Advisory and Bulletin lists: toolbar, pager, skeleton, empty and error states
+    src/ui/advisory-table.tsx       the Advisory table: its header row and one Advisory as one row link (score, ID, title, Product, Exploited, Fix, date)
+    src/ui/advisory-csv.ts          Export CSV: the loaded Advisory rows as a CSV file, cells that start a formula defused
+    src/ui/toolbar.tsx              Toolbar: a list's count, its sort, its controls and its actions
+    src/ui/pager.tsx                Pager: "Showing 1–N of M" and Show more
     src/ui/fix-first-list.tsx       Fix this first: rows in tiers with their reasons, possible Matches apart, "How this is ranked"
     src/ui/bulletin-row.tsx         one Bulletin in the same layout with its publisher label, linking to the post
-    src/ui/filter-sidebar.tsx       severity, Exploited, published, Category, Source and possible-match filters
-    src/ui/filtered-advisory-list.tsx  an Advisory list with its sidebar or phone sheet and active-filter chips
+    src/ui/filter-panel.tsx         FilterPanel: severity buttons with counts, published, Exploited and possible-match switches, Category, Source, Reset
+    src/ui/filtered-advisory-list.tsx  an Advisory list with its left filter panel or phone sheet and active-filter chips
     src/ui/filter-sheet.tsx         the phone bottom sheet of filters, applied on "Apply"
-    src/ui/filter-group.tsx         FilterGroup: one named set of filter controls
     src/ui/filter-chip.tsx          FilterChip: an active filter that removes itself
-    src/ui/severity-badge.tsx       severity as a shape and a word, never colour alone; the Bulletin label
-    src/ui/exploited-badge.tsx      the Exploited pill
+    src/ui/severity-score.tsx       SeverityScore: severity as a coloured square with the score, named in words; the Bulletin label
+    src/ui/advisory-tags.tsx        the Exploited and Fixed tags
     src/ui/source-status.tsx        a Source's health as a shape and a word
     src/ui/lifecycle-summary.tsx    a Product's latest version, supported cycles, every cycle's dates on request, and recent releases
     src/ui/product-stats.tsx        a Product's Advisories counted: share Exploited, by severity, per year
@@ -210,18 +213,16 @@ apps/
     src/ui/page-tabs.tsx            tabs kept in the URL's `tab` field
     src/ui/page-states.tsx          loading, empty, error, not found, partial and outdated states (ADR-0058)
     src/ui/relative-time.tsx        "2 hr. ago", with the exact date on hover
-    src/ui/theme-toggle.tsx         light/dark toggle; the default follows the operating system
     src/ui/move-through-rows.ts     j/k row keys, and the check that a key press is typing
     src/ui/card.tsx                    Card (default, compact, interactive, subtle) and `cardClass` for a link that is the card
-    src/ui/button.tsx                  Button: an action, or a link when given `href`; pressed, loading, disabled
+    src/ui/button.tsx                  Button (primary, red, green, on-dark, light, quiet; large or small): an action, or a link when given `href`
     src/ui/icon-button.tsx             IconButton: icon only, the label is required
     src/ui/text-input.tsx              TextInput (text or password), with an invalid state
     src/ui/search-input.tsx            SearchInput: a search field with a magnifier
     src/ui/select.tsx                  Select: a native select
-    src/ui/checkbox.tsx                Checkbox with its visible label
     src/ui/switch.tsx                  Switch: an on/off setting
     src/ui/control-style.ts            the look every form control shares
-    src/ui/badge.tsx                   Badge: the layout shared by severity, Bulletin and Exploited badges
+    src/ui/badge.tsx                   Badge: the layout shared by the Bulletin label and Category badges
     src/ui/chip.tsx                    Chip: a small label, or a toggle button
     src/ui/page-container.tsx          the page `<main>` and its width
     src/ui/feed-link.tsx               "Feed": the Atom feed link in a Product or Vendor page header

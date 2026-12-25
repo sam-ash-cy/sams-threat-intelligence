@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* The visual system: every value is a CSS variable, light and dark
-   both designed. The OS setting is the default; the toggle sets data-theme. */
+/* The visual system: one light page under a navy header and page hero, one
+   accent blue, and colour only where it means something. No dark theme. */
 
 /* IBM Plex Sans and Mono (OFL-1.1), self-hosted from @fontsource: no font CDN.
    Each file covers one script through unicode-range, so a page in
@@ -9,52 +9,47 @@
 @import "@fontsource/ibm-plex-sans/400.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/500.css";
 
 :root {
-  --page: #f9f9f9;
+  --page: #f4f6fa;
   --surface: #ffffff;
-  --hairline: #e7e7e7;
-  --border: #909090;
-  --text: #191919;
-  --text-secondary: #666666;
-  --accent: #2273ce;
-  /* Severity shapes reach 3:1 on page and surface; the word beside each shape
-     carries the meaning, so hue is never the only cue. */
+  /* Table heads and hovered rows. */
+  --surface-sunken: #f7f9fc;
+  /* Card and table edges: decoration, so below 3:1 on purpose. */
+  --hairline: #dde3ee;
+  /* Lines between table rows. */
+  --divider: #edf1f7;
+  /* Form control edges need 3:1 (WCAG 1.4.11). */
+  --border: #7a8599;
+  --text: #0b1220;
+  --text-secondary: #4a5568;
+  --accent: #1d5bff;
+  --accent-hover: #0b3fd1;
+  /* Severity squares carry white text, so each reaches 4.5:1 with white. */
   --critical: #c4213f;
   --high: #b85c00;
   --medium: #8a6a00;
+  --low: #4a6fa5;
+  --unscored: #eef1f6;
+  /* Red only for exploited and failing, green only for fixed and working. */
+  --exploited: #e0294a;
+  --fixed: #06735a;
+  --warning: #8a6a00;
+  /* The header and every page hero. */
+  --navy: #0b1220;
+  --navy-raised: #131c2e;
+  --navy-control: #1b2537;
+  --navy-line: #2c3a52;
+  --on-navy: #ffffff;
+  --on-navy-secondary: #b8c2d6;
+  /* Hero stat numbers: lighter tints, readable on navy. */
+  --on-navy-critical: #ff6b82;
+  --on-navy-warning: #ffb547;
+  --on-navy-fixed: #2bd4a4;
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --page: #0b0b0b;
-    --surface: #191919;
-    --hairline: #303030;
-    --border: #656565;
-    --text: #efefef;
-    --text-secondary: #9c9c9c;
-    --accent: #338ced;
-    --critical: #e5484d;
-    --high: #f18a59;
-    --medium: #fbb315;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --page: #0b0b0b;
-  --surface: #191919;
-  --hairline: #303030;
-  --border: #656565;
-  --text: #efefef;
-  --text-secondary: #9c9c9c;
-  --accent: #338ced;
-  --critical: #e5484d;
-  --high: #f18a59;
-  --medium: #fbb315;
-  color-scheme: dark;
 }
 
 /* Roles, not raw colours: components say "surface" or "text-secondary", and a
@@ -62,44 +57,73 @@
 @theme {
   --color-page: var(--page);
   --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
   --color-hairline: var(--hairline);
+  --color-divider: var(--divider);
   --color-border: var(--border);
   --color-text: var(--text);
   --color-text-secondary: var(--text-secondary);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-critical: var(--critical);
   --color-high: var(--high);
   --color-medium: var(--medium);
-  /* Inverse: pressed and selected controls, and the Exploited pill. */
+  --color-low: var(--low);
+  --color-unscored: var(--unscored);
+  --color-exploited: var(--exploited);
+  --color-fixed: var(--fixed);
+  --color-warning: var(--warning);
+  --color-navy: var(--navy);
+  --color-navy-raised: var(--navy-raised);
+  --color-navy-control: var(--navy-control);
+  --color-navy-line: var(--navy-line);
+  --color-on-navy: var(--on-navy);
+  --color-on-navy-secondary: var(--on-navy-secondary);
+  --color-on-navy-critical: var(--on-navy-critical);
+  --color-on-navy-warning: var(--on-navy-warning);
+  --color-on-navy-fixed: var(--on-navy-fixed);
+  /* Inverse: pressed toggles on pages not yet moved to the new components. */
   --color-inverse: var(--text);
   --color-on-inverse: var(--surface);
   /* Source status (shape and word, never colour alone). */
-  --color-status-working: var(--text-secondary);
+  --color-status-working: var(--fixed);
   --color-status-failing: var(--critical);
 
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  /* Type scale: dense rows 13, body 14, then 20, 24 and 32 px headings. */
+  /* Type scale: dense rows 13, body 14, lead 16, then 18, 24, 32 and the 38 px hero title. */
   --text-dense: 13px;
   --text-dense--line-height: 1.5;
   --text-body: 14px;
   --text-body--line-height: 1.5;
-  --text-heading: 20px;
+  --text-lead: 16px;
+  --text-lead--line-height: 1.55;
+  --text-heading: 18px;
   --text-heading--line-height: 1.4;
   --text-title: 24px;
   --text-title--line-height: 1.3;
   --text-display: 32px;
   --text-display--line-height: 1.2;
+  --text-hero: 38px;
+  --text-hero--line-height: 1.12;
 
   /* Spacing is Tailwind's 4 px grid. */
   --spacing: 0.25rem;
 
-  --radius-control: 6px;
+  /* Tags 6, small buttons and inputs 10, buttons and tables 12, cards 16. */
+  --radius-tag: 6px;
+  --radius-control: 10px;
+  --radius-button: 12px;
+  --radius-card: 16px;
   --radius-pill: 9999px;
 
+  /* Neutral shadows only: the selected segment, and floating layers. */
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.1);
+  --shadow-overlay: 0 8px 24px rgb(11 18 32 / 0.18);
+
   /* Content widths and breakpoints (768 px is the phone line). */
-  --container-page: 96rem;
+  --container-page: 85rem;
   --container-prose: 48rem;
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
@@ -107,9 +131,10 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 96rem;
 
-  /* Smallest click target (WCAG 2.2 AA) and the usual control height. */
+  /* Smallest click target (WCAG 2.2 AA), the usual control height, and the big hero button. */
   --spacing-target: 1.5rem;
-  --spacing-control: 2rem;
+  --spacing-control: 2.375rem;
+  --spacing-button: 2.875rem;
 }
 
 /* Values that are not Tailwind theme keys. */
@@ -125,7 +150,7 @@
 }
 
 html {
-  /* Focused or linked content never hides under the sticky 56 px header (WCAG 2.4.11). */
+  /* Focused or linked content never hides under the sticky 64 px header (WCAG 2.4.11). */
   scroll-padding-top: 4.5rem;
 }
 

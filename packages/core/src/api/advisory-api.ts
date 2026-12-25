@@ -136,6 +136,8 @@ export const advisoryListResponseSchema = z.object({
   items: z.array(advisoryListItemSchema),
   /** How many Advisories pass the filters, over every page. */
   total: z.number().int().min(0),
+  /** How many pass every filter but severity, at each severity: the counts beside the severity filter. */
+  bySeverity: z.record(z.enum(SEVERITIES), z.number().int().min(0)),
   /** Pass as `cursor` for the next page; null on the last page. */
   nextCursor: z.string().nullable(),
 });

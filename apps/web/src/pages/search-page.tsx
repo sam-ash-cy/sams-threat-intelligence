@@ -3,13 +3,14 @@ import { FIXED_PAGE_TITLES } from "@sti/core";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useSearch } from "../api/api-queries.ts";
+import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
 import { BulletinRow } from "../ui/bulletin-row.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { SeverityBadge } from "../ui/severity-badge.tsx";
+import { SeverityScore } from "../ui/severity-score.tsx";
 import { SiteSearchForm } from "../ui/site-search-form.tsx";
 import { THREAT_KIND_LABELS } from "./threat-profile-page.tsx";
 
@@ -147,7 +148,9 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
                   data-row=""
                   className="flex min-h-10 items-center gap-3 border-hairline border-b bg-surface px-3 py-2 text-dense hover:bg-page"
                 >
-                  <SeverityBadge severity={a.severity} />
+                  <SeverityScore severity={a.severity} size="small">
+                    {SEVERITY_LABELS[a.severity]}
+                  </SeverityScore>
                   <span className="shrink-0 font-mono">{a.id}</span>
                   <span className="truncate text-text-secondary">{a.title}</span>
                 </Link>

@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { useCategories, useSources } from "../api/api-queries.ts";
+import { type ReactNode, useRef } from "react";
+import { useAdvisoryList, useCategories, useSources } from "../api/api-queries.ts";
 import {
   type AdvisoryFilters,
   clearFilters,
@@ -7,14 +7,15 @@ import {
   SORT_LABELS,
 } from "../filters/advisory-filters.ts";
 import { AdvisoryList } from "./advisory-list.tsx";
-import { Button } from "./button.tsx";
+import { Card } from "./card.tsx";
 import { FilterChip } from "./filter-chip.tsx";
+import { FilterPanel } from "./filter-panel.tsx";
 import { FilterSheet } from "./filter-sheet.tsx";
-import { FilterSidebar } from "./filter-sidebar.tsx";
 
 /**
- * The one filter layout of every Advisory list: a sidebar from 768 px,
- * a bottom sheet below it, and the active filters as chips above the list.
+ * The one filter layout of every Advisory list: a left panel from 1024 px, a bottom sheet
+ * below it, and the active filters as navy pills in the toolbar over the table.
+ * `panelExtra` is a page's own control at the top of the panel.
  */
 export function FilteredAdvisoryList({
   filters,
@@ -22,6 +23,7 @@ export function FilteredAdvisoryList({
   params,
   empty,
   showCategory = true,
+  panelExtra,
 }: {
   filters: AdvisoryFilters;
   onChange: (next: AdvisoryFilters) => void;
@@ -29,15 +31,22 @@ export function FilteredAdvisoryList({
   params: URLSearchParams;
   empty: string;
   showCategory?: boolean;
+  panelExtra?: ReactNode;
 }) {
   const categories = useCategories();
   const sources = useSources();
+  // The same query as the list's, so the counts cost no extra request.
+  const latestCounts = useAdvisoryList(params).data?.pages[0]?.bySeverity;
+  // While a new filter loads, keep the last counts rather than blank them.
+  const lastCounts = useRef(latestCounts);
+  if (latestCounts) lastCounts.current = latestCounts;
+  const counts = latestCounts ?? lastCounts.current;
   const active = describeActiveFilters(filters, {
     category: (slug) => categories.data?.items.find((c) => c.slug === slug)?.name,
     source: (id) => sources.data?.items.find((s) => s.id === id)?.attribution?.name,
   }).filter((f) => showCategory || f.key !== "category");
 
-  // A removed chip or Reset button unmounts, so focus moves to the results first.
+  // A removed pill or Reset button unmounts, so focus moves to the results first.
   const results = useRef<HTMLElement>(null);
   const change = (next: AdvisoryFilters) => {
     results.current?.focus();
@@ -45,15 +54,26 @@ export function FilteredAdvisoryList({
   };
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:gap-6">
-      <aside aria-label="Filters" className="hidden w-60 shrink-0 md:block">
-        <FilterSidebar filters={filters} onChange={onChange} showCategory={showCategory} />
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
+      <aside aria-label="Filters" className="hidden w-72 shrink-0 lg:block">
+        <Card>
+          <FilterPanel
+            filters={filters}
+            onChange={onChange}
+            counts={counts}
+            showCategory={showCategory}
+            extra={panelExtra}
+            onReset={() => change(clearFilters(filters))}
+          />
+        </Card>
       </aside>
-      <div className="md:hidden">
+      <div className="flex flex-wrap items-center gap-2 lg:hidden">
+        {panelExtra}
         <FilterSheet
           filters={filters}
           onApply={onChange}
           count={active.length}
+          counts={counts}
           showCategory={showCategory}
         />
       </div>
@@ -61,43 +81,45 @@ export function FilteredAdvisoryList({
         ref={results}
         tabIndex={-1}
         aria-label="Results"
-        className="min-w-0 flex-1 space-y-2"
+        className="min-w-0 flex-1 space-y-3"
       >
-        {active.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <ul aria-label="Active filters" className="flex flex-wrap gap-2">
-              {active.map((f) => (
-                <li key={f.label}>
-                  <FilterChip label={f.label} onRemove={() => change(f.without)} />
-                </li>
-              ))}
-            </ul>
-            <Button variant="quiet" onClick={() => change(clearFilters(filters))}>
-              Reset filters
-            </Button>
-          </div>
-        )}
-        <label className="flex flex-wrap items-center gap-2 text-dense">
-          <span className="text-text-secondary">Sort</span>
-          <select
-            value={filters.sort ?? "published"}
-            onChange={(e) =>
-              onChange({
-                ...filters,
-                sort: e.currentTarget.value === "exploited" ? "exploited" : undefined,
-              })
-            }
-            className="min-h-target rounded-control border border-border bg-surface px-2"
-          >
-            {Object.entries(SORT_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-                {value === "exploited" ? " (exploited only)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <AdvisoryList params={params} empty={empty} />
+        <AdvisoryList
+          params={params}
+          empty={empty}
+          controls={
+            <>
+              {active.length > 0 && (
+                <ul aria-label="Active filters" className="flex flex-wrap gap-2">
+                  {active.map((f) => (
+                    <li key={f.label}>
+                      <FilterChip label={f.label} onRemove={() => change(f.without)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <label className="ml-auto flex min-w-0 max-w-full items-center gap-2 text-dense">
+                <span className="font-semibold text-text-secondary">Sort</span>
+                <select
+                  value={filters.sort ?? "published"}
+                  onChange={(e) =>
+                    onChange({
+                      ...filters,
+                      sort: e.currentTarget.value === "exploited" ? "exploited" : undefined,
+                    })
+                  }
+                  className="min-h-control min-w-0 max-w-full rounded-control border border-border bg-surface px-2.5"
+                >
+                  {Object.entries(SORT_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                      {value === "exploited" ? " (exploited only)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          }
+        />
       </section>
     </div>
   );

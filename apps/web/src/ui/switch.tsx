@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** An on/off setting that takes effect at once. For a choice sent with a form use `Checkbox`. */
+/** An on/off setting that takes effect at once: a 40 by 24 px track, the label beside it. */
 export function Switch({
   checked,
   onCheckedChange,
@@ -20,17 +20,15 @@ export function Switch({
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
-      className="flex min-h-target items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex min-h-target w-full items-center justify-between gap-3 text-left disabled:cursor-not-allowed disabled:opacity-50"
     >
+      {children}
       <span
         aria-hidden="true"
-        className={`flex h-4 w-7 items-center rounded-pill border border-border p-px ${checked ? "justify-end bg-inverse" : "bg-surface"}`}
+        className={`flex h-6 w-10 shrink-0 items-center rounded-pill p-0.5 ${checked ? "justify-end bg-accent" : "bg-border"}`}
       >
-        <span
-          className={`size-3 rounded-pill ${checked ? "bg-on-inverse" : "bg-text-secondary"}`}
-        />
+        <span className="size-5 rounded-pill bg-surface shadow-raised" />
       </span>
-      {children}
     </button>
   );
 }

@@ -11,35 +11,30 @@ import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-fi
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { PartialNotice } from "../ui/page-states.tsx";
-import { PageTabs } from "../ui/page-tabs.tsx";
 import { StatTiles } from "../ui/stat-tiles.tsx";
 
-const switchClass = "min-h-control rounded-control px-3 py-1";
-const switchActive = { className: "bg-surface font-medium text-text ring-1 ring-border" };
+const switchClass =
+  "flex min-h-8 flex-1 items-center justify-center rounded-[7px] px-3 font-semibold text-dense text-text-secondary hover:text-text";
+const switchActive = { className: "bg-surface text-text shadow-raised" };
 
 /**
- * The Latest view: the stat tiles (Following only), the "Everything | Following" switch, the
- * filtered Advisory list and the newest Bulletins as news: beside the list on wide screens, a tab
- * below that. With `following` it is limited to those Products and Vendors (the Following page).
+ * The Latest view: the stat tiles (Following only), the filtered Advisory list with
+ * "Everything | Following" at the top of its filter panel, then the newest Bulletins as news.
+ * With `following` it is limited to those Products and Vendors (the Following page).
  */
 export function AdvisoryFeedView({
   filters,
-  tab = "advisories",
   onFiltersChange,
   following,
-  overview,
   after,
   showStats = true,
 }: {
   filters: AdvisoryFilters;
-  tab?: string | undefined;
   onFiltersChange: (next: AdvisoryFilters) => void;
   following?: FollowScope;
-  /** Sections above the list: the home page's line and search box. */
-  overview?: ReactNode;
-  /** Sections under the list: the home page's Fix this first and ways in. */
+  /** Sections under the list and news: the home page's Fix this first and ways in. */
   after?: ReactNode;
-  /** The four stat tiles; the home page says its numbers in a sentence instead. */
+  /** The four stat tiles; the home page shows its numbers in its hero instead. */
   showStats?: boolean;
 }) {
   const params = advisoryListParams(filters, following ?? {});
@@ -61,77 +56,64 @@ export function AdvisoryFeedView({
     retry: query.refetch,
   }));
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PartialNotice parts={parts} />
       {showStats && <StatTiles scope={following} />}
-      {overview}
-      <div className="flex flex-wrap items-center gap-3">
-        <nav
-          aria-label="Everything or Following"
-          className="flex rounded-control border border-hairline bg-page p-0.5"
-        >
-          <Link
-            to="/"
-            search={{ ...filters, tab }}
-            activeOptions={{ includeSearch: false }}
-            className={switchClass}
-            activeProps={switchActive}
+      {filters.q && (
+        <p>
+          Advisories matching “{filters.q}”{" "}
+          <button
+            type="button"
+            className="min-h-target font-semibold text-accent"
+            onClick={() => onFiltersChange({ ...filters, q: undefined })}
           >
-            Everything
-          </Link>
-          <Link
-            to="/following"
-            search={{ ...filters, tab }}
-            activeOptions={{ includeSearch: false }}
-            className={switchClass}
-            activeProps={switchActive}
+            Clear search
+          </button>
+        </p>
+      )}
+      <FilteredAdvisoryList
+        filters={filters}
+        onChange={onFiltersChange}
+        params={params}
+        empty="No Advisories match these filters. Try a wider date range or fewer filters."
+        panelExtra={
+          <nav
+            aria-label="Everything or Following"
+            className="flex min-w-56 rounded-control bg-page p-1"
           >
-            Following
-          </Link>
-        </nav>
-        {filters.q && (
-          <p>
-            Advisories matching “{filters.q}”{" "}
-            <button
-              type="button"
-              className="min-h-target text-accent"
-              onClick={() => onFiltersChange({ ...filters, q: undefined })}
+            <Link
+              to="/"
+              search={filters}
+              activeOptions={{ includeSearch: false }}
+              className={switchClass}
+              activeProps={switchActive}
             >
-              Clear search
-            </button>
-          </p>
-        )}
-      </div>
-      <div className="xl:hidden">
-        <PageTabs
-          tabs={[
-            { id: "advisories", label: "Advisories" },
-            { id: "bulletins", label: "News" },
-          ]}
-          current={tab === "bulletins" ? "bulletins" : "advisories"}
-        />
-      </div>
-      {/* Both columns are always rendered: below `xl` the tab picks one, from `xl` both show. */}
-      <div className="flex gap-6">
-        <div className={`min-w-0 flex-1 ${tab === "bulletins" ? "hidden xl:block" : "block"}`}>
-          <FilteredAdvisoryList
-            filters={filters}
-            onChange={onFiltersChange}
-            params={params}
-            empty="No Advisories match these filters. Try a wider date range or fewer filters."
-          />
-        </div>
-        <aside
-          aria-label="Latest news"
-          className={`min-w-0 flex-1 xl:block xl:w-80 xl:flex-none ${tab === "bulletins" ? "block" : "hidden"}`}
-        >
-          <h2 className="mb-2 font-medium">Latest news</h2>
-          <BulletinList params={bulletinParams} empty="No news yet." />
-          <Link to="/news" className="mt-2 inline-flex min-h-target items-center text-accent">
+              Everything
+            </Link>
+            <Link
+              to="/following"
+              search={filters}
+              activeOptions={{ includeSearch: false }}
+              className={switchClass}
+              activeProps={switchActive}
+            >
+              Following
+            </Link>
+          </nav>
+        }
+      />
+      <section aria-label="Latest news" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-bold text-[20px]">Latest news</h2>
+          <Link
+            to="/news"
+            className="inline-flex min-h-target items-center font-semibold text-accent"
+          >
             All news
           </Link>
-        </aside>
-      </div>
+        </div>
+        <BulletinList params={bulletinParams} empty="No news yet." />
+      </section>
       {after}
     </div>
   );
