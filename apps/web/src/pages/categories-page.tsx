@@ -1,5 +1,6 @@
 import type { CategoryListResponse } from "@sti/core";
 import { FIXED_PAGE_TITLES } from "@sti/core";
+import { Link } from "@tanstack/react-router";
 import { useCategories } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { CategoryCard } from "../ui/category-card.tsx";
@@ -20,7 +21,16 @@ export function CategoriesPage() {
   const categories = useCategories();
   return (
     <div className="space-y-4">
-      <PageHeader title="Categories" />
+      <PageHeader title="Categories">
+        <p className="max-w-prose text-text-secondary">
+          Products grouped by what they do, and advisories grouped by kind of weakness. Looking for
+          a package registry such as npm or PyPI? See{" "}
+          <Link to="/ecosystems" className="text-accent underline underline-offset-2">
+            package ecosystems
+          </Link>
+          .
+        </p>
+      </PageHeader>
       <QueryState
         query={categories}
         what="Categories"

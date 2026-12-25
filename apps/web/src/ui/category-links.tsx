@@ -15,7 +15,7 @@ export function CategoryLinks({
           <Link
             to="/categories/$slug"
             params={{ slug: c.slug }}
-            className="inline-flex min-h-target items-center rounded-control border border-hairline bg-surface px-2 text-xs hover:border-border"
+            className="inline-flex min-h-target items-center rounded-control border border-hairline bg-surface px-2 text-dense hover:border-border"
           >
             {c.name}
           </Link>

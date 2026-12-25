@@ -40,12 +40,7 @@ export function SearchPage() {
       <PageHeader title="Search" />
       <SiteSearchForm key={q} defaultValue={q} />
       {q === "" ? (
-        <p className="text-text-secondary">
-          Search Products, Vendors, Categories, Advisories, Bulletins and threat profiles by name or
-          words, open an ID such as a CVE, GHSA or CWE, or filter Advisories with fields such as{" "}
-          <code>kev:true</code>, <code>cwe:89</code>, <code>epss&gt;0.5</code>,{" "}
-          <code>severity:critical</code> or <code>ecosystem:npm</code>.
-        </p>
+        <SearchHelp />
       ) : (
         <QueryState query={results} what="search results">
           {(data) => <SearchResults q={q} data={data} />}
@@ -54,6 +49,42 @@ export function SearchPage() {
     </div>
   );
 }
+
+const EXAMPLES: readonly { q: string; what: string }[] = [
+  { q: "wordpress", what: "a product by name" },
+  { q: "CVE-2024-3094", what: "open an advisory by its ID" },
+  { q: "kev:true php", what: "known exploited PHP advisories" },
+  { q: "severity:critical ecosystem:npm", what: "critical npm advisories" },
+  { q: "cwe:89", what: "SQL injection advisories" },
+  { q: "epss>0.5", what: "advisories likely to be exploited soon" },
+];
+
+/** What can be typed, as examples that run when clicked. */
+function SearchHelp() {
+  return (
+    <div className="space-y-2">
+      <p className="text-text-secondary">
+        Search products, vendors, categories, advisories, news and threat profiles by name or words.
+        An ID such as a CVE, GHSA or CWE opens its page. Fields narrow the advisories.
+      </p>
+      <ul aria-label="Example searches" className="space-y-1">
+        {EXAMPLES.map((e) => (
+          <li key={e.q}>
+            <Link to="/search" search={{ q: e.q }} className={linkClass}>
+              <code>{e.q}</code>
+            </Link>
+            <span className="text-text-secondary">, {e.what}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** A section title with how many it found, so a visitor sees where the matches are. */
+const titled = (title: string, n: number) => `${title} (${n})`;
+
+const LOOKS_LIKE_ID = /^(CVE-\d{4}-\d+|GHSA(-[a-z0-9]{4}){3})$/i;
 
 function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
   const found =
@@ -68,9 +99,45 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
       {data.filter !== null && (
         <p className="text-text-secondary">Advisories filtered to: {data.filter}.</p>
       )}
-      {found === 0 && <EmptyState>Nothing matches “{q}”.</EmptyState>}
+      {found === 0 && (
+        <EmptyState>
+          {LOOKS_LIKE_ID.test(q.trim())
+            ? `No advisory with the ID ${q.trim()} is stored yet. New IDs appear after the next Sync.`
+            : `No matches for “${q}”. Try fewer words, or a product or vendor name.`}
+        </EmptyState>
+      )}
+      {data.products.length > 0 && (
+        <PageSection title={titled("Products", data.products.length)}>
+          <LinkList
+            label="Products found"
+            items={data.products.map((p) => ({
+              key: p.slug,
+              link: (
+                <Link to="/products/$slug" params={{ slug: p.slug }} className={linkClass}>
+                  {p.name}
+                </Link>
+              ),
+            }))}
+          />
+        </PageSection>
+      )}
+      {data.vendors.length > 0 && (
+        <PageSection title={titled("Vendors", data.vendors.length)}>
+          <LinkList
+            label="Vendors found"
+            items={data.vendors.map((v) => ({
+              key: v.slug,
+              link: (
+                <Link to="/vendors/$slug" params={{ slug: v.slug }} className={linkClass}>
+                  {v.name}
+                </Link>
+              ),
+            }))}
+          />
+        </PageSection>
+      )}
       {data.advisories.length > 0 && (
-        <PageSection title="Advisories">
+        <PageSection title={titled("Advisories", data.advisories.length)}>
           <ul aria-label="Advisories found">
             {data.advisories.map((a) => (
               <li key={a.id}>
@@ -87,45 +154,20 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
               </li>
             ))}
           </ul>
-        </PageSection>
-      )}
-      {data.products.length > 0 && (
-        <PageSection title="Products">
-          <LinkList
-            label="Products found"
-            items={data.products.map((p) => ({
-              key: p.slug,
-              link: (
-                <Link to="/products/$slug" params={{ slug: p.slug }} className={linkClass}>
-                  {p.name}
-                </Link>
-              ),
-            }))}
-          />
-        </PageSection>
-      )}
-      {data.vendors.length > 0 && (
-        <PageSection title="Vendors">
-          <LinkList
-            label="Vendors found"
-            items={data.vendors.map((v) => ({
-              key: v.slug,
-              link: (
-                <Link to="/vendors/$slug" params={{ slug: v.slug }} className={linkClass}>
-                  {v.name}
-                </Link>
-              ),
-            }))}
-          />
+          {data.filter === null && (
+            <Link to="/" search={{ q }} className={linkClass}>
+              See all advisories matching “{q}”, with filters
+            </Link>
+          )}
         </PageSection>
       )}
       {data.categories.length > 0 && (
-        <PageSection title="Categories">
+        <PageSection title={titled("Categories", data.categories.length)}>
           <CategoryLinks categories={data.categories} label="Categories found" />
         </PageSection>
       )}
       {data.threatProfiles.length > 0 && (
-        <PageSection title="Threat profiles">
+        <PageSection title={titled("Threat profiles", data.threatProfiles.length)}>
           <LinkList
             label="Threat profiles found"
             items={data.threatProfiles.map((p) => ({
@@ -137,8 +179,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
                   className={linkClass}
                 >
                   {p.name}
-                  <span className="ml-1 text-text-secondary text-xs">
-                    {THREAT_KIND_LABELS[p.kind]}
+                  <span className="ml-1 text-dense text-text-secondary">
+                    ({THREAT_KIND_LABELS[p.kind].toLowerCase()})
                   </span>
                 </Link>
               ),
@@ -147,8 +189,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
         </PageSection>
       )}
       {data.bulletins.length > 0 && (
-        <PageSection title="Bulletins">
-          <ul aria-label="Bulletins found" className="@container">
+        <PageSection title={titled("News", data.bulletins.length)}>
+          <ul aria-label="News found" className="@container">
             {data.bulletins.map((b) => (
               <li key={`${b.source.id} ${b.url} ${b.title}`}>
                 <BulletinRow bulletin={b} />

@@ -7,6 +7,7 @@ import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { Card } from "../ui/card.tsx";
 import { Chip } from "../ui/chip.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
+import { FeedLink } from "../ui/feed-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
@@ -50,7 +51,12 @@ function VendorDetails({ vendor: v }: { vendor: VendorPageResponse }) {
       <PageHeader
         title={v.name}
         eyebrow={<span className="text-text-secondary text-xs">Vendor</span>}
-        actions={<FollowButton kind="vendors" slug={v.slug} name={v.name} />}
+        actions={
+          <>
+            <FeedLink href={`/feeds/vendors/${v.slug}.atom`} what={`${v.name} advisories`} />
+            <FollowButton kind="vendors" slug={v.slug} name={v.name} />
+          </>
+        }
       >
         {v.description && <p className="text-text-secondary">{v.description}</p>}
         {(v.website || v.securityUrl) && (

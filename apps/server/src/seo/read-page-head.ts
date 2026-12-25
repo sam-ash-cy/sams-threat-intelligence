@@ -2,19 +2,23 @@ import {
   ADMIN_PAGE_TITLES,
   type AdminPagePath,
   advisoryIdSchema,
+  ecosystemPageTitle,
   FIXED_PAGE_TITLES,
+  osvEcosystemNameSchema,
   slugSchema,
   sourceIdSchema,
   threatProfileExternalIdSchema,
 } from "@sti/core";
 import {
   type Database,
+  hasEcosystemAdvisories,
   readAdvisoryHeadFacts,
   readCategoryHeadFacts,
   readProductHeadFacts,
   readThreatProfileHeadFacts,
   readVendorHeadFacts,
 } from "@sti/db";
+import { feedPaths } from "../feeds/create-feed-routes.ts";
 import type { PageHead } from "./render-page-head.ts";
 
 const NOT_FOUND = (path: string): PageHead => ({
@@ -41,7 +45,8 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
   },
   "/about": {
     title: FIXED_PAGE_TITLES["/about"],
-    description: "Where the advisories come from, how often each Source syncs, and its terms.",
+    description:
+      "How this site matches advisories to products, who runs it and how to report a mistake.",
     noindex: false,
   },
   "/search": {
@@ -85,6 +90,7 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
     description:
       "Advisories CISA lists as known to be exploited, newest added first, with zero-day labels.",
     noindex: false,
+    feed: { title: "Newly known to be exploited", path: feedPaths.exploited },
   },
   "/this-week": {
     title: FIXED_PAGE_TITLES["/this-week"],
@@ -99,6 +105,17 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
     noindex: false,
   },
   "/admin": { title: ADMIN_PAGE_TITLES["/admin"], description: "The Admin area.", noindex: true },
+  "/ecosystems": {
+    title: FIXED_PAGE_TITLES["/ecosystems"],
+    description:
+      "Security advisories by package ecosystem: npm, PyPI, Maven, Go, crates.io, NuGet, RubyGems and more.",
+    noindex: false,
+  },
+  "/status": {
+    title: FIXED_PAGE_TITLES["/status"],
+    description: "Every data source this site reads, when each last synced, its health and terms.",
+    noindex: false,
+  },
 };
 
 /**
@@ -109,7 +126,9 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
 export async function readPageHead(db: Database, rawPath: string): Promise<PageHead> {
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
   const fixed = FIXED[path];
-  if (fixed !== undefined) return { ...fixed, path };
+  if (fixed !== undefined) {
+    return { ...fixed, path };
+  }
   // Admin pages are never indexed, whatever their sub-path (ADR-0050).
   if (path.startsWith("/admin/")) {
     const title = ADMIN_PAGE_TITLES[path as AdminPagePath] ?? FIXED_PAGE_TITLES["/admin"];
@@ -140,6 +159,7 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
           `Security advisories, fixes and support status for ${product.name}.`,
         path: `/products/${slug.data}`,
         noindex: false,
+        feed: { title: `Advisories for ${product.name}`, path: feedPaths.product(slug.data) },
         jsonLd: {
           "@type": "Product",
           name: product.name,
@@ -160,6 +180,10 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
           vendor.description ?? `Security advisories for the Products made by ${vendor.name}.`,
         path: `/vendors/${slug.data}`,
         noindex: false,
+        feed: {
+          title: `Advisories for ${vendor.name} products`,
+          path: feedPaths.vendor(slug.data),
+        },
       };
     }
     case "categories": {
@@ -206,6 +230,16 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
             ? {}
             : { dateModified: advisory.modifiedAt.toISOString() }),
         },
+      };
+    }
+    case "ecosystems": {
+      const name = osvEcosystemNameSchema.safeParse(key);
+      if (!name.success || !(await hasEcosystemAdvisories(db, name.data))) return NOT_FOUND(path);
+      return {
+        title: ecosystemPageTitle(name.data),
+        description: `The latest security advisories for ${name.data} packages, newest first.`,
+        path: `/ecosystems/${encodeURIComponent(name.data)}`,
+        noindex: false,
       };
     }
     default:

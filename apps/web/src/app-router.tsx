@@ -1,4 +1,4 @@
-import { slugSchema, THREAT_PROFILE_KINDS } from "@sti/core";
+import { PUBLISHER_KINDS, slugSchema, THREAT_PROFILE_KINDS } from "@sti/core";
 import {
   createRootRoute,
   createRoute,
@@ -90,7 +90,10 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/news",
-    validateSearch: advisoryFiltersSchema.pick({ published: true }),
+    validateSearch: advisoryFiltersSchema.pick({ published: true }).extend({
+      q: z.string().max(200).optional().catch(undefined),
+      publisher: z.enum(PUBLISHER_KINDS).optional().catch(undefined),
+    }),
     component: lazyRouteComponent(() => import("./pages/news-page.tsx"), "NewsPage"),
   }),
   createRoute({
@@ -166,6 +169,23 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: "/about",
     component: lazyRouteComponent(() => import("./pages/about-page.tsx"), "AboutPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/ecosystems",
+    component: lazyRouteComponent(() => import("./pages/ecosystems-page.tsx"), "EcosystemsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/ecosystems/$name",
+    validateSearch: advisoryFiltersSchema,
+    component: lazyRouteComponent(() => import("./pages/ecosystem-page.tsx"), "EcosystemPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/status",
+    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+    component: lazyRouteComponent(() => import("./pages/status-page.tsx"), "StatusPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,

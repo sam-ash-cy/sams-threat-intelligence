@@ -31,6 +31,8 @@ export const sourceListResponseSchema = z.object({
   freshness: z.enum(FRESHNESS_STATES),
   /** How many Sources are failing or overdue. */
   sourcesBehind: z.number().int().nonnegative(),
+  /** The rule `/health/sync` alerts on (ADR-0055): not stale, and none failing for over a day. */
+  healthy: z.boolean(),
   items: z.array(
     z.object({
       id: z.string(),
@@ -45,6 +47,8 @@ export const sourceListResponseSchema = z.object({
       status: z.enum(COVERAGE_STATUSES).nullable(),
       lastAttemptAt: isoDateTime.nullable(),
       lastSuccessAt: isoDateTime.nullable(),
+      /** When the current run of failures began; null while working (ADR-0051). */
+      failingSince: isoDateTime.nullable(),
       /** Our own short summary of the last failure, never upstream text (ADR-0022). */
       lastError: z.string().nullable(),
       /** How often the schedule runs it; null if it does not, or it is no longer registered. */

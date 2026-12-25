@@ -5,6 +5,7 @@ import {
   bulletinListResponseSchema,
   categoryListResponseSchema,
   categoryPageResponseSchema,
+  ecosystemListResponseSchema,
   fixFirstResponseSchema,
   productFixesResponseSchema,
   productListResponseSchema,
@@ -131,6 +132,12 @@ export const useAdvisorySourceRecords = (id: string, enabled: boolean) =>
     queryFn: () =>
       readApi(`/api/advisories/${seg(id)}/source-records`, advisorySourceRecordsResponseSchema),
     enabled,
+  });
+
+export const useEcosystems = () =>
+  useQuery({
+    queryKey: ["ecosystems"],
+    queryFn: () => readApi("/api/ecosystems", ecosystemListResponseSchema),
   });
 
 export const useSources = () =>

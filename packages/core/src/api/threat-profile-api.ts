@@ -33,7 +33,8 @@ export type ThreatProfileLink = z.output<typeof threatProfileLinkSchema>;
 
 // shortcut: the whole list in one response (about 4,000 profiles in 2026); add a cursor if it grows past ~20,000.
 export const threatProfileListResponseSchema = z.object({
-  items: z.array(threatProfileLinkSchema),
+  /** Each with its aliases, so the list can be filtered by them. */
+  items: z.array(threatProfileLinkSchema.extend({ aliases: z.array(z.string()) })),
 });
 export type ThreatProfileListResponse = z.output<typeof threatProfileListResponseSchema>;
 

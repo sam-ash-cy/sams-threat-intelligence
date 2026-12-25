@@ -12,6 +12,8 @@ export interface PageHead {
   /** The page does not exist: the website is served with HTTP 404. */
   notFound?: boolean;
   ogType?: "website" | "article";
+  /** The page's Atom feed, for feed readers: `<link rel="alternate">`. */
+  feed?: { title: string; path: string };
   jsonLd?: Record<string, unknown>;
 }
 
@@ -72,6 +74,11 @@ export function renderPageHead(head: PageHead, settings: SearchEngineSettings): 
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
   ];
+  if (head.feed !== undefined) {
+    tags.push(
+      `<link rel="alternate" type="application/atom+xml" title="${escapeHtml(head.feed.title)}" href="${escapeHtml(`${settings.siteUrl}${head.feed.path}`)}" />`,
+    );
+  }
   if (head.noindex || !settings.indexing) {
     tags.push(`<meta name="robots" content="noindex" />`);
   }

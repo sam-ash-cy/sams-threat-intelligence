@@ -194,7 +194,7 @@ function ProductsOfCategory({
         tabs={[
           { id: "advisories", label: "Advisories" },
           { id: "fix-first", label: "Fix this first" },
-          { id: "bulletins", label: "Bulletins" },
+          { id: "bulletins", label: "News" },
         ]}
         current={tab}
       />

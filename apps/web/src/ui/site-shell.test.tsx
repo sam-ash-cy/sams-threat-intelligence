@@ -123,7 +123,7 @@ describe("freshness", () => {
   test("no banner while every Source is current", async () => {
     const app = renderAppAt("/", api);
     expect(await app.findByText(/Every data source is up to date/)).toBeTruthy();
-    expect(app.queryByRole("link", { name: "See data sources" })).toBeNull();
+    expect(app.queryByRole("link", { name: "See data sources and status" })).toBeNull();
   });
 
   test("partial data shows the banner and never claims all is current", async () => {
@@ -131,7 +131,7 @@ describe("freshness", () => {
       ...api,
       "/api/sources": sourcesWire([{}], { freshness: "partial", sourcesBehind: 2 }),
     });
-    const link = await app.findByRole("link", { name: "See data sources" });
+    const link = await app.findByRole("link", { name: "See data sources and status" });
     expect(link.closest("[role=status]")?.textContent).toContain("2 data sources are late.");
     expect(app.queryByText(/Every data source is up to date/)).toBeNull();
   });
@@ -141,20 +141,20 @@ describe("freshness", () => {
       ...api,
       "/api/sources": sourcesWire([{}], { freshness: "stale", sourcesBehind: 1 }),
     });
-    const link = await app.findByRole("link", { name: "See data sources" });
+    const link = await app.findByRole("link", { name: "See data sources and status" });
     expect(link.closest("[role=status]")?.textContent).toContain(
       "Data may be out of date: 1 data source is late.",
     );
   });
 });
 
-describe("About Sources", () => {
+describe("Data sources and status", () => {
   test("marks a Source that is behind and one that never synced", async () => {
-    const app = renderAppAt("/about", {
+    const app = renderAppAt("/status", {
       ...api,
       "/api/sources": sourcesWire([{ behind: true }, { id: "osv", lastSuccessAt: null }]),
     });
-    expect(await app.findByText("· Behind", { exact: false })).toBeTruthy();
+    expect(await app.findByText("Late")).toBeTruthy();
     expect(app.getByText("Never synced")).toBeTruthy();
   });
 });

@@ -5,6 +5,7 @@ import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
+import { FeedLink } from "../ui/feed-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
@@ -88,7 +89,15 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
           { label: p.name },
         ]}
       />
-      <PageHeader title={p.name} actions={<FollowButton slug={p.slug} name={p.name} />}>
+      <PageHeader
+        title={p.name}
+        actions={
+          <>
+            <FeedLink href={`/feeds/products/${p.slug}.atom`} what={`${p.name} advisories`} />
+            <FollowButton slug={p.slug} name={p.name} />
+          </>
+        }
+      >
         {p.vendor && (
           <p>
             By{" "}

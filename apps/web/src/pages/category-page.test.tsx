@@ -200,7 +200,7 @@ describe("Categories", () => {
         }),
       ]),
     });
-    expect(await app.findByText("Bulletins from 1 feed: CISA.")).toBeTruthy();
+    expect(await app.findByText("News from 1 feed: CISA.")).toBeTruthy();
     const row = (await app.findByText("CISA releases a guide")).closest("a");
     expect(row?.getAttribute("href")).toBe("https://www.cisa.gov/news-events/news/guide");
     expect(row?.textContent).toContain("CISA");

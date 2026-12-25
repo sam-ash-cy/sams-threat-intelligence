@@ -56,8 +56,8 @@ test("a feed Category's fill names its feeds' publishers (ADR-0042)", () => {
       feed("https://www.cisa.gov/cybersecurity-advisories/alerts.xml", "CISA"),
       feed("https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml", "NCSC"),
     ]),
-  ).toBe("Bulletins from 3 feeds: CISA, NCSC.");
-  expect(fed([])).toBe("Bulletins from its own news feeds. It has none yet.");
+  ).toBe("News from 3 feeds: CISA, NCSC.");
+  expect(fed([])).toBe("News from its own feeds. It has none yet.");
 });
 
 test("an official link does not turn a section back into empty tabs", () => {

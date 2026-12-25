@@ -20,6 +20,8 @@ export const bulletinListQuerySchema = z.object({
   product: commaList(slugSchema, 200).optional(),
   /** A Product of one of these Vendors; with `product`, either one counts (ADR-0060). */
   vendor: commaList(slugSchema, 200).optional(),
+  /** Only feeds of these publisher kinds, e.g. `official,vendor` (ADR-0042). */
+  publisher: commaList(z.enum(PUBLISHER_KINDS), PUBLISHER_KINDS.length).optional(),
   /** Words in the title (ADR-0048). */
   q: searchTextSchema.optional(),
   /** Bulletins naming one of this Advisory's Aliases: its news (ADR-0042). */

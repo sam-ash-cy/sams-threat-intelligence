@@ -29,11 +29,11 @@ export function CategoryCard({
         <p>
           <Badge variant="muted">{CATEGORY_KIND_LABELS[c.kind]}</Badge>
         </p>
-        {c.description !== null && <p className="text-sm">{c.description}</p>}
+        {c.description !== null && <p className="text-body">{c.description}</p>}
         {counted !== null && <p className="text-text-secondary tabular-nums">{counted}</p>}
       </Link>
       {subcategories.length > 0 && (
-        <ul aria-label={`In ${c.name}`} className="space-y-1 text-sm">
+        <ul aria-label={`In ${c.name}`} className="space-y-1 text-body">
           {subcategories.map((child) => (
             <li key={child.slug}>
               <Link

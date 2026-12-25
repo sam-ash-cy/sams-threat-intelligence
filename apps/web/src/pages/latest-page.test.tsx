@@ -294,7 +294,7 @@ describe("Latest", () => {
     const app = renderAppAt("/", { ...api, "/api/sources": { not: "the contract" } });
     await app.findByText("CVE-2026-00002");
     expect(app.queryByText(/Not synced yet/)).toBeNull();
-    expect(app.getByText("Data sources and terms")).toBeTruthy();
+    expect(app.getByText("Data sources and status")).toBeTruthy();
   });
 
   test("loads the next page with the cursor", async () => {
