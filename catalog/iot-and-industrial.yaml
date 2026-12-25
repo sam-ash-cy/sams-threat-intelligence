@@ -1,4 +1,4 @@
-# Routers, storage, cameras and industrial control systems. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Routers, storage, cameras and industrial control systems. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "Routers & Home Network Devices"
     parents: [{ name: "Hardware, Firmware & IoT Security", position: 1 }]

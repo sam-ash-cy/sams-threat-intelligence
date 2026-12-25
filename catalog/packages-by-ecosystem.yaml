@@ -1,6 +1,6 @@
 # The most-used packages of npm, PyPI, Maven, Packagist, crates.io, Go, NuGet and RubyGems.
 # Picked once from the download and dependent counts of https://packages.ecosyste.ms (CC BY-SA 4.0); never synced.
-# ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "npm packages"
     parents: [{ name: "Software Intelligence & Applications", position: 22 }]

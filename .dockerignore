@@ -1,4 +1,4 @@
-# Keep the Docker build small and free of secrets and local data (ADR-0022).
+# Keep the Docker build small and free of secrets and local data.
 .git
 .github
 .claude

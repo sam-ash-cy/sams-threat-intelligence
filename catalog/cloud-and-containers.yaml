@@ -1,4 +1,4 @@
-# Cloud services, containers, DevOps and virtualisation. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Cloud services, containers, DevOps and virtualisation. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "Containers & Orchestration"
     parents: [{ name: "Cloud Security & Infrastructure", position: 1 }]

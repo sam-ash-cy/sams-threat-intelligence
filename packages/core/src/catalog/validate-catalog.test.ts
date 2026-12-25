@@ -580,7 +580,7 @@ describe("parseCatalog: Category feeds", () => {
     expect(parseCatalog(catalogToFile(catalog))).toEqual(catalog);
   });
 
-  test("a Product feed may carry a publisher, kind, terms and a licence link (roadmap 13a)", () => {
+  test("a Product feed may carry a publisher, kind, terms and a licence link", () => {
     const ogl = {
       ...terms,
       licence: "Open Government Licence v3.0",

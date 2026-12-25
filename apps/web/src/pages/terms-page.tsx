@@ -38,7 +38,7 @@ const SOURCE_TERMS: readonly { name: string; url: string; notice: string }[] = [
   },
 ];
 
-/** `/terms`: the terms of use, written from docs/adr/0077 and the data sources' own terms. */
+/** `/terms`: the terms of use. */
 export function TermsPage() {
   usePageTitle(FIXED_PAGE_TITLES["/terms"]);
   return (

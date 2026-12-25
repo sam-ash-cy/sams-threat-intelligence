@@ -1,17 +1,17 @@
 # Catalog seed files
 
-The Vendors, Categories and Products to watch. There is one shared Catalog, curated by the Admin (ADR-0015).
+The Vendors, Categories and Products to watch. There is one shared Catalog, curated by the Admin.
 
-The database is the source of truth (ADR-0017, ADR-0036). These YAML files are the format for bulk import and export:
+The database is the source of truth. These YAML files are the format for bulk import and export:
 
 - `bun run catalog:load [file]` imports a file. Importing it again is safe: a Product is found by its slug, or else by its exact or name Identifiers, and updated instead of duplicated. A Product found by its Identifiers keeps the slug it has in the database.
 - `bun run catalog:export [file]` writes the database's Catalog as one file.
-- The Catalog editor on `/admin` opens one Product or Category in this format and saves it into the database with the same checks as `catalog:load` (ADR-0051). It never writes these files: export first if a file should keep an edit, since loading a file again sets what it lists back to what it says.
-- `bun run catalog:gaps [--days N]` lists CVEs of the last N days (default 90) whose CPE or CVE vendor belongs to a known Vendor but which matched none of its Products: add the Product, or an Identifier (ADR-0060).
-- `taxonomy.yaml` is the navigation tree of ADR-0040: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; it also gives the starter Categories a parent.
-- `starter.yaml` is the small set used for testing. Every server start loads the Categories, Vendors and Products of every file here that the database does not hold yet (`--new-only`, ADR-0073), so new entries arrive on a restart and the Admin's edits are never overwritten. Changes to entries the database already holds are loaded with `bun run catalog:load-all`.
+- The Catalog editor on `/admin` opens one Product or Category in this format and saves it into the database with the same checks as `catalog:load`. It never writes these files: export first if a file should keep an edit, since loading a file again sets what it lists back to what it says.
+- `bun run catalog:gaps [--days N]` lists CVEs of the last N days (default 90) whose CPE or CVE vendor belongs to a known Vendor but which matched none of its Products: add the Product, or an Identifier.
+- `taxonomy.yaml` is the navigation tree: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; it also gives the starter Categories a parent.
+- `starter.yaml` is the small set used for testing. Every server start loads the Categories, Vendors and Products of every file here that the database does not hold yet (`--new-only`), so new entries arrive on a restart and the Admin's edits are never overwritten. Changes to entries the database already holds are loaded with `bun run catalog:load-all`.
 
-## Domain files (ADR-0061)
+## Domain files
 
 `vendors.yaml` holds the Vendors. The domain files hold the Products, each with at least one exact or name Identifier:
 
@@ -32,19 +32,19 @@ The database is the source of truth (ADR-0017, ADR-0036). These YAML files are t
 
 `load-catalog-domain-files.db.test.ts` checks every `.yaml` file here; a new domain file needs no change to it.
 
-## Identifier kinds (ADR-0005)
+## Identifier kinds
 
 - `package: { ecosystem, name }`: exact. OSV, GitHub Advisories, Packagist.
 - `cpe`: exact. NVD, but only for the CVEs NVD has analysed.
 - `wordpress-plugin` / `wordpress-theme`: exact. Wordfence, and the reference links in CVE records.
 - `github-repo`: exact. Repository security advisories and releases.
 - `cve-name: { vendor, product }`: name tier. Must equal the names in CVE records after normalising.
-- `endoflife-date`: the Product's name on [endoflife.date](https://endoflife.date), such as `nodejs`. Lifecycle and release data only (ADR-0045); it finds no Advisories and leaves keyword matching on.
+- `endoflife-date`: the Product's name on [endoflife.date](https://endoflife.date), such as `nodejs`. Lifecycle and release data only; it finds no Advisories and leaves keyword matching on.
 - `keywords`: last resort, shown only as possible matches.
 
-`feeds` lists the RSS/Atom feeds owned by a Product; their posts become Bulletins (ADR-0012). A Product feed is a plain URL, or an object with its `url` and, optionally, a `publisher`, a `publisher-kind` and `terms`, written as for a Category feed below (ADR-0042, roadmap 13a). Left out, the feed is named after its host, its Bulletins show no publisher label, and it gets the conservative default.
+`feeds` lists the RSS/Atom feeds owned by a Product; their posts become Bulletins. A Product feed is a plain URL, or an object with its `url` and, optionally, a `publisher`, a `publisher-kind` and `terms`, written as for a Category feed below. Left out, the feed is named after its host, its Bulletins show no publisher label, and it gets the conservative default.
 
-## Vendors (ADR-0060)
+## Vendors
 
 A top-level `vendors:` list. Each Vendor has a `name`, and optionally a `slug` (made from the name if left out), `description` (our own words), `website` and `security-url` (https only), and its names in outside systems:
 
@@ -70,18 +70,18 @@ products:
 
 ## Categories
 
-Each Category has a `name`, and optionally a `slug` (made from the name if left out) and `watch-all`. Since ADR-0039 these keys are optional too; a file without them loads as before:
+Each Category has a `name`, and optionally a `slug` (made from the name if left out) and `watch-all`. These keys are optional too; a file without them loads as before:
 
 - `kind`: `products` (the default), `advisory-filter`, `feed` or `directory`: what fills its main list.
-- `section: true`: a top-level section of the navigation (ADR-0040). A section has no parent. Once any section exists, every other active Category needs a parent.
+- `section: true`: a top-level section of the navigation. A section has no parent. Once any section exists, every other active Category needs a parent.
 - `position`: a section's place on the Categories page, first 0. Left out, it is the section's place among the sections of its file, so `taxonomy.yaml` sets the order by listing them. Only a section has one.
 - `parents`: `[{ name: Software, position: 2 }]`. Several are allowed; `position` (default 0) orders it among that parent's children. Left out, the Category keeps the parents it has in the database; `parents: []` removes them. At most 3 levels deep, counting the levels already in the database, no cycles.
 - `related`: names of related Categories.
 - A parent, a related Category or a Product's Category may be one the file does not declare: it then refers to the Category already in the database whose slug is made from the name (so the slug itself works too). The load is refused if there is none. Naming a Category this way changes none of its fields; a seeded Category that was hidden only for being empty is switched on once the load gives it a Product or an active child.
 - `description`, `icon` (one of `CATEGORY_ICONS` in `packages/core/src/domain/catalog.ts`), `seo-title`, `seo-description`, `featured: true`.
 - `links`: `[{ label: NIST CSF, url: "https://..." }]`, https only.
-- `filter`: for `advisory-filter` only, the Advisories it lists (ADR-0041). Each key is a clause and all must hold; a list passes on any of its values. Keys: `cwe` and `capec` (numbers), `severity` (`critical`, `high`, `medium`, `low`), `exploited`, `ransomwareUse`, `exploitReference` and `maliciousPackage` (only `true`), `epssAtLeast` (0 to 1), `attackVector` (`network`, `adjacent`, `local`, `physical`), `ecosystem` (OSV names such as `npm`, `PyPI`) and `publishedWithinDays` (up to 3650). At most 8 clauses and 50 values; any other key is refused. Example: `filter: { cwe: [94, 77, 78, 502], attackVector: [network] }`.
-- `feeds`: RSS or Atom feeds the Category owns (ADR-0042). Their items become Bulletins with no Product, shown as the Category's news. Any kind may own feeds. Each has a `url` (public https), a `publisher` (our own name for it, such as `CISA`) and a `publisher-kind`: `official` (government or CERT), `vendor`, `project`, `research` or `outlet`. Add `terms` once the feed's terms are read (ADR-0043): `terms-url`, `credit`, `store`, `display`, `redistribute`, `commercial`, `logos`, `reviewed-at` (quoted, `"YYYY-MM-DD"`), `review` and optionally `caveats`, and `licence` and `licence-url` for a licence that asks for a link to it (the UK's Open Government Licence), with the values of `SourceTerms` in `packages/core/src/sources/source-terms.ts`. Left out, the feed shows title, publisher, date and link only. A feed whose `commercial` is `non-commercial` or `permission-required` is refused. One URL may be listed by several Categories, with the same publisher and terms, and is still one Source; a URL a Product lists is refused, and the other way round, unless one file moves it across. A feed whose terms say `store: metadata-only` keeps no summary. Like the rest of a Category, `feeds` follow the file: left out, they are cleared. Official sources come first: CISA, national CERTs and vendor PSIRTs before any outlet.
+- `filter`: for `advisory-filter` only, the Advisories it lists. Each key is a clause and all must hold; a list passes on any of its values. Keys: `cwe` and `capec` (numbers), `severity` (`critical`, `high`, `medium`, `low`), `exploited`, `ransomwareUse`, `exploitReference` and `maliciousPackage` (only `true`), `epssAtLeast` (0 to 1), `attackVector` (`network`, `adjacent`, `local`, `physical`), `ecosystem` (OSV names such as `npm`, `PyPI`) and `publishedWithinDays` (up to 3650). At most 8 clauses and 50 values; any other key is refused. Example: `filter: { cwe: [94, 77, 78, 502], attackVector: [network] }`.
+- `feeds`: RSS or Atom feeds the Category owns. Their items become Bulletins with no Product, shown as the Category's news. Any kind may own feeds. Each has a `url` (public https), a `publisher` (our own name for it, such as `CISA`) and a `publisher-kind`: `official` (government or CERT), `vendor`, `project`, `research` or `outlet`. Add `terms` once the feed's terms are read: `terms-url`, `credit`, `store`, `display`, `redistribute`, `commercial`, `logos`, `reviewed-at` (quoted, `"YYYY-MM-DD"`), `review` and optionally `caveats`, and `licence` and `licence-url` for a licence that asks for a link to it (the UK's Open Government Licence), with the values of `SourceTerms` in `packages/core/src/sources/source-terms.ts`. Left out, the feed shows title, publisher, date and link only. A feed whose `commercial` is `non-commercial` or `permission-required` is refused. One URL may be listed by several Categories, with the same publisher and terms, and is still one Source; a URL a Product lists is refused, and the other way round, unless one file moves it across. A feed whose terms say `store: metadata-only` keeps no summary. Like the rest of a Category, `feeds` follow the file: left out, they are cleared. Official sources come first: CISA, national CERTs and vendor PSIRTs before any outlet.
 - `active`: left out, the Category is active once it has something to show: a Product (in the file or already in the database), a filter, a feed, a description with at least one link, or an active child Category. `active: true` on an empty Category is refused; `active: false` keeps it hidden.
 
 ```yaml
@@ -104,7 +104,7 @@ categories:
         publisher-kind: official
 ```
 
-`watch-all` lists Identifier kinds the Category watches in full (ADR-0027), on `products` Categories only. Only `wordpress-plugin` and `wordpress-theme` are allowed:
+`watch-all` lists Identifier kinds the Category watches in full, on `products` Categories only. Only `wordpress-plugin` and `wordpress-theme` are allowed:
 
 ```yaml
 categories:
@@ -112,4 +112,4 @@ categories:
     watch-all: [wordpress-plugin]
 ```
 
-Since ADR-0037 it changes nothing that is synced: Wordfence keeps every record in its feed whatever the Catalog lists, and the matcher links each record to the Products that list it. The field is still accepted and stored, so existing Catalog files load.
+It changes nothing that is synced: Wordfence keeps every record in its feed whatever the Catalog lists, and the matcher links each record to the Products that list it. The field is still accepted and stored, so existing Catalog files load.

@@ -112,7 +112,7 @@ async function rankAdvisories(
   // An Advisory has one CVE; if it ever has more, the highest score counts.
   // A lateral join, not a subquery in the select list: Postgres inlines
   // `candidates`, so a select-list lookup ran twice per Advisory in scope,
-  // once for the tier and once for the order (roadmap 8d).
+  // once for the tier and once for the order.
   const epss = db
     .select({ score: sql<number | null>`max(${epssScores.score})`.as("epss") })
     .from(epssScores)
