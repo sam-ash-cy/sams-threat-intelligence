@@ -26,6 +26,13 @@ test("quotes commas and quotes, and defuses cells a spreadsheet would run", () =
   );
   const [, defused] = advisoriesToCsv([{ ...item, title: "=1+1" }]).split("\r\n");
   expect(defused?.split(",")[1]).toBe("'=1+1");
+  for (const title of [" =1+1", "\u3000=1+1", "\uFF1D1+1", "+1", "-1", "@SUM(A1)", "\tx"]) {
+    const [, row] = advisoriesToCsv([{ ...item, title }]).split("\r\n");
+    expect(row?.split(",")[1]).toBe(`'${title}`);
+  }
+  // A plain title is left as it is.
+  const [, plain] = advisoriesToCsv([{ ...item, title: "Overflow" }]).split("\r\n");
+  expect(plain?.split(",")[1]).toBe("Overflow");
 });
 
 test("a Fix this first list keeps its order, tier and reasons", () => {

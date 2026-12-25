@@ -46,7 +46,7 @@ The site will be public (ADR-0015) and republishes data fetched from many outsid
 
 - **SQL:** only through Drizzle, parameterised. No SQL built from strings; the few raw fragments use Drizzle's `sql` template with bound values.
 - **XSS:** React escapes output. `dangerouslySetInnerHTML` is banned by lint (Biome `noDangerouslySetInnerHtml`) except behind a reviewed sanitiser.
-- **Headers** on every response: a strict Content-Security-Policy (`default-src 'self'`, no inline scripts, `frame-ancestors 'none'`), HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
+- **Headers** on every response: a strict Content-Security-Policy (`default-src 'none'` with only what the site loads, no inline scripts, `frame-ancestors 'none'`), HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and a `Permissions-Policy` that turns off camera, microphone, geolocation and the other features the site never uses.
 
 ### Admin authentication (ADR-0015)
 

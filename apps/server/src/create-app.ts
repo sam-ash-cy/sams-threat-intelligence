@@ -17,6 +17,9 @@ import { addSearchEngineRoutes } from "./seo/add-search-engine-routes.ts";
 import type { SearchEngineSettings } from "./seo/render-page-head.ts";
 import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
 
+/** The Admin pages and the Admin API, which Cloudflare Access also guards. */
+const ADMIN_PATH = /^\/(api\/)?admin(\/|$)/;
+
 /**
  * Builds the web app with all its routes. It takes the database as a parameter
  * and never opens one itself, so tests pass a throwaway test database.
@@ -74,14 +77,39 @@ export function createApp(
         frameAncestors: ["'none'"],
         baseUri: ["'none'"],
       },
+      // The site uses none of these browser features, so no script may ask for them.
+      permissionsPolicy: {
+        accelerometer: [],
+        browsingTopics: [],
+        camera: [],
+        displayCapture: [],
+        geolocation: [],
+        gyroscope: [],
+        hid: [],
+        magnetometer: [],
+        microphone: [],
+        payment: [],
+        serial: [],
+        usb: [],
+      },
     }),
   );
+
+  // Cloudflare Access guards /admin and /api/admin by the path as sent, but the
+  // router decodes it, so `/api/%61dmin` would reach the Admin API past Access.
+  // An Admin path must be spelled out as is.
+  app.use(async (c, next) => {
+    if (ADMIN_PATH.test(c.req.path) && !ADMIN_PATH.test(new URL(c.req.url).pathname)) {
+      return c.notFound();
+    }
+    await next();
+  });
 
   // Before the launch nothing is indexed; the API and Admin pages never are.
   app.use(async (c, next) => {
     await next();
     const path = c.req.path;
-    const always = path === "/api" || path.startsWith("/api/") || /^\/admin(\/|$)/.test(path);
+    const always = path === "/api" || path.startsWith("/api/") || ADMIN_PATH.test(path);
     if (!searchEngines.indexing || always) c.header("X-Robots-Tag", "noindex");
   });
 
