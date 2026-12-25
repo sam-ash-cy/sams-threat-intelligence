@@ -110,6 +110,8 @@ export async function readBulletinList(
   breaking?: BreakingScope,
   /** Only these feeds: the caller turns `query.publisher` into their Source IDs. */
   fromSources?: readonly string[],
+  /** May hand back a recent count of the same list, so each page does not count it again. */
+  shareCount: (count: () => Promise<number>) => Promise<number> = (count) => count(),
 ): Promise<{ items: BulletinSummary[]; total: number; next: PageCursor | null }> {
   const earlier = alias(bulletins, "earlier");
   const conditions = scopeOf(db, query, breaking, bulletins, fromSources);
@@ -157,8 +159,10 @@ export async function readBulletinList(
     .orderBy(sql`${bulletins.publishedAt} DESC NULLS LAST`, sql`${bulletins.id} DESC NULLS LAST`)
     .limit(query.limit + 1)
     .offset(query.offset ?? 0);
-  const [rows, [count]] = await Promise.all([rowsQuery.execute(), counted.execute()]);
-  const total = count?.n ?? 0;
+  const [rows, total] = await Promise.all([
+    rowsQuery.execute(),
+    shareCount(async () => (await counted.execute())[0]?.n ?? 0),
+  ]);
   const page = rows.slice(0, query.limit);
   const last = page.at(-1);
   return {

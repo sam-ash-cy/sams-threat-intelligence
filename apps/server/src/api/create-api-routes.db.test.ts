@@ -1098,6 +1098,24 @@ describe("GET /api/fix-first", () => {
     expect(list.items[0]?.reasons[0]).toStartWith("Exploited (KEV, ");
   });
 
+  test("cuts each page from one ranking, and an unaligned page reads its own", async () => {
+    const all = fixFirstResponseSchema.parse(
+      (await get("/api/fix-first?catalog=true&limit=100")).body,
+    );
+    for (const [limit, offset] of [
+      [1, 1],
+      [2, 99],
+    ] as const) {
+      const page = fixFirstResponseSchema.parse(
+        (await get(`/api/fix-first?catalog=true&limit=${limit}&offset=${offset}`)).body,
+      );
+      expect(page.items.map((i) => i.id)).toEqual(
+        all.items.slice(offset, offset + limit).map((i) => i.id),
+      );
+      expect(page.total).toBe(all.total);
+    }
+  });
+
   test("ranks the whole Catalog only when asked to", async () => {
     const { status, body } = await get("/api/fix-first?catalog=true");
     expect(status).toBe(200);

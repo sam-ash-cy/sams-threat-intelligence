@@ -73,6 +73,8 @@ export function Pagination({
     to: "." as const,
     search: withPage(field, n),
     resetScroll: false,
+    // Without exact, page 1 (no page field) counts as a partial match of every page.
+    activeOptions: { exact: true },
     onClick: () => top?.current?.scrollIntoView({ block: "start" }),
   });
   const step = `${buttonClass()} min-w-11`;

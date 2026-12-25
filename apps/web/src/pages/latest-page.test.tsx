@@ -341,6 +341,8 @@ describe("Latest", () => {
     expect(await app.findByText("CVE-2026-10002")).toBeTruthy();
     expect(app.router.state.location.search).toMatchObject({ page: 2 });
     expect(app.getByText("Showing 26–30 of 30")).toBeTruthy();
+    expect(app.getByRole("link", { name: "Page 1" }).getAttribute("aria-current")).toBeNull();
+    expect(app.getByRole("link", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
     expect(app.queryByText("CVE-2026-10001")).toBeNull();
     fireEvent.click(app.getByRole("link", { name: "Previous" }));
     expect(await app.findByText("CVE-2026-10001")).toBeTruthy();

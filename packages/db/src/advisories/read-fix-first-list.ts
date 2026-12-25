@@ -158,8 +158,12 @@ async function rankAdvisories(
     )
     .limit(limit)
     .offset(offset);
+  // A page past the end has no row to carry the counts: take them from the first page.
+  if (rows.length === 0 && offset > 0) {
+    const { total, tierCounts } = await rankAdvisories(db, where, 1, 0, chipTiers);
+    return { items: [], total, tierCounts };
+  }
   const first = rows[0];
-  // shortcut: a page past the end has no row to carry the counts, so they read 0; count apart if that matters.
   const total = first?.total ?? 0;
   const tierCounts = FIX_FIRST_TIER_LABELS.map(
     (_, i) =>

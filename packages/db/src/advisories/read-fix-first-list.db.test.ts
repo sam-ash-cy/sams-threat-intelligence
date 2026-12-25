@@ -184,6 +184,13 @@ test("pages by offset and counts every ranked row, in all and by tier", async ()
   expect(possible.possible.map((i) => i.id)).toEqual(["CVE-2026-0014"]);
 });
 
+test("a page past the end still counts every ranked row", async () => {
+  const page = await readFixFirstList(db, { product: ["wordpress"], limit: 5, offset: 500 });
+  expect(page.items).toEqual([]);
+  expect(page.total).toBe(expectedOrder(sure(["wordpress"])).length);
+  expect(page.tierCounts).toEqual([1, 1, 3, 3, 4]);
+});
+
 test("ranks over a Category's Products and over a Following list of Products and Vendors", async () => {
   const cms = await readFixFirstList(db, { category: "cms", limit: 100 });
   expect(cms.items.map((i) => i.id)).toEqual(expectedOrder(sure(["wordpress", "drupal"])));

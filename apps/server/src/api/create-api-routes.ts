@@ -20,6 +20,7 @@ import {
   ecosystemPackagesResponseSchema,
   encodePageCursor,
   endoflifeDateSource,
+  FIX_FIRST_MAX_LIMIT,
   type FixFirstResponse,
   fixFirstQuerySchema,
   fixFirstResponseSchema,
@@ -99,6 +100,10 @@ export const CSV_EXPORTS_PER_MINUTE = 5;
 /** Rows read per query while walking an export; larger than a list page, so fewer queries. */
 const CSV_PAGE_ROWS = 1_000;
 
+/** Where the ranked block holding row `offset` starts. */
+const blockStart = (offset: number) =>
+  Math.floor(offset / FIX_FIRST_MAX_LIMIT) * FIX_FIRST_MAX_LIMIT;
+
 export function createApiRoutes(
   db: Database,
   readers: readonly AdvisoryDraftReader[],
@@ -125,7 +130,13 @@ export function createApiRoutes(
   const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000);
   api.get("/advisories", async (c) => {
     const query = readQuery(c, advisoryListQuerySchema);
-    const { cursor: _cursor, limit: _limit, severity: _severity, ...filters } = query;
+    const {
+      cursor: _cursor,
+      limit: _limit,
+      offset: _offset,
+      severity: _severity,
+      ...filters
+    } = query;
     const { items, total, bySeverity, next } = await readAdvisoryList(db, query, {
       shareCounts: (count) => shareSeverityCounts(JSON.stringify(filters), count),
     });
@@ -154,6 +165,8 @@ export function createApiRoutes(
           {
             ...query,
             cursor,
+            // The cursor walks on from the last chunk; an offset would skip rows in every chunk.
+            offset: cursor === query.cursor ? query.offset : undefined,
             limit: Math.min(CSV_PAGE_ROWS, ADVISORY_CSV_MAX_ROWS - items.length),
           },
           { counted: false },
@@ -184,12 +197,35 @@ export function createApiRoutes(
   });
 
   // Ranking a large Category reads every Advisory in it (about 2 s for 150,000), so each
-  // page of each scope is read once a minute and shared.
+  // scope is ranked once a minute in blocks of the largest page, and every page, preview and
+  // CSV export inside a block is cut from it.
   const shareFixFirst = shareRecentResults<FixFirstResponse>(60_000, 1_000);
   api.get("/fix-first", async (c) => {
     const query = readQuery(c, fixFirstQuerySchema);
-    const list = await shareFixFirst(JSON.stringify(query), () => readFixFirstList(db, query));
-    return c.json(fixFirstResponseSchema.encode(list));
+    const { limit, offset = 0, possibleOffset = 0 } = query;
+    const at = blockStart(offset);
+    const possibleAt = blockStart(possibleOffset);
+    const fits =
+      offset - at + limit <= FIX_FIRST_MAX_LIMIT &&
+      possibleOffset - possibleAt + limit <= FIX_FIRST_MAX_LIMIT;
+    const read = fits
+      ? { ...query, limit: FIX_FIRST_MAX_LIMIT, offset: at, possibleOffset: possibleAt }
+      : query;
+    const list = await shareFixFirst(JSON.stringify(read), () => readFixFirstList(db, read));
+    return c.json(
+      fixFirstResponseSchema.encode(
+        fits
+          ? {
+              ...list,
+              items: list.items.slice(offset - at, offset - at + limit),
+              possible: list.possible.slice(
+                possibleOffset - possibleAt,
+                possibleOffset - possibleAt + limit,
+              ),
+            }
+          : list,
+      ),
+    );
   });
 
   /** Each feed's name and publisher kind, and its Bulletins with only the excerpt their terms allow. */
@@ -211,6 +247,9 @@ export function createApiRoutes(
     };
   };
 
+  // Counting a list reads every matching Bulletin: one count a minute per set of filters
+  // serves every page of it.
+  const shareBulletinCount = shareRecentResults<number>(60_000, 1_000);
   api.get("/bulletins", async (c) => {
     const { sources, feedOf, shown } = await readFeedSources();
     const query = readQuery(c, bulletinListQuerySchema);
@@ -229,7 +268,15 @@ export function createApiRoutes(
         : [...sources.values()]
             .filter((s) => s.publisherKind != null && query.publisher?.includes(s.publisherKind))
             .map((s) => s.id);
-    const { items, total, next } = await readBulletinList(db, query, feedOf, breaking, fromSources);
+    const { cursor: _cursor, limit: _limit, offset: _offset, ...filters } = query;
+    const { items, total, next } = await readBulletinList(
+      db,
+      query,
+      feedOf,
+      breaking,
+      fromSources,
+      (count) => shareBulletinCount(JSON.stringify(filters), count),
+    );
     return c.json(
       bulletinListResponseSchema.encode({
         items: shown(items),

@@ -15,7 +15,7 @@ import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
-import { PagedRows } from "../ui/pagination.tsx";
+import { PAGE_SIZE, PagedRows, pageOf, usePageNumber } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
@@ -109,6 +109,7 @@ export function SuggestionQueue({
       }),
     onSettled: refresh,
   });
+  const page = usePageNumber("suggestionsPage");
   const toggle = (id: number) =>
     setSelected((now) => {
       const next = new Set(now);
@@ -131,8 +132,10 @@ export function SuggestionQueue({
             .filter((s) => selected.has(s.id))
             .slice(0, MAX_BULK_REJECT_SUGGESTIONS)
             .map((s) => s.id);
-          const all = items.slice(0, MAX_BULK_REJECT_SUGGESTIONS);
-          const allChosen = chosen.length === all.length;
+          // Select all takes only the rows on screen, so no unseen Suggestion is rejected.
+          const last = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+          const all = pageOf(items, Math.min(page, last)).slice(0, MAX_BULK_REJECT_SUGGESTIONS);
+          const allChosen = all.every((s) => selected.has(s.id));
           return (
             <Card className="space-y-3">
               <div className="flex flex-wrap items-center gap-3 border-hairline border-b pb-3">
@@ -142,10 +145,14 @@ export function SuggestionQueue({
                     className="size-4"
                     checked={allChosen}
                     onChange={() =>
-                      setSelected(allChosen ? new Set() : new Set(all.map((s) => s.id)))
+                      setSelected((now) => {
+                        const next = new Set(now);
+                        for (const s of all) allChosen ? next.delete(s.id) : next.add(s.id);
+                        return next;
+                      })
                     }
                   />
-                  Select all
+                  Select all on this page
                 </label>
                 <Button
                   disabled={chosen.length === 0 || decide.isPending}
