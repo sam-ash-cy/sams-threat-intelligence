@@ -164,13 +164,20 @@ describe("with a loaded Catalog", () => {
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
     expect(csp).toContain("frame-ancestors 'none'");
-    expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(res.headers.get("referrer-policy")).toBe("same-origin");
     expect(res.headers.get("permissions-policy")).toContain("camera=()");
     expect(res.headers.get("permissions-policy")).toContain("geolocation=()");
   });
 
-  test("an Admin path reached only by percent-decoding is a 404, so Access sees every Admin path", async () => {
-    for (const path of ["/api/%61dmin/session", "/api/admi%6E", "/%61dmin/matches"]) {
+  test("an Admin path reached only by percent-decoding or in other letter case is a 404", async () => {
+    for (const path of [
+      "/api/%61dmin/session",
+      "/api/admi%6E",
+      "/%61dmin/matches",
+      "/API/admin/session",
+      "/api/Admin/session",
+      "/ADMIN/matches",
+    ]) {
       expect((await app.request(path)).status).toBe(404);
     }
     // Spelled out, the Admin API answers as usual: signed out, a 401.

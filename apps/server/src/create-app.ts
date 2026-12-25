@@ -19,6 +19,8 @@ import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
 
 /** The Admin pages and the Admin API, which Cloudflare Access also guards. */
 const ADMIN_PATH = /^\/(api\/)?admin(\/|$)/;
+/** The same paths in any letter case, as the browser's router would still match them. */
+const ANY_CASE_ADMIN_PATH = /^\/(api\/)?admin(\/|$)/i;
 
 /**
  * Builds the web app with all its routes. It takes the database as a parameter
@@ -77,6 +79,9 @@ export function createApp(
         frameAncestors: ["'none'"],
         baseUri: ["'none'"],
       },
+      // Not `no-referrer`: under it browsers send `Origin: null` on same-origin
+      // writes, which the Admin's Origin check must refuse. Other sites still get none.
+      referrerPolicy: "same-origin",
       // The site uses none of these browser features, so no script may ask for them.
       permissionsPolicy: {
         accelerometer: [],
@@ -96,10 +101,11 @@ export function createApp(
   );
 
   // Cloudflare Access guards /admin and /api/admin by the path as sent, but the
-  // router decodes it, so `/api/%61dmin` would reach the Admin API past Access.
-  // An Admin path must be spelled out as is.
+  // router decodes it, so `/api/%61dmin` would reach the Admin API past Access,
+  // and the browser's router opens `/ADMIN` as the Admin page. An Admin path
+  // must be spelled out as is, in lower case.
   app.use(async (c, next) => {
-    if (ADMIN_PATH.test(c.req.path) && !ADMIN_PATH.test(new URL(c.req.url).pathname)) {
+    if (ANY_CASE_ADMIN_PATH.test(c.req.path) && !ADMIN_PATH.test(new URL(c.req.url).pathname)) {
       return c.notFound();
     }
     await next();

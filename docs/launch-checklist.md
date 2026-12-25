@@ -58,18 +58,22 @@ before buying.
       "Always Use HTTPS" on, minimum TLS 1.2, and HSTS on (SSL/TLS, Edge
       Certificates: max-age 6 months or more, include subdomains). Add no "Cache Everything" rule:
       `/api` and `/admin` answers must not be cached. In Rules, Settings,
-      keep URL normalization on for incoming URLs (Cloudflare normalization),
-      so Access sees `/api/./admin` and `//api/admin` as `/api/admin`. The
+      keep URL normalization on for incoming URLs with the type
+      "Cloudflare" (not "RFC 3986", which leaves backslashes), so Access sees
+      `/api\admin`, `/api/%2e/admin` and `//api/admin` as `/api/admin`. The
       site itself refuses an Admin path that is only reached by
-      percent-decoding, such as `/api/%61dmin`.
+      percent-decoding or written in other letter case, such as
+      `/api/%61dmin` or `/API/admin`.
 - [ ] **Access on the Admin**: in Zero Trust, Access, Applications, add a
       self-hosted application with four paths: `admin`, `admin/*`,
       `api/admin` and `api/admin/*`, with a policy allowing only your email.
       Cloudflare's docs say a wildcard path does not cover its parent, and do
       not say whether a bare path covers its sub-paths, so list both. The
       Admin password still applies behind it. Check after launch, in a private
-      window: `/admin`, `/admin/matches`, `/api/admin/session` and
-      `/API/admin/session` each show the Access login or a 404, never the site.
+      window: `/admin`, `/admin/matches`, `/api/admin/session`,
+      `/api/%2e/admin/session` and `curl --path-as-is 'https://<domain>/api\admin/session'`
+      each show the Access login, never the Admin; `/API/admin/session` and
+      `/ADMIN` are a 404.
 - [ ] **R2 bucket for backups**: create a bucket (for example
       `sti-backups`) in the EU jurisdiction, add a lifecycle rule deleting
       objects after 30 days, and make an R2 API token limited to that bucket.
