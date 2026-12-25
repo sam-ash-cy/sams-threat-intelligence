@@ -192,6 +192,10 @@ test("ATT&CK ID mentions wait in the queue; only confirmed ones show on the prof
   const page = await publicPage(APT28);
   expect(page.advisories).toEqual([{ displayId: "CVE-2026-1", title: "Exploited by APT28" }]);
   expect(page.bulletins).toEqual([]);
+  const list = (await (await app().request("/api/threat-profiles")).json()) as {
+    items: { externalId: string; advisoryCount: number }[];
+  };
+  expect(list.items.find((p) => p.externalId === APT28.externalId)?.advisoryCount).toBe(1);
 
   await decide({ kind: "bulletin", id: bulletinId }, "confirmed");
   expect((await publicPage(APT28)).bulletins).toEqual([

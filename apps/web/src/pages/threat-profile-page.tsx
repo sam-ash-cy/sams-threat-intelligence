@@ -2,9 +2,11 @@ import type { ThreatProfileKind, ThreatProfilePageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useSources, useThreatProfile } from "../api/api-queries.ts";
-import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
-import { ExternalLink } from "../ui/external-link.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
+import { buttonClass } from "../ui/button.tsx";
+import { Card, cardClass } from "../ui/card.tsx";
+import { ExternalLink, isWebUrl } from "../ui/external-link.tsx";
+import { HeroArt } from "../ui/icons.tsx";
+import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
@@ -57,102 +59,141 @@ export function ThreatProfilePage() {
 
 function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageResponse }) {
   const sourceName = useSourceNames();
+  const ofKinds = (kinds: ThreatProfileKind[]) =>
+    p.relations.filter((r) => kinds.includes(r.profile.kind)).length;
+  const stats: HeroStat[] = [
+    { label: "Advisories", value: p.advisories.length },
+    { label: "Actors", value: ofKinds(["actor"]) },
+    { label: "Techniques", value: ofKinds(["technique"]) },
+    { label: "Software", value: ofKinds(["malware", "tool"]) },
+  ];
   return (
-    <div className="space-y-6">
-      <Breadcrumbs
-        items={[{ label: "Threat profiles", link: { to: "/threat-profiles" } }, { label: p.name }]}
-      />
-      <PageHeader
-        title={p.name}
+    <>
+      <PageHero
+        crumbs={[{ label: "Threat profiles", link: { to: "/threat-profiles" } }, { label: p.name }]}
         eyebrow={
-          <span className="text-dense text-text-secondary">
+          <>
             {THREAT_KIND_LABELS[p.kind]} <span className="font-mono">{p.externalId}</span>, from{" "}
             {sourceName(p.sourceId)}
-          </span>
+          </>
         }
-      >
-        {p.aliases.length > 0 && (
-          <p>
-            <span className="text-text-secondary">Also known as </span>
-            {p.aliases.join(", ")}
-          </p>
-        )}
-        <p className="flex flex-wrap gap-4 text-text-secondary">
-          {p.url && <ExternalLink href={p.url}>On {sourceName(p.sourceId)}</ExternalLink>}
-          {p.sourceModifiedAt && (
-            <span>
-              Changed at the Source <RelativeTime iso={p.sourceModifiedAt.toISOString()} />
-            </span>
+        title={p.name}
+        art={<HeroArt glyph="mask" />}
+        actions={
+          p.url &&
+          isWebUrl(p.url) && (
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass("on-dark", "large")}
+            >
+              Open on {sourceName(p.sourceId)}
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )
+        }
+        stats={stats}
+      />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-6">
+          {p.description && (
+            <Card as="section" aria-label="Description">
+              <ThreatDescription text={p.description} />
+            </Card>
           )}
-        </p>
-      </PageHeader>
-      {p.description && <ThreatDescription text={p.description} />}
-      {RELATION_GROUPS.map(({ title, kinds }) => {
-        const relations = p.relations.filter((r) => kinds.includes(r.profile.kind));
-        return (
-          relations.length > 0 && (
-            <PageSection key={title} title={`${title} (${relations.length})`}>
-              <FoldedList
-                noun={title.toLowerCase()}
-                items={relations.map((r) => (
-                  <li
-                    key={`${r.direction} ${r.type} ${r.claim} ${r.sourceId} ${r.profile.sourceId} ${r.profile.externalId}`}
-                    className="space-y-0.5 py-2"
-                  >
-                    <RelationLine relation={r} />
+          {RELATION_GROUPS.map(({ title, kinds }) => {
+            const relations = p.relations.filter((r) => kinds.includes(r.profile.kind));
+            return (
+              relations.length > 0 && (
+                <PageSection key={title} title={`${title} (${relations.length})`}>
+                  <FoldedList
+                    noun={title.toLowerCase()}
+                    items={relations.map((r) => (
+                      <li
+                        key={`${r.direction} ${r.type} ${r.claim} ${r.sourceId} ${r.profile.sourceId} ${r.profile.externalId}`}
+                        className={`${cardClass("compact")} space-y-1`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <RelationLine relation={r} />
+                          <span className="shrink-0 rounded-tag bg-page px-2 py-0.5 font-medium text-dense">
+                            {THREAT_KIND_LABELS[r.profile.kind]}
+                          </span>
+                        </div>
+                        <div className="text-dense text-text-secondary">
+                          {r.claim === "assessed"
+                            ? `Assessed by the Admin: ${r.reason ?? ""}`
+                            : `Reported by ${sourceName(r.sourceId)}`}
+                        </div>
+                      </li>
+                    ))}
+                  />
+                </PageSection>
+              )
+            );
+          })}
+          {p.advisories.length > 0 && (
+            <PageSection title={`Advisories that mention it (${p.advisories.length})`}>
+              <Card as="ul" variant="compact" className="divide-y divide-hairline py-0">
+                {p.advisories.map((a) => (
+                  <li key={a.displayId} className="py-2">
+                    <Link
+                      to="/advisories/$id"
+                      params={{ id: a.displayId }}
+                      className="font-mono text-accent"
+                    >
+                      {a.displayId}
+                    </Link>{" "}
+                    {a.title}
+                  </li>
+                ))}
+              </Card>
+            </PageSection>
+          )}
+          {p.bulletins.length > 0 && (
+            <PageSection title={`News that mentions it (${p.bulletins.length})`}>
+              <Card as="ul" variant="compact" className="divide-y divide-hairline py-0">
+                {p.bulletins.map((b) => (
+                  <li key={b.url} className="space-y-0.5 py-2">
+                    <ExternalLink href={b.url}>{b.title}</ExternalLink>
                     <div className="text-dense text-text-secondary">
-                      {r.claim === "assessed"
-                        ? `Assessed by the Admin: ${r.reason ?? ""}`
-                        : `Reported by ${sourceName(r.sourceId)}`}
+                      From {sourceName(b.sourceId)}
+                      {b.publishedAt && (
+                        <>
+                          , <RelativeTime iso={b.publishedAt.toISOString()} />
+                        </>
+                      )}
                     </div>
                   </li>
                 ))}
-              />
+              </Card>
             </PageSection>
-          )
-        );
-      })}
-      {p.advisories.length > 0 && (
-        <PageSection title={`Advisories that mention it (${p.advisories.length})`}>
-          <ul className={LIST}>
-            {p.advisories.map((a) => (
-              <li key={a.displayId} className="py-2">
-                <Link
-                  to="/advisories/$id"
-                  params={{ id: a.displayId }}
-                  className="font-mono text-accent"
-                >
-                  {a.displayId}
-                </Link>{" "}
-                {a.title}
-              </li>
-            ))}
-          </ul>
-        </PageSection>
-      )}
-      {p.bulletins.length > 0 && (
-        <PageSection title={`News that mentions it (${p.bulletins.length})`}>
-          <ul className={LIST}>
-            {p.bulletins.map((b) => (
-              <li key={b.url} className="space-y-0.5 py-2">
-                <ExternalLink href={b.url}>{b.title}</ExternalLink>
-                <div className="text-dense text-text-secondary">
-                  From {sourceName(b.sourceId)}
-                  {b.publishedAt && (
-                    <>
-                      , <RelativeTime iso={b.publishedAt.toISOString()} />
-                    </>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </PageSection>
-      )}
-      <ThreatSourceNotices
-        sourceIds={[...new Set([p.sourceId, ...p.relations.map((r) => r.profile.sourceId)])]}
-      />
-    </div>
+          )}
+        </div>
+        <Card as="aside" aria-label="About this profile" className="space-y-4 self-start">
+          {p.aliases.length > 0 && (
+            <div>
+              <h2 className="font-semibold">Also known as</h2>
+              <p className="text-text-secondary">{p.aliases.join(", ")}</p>
+            </div>
+          )}
+          {p.sourceModifiedAt && (
+            <div>
+              <h2 className="font-semibold">Changed at the Source</h2>
+              <p className="text-text-secondary">
+                <RelativeTime iso={p.sourceModifiedAt.toISOString()} />
+              </p>
+            </div>
+          )}
+          <div className="space-y-1">
+            <h2 className="font-semibold">Sources and licences</h2>
+            <ThreatSourceNotices
+              sourceIds={[...new Set([p.sourceId, ...p.relations.map((r) => r.profile.sourceId)])]}
+            />
+          </div>
+        </Card>
+      </div>
+    </>
   );
 }
 
@@ -203,8 +244,6 @@ function ThreatDescription({ text }: { text: string }) {
   );
 }
 
-const LIST = "divide-y divide-hairline border-hairline border-y";
-
 /** Lists longer than this show their first rows and a button for the rest. */
 const FOLD_AT = 10;
 
@@ -213,7 +252,7 @@ function FoldedList({ items, noun }: { items: ReactNode[]; noun: string }) {
   const shown = open ? items : items.slice(0, FOLD_AT);
   return (
     <>
-      <ul className={LIST}>{shown}</ul>
+      <ul className="grid gap-2 sm:grid-cols-2">{shown}</ul>
       {items.length > FOLD_AT && (
         <button
           type="button"

@@ -125,11 +125,12 @@ Pages each later stage walks, with the tasks that apply:
 | Admin: Sources and "Sync now"     | 3     | start a sync, see it finish or fail                               |
 | Admin: zero-day labels            | 3     | add one with proof, remove it                                     |
 | Admin: Catalog editor             | 3     | open, change, see the importer's problems, save                   |
-| Admin: Suggestions                | 3     | accept into the editor, reject                                    |
+| Admin: Suggestions                | 3     | accept into the editor, reject one, reject the selected ones      |
+| Admin: merge conflicts and skips  | 3     | resolve or dismiss one, each asked first                          |
 | Admin: threat mentions, relations | 3     | review a mention, add and remove a relation                       |
 | Admin: audit log                  | 3     | find who changed what                                             |
 
 ## Stages 2 and 3 (done)
 
 - Done: Tailwind's `text-xs` and `text-sm` are replaced with `text-dense` and `text-body`, and no `·` meta strings are left (stage 2a, ADR-0070, then the code cleanup).
-- Every Admin screen: done in stage 3 (ADR-0069): six tabbed pages, Needs attention first.
+- Every Admin screen: done in stage 3 (ADR-0069): six tabbed pages, Needs attention first. The redesign makes them nine tabs, one per queue (ADR-0075).

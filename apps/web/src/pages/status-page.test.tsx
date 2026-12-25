@@ -1,6 +1,6 @@
 import "../test/register-dom.ts";
 import { expect, test } from "bun:test";
-import { waitFor, within } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import { sourcesWire } from "../test/api-fixtures.ts";
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
@@ -38,10 +38,12 @@ test("lists each data source by the data it gives, with health, last Sync and fo
   });
   for (const group of ["Vulnerability data", "Scores and reference data", "News feeds"]) {
     const region = within(await app.findByRole("region", { name: group }));
-    expect(region.getAllByRole("listitem")).toHaveLength(1);
+    // A header row and one row per data source.
+    expect(region.getAllByRole("row")).toHaveLength(2);
   }
   expect(app.getByText("Some data is out of date.")).toBeTruthy();
-  expect(app.getByText("Failing")).toBeTruthy();
+  expect(app.getByRole("cell", { name: /Failing/ })).toBeTruthy();
+  expect(app.getByRole("region", { name: "Failing data sources" })).toBeTruthy();
   expect(app.getAllByText("Terms and credit")).toHaveLength(3);
   const terms = app.getAllByRole("link", { name: /Terms of use/ })[0];
   expect(terms?.getAttribute("href")).toBe("https://nvd.nist.gov/developers/terms-of-use");
@@ -62,11 +64,24 @@ test("with more than 20 data sources, a filter in the URL narrows the list", asy
   typeInto(box, "Example 20");
   await waitFor(() =>
     expect(
-      within(app.getByRole("region", { name: "News feeds" })).getAllByRole("listitem"),
-    ).toHaveLength(1),
+      within(app.getByRole("region", { name: "News feeds" })).getAllByRole("row"),
+    ).toHaveLength(2),
   );
   expect(app.getByText("Data sources matching the filter: 1").getAttribute("role")).toBe("status");
   expect(app.router.state.location.search).toEqual({ q: "Example 20" });
   typeInto(box, "nothing like it");
   expect(await app.findByText("No data source matches “nothing like it”.")).toBeTruthy();
+});
+
+test("Problems shows only the sources that are not working, and the hero counts them", async () => {
+  const app = renderAppAt("/status", {
+    "/api/sources": sourcesWire([{}, { id: "epss", reportsAdvisories: false, status: "failing" }]),
+  });
+  expect(
+    await app.findByRole("heading", { level: 1, name: "1 of 2 data sources up to date." }),
+  ).toBeTruthy();
+  fireEvent.click(app.getByRole("button", { name: "Problems: only sources with a problem" }));
+  await waitFor(() => expect(app.queryByRole("region", { name: "Vulnerability data" })).toBeNull());
+  expect(app.getByRole("region", { name: "Scores and reference data" })).toBeTruthy();
+  expect(app.router.state.location.search).toEqual({ show: "problems" });
 });

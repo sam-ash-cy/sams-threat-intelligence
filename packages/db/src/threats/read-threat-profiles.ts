@@ -5,9 +5,15 @@ import {
   type ThreatProfileListQuery,
   type ThreatProfilePageResponse,
 } from "@sti/core";
-import { aliasedTable, and, asc, eq, or } from "drizzle-orm";
+import { aliasedTable, and, asc, countDistinct, eq, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
-import { threatProfileAliases, threatProfiles, threatRelations } from "../schema.ts";
+import {
+  advisories,
+  threatProfileAliases,
+  threatProfileLinks,
+  threatProfiles,
+  threatRelations,
+} from "../schema.ts";
 import { readConfirmedThreatLinks } from "./threat-profile-links-store.ts";
 
 const linkColumns = {
@@ -21,9 +27,9 @@ const linkColumns = {
 export async function readThreatProfileList(
   db: Database,
   query: ThreatProfileListQuery,
-): Promise<{ items: (ThreatProfileLink & { aliases: string[] })[] }> {
+): Promise<{ items: (ThreatProfileLink & { aliases: string[]; advisoryCount: number })[] }> {
   const ofKind = query.kind === undefined ? undefined : eq(threatProfiles.kind, query.kind);
-  const [rows, aliasRows] = await Promise.all([
+  const [rows, aliasRows, countRows] = await Promise.all([
     db
       .select({ ...linkColumns, id: threatProfiles.id })
       .from(threatProfiles)
@@ -35,14 +41,31 @@ export async function readThreatProfileList(
       .innerJoin(threatProfiles, eq(threatProfiles.id, threatProfileAliases.profileId))
       .where(ofKind)
       .orderBy(asc(threatProfileAliases.alias)),
+    db
+      // Joined like the profile page, so both count only Advisories that exist.
+      .select({
+        profileId: threatProfileLinks.profileId,
+        advisories: countDistinct(advisories.displayId),
+      })
+      .from(threatProfileLinks)
+      .innerJoin(advisories, eq(advisories.displayId, threatProfileLinks.advisoryDisplayId))
+      .where(eq(threatProfileLinks.decision, "confirmed"))
+      .groupBy(threatProfileLinks.profileId),
   ]);
+  const advisoriesOf = new Map(countRows.map((r) => [r.profileId, r.advisories]));
   const aliasesOf = new Map<number, string[]>();
   for (const { profileId, alias } of aliasRows) {
     const list = aliasesOf.get(profileId);
     if (list === undefined) aliasesOf.set(profileId, [alias]);
     else list.push(alias);
   }
-  return { items: rows.map(({ id, ...link }) => ({ ...link, aliases: aliasesOf.get(id) ?? [] })) };
+  return {
+    items: rows.map(({ id, ...link }) => ({
+      ...link,
+      aliases: aliasesOf.get(id) ?? [],
+      advisoryCount: advisoriesOf.get(id) ?? 0,
+    })),
+  };
 }
 
 /**

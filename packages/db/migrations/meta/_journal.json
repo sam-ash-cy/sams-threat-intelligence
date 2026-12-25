@@ -204,6 +204,13 @@
       "when": 1798205469124,
       "tag": "0028_advisories_score_index",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798217622009,
+      "tag": "0029_admin_dismissals",
+      "breakpoints": true
     }
   ]
 }

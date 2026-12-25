@@ -1,6 +1,6 @@
 # Admin pages, Needs attention first, and confirm or undo on every action
 
-Status: Accepted. Changes ADR-0051's single `/admin` page into six pages. Keeps ADR-0015's sign-in and ADR-0022's CSRF, cookie, lockout, body limits and audit unchanged.
+Status: Accepted; its six pages are changed into nine by ADR-0075. Changes ADR-0051's single `/admin` page into six pages. Keeps ADR-0015's sign-in and ADR-0022's CSRF, cookie, lockout, body limits and audit unchanged.
 
 ## Context
 

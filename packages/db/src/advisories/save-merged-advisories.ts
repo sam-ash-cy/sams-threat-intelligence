@@ -406,7 +406,10 @@ async function saveMergeConflicts(
       await db
         .insert(mergeConflicts)
         .values({ key: conflict.key, ...values, firstDetectedAt: now, updatedAt: now })
-        .onConflictDoUpdate({ target: mergeConflicts.key, set: { ...values, updatedAt: now } });
+        .onConflictDoUpdate({
+          target: mergeConflicts.key,
+          set: { ...values, updatedAt: now, dismissedAt: null },
+        });
     } else if (
       !Bun.deepEquals(
         [
@@ -425,7 +428,8 @@ async function saveMergeConflicts(
     ) {
       await db
         .update(mergeConflicts)
-        .set({ ...values, updatedAt: now })
+        // A changed conflict is a new question: show it again even if it was dismissed.
+        .set({ ...values, updatedAt: now, dismissedAt: null })
         .where(eq(mergeConflicts.id, existing.id));
     }
   }

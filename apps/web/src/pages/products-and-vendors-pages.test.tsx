@@ -93,7 +93,9 @@ describe("/vendors and /news", () => {
 
   test("news lists Bulletins newest first", async () => {
     const app = renderAppAt("/news", api);
-    expect(await app.findByRole("heading", { level: 1, name: "News" })).toBeTruthy();
+    expect(
+      await app.findByRole("heading", { level: 1, name: "Security news and releases." }),
+    ).toBeTruthy();
     expect(await app.findByText("PHP 8.5.1 released")).toBeTruthy();
     expect(document.title).toBe("News | Threat Intel");
   });

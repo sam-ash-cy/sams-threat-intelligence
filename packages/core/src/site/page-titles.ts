@@ -27,10 +27,13 @@ export const FIXED_PAGE_TITLES = {
 /** The Admin area's pages; never indexed, whatever the path. */
 export const ADMIN_PAGE_TITLES = {
   "/admin": "Admin: needs attention",
-  "/admin/review": "Admin: review",
+  "/admin/suggestions": "Admin: suggestions",
+  "/admin/catalog": "Admin: catalogue",
+  "/admin/matches": "Admin: possible matches",
+  "/admin/conflicts": "Admin: merge conflicts",
+  "/admin/labels": "Admin: zero-day labels",
+  "/admin/threats": "Admin: threat relations",
   "/admin/sources": "Admin: data sources",
-  "/admin/catalog": "Admin: catalog",
-  "/admin/labels": "Admin: labels and relations",
   "/admin/audit": "Admin: audit log",
 } as const;
 export type AdminPagePath = keyof typeof ADMIN_PAGE_TITLES;

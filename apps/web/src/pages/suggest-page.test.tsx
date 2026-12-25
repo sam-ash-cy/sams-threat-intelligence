@@ -23,7 +23,7 @@ test("sends a new Product Suggestion with the empty spam trap, asking nothing pe
   typeInto(await app.findByLabelText("Product name"), "Acme Router");
   typeInto(app.getByLabelText("Details (optional)"), "https://acme.example.com");
   expect(app.container.querySelector('input[type="email"]')).toBeNull();
-  fireEvent.click(app.getByRole("button", { name: "Send Suggestion" }));
+  fireEvent.click(app.getByRole("button", { name: "Send suggestion" }));
   expect(await app.findByText("Thank you. The Admin will review your Suggestion.")).toBeTruthy();
   expect(posts).toEqual([
     {
@@ -40,17 +40,18 @@ test("a correction needs the tracked Product's slug; a tracked Product is linked
     "/api/suggestions": { result: "already-tracked", productSlug: "nginx" },
   });
   const posts = recordPosts();
-  fireEvent.change(await app.findByLabelText("What are you suggesting?"), {
+  fireEvent.click(await app.findByRole("button", { name: "Fix an existing one" }));
+  fireEvent.change(app.getByLabelText("What needs fixing?"), {
     target: { value: "correction" },
   });
   typeInto(app.getByLabelText("Product name"), "nginx");
   typeInto(app.getByLabelText(/Product slug/), "Not a slug");
-  fireEvent.click(app.getByRole("button", { name: "Send Suggestion" }));
+  fireEvent.click(app.getByRole("button", { name: "Send suggestion" }));
   expect(await app.findByText(/its slug/)).toBeTruthy();
   expect(posts).toEqual([]);
 
   typeInto(app.getByLabelText(/Product slug/), "nginx");
-  fireEvent.click(app.getByRole("button", { name: "Send Suggestion" }));
+  fireEvent.click(app.getByRole("button", { name: "Send suggestion" }));
   const link = await app.findByRole("link", { name: "see its page" });
   expect(link.getAttribute("href")).toBe("/products/nginx");
   await waitFor(() => expect(posts).toHaveLength(1));

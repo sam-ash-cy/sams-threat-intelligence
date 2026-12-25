@@ -99,7 +99,7 @@ apps/
     src/api/create-suggestion-routes.ts  POST /api/suggestions (ADR-0067): a Visitor's Suggestion, JSON only, small, rate-limited, with a spam trap and a capped queue
     src/api/create-client-error-routes.ts  POST /api/client-errors (ADR-0072): a browser error, zod-checked, 8 KB at most, rate-limited, logged at error
     src/admin/create-admin-routes.ts  /api/admin (ADR-0022, ADR-0051): login (locked after five wrong passwords in 15 minutes), session, logout, and the Admin-only guard (session cookie, CSRF token, cross-site check) every later Admin route sits behind
-    src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches and undoing a decision, merge conflicts, skips, zero-day labels), Sources with failing-since, terms and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
+    src/admin/add-admin-review-routes.ts  Admin-only review queue (possible Matches and undoing a decision, merge conflicts and skips to resolve or dismiss, zero-day labels), Sources with failing-since, terms and "Sync now" (rate-limited), and the audit log (ADR-0051, ADR-0063)
     src/admin/add-admin-catalog-routes.ts  Admin-only Catalog editor: one Product or Category as catalog YAML, saved by the catalog:load importer, a filter preview count, and delete (ADR-0051)
     src/admin/add-admin-threat-routes.ts  Admin-only threat profile work: `assessed` relations with a reason, and the review queue of ATT&CK ID mentions to confirm or reject (ADR-0052)
     src/admin/check-admin-password.ts the password against ADMIN_PASSWORD_HASH (argon2id); refuses all, as slowly, when none is set
@@ -116,7 +116,7 @@ apps/
     e2e/fixture-api-server.ts       a small /api with five Advisories, Products, Vendors and news, for browser tests and screenshots
     e2e/visitor-tasks.e2e.ts        the visitor tasks of docs/ui-design.md in a browser: find a CVE, is my product affected, what is new, keyboard, phone
     e2e/fixture-admin-api.ts        a fake /api/admin with state per signed-in browser, for the Admin's browser tests
-    e2e/admin-tasks.e2e.ts          the Admin's tasks in a browser: what needs me, re-run a Source, decide and undo a Match, accept a Suggestion, label a zero-day; axe
+    e2e/admin-tasks.e2e.ts          the Admin's tasks in a browser: what needs me, re-run a Source, decide and undo a Match, accept a Suggestion, label a zero-day, resolve a merge conflict and dismiss a skip; axe
     e2e/accessibility-checks.e2e.ts axe-core WCAG 2.2 AA checks of the main pages in light and dark
     e2e/take-screenshots.e2e.ts     full-page screenshots at 375, 768 and 1440 px, light and dark (`bun run --cwd apps/web e2e:screenshots`)
     src/main.tsx                    starts the app: TanStack Query cache, router
@@ -128,7 +128,7 @@ apps/
     src/api/read-api.ts             reads one /api route and checks it against the @sti/core contract (zod)
     src/api/api-queries.ts          one TanStack Query hook per API route, cursor paging for lists
     src/api/admin-session-requests.ts  /api/admin calls: read the session, sign in, sign out, with the CSRF header on writes
-    src/api/admin-review-requests.ts   /api/admin calls for the review queue, Sources, "Sync now" and the audit log
+    src/api/admin-review-requests.ts   /api/admin calls for the review queue (bulk reject, resolve and dismiss included), Sources, "Sync now" and the audit log
     src/api/admin-catalog-requests.ts  /api/admin calls for the Catalog editor: open an entry, preview its filters, save it
     src/api/admin-threat-requests.ts   /api/admin calls for assessed threat relations and threat profile mentions
     src/api/admin-query-keys.ts     the TanStack Query keys of the Admin's lists, shared by the pages and Needs attention
@@ -149,14 +149,14 @@ apps/
     src/pages/status-page.tsx       /status: every Source grouped by data, with health (the /health/sync rule), last Sync and terms; never error text (ADR-0071)
     src/pages/products-and-vendors-pages.test.tsx  tests of /products, /vendors, /news and the A to Z helpers
     src/pages/exploited-week-fix-first-pages.test.tsx  tests of /exploited, /this-week, /fix-first and the /news window
-    src/pages/admin-page.tsx        /admin and its pages: the Admin sign-in, then the header and tabs, and each page's sections (ADR-0069)
-    src/pages/admin-needs-attention.tsx  /admin: counts of what waits for the Admin, each a link to its queue
+    src/pages/admin-page.tsx        /admin and its nine tabs: the Admin sign-in, then the hero with what waits, the tabs, and each tab's sections (ADR-0069, ADR-0075)
+    src/pages/admin-needs-attention.tsx  /admin: counts of what waits for the Admin, each a link to its queue, shared with the Admin hero
     src/pages/admin-action-notice.tsx  the success or problem line after an Admin action, with Undo where the API allows it
     src/pages/admin-review-sections.tsx  the Admin area's review queue, decided Matches with Undo, Sources with "Sync now" and their terms review, and audit log
     src/pages/admin-zero-day-labels.tsx  the Admin area's zero-day labels: set one with its https proof, list and remove them
-    src/pages/admin-merge-conflicts-and-skips.tsx  the review queue's read-only lists: merge conflicts and what Syncs skipped
+    src/pages/admin-merge-conflicts-and-skips.tsx  merge conflicts and what Syncs skipped, each to resolve or dismiss
     src/pages/admin-catalog-editor.tsx  the Admin area's Catalog editor: open a Product or Category as YAML, live filter count, save with the importer's problems shown, delete
-    src/pages/admin-suggestions.tsx  the review queue's Suggestions: accept (opens the Catalog editor on the Product or a new one's YAML) or reject
+    src/pages/admin-suggestions.tsx  the Suggestions tab: accept (opens the Catalogue tab on the Product or a new one's YAML), reject one, or reject the selected ones at once
     src/pages/suggest-page.tsx      /suggest: the Suggestion form (a new Product, or an Identifier, feed or correction for a tracked one), asking nothing personal
     src/pages/admin-threat-sections.tsx  the Admin area's threat profile mentions to review, and assessed relations to add or remove
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: stat tiles (Following), switch, filters, list, news
@@ -169,7 +169,7 @@ apps/
     src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, coverage, who runs it and a link to /status
-    src/pages/threat-profiles-page.tsx  /threat-profiles: every threat profile by name, filtered by kind and by name or alias, with each Source's licence notice (ADR-0052)
+    src/pages/threat-profiles-page.tsx  /threat-profiles: every threat profile by name with its Advisory count, filtered by kind, Source and name or alias, with each Source's licence notice (ADR-0052)
     src/pages/threat-profile-page.tsx   /threat-profiles/:sourceId/:externalId: aliases, description, techniques, software, actors and campaigns with who states each, confirmed Advisories and Bulletins, licence notices
     src/pages/not-found-page.tsx    the page for an unknown address, Product, Category or Advisory, with search
     src/pages/search-page.tsx       /search?q=: one search across everything, grouped by type; an ID opens its record (ADR-0048)

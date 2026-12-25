@@ -2,8 +2,11 @@ import type { SourceListResponse } from "@sti/core";
 import { FIXED_PAGE_TITLES } from "@sti/core";
 import { getRouteApi } from "@tanstack/react-router";
 import { useSources } from "../api/api-queries.ts";
+import { Card } from "../ui/card.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
-import { PageHeader } from "../ui/page-header.tsx";
+import { SegmentedControl } from "../ui/filter-panel.tsx";
+import { HeroArt } from "../ui/icons.tsx";
+import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { RelativeTime } from "../ui/relative-time.tsx";
@@ -68,6 +71,8 @@ const PLAIN: Record<string, string> = {
 };
 const plain = (value: string) => PLAIN[value] ?? value.replaceAll("-", " ");
 
+const isProblem = (s: Source) => sourceHealth(s) !== "working";
+
 /**
  * `/status`: every data source with its last Sync, health and terms, for
  * anyone checking how fresh the data is or whether they may reuse it.
@@ -76,26 +81,77 @@ const plain = (value: string) => PLAIN[value] ?? value.replaceAll("-", " ");
 export function StatusPage() {
   usePageTitle(FIXED_PAGE_TITLES["/status"]);
   const sources = useSources();
-  const { q = "" } = route.useSearch();
+  const { q = "", show } = route.useSearch();
   const navigate = route.useNavigate();
+  const listed = sources.data?.items.filter((s) => s.terms !== null) ?? [];
+  const working = listed.filter((s) => !isProblem(s)).length;
+  const count = (healths: Health[]) =>
+    sources.data ? listed.filter((s) => healths.includes(sourceHealth(s))).length : "–";
+  const lastUpdate = listed
+    .map((s) => s.lastSuccessAt)
+    .filter((d) => d !== null)
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+  const stats: HeroStat[] = [
+    { label: "Working", value: count(["working"]), tone: "green" },
+    { label: "Failing", value: count(["failing", "failing-long"]), tone: "red" },
+    { label: "Needs a key", value: count(["needs-key"]), tone: "amber" },
+    {
+      label: "Last update",
+      value: lastUpdate ? <RelativeTime iso={lastUpdate.toISOString()} /> : "–",
+    },
+  ];
   return (
-    <div className="max-w-4xl space-y-6">
-      <PageHeader title="Data sources and status">
-        <p className="max-w-prose">
-          Every source this site reads, when it last synced and whether it is working. Open a
-          source's terms to see what may be reused.
-        </p>
-      </PageHeader>
+    <>
+      <PageHero
+        eyebrow="Data sources and status"
+        title={
+          sources.data
+            ? `${working} of ${listed.length} data sources up to date.`
+            : "Data sources and status"
+        }
+        art={<HeroArt glyph="gear" />}
+        description={
+          <p className="max-w-prose">
+            Every source this site reads, when it last synced and whether it is working. Open a
+            source's terms to see what may be reused.
+          </p>
+        }
+        stats={stats}
+      >
+        <fieldset className="max-w-xs">
+          <legend className="sr-only">Show</legend>
+          <SegmentedControl
+            value={show ?? "all"}
+            options={[
+              { value: "all", label: "All" },
+              {
+                value: "problems",
+                label: "Problems",
+                name: "Problems: only sources with a problem",
+              },
+            ]}
+            onChange={(next) =>
+              navigate({
+                search: (prev) => ({ ...prev, show: next === "all" ? undefined : next }),
+                replace: true,
+              })
+            }
+          />
+        </fieldset>
+      </PageHero>
       <QueryState query={sources} what="the data sources" loading={<SkeletonRows count={6} />}>
         {(data) => (
           <SourceDirectory
             data={data}
             filter={q}
-            onFilterChange={(next) => navigate({ search: { q: next || undefined }, replace: true })}
+            problemsOnly={show === "problems"}
+            onFilterChange={(next) =>
+              navigate({ search: (prev) => ({ ...prev, q: next || undefined }), replace: true })
+            }
           />
         )}
       </QueryState>
-    </div>
+    </>
   );
 }
 
@@ -110,7 +166,7 @@ function OverallLine({ data }: { data: SourceListResponse }) {
     .filter((h) => counts.has(h))
     .map((h) => `${counts.get(h)} ${HEALTH_LOOK[h].label.toLowerCase()}`);
   return (
-    <div className="space-y-1 border-border border-l-4 pl-3">
+    <div className="space-y-1">
       <p className="font-semibold text-heading">
         {data.healthy
           ? data.freshness === "current"
@@ -127,24 +183,61 @@ function OverallLine({ data }: { data: SourceListResponse }) {
   );
 }
 
+/** A red-edged card per failing source, above the tables, so it is seen first. */
+function FailingSources({ sources }: { sources: Source[] }) {
+  const failing = sources.filter((s) => s.status === "failing");
+  if (failing.length === 0) return null;
+  return (
+    <Card as="section" aria-label="Failing data sources" className="border-l-4 border-l-critical">
+      <h2 className="font-semibold text-heading">
+        {failing.length === 1
+          ? "1 data source is failing"
+          : `${failing.length} data sources are failing`}
+      </h2>
+      <ul className="mt-2 space-y-1 text-text-secondary">
+        {failing.map((s) => (
+          <li key={s.id}>
+            <span className="font-medium text-text">{s.attribution?.name}</span>
+            {s.failingSince !== null && (
+              <>
+                , failing since <RelativeTime iso={s.failingSince.toISOString()} />
+              </>
+            )}
+            {s.lastSuccessAt !== null && (
+              <>
+                ; the data shown is from <RelativeTime iso={s.lastSuccessAt.toISOString()} />
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 function SourceDirectory({
   data,
   filter,
+  problemsOnly,
   onFilterChange,
 }: {
   data: SourceListResponse;
   filter: string;
+  problemsOnly: boolean;
   onFilterChange: (next: string) => void;
 }) {
   const sources = data.items.filter((s) => s.terms !== null);
   if (sources.length === 0) return <EmptyState>No data sources are set up yet.</EmptyState>;
   const wanted = filter.trim().toLowerCase();
-  const shown = sources.filter((s) =>
-    `${s.attribution?.name} ${s.terms?.credit}`.toLowerCase().includes(wanted),
+  const shown = sources.filter(
+    (s) =>
+      `${s.attribution?.name} ${s.terms?.credit}`.toLowerCase().includes(wanted) &&
+      (!problemsOnly || isProblem(s)),
   );
   return (
-    <>
+    <div className="space-y-6">
       <OverallLine data={data} />
+      <FailingSources sources={sources} />
       {sources.length > MOST_UNFILTERED && (
         <SearchInput
           aria-label="Filter data sources"
@@ -156,9 +249,13 @@ function SourceDirectory({
       )}
       {/* Always mounted, so a screen reader hears the count change (WCAG 4.1.3). */}
       <p role="status" className="sr-only">
-        {wanted && `Data sources matching the filter: ${shown.length}`}
+        {(wanted || problemsOnly) && `Data sources matching the filter: ${shown.length}`}
       </p>
-      {shown.length === 0 && <EmptyState>No data source matches “{filter.trim()}”.</EmptyState>}
+      {shown.length === 0 && (
+        <EmptyState>
+          {wanted ? `No data source matches “${filter.trim()}”.` : "Every data source is working."}
+        </EmptyState>
+      )}
       {GROUPS.map(({ title, has }) => {
         const members = shown.filter(has);
         if (members.length === 0) return null;
@@ -167,84 +264,98 @@ function SourceDirectory({
             <SectionHeading>
               {title} <span className="font-normal text-text-secondary">({members.length})</span>
             </SectionHeading>
-            <ul className="divide-y divide-border border-border border-y">
-              {members.map((s) => (
-                <SourceRow key={s.id} source={s} />
-              ))}
-            </ul>
+            <div className="overflow-x-auto rounded-card border border-hairline bg-surface">
+              <table className="w-full min-w-[56rem] text-left text-dense">
+                <thead className="border-hairline border-b text-text-secondary">
+                  <tr>
+                    {[
+                      "Source",
+                      "Status",
+                      "Checked",
+                      "Last success",
+                      "Licence",
+                      "Reuse",
+                      "Commercial",
+                      "Terms",
+                    ].map((h) => (
+                      <th key={h} scope="col" className="px-3 py-2 font-semibold">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline">
+                  {members.map((s) => (
+                    <SourceRow key={s.id} source={s} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         );
       })}
-    </>
+    </div>
   );
 }
 
-/** One data source: name, health, last Sync, then its terms folded away. */
+/** One data source: name, health, schedule, last Sync, licence and reuse, then its terms folded away. */
 function SourceRow({ source: s }: { source: Source }) {
   const look = HEALTH_LOOK[sourceHealth(s)];
   const terms = s.terms;
   if (terms === null) return null;
   return (
-    <li className="grid gap-x-4 gap-y-1 py-3 md:grid-cols-[minmax(0,1fr)_12rem_12rem]">
-      <div className="min-w-0 font-medium">
+    <tr className="align-top">
+      <th scope="row" className="px-3 py-2 font-medium">
         <ExternalLink href={s.attribution?.homepage ?? ""}>{s.attribution?.name}</ExternalLink>
-      </div>
-      <p className="flex items-center gap-1.5">
-        <span aria-hidden="true" className={look.tone}>
-          {look.shape}
+      </th>
+      <td className="px-3 py-2">
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className={look.tone}>
+            {look.shape}
+          </span>
+          {look.label}
         </span>
-        {look.label}
-        {s.syncing && <span className="text-text-secondary">, syncing now</span>}
-      </p>
-      <p className="text-text-secondary">
+        {s.syncing && <span className="text-text-secondary">Syncing now</span>}
+      </td>
+      <td className="px-3 py-2 text-text-secondary">
+        {s.syncIntervalMinutes === null ? "–" : `Every ${intervalText(s.syncIntervalMinutes)}`}
+      </td>
+      <td className="px-3 py-2 text-text-secondary">
         {s.lastSuccessAt === null ? (
           "Never synced"
         ) : (
-          <>
-            Synced <RelativeTime iso={s.lastSuccessAt.toISOString()} />
-          </>
+          <RelativeTime iso={s.lastSuccessAt.toISOString()} />
         )}
-      </p>
-      <details className="md:col-span-3">
-        <summary className="inline-flex min-h-target cursor-pointer items-center text-accent">
-          Terms and credit
-        </summary>
-        <div className="space-y-2 pb-1 text-dense">
-          <p>{terms.credit}</p>
-          <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1">
-            <dt className="text-text-secondary">Terms</dt>
-            <dd>
+      </td>
+      <td className="px-3 py-2">
+        {s.attribution?.licence == null ? (
+          "Not recorded, see the terms"
+        ) : s.attribution.licenceUrl !== null ? (
+          <ExternalLink href={s.attribution.licenceUrl}>{s.attribution.licence}</ExternalLink>
+        ) : (
+          s.attribution.licence
+        )}
+      </td>
+      <td className="px-3 py-2">{plain(terms.redistribute)}</td>
+      <td className="px-3 py-2">{plain(terms.commercial)}</td>
+      <td className="px-3 py-2">
+        <details>
+          <summary className="inline-flex min-h-target cursor-pointer items-center text-accent">
+            Terms and credit
+          </summary>
+          <div className="max-w-xs space-y-2 pb-1">
+            <p>{terms.credit}</p>
+            <p>
               <ExternalLink href={s.attribution?.termsUrl ?? ""}>Terms of use</ExternalLink>,{" "}
               {terms.review === "reviewed" ? "reviewed" : "not yet reviewed"} on {terms.reviewedAt}
-            </dd>
-            <dt className="text-text-secondary">Licence</dt>
-            <dd>
-              {s.attribution?.licence == null ? (
-                "Not recorded, see the terms"
-              ) : s.attribution.licenceUrl !== null ? (
-                <ExternalLink href={s.attribution.licenceUrl}>{s.attribution.licence}</ExternalLink>
-              ) : (
-                s.attribution.licence
-              )}
-            </dd>
-            <dt className="text-text-secondary">Shown here</dt>
-            <dd>{plain(terms.display)}</dd>
-            <dt className="text-text-secondary">Reuse allowed</dt>
-            <dd>{plain(terms.redistribute)}</dd>
-            <dt className="text-text-secondary">Commercial use</dt>
-            <dd>{plain(terms.commercial)}</dd>
-            {s.syncIntervalMinutes !== null && (
-              <>
-                <dt className="text-text-secondary">Checked</dt>
-                <dd>every {intervalText(s.syncIntervalMinutes)}</dd>
-              </>
-            )}
-          </dl>
-          {s.attribution?.notice && <p>{s.attribution.notice}</p>}
-          {terms.caveats && <p>Limits: {terms.caveats}</p>}
-        </div>
-      </details>
-    </li>
+            </p>
+            <p>Shown here: {plain(terms.display)}</p>
+            {s.attribution?.notice && <p>{s.attribution.notice}</p>}
+            {terms.caveats && <p>Limits: {terms.caveats}</p>}
+          </div>
+        </details>
+      </td>
+    </tr>
   );
 }
 

@@ -6,6 +6,7 @@ import {
   type AdminMergeConflictList,
   type AdminPossibleMatchList,
   type AdminSourceList,
+  type AdminSourceSkip,
   type AdminSourceSkipList,
   type AdminSuggestionDecisionRequest,
   type AdminSuggestionList,
@@ -18,6 +19,7 @@ import {
   adminPossibleMatchListSchema,
   adminSourceListSchema,
   adminSourceSkipListSchema,
+  adminSuggestionBulkRejectResponseSchema,
   adminSuggestionListSchema,
   adminSyncStartSchema,
   adminZeroDayLabelListSchema,
@@ -114,4 +116,40 @@ export async function decideSuggestion(
   body: AdminSuggestionDecisionRequest,
 ): Promise<void> {
   await sendAdminRequest("/api/admin/review/suggestions", { method: "POST", csrfToken, body });
+}
+
+/** Rejects several Suggestions at once; answers how many were still waiting. */
+export async function rejectSuggestions(csrfToken: string, ids: number[]): Promise<number> {
+  const response = await sendAdminRequest("/api/admin/review/suggestions/reject", {
+    method: "POST",
+    csrfToken,
+    body: { ids },
+  });
+  return adminSuggestionBulkRejectResponseSchema.parse(await response.json()).rejected;
+}
+
+/** Resolve re-checks a merge conflict on the next rebuild; dismiss hides it until it changes. */
+export async function actOnMergeConflict(
+  csrfToken: string,
+  action: "resolve" | "dismiss",
+  key: string,
+): Promise<void> {
+  await sendAdminRequest(`/api/admin/review/merge-conflicts/${action}`, {
+    method: "POST",
+    csrfToken,
+    body: { key },
+  });
+}
+
+/** Resolve forgets a skip; dismiss hides it until its reason changes. */
+export async function actOnSourceSkip(
+  csrfToken: string,
+  action: "resolve" | "dismiss",
+  skip: Pick<AdminSourceSkip, "sourceId" | "kind" | "key">,
+): Promise<void> {
+  await sendAdminRequest(`/api/admin/review/source-skips/${action}`, {
+    method: "POST",
+    csrfToken,
+    body: { sourceId: skip.sourceId, kind: skip.kind, key: skip.key },
+  });
 }

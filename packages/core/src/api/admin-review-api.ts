@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { MATCH_DECISIONS } from "../domain/identifier.ts";
 import { COVERAGE_STATUSES, ROUTES, SOURCE_SKIP_KINDS } from "../domain/source.ts";
-import { advisoryIdSchema, isoDateTime, slugSchema } from "./api-fields.ts";
+import { MAX_SKIP_KEY_LENGTH } from "../sources/check-source-skip.ts";
+import { advisoryIdSchema, isoDateTime, slugSchema, sourceIdSchema } from "./api-fields.ts";
 import { sourceTermsSchema } from "./source-api.ts";
 
 /**
@@ -97,6 +98,8 @@ export type AdminAuditList = z.output<typeof adminAuditListSchema>;
 export const adminMergeConflictListSchema = z.strictObject({
   items: z.array(
     z.strictObject({
+      /** The conflict's name: its CVE IDs, sorted, joined by spaces. */
+      key: z.string(),
       cveIds: z.array(z.string()),
       sharedAliases: z.array(z.string()),
       recordCount: z.number().int(),
@@ -122,6 +125,19 @@ export const adminSourceSkipListSchema = z.strictObject({
   ),
 });
 export type AdminSourceSkipList = z.output<typeof adminSourceSkipListSchema>;
+export type AdminSourceSkip = AdminSourceSkipList["items"][number];
+
+/** `POST /api/admin/review/merge-conflicts/resolve` and `/dismiss`: one conflict, by its key. */
+export const adminMergeConflictActionRequestSchema = z.strictObject({
+  key: z.string().min(1).max(10_000),
+});
+
+/** `POST /api/admin/review/source-skips/resolve` and `/dismiss`: one skip. */
+export const adminSourceSkipActionRequestSchema = z.strictObject({
+  sourceId: sourceIdSchema,
+  kind: z.enum(SOURCE_SKIP_KINDS),
+  key: z.string().min(1).max(MAX_SKIP_KEY_LENGTH),
+});
 
 /** A zero-day label's proof: who said it was exploited before a fix, when, and where. */
 export const zeroDayProofSchema = z.strictObject({

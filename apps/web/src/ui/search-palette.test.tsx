@@ -36,7 +36,10 @@ const api = {
 describe("the header search", () => {
   test("⌘K opens it; a pasted Alias finds its Advisory and Enter opens it", async () => {
     const app = renderAppAt("/about", api);
-    await app.findByRole("heading", { name: "About" });
+    await app.findByRole("heading", {
+      level: 1,
+      name: "One place for every advisory that matters.",
+    });
     fireEvent.keyDown(document, { key: "k", metaKey: true });
     const box = await app.findByPlaceholderText("Product, vendor or CVE ID…");
     typeInto(box, "CVE-2026-00001");
@@ -60,7 +63,10 @@ describe("the header search", () => {
 
   test("/ opens it, but not while typing in a box", async () => {
     const app = renderAppAt("/about", api);
-    await app.findByRole("heading", { name: "About" });
+    await app.findByRole("heading", {
+      level: 1,
+      name: "One place for every advisory that matters.",
+    });
     fireEvent.keyDown(document.body, { key: "/" });
     expect(await app.findByPlaceholderText("Product, vendor or CVE ID…")).toBeTruthy();
   });
