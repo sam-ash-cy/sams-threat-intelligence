@@ -1,18 +1,17 @@
 import { FIXED_PAGE_TITLES, THREAT_PROFILE_KINDS, type ThreatProfileKind } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef } from "react";
 import { useThreatProfileList } from "../api/api-queries.ts";
 import { SegmentedControl } from "../ui/filter-panel.tsx";
 import { HeroArt } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { Pagination, pageOf, usePageNumber } from "../ui/pagination.tsx";
 import { SearchInput } from "../ui/search-input.tsx";
 import { THREAT_KIND_LABELS, ThreatSourceNotices, useSourceNames } from "./threat-profile-page.tsx";
 
 const route = getRouteApi("/threat-profiles");
-/** Rows per "Show more"; the filter narrows the rest. */
-const PAGE_SIZE = 25;
 
 const KIND_PLURALS: Record<ThreatProfileKind, string> = {
   actor: "Actors",
@@ -36,7 +35,8 @@ export function ThreatProfilesPage() {
   const navigate = route.useNavigate();
   const list = useThreatProfileList();
   const sourceName = useSourceNames();
-  const [shownCount, setShownCount] = useState(PAGE_SIZE);
+  const page = usePageNumber();
+  const top = useRef<HTMLDivElement>(null);
   const wanted = q.trim().toLowerCase();
   const items = list.data?.items ?? [];
   const sourceIds = [...new Set(items.map((p) => p.sourceId))].sort();
@@ -134,7 +134,7 @@ export function ThreatProfilesPage() {
             );
           }
           return (
-            <div className="space-y-4">
+            <div ref={top} className="scroll-mt-24 space-y-4">
               <p role="status" className="text-dense text-text-secondary">
                 {shown.length === 1 ? "1 profile" : `${shown.length} profiles`}
               </p>
@@ -154,7 +154,7 @@ export function ThreatProfilesPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-hairline">
-                    {shown.slice(0, shownCount).map((p) => {
+                    {pageOf(shown, page).map((p) => {
                       const alias = aliasOf(p);
                       return (
                         <tr key={`${p.sourceId} ${p.externalId}`}>
@@ -190,16 +190,7 @@ export function ThreatProfilesPage() {
                   </tbody>
                 </table>
               </div>
-              {shown.length > shownCount && (
-                <button
-                  type="button"
-                  onClick={() => setShownCount(shownCount + PAGE_SIZE)}
-                  className="inline-flex min-h-target items-center text-accent underline-offset-2 hover:underline"
-                >
-                  Show {Math.min(PAGE_SIZE, shown.length - shownCount)} more of{" "}
-                  {shown.length - shownCount} left
-                </button>
-              )}
+              <Pagination page={page} total={shown.length} label="Threat profiles" top={top} />
               <ThreatSourceNotices sourceIds={sourceIds} />
             </div>
           );

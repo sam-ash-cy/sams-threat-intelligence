@@ -3,8 +3,8 @@ import {
   ecosystemPageTitle,
   osvEcosystemNameSchema,
 } from "@sti/core";
-import { getRouteApi, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import { useEcosystemPackages, useEcosystems } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { Button } from "../ui/button.tsx";
@@ -16,7 +16,7 @@ import { PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { Pager } from "../ui/pager.tsx";
+import { Pagination, pageOf, usePageNumber, withPage } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SearchInput } from "../ui/search-input.tsx";
 import { SeverityCounts } from "../ui/severity-counts.tsx";
@@ -25,8 +25,6 @@ import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/ecosystems/$name");
 
-/** Package rows shown at first, and added by each "Show more". */
-const PAGE_ROWS = 25;
 const count = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString("en"));
 const cell = "py-2.5 pr-3 align-middle";
 
@@ -124,12 +122,14 @@ function EcosystemDetails({ name }: { name: string }) {
 
 function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemPackagesResponse }) {
   const [find, setFind] = useState("");
-  const [rows, setRows] = useState(PAGE_ROWS);
+  const page = usePageNumber();
+  const navigate = useNavigate();
+  const top = useRef<HTMLElement>(null);
   const words = find.trim().toLowerCase();
   const shown =
     words === "" ? data.items : data.items.filter((p) => p.name.toLowerCase().includes(words));
   return (
-    <section aria-label="Packages" className="space-y-3">
+    <section ref={top} aria-label="Packages" className="scroll-mt-24 space-y-3">
       <SearchInput
         aria-label={`Filter ${ecosystem} packages by name`}
         placeholder="Filter packages by name"
@@ -137,7 +137,13 @@ function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemP
         value={find}
         onChange={(e) => {
           setFind(e.target.value);
-          setRows(PAGE_ROWS);
+          if (page > 1)
+            void navigate({
+              to: ".",
+              search: withPage("page", 1),
+              replace: true,
+              resetScroll: false,
+            });
         }}
       />
       {data.total > data.items.length && (
@@ -185,7 +191,7 @@ function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemP
               </tr>
             </thead>
             <tbody>
-              {shown.slice(0, rows).map((p) => (
+              {pageOf(shown, page).map((p) => (
                 <tr key={p.name} className="border-hairline border-t">
                   <th scope="row" className={`${cell} font-normal [overflow-wrap:anywhere]`}>
                     <Link
@@ -213,13 +219,7 @@ function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemP
         </Card>
       )}
       {shown.length > 0 && (
-        <Pager
-          shown={Math.min(rows, shown.length)}
-          total={shown.length}
-          hasMore={rows < shown.length}
-          loading={false}
-          onMore={() => setRows(rows + PAGE_ROWS)}
-        />
+        <Pagination page={page} total={shown.length} label="Packages" top={top} />
       )}
     </section>
   );

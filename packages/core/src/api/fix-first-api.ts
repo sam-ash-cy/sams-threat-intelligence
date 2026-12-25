@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { FIX_FIRST_METHOD, FIX_FIRST_TIER_LABELS } from "../ranking/rank-fix-first.ts";
 import { advisorySummarySchema } from "./advisory-api.ts";
-import { commaList, slugSchema } from "./api-fields.ts";
+import { commaList, pageOffsetSchema, slugSchema } from "./api-fields.ts";
 
 /** The most rows either list returns. */
 export const FIX_FIRST_MAX_LIMIT = 100;
@@ -22,6 +22,10 @@ export const fixFirstQuerySchema = z
     catalog: z.literal("true").optional(),
     /** How many of each list: 20 unless asked, never more than 100. */
     limit: z.coerce.number().int().min(1).max(FIX_FIRST_MAX_LIMIT).default(20),
+    /** Ranked rows to skip in `items`, for a page by number. */
+    offset: pageOffsetSchema,
+    /** Ranked rows to skip in `possible`. */
+    possibleOffset: pageOffsetSchema,
   })
   // Ranking the whole Catalog reads every Matched Advisory, so it must be asked for.
   .refine((q) => [q.catalog, q.category, q.product, q.vendor].some((s) => s !== undefined), {
@@ -43,7 +47,13 @@ export const fixFirstResponseSchema = z.object({
   method: z.literal(FIX_FIRST_METHOD),
   /** Exact and name Matches, ranked. */
   items: z.array(fixFirstItemSchema),
+  /** How many exact and name Matches are ranked, over every page. */
+  total: z.number().int().min(0),
+  /** Of those, how many fall in each tier, tier 1 first. */
+  tierCounts: z.array(z.number().int().min(0)).length(FIX_FIRST_TIER_LABELS.length),
   /** Advisories with only possible (keyword) Matches, ranked the same way. */
   possible: z.array(fixFirstItemSchema),
+  /** How many possible Matches are ranked, over every page. */
+  possibleTotal: z.number().int().min(0),
 });
 export type FixFirstResponse = z.output<typeof fixFirstResponseSchema>;

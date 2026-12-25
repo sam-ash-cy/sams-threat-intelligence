@@ -588,7 +588,7 @@ test("the Admin accepts Suggestions into the Catalogue tab and rejects one, then
     const reject = await waitForRequest(inits, "/api/admin/review/suggestions", "POST");
     expect(JSON.parse(String(reject?.body))).toEqual({ id: 1, decision: "rejected" });
 
-    fireEvent.click(app.getByLabelText("Select all"));
+    fireEvent.click(app.getByLabelText("Select all on this page"));
     fireEvent.click(app.getByRole("button", { name: "Reject selected (2)" }));
     const bulk = await waitForRequest(inits, "/api/admin/review/suggestions/reject", "POST");
     expect(new Headers(bulk?.headers).get("x-csrf-token")).toBe(TOKEN);

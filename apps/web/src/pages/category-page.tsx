@@ -64,8 +64,8 @@ function CountedHero({ category: c }: { category: CategoryPageResponse }) {
   const count = (filter: Record<string, string>) =>
     new URLSearchParams({ category: c.slug, limit: "1", ...filter });
   // The list's total and severity counts are the Category's own counts.
-  const all = useAdvisoryList(count({})).data?.pages[0];
-  const exploited = useAdvisoryList(count({ exploited: "true" })).data?.pages[0];
+  const all = useAdvisoryList(count({})).data;
+  const exploited = useAdvisoryList(count({ exploited: "true" })).data;
   const shown = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString("en"));
   const here = { to: "/categories/$slug", params: { slug: c.slug } } as const;
   return (
@@ -225,6 +225,7 @@ function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
             <BulletinList
               params={new URLSearchParams({ category: c.slug })}
               empty={`No news in ${c.name} yet.`}
+              pageField="newsPage"
             />
           </PageSection>
         )}

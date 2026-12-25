@@ -19,8 +19,9 @@ import {
   vendorListResponseSchema,
   vendorPageResponseSchema,
 } from "@sti/core";
-import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { z } from "zod";
+import { PAGE_SIZE } from "../ui/pagination.tsx";
 import { readApi } from "./read-api.ts";
 
 /** One TanStack Query hook per API route the website reads. */
@@ -193,34 +194,38 @@ export const useSearch = (q: string) =>
     enabled: q.trim() !== "",
   });
 
-/** A list that pages by cursor: `fetchNextPage` loads the next `limit` items. */
-function useCursorList<T extends z.ZodType<{ nextCursor: string | null }>>(
+/**
+ * One page of a list that pages by number: page `page` of `limit` items (25 unless the
+ * params ask otherwise). Page 1 asks no `offset`, so it shares its cache with count queries.
+ */
+function usePagedList<T extends z.ZodType<{ total: number }>>(
   path: string,
   schema: T,
   params: URLSearchParams,
+  page: number,
 ) {
-  return useInfiniteQuery({
-    queryKey: [path, params.toString()],
-    queryFn: ({ pageParam }) => {
-      const pageParams = new URLSearchParams(params);
-      if (pageParam) pageParams.set("cursor", pageParam);
-      return readApi(path, schema, pageParams);
-    },
-    initialPageParam: null as string | null,
-    getNextPageParam: (last) => last.nextCursor,
+  const pageParams = new URLSearchParams(params);
+  const limit = Number(params.get("limit") ?? PAGE_SIZE);
+  if (page > 1) pageParams.set("offset", String((page - 1) * limit));
+  return useQuery({
+    queryKey: [path, pageParams.toString()],
+    queryFn: () => readApi(path, schema, pageParams),
+    // The page shown stays while the next one loads, so the list does not jump.
+    placeholderData: keepPreviousData,
   });
 }
 
-export const useAdvisoryList = (params: URLSearchParams) =>
-  useCursorList("/api/advisories", advisoryListResponseSchema, params);
+export const useAdvisoryList = (params: URLSearchParams, page = 1) =>
+  usePagedList("/api/advisories", advisoryListResponseSchema, params, page);
 
-export const useBulletinList = (params: URLSearchParams) =>
-  useCursorList("/api/bulletins", bulletinListResponseSchema, params);
+export const useBulletinList = (params: URLSearchParams, page = 1) =>
+  usePagedList("/api/bulletins", bulletinListResponseSchema, params, page);
 
 /** A Product's Advisories with what each Source states fixes them. */
-export const useProductFixes = (slug: string) =>
-  useCursorList(
+export const useProductFixes = (slug: string, page = 1) =>
+  usePagedList(
     `/api/products/${seg(slug)}/fixes`,
     productFixesResponseSchema,
     new URLSearchParams(),
+    page,
   );
