@@ -6,7 +6,7 @@ import { WORDFENCE_SOURCE_ID } from "./wordfence-source.ts";
 
 /**
  * Reads a stored Wordfence Intelligence record into an Advisory draft.
- *Informational records (not a vulnerability) give null.
+ * Informational records (not a vulnerability) give null.
  * Plugins and themes are named by slug; WordPress core by its CPE, which the
  * Catalog's WordPress Product lists.
  */

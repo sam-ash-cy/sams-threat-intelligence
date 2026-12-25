@@ -89,7 +89,7 @@ export interface MergedAdvisory {
   /**
    * The reference links of the CVE record itself: from the CVE List and from
    * NVD, which republishes them. Only these name WordPress slugs for matching,
-   *so a background link in another Source never makes a Match.
+   * so a background link in another Source never makes a Match.
    */
   readonly cveRecordReferences: readonly string[];
   /** The Source Records it was built from, for attribution. */

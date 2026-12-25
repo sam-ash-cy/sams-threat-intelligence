@@ -109,7 +109,7 @@ export interface Source {
   readonly publisherKind?: PublisherKind;
   /**
    * The Identifier kinds this Source's records can match a Product by,
-   *for each Product's Coverage. Missing means none:
+   * for each Product's Coverage. Missing means none:
    * a feed covers only its own Product, and CISA KEV only marks Advisories
    * Exploited.
    */

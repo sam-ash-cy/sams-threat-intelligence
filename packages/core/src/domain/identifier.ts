@@ -18,7 +18,7 @@ export type IdentifierKind = (typeof IDENTIFIER_KINDS)[number];
 /**
  * Whether a Product with this Identifier still needs its keywords to find
  * Advisories: `endoflife-date` names it for lifecycle data only,
- *so it does not switch keyword matching off.
+ * so it does not switch keyword matching off.
  */
 export function replacesKeywords(kind: string): boolean {
   return kind !== "keyword" && kind !== "endoflife-date";

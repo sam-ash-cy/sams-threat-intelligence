@@ -10,7 +10,7 @@ import { wordpressSlugsFromReferences } from "./wordpress-slugs-from-references.
 
 /**
  * Matches an Advisory to the Catalog's Products by Identifier, in three tiers.
- *Pure: the caller loads the Catalog's Identifiers once, builds an
+ * Pure: the caller loads the Catalog's Identifiers once, builds an
  * index, and matches every Advisory against it.
  *
  * - **Exact:** a package (ecosystem and name), a CPE (version ignored, see

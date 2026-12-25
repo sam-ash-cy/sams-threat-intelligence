@@ -3,7 +3,7 @@ import { decodeHtmlEntities, htmlToPlainText } from "./html-to-plain-text.ts";
 
 /**
  * Reads an RSS 2.0, RSS 1.0 (RDF) or Atom feed into plain-text items.
- *Feed XML is untrusted, so:
+ * Feed XML is untrusted, so:
  *
  *   - a document with a DOCTYPE is refused outright. Feeds do not need one,
  *     and refusing it rules out external entities (XXE) and entity expansion

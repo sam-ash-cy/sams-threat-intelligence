@@ -42,7 +42,7 @@ const MAX_RECORD_CHARACTERS = 4 * 1024 * 1024;
 /**
  * The fields this Source reads. Everything else in the record is kept as
  * Wordfence sent it, because the stored Source Record is the raw item,
- *including its `copyrights` notices.
+ * including its `copyrights` notices.
  */
 const wordfenceSoftwareSchema = z.looseObject({
   type: z.string(),

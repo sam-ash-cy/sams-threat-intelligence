@@ -2,7 +2,7 @@ import { blocksCommercialUse, type SourceTerms } from "../../source-terms.ts";
 
 /**
  * OSV gathers records from many databases, each under its own licence.
- *The licences are as stated on https://google.github.io/osv.dev/data/
+ * The licences are as stated on https://google.github.io/osv.dev/data/
  * (read 2026-12-20); the ID prefixes are OSV's own naming. A prefix not listed
  * here has an unknown upstream.
  */

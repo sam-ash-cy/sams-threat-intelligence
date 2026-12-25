@@ -186,7 +186,7 @@ export type ProductFixesQuery = z.output<typeof productFixesQuerySchema>;
  * A Product's Advisories (exact and name Matches), newest first, each with
  * what its Sources state for this Product: affected versions and the
  * versions they say fix it, per Source, and Patch links.
- *Computed when read; ranges are never evaluated
+ * Computed when read; ranges are never evaluated
  * against a version. Version strings are Source text.
  */
 export const productFixesResponseSchema = z.object({

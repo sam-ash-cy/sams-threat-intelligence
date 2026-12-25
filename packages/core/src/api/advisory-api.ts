@@ -122,7 +122,7 @@ export const zeroDayLabelSchema = z.object({
 /**
  * An Advisory in a list, with how many Bulletins name it, one link from
  * several feeds once, whether a Source states a fixed version,
- *and its zero-day label.
+ * and its zero-day label.
  */
 export const advisoryListItemSchema = advisorySummarySchema.extend({
   bulletinCount: z.number().int(),

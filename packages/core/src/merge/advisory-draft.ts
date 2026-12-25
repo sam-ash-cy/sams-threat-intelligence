@@ -128,7 +128,7 @@ export interface AdvisoryDraft {
   readonly affected: readonly AffectedProduct[];
   /**
    * Reference links, each typed from the Source's own tags, else Other.
-   *WordPress plugin and theme slugs are read from these.
+   * WordPress plugin and theme slugs are read from these.
    */
   readonly references: readonly AdvisoryReference[];
   /** CWE IDs the Source gives. Left out means none. */

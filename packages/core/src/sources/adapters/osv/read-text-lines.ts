@@ -1,6 +1,6 @@
 /**
  * Reads a streamed text body line by line, such as OSV's `modified_id.csv`,
- *so a caller can stop as soon as it has what it needs and the
+ * so a caller can stop as soon as it has what it needs and the
  * rest of the download is never read. Lines end with "\n" or "\r\n"; the
  * last line may have no ending. A line longer than `maxLineCharacters` is
  * not what the caller expects and throws, so one runaway line cannot fill

@@ -51,7 +51,7 @@ export function findCategoryTreeProblems(
 /**
  * A Category may be active only once it has something to show: a Product, a
  * filter, a feed, or directory text with at least one link.
- *The import also counts an active child, so a section or group
+ * The import also counts an active child, so a section or group
  * of Categories can show.
  */
 export function categoryHasContent(
