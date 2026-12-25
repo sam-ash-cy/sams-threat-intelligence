@@ -47,7 +47,7 @@ test("a label is set with its proof, shown on the Advisory page, and survives a 
   const shown = { proofUrl: LABEL.proofUrl, statedBy: "Vendor", statedOn: "2026-12-20" };
   expect((await page())?.zeroDay).toEqual(shown);
 
-  // A rebuild that recreates the Advisory row with a new ID (ADR-0026).
+  // A rebuild that recreates the Advisory row with a new ID.
   await db.execute(sql`DELETE FROM advisories`);
   await db.execute(sql`UPDATE source_records SET merge_pending = true`);
   await rebuild();

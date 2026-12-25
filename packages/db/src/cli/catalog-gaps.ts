@@ -1,6 +1,6 @@
 // `bun run catalog:gaps [--days N]`: lists recent CVEs from known Vendors that
 // matched none of their Products, so the Admin can add the Product or an
-// Identifier (ADR-0060). Read-only; the Admin review queue (ADR-0051) replaces it.
+// Identifier. Read-only; the Admin review queue replaces it.
 import { loadEnv } from "@sti/core";
 import { findCatalogGaps } from "../catalog/find-catalog-gaps.ts";
 import { dbConfigFromEnv, openDb } from "../open-db.ts";

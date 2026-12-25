@@ -3,7 +3,7 @@ import type { Database } from "../open-db.ts";
 import { advisories, categories, products, threatProfiles, vendors } from "../schema.ts";
 import { categoryHasContent } from "./read-page-head-facts.ts";
 
-/** The page kinds with a sitemap of their own (ADR-0050). */
+/** The page kinds with a sitemap of their own. */
 export const SITEMAP_KINDS = [
   "products",
   "vendors",

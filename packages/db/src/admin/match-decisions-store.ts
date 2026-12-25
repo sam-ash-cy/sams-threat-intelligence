@@ -15,8 +15,8 @@ import {
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
- * The review queue's possible Matches and the Admin's decisions on them
- * (ADR-0051). A decision is stored by display ID and slug in `match_decisions`,
+ * The review queue's possible Matches and the Admin's decisions on them.
+ * A decision is stored by display ID and slug in `match_decisions`,
  * applied to the stored Match at once, and applied again by every rebuild:
  * `rejected` drops the Match, `confirmed` keeps it at the name tier, which
  * takes it out of the queue and into the default lists.
@@ -177,7 +177,7 @@ export async function undoMatchDecision(
 }
 
 /**
- * The matcher's side (ADR-0051): drops rejected possible Matches and lifts
+ * The matcher's side: drops rejected possible Matches and lifts
  * confirmed ones to the name tier. Matches at other tiers are left alone.
  */
 export async function applyMatchDecisions(

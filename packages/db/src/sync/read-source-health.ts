@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { sources, syncCursors } from "../schema.ts";
 
-/** One Source's health as last recorded by the runner (ADR-0008). */
+/** One Source's health as last recorded by the runner. */
 export interface SourceHealth {
   readonly sourceId: string;
   readonly route: Route;
@@ -11,9 +11,9 @@ export interface SourceHealth {
   readonly status: CoverageStatus | null;
   readonly lastAttemptAt: Date | null;
   readonly lastSuccessAt: Date | null;
-  /** The runner's own short summary; never raw upstream text (ADR-0022). */
+  /** The runner's own short summary; never raw upstream text. */
   readonly lastError: string | null;
-  /** When the current run of failures began; null while working (ADR-0051). */
+  /** When the current run of failures began; null while working. */
   readonly failingSince: Date | null;
   readonly syncing: boolean;
 }

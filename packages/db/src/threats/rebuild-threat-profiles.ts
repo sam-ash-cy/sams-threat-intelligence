@@ -46,7 +46,7 @@ const keyOf = (sourceId: string, externalId: string) => `${sourceId} ${externalI
 
 /**
  * Rebuilds every threat profile, alias and `reported` relation of ATT&CK and
- * the MISP galaxy from their stored Source Records (ADR-0052), in one
+ * the MISP galaxy from their stored Source Records, in one
  * transaction. Both together, because a MISP value links to ATT&CK profiles:
  * a fresh ATT&CK Sync keeps MISP's links, and the other way round. Profiles
  * keep their IDs; one no record names any more is deleted with its relations.

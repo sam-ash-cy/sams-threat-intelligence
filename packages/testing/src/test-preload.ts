@@ -1,4 +1,4 @@
-// Loaded before every test file through bunfig.toml (ADR-0021).
+// Loaded before every test file through bunfig.toml.
 import { blockNetwork } from "./block-network.ts";
 
 blockNetwork();

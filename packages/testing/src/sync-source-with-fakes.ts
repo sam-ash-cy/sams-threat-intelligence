@@ -20,7 +20,7 @@ import {
 /**
  * Runs one Source adapter's `sync()` through the real fetch layer (rate limit,
  * retries, Retry-After, ETag, the key header, the SSRF guard), but with a fake
- * network, fake DNS and a fake clock (ADR-0021). Adapter tests use it to check
+ * network, fake DNS and a fake clock. Adapter tests use it to check
  * paging, throttling and rate-limit handling without a database.
  */
 

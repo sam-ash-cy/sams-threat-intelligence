@@ -1,6 +1,6 @@
 /**
- * Blocks real network access in tests (ADR-0021). Source adapters are tested
- * against recorded responses kept as files (ADR-0013); a test that reaches the
+ * Blocks real network access in tests. Source adapters are tested
+ * against recorded responses kept as files; a test that reaches the
  * internet is flaky, slow and may leak data, so it fails loudly instead.
  *
  * Loopback stays allowed so a test may start a local server.
@@ -15,7 +15,7 @@ const LOOPBACK = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
 export class NetworkBlockedError extends Error {
   constructor(target: string) {
     super(
-      `Real network access is blocked in tests (ADR-0021): ${target}. ` +
+      `Real network access is blocked in tests: ${target}. ` +
         "Use a recorded fixture or inject a fake fetch.",
     );
     this.name = "NetworkBlockedError";

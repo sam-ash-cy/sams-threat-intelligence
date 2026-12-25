@@ -8,8 +8,8 @@ const ROWS_PER_INSERT = 500;
 
 /**
  * Rebuilds the lifecycles and releases of every Product with an
- * `endoflife-date` Identifier from the Source's stored records (ADR-0045).
- * The records are the raw truth (ADR-0007), so this replaces the Source's rows
+ * `endoflife-date` Identifier from the Source's stored records.
+ * The records are the raw truth, so this replaces the Source's rows
  * whole: a removed Identifier or cycle leaves nothing behind.
  *
  * Returns the Identifiers that no stored record answers to (a typo, or an

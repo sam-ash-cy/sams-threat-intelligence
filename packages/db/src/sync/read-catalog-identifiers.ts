@@ -5,7 +5,7 @@ import { identifiers } from "../schema.ts";
 
 /**
  * Every Identifier in the Catalog, once each, for the `identifiers` a
- * per-Product Source queries by (ADR-0013). Rebuilt from the stored kind and
+ * per-Product Source queries by. Rebuilt from the stored kind and
  * `data`, which is the Identifier without its kind.
  */
 export async function readCatalogIdentifiers(db: Database): Promise<Identifier[]> {

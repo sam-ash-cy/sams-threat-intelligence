@@ -50,8 +50,7 @@ const labelIdentifier = <K extends Identifier["kind"]>(row: { kind: K; data: unk
 });
 
 /**
- * Every active Category with its kind, active parents, text and counts, by name
- * (ADR-0029, ADR-0039, ADR-0059).
+ * Every active Category with its kind, active parents, text and counts, by name.
  */
 export async function readCategoryList(
   db: Database,
@@ -87,7 +86,7 @@ export async function readCategoryList(
       .innerJoin(categories, eq(categories.id, productCategories.categoryId))
       .where(eq(categories.active, true)),
     // A feed card's count: the Bulletins of its own feeds, one link from two
-    // of them once, as the list shows it (ADR-0042, ADR-0059).
+    // of them once, as the list shows it.
     db
       .select({
         slug: categories.slug,
@@ -115,7 +114,7 @@ export async function readCategoryList(
       slug,
       products.map((p) => p.productId),
     );
-  // Only the cards show a count, and only the top level has cards (ADR-0040).
+  // Only the cards show a count, and only the top level has cards.
   const hasSections = rows.some((c) => c.section);
   const advisoryCounts = new Map(
     await Promise.all(
@@ -140,7 +139,7 @@ export async function readCategoryList(
   };
 }
 
-/** How many Advisories pass a filter, by the same condition the Advisory list uses (ADR-0041). */
+/** How many Advisories pass a filter, by the same condition the Advisory list uses. */
 export async function countAdvisories(db: Database, filter: AdvisoryFilter): Promise<number> {
   const [row] = await db
     .select({ n: count() })

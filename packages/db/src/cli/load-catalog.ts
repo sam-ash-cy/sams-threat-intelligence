@@ -1,5 +1,5 @@
 // `bun run catalog:load [file]`: validates a catalog file and imports it into
-// the database, the Catalog's source of truth (ADR-0017, ADR-0036). Admin-only:
+// the database, the Catalog's source of truth. Admin-only:
 // there is no HTTP route for it. `--if-empty` seeds a new database only, so a
 // server start never overwrites the Catalog. `--all` (`catalog:load-all`)
 // loads every file in catalog/, all of them or none.

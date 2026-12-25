@@ -2,8 +2,8 @@ import type { PageCursor } from "@sti/core";
 import { and, type Column, eq, isNull, lt, or, type SQL } from "drizzle-orm";
 
 /**
- * Rows after `cursor` in a list ordered "published DESC NULLS LAST, id DESC"
- * (ADR-0029): older ones, the same date with a lower ID, then undated ones.
+ * Rows after `cursor` in a list ordered "published DESC NULLS LAST, id DESC":
+ * older ones, the same date with a lower ID, then undated ones.
  */
 export function afterPageCursor(
   cursor: PageCursor,

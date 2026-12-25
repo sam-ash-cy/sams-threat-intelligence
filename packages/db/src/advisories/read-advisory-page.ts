@@ -31,11 +31,11 @@ import {
 } from "../schema.ts";
 
 /**
- * The Advisory page (ADR-0016, ADR-0029), by display ID or any Alias. Only
- * the chosen score is stored on an Advisory (ADR-0026), so every Source's
+ * The Advisory page, by display ID or any Alias. Only
+ * the chosen score is stored on an Advisory, so every Source's
  * scores and references are read again from its linked records by the same
  * readers the rebuild uses. A record its reader cannot read is left out of
- * those two lists; nothing from it is logged (ADR-0022).
+ * those two lists; nothing from it is logged.
  */
 export async function readAdvisoryPage(
   db: Database,
@@ -121,7 +121,7 @@ export async function readAdvisoryPage(
       if (!seenRemediations.has(key)) remediations.push(remediation);
       seenRemediations.add(key);
     }
-    // Shown as links, so only http(s): never `javascript:` or `data:` (ADR-0022).
+    // Shown as links, so only http(s): never `javascript:` or `data:`.
     referenceLists.push(draft.references.filter((r) => /^https?:\/\//i.test(r.url)));
   }
 
@@ -174,7 +174,7 @@ export async function readAdvisoryPage(
       ...identifierLabel(a.identifier),
       versions: a.versions,
     })),
-    // Typed as the merge types them: the strongest type any Source gives (ADR-0033).
+    // Typed as the merge types them: the strongest type any Source gives.
     references: mergeReferences(...referenceLists),
     remediations,
     products: productRows.map((p) => ({

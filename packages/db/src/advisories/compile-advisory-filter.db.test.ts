@@ -7,7 +7,7 @@ import { createTestDb } from "../test-database.ts";
 import { readAdvisoryList } from "./read-advisory-list.ts";
 
 /**
- * Every Advisory-filter field against a seeded database (ADR-0041): each
+ * Every Advisory-filter field against a seeded database: each
  * Advisory below passes exactly the fields its name says, so each filter
  * must return exactly those, through the list and the Category page count.
  */
@@ -77,7 +77,7 @@ beforeAll(async () => {
   await db
     .insert(schema.aliases)
     .values({ alias: "CVE-2026-0004", advisoryId: id("GHSA-aaaa-bbbb-cccc"), kind: "CVE" });
-  // One label on a display ID, one on the GHSA's CVE Alias (ADR-0047).
+  // One label on a display ID, one on the GHSA's CVE Alias.
   await db.insert(schema.zeroDayLabels).values(
     ["CVE-2026-0003", "CVE-2026-0004"].map((advisoryDisplayId) => ({
       advisoryDisplayId,
@@ -129,7 +129,7 @@ async function passing(filter: AdvisoryFilter) {
   return items.map((a) => a.id);
 }
 
-describe("advisoryFilterCondition: every field (ADR-0041)", () => {
+describe("advisoryFilterCondition: every field", () => {
   test.each<[string, AdvisoryFilter, string[]]>([
     ["cwe", { cwe: [89, 79] }, ["CVE-2026-0001", "CVE-2026-0002"]],
     ["capec, through its CWEs", { capec: [66] }, ["CVE-2026-0001"]],

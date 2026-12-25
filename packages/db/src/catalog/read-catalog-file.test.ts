@@ -29,7 +29,7 @@ describe("the committed starter catalog", () => {
   });
 });
 
-describe("the committed taxonomy (ADR-0040)", () => {
+describe("the committed taxonomy", () => {
   // Reading it also refuses a name or slug seeded twice, a fourth level and cycles.
   test("has the brief's 29 sections, and every other Category under one", async () => {
     const catalog = await readCatalogFile(TAXONOMY);

@@ -5,7 +5,7 @@ import { products, suggestions } from "../schema.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
- * Visitor Suggestions and the Admin's decisions on them (ADR-0015, ADR-0067).
+ * Visitor Suggestions and the Admin's decisions on them.
  * Saving keeps only the form's fields; each decision is one `admin_audit` row.
  */
 
@@ -23,7 +23,7 @@ export type SaveSuggestionResult =
 
 /**
  * Queues a Suggestion. A new Product whose name or slug is already in the
- * Catalog is not queued: the answer links to it instead (ADR-0016). Any
+ * Catalog is not queued: the answer links to it instead. Any
  * other kind must name a tracked Product's slug.
  */
 export async function saveSuggestion(

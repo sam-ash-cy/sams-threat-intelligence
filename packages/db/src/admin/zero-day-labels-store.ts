@@ -5,7 +5,7 @@ import { advisories, aliases, zeroDayLabels } from "../schema.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
- * The Admin's zero-day labels (ADR-0047): set by hand, only with a proof link
+ * The Admin's zero-day labels: set by hand, only with a proof link
  * to a vendor or CISA statement, kept by display ID across rebuilds, and shown
  * on the Advisory page as "Exploited before a fix (who, date)". Each set or
  * removal is one `admin_audit` row.

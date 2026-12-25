@@ -1,10 +1,10 @@
 import type { Catalog } from "@sti/core";
 import { CatalogError, parseCatalog } from "@sti/core";
 
-/** Largest catalog file accepted, a guard against a runaway or hostile file (ADR-0022). */
+/** Largest catalog file accepted, a guard against a runaway or hostile file. */
 export const MAX_CATALOG_BYTES = 5 * 1024 * 1024;
 
-/** Parses catalog YAML text with Bun's built-in YAML parser (ADR-0019). */
+/** Parses catalog YAML text with Bun's built-in YAML parser. */
 export function parseCatalogYaml(source: string, file = "<catalog>"): Catalog {
   if (source.length > MAX_CATALOG_BYTES) {
     throw new CatalogError(file, [{ at: "(file)", message: "file is too large" }]);

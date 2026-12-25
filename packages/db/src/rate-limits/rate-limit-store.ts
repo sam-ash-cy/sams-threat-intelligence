@@ -3,7 +3,7 @@ import type { Database } from "../open-db.ts";
 import { rateLimits } from "../schema.ts";
 
 /**
- * Fixed-window counters in Postgres, shared by every server instance (ADR-0055).
+ * Fixed-window counters in Postgres, shared by every server instance.
  * Times are epoch milliseconds from the caller's clock, so tests can move it.
  */
 

@@ -40,7 +40,7 @@ const UNIQUE = "23505";
 const CHECK = "23514";
 const FOREIGN_KEY = "23503";
 
-describe("schema constraints (ADR-0020)", () => {
+describe("schema constraints", () => {
   test("an exact Identifier names one Product only", async () => {
     const a = await aProductRow("a");
     const b = await aProductRow("b");
@@ -92,7 +92,7 @@ describe("schema constraints (ADR-0020)", () => {
     ).toBe(CHECK);
   });
 
-  test("Category kind rules: watch-all on products only, a filter on advisory-filter only, no self-parent (ADR-0039)", async () => {
+  test("Category kind rules: watch-all on products only, a filter on advisory-filter only, no self-parent", async () => {
     expect(
       await sqlState(
         db.execute(sql`INSERT INTO categories (slug, name, kind) VALUES ('a', 'A', 'topic')`),

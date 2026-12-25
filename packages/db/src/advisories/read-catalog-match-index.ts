@@ -3,7 +3,7 @@ import { asc } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { identifiers } from "../schema.ts";
 
-/** Every Catalog Identifier with its Product and ID, indexed for matching (ADR-0005). */
+/** Every Catalog Identifier with its Product and ID, indexed for matching. */
 export async function readCatalogMatchIndex(db: Database): Promise<CatalogMatchIndex> {
   const rows = await db
     .select({

@@ -55,7 +55,7 @@ async function snapshot() {
 const STARTER = `${import.meta.dir}/../../../../catalog/starter.yaml`;
 const TAXONOMY = `${import.meta.dir}/../../../../catalog/taxonomy.yaml`;
 
-describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
+describe("loading the taxonomy over the starter catalog", () => {
   test("seeds the tree inactive, except the paths to the starter's Products, filters and feeds, and loads again unchanged", async () => {
     await loadCatalog(db, await readCatalogFile(STARTER));
     const taxonomy = await readCatalogFile(TAXONOMY);
@@ -84,7 +84,7 @@ describe("loading the taxonomy over the starter catalog (ADR-0040)", () => {
         "software-applications",
         "software-intelligence-applications",
         "wordpress-plugins",
-        // Category feeds (ADR-0042) and the sections above them.
+        // Category feeds and the sections above them.
         "cybersecurity-news",
         "cyber-threat-intelligence",
         "threat-intelligence",
@@ -226,7 +226,7 @@ describe("loading an edited catalog", () => {
     expect(rows.feeds.map((f) => f.productId)).toEqual([b?.id as number]);
   });
 
-  test("a Product feed keeps the file's publisher, kind and terms, and follows a change (ADR-0042)", async () => {
+  test("a Product feed keeps the file's publisher, kind and terms, and follows a change", async () => {
     const url = "https://example.org/feed.xml";
     const terms = {
       termsUrl: "https://example.org/terms",
@@ -423,7 +423,7 @@ describe("loading an edited catalog", () => {
   });
 });
 
-describe("loading the Category tree (ADR-0039)", () => {
+describe("loading the Category tree", () => {
   const section = aCategory()
     .named("Section")
     .ofKind("directory")
@@ -472,7 +472,7 @@ describe("loading the Category tree (ADR-0039)", () => {
     expect((await snapshot()).related).toEqual([]);
   });
 
-  test("once there are sections, an active Category needs a parent (ADR-0040)", async () => {
+  test("once there are sections, an active Category needs a parent", async () => {
     await loadCatalog(db, { vendors: [], categories: [section, group, leaf], products });
     const loose = aCategory().named("Loose").build();
     await expect(
@@ -538,7 +538,7 @@ describe("loading the Category tree (ADR-0039)", () => {
     ]);
   });
 
-  test("an empty Category stays inactive; marked active, the load is refused (ADR-0039)", async () => {
+  test("an empty Category stays inactive; marked active, the load is refused", async () => {
     await loadCatalog(db, {
       vendors: [],
       categories: [aCategory().named("Empty").build()],
@@ -655,7 +655,7 @@ describe("loading the Category tree (ADR-0039)", () => {
   });
 });
 
-describe("loading Vendors (ADR-0060)", () => {
+describe("loading Vendors", () => {
   const microsoft = aVendor()
     .named("Microsoft")
     .knownAs(
@@ -748,7 +748,7 @@ describe("loading Vendors (ADR-0060)", () => {
   });
 });
 
-describe("loading Category feeds (ADR-0042)", () => {
+describe("loading Category feeds", () => {
   const CISA = "https://www.cisa.gov/news.xml";
   const NCSC = "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml";
   const feed = (url: string, publisher: string) => ({

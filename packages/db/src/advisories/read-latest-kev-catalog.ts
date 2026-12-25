@@ -11,8 +11,8 @@ export interface LatestKevCatalog {
 }
 
 /**
- * The latest CISA KEV catalog download, from the stored KEV list record
- * (ADR-0026), read in one query so its CVEs and hash always agree (ADR-0028).
+ * The latest CISA KEV catalog download, from the stored KEV list record,
+ * read in one query so its CVEs and hash always agree.
  */
 export async function readLatestKevCatalog(db: Database): Promise<LatestKevCatalog> {
   const [row] = await db

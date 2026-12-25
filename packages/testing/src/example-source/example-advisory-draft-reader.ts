@@ -3,7 +3,7 @@ import { z } from "zod";
 import { EXAMPLE_SOURCE_ID } from "./example-source.ts";
 
 /**
- * The Advisory draft reader for the made-up example Source (ADR-0026), so
+ * The Advisory draft reader for the made-up example Source, so
  * tests can run the whole pipeline: Sync, store, merge, match. A real
  * adapter's reader looks the same: validate the stored payload, then map it.
  */

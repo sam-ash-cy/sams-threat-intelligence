@@ -24,7 +24,7 @@ export async function catalogIsEmpty(db: Database): Promise<boolean> {
 }
 
 /**
- * Reads the whole Catalog from the database, its source of truth (ADR-0017),
+ * Reads the whole Catalog from the database, its source of truth,
  * for export. Categories and Products are sorted by name, the rest by ID.
  */
 export async function readCatalogFromDb(db: Database): Promise<Catalog> {

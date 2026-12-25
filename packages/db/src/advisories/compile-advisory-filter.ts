@@ -13,7 +13,7 @@ import {
 const ATTACK_VECTOR_LETTER = { network: "N", adjacent: "A", local: "L", physical: "P" } as const;
 
 /**
- * The one place an Advisory filter becomes SQL (ADR-0041): every clause must
+ * The one place an Advisory filter becomes SQL: every clause must
  * hold, each list clause passes on any of its values, and every value is a
  * bound parameter. Each field reads an indexed column or a keyed lookup;
  * expressions repeat the ones in the schema's indexes so the planner uses them.
@@ -44,7 +44,7 @@ export function advisoryFilterCondition(db: Database, filter: AdvisoryFilter): S
     );
   }
   if (filter.capec) {
-    // Through the CWEs MITRE relates to each attack pattern (ADR-0044).
+    // Through the CWEs MITRE relates to each attack pattern.
     const ids = filter.capec.map((n) => `CAPEC-${n}`);
     clauses.push(
       withWeakness(
@@ -103,7 +103,7 @@ export function advisoryFilterCondition(db: Database, filter: AdvisoryFilter): S
   return and(...clauses) ?? sql`true`;
 }
 
-/** The Admin labelled it zero-day, under its display ID or any Alias (ADR-0047). */
+/** The Admin labelled it zero-day, under its display ID or any Alias. */
 export function isZeroDay(db: Database): SQL {
   return exists(
     db

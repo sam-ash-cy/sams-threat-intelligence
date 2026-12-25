@@ -21,7 +21,7 @@ import {
  * Runs one Source adapter's `sync()` through the real guarded fetch layer
  * (SSRF checks, allow-list, size limit, ETag, key header), answered by a fake
  * network, without a database. Adapter tests use it to check translation and
- * the fetch rules together (ADR-0013, ADR-0021).
+ * the fetch rules together.
  */
 
 export interface FakeNetworkRun {

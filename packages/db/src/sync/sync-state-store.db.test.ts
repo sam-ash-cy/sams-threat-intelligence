@@ -99,7 +99,7 @@ test("a failure keeps the cursor and last success, and releases the lease", asyn
     syncing: false,
   });
 
-  // A second failure keeps when the failures began; a success clears it (ADR-0051).
+  // A second failure keeps when the failures began; a success clears it.
   await acquireSyncLease(db, "osv", "c", at(30), 1_000);
   await recordSyncFailure(db, { sourceId: "osv", token: "c", error: "again", now: at(40) });
   expect((await readSourceHealth(db, at(40)))[0]?.failingSince).toEqual(at(20));

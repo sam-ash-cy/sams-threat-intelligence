@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { loadEnv } from "@sti/core";
 import { dbConfigFromEnv } from "./open-db.ts";
 
-test("uses PGlite when no DATABASE_URL is set (ADR-0020)", () => {
+test("uses PGlite when no DATABASE_URL is set", () => {
   expect(dbConfigFromEnv(loadEnv({ PGLITE_DATA_DIR: "/tmp/x" }))).toEqual({
     kind: "pglite",
     dataDir: "/tmp/x",

@@ -5,14 +5,14 @@ import { bulletins, products, sourceRecords } from "../schema.ts";
 import { readCatalogFeeds } from "./read-catalog-feeds.ts";
 
 /**
- * Builds the Bulletins of one feed Source from its stored Source Records
- * (ADR-0012). The records are the raw truth (ADR-0007), so this can be run
+ * Builds the Bulletins of one feed Source from its stored Source Records.
+ * The records are the raw truth, so this can be run
  * again at any time: Bulletins are upserted by (Source, external ID), and the
  * first time a Bulletin was seen is kept.
  *
  * Every record goes to the feed's owner in the Catalog now: the Product that
  * lists it, or none for a feed Categories own, so a moved feed takes its older
- * items along, even after a 304 (ADR-0042). A feed no longer in the Catalog
+ * items along, even after a 304. A feed no longer in the Catalog
  * stores nothing. A payload that is not a Bulletin fails, because only the
  * feed adapter writes these records.
  */

@@ -4,7 +4,7 @@ import type { Database } from "../open-db.ts";
 import { sourceRecords } from "../schema.ts";
 
 /**
- * Stores raw Source Records exactly as fetched (ADR-0007, ADR-0013). Upserted
+ * Stores raw Source Records exactly as fetched. Upserted
  * by (Source, external ID), so a repeated Sync is harmless: a record whose
  * payload hash is unchanged is not rewritten at all.
  */
@@ -59,7 +59,7 @@ export async function storeSourceRecords(
         contentHash: sql`excluded.content_hash`,
         modifiedAt: sql`excluded.modified_at`,
         fetchedAt: sql`excluded.fetched_at`,
-        // A changed record is merged again at the next rebuild (ADR-0028).
+        // A changed record is merged again at the next rebuild.
         mergePending: true,
       },
       setWhere: sql`${sourceRecords.contentHash} IS DISTINCT FROM excluded.content_hash`,

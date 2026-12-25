@@ -22,7 +22,7 @@ const ADVISORIES_PER_LOOKUP = 10_000;
 const NO_VENDOR = -1;
 
 /**
- * The Catalog's gaps (ADR-0060, ADR-0061): CVEs published since `since`
+ * The Catalog's gaps: CVEs published since `since`
  * whose CPE vendor or CVE vendor belongs to a known Vendor, but which have no
  * exact or name Match to any of that Vendor's Products, nor to a Product with
  * no Vendor (whose maker is unknown, so it may be one). Grouped by Vendor, by

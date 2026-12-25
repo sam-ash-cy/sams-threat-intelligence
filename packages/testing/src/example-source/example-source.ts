@@ -2,7 +2,7 @@ import { defaultFeedTerms, type Source, type SourceRecordDraft, type SyncCursor 
 import { z } from "zod";
 
 /**
- * A made-up Source for tests (ADR-0013, ADR-0021). It is not a real provider
+ * A made-up Source for tests. It is not a real provider
  * and nothing runs it outside tests. It is shaped like a typical aggregator
  * API: a paged "changes since" endpoint with JSON items, so it exercises the
  * whole Sync pipeline end to end against the fixtures beside it.
@@ -29,7 +29,7 @@ const pageSchema = z.object({
 
 const cursorSchema = z.object({ since: z.iso.datetime() });
 
-/** The first Sync asks for this much history (ADR-0008 uses 365 days for windowed Sources). */
+/** The first Sync asks for this much history (real windowed Sources use 365 days). */
 const FIRST_SYNC_DAYS = 365;
 
 export function exampleChangesUrl(since: string, page: number): string {
