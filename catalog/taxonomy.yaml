@@ -1,14 +1,14 @@
-# The navigation taxonomy (ADR-0040): the brief's 29 sections, and under them the
-# requested groups (docs/research/requested-categories.md, numbered as there) and the
+# The navigation taxonomy: the brief's 29 sections, and under them the
+# requested groups (numbered as the owner's request numbered them) and the
 # Additional categories. Load it with `bun run catalog:seed-taxonomy`.
 #
 # Every entry is seeded inactive: `active` is left out, so a Category shows once it
-# has content (ADR-0039). Category feeds (ADR-0042) are official sources whose terms
-# were read (ADR-0043): CISA (US government work) and the UK NCSC (Open Government
+# has content. Category feeds are official sources whose terms
+# were read: CISA (US government work) and the UK NCSC (Open Government
 # Licence v3.0). CERT/CC and Microsoft's MSRC feed are left out: their terms need
 # permission for commercial use. Level 3, the requested
 # items, is not seeded yet, except the weakness, exploitation and severity items that
-# a filter fills (ADR-0041, roadmap step 7): they are active from the first load.
+# a filter fills: they are active from the first load.
 # A concept is one entry; one asked for under two sections has two parents.
 categories:
   # ---- Sections, in the brief's order (the Intelligence Dashboard is the home page)
@@ -426,7 +426,7 @@ categories:
     kind: feed
     parents: [{ name: Security Vendors, position: 2 }]
 
-  # ---- Requested items a filter fills (level 3, ADR-0041). The CWE sets are our
+  # ---- Requested items a filter fills (level 3). The CWE sets are our
   # reading of each topic; the page shows the rule in words.
   - name: Known Exploited Vulnerabilities (KEV)
     slug: known-exploited-vulnerabilities

@@ -12,4 +12,4 @@ In scope: this repository's code, its GitHub workflows, and the deployed site on
 
 ## How the project handles security
 
-The threat model and rules are in [ADR-0022](docs/adr/0022-security.md).
+The threat model and the rules every change follows are in [docs/security.md](docs/security.md).

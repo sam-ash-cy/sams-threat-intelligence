@@ -1,4 +1,4 @@
-# Endpoint security, identity and security tooling. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Endpoint security, identity and security tooling. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "Endpoint Security"
     parents: [{ name: "Security Products & Vendors", position: 1 }]

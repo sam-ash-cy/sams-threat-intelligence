@@ -1,5 +1,5 @@
 # Web, mobile and backend frameworks and widely used libraries (Laravel is in starter.yaml).
-# ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "Web & application frameworks"
     parents: [{ name: "Software Intelligence & Applications", position: 20 }]

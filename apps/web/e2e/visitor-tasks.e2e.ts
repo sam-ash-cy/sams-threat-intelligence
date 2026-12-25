@@ -166,7 +166,7 @@ test("what to fix first: the rule is stated above the list, in words", async ({ 
   await page.goto("/fix-first");
   await settled(page);
   await expect(page.getByRole("region", { name: "How this is ranked" })).toBeVisible();
-  await expect(page.getByText(/ADR-/)).toHaveCount(0);
+  await expect(page.getByText(/\bADR\b/)).toHaveCount(0);
 });
 
 test("the Advisory list keeps its sort in the URL", async ({ page }) => {

@@ -2,7 +2,7 @@
  * Shares one computed result between identical requests for `ttlMs`, and
  * between requests that arrive while it is computing, so a costly read such
  * as a large Fix this first list runs at most once a minute per query, however
- * many clients ask (roadmap 8d). The data changes only at a Sync, which the
+ * many clients ask. The data changes only at a Sync, which the
  * API's Cache-Control already allows a minute for.
  */
 export function shareRecentResults<T>(

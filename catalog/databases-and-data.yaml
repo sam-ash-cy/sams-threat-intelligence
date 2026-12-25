@@ -1,4 +1,4 @@
-# Databases, data stores and data platforms. ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Databases, data stores and data platforms. Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: Database Software
     parents: [{ name: Software Intelligence & Applications, position: 7 }]

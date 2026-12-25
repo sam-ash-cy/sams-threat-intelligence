@@ -1,6 +1,6 @@
 # Content management systems, web applications, and WordPress plugins and themes
 # (WordPress, Drupal and Elementor are in starter.yaml).
-# ADR-0061. Load after taxonomy.yaml and vendors.yaml.
+# Load after taxonomy.yaml and vendors.yaml.
 categories:
   - name: "Web applications"
     parents: [{ name: "Software Intelligence & Applications", position: 30 }]

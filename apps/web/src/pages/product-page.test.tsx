@@ -133,7 +133,7 @@ describe("Product page", () => {
     expect(possible.textContent).toContain("CVE-2026-00043");
     expect(app.getByText("How this is ranked")).toBeTruthy();
     expect(app.requests).toContain("/api/fix-first?product=php&limit=5");
-    expect(app.queryByText(/ADR-/)).toBeNull();
+    expect(app.queryByText(/\bADR\b/)).toBeNull();
   });
 
   test("Follow is remembered in this browser, by button or by pressing f", async () => {

@@ -1,13 +1,12 @@
 # Launch checklist
 
-Every step the owner takes before the site opens to the public (ADR-0031,
-ADR-0055), each with its command or setting. Tick each box in the launch PR,
+Every step the owner takes before the site opens to the public, each with its command or setting. Tick each box in the launch PR,
 the one that switches indexing on. How backups, monitoring and the proxy
 header work is in `docs/operations.md`.
 
 `bun run launch:check` checks the parts a program can check: the settings
 below, and every Source that will run whose terms still need review
-(ADR-0043) or whose `commercial` value is not `allowed`. It names settings
+or whose `commercial` value is not `allowed`. It names settings
 and Source IDs, never their values, and exits 1 while anything is left. Run it where the site runs, with the site's own
 environment:
 
@@ -15,7 +14,7 @@ environment:
 docker compose exec site bun run launch:check
 ```
 
-## 0. Host and domain (ADR-0076)
+## 0. Host and domain
 
 The site runs on one Hetzner server behind Cloudflare. Check the prices again
 before buying.
@@ -84,7 +83,7 @@ before buying.
       `https://<domain>/health/sync` and `https://<domain>/health`, every 5
       minutes, emailing you (section 5).
 
-## 1. Source terms and permissions (ADR-0043, ADR-0014)
+## 1. Source terms and permissions
 
 The launch waits while any Source that runs is `needs-review`. For each one,
 read its terms (the `termsUrl` in its adapter), then either set `review:
@@ -98,9 +97,9 @@ until its owner agrees in writing.
       not-endorsed notice.
 - [ ] **CVE List** (`cve-list`): commercial use; keep the copyright notice.
 - [ ] **EPSS** (`epss`): confirm commercial use and redistribution with FIRST,
-      and show FIRST's credit (ADR-0044).
+      and show FIRST's credit.
 - [ ] **Wordfence** (`wordfence`): re-read the terms for display and
-      attribution (ADR-0014). It only runs when `WORDFENCE_API_KEY` is set.
+      attribution. It only runs when `WORDFENCE_API_KEY` is set.
 - [ ] **Siemens CSAF** (`csaf-siemens`): whether a public site meets the
       "inform your own organisation, affiliates or customers" purpose.
 - [ ] **CISA ICS CSAF** (`csaf-cisa-ics`): vendor text republished verbatim
@@ -113,17 +112,17 @@ until its owner agrees in writing.
       them as `feed:<host and path>`. Read each feed's terms and add its `terms`
       (with `terms-url`) in the Catalog editor or catalog YAML, or remove the
       feed.
-- [ ] **Permission requests** (roadmap 13b), for feeds left out until then:
+- [ ] **Permission requests**, for feeds left out until then:
   - CERT/CC: email permission@sei.cmu.edu for commercial use of the
     Vulnerability Notes feed.
   - Microsoft: commercial use of the MSRC RSS feed (and of the API, above).
-- [ ] **Cisco** (roadmap 10a): register an openVuln API client
+- [ ] **Cisco**: register an openVuln API client
       (https://developer.cisco.com/docs/psirt/) and read its terms. Until then
       Cisco stays out; this does not block the launch.
 - [ ] **About page**: open `/about` and check every Source's attribution and
       notices are there (it is generated from `terms`).
 
-## 2. Secrets and settings (ADR-0010, ADR-0022)
+## 2. Secrets and settings
 
 Every key and password is set only in the environment: a git-ignored file or
 the host's settings, never a committed file, a command line or a log.
@@ -141,7 +140,7 @@ the host's settings, never a committed file, a command line or a log.
   backslashes or quotes. Use at least 12 characters; a password manager's
   random password is best.
 
-- [ ] **Source keys only through the environment** (ADR-0010, ADR-0022):
+- [ ] **Source keys only through the environment**:
       `NVD_API_KEY`, `GITHUB_TOKEN`, `WORDFENCE_API_KEY` in `.env.site` or the
       host's settings. Never in `compose.yaml`, the Catalog or a commit.
 - [ ] **Rotate the GitHub token** used while building and checking the Sync.
@@ -185,7 +184,7 @@ the host's settings, never a committed file, a command line or a log.
   psql "<owner's connection URL>" -c 'ALTER DATABASE sti SET jit = off;'
   ```
 
-## 4. Backups (ADR-0055)
+## 4. Backups
 
 - [ ] **Daily backup with an off-host copy**, kept 30 days. On the host, from
       cron or a systemd timer, for example:
@@ -211,7 +210,7 @@ the host's settings, never a committed file, a command line or a log.
   Test at least one dump fetched back from the off-host copy, not only one
   just made.
 
-## 5. Monitoring (ADR-0055)
+## 5. Monitoring
 
 - [ ] **Uptime monitor on `https://<site>/health/sync`**, alerting the Admin on
       a non-200 answer (503 means a Source has failed for over a day, or the
@@ -224,10 +223,10 @@ the host's settings, never a committed file, a command line or a log.
 
 ## 6. Security and accessibility
 
-- [ ] **Full security sweep and code-quality audit** (roadmap 21a), once
+- [ ] **Full security sweep and code-quality audit**, once
       every pre-launch PR has merged. One session reviews the whole codebase,
       not a diff, and its fixes land in PRs before the launch:
-  - **Code security** against ADR-0022: every untrusted input checked with
+  - **Code security** against `docs/security.md`: every untrusted input checked with
     zod; SQL only through Drizzle; secrets only through `loadEnv` and
     `Secret` and never logged; outbound fetches only to public HTTPS
     addresses (`checkPublicHttpsUrl`); Admin sign-in, CSRF, session expiry,
@@ -268,7 +267,7 @@ the host's settings, never a committed file, a command line or a log.
   - [ ] The Cloudflare checks above: Access on all four Admin paths, URL
         normalization on, the Tunnel's Host header left empty.
 
-- [ ] **Security testing** (ADR-0022): run a baseline scan against the
+- [ ] **Security testing**: run a baseline scan against the
       deployed site before indexing is on, and fix what it finds:
 
   ```sh
@@ -279,19 +278,18 @@ the host's settings, never a committed file, a command line or a log.
   Also try the Admin login lockout (five wrong passwords lock that client for
   15 minutes) and the API rate limit through the real proxy.
 
-- [ ] **Full UI and site review** (roadmap I4): every page at phone, tablet and
-      desktop widths, keyboard and screen reader (ADR-0016, ADR-0058). The
-      site has one light theme (ADR-0074). Its fixes land before the launch.
+- [ ] **Full UI and site review**: every page at phone, tablet and
+      desktop widths, keyboard and screen reader. The
+      site has one light theme. Its fixes land before the launch.
 
-## 7. Privacy and legal (ADR-0077)
+## 7. Privacy and legal
 
 UK GDPR, the Data Protection Act 2018 and PECR apply. What the site keeps is
 in `docs/privacy-record.md`. This section is the owner's to-do list, not legal
 advice.
 
 - [ ] **Privacy notice at `/privacy`** and **terms of use at `/terms`**, both
-      linked from the footer, written from ADR-0077 and
-      `docs/privacy-record.md`. Read both pages on the deployed site.
+      linked from the footer, written from `docs/privacy-record.md`. Read both pages on the deployed site.
 - [ ] **Contact address**: turn on Cloudflare Email Routing for the domain
       and forward `privacy@<domain>` to your own inbox. Email Routing only
       receives, so to reply as `privacy@<domain>` set up a "send mail as"
@@ -313,7 +311,7 @@ advice.
 - [ ] **No non-essential cookies**: in the browser's developer tools on the
       deployed site, check that the only cookies are Cloudflare's security
       cookie and, on the Admin, the session and Access cookies. Anything else
-      needs a consent banner first (ADR-0077).
+      needs a consent banner first.
 - [ ] **Breach plan**: know how to report to the ICO (ico.org.uk/for-organisations/report-a-breach)
       within 72 hours of finding a breach that risks visitors' rights.
 - [ ] **Accessibility statement** (optional, good practice): a line on
@@ -324,7 +322,7 @@ advice.
 
 - [ ] `docker compose exec site bun run launch:check` prints only problems you
       have accepted, with the indexing switch still off.
-- [ ] Switch indexing on: `SITE_INDEXING=on` next to `SITE_URL` (ADR-0050),
+- [ ] Switch indexing on: `SITE_INDEXING=on` next to `SITE_URL`,
       then `docker compose up -d --build --wait` on the server.
 - [ ] `docker compose exec site bun run launch:check` prints "Ready to launch."
 - [ ] `https://<site>/robots.txt` allows crawling and names the sitemap; a page's
@@ -338,6 +336,6 @@ Not built for the launch, each its own piece of work:
 
 - **The alert on a failing Source** is the uptime monitor on `/health/sync`
   (section 5); the site sends no email itself.
-- **Cisco's openVuln adapter**, once its API client is registered (roadmap 10a).
+- **Cisco's openVuln adapter**, once its API client is registered.
 - **Feeds left out by their terms** (CERT/CC, MSRC RSS), once permission is
   given.
