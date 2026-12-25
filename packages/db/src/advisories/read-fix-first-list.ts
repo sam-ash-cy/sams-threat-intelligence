@@ -14,7 +14,19 @@ import {
   matchKey,
   osvFixedVersions,
 } from "@sti/core";
-import { and, desc, eq, inArray, not, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  not,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
@@ -37,7 +49,8 @@ const SURE: MatchTier[] = ["exact", "name"];
  *
  * An advisory-filter Category ranks the Advisories its filter passes that are
  * Matched to some Product in the Catalog: one Matched to nothing
- * has nothing to fix here. Product or Vendor still narrow it.
+ * has nothing to fix here. Product or Vendor still narrow it, and so do the
+ * severity, exploited and published filters.
  */
 export async function readFixFirstList(
   db: Database,
@@ -49,7 +62,19 @@ export async function readFixFirstList(
     vendor: query.vendor,
     category: filter === null ? query.category : undefined,
   };
-  const inFilter = filter === null ? undefined : advisoryFilterCondition(db, filter);
+  const inFilter = and(
+    filter === null ? undefined : advisoryFilterCondition(db, filter),
+    query.severity === undefined ? undefined : inArray(advisories.severity, query.severity),
+    query.exploited === undefined
+      ? undefined
+      : query.exploited
+        ? isNotNull(advisories.exploitedAt)
+        : isNull(advisories.exploitedAt),
+    query.publishedFrom === undefined
+      ? undefined
+      : gte(advisories.publishedAt, query.publishedFrom),
+    query.publishedTo === undefined ? undefined : lte(advisories.publishedAt, query.publishedTo),
+  );
   const sure = matchedToCatalog(db, { ...scope, tiers: SURE });
   const [sureList, possibleList] = await Promise.all([
     rankAdvisories(db, and(inFilter, sure) as SQL, query.limit, query.offset ?? 0, SURE),

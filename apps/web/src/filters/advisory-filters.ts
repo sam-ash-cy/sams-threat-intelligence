@@ -183,3 +183,26 @@ export function advisoryListParams(
   if (filters.possible) params.set("possible", "true");
   return params;
 }
+
+/** The filters a Fix this first list takes. */
+export const FIX_FIRST_FILTER_KEYS = ["severity", "exploited", "published"] as const;
+
+/**
+ * The `/api/fix-first` query: the list's `scope` (Product, Vendor, Category,
+ * Follows or the whole Catalog) narrowed by severity, exploited and published.
+ * The API takes no other filter, so the rest are left out.
+ */
+export function fixFirstParams(
+  scope: URLSearchParams,
+  filters: AdvisoryFilters,
+  now = Date.now(),
+): URLSearchParams {
+  const params = new URLSearchParams(scope);
+  const severities = selectedSeverities(filters);
+  if (severities.length > 0) params.set("severity", severities.join(","));
+  if (filters.exploited) params.set("exploited", "true");
+  if (filters.published) {
+    params.set("publishedFrom", publishedSince(filters.published, now).toISOString());
+  }
+  return params;
+}

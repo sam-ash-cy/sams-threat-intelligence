@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { advisoryListQuerySchema } from "@sti/core";
+import { advisoryListQuerySchema, fixFirstQuerySchema } from "@sti/core";
 import {
   advisoryFiltersSchema,
   advisoryListParams,
   clearFilters,
   describeActiveFilters,
+  fixFirstParams,
   selectedSources,
   toggleInList,
 } from "./advisory-filters.ts";
@@ -103,5 +104,26 @@ describe("several values per filter", () => {
     const nine = Array.from({ length: 9 }, (_, i) => `s${i}`).join(",");
     expect(advisoryFiltersSchema.parse({ source: nine }).source).toBeUndefined();
     expect(advisoryFiltersSchema.parse({ source: "nvd,<b>" }).source).toBeUndefined();
+  });
+});
+
+describe("fixFirstParams", () => {
+  test("adds only the filters Fix this first takes to the list's scope", () => {
+    const filters = advisoryFiltersSchema.parse({
+      severity: "critical",
+      exploited: true,
+      published: "7d",
+      source: "nvd",
+      possible: true,
+      sort: "score",
+    });
+    const params = fixFirstParams(new URLSearchParams({ category: "cms" }), filters, now);
+    expect(params.toString()).toBe(
+      "category=cms&severity=critical&exploited=true&publishedFrom=2026-12-12T12%3A00%3A00.000Z",
+    );
+    expect(fixFirstQuerySchema.safeParse(Object.fromEntries(params)).success).toBe(true);
+    expect(fixFirstParams(new URLSearchParams({ catalog: "true" }), {}).toString()).toBe(
+      "catalog=true",
+    );
   });
 });

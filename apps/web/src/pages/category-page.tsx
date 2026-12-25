@@ -9,8 +9,7 @@ import { Button } from "../ui/button.tsx";
 import { Card, cardClass } from "../ui/card.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
-import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
-import { FixFirstList } from "../ui/fix-first-list.tsx";
+import { FilteredAdvisoryList, FilteredFixFirstList } from "../ui/filtered-advisory-list.tsx";
 import { HeroArt, PlusIcon } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
@@ -275,8 +274,10 @@ function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
         current={tab}
       />
       {tab === "fix-first" ? (
-        <FixFirstList
-          params={new URLSearchParams({ category: slug })}
+        <FilteredFixFirstList
+          filters={filters}
+          onChange={(next) => navigate({ search: { ...next, tab } })}
+          scope={new URLSearchParams({ category: slug })}
           empty={`No Advisories in ${name} affect a Product in the Catalog yet.`}
         />
       ) : (
@@ -347,7 +348,12 @@ function ProductsOfCategory({
         />
       )}
       {tab === "fix-first" && (
-        <FixFirstList params={scopeParams()} empty={`No Advisories for ${name} yet.`} />
+        <FilteredFixFirstList
+          filters={filters}
+          onChange={(next) => navigate({ search: { ...next, tab } })}
+          scope={scopeParams()}
+          empty={`No Advisories for ${name} yet.`}
+        />
       )}
       {tab === "bulletins" && (
         <BulletinList params={scopeParams()} empty={`No Bulletins for ${name} yet.`} />

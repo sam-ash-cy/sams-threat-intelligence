@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { FIX_FIRST_METHOD, FIX_FIRST_TIER_LABELS } from "../ranking/rank-fix-first.ts";
-import { advisorySummarySchema } from "./advisory-api.ts";
+import { advisoryListQuerySchema, advisorySummarySchema } from "./advisory-api.ts";
 import { commaList, pageOffsetSchema, slugSchema } from "./api-fields.ts";
 
 /** The most rows either list returns. */
@@ -9,7 +9,8 @@ export const FIX_FIRST_MAX_LIMIT = 100;
 /**
  * `GET /api/fix-first`: the Advisories to fix first in one Category, some
  * Products, some Vendors (the Following list) or the whole Catalog, ranked in
- * tiers with their reasons.
+ * tiers with their reasons, optionally narrowed by severity, exploited and
+ * published date.
  */
 export const fixFirstQuerySchema = z
   .object({
@@ -20,6 +21,11 @@ export const fixFirstQuerySchema = z
     vendor: commaList(slugSchema, 200).optional(),
     /** The whole Catalog, for the Latest page. */
     catalog: z.literal("true").optional(),
+    // Filters narrow the ranked set; the order inside it stays the same.
+    severity: advisoryListQuerySchema.shape.severity,
+    exploited: advisoryListQuerySchema.shape.exploited,
+    publishedFrom: advisoryListQuerySchema.shape.publishedFrom,
+    publishedTo: advisoryListQuerySchema.shape.publishedTo,
     /** How many of each list: 20 unless asked, never more than 100. */
     limit: z.coerce.number().int().min(1).max(FIX_FIRST_MAX_LIMIT).default(20),
     /** Ranked rows to skip in `items`, for a page by number. */

@@ -92,6 +92,7 @@ export function FilterPanel({
   counts,
   showCategory = true,
   showExploited = true,
+  ranked = false,
   extra,
   onReset,
 }: {
@@ -102,6 +103,8 @@ export function FilterPanel({
   showCategory?: boolean;
   /** False where every Advisory listed is exploited, such as the Exploited page. */
   showExploited?: boolean;
+  /** A Fix this first list: it shows possible matches apart already and cannot filter by Source. */
+  ranked?: boolean;
   extra?: ReactNode;
   onReset?: () => void;
 }) {
@@ -174,12 +177,14 @@ export function FilterPanel({
             Exploited only
           </Switch>
         )}
-        <Switch
-          checked={filters.possible === true}
-          onCheckedChange={(on) => set({ possible: on || undefined })}
-        >
-          Include possible matches
-        </Switch>
+        {!ranked && (
+          <Switch
+            checked={filters.possible === true}
+            onCheckedChange={(on) => set({ possible: on || undefined })}
+          >
+            Include possible matches
+          </Switch>
+        )}
       </div>
 
       {showCategory &&
@@ -206,7 +211,7 @@ export function FilterPanel({
           </label>
         ))}
 
-      {sources.isError && !sources.data ? (
+      {ranked ? null : sources.isError && !sources.data ? (
         <ErrorState what="Sources" error={sources.error} onRetry={() => void sources.refetch()} />
       ) : (
         <fieldset>
