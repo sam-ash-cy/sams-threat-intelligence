@@ -18,6 +18,7 @@ import { HeroArt } from "../ui/icons.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { SearchInput } from "../ui/search-input.tsx";
+import { LongOptionList } from "../ui/show-more.tsx";
 
 const route = getRouteApi("/news");
 
@@ -135,25 +136,36 @@ export function NewsPage() {
           {publishers.length > 0 && (
             <fieldset className="space-y-1">
               <legend className="mb-1 font-semibold">Posted by</legend>
-              {PUBLISHER_KINDS.filter((k) => publishers.includes(k) || picked.includes(k)).map(
-                (kind) => (
-                  <Checkbox
-                    key={kind}
-                    checked={picked.includes(kind)}
-                    onChange={() =>
-                      navigate({
-                        // From the URL as it is now, so two quick clicks both count.
-                        search: (s) => ({
-                          ...s,
-                          publisher: toggleInList(s.publisher?.split(",") ?? [], kind),
-                        }),
-                      })
-                    }
-                  >
-                    {PUBLISHER_LABELS[kind]}
-                  </Checkbox>
-                ),
-              )}
+              <LongOptionList
+                options={PUBLISHER_KINDS.filter(
+                  (k) => publishers.includes(k) || picked.includes(k),
+                )}
+                nameOf={(kind) => PUBLISHER_LABELS[kind]}
+                isSelected={(kind) => picked.includes(kind)}
+                noun="publishers"
+              >
+                {(shown) => (
+                  <div className="space-y-1">
+                    {shown.map((kind) => (
+                      <Checkbox
+                        key={kind}
+                        checked={picked.includes(kind)}
+                        onChange={() =>
+                          navigate({
+                            // From the URL as it is now, so two quick clicks both count.
+                            search: (s) => ({
+                              ...s,
+                              publisher: toggleInList(s.publisher?.split(",") ?? [], kind),
+                            }),
+                          })
+                        }
+                      >
+                        {PUBLISHER_LABELS[kind]}
+                      </Checkbox>
+                    ))}
+                  </div>
+                )}
+              </LongOptionList>
             </fieldset>
           )}
           {anyFilter && (

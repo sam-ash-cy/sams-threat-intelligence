@@ -1,7 +1,12 @@
 import type { CategoryPageResponse } from "@sti/core";
 import { getRouteApi, Link, Navigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useAdvisoryList, useCategory } from "../api/api-queries.ts";
+import {
+  MAX_PRODUCTS_PER_REQUEST,
+  useAdvisoryList,
+  useCategory,
+  useProductList,
+} from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { followAll, unfollow, useFollowed } from "../following/following-store.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
@@ -16,6 +21,7 @@ import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { LongOptionList } from "../ui/show-more.tsx";
 import { showToast } from "../ui/toast.tsx";
 import {
   CATEGORY_KIND_LABELS,
@@ -307,29 +313,52 @@ function ProductsOfCategory({
   const navigate = route.useNavigate();
   const scoped = { ...filters, category: slug };
   // A pressed chip narrows every tab to that Product.
+  // Each Product's Advisories, so a long row of buttons keeps the busiest ones shown.
+  const advisoryCounts = new Map(
+    (
+      useProductList(products.slice(0, MAX_PRODUCTS_PER_REQUEST).map((p) => p.slug)).data?.items ??
+      []
+    ).map(
+      (p) => [p.slug, Object.values(p.advisories.bySeverity).reduce((a, n) => a + n, 0)] as const,
+    ),
+  );
   const scopeParams = () =>
     new URLSearchParams(filters.product ? { product: filters.product } : { category: slug });
   return (
     <>
       {products.length === 0 && <EmptyState>No Products in this Category yet.</EmptyState>}
-      <ul aria-label="Products" className="flex flex-wrap gap-2">
-        {products.map((p) => {
-          const selected = filters.product === p.slug;
-          return (
-            <li key={p.slug}>
-              <Button
-                size="small"
-                pressed={selected}
-                onClick={() =>
-                  navigate({ search: { tab, ...filters, product: selected ? undefined : p.slug } })
-                }
-              >
-                {p.name}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
+      {products.length > 0 && (
+        <LongOptionList
+          options={products}
+          nameOf={(p) => p.name}
+          countOf={(p) => advisoryCounts.get(p.slug)}
+          isSelected={(p) => p.slug === filters.product}
+          noun="products"
+        >
+          {(shown) => (
+            <ul aria-label="Products" className="flex flex-wrap gap-2">
+              {shown.map((p) => {
+                const selected = filters.product === p.slug;
+                return (
+                  <li key={p.slug}>
+                    <Button
+                      size="small"
+                      pressed={selected}
+                      onClick={() =>
+                        navigate({
+                          search: { tab, ...filters, product: selected ? undefined : p.slug },
+                        })
+                      }
+                    >
+                      {p.name}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </LongOptionList>
+      )}
       <PageTabs
         tabs={[
           { id: "advisories", label: "Advisories" },
