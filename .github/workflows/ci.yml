@@ -1,4 +1,4 @@
-# Lint, typecheck and tests (ADR-0019, ADR-0021). The "required" job is the one
+# Lint, typecheck and tests. The "required" job is the one
 # to mark as required in branch protection: it passes only if all others pass.
 name: CI
 
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Bun refuses test.only when CI is set (ADR-0021).
+  # Bun refuses test.only when CI is set.
   CI: "true"
 
 jobs:

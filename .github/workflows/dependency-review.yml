@@ -1,4 +1,4 @@
-# Checks dependencies added or changed by a pull request (ADR-0022).
+# Checks dependencies added or changed by a pull request.
 # GitHub's dependency review needs a public repository (or GitHub Code Security),
 # so while the repository is private, `bun audit` does the job on its own.
 name: Dependency review

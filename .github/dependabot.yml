@@ -1,4 +1,4 @@
-# Weekly, grouped dependency updates (ADR-0022).
+# Weekly, grouped dependency updates.
 version: 2
 updates:
   - package-ecosystem: bun

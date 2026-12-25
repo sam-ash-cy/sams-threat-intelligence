@@ -1,5 +1,5 @@
 /**
- * Merges lcov files from test shards and enforces coverage thresholds (ADR-0021).
+ * Merges lcov files from test shards and enforces coverage thresholds.
  *
  *   bun scripts/merge-coverage.ts [--out merged.lcov] <lcov.info>...
  *

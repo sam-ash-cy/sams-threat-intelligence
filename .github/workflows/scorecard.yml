@@ -1,4 +1,4 @@
-# OpenSSF Scorecard: supply-chain security checks (ADR-0022). Scorecard results
+# OpenSSF Scorecard: supply-chain security checks. Scorecard results
 # can only be published for public repositories, so this is skipped until then.
 # Visibility is read from the API, because scheduled runs have no
 # `github.event.repository` in their payload.
