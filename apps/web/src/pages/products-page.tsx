@@ -32,7 +32,7 @@ export function shownProducts(items: readonly Product[], q: string, view: Direct
       (view.letter === undefined || letterOf(p.name) === view.letter) &&
       (!view.exploited || p.advisories.exploited > 0),
   );
-  if (view.sort === "advisories")
+  if (view.order === "advisories")
     kept.sort((a, b) => totalOf(b.advisories.bySeverity) - totalOf(a.advisories.bySeverity));
   return kept;
 }
@@ -90,7 +90,7 @@ export function ProductsPage() {
               />
               <ProductTable
                 // A new filter starts again at the first rows.
-                key={`${q} ${view.letter} ${view.exploited} ${view.sort}`}
+                key={`${q} ${view.letter} ${view.exploited} ${view.order}`}
                 items={shownProducts(items, q, view)}
                 total={items.length}
                 q={q}

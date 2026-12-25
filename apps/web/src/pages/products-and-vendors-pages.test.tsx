@@ -112,7 +112,7 @@ describe("/products", () => {
       shownProducts(items, "", view).map((p) => p.name);
     expect(names({ exploited: true })).toEqual(["WordPress"]);
     expect(names({ letter: "#" })).toEqual(["7-Zip"]);
-    expect(names({ sort: "advisories" })).toEqual(["WordPress", "Drupal", "7-Zip", "PHP"]);
+    expect(names({ order: "advisories" })).toEqual(["WordPress", "Drupal", "7-Zip", "PHP"]);
   });
 
   test("a filter that finds nothing offers a search of everything", async () => {

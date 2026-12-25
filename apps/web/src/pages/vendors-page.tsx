@@ -32,7 +32,7 @@ export function shownVendors(items: readonly Vendor[], q: string, view: Director
       (view.letter === undefined || letterOf(v.name) === view.letter) &&
       (!view.exploited || v.advisories.exploited > 0),
   );
-  if (view.sort === "advisories")
+  if (view.order === "advisories")
     kept.sort((a, b) => totalOf(b.advisories.bySeverity) - totalOf(a.advisories.bySeverity));
   return kept;
 }
@@ -89,7 +89,7 @@ export function VendorsPage() {
                 onChange={(next) => navigate({ search: { q: q || undefined, ...next } })}
               />
               <VendorTiles
-                key={`${q} ${view.letter} ${view.exploited} ${view.sort}`}
+                key={`${q} ${view.letter} ${view.exploited} ${view.order}`}
                 items={shownVendors(items, q, view)}
                 total={items.length}
                 q={q}

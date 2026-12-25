@@ -7,7 +7,7 @@ import { Switch } from "./switch.tsx";
 export interface DirectoryView {
   letter?: string | undefined;
   exploited?: boolean | undefined;
-  sort?: "advisories" | undefined;
+  order?: "advisories" | undefined;
 }
 
 const letterClass = (current: boolean) =>
@@ -38,9 +38,9 @@ export function DirectoryPanel({
       <label className="block space-y-1">
         <span className="font-semibold">Sort by</span>
         <Select
-          value={view.sort ?? "name"}
+          value={view.order ?? "name"}
           onChange={(e) =>
-            onChange({ ...view, sort: e.target.value === "advisories" ? "advisories" : undefined })
+            onChange({ ...view, order: e.target.value === "advisories" ? "advisories" : undefined })
           }
         >
           <option value="name">Name</option>

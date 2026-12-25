@@ -54,7 +54,7 @@ const directorySearch = z.object({
     .optional()
     .catch(undefined),
   exploited: z.boolean().optional().catch(undefined),
-  sort: z.literal("advisories").optional().catch(undefined),
+  order: z.literal("advisories").optional().catch(undefined),
 });
 
 const tab = <T extends [string, ...string[]]>(values: T) =>
