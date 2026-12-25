@@ -68,44 +68,9 @@ export async function searchEverything(
         ),
     ),
   );
-  const [idHit, advisoryRows, productRows, vendorRows, categoryRows, bulletinList, profileRows] =
-    await Promise.all([
-      text === "" ? none : findAdvisoryByAlias(db, text, filter),
-      text === "" && filter === null ? none : searchAdvisories(db, text, filter),
-      text === ""
-        ? none
-        : db
-            .select({ slug: products.slug, name: products.name })
-            .from(products)
-            .where(productWhere)
-            .orderBy(...byName(products.name, text))
-            .limit(LIMIT),
-      text === ""
-        ? none
-        : db
-            .select({ slug: vendors.slug, name: vendors.name })
-            .from(vendors)
-            .where(vendorWhere)
-            .orderBy(...byName(vendors.name, text))
-            .limit(LIMIT),
-      searchCategories(db, text, filter?.cwe ?? []),
-      text === "" ? null : readBulletinList(db, { q: text, limit: LIMIT }, feedOf),
-      text === ""
-        ? none
-        : db
-            .select({
-              kind: threatProfiles.kind,
-              sourceId: threatProfiles.sourceId,
-              externalId: threatProfiles.externalId,
-              name: threatProfiles.name,
-            })
-            .from(threatProfiles)
-            .where(profileWhere)
-            .orderBy(...byName(threatProfiles.name, text), asc(threatProfiles.id))
-            .limit(LIMIT),
-    ]);
-
-  const [counts, [advisoryCount]] = await Promise.all([
+  // The counts run alongside the rows, not after them: counting the word matches of a
+  // common phrase takes as long as finding them.
+  const countsRead = Promise.all([
     text === ""
       ? { products: 0, vendors: 0, bulletins: 0, threatProfiles: 0 }
       : countMatches(db, { productWhere, vendorWhere, profileWhere, text }),
@@ -117,6 +82,46 @@ export async function searchEverything(
           .from(advisories)
           .where(and(...advisorySearchConditions(db, text, filter))),
   ]);
+  const rowsRead = Promise.all([
+    text === "" ? none : findAdvisoryByAlias(db, text, filter),
+    text === "" && filter === null ? none : searchAdvisories(db, text, filter),
+    text === ""
+      ? none
+      : db
+          .select({ slug: products.slug, name: products.name })
+          .from(products)
+          .where(productWhere)
+          .orderBy(...byName(products.name, text))
+          .limit(LIMIT),
+    text === ""
+      ? none
+      : db
+          .select({ slug: vendors.slug, name: vendors.name })
+          .from(vendors)
+          .where(vendorWhere)
+          .orderBy(...byName(vendors.name, text))
+          .limit(LIMIT),
+    searchCategories(db, text, filter?.cwe ?? []),
+    text === "" ? null : readBulletinList(db, { q: text, limit: LIMIT }, feedOf),
+    text === ""
+      ? none
+      : db
+          .select({
+            kind: threatProfiles.kind,
+            sourceId: threatProfiles.sourceId,
+            externalId: threatProfiles.externalId,
+            name: threatProfiles.name,
+          })
+          .from(threatProfiles)
+          .where(profileWhere)
+          .orderBy(...byName(threatProfiles.name, text), asc(threatProfiles.id))
+          .limit(LIMIT),
+  ]);
+
+  const [
+    [idHit, advisoryRows, productRows, vendorRows, categoryRows, bulletinList, profileRows],
+    [counts, [advisoryCount]],
+  ] = await Promise.all([rowsRead, countsRead]);
   const found = [...idHit, ...advisoryRows.filter((a) => a.id !== idHit[0]?.id)];
   // Only a CWE ID: its weakness Category opens at once.
   const onlyOneCwe = text === "" && filter?.cwe?.length === 1 && Object.keys(filter).length === 1;
