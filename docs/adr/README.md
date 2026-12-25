@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023), the OSV part of 0024 and the Wordfence filter of 0027 (by 0037); the build order in 0015, 0017 and 0018 (by 0031); 0004's flat Categories (by 0039); the MSRC part of 0046 (by 0062); 0023's one-at-a-time Syncs (by 0064); 0051's single Admin page (by 0069); 0036's seed-once start-up (by 0073); parts of 0059's page order and 0016's font (by 0068 and 0070); 0016's look, dark theme and severity shapes and 0068's home order and header (by 0074). Number 0066 was never used. Rejected by the owner: 0049's navy look and sidebar (its page order stands) and 0054 (accounts stay after launch). The order of the work is in [`../roadmap.md`](../roadmap.md).
+One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023), the OSV part of 0024 and the Wordfence filter of 0027 (by 0037); the build order in 0015, 0017 and 0018 (by 0031); 0004's flat Categories (by 0039); the MSRC part of 0046 (by 0062); 0023's one-at-a-time Syncs (by 0064); 0051's single Admin page (by 0069); 0069's six Admin pages (by 0075); 0036's seed-once start-up (by 0073); parts of 0059's page order and 0016's font (by 0068 and 0070); 0016's look, dark theme and severity shapes and 0068's home order and header (by 0074). Number 0066 was never used. Rejected by the owner: 0049's navy look and sidebar (its page order stands) and 0054 (accounts stay after launch). The order of the work is in [`../roadmap.md`](../roadmap.md).
 
 ## Foundations and testing phase (just the Admin, a handful of Products)
 
@@ -105,3 +105,4 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 ## The redesign
 
 - [0074](0074-redesign-navy-hero-one-accent-severity-squares.md) Navy header and page hero over a light body, one accent, severity squares, a left filter panel and tables (supersedes part of 0016 and 0068)
+- [0075](0075-admin-tabs-resolve-and-dismiss.md) Nine Admin tabs, and resolve or dismiss for merge conflicts and skips (changes part of 0069)

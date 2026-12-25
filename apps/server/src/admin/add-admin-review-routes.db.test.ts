@@ -45,7 +45,7 @@ const syncs = {
 
 beforeEach(async () => {
   await db.execute(
-    sql`TRUNCATE admin_sessions, admin_audit, match_decisions, sources, advisories, products, categories, rate_limits RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE admin_sessions, admin_audit, match_decisions, merge_conflicts, sources, advisories, products, categories, rate_limits RESTART IDENTITY CASCADE`,
   );
   time = NOW.getTime();
   started.length = 0;
@@ -106,6 +106,10 @@ test("every review route is Admin-only, and writes need the CSRF token", async (
     "/review/decisions/undo",
     "/review/zero-days",
     "/review/zero-days/remove",
+    "/review/merge-conflicts/resolve",
+    "/review/merge-conflicts/dismiss",
+    "/review/source-skips/resolve",
+    "/review/source-skips/dismiss",
   ]) {
     expect((await site.request(`/api/admin${path}`, { method: "POST" })).status).toBe(401);
   }
@@ -380,6 +384,7 @@ test("merge conflicts and skipped records are listed for the Admin", async () =>
   expect(await (await admin("/review/merge-conflicts")).json()).toEqual({
     items: [
       {
+        key: "CVE-2026-1 CVE-2026-2",
         cveIds: ["CVE-2026-1", "CVE-2026-2"],
         sharedAliases: ["GHSA-aaaa-bbbb-cccc"],
         recordCount: 3,
@@ -401,6 +406,70 @@ test("merge conflicts and skipped records are listed for the Admin", async () =>
       },
     ],
   });
+});
+
+test("the Admin resolves or dismisses merge conflicts and skips, each with an audit row", async () => {
+  await registerSource(db, { id: "cve-list", route: "aggregator" });
+  const skip = { kind: "gap", key: "2026-12-18", reason: "not-published" } as const;
+  await recordSourceSkips(db, "cve-list", [skip, { ...skip, key: "2026-12-17" }], NOW);
+  const conflict = (key: string) => ({
+    key,
+    cveIds: key.split(" "),
+    sharedAliases: [],
+    sourceRecordIds: [],
+    heldBackSourceRecordIds: [],
+  });
+  await db
+    .insert(schema.mergeConflicts)
+    .values([conflict("CVE-2026-1 CVE-2026-2"), conflict("CVE-2026-3 CVE-2026-4")]);
+  const admin = await signIn();
+  const list = async (path: string) =>
+    ((await (await admin(path)).json()) as { items: { key: string }[] }).items.map((i) => i.key);
+
+  expect(
+    (await admin("/review/merge-conflicts/resolve", { key: "CVE-2026-1 CVE-2026-2" })).status,
+  ).toBe(204);
+  expect(
+    (await admin("/review/merge-conflicts/dismiss", { key: "CVE-2026-3 CVE-2026-4" })).status,
+  ).toBe(204);
+  expect(
+    (await admin("/review/merge-conflicts/dismiss", { key: "CVE-2026-3 CVE-2026-4" })).status,
+  ).toBe(404);
+  expect((await admin("/review/merge-conflicts/resolve", { key: "" })).status).toBe(400);
+  expect(await list("/review/merge-conflicts")).toEqual([]);
+
+  const target = { sourceId: "cve-list", kind: "gap" };
+  expect(
+    (await admin("/review/source-skips/resolve", { ...target, key: "2026-12-18" })).status,
+  ).toBe(204);
+  expect(
+    (await admin("/review/source-skips/dismiss", { ...target, key: "2026-12-17" })).status,
+  ).toBe(204);
+  expect(
+    (await admin("/review/source-skips/resolve", { ...target, key: "2026-12-18" })).status,
+  ).toBe(404);
+  expect(
+    (await admin("/review/source-skips/dismiss", { ...target, kind: "nope", key: "x" })).status,
+  ).toBe(400);
+  expect(await list("/review/source-skips")).toEqual([]);
+
+  // Skipped again for the same reason it stays hidden; for another reason it shows again.
+  await recordSourceSkips(db, "cve-list", [{ ...skip, key: "2026-12-17" }], NOW);
+  expect(await list("/review/source-skips")).toEqual([]);
+  await recordSourceSkips(
+    db,
+    "cve-list",
+    [{ ...skip, key: "2026-12-17", reason: "fetch-failed" }],
+    NOW,
+  );
+  expect(await list("/review/source-skips")).toEqual(["2026-12-17"]);
+
+  expect(await auditRows(admin)).toMatchObject([
+    { action: "source-skip.dismiss", target: "cve-list gap 2026-12-17" },
+    { action: "source-skip.resolve", target: "cve-list gap 2026-12-18" },
+    { action: "merge-conflict.dismiss", target: "CVE-2026-3 CVE-2026-4" },
+    { action: "merge-conflict.resolve", target: "CVE-2026-1 CVE-2026-2" },
+  ]);
 });
 
 test("the Admin deletes a Product, and a Category only once it is empty", async () => {
