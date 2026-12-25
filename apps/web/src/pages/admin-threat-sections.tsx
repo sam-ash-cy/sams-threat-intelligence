@@ -28,7 +28,7 @@ const LINKS_KEY = ADMIN_KEYS.threatLinks;
 const AUDIT_KEY = ADMIN_KEYS.audit;
 
 /**
- * The Admin's threat profile work (ADR-0052): the review queue of Advisories
+ * The Admin's threat profile work: the review queue of Advisories
  * and Bulletins that mention a profile's ATT&CK ID, and the Admin's own
  * `assessed` relations, each with a reason. Every write sends the CSRF token.
  */

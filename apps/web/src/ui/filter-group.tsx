@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** One named set of filter controls: a fieldset with its legend (ADR-0057). */
+/** One named set of filter controls: a fieldset with its legend. */
 export function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset>

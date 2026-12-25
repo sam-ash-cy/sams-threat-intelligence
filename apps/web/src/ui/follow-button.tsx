@@ -3,7 +3,7 @@ import { type FollowKind, follow, unfollow, useFollowed } from "../following/fol
 import { Button } from "./button.tsx";
 import { isTyping } from "./move-through-rows.ts";
 
-/** Follow or unfollow a Product or Vendor in this browser; `f` does the same (ADR-0015, ADR-0016, ADR-0060). */
+/** Follow or unfollow a Product or Vendor in this browser; `f` does the same. */
 export function FollowButton({
   slug,
   name,
@@ -46,7 +46,7 @@ export function FollowButton({
         {following ? "Following" : "Follow"}
       </Button>
       {problem && (
-        <span role="status" className="text-text-secondary text-xs">
+        <span role="status" className="text-text-secondary text-dense">
           {problem}
         </span>
       )}

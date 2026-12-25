@@ -25,7 +25,7 @@ import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
 const route = getRouteApi("/following");
 
-/** The top of the Following list's ranking: a short list above the feed (ADR-0047). */
+/** The top of the Following list's ranking: a short list above the feed. */
 const fixFirstParams = (products: readonly string[], vendors: readonly string[]) => {
   const params = scopeParams({ products, vendors });
   params.set("limit", "10");
@@ -33,8 +33,8 @@ const fixFirstParams = (products: readonly string[], vendors: readonly string[])
 };
 
 /**
- * `/following`: the lists to manage (ADR-0015), then Fix this first (ADR-0047) and the
- * Latest view for followed Products and every Product of a followed Vendor (ADR-0059, ADR-0060).
+ * `/following`: the lists to manage, then Fix this first and the
+ * Latest view for followed Products and every Product of a followed Vendor.
  */
 export function FollowingPage() {
   usePageTitle(FIXED_PAGE_TITLES["/following"]);
@@ -163,7 +163,7 @@ export function FollowingPage() {
               empty="Nothing you follow has an Advisory yet."
             />
           </PageSection>
-          {/* A followed Vendor means every Product it has, also ones added later (`vendor=`, ADR-0060). */}
+          {/* A followed Vendor means every Product it has, also ones added later (`vendor=`). */}
           <AdvisoryFeedView
             filters={filters}
             tab={tab}

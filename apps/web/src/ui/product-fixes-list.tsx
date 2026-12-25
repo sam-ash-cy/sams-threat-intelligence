@@ -11,8 +11,8 @@ type FixItem = ProductFixesResponse["items"][number];
  * A Product's Advisories, newest first, each with what its Sources state for
  * this Product: affected versions, the versions they say fix it, and Patch
  * links, each with its Source, and the vendor's own fixes from CSAF and
- * MSRC (ADR-0045, ADR-0046, ADR-0059 section 5). It never says
- * whether a Visitor's version is affected (ADR-0011).
+ * MSRC. It never says
+ * whether a Visitor's version is affected.
  */
 export function ProductFixesList({ slug, name }: { slug: string; name: string }) {
   const query = useProductFixes(slug);

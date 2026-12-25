@@ -14,8 +14,8 @@ const linkClass =
   "flex min-h-control flex-1 items-center justify-between gap-2 rounded-control px-2 hover:bg-hairline";
 
 /**
- * The Category tree of the header menu and the phone drawer (ADR-0057): a filter
- * box over the top level (ADR-0040), each entry opening to its children. Only
+ * The Category tree of the header menu and the phone drawer: a filter
+ * box over the top level, each entry opening to its children. Only
  * two levels, so it never shows hundreds of links at once.
  */
 export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {

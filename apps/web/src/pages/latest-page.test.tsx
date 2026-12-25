@@ -47,7 +47,7 @@ const api = {
 };
 
 describe("Latest", () => {
-  test("says what the site is, then search, the list, and what to fix first under it (ADR-0068)", async () => {
+  test("says what the site is, then search, the list, and what to fix first under it", async () => {
     const app = renderAppAt("/", api);
     expect(
       await app.findByRole("heading", {
@@ -82,7 +82,7 @@ describe("Latest", () => {
     expect(critical.getAttribute("href")).toBe("/?published=7d&severity=critical");
   });
 
-  test("a Breaking strip shows official and vendor items, labelled, only when there are some (ADR-0042)", async () => {
+  test("a Breaking strip shows official and vendor items, labelled, only when there are some", async () => {
     const quiet = renderAppAt("/", api);
     await quiet.findByRole("list", { name: "Fix this first" });
     expect(quiet.queryByRole("heading", { name: /Official and vendor news/ })).toBeNull();

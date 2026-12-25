@@ -6,7 +6,7 @@ import { IconButton } from "./icon-button.tsx";
 import { LG_WIDE, usePhoneOverlay } from "./use-phone-overlay.ts";
 
 /**
- * The phone and tablet menu (ADR-0057; below 1024 px since ADR-0068). Radix Dialog keeps focus inside, closes on Escape,
+ * The phone and tablet menu (below 1024 px). Radix Dialog keeps focus inside, closes on Escape,
  * returns focus to the button, sets `aria-expanded` and stops the page scrolling.
  */
 export function NavigationDrawer({ links }: { links: (close: () => void) => ReactNode }) {

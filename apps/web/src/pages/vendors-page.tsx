@@ -10,7 +10,7 @@ const route = getRouteApi("/vendors");
 
 const productCount = (n: number) => (n === 1 ? "1 product" : `${n} products`);
 
-/** `/vendors`: every Vendor of a tracked Product, A to Z, with a name filter in the URL (ADR-0068). */
+/** `/vendors`: every Vendor of a tracked Product, A to Z, with a name filter in the URL. */
 export function VendorsPage() {
   usePageTitle(FIXED_PAGE_TITLES["/vendors"]);
   const { q = "" } = route.useSearch();

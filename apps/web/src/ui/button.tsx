@@ -24,7 +24,7 @@ type AsLink = Common & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children">
 
 /**
  * An action is a `<button>`. Pass `href` and it becomes a link (`<a>`), because
- * going somewhere is not an action (ADR-0056). For links out of the site use
+ * going somewhere is not an action. For links out of the site use
  * `ExternalLink` instead.
  */
 export function Button(props: AsButton | AsLink) {

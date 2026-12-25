@@ -11,7 +11,7 @@ const route = getRouteApi("/ecosystems/$name");
 
 /**
  * `/ecosystems/:name`: every Advisory naming a package in this ecosystem,
- * newest first, with the shared filters in the URL (ADR-0041).
+ * newest first, with the shared filters in the URL.
  */
 export function EcosystemPage() {
   const { name } = route.useParams();

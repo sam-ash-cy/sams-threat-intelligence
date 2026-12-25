@@ -8,8 +8,8 @@ import { IconButton } from "./icon-button.tsx";
 import { usePhoneOverlay } from "./use-phone-overlay.ts";
 
 /**
- * The phone filters: a bottom sheet whose choices reach the URL only on "Apply"
- * (ADR-0057). Closing it any other way throws the draft away.
+ * The phone filters: a bottom sheet whose choices reach the URL only on "Apply".
+ * Closing it any other way throws the draft away.
  */
 export function FilterSheet({
   filters,

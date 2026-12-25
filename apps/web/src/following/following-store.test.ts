@@ -37,7 +37,7 @@ describe("the Following store", () => {
     expect(JSON.parse(exportFollowing()).productSlugs).toEqual(["laravel", "php"]);
   });
 
-  test("follows Vendors beside Products, and exports and imports both (ADR-0060)", () => {
+  test("follows Vendors beside Products, and exports and imports both", () => {
     const { result } = renderHook(() => useFollowed());
     act(() => {
       follow("vendors", "microsoft");

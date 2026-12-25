@@ -8,7 +8,7 @@ import { usePageTitle } from "../ui/page-title.ts";
 
 const route = getRouteApi("/products");
 
-/** `/products`: every tracked Product, A to Z, with a name filter in the URL (ADR-0068). */
+/** `/products`: every tracked Product, A to Z, with a name filter in the URL. */
 export function ProductsPage() {
   usePageTitle(FIXED_PAGE_TITLES["/products"]);
   const { q = "" } = route.useSearch();

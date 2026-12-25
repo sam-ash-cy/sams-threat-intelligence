@@ -24,7 +24,7 @@ import {
 } from "@sti/core";
 import { sendAdminRequest } from "./admin-session-requests.ts";
 
-/** The review queue, Sources and audit log under `/api/admin` (ADR-0051, ADR-0063). */
+/** The review queue, Sources and audit log under `/api/admin`. */
 
 export async function readPossibleMatches(): Promise<AdminPossibleMatchList> {
   const response = await sendAdminRequest("/api/admin/review/matches");

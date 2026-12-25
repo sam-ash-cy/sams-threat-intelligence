@@ -12,7 +12,7 @@ const activeProps = { "aria-current": "page" as const };
 /**
  * The primary links, in the header bar and in the menu drawer. The order follows
  * the visitor's questions: what is new, is my product affected, who makes it,
- * what else is out there (ADR-0068). docs/ui-design.md keeps the slots planned
+ * what else is out there. docs/ui-design.md keeps the slots planned
  * for Exploited and This week.
  */
 function NavLinks({
@@ -60,8 +60,8 @@ function NavLinks({
 }
 
 /**
- * The sticky 56 px top bar (ADR-0016): name, navigation, search, theme. Under
- * 1024 px the navigation moves into the menu drawer (ADR-0057, ADR-0068).
+ * The sticky 56 px top bar: name, navigation, search, theme. Under
+ * 1024 px the navigation moves into the menu drawer.
  */
 export function SiteHeader() {
   return (

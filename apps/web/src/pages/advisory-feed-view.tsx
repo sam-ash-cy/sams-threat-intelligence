@@ -18,10 +18,9 @@ const switchClass = "min-h-control rounded-control px-3 py-1";
 const switchActive = { className: "bg-surface font-medium text-text ring-1 ring-border" };
 
 /**
- * The Latest view: the stat tiles (Following only since ADR-0068), the "Everything |
- * Following" switch, the filtered Advisory list and the newest Bulletins as news (ADR-0016): beside the list on wide screens, a tab
- * below that (ADR-0058). With `following` it is limited to those Products and Vendors (the
- * Following page).
+ * The Latest view: the stat tiles (Following only), the "Everything | Following" switch, the
+ * filtered Advisory list and the newest Bulletins as news: beside the list on wide screens, a tab
+ * below that. With `following` it is limited to those Products and Vendors (the Following page).
  */
 export function AdvisoryFeedView({
   filters,
@@ -36,11 +35,11 @@ export function AdvisoryFeedView({
   tab?: string | undefined;
   onFiltersChange: (next: AdvisoryFilters) => void;
   following?: FollowScope;
-  /** Sections above the list: the home page's line and search box (ADR-0068). */
+  /** Sections above the list: the home page's line and search box. */
   overview?: ReactNode;
-  /** Sections under the list: the home page's Fix this first and ways in (ADR-0068). */
+  /** Sections under the list: the home page's Fix this first and ways in. */
   after?: ReactNode;
-  /** The four stat tiles; the home page says its numbers in a sentence instead (ADR-0068). */
+  /** The four stat tiles; the home page says its numbers in a sentence instead. */
   showStats?: boolean;
 }) {
   const params = advisoryListParams(filters, following ?? {});

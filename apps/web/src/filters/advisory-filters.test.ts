@@ -29,7 +29,7 @@ describe("advisoryListParams", () => {
     expect(advisoryListParams({}, { products: ["a", "b"] }).get("product")).toBe("a,b");
   });
 
-  test("asks for followed Vendors by slug, unless a Product is picked (ADR-0060)", () => {
+  test("asks for followed Vendors by slug, unless a Product is picked", () => {
     expect(advisoryListParams({}, { products: ["a"], vendors: ["v"] }).toString()).toBe(
       "product=a&vendor=v",
     );

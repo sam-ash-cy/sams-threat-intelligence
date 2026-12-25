@@ -40,7 +40,7 @@ describe("Following", () => {
     expect(await app.findByText("CVE-2026-00001")).toBeTruthy();
     expect(app.requests).toContain("/api/advisories?product=php,wordpress");
     expect(app.requests).toContain("/api/stats?product=php,wordpress");
-    // The top of the ranking sits above the feed, over the same Follows (ADR-0047).
+    // The top of the ranking sits above the feed, over the same Follows.
     expect(await app.findByText("CVE-2026-00042")).toBeTruthy();
     expect(app.getByText(/Exploited \(KEV, 2026-11-03\)/)).toBeTruthy();
     expect(app.requests).toContain("/api/fix-first?product=php,wordpress&limit=10");

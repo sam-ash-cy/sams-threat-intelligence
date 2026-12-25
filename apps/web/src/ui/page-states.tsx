@@ -4,7 +4,7 @@ import { isNotFound, isRateLimited, rateLimitedMessage } from "../api/read-api.t
 import { Button } from "./button.tsx";
 import { SiteSearchForm } from "./site-search-form.tsx";
 
-/** The states every page shares (ADR-0058): a query result always renders one of them. */
+/** The states every page shares: a query result always renders one of them. */
 
 const bar = "rounded-control bg-hairline motion-safe:animate-pulse";
 
@@ -26,7 +26,7 @@ const rows = (count: number) =>
     </div>
   ));
 
-/** Skeleton rows at the real row height, so nothing jumps when data arrives (ADR-0016). */
+/** Skeleton rows at the real row height, so nothing jumps when data arrives. */
 export function SkeletonRows({ count = 8 }: { count?: number }) {
   return <Loading>{rows(count)}</Loading>;
 }
@@ -56,7 +56,7 @@ export function SkeletonCards({ count, className }: { count: number; className: 
   );
 }
 
-/** Says why there is nothing, and what is watching (ADR-0016). */
+/** Says why there is nothing, and what is watching. */
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
     <p className="rounded-control border border-hairline border-dashed p-6 text-center text-text-secondary">
@@ -137,7 +137,7 @@ export function PartialNotice({
   );
 }
 
-/** A refresh failed: the last good data stays on the page (ADR-0016). */
+/** A refresh failed: the last good data stays on the page. */
 export function OutdatedNotice({ what, onRetry }: { what: string; onRetry: () => unknown }) {
   return (
     <Notice onRetry={() => void onRetry()}>

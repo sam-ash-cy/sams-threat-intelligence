@@ -8,14 +8,13 @@ import { isTyping } from "./move-through-rows.ts";
 import { SeverityBadge } from "./severity-badge.tsx";
 
 const groupClass =
-  "px-1 py-1 text-sm [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-xs";
+  "px-1 py-1 text-body [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-dense";
 const itemClass =
   "flex min-h-control cursor-pointer items-center gap-2 rounded-control px-2 data-[selected=true]:bg-hairline";
 
 /**
- * The header search: ⌘K or `/` opens a palette over `/api/search` (ADR-0016,
- * ADR-0048). A pasted CVE ID or any Alias finds its Advisory, a CWE ID its
- * weakness Category; the last item always opens the search page.
+ * The header search: ⌘K or `/` opens a palette over `/api/search`. A pasted CVE ID or any Alias
+ * finds its Advisory, a CWE ID its weakness Category; the last item always opens the search page.
  */
 export function SearchPalette() {
   const [open, setOpen] = useState(false);
@@ -76,7 +75,7 @@ export function SearchPalette() {
         {/* The visible word is the name, so a voice command "click Search" finds it (WCAG 2.5.3). */}
         <span className="sr-only md:not-sr-only md:flex-1 md:text-left">Search</span>
         <span aria-hidden="true" className="hidden md:inline">
-          <kbd className="font-mono text-xs">⌘K</kbd>
+          <kbd className="font-mono text-dense">⌘K</kbd>
         </span>
       </button>
       <Command.Dialog

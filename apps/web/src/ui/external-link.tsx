@@ -11,7 +11,7 @@ export function isWebUrl(url: string): boolean {
 }
 
 /**
- * A link to another site, opened safely (ADR-0014, ADR-0022). URLs come from
+ * A link to another site, opened safely. URLs come from
  * Source data, so one that is not http(s) is shown as plain text.
  */
 export function ExternalLink({ href, children }: { href: string; children?: ReactNode }) {

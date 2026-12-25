@@ -39,7 +39,7 @@ function groupByLetter<T extends DirectoryEntry>(items: readonly T[]) {
 /**
  * An A to Z list with a name filter kept in the URL, so Back and a shared link
  * show the same list. Letters jump to their group; a filter that finds nothing
- * offers a search of everything instead (ADR-0068).
+ * offers a search of everything instead.
  */
 export function AToZDirectory({
   items,

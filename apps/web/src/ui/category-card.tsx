@@ -8,7 +8,7 @@ import { Card } from "./card.tsx";
 type CategoryItem = CategoryListResponse["items"][number];
 
 /**
- * A Category on `/categories` (ADR-0059): its kind, description and real count,
+ * A Category on `/categories`: its kind, description and real count,
  * linked, then its children.
  */
 export function CategoryCard({

@@ -1,12 +1,12 @@
 import { apiErrorSchema } from "@sti/core";
 import type { z } from "zod";
 
-/** A non-2xx answer from our API, with the contract's error code when it sent one (ADR-0029). */
+/** A non-2xx answer from our API, with the contract's error code when it sent one. */
 export class ApiRequestError extends Error {
   constructor(
     readonly status: number,
     readonly code: string | null,
-    /** Seconds from `Retry-After`, which our API sends with a 429 (ADR-0029). */
+    /** Seconds from `Retry-After`, which our API sends with a 429. */
     readonly retryAfterSeconds: number | null = null,
   ) {
     super(`API answered ${status}`);
@@ -14,9 +14,9 @@ export class ApiRequestError extends Error {
 }
 
 /**
- * Reads one route of our own API (ADR-0001) and checks the answer against the
+ * Reads one route of our own API and checks the answer against the
  * contract's zod schema, which also turns ISO date strings into Dates. A
- * response that does not fit the contract throws, never half-renders (ADR-0022).
+ * response that does not fit the contract throws, never half-renders.
  */
 export async function readApi<T extends z.ZodType>(
   path: string,

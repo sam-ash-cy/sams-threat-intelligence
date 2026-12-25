@@ -15,7 +15,7 @@ const childrenOf = (items: CategoryListResponse["items"], slug: string) =>
     .flatMap((c) => c.parents.filter((p) => p.slug === slug).map((p) => ({ ...c, at: p.position })))
     .sort((a, b) => a.at - b.at || a.name.localeCompare(b.name));
 
-/** `/categories`: the sections as cards, each opening to its children (ADR-0040, ADR-0059). */
+/** `/categories`: the sections as cards, each opening to its children. */
 export function CategoriesPage() {
   usePageTitle(FIXED_PAGE_TITLES["/categories"]);
   const categories = useCategories();

@@ -154,7 +154,7 @@ describe("Categories", () => {
     expect(app.requests.some((r) => r.startsWith("/api/advisories"))).toBe(false);
   });
 
-  test("with sections, the index and menu show only sections, each with its children (ADR-0040)", async () => {
+  test("with sections, the index and menu show only sections, each with its children", async () => {
     const app = renderAppAt("/categories", tree);
     const card = (await app.findByRole("heading", { name: "Standards" })).closest("li");
     expect(card?.textContent).toContain("Directory");
@@ -180,7 +180,7 @@ describe("Categories", () => {
     expect(app.requests.some((r) => r.startsWith("/api/advisories"))).toBe(false);
   });
 
-  test("a feed Category names its publishers and lists its news, with no Product (ADR-0042)", async () => {
+  test("a feed Category names its publishers and lists its news, with no Product", async () => {
     const app = renderAppAt("/categories/cybersecurity-news", {
       ...api,
       "/api/categories/cybersecurity-news": categoryWire({

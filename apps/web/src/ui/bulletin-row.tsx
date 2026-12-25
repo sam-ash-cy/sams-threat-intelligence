@@ -5,11 +5,11 @@ import { BulletinLabel } from "./severity-badge.tsx";
 
 /**
  * A Bulletin in the Advisory row's layout: a neutral "News" label where the
- * severity would be, and the feed's name where the ID would be (ADR-0016). The
+ * severity would be, and the feed's name where the ID would be. The
  * row links to the post itself, on the vendor's site. A Category feed's
- * Bulletin has no Product: the feed's name is its publisher (ADR-0042).
+ * Bulletin has no Product: the feed's name is its publisher.
  * Official and vendor feeds say so in the label; a project, researcher or
- * outlet is "Reported by" its name (ADR-0042). The row lays out by its list's
+ * outlet is "Reported by" its name. The row lays out by its list's
  * width, so the title keeps a line of its own in a narrow aside.
  */
 export function BulletinRow({ bulletin }: { bulletin: BulletinSummary }) {

@@ -21,18 +21,18 @@ import { NotFoundPage } from "./not-found-page.tsx";
 const route = getRouteApi("/categories/$slug");
 
 /**
- * `/categories/:slug`: what the Category is and how it is filled, then by kind
- * (ADR-0039): a products Category shows its Products as chips (one click
- * filters the list to it) and everything for those Products (ADR-0016); an
+ * `/categories/:slug`: what the Category is and how it is filled, then by kind:
+ * a products Category shows its Products as chips (one click
+ * filters the list to it) and everything for those Products; an
  * advisory-filter Category lists the Advisories its filter passes. A Category
- * with feeds of its own shows their news (ADR-0042). Links, child and related
+ * with feeds of its own shows their news. Links, child and related
  * Categories follow, for any kind.
  */
 export function CategoryPage() {
   const { slug } = route.useParams();
   const category = useCategory(slug);
   const c = category.data;
-  // The Admin's SEO title is the whole title, as on the server (ADR-0039).
+  // The Admin's SEO title is the whole title, as on the server.
   usePageTitle(c && (c.seoTitle ?? c.name), c?.seoTitle != null);
 
   return (
@@ -80,11 +80,11 @@ function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
           </span>
         }
       >
-        {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them (ADR-0039). */}
+        {/* shortcut: plain text; render Markdown-style links in descriptions when a Category needs them. */}
         {c.description !== null && <p className="max-w-prose">{c.description}</p>}
         <p className="text-text-secondary">{describeCategoryFill(c)}</p>
       </PageHeader>
-      {/* A directory is its text and links first; its related Products follow (ADR-0059). */}
+      {/* A directory is its text and links first; its related Products follow. */}
       {c.kind === "directory" && links}
       {!isOnlyAGroup(c) && <CategoryMainList category={c} />}
       {/* A products Category's Bulletins tab already holds its feeds' news. */}
@@ -111,7 +111,7 @@ function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
   );
 }
 
-/** What comes first, by kind (ADR-0039). */
+/** What comes first, by kind. */
 function CategoryMainList({ category: c }: { category: CategoryPageResponse }) {
   if (c.kind === "advisory-filter" && c.filterRule !== null) {
     return <AdvisoriesOfFilter slug={c.slug} name={c.name} />;
@@ -122,7 +122,7 @@ function CategoryMainList({ category: c }: { category: CategoryPageResponse }) {
 
 /**
  * An advisory-filter Category's Advisories, newest first, with the shared
- * filters on top (ADR-0041), and Fix this first over them (ADR-0047).
+ * filters on top, and Fix this first over them.
  */
 function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
   const { tab = "advisories", ...filters } = route.useSearch();

@@ -9,7 +9,7 @@ import {
 } from "@sti/core";
 import { sendAdminRequest } from "./admin-session-requests.ts";
 
-/** The Admin's assessed threat relations and threat link review under `/api/admin` (ADR-0052). */
+/** The Admin's assessed threat relations and threat link review under `/api/admin`. */
 
 export async function readAssessedRelations(): Promise<AdminAssessedRelationList> {
   const response = await sendAdminRequest("/api/admin/threat-relations");

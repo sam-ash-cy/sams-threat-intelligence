@@ -56,7 +56,7 @@ function ThisWeekLine() {
 }
 
 /**
- * The top of the home page (ADR-0068): what the site is in one line, this week
+ * The top of the home page: what the site is in one line, this week
  * in one sentence, and the one search box. While the list shows an Advisory
  * search (`?q=`) only the box stays, so the results are not pushed down.
  */
@@ -80,7 +80,7 @@ export function HomeIntro({ searching }: { searching: boolean }) {
 }
 
 /**
- * Official and vendor items of the last 24 hours (ADR-0042). Shown only when
+ * Official and vendor items of the last 24 hours. Shown only when
  * there are some: a quiet day, a slow request or a failed one leaves no strip.
  */
 function BreakingStrip() {
@@ -101,7 +101,7 @@ function BreakingStrip() {
 }
 
 /**
- * Under the home page's list (ADR-0068): Fix this first for the Following list,
+ * Under the home page's list: Fix this first for the Following list,
  * or else every tracked product, the featured Categories and today's official
  * news. Hidden while the list shows an Advisory search.
  */
@@ -147,7 +147,7 @@ function WaysInAndFixFirst() {
           }
         />
       </PageSection>
-      {/* A failed Categories request leaves the link; the header menu says why (ADR-0058). */}
+      {/* A failed Categories request leaves the link; the header menu says why. */}
       <PageSection title="Browse by category">
         <div className="flex flex-wrap items-center gap-2">
           {featured.length > 0 && (

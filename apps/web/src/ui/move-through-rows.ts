@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-/** `j`/`k` move focus to the next or previous row link; Enter then opens it (ADR-0016). */
+/** `j`/`k` move focus to the next or previous row link; Enter then opens it. */
 export function useJkRowKeys() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

@@ -23,7 +23,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-qu
 import type { z } from "zod";
 import { readApi } from "./read-api.ts";
 
-/** One TanStack Query hook per API route the website reads (ADR-0029). */
+/** One TanStack Query hook per API route the website reads. */
 
 const seg = encodeURIComponent;
 
@@ -98,7 +98,7 @@ export const useVendorList = (slugs: readonly string[]) =>
     placeholderData: keepPreviousData,
   });
 
-/** Every threat profile of one kind, or all, by name (ADR-0052). */
+/** Every threat profile of one kind, or all, by name. */
 export const useThreatProfileList = (kind: ThreatProfileKind | undefined) =>
   useQuery({
     queryKey: ["threat-profiles", kind ?? "all"],
@@ -146,13 +146,13 @@ export const useSources = () =>
     queryFn: () => readApi("/api/sources", sourceListResponseSchema),
   });
 
-/** Some Products and Vendors: a Visitor's Follows (ADR-0060). */
+/** Some Products and Vendors: a Visitor's Follows. */
 export interface FollowScope {
   readonly products: readonly string[];
   readonly vendors: readonly string[];
 }
 
-/** The API takes at most 200 Products in one request (ADR-0029). */
+/** The API takes at most 200 Products in one request. */
 export const MAX_PRODUCTS_PER_REQUEST = 200;
 
 /** The `product` and `vendor` query of a scope, leaving out an empty list. */
@@ -172,7 +172,7 @@ export const useStats = (scope?: FollowScope) => {
   });
 };
 
-/** "Fix this first" for a Category, some Products or some Vendors (ADR-0047). */
+/** "Fix this first" for a Category, some Products or some Vendors. */
 export const useFixFirst = (params: URLSearchParams) =>
   useQuery({
     queryKey: ["fix-first", params.toString()],
@@ -210,7 +210,7 @@ export const useAdvisoryList = (params: URLSearchParams) =>
 export const useBulletinList = (params: URLSearchParams) =>
   useCursorList("/api/bulletins", bulletinListResponseSchema, params);
 
-/** A Product's Advisories with what each Source states fixes them (ADR-0045). */
+/** A Product's Advisories with what each Source states fixes them. */
 export const useProductFixes = (slug: string) =>
   useCursorList(
     `/api/products/${seg(slug)}/fixes`,

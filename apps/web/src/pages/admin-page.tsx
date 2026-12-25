@@ -28,12 +28,11 @@ const SESSION_KEY = ADMIN_KEYS.session;
 const auditRoute = getRouteApi("/admin/audit");
 
 /**
- * `/admin` and its pages: the Admin's sign-in, then the Admin area (ADR-0015,
- * ADR-0051). Not linked from the site, never indexed. Signed in, every page
- * has the same header and tabs: Needs attention (`/admin`), Review, Data
- * sources, Catalog, Labels, Audit log. Each page is its own top-level route
- * wrapped in this layout: nesting them under an `/admin` layout route broke
- * the router's types for every other page.
+ * `/admin` and its pages: the Admin's sign-in, then the Admin area. Not linked from the site, never
+ * indexed. Signed in, every page has the same header and tabs: Needs attention (`/admin`), Review,
+ * Data sources, Catalog, Labels, Audit log. Each page is its own top-level route wrapped in this
+ * layout: nesting them under an `/admin` layout route broke the router's types for every other
+ * page.
  */
 function AdminLayout({ children }: { children: ReactNode }) {
   const path = useLocation({ select: (l) => l.pathname.replace(/\/+$/, "") });

@@ -42,7 +42,7 @@ test("a filter Category's fill gives its rule and count", () => {
   );
 });
 
-test("a feed Category's fill names its feeds' publishers (ADR-0042)", () => {
+test("a feed Category's fill names its feeds' publishers", () => {
   const feed = (url: string, publisher: string) => ({
     url,
     publisher,
@@ -74,7 +74,7 @@ test("an official link does not turn a section back into empty tabs", () => {
   expect(section("directory")).toBe(false);
 });
 
-test("a group with feeds of its own is not only a group (ADR-0042)", () => {
+test("a group with feeds of its own is not only a group", () => {
   expect(
     isOnlyAGroup({
       kind: "products",

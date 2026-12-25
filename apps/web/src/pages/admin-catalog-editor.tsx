@@ -35,9 +35,9 @@ const CATEGORY_TEMPLATE = `categories:
 `;
 
 /**
- * The Catalog editor (ADR-0051): opens one Product (with its Identifiers) or
+ * The Catalog editor: opens one Product (with its Identifiers) or
  * Category as catalog-file YAML, shows each filter's Advisory count as you
- * type (ADR-0041), and saves through the `catalog:load` checks. Leave the
+ * type, and saves through the `catalog:load` checks. Leave the
  * text blank and type a new entry to add one. Delete removes the entry named
  * by kind and slug; a Category with child Categories or Products is refused.
  * An accepted Suggestion's `draft` opens its Product, or a new one's YAML.

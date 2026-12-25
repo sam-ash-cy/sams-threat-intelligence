@@ -18,7 +18,7 @@ const tabLink =
   "inline-flex min-h-target items-center text-accent hover:underline aria-[current=page]:font-medium aria-[current=page]:text-text";
 
 /**
- * `/fix-first`: the whole Fix this first list (ADR-0047), for one Product,
+ * `/fix-first`: the whole Fix this first list, for one Product,
  * Vendor or Category from the URL, else for what the visitor follows or every
  * tracked Product, with the ranking rule in words above it.
  */

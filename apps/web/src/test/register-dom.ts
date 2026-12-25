@@ -6,7 +6,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 /**
  * A browser DOM (happy-dom) for website tests. Import this module first in a
  * test file: some libraries (Radix) check for `document` when they load. The
- * network guards (ADR-0021) are kept over happy-dom's own fetch and WebSocket.
+ * network guards are kept over happy-dom's own fetch and WebSocket.
  */
 export const networkGuards = { fetch: globalThis.fetch, WebSocket: globalThis.WebSocket };
 

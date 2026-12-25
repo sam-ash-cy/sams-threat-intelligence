@@ -1,7 +1,7 @@
 import type { CategoryListResponse } from "@sti/core";
 
 /**
- * The Categories to show at the top: the sections (ADR-0040), or, until a
+ * The Categories to show at the top: the sections, or, until a
  * taxonomy file adds sections, every Category with no parent.
  */
 export function topLevelCategories(

@@ -16,7 +16,7 @@ import {
 } from "@sti/core";
 
 /**
- * API responses for website tests, typed by the contract (ADR-0029) and
+ * API responses for website tests, typed by the contract and
  * encoded the way the server sends them, so dates go over the wire as strings.
  * All IDs, scores and dates are made-up examples.
  */

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The website: React + Vite, reading only our own API (ADR-0001, ADR-0016)",
+  "description": "The website: React + Vite, reading only our own API",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

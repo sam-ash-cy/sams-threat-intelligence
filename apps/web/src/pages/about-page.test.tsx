@@ -23,7 +23,7 @@ test("About gives the method, who runs the site, the NVD notice and a link to th
   expect(header.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("page");
 });
 
-test("each page names the tab as the server's head does (ADR-0068)", async () => {
+test("each page names the tab as the server's head does", async () => {
   document.title = "WordPress by Automattic | Threat Intel";
   const app = renderAppAt("/about", { "/api/sources": sourcesWire() });
   await app.findByRole("heading", { name: "How matching works" });

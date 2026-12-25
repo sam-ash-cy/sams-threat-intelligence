@@ -2,8 +2,8 @@ import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
 /**
- * The Products and Vendors a Visitor Follows, kept only in their browser
- * (ADR-0015, ADR-0060). It can be exported to a file and imported back, so it
+ * The Products and Vendors a Visitor Follows, kept only in their browser.
+ * It can be exported to a file and imported back, so it
  * can later move into an account. Following a Vendor means every Product it has.
  */
 const STORAGE_KEY = "sti.following";
@@ -16,7 +16,7 @@ const slug = z
   .string()
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   .max(200);
-/** `vendors` was added with ADR-0060; an older export without it still imports. */
+/** An older export without `vendors` still imports. */
 const followingFile = z.object({
   version: z.literal(1),
   productSlugs: z.array(slug).max(MAX_FOLLOWED),

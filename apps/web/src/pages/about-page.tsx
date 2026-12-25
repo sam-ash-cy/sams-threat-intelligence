@@ -4,7 +4,7 @@ import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 
-/** `/about`: the method, who runs the site and how to report a mistake. Sources are on /status (ADR-0059). */
+/** `/about`: the method, who runs the site and how to report a mistake. Sources are on /status. */
 export function AboutPage() {
   usePageTitle(FIXED_PAGE_TITLES["/about"]);
   return (

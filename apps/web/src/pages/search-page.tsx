@@ -17,7 +17,7 @@ const route = getRouteApi("/search");
 const linkClass = "inline-flex min-h-target items-center text-accent";
 
 /**
- * `/search?q=`: one search across everything, grouped by type (ADR-0048).
+ * `/search?q=`: one search across everything, grouped by type.
  * A query that is only an ID opens its record at once.
  */
 export function SearchPage() {

@@ -5,7 +5,7 @@ import { SectionHeading } from "./section-heading.tsx";
 
 export type VendorRemediation = AdvisoryPageResponse["remediations"][number];
 
-/** The order and words remediations are grouped under (ADR-0046). */
+/** The order and words remediations are grouped under. */
 const GROUPS: readonly { kind: RemediationKind; label: string }[] = [
   { kind: "vendor-fix", label: "Vendor fix" },
   { kind: "workaround", label: "Workaround" },
@@ -19,8 +19,8 @@ const PRODUCTS_SHOWN = 3;
 
 /**
  * What the vendor says to do, from CSAF and MSRC records: fixes, workarounds
- * and mitigations, each with the vendor's own product names and its Source
- * (ADR-0046). Renders nothing for an empty list; the page decides whether the
+ * and mitigations, each with the vendor's own product names and its Source.
+ * Renders nothing for an empty list; the page decides whether the
  * section shows. `sourceName` turns a Source ID into its display name.
  */
 export function VendorFixPanel({
@@ -42,7 +42,7 @@ export function VendorFixPanel({
             <ul className="space-y-2">
               {items.map((r) => (
                 <li key={`${r.sourceId} ${r.details} ${r.url} ${r.products.join(" ")}`}>
-                  {/* The vendor's text as plain text; React escapes it (ADR-0022). */}
+                  {/* The vendor's text as plain text; React escapes it. */}
                   {r.details !== null && <p className="whitespace-pre-line">{r.details}</p>}
                   {r.url !== null && <ExternalLink href={r.url} />}
                   <AppliesTo products={r.products} />
