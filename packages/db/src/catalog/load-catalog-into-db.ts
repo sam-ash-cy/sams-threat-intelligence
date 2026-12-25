@@ -14,6 +14,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { lockRebuild, markRecordsPending } from "../advisories/mark-records-pending.ts";
 import type { Database } from "../open-db.ts";
 import {
+  adminAudit,
   categories,
   categoryFeeds,
   categoryParents,
@@ -172,16 +173,26 @@ export async function findProductsByIdentifiers(
   return { catalog: { ...catalog, products: resolved }, found };
 }
 
+export interface NewCatalogEntries {
+  readonly catalog: Catalog;
+  /** New Products left out because an Identifier of theirs belongs to a Product in the database. */
+  readonly productsWithHeldIdentifiers: readonly string[];
+}
+
 /**
  * Keeps only the Categories, Vendors and Products the database does not hold
  * yet, so loading the result adds new catalog entries and never changes a row
- * the Admin may have edited. A Product counts as held when its slug is in the
- * database or one of its exact or name Identifiers belongs to a Product there.
- * One exception: a held Category with no parent takes the file's parents, and
- * keeps everything else as the database has it, so a database seeded before
- * the taxonomy can load it.
+ * the Admin may have edited. Entries the Admin deleted stay deleted. A Product
+ * whose exact or name Identifier belongs to a Product in the database is left
+ * out and named, since taking that Identifier would change the held Product.
+ * One exception, before the database has any section: a held Category with no
+ * parent takes the file's parents and keeps everything else, so a database
+ * seeded before the taxonomy can load it.
  */
-export async function keepNewCatalogEntries(tx: Database, catalog: Catalog): Promise<Catalog> {
+export async function keepNewCatalogEntries(
+  tx: Database,
+  catalog: Catalog,
+): Promise<NewCatalogEntries> {
   const heldSlugs = async (
     table: typeof categories | typeof vendors | typeof products,
     slugs: readonly string[],
@@ -205,8 +216,18 @@ export async function keepNewCatalogEntries(tx: Database, catalog: Catalog): Pro
     products,
     catalog.products.map((p) => p.slug),
   );
+  const deleted = new Set(
+    (
+      await tx
+        .select({ target: adminAudit.target })
+        .from(adminAudit)
+        .where(eq(adminAudit.action, "catalog.delete"))
+    ).map((r) => r.target),
+  );
 
-  const unknown = catalog.products.filter((p) => !heldProducts.has(p.slug));
+  const unknown = catalog.products.filter(
+    (p) => !heldProducts.has(p.slug) && !deleted.has(`product:${p.slug}`),
+  );
   const matchable = (p: Catalog["products"][number]) =>
     p.identifiers.filter((i) => i.kind !== "keyword");
   const values = [...new Set(unknown.flatMap((p) => matchable(p).map((i) => identifierKey(i))))];
@@ -220,18 +241,29 @@ export async function keepNewCatalogEntries(tx: Database, catalog: Catalog): Pro
       )
     ).map((o) => keyOf(o.kind, o.value)),
   );
+  const holdsIdentifier = (p: Catalog["products"][number]) =>
+    matchable(p).some((i) => owned.has(keyOf(i.kind, identifierKey(i))));
+
+  const [section] = await tx
+    .select({ id: categories.id })
+    .from(categories)
+    .where(eq(categories.section, true))
+    .limit(1);
   const child = alias(categories, "child");
-  const withParent = new Set(
-    (
-      await inSlices([...heldCategories], KEYS_PER_LOOKUP, (slugs) =>
-        tx
-          .select({ slug: child.slug })
-          .from(categoryParents)
-          .innerJoin(child, eq(child.id, categoryParents.childId))
-          .where(inArray(child.slug, slugs)),
-      )
-    ).map((r) => r.slug),
-  );
+  const withParent =
+    section !== undefined
+      ? heldCategories
+      : new Set(
+          (
+            await inSlices([...heldCategories], KEYS_PER_LOOKUP, (slugs) =>
+              tx
+                .select({ slug: child.slug })
+                .from(categoryParents)
+                .innerJoin(child, eq(child.id, categoryParents.childId))
+                .where(inArray(child.slug, slugs)),
+            )
+          ).map((r) => r.slug),
+        );
   const orphans = catalog.categories.filter(
     (c) => heldCategories.has(c.slug) && !withParent.has(c.slug) && c.parents.length > 0,
   );
@@ -241,11 +273,17 @@ export async function keepNewCatalogEntries(tx: Database, catalog: Catalog): Pro
     return inDb === undefined ? [] : [{ ...inDb, parents: c.parents }];
   });
   return {
-    categories: [...catalog.categories.filter((c) => !heldCategories.has(c.slug)), ...adopted],
-    vendors: catalog.vendors.filter((v) => !heldVendors.has(v.slug)),
-    products: unknown.filter(
-      (p) => !matchable(p).some((i) => owned.has(keyOf(i.kind, identifierKey(i)))),
-    ),
+    catalog: {
+      categories: [
+        ...catalog.categories.filter(
+          (c) => !heldCategories.has(c.slug) && !deleted.has(`category:${c.slug}`),
+        ),
+        ...adopted,
+      ],
+      vendors: catalog.vendors.filter((v) => !heldVendors.has(v.slug)),
+      products: unknown.filter((p) => !holdsIdentifier(p)),
+    },
+    productsWithHeldIdentifiers: unknown.filter(holdsIdentifier).map((p) => p.slug),
   };
 }
 

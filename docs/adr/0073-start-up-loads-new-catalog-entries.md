@@ -8,10 +8,12 @@ The Docker site and `bun run dev` ran `catalog:load-all --if-empty`, which loads
 
 ## Decision
 
-- **Start-up runs `catalog:load-all --new-only`.** It loads, from every file in catalog/, only the Categories, Vendors and Products the database does not hold yet. A Product is held when its slug is in the database, or when one of its exact or name Identifiers belongs to a Product there. An empty database gets every file, as before.
+- **Start-up runs `catalog:load-all --new-only`.** It loads, from every file in catalog/, only the Categories, Vendors and Products the database does not hold yet. An empty database gets every file, as before.
+- **Deleted stays deleted.** A Product or Category the Admin deleted (a `catalog.delete` audit row) is never loaded again at start-up.
+- **A new Product whose exact or name Identifier belongs to a Product in the database is left out**, because taking the Identifier would change the held Product. The command names these Products as a warning; `catalog:load-all` loads them.
 - **Rows the database already holds are never changed at start-up**, so the Admin's edits survive a restart. Changes to existing entries in catalog/ are loaded on purpose with `bun run catalog:load-all`, which works as before.
-- **One exception: a held Category with no parent takes the file's parents**, keeping every other field as the database has it. Without it a database seeded before the taxonomy (ADR-0040) could never load it: its starter Categories would be active with no section.
-- **A conflict does not stop the site.** When the new entries cannot be loaded (for example a Category name already held under another slug), `--new-only` prints why, loads nothing and exits 0, and the server starts on the Catalog it has. Without `--new-only` a conflict still fails the command.
+- **One exception, only while the database has no section yet: a held Category with no parent takes the file's parents**, keeping every other field as the database has it. Without it a database seeded before the taxonomy (ADR-0040) could never load it: its starter Categories would be active with no section. Once sections exist, a Category the Admin took out of the tree stays out.
+- **A conflict does not stop the site.** `--new-only` loads each file in its own transaction. A file whose new entries conflict (for example a Category name already held under another slug) is skipped with a warning, the other files still load, and the command exits 0. Without `--new-only` a conflict still fails the command, and all files load or none.
 - `--if-empty` is gone.
 
 ## Considered options

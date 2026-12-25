@@ -958,21 +958,40 @@ describe("keeping only new catalog entries", () => {
         aProduct().named("New").byVendor("acme").withIdentifier(keyword("new")),
       )
       .build();
-    const fresh = await keepNewCatalogEntries(db, file);
+    const { catalog: fresh, productsWithHeldIdentifiers } = await keepNewCatalogEntries(db, file);
     expect(fresh.vendors.map((v) => v.slug)).toEqual(["beta"]);
     expect(fresh.categories.map((c) => c.slug)).toEqual(["shops"]);
     expect(fresh.products.map((p) => p.slug)).toEqual(["new"]);
+    expect(productsWithHeldIdentifiers).toEqual(["renamed"]);
 
     await loadCatalog(db, fresh);
     const after = await snapshot();
     expect(after.categories.map((c) => c.name).sort()).toEqual(["Edited CMS", "Shops"]);
     expect(after.products.map((p) => p.name).sort()).toEqual(["Edited", "New"]);
     // Nothing new: the result loads nothing.
-    expect(await keepNewCatalogEntries(db, file)).toEqual({
+    expect((await keepNewCatalogEntries(db, file)).catalog).toEqual({
       categories: [],
       vendors: [],
       products: [],
     });
+  });
+
+  test("leaves out the Products and Categories the Admin deleted", async () => {
+    await db.insert(schema.adminAudit).values([
+      { action: "catalog.delete", target: "product:gone" },
+      { action: "catalog.delete", target: "category:old-cms" },
+    ]);
+    try {
+      const file = aCatalog()
+        .withCategory(aCategory().named("Old CMS"), aCategory().named("CMS"))
+        .withProduct(aProduct().named("Gone"), aProduct().named("Kept"))
+        .build();
+      const { catalog } = await keepNewCatalogEntries(db, file);
+      expect(catalog.categories.map((c) => c.slug)).toEqual(["cms"]);
+      expect(catalog.products.map((p) => p.slug)).toEqual(["kept"]);
+    } finally {
+      await db.execute(sql`TRUNCATE admin_audit`);
+    }
   });
 
   test("a held Category with no parent takes the file's parents and keeps the Admin's name", async () => {
@@ -984,10 +1003,24 @@ describe("keeping only new catalog entries", () => {
     const web = aCategory().named("Web").asSection();
     const file = aCatalog().withCategory(web, aCategory().named("CMS").under("web")).build();
 
-    await loadCatalog(db, await keepNewCatalogEntries(db, file));
+    await loadCatalog(db, (await keepNewCatalogEntries(db, file)).catalog);
     const tree = await readCatalogFromDb(db);
     const cms = tree.categories.find((c) => c.slug === "cms");
     expect(cms?.name).toBe("Edited CMS");
     expect(cms?.parents.map((p) => p.slug)).toEqual(["web"]);
+  });
+
+  test("once sections exist, a Category the Admin took out of the tree stays out", async () => {
+    const web = aCategory().named("Web").asSection();
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withCategory(web, aCategory().named("CMS").under("web"))
+        .withProduct(aProduct().named("P").inCategories("cms"))
+        .build(),
+    );
+    await db.execute(sql`DELETE FROM category_parents`);
+    const file = aCatalog().withCategory(web, aCategory().named("CMS").under("web")).build();
+    expect((await keepNewCatalogEntries(db, file)).catalog.categories).toEqual([]);
   });
 });
