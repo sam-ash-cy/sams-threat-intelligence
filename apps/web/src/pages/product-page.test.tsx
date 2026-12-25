@@ -168,7 +168,7 @@ describe("Product page", () => {
 
   test("the latest version, supported cycles and every cycle's dates are shown above the tabs", async () => {
     const app = renderAppAt("/products/php?tab=coverage", api);
-    const support = await app.findByRole("region", { name: "Versions and support" });
+    const support = await app.findByRole("region", { name: "Releases and support" });
     expect(support.textContent).toContain("Latest version 8.5.14, released 2026-12-17");
     expect(support.textContent).toContain("Supported: 8.5. 1 cycle has reached end of life.");
     const old = app.getByRole("rowheader", { name: /7\.4/ });
@@ -187,14 +187,14 @@ describe("Product page", () => {
 
   test("the Advisories tab counts them: in all, share Exploited, by severity and per year", async () => {
     const app = renderAppAt("/products/php", api);
-    const counts = await app.findByRole("region", { name: "Advisory counts" });
+    const counts = await app.findByRole("region", { name: "By severity" });
     expect(counts.textContent).toContain(
       "40 advisories, 3 known to be exploited (8%, in CISA KEV).",
     );
-    expect(app.getByRole("list", { name: "By severity" }).textContent).toContain("Critical 2");
-    const years = app.getAllByRole("rowheader").map((r) => r.textContent);
-    expect(years).toEqual(expect.arrayContaining(["2026", "2025"]));
-    expect(years.indexOf("2026")).toBeLessThan(years.indexOf("2025"));
+    expect(counts.textContent).toContain("2Critical");
+    const years = app.getByRole("region", { name: "By year published" }).textContent ?? "";
+    expect(years).toContain("(2025)");
+    expect(years.indexOf("(2025)")).toBeLessThan(years.indexOf("(2026)"));
   });
 
   test("the Fixes tab shows each Source's affected and fixed versions and Patch links", async () => {
@@ -269,8 +269,9 @@ describe("Product page", () => {
       },
     });
     expect(await app.findByRole("heading", { level: 1, name: "PHP" })).toBeTruthy();
-    expect(app.queryByRole("region", { name: "Versions and support" })).toBeNull();
-    expect(app.queryByRole("region", { name: "Advisory counts" })).toBeNull();
+    const releases = app.getByRole("region", { name: "Releases and support" });
+    expect(releases.textContent).toContain("Our sources state no release cycles for PHP.");
+    expect(app.queryByRole("region", { name: "By severity" })).toBeNull();
   });
 
   test("a working endoflife.date does not count as cover: it reports no Advisories", async () => {
@@ -328,7 +329,7 @@ describe("Product page", () => {
         lifecycle: [...php.lifecycle, { ...php.lifecycle[1], cycle: "9.0", eol: null }],
       },
     });
-    const support = await app.findByRole("region", { name: "Versions and support" });
+    const support = await app.findByRole("region", { name: "Releases and support" });
     expect(support.textContent).toContain("Supported: 8.5.");
     expect(support.textContent).toContain("End of life not stated for 1.");
   });
@@ -339,7 +340,7 @@ describe("Product page", () => {
       "/api/products/php": { ...api["/api/products/php"], lifecycle: [] },
     });
     expect(await app.findByRole("list", { name: "Recent releases" })).toBeTruthy();
-    expect(app.queryByRole("region", { name: "Versions and support" })).toBeNull();
+    expect(app.getByText("Our sources state no release cycles for PHP.")).toBeTruthy();
     expect(app.getByText("Dates from endoflife.date.", { exact: false })).toBeTruthy();
   });
 

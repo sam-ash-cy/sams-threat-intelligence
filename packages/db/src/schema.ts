@@ -79,6 +79,8 @@ export const categories = pgTable(
     featured: boolean("featured").notNull().default(false),
     /** A top-level section of the navigation; it has no parent. */
     section: boolean("section").notNull().default(false),
+    /** A section's place among the sections, first 0; 0 for any other Category. */
+    position: integer("position").notNull().default(0),
     /** The saved Advisory filter of an `advisory-filter` Category. */
     filter: jsonb("filter").$type<AdvisoryFilter>(),
     /** Official https links, `{ label, url }`, for any kind. */

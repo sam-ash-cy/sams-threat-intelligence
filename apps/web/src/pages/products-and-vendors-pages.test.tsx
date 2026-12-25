@@ -5,26 +5,52 @@ import { aBulletin, bulletinListWire, sourcesWire } from "../test/api-fixtures.t
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
 import { typeInto } from "../test/type-into.ts";
-import { filterEntries, letterOf } from "../ui/a-to-z-directory.tsx";
+import { filterEntries, letterOf } from "../ui/filter-by-name.ts";
+import { shownProducts } from "./products-page.tsx";
 
 keepDomForThisFile();
+
+const none = { critical: 0, high: 0, medium: 0, low: 0, unscored: 0 };
+const counts = (bySeverity: Partial<typeof none>, exploited = 0) => ({
+  bySeverity: { ...none, ...bySeverity },
+  exploited,
+});
+const cms = { slug: "cms", name: "CMS and web apps" };
 
 const api = {
   "/api/sources": sourcesWire(),
   "/api/products": {
     items: [
-      { slug: "drupal", name: "Drupal", vendor: "Drupal" },
-      { slug: "php", name: "PHP", vendor: "The PHP Group" },
-      { slug: "wordpress", name: "WordPress", vendor: "WordPress" },
-      { slug: "7zip", name: "7-Zip", vendor: null },
+      {
+        slug: "drupal",
+        name: "Drupal",
+        vendor: "Drupal",
+        category: cms,
+        advisories: counts({ high: 2 }),
+      },
+      { slug: "php", name: "PHP", vendor: "The PHP Group", category: null, advisories: counts({}) },
+      {
+        slug: "wordpress",
+        name: "WordPress",
+        vendor: "WordPress",
+        category: cms,
+        advisories: counts({ critical: 3, medium: 1 }, 1),
+      },
+      { slug: "7zip", name: "7-Zip", vendor: null, category: null, advisories: counts({ low: 1 }) },
     ],
   },
   "/api/vendors": {
     items: [
-      { slug: "drupal", name: "Drupal", productSlugs: ["drupal"] },
-      { slug: "php-group", name: "The PHP Group", productSlugs: ["php", "pecl"] },
+      { slug: "drupal", name: "Drupal", productSlugs: ["drupal"], advisories: counts({ high: 2 }) },
+      {
+        slug: "php-group",
+        name: "The PHP Group",
+        productSlugs: ["php", "pecl"],
+        advisories: counts({}),
+      },
     ],
   },
+  "/api/categories": { items: [] },
   "/api/bulletins": bulletinListWire([aBulletin()]),
 };
 
@@ -47,27 +73,46 @@ describe("the A to Z helpers", () => {
 });
 
 describe("/products", () => {
-  test("lists every product by letter, each linked, with its vendor", async () => {
+  test("lists every product in a table, linked, with its vendor, category and advisories", async () => {
     const app = renderAppAt("/products", api);
-    const php = await app.findByRole("link", { name: "PHP by The PHP Group" });
+    const php = await app.findByRole("link", { name: "PHP" });
     expect(php.getAttribute("href")).toBe("/products/php");
-    expect(app.getByRole("link", { name: "Drupal" })).toBeTruthy();
-    expect(app.getByRole("heading", { level: 2, name: "Other" })).toBeTruthy();
+    const row = php.closest("tr") as HTMLElement;
+    expect(within(row).getAllByText("The PHP Group").length).toBeGreaterThan(0);
+    const wordpress = app.getByRole("link", { name: "WordPress" }).closest("tr") as HTMLElement;
+    expect(within(wordpress).getByRole("link", { name: "CMS and web apps" })).toBeTruthy();
+    expect(
+      within(wordpress).getByRole("list", { name: "Advisories of WordPress by severity" }),
+    ).toBeTruthy();
+    expect(within(wordpress).getByRole("button", { name: "Follow WordPress" })).toBeTruthy();
     expect(app.getByRole("status").textContent).toBe("4 products");
+    expect(app.getByRole("heading", { level: 1, name: "Products" })).toBeTruthy();
     expect(document.title).toBe("Products | Threat Intel");
     expect(app.requests).toContain("/api/products");
   });
 
   test("the filter goes into the URL, and a shared URL keeps it", async () => {
     const app = renderAppAt("/products", api);
-    typeInto(await app.findByRole("searchbox", { name: "Filter products by name" }), "word");
+    typeInto(
+      await app.findByRole("searchbox", { name: "Filter products by name or vendor" }),
+      "word",
+    );
     await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "word" }));
     expect(app.getByRole("status").textContent).toBe("1 of 4 products");
     app.unmount();
 
-    const shared = renderAppAt("/products?q=php", api);
-    await shared.findByRole("link", { name: "PHP by The PHP Group" });
+    const shared = renderAppAt("/products?q=php&letter=P", api);
+    await shared.findByRole("link", { name: "PHP" });
     expect(shared.queryByRole("link", { name: "Drupal" })).toBeNull();
+  });
+
+  test("the side panel keeps exploited ones, a letter, or the most advisories first", () => {
+    const { items } = api["/api/products"];
+    const names = (view: Parameters<typeof shownProducts>[2]) =>
+      shownProducts(items, "", view).map((p) => p.name);
+    expect(names({ exploited: true })).toEqual(["WordPress"]);
+    expect(names({ letter: "#" })).toEqual(["7-Zip"]);
+    expect(names({ order: "advisories" })).toEqual(["WordPress", "Drupal", "7-Zip", "PHP"]);
   });
 
   test("a filter that finds nothing offers a search of everything", async () => {
@@ -86,9 +131,12 @@ describe("/products", () => {
 describe("/vendors and /news", () => {
   test("vendors are listed with how many products each has", async () => {
     const app = renderAppAt("/vendors", api);
-    const link = await app.findByRole("link", { name: "The PHP Group (2 products)" });
+    const link = await app.findByRole("link", { name: /^The PHP Group 2 products/ });
     expect(link.getAttribute("href")).toBe("/vendors/php-group");
-    expect(app.getByRole("link", { name: "Drupal (1 product)" })).toBeTruthy();
+    const drupal = app.getByRole("link", { name: /^Drupal 1 product/ });
+    expect(
+      within(drupal).getByRole("list", { name: "Advisories of Drupal by severity" }),
+    ).toBeTruthy();
   });
 
   test("news lists Bulletins newest first", async () => {

@@ -1,6 +1,5 @@
 import type { ProductPageResponse } from "@sti/core";
-import { Card } from "./card.tsx";
-import { Chip } from "./chip.tsx";
+import { Badge } from "./badge.tsx";
 import { ExternalLink } from "./external-link.tsx";
 
 /** A date, `yes` (ended) or `no` (not ended); null when the Source does not track it. */
@@ -20,7 +19,7 @@ const head = "py-1 pr-3 font-normal";
 
 /**
  * The latest version and which release cycles are still supported, then
- * every cycle's dates on request, from the lifecycle Source. Shown only when a Source gives cycles.
+ * every cycle's dates on request, from the lifecycle Source. Nothing when no Source gives cycles.
  * A version here is never called a fix: only Advisory data says what fixes what.
  */
 export function LifecycleSummary({ product }: { product: ProductPageResponse }) {
@@ -33,7 +32,7 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
   const ended = lifecycle.filter((c) => hasEnded(c.eol, today)).length;
   const unstated = lifecycle.length - supported.length - ended;
   return (
-    <Card as="section" aria-label="Versions and support" className="space-y-2">
+    <div className="space-y-2">
       {latest && (
         <p>
           Latest version <span className="font-mono">{latest.latestVersion}</span>
@@ -101,8 +100,8 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
               {lifecycle.map((c) => (
                 <tr key={c.cycle} className="border-hairline border-t align-top">
                   <th scope="row" className="sticky left-0 bg-surface py-2 pr-3 font-normal">
-                    <span className="font-mono">{c.cycle}</span> {c.lts && <Chip>LTS</Chip>}{" "}
-                    {hasEnded(c.eol, today) && <Chip>End of life</Chip>}
+                    <span className="font-mono">{c.cycle}</span> {c.lts && <Badge>LTS</Badge>}{" "}
+                    {hasEnded(c.eol, today) && <Badge variant="muted">End of life</Badge>}
                   </th>
                   <td className="py-2 pr-3">{c.releasedOn ?? "Not stated"}</td>
                   <td className="py-2 pr-3 font-mono">{c.latestVersion ?? "Not stated"}</td>
@@ -115,7 +114,7 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
         </section>
       </details>
       <LifecycleCredit product={product} />
-    </Card>
+    </div>
   );
 }
 

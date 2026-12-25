@@ -3,15 +3,20 @@ import { type FollowKind, follow, unfollow, useFollowed } from "../following/fol
 import { Button } from "./button.tsx";
 import { isTyping } from "./move-through-rows.ts";
 
-/** Follow or unfollow a Product or Vendor in this browser; `f` does the same. */
+/**
+ * Follow or unfollow a Product or Vendor in this browser; on a page about one thing,
+ * `f` does the same. A list of many turns the key off, or one press would follow them all.
+ */
 export function FollowButton({
   slug,
   name,
   kind = "products",
+  shortcut = true,
 }: {
   slug: string;
   name: string;
   kind?: FollowKind;
+  shortcut?: boolean;
 }) {
   const following = useFollowed()[kind].includes(slug);
   const [problem, setProblem] = useState<string | null>(null);
@@ -27,6 +32,7 @@ export function FollowButton({
   };
 
   useEffect(() => {
+    if (!shortcut) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "f" || event.metaKey || event.ctrlKey || event.altKey) return;
       if (isTyping(event.target)) return;

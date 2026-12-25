@@ -1,6 +1,7 @@
-import { type AdvisorySummary, SITE_NAME, slugSchema } from "@sti/core";
+import { type AdvisorySummary, osvEcosystemNameSchema, SITE_NAME, slugSchema } from "@sti/core";
 import {
   type Database,
+  hasEcosystemAdvisories,
   readAdvisoryList,
   readNewlyExploitedAdvisories,
   readProductHeadFacts,
@@ -37,6 +38,7 @@ export const feedPaths = {
   exploited: "/feeds/exploited.atom",
   product: (slug: string) => `/feeds/products/${slug}.atom`,
   vendor: (slug: string) => `/feeds/vendors/${slug}.atom`,
+  ecosystem: (name: string) => `/feeds/ecosystems/${encodeURIComponent(name)}.atom`,
 };
 
 /**
@@ -45,6 +47,7 @@ export const feedPaths = {
  *   GET /feeds/exploited.atom          newly known to be exploited, by the date KEV added them
  *   GET /feeds/products/<slug>.atom    a Product's latest Advisories
  *   GET /feeds/vendors/<slug>.atom     every Product of a Vendor's latest Advisories
+ *   GET /feeds/ecosystems/<name>.atom  the latest Advisories naming a package of the ecosystem
  *
  * Public, so per-IP limited, in their own larger bucket. Each feed
  * is rendered at most once in five minutes, and a CDN may keep it as long.
@@ -128,6 +131,23 @@ export function createFeedRoutes(
         feedPaths.vendor(slug),
         `/vendors/${slug}`,
         `Advisories for ${vendor.name} products`,
+        items,
+        "publishedAt",
+      );
+    });
+  });
+
+  feeds.get("/ecosystems/:file", (c) => {
+    const name = osvEcosystemNameSchema.safeParse(/^(.+)\.atom$/.exec(c.req.param("file"))?.[1]);
+    if (!name.success) return c.text("Not found", 404);
+    const path = feedPaths.ecosystem(name.data);
+    return send(c, path, async () => {
+      if (!(await hasEcosystemAdvisories(db, name.data))) return null;
+      const { items } = await readAdvisoryList(db, { ecosystem: name.data, limit: FEED_ENTRIES });
+      return render(
+        path,
+        `/ecosystems/${encodeURIComponent(name.data)}`,
+        `Advisories for ${name.data} packages`,
         items,
         "publishedAt",
       );

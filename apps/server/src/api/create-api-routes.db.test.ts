@@ -768,6 +768,8 @@ test("GET /api/products/:slug/fixes gives each Source's stated fixes, by Source 
   await expectInvalid("/api/products/php/fixes?limit=0", ["limit"]);
 });
 
+const NO_SEVERITIES = { critical: 0, high: 0, medium: 0, low: 0, unscored: 0 };
+
 describe("GET /api/products", () => {
   test("returns the named Products by name, leaving out slugs not in the Catalog", async () => {
     const { status, headers, body } = await get("/api/products?slug=wordpress,php,gone-now");
@@ -775,8 +777,20 @@ describe("GET /api/products", () => {
     expect(headers.get("Cache-Control")).toContain("max-age=60");
     expect(body).toEqual({
       items: [
-        { slug: "php", name: "PHP", vendor: "The PHP Group" },
-        { slug: "wordpress", name: "WordPress", vendor: "WordPress" },
+        {
+          slug: "php",
+          name: "PHP",
+          vendor: "The PHP Group",
+          category: { slug: "languages-runtimes", name: "Languages & runtimes" },
+          advisories: { bySeverity: { ...NO_SEVERITIES, critical: 1 }, exploited: 1 },
+        },
+        {
+          slug: "wordpress",
+          name: "WordPress",
+          vendor: "WordPress",
+          category: { slug: "cms", name: "CMS" },
+          advisories: { bySeverity: { ...NO_SEVERITIES, high: 1, low: 1 }, exploited: 0 },
+        },
       ],
     } as never);
   });
@@ -808,7 +822,14 @@ describe("Vendor routes", () => {
       "wordpress",
     ]);
     expect((await get("/api/vendors?slug=php-group,gone-now")).body).toEqual({
-      items: [{ slug: "php-group", name: "The PHP Group", productSlugs: ["php"] }],
+      items: [
+        {
+          slug: "php-group",
+          name: "The PHP Group",
+          productSlugs: ["php"],
+          advisories: { bySeverity: { ...NO_SEVERITIES, critical: 1 }, exploited: 1 },
+        },
+      ],
     } as never);
     await expectInvalid("/api/vendors?slug=Not%20A%20Slug", ["slug"]);
   });
@@ -1474,8 +1495,40 @@ describe("package ecosystems", () => {
     const { status, body } = await get("/api/ecosystems");
     expect(status).toBe(200);
     expect(body as unknown).toEqual({
-      items: [{ name: "Packagist", advisoryCount: 1, exploitedCount: 0 }],
+      items: [
+        {
+          name: "Packagist",
+          advisoryCount: 1,
+          exploitedCount: 0,
+          packageCount: 1,
+          bySeverity: { ...NO_SEVERITIES, medium: 1 },
+          newestAt: "2021-01-19T19:41:37.000Z",
+        },
+      ],
     });
+  });
+
+  test("GET /api/ecosystems/:name/packages lists its packages, newest first", async () => {
+    expect((await get("/api/ecosystems/Packagist/packages")).body).toEqual({
+      items: [
+        {
+          name: "laravel/framework",
+          advisoryCount: 1,
+          bySeverity: { ...NO_SEVERITIES, medium: 1 },
+          newestAt: "2021-01-19T19:41:37.000Z",
+        },
+      ],
+      total: 1,
+    } as never);
+    await expectNotFound("/api/ecosystems/npm/packages");
+    await expectInvalid("/api/ecosystems/pypi/packages", ["name"]);
+  });
+
+  test("?package= keeps the Advisories naming that package of the ecosystem", async () => {
+    expect(await listIds("?ecosystem=Packagist&package=laravel%2Fframework")).toEqual([
+      "CVE-2021-21263",
+    ]);
+    expect(await listIds("?ecosystem=Packagist&package=laravel")).toEqual([]);
   });
 
   test("?ecosystem= lists its Advisories, alone or with a Product", async () => {
@@ -1525,6 +1578,15 @@ describe("Atom feeds", () => {
     const vendor = await feed("/feeds/vendors/wordpress.atom");
     expect(vendor.status).toBe(200);
     expect(vendor.xml).toContain("/advisories/S-1</id>");
+  });
+
+  test("an ecosystem's feed lists the Advisories naming its packages", async () => {
+    const { status, xml } = await feed("/feeds/ecosystems/Packagist.atom");
+    expect(status).toBe(200);
+    expect(xml).toContain('<title type="text">Advisories for Packagist packages | ');
+    expect(xml).toContain("/advisories/CVE-2021-21263</id>");
+    expect((await feed("/feeds/ecosystems/npm.atom")).status).toBe(404);
+    expect((await feed("/feeds/ecosystems/pypi.atom")).status).toBe(404);
   });
 
   test("unknown or malformed slugs are 404", async () => {

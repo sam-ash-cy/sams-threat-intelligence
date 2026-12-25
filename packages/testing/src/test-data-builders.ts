@@ -119,6 +119,7 @@ export class CategoryBuilder {
       active: this.#active,
       featured: false,
       section: this.#section,
+      position: 0,
       filter: null,
       links: this.#links,
       feeds: this.#feeds,

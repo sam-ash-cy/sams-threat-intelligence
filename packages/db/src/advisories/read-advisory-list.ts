@@ -78,6 +78,12 @@ export async function readAdvisoryList(
   if (ecosystemFilter !== null && filter !== ecosystemFilter) {
     conditions.push(advisoryFilterCondition(db, ecosystemFilter));
   }
+  if (query.ecosystem !== undefined && query.package !== undefined) {
+    const named = [
+      { identifier: { kind: "package", ecosystem: query.ecosystem, name: query.package } },
+    ];
+    conditions.push(sql`${advisories.affected} @> ${JSON.stringify(named)}::jsonb`);
+  }
   if (query.exploited === true) conditions.push(isNotNull(advisories.exploitedAt));
   if (query.exploited === false) conditions.push(sql`${advisories.exploitedAt} IS NULL`);
   const byExploited = query.sort === "exploited";

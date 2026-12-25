@@ -300,6 +300,7 @@ const CATEGORY_COLUMNS = (
     "active",
     "featured",
     "section",
+    "position",
     "filter",
     "links",
   ] as const
@@ -1005,6 +1006,7 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
             active: active.get(c.slug) ?? false,
             featured: c.featured,
             section: c.section,
+            position: c.position,
             filter: c.filter,
             links: c.links.map((l) => ({ label: l.label, url: l.url })),
           })),

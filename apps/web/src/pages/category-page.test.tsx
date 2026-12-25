@@ -45,12 +45,31 @@ describe("Categories", () => {
     await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=drupal"));
   });
 
-  test("the index is a grid of Category cards with Product counts", async () => {
+  test("the index shows each top-level Category as a section with a linked tile and its count", async () => {
     const app = renderAppAt("/categories", api);
-    const card = (await app.findByRole("heading", { name: "CMS" })).closest("a");
-    expect(card?.getAttribute("href")).toBe("/categories/cms");
-    expect(card?.textContent).toContain("2 Products");
+    expect(await app.findByRole("heading", { level: 2, name: "CMS" })).toBeTruthy();
+    const card = app.getByRole("link", { name: /^CMS/ });
+    expect(card.getAttribute("href")).toBe("/categories/cms");
+    expect(card.textContent).toContain("2 Products");
     expect(app.getByText("1 Product")).toBeTruthy();
+  });
+
+  test("the index search narrows to matching Categories, kept in the URL", async () => {
+    const app = renderAppAt("/categories", api);
+    typeInto(await app.findByRole("searchbox", { name: "Find a category" }), "lang");
+    await waitFor(() => expect(app.router.state.location.search).toEqual({ q: "lang" }));
+    expect(app.getByRole("status").textContent).toBe("1 category matches “lang”.");
+    expect(app.queryByRole("link", { name: /^CMS/ })).toBeNull();
+  });
+
+  test("Follow all follows every Product in the Category, and a second press unfollows them", async () => {
+    const app = renderAppAt("/categories/cms", api);
+    const button = await app.findByRole("button", { name: "Follow all 2" });
+    fireEvent.click(button);
+    await waitFor(() => expect(button.getAttribute("aria-pressed")).toBe("true"));
+    expect(localStorage.getItem("sti.following")).toContain('"drupal","wordpress"');
+    fireEvent.click(button);
+    await waitFor(() => expect(button.getAttribute("aria-pressed")).toBe("false"));
   });
 
   test("a Category page lists everything for its Products; a chip narrows to one", async () => {
@@ -153,19 +172,23 @@ describe("Categories", () => {
       }),
     });
     await app.findByText("Grouped into the Categories below.");
-    expect(app.getByRole("list", { name: "In this Category" })).toBeTruthy();
+    const children = app.getByRole("list", { name: "In Software" });
+    expect(within(children).getByRole("link", { name: /^CMS/ }).getAttribute("href")).toBe(
+      "/categories/cms",
+    );
     expect(app.queryByRole("navigation", { name: "Sections" })).toBeNull();
     expect(app.requests.some((r) => r.startsWith("/api/advisories"))).toBe(false);
   });
 
   test("with sections, the index and menu show only sections, each with its children", async () => {
     const app = renderAppAt("/categories", tree);
-    const card = (await app.findByRole("heading", { name: "Standards" })).closest("li");
-    expect(card?.textContent).toContain("Directory");
-    expect(card?.textContent).toContain("1 Category");
-    expect(app.getByRole("link", { name: "NIST CSF" }).getAttribute("href")).toBe(
-      "/categories/nist-csf",
+    const section = await app.findByRole("region", { name: "Standards" });
+    expect(within(section).getByRole("link", { name: "Open Standards" }).getAttribute("href")).toBe(
+      "/categories/standards",
     );
+    const tile = within(section).getByRole("link", { name: /^NIST CSF/ });
+    expect(tile.getAttribute("href")).toBe("/categories/nist-csf");
+    expect(tile.textContent).toContain("Directory");
     expect(app.queryByRole("heading", { name: "CMS" })).toBeNull();
   });
 

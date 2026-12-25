@@ -1,4 +1,5 @@
 import {
+  type AdvisoryCounts,
   type AdvisoryFilter,
   type CategoryListResponse,
   type CategoryPageResponse,
@@ -72,7 +73,7 @@ export async function readCategoryList(
       })
       .from(categories)
       .where(eq(categories.active, true))
-      .orderBy(asc(categories.name)),
+      .orderBy(asc(categories.position), asc(categories.name)),
     db
       .select({ child: categories.slug, slug: other.slug, position: categoryParents.position })
       .from(categoryParents)
@@ -224,13 +225,89 @@ export async function readProductList(
   db: Database,
   slugs?: readonly string[],
 ): Promise<ProductListResponse> {
-  const items = await db
-    .select({ slug: products.slug, name: products.name, vendor: vendors.name })
+  const rows = await db
+    .select({ id: products.id, slug: products.slug, name: products.name, vendor: vendors.name })
     .from(products)
     .leftJoin(vendors, eq(vendors.id, products.vendorId))
     .where(slugs === undefined ? undefined : inArray(products.slug, [...slugs]))
     .orderBy(asc(products.name), asc(products.slug));
-  return { items };
+  const ids = slugs === undefined ? undefined : rows.map((r) => r.id);
+  const [categoryRows, counts] = await Promise.all([
+    db
+      .selectDistinctOn([productCategories.productId], {
+        productId: productCategories.productId,
+        slug: categories.slug,
+        name: categories.name,
+      })
+      .from(productCategories)
+      .innerJoin(categories, eq(categories.id, productCategories.categoryId))
+      .where(
+        and(
+          eq(categories.active, true),
+          ids === undefined ? undefined : inArray(productCategories.productId, ids),
+        ),
+      )
+      .orderBy(asc(productCategories.productId), asc(categories.name)),
+    countMatchedAdvisories(db, advisoryProducts.productId, ids),
+  ]);
+  const categoryOf = new Map(categoryRows.map(({ productId, ...c }) => [productId, c]));
+  return {
+    items: rows.map(({ id, ...p }) => ({
+      ...p,
+      category: categoryOf.get(id) ?? null,
+      advisories: counts.get(id) ?? noAdvisories(),
+    })),
+  };
+}
+
+const noAdvisories = (): AdvisoryCounts => ({
+  bySeverity: Object.fromEntries(SEVERITIES.map((s) => [s, 0])) as AdvisoryCounts["bySeverity"],
+  exploited: 0,
+});
+
+/**
+ * Advisories counted by severity and Exploited, per Product or per Vendor (`by`), from
+ * exact and name Matches; an Advisory of two Products of one Vendor counts once for it.
+ * `ids` narrows it to those Products or Vendors; left out, all of them.
+ */
+async function countMatchedAdvisories(
+  db: Database,
+  by: typeof advisoryProducts.productId | typeof products.vendorId,
+  ids?: readonly number[],
+): Promise<Map<number, AdvisoryCounts>> {
+  if (ids !== undefined && ids.length === 0) return new Map();
+  const matched = db
+    .selectDistinct({
+      owner: sql<number>`${by}`.as("owner"),
+      advisoryId: advisoryProducts.advisoryId,
+    })
+    .from(advisoryProducts)
+    .innerJoin(products, eq(products.id, advisoryProducts.productId))
+    .where(
+      and(
+        inArray(advisoryProducts.tier, ["exact", "name"]),
+        ids === undefined ? sql`${by} IS NOT NULL` : inArray(by, [...ids]),
+      ),
+    )
+    .as("matched");
+  const rows = await db
+    .select({
+      owner: matched.owner,
+      severity: advisories.severity,
+      advisories: count(),
+      exploited: count(advisories.exploitedAt),
+    })
+    .from(matched)
+    .innerJoin(advisories, eq(advisories.id, matched.advisoryId))
+    .groupBy(matched.owner, advisories.severity);
+  const counts = new Map<number, AdvisoryCounts>();
+  for (const r of rows) {
+    const c = counts.get(r.owner) ?? noAdvisories();
+    c.bySeverity[r.severity] += r.advisories;
+    c.exploited += r.exploited;
+    counts.set(r.owner, c);
+  }
+  return counts;
 }
 
 /**
@@ -367,16 +444,26 @@ export async function readVendorList(
   slugs?: readonly string[],
 ): Promise<VendorListResponse> {
   const rows = await db
-    .select({ slug: vendors.slug, name: vendors.name, product: products.slug })
+    .select({ id: vendors.id, slug: vendors.slug, name: vendors.name, product: products.slug })
     .from(vendors)
     .leftJoin(products, eq(products.vendorId, vendors.id))
     .where(slugs === undefined ? undefined : inArray(vendors.slug, [...slugs]))
     .orderBy(asc(vendors.name), asc(vendors.slug), asc(products.slug));
+  const counts = await countMatchedAdvisories(
+    db,
+    products.vendorId,
+    slugs === undefined ? undefined : [...new Set(rows.map((r) => r.id))],
+  );
   const items: VendorListResponse["items"] = [];
   for (const row of rows) {
     let item = items.at(-1);
     if (item?.slug !== row.slug) {
-      item = { slug: row.slug, name: row.name, productSlugs: [] };
+      item = {
+        slug: row.slug,
+        name: row.name,
+        productSlugs: [],
+        advisories: counts.get(row.id) ?? noAdvisories(),
+      };
       items.push(item);
     }
     if (row.product !== null) item.productSlugs.push(row.product);

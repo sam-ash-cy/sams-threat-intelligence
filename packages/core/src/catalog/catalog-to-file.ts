@@ -120,7 +120,7 @@ export function catalogToFile(catalog: Catalog): Record<string, unknown> {
       ...(c.seoDescription !== null ? { "seo-description": c.seoDescription } : {}),
       ...(hidden(c) ? { active: false } : {}),
       ...(c.featured ? { featured: true } : {}),
-      ...(c.section ? { section: true } : {}),
+      ...(c.section ? { section: true, position: c.position } : {}),
       ...(c.filter !== null ? { filter: c.filter } : {}),
       ...(c.links.length > 0
         ? { links: c.links.map((l) => ({ label: l.label, url: l.url })) }

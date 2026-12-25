@@ -15,7 +15,9 @@ import {
   categoryPageResponseSchema,
   createProductFeedSource,
   type EcosystemListResponse,
+  type EcosystemPackagesResponse,
   ecosystemListResponseSchema,
+  ecosystemPackagesResponseSchema,
   encodePageCursor,
   endoflifeDateSource,
   FIX_FIRST_MAX_LIMIT,
@@ -23,6 +25,7 @@ import {
   fixFirstQuerySchema,
   fixFirstResponseSchema,
   isSourceBehind,
+  osvEcosystemNameSchema,
   productFixesQuerySchema,
   productFixesResponseSchema,
   productListQuerySchema,
@@ -52,6 +55,7 @@ import {
   attributionResponse,
   countAdvisories,
   type Database,
+  hasEcosystemAdvisories,
   readAdvisoryList,
   readAdvisoryPage,
   readAdvisorySourceRecords,
@@ -59,6 +63,7 @@ import {
   readCategoryList,
   readCategoryPage,
   readEcosystemList,
+  readEcosystemPackages,
   readFixFirstList,
   readProductFixes,
   readProductList,
@@ -256,14 +261,31 @@ export function createApiRoutes(
     ),
   );
 
+  const sharePackages = shareRecentResults<EcosystemPackagesResponse>(10 * 60_000, 50);
+  api.get("/ecosystems/:name/packages", async (c) => {
+    const name = readParam(c, "name", osvEcosystemNameSchema);
+    if (!(await hasEcosystemAdvisories(db, name))) return notFound(c);
+    return c.json(
+      ecosystemPackagesResponseSchema.encode(
+        await sharePackages(name, () => readEcosystemPackages(db, name)),
+      ),
+    );
+  });
+
   api.get("/categories/:slug", async (c) => {
     const page = await readCategoryPage(db, readParam(c, "slug", slugSchema));
     return page === null ? notFound(c) : c.json(categoryPageResponseSchema.encode(page));
   });
 
+  // The full lists count every matched Advisory; a minute old is fresh enough to share.
+  const shareProducts = shareRecentResults<Awaited<ReturnType<typeof readProductList>>>(60_000, 1);
   api.get("/products", async (c) => {
     const { slug } = readQuery(c, productListQuerySchema);
-    return c.json(productListResponseSchema.encode(await readProductList(db, slug)));
+    const list =
+      slug === undefined
+        ? await shareProducts("all", () => readProductList(db, slug))
+        : await readProductList(db, slug);
+    return c.json(productListResponseSchema.encode(list));
   });
 
   api.get("/products/:slug", async (c) => {
@@ -302,9 +324,14 @@ export function createApiRoutes(
     );
   });
 
+  const shareVendors = shareRecentResults<Awaited<ReturnType<typeof readVendorList>>>(60_000, 1);
   api.get("/vendors", async (c) => {
     const { slug } = readQuery(c, vendorListQuerySchema);
-    return c.json(vendorListResponseSchema.encode(await readVendorList(db, slug)));
+    const list =
+      slug === undefined
+        ? await shareVendors("all", () => readVendorList(db, slug))
+        : await readVendorList(db, slug);
+    return c.json(vendorListResponseSchema.encode(list));
   });
 
   api.get("/vendors/:slug", async (c) => {

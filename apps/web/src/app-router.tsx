@@ -46,6 +46,18 @@ const rootRoute = createRootRoute({
   notFoundComponent: () => <NotFoundPage />,
 });
 
+/** `/products` and `/vendors`: the name filter, first letter, exploited only and order. */
+const directorySearch = z.object({
+  q: z.string().max(200).optional().catch(undefined),
+  letter: z
+    .string()
+    .regex(/^[A-Z#]$/)
+    .optional()
+    .catch(undefined),
+  exploited: z.boolean().optional().catch(undefined),
+  order: z.literal("advisories").optional().catch(undefined),
+});
+
 const tab = <T extends [string, ...string[]]>(values: T) =>
   z.object({ tab: z.enum(values).optional().catch(undefined) });
 
@@ -66,6 +78,7 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/categories",
+    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
     component: lazyRouteComponent(() => import("./pages/categories-page.tsx"), "CategoriesPage"),
   }),
   createRoute({
@@ -79,13 +92,13 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/products",
-    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+    validateSearch: directorySearch,
     component: lazyRouteComponent(() => import("./pages/products-page.tsx"), "ProductsPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/vendors",
-    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+    validateSearch: directorySearch,
     component: lazyRouteComponent(() => import("./pages/vendors-page.tsx"), "VendorsPage"),
   }),
   createRoute({
@@ -176,12 +189,15 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/ecosystems",
+    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
     component: lazyRouteComponent(() => import("./pages/ecosystems-page.tsx"), "EcosystemsPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/ecosystems/$name",
-    validateSearch: advisoryFiltersSchema,
+    validateSearch: advisoryFiltersSchema.extend(tab(["packages", "advisories"]).shape).extend({
+      package: z.string().trim().min(1).max(300).optional().catch(undefined),
+    }),
     component: lazyRouteComponent(() => import("./pages/ecosystem-page.tsx"), "EcosystemPage"),
   }),
   createRoute({

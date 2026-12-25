@@ -91,7 +91,7 @@ apps/
     src/logging/log-requests.ts     one log line per request with its id, route, status and duration; requestLog(c) for route code (ADR-0072)
     src/logging/send-errors-to-dsn.ts  sends error log entries to a Sentry-compatible DSN, capped and never in the way of a request
     src/api/create-api-routes.ts    the public read API (ADR-0029): validates each query, encodes each response, sets cache headers
-    src/feeds/create-feed-routes.ts  /feeds/...atom (ADR-0071): Atom feeds per Product, per Vendor and of newly exploited Advisories, rate-limited per IP
+    src/feeds/create-feed-routes.ts  /feeds/...atom (ADR-0071): Atom feeds per Product, per Vendor, per package ecosystem and of newly exploited Advisories, rate-limited per IP
     src/feeds/render-atom-feed.ts   writes one Atom feed with escaped text and dates
     src/api/api-error-response.ts   the one JSON error answer of the API, with no-store
     src/api/limit-requests-per-ip.ts  per-IP rate limit on /api and pages: a one-minute window per client IP, counted in Postgres
@@ -138,16 +138,18 @@ apps/
     src/following/following-store.ts  the Products and Vendors a Visitor Follows, in localStorage; export and import
     src/pages/latest-page.tsx       / : what the site is and the search box, the latest Advisories with filters, then Fix this first (ADR-0068)
     src/pages/latest-overview.tsx   the home page's line, this week's numbers and search; under the list, Fix this first, categories and today's official news (ADR-0068, ADR-0042)
-    src/pages/products-page.tsx     /products: every tracked Product A to Z with its Vendor, filtered by name in the URL
-    src/pages/vendors-page.tsx      /vendors: every Vendor A to Z with its Product count, filtered by name in the URL
+    src/pages/products-page.tsx     /products: every tracked Product as a table (Vendor, Category, Advisories by severity, Follow), with name filter, side panel and order in the URL
+    src/pages/vendors-page.tsx      /vendors: every Vendor as a tile with its Product count and Advisories by severity, with name filter and side panel in the URL
     src/pages/news-page.tsx         /news: every Bulletin, newest first, searched by title and filtered by kind of publisher in the URL; ?published= keeps a window
     src/pages/exploited-page.tsx    /exploited: every Advisory in CISA KEV, newest added first, with zero-day marks (ADR-0070)
     src/pages/this-week-page.tsx    /this-week: the last 7 days as three short lists, each linking to its full list (ADR-0070)
     src/pages/fix-first-page.tsx    /fix-first: the whole Fix this first list with its rule in words (ADR-0047, ADR-0070)
-    src/pages/ecosystems-page.tsx   /ecosystems: each package ecosystem (npm, PyPI, ...) with its Advisory and exploited counts
-    src/pages/ecosystem-page.tsx    /ecosystems/:name: one ecosystem's Advisories with the usual filters in the URL
+    src/pages/ecosystems-page.tsx   /ecosystems: each package ecosystem (npm, PyPI, ...) with its language, package count, Advisories by severity and newest, searchable
+    src/pages/ecosystem-page.tsx    /ecosystems/:name: its packages with their Advisories by severity and newest, a feed, and its Advisories (or one package's) with the usual filters
+    src/pages/ecosystem-languages.ts  the language each OSV ecosystem is for, shown beside its name
+    src/pages/ecosystems-page.test.tsx  tests of /ecosystems and /ecosystems/:name
     src/pages/status-page.tsx       /status: every Source grouped by data, with health (the /health/sync rule), last Sync and terms; never error text (ADR-0071)
-    src/pages/products-and-vendors-pages.test.tsx  tests of /products, /vendors, /news and the A to Z helpers
+    src/pages/products-and-vendors-pages.test.tsx  tests of /products, /vendors, /news and the name filter helpers
     src/pages/exploited-week-fix-first-pages.test.tsx  tests of /exploited, /this-week, /fix-first and the /news window
     src/pages/admin-page.tsx        /admin and its nine tabs: the Admin sign-in, then the hero with what waits, the tabs, and each tab's sections (ADR-0069, ADR-0075)
     src/pages/admin-needs-attention.tsx  /admin: counts of what waits for the Admin, each a link to its queue, shared with the Admin hero
@@ -161,12 +163,12 @@ apps/
     src/pages/admin-threat-sections.tsx  the Admin area's threat profile mentions to review, and assessed relations to add or remove
     src/pages/advisory-feed-view.tsx  the Latest view shared by / and /following: stat tiles (Following), switch, filters, list, news
     src/pages/following-page.tsx    /following: the followed Vendors and Products to manage, export/import, their Fix this first and Advisories
-    src/pages/categories-page.tsx   /categories: the sections as cards (kind, description, count), with their children
-    src/pages/category-page.tsx     /categories/:slug: text, how it is filled, by kind (Product chips, Advisories and Bulletins tabs), links, children, related
+    src/pages/categories-page.tsx   /categories: each section in the taxonomy file's order with its Categories as tiles, and a search in the URL
+    src/pages/category-page.tsx     /categories/:slug: hero with counts and Follow all, child tiles, by kind (Product toggles, Advisories and Bulletins tabs), links, related
     src/pages/category-icon.tsx     the Lucide icons a Category may name, and only those bundled
     src/pages/describe-category-fill.ts  what a Category card and page say the Category holds, by kind
-    src/pages/product-page.tsx      /products/:slug: header with its Vendor and Follow, latest version and support, Fix this first, then Advisories (with counts), Fixes, Releases and Bulletins, and Coverage tabs (ADR-0059)
-    src/pages/vendor-page.tsx       /vendors/:slug: a Vendor's text, links, Products and Follow, with its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
+    src/pages/product-page.tsx      /products/:slug: hero with Follow, exploited, feed and counts, Fix this first, releases, feeds and identifiers, then Advisories (with charts), Fixes, Releases and news, and Data sources tabs (ADR-0059)
+    src/pages/vendor-page.tsx       /vendors/:slug: hero with Follow, Security page, Website, feed and counts, Product tiles, then its Products' Advisories, Fix this first, Bulletins and Coverage tabs (ADR-0060)
     src/pages/advisory-page.tsx     /advisories/:id: summary, affected Products, vendor fixes, CWE and CAPEC, SSVC, EPSS, references, Sources, timeline, raw records
     src/pages/about-page.tsx        /about: what the site is, how matching works, coverage, who runs it and a link to /status
     src/pages/threat-profiles-page.tsx  /threat-profiles: every threat profile by name with its Advisory count, filtered by kind, Source and name or alias, with each Source's licence notice (ADR-0052)
@@ -177,9 +179,11 @@ apps/
     src/ui/page-hero.tsx            PageHero: the navy band at the top of a page: crumbs, eyebrow, title, actions, stat tiles, artwork
     src/ui/icons.tsx                the icon set, the hero glyphs and artwork, and the site logo
     src/ui/page-title.ts            usePageTitle: names the browser tab as the server's <head> does
-    src/ui/a-to-z-directory.tsx     the A to Z list of /products and /vendors: name filter, letter jumps, "search everything" when nothing matches
+    src/ui/filter-by-name.ts        the name filter and first letters of /products and /vendors
+    src/ui/directory-panel.tsx      the side panel of /products and /vendors (exploited, order, first letter) and "search everything" when nothing matches
+    src/ui/severity-counts.tsx      SeverityCounts: how many Advisories of each severity, as small coloured squares
     src/ui/site-search-form.tsx     the search box of Latest, the search page and the not-found state; opens /search
-    src/ui/category-card.tsx        CategoryCard: kind, description, real count and children
+    src/ui/category-card.tsx        CategoryCard: one linked tile with kind, description and real count
     src/ui/category-links.tsx       Categories as a row of links: featured, child and related
     src/ui/category-menu-list.tsx   the Category tree of the drawer: filter box, two levels, Product counts
     src/ui/navigation-drawer.tsx    the phone menu drawer: focus kept inside, Escape, focus back to its button
@@ -204,7 +208,7 @@ apps/
     src/ui/advisory-tags.tsx        the Exploited and Fixed tags
     src/ui/source-status.tsx        a Source's health as a shape and a word
     src/ui/lifecycle-summary.tsx    a Product's latest version, supported cycles, every cycle's dates on request, and recent releases
-    src/ui/product-stats.tsx        a Product's Advisories counted: share Exploited, by severity, per year
+    src/ui/product-stats.tsx        a Product's Advisories counted as two bar charts: by severity with share Exploited, and per year
     src/ui/product-fixes-list.tsx   a Product's Advisories with each Source's affected and fixed versions, Patch links and vendor fixes
     src/ui/vendor-fix-panel.tsx     VendorFixPanel: CSAF and MSRC fixes, workarounds and mitigations with product names and Source
     src/ui/stat-tiles.tsx           the four 7-day stat tiles with their change and 12-week sparkline
@@ -270,7 +274,7 @@ packages/
       source-api.ts                   every Source's attribution and health
       stats-api.ts                    the stat tiles' 12 weekly counts
       threat-profile-api.ts           the threat profile list and page: aliases, relations and who states them (ADR-0052)
-      ecosystem-api.ts                the package ecosystem list: each ecosystem with its Advisory and exploited counts (/api/ecosystems)
+      ecosystem-api.ts                the package ecosystem list with counts by severity (/api/ecosystems) and one ecosystem's packages (/api/ecosystems/:name/packages)
     src/category/
       advisory-filter.ts              an advisory-filter Category's closed filter schema, and its rule in words (ADR-0041)
       parse-search-query.ts           a search's words and its field filters (`kev:true cwe:89 epss>0.5`) as that same filter (ADR-0048)
@@ -389,7 +393,7 @@ packages/
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
     src/advisories/mark-records-pending.ts      the rebuild lock, and marking records to merge again
     src/advisories/read-advisory-list.ts        the latest matched Advisories, or an advisory-filter Category's, filtered, by cursor page, newest or highest score first, with field filters in `q` (/api/advisories and its CSV)
-    src/advisories/read-ecosystem-list.ts       each package ecosystem in stored Advisories, with counts; whether one has any (/api/ecosystems, ADR-0071)
+    src/advisories/read-ecosystem-list.ts       each package ecosystem in stored Advisories, with counts; one ecosystem's packages; whether one has any (/api/ecosystems, ADR-0071)
     src/advisories/compile-advisory-filter.ts   the one place an Advisory filter becomes SQL, with bound values (ADR-0041)
     src/advisories/read-fix-first-list.ts       Fix this first, ranked in SQL by the same tiers (/api/fix-first)
     src/advisories/read-advisory-page.ts        one Advisory by any Alias, every Source's scores and links; its raw records

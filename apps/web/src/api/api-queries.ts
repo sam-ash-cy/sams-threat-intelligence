@@ -6,6 +6,7 @@ import {
   categoryListResponseSchema,
   categoryPageResponseSchema,
   ecosystemListResponseSchema,
+  ecosystemPackagesResponseSchema,
   fixFirstResponseSchema,
   productFixesResponseSchema,
   productListResponseSchema,
@@ -132,6 +133,18 @@ export const useEcosystems = () =>
   useQuery({
     queryKey: ["ecosystems"],
     queryFn: () => readApi("/api/ecosystems", ecosystemListResponseSchema),
+  });
+
+/** The packages one ecosystem's Advisories name, newest Advisory first. */
+export const useEcosystemPackages = (name: string) =>
+  useQuery({
+    queryKey: ["ecosystem-packages", name],
+    queryFn: () =>
+      readApi(
+        `/api/ecosystems/${encodeURIComponent(name)}/packages`,
+        ecosystemPackagesResponseSchema,
+      ),
+    staleTime: 5 * 60_000,
   });
 
 export const useSources = () =>

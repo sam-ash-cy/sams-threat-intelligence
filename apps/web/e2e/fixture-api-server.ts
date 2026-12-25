@@ -25,6 +25,7 @@ import { answerAdmin } from "./fixture-admin-api.ts";
  * Vite's dev server sends `/api` here (`API_ORIGIN` in vite.config.ts).
  */
 
+const NO_SEVERITIES = { critical: 0, high: 0, medium: 0, low: 0, unscored: 0 };
 const day = (n: number) => new Date(Date.UTC(2026, 11, 20 - n, 9));
 const advisories = [
   anAdvisorySummary({ exploitedAt: day(1) }),
@@ -162,9 +163,46 @@ function answer(url: URL): unknown {
   if (path === "/api/ecosystems") {
     return {
       items: [
-        { name: "npm", advisoryCount: 2, exploitedCount: 1 },
-        { name: "PyPI", advisoryCount: 1, exploitedCount: 0 },
+        {
+          name: "npm",
+          advisoryCount: 2,
+          exploitedCount: 1,
+          packageCount: 2,
+          newestAt: "2026-04-01T00:00:00.000Z",
+          bySeverity: { ...NO_SEVERITIES, critical: 1, high: 1 },
+        },
+        {
+          name: "PyPI",
+          advisoryCount: 1,
+          exploitedCount: 0,
+          packageCount: 1,
+          newestAt: "2026-03-01T00:00:00.000Z",
+          bySeverity: { ...NO_SEVERITIES, medium: 1 },
+        },
       ],
+    };
+  }
+  if (path === "/api/ecosystems/PyPI/packages") {
+    const bySeverity = { ...NO_SEVERITIES, medium: 1 };
+    return { items: [{ name: "django", advisoryCount: 1, bySeverity, newestAt: null }], total: 1 };
+  }
+  if (path === "/api/ecosystems/npm/packages") {
+    return {
+      items: [
+        {
+          name: "lodash",
+          advisoryCount: 1,
+          bySeverity: { ...NO_SEVERITIES, critical: 1 },
+          newestAt: "2026-04-01T00:00:00.000Z",
+        },
+        {
+          name: "@scope/left-pad",
+          advisoryCount: 1,
+          bySeverity: { ...NO_SEVERITIES, high: 1 },
+          newestAt: "2026-02-01T00:00:00.000Z",
+        },
+      ],
+      total: 2,
     };
   }
   if (path === "/api/fix-first") return fixFirstWire();
@@ -189,6 +227,8 @@ function answer(url: URL): unknown {
     const withVendor = products.map((p) => ({
       ...p,
       vendor: vendors.find((v) => v.productSlugs.includes(p.slug))?.name ?? null,
+      category: null,
+      advisories: countsOf(p.slug),
     }));
     return productListResponseSchema.encode({
       items: slugs === undefined ? withVendor : withVendor.filter((p) => slugs.includes(p.slug)),
@@ -197,7 +237,9 @@ function answer(url: URL): unknown {
   if (path === "/api/vendors") {
     const slugs = q.get("slug")?.split(",");
     return vendorListResponseSchema.encode({
-      items: slugs === undefined ? vendors : vendors.filter((v) => slugs.includes(v.slug)),
+      items: (slugs === undefined ? vendors : vendors.filter((v) => slugs.includes(v.slug))).map(
+        (v) => ({ ...v, advisories: { bySeverity: NO_SEVERITIES, exploited: 0 } }),
+      ),
     });
   }
   const [, , section, key, sub] = path.split("/");
@@ -211,6 +253,14 @@ function answer(url: URL): unknown {
   if (section === "products" && key !== undefined) return productPage(key);
   if (section === "vendors" && key !== undefined) return vendorPage(key);
   return undefined;
+}
+
+/** A Product's fixture Advisories, counted the way the API counts them. */
+function countsOf(slug: string) {
+  const mine = advisories.filter((a) => a.products.some((p) => p.slug === slug));
+  const bySeverity = { ...NO_SEVERITIES };
+  for (const a of mine) bySeverity[a.severity ?? "unscored"]++;
+  return { bySeverity, exploited: mine.filter((a) => a.exploitedAt !== null).length };
 }
 
 const port = Number(process.env["E2E_API_PORT"] ?? 3999);

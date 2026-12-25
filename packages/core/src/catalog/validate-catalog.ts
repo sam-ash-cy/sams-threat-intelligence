@@ -138,6 +138,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
   // One feed URL is one Source: Categories may share it if they describe it alike.
   const categoryFeedOwners = new Map<string, { category: string; feed: CategoryFeed }>();
   const categories: Category[] = [];
+  let sectionsSeen = 0;
   const categoryByName = new Map<string, Category>();
   const categorySlugs = new Set<string>();
   const whereCategory = (index: number, name: string) => `categories[${index}] "${name}"`;
@@ -156,6 +157,9 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
         at: `${where} > watch-all`,
         message: "only a products Category can watch all",
       });
+    }
+    if (!entry.section && entry.position !== undefined) {
+      issues.push({ at: `${where} > position`, message: "only a section has a position" });
     }
     if (entry.kind !== "advisory-filter" && entry.filter !== undefined) {
       issues.push({
@@ -208,6 +212,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       active: entry.active ?? null,
       featured: entry.featured,
       section: entry.section,
+      position: entry.section ? (entry.position ?? sectionsSeen) : 0,
       filter: entry.filter ?? null,
       links: entry.links,
       feeds,
@@ -215,6 +220,7 @@ export function parseCatalog(raw: unknown, file = "<catalog>"): Catalog {
       related: [],
       ...(entry.parents === undefined && !entry.section ? { keepsDatabaseParents: true } : {}),
     };
+    if (entry.section) sectionsSeen++;
     categoryByName.set(category.name, category);
     categorySlugs.add(category.slug);
     categories.push(category);
