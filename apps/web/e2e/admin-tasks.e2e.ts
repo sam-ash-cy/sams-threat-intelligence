@@ -5,7 +5,7 @@ import { expect, type Page, test } from "@playwright/test";
  * The Admin's tasks of docs/ui-design.md, walked in a real browser against
  * the fake admin API (e2e/fixture-admin-api.ts): what needs me today, re-run
  * a failing Source, decide a Match, accept a Suggestion, label a zero-day,
- * undo a decision. Plus axe on every Admin page, light and dark.
+ * undo a decision. Plus axe on every Admin page.
  */
 
 const settled = (page: Page) =>
@@ -114,24 +114,19 @@ const ADMIN_PAGES = [
   "/admin/labels",
   "/admin/audit",
 ];
-for (const colorScheme of ["light", "dark"] as const) {
-  test.describe(`${colorScheme} theme`, () => {
-    test.use({ colorScheme });
-    test("the Admin pages have no axe violations", async ({ page }) => {
-      test.setTimeout(120_000);
-      await signIn(page);
-      for (const path of ADMIN_PAGES) {
-        await page.goto(path);
-        await settled(page);
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          .analyze();
-        expect(
-          violations.map(
-            (v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
-          ),
-        ).toEqual([]);
-      }
-    });
-  });
-}
+test("the Admin pages have no axe violations", async ({ page }) => {
+  test.setTimeout(120_000);
+  await signIn(page);
+  for (const path of ADMIN_PAGES) {
+    await page.goto(path);
+    await settled(page);
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(
+      violations.map(
+        (v) => `${path} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+      ),
+    ).toEqual([]);
+  }
+});

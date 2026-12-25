@@ -52,9 +52,17 @@ describe("Latest", () => {
     expect(
       await app.findByRole("heading", {
         level: 1,
-        name: "Security advisories for the software you run",
+        name: "Know what’s exploited in the software you run.",
       }),
     ).toBeTruthy();
+    expect(app.getByText("Security advisories for the software you run")).toBeTruthy();
+    // The key actions sit in the hero.
+    expect(app.getByRole("link", { name: "Fix this first" }).getAttribute("href")).toBe(
+      "/fix-first",
+    );
+    expect(app.getByRole("link", { name: "Exploited now" }).getAttribute("href")).toBe(
+      "/exploited",
+    );
     const featured = await app.findByRole("list", { name: "Featured categories" });
     expect(within(featured).getAllByRole("link")).toHaveLength(1);
     expect(app.getByRole("searchbox", { name: "Search everything" })).toBeTruthy();
@@ -182,16 +190,21 @@ describe("Latest", () => {
     expect(await app.findByText("Some of this page did not load: News.")).toBeTruthy();
   });
 
-  test("the News tab picks the news column on narrow screens", async () => {
+  test("the hero's tiles count this week, each a link to its list, and the current Sources", async () => {
+    const app = renderAppAt("/", api);
+    const critical = await app.findByRole("link", { name: /^Critical \d+/ });
+    expect(critical.getAttribute("href")).toBe("/?published=7d&severity=critical");
+    const sources = await app.findByRole("link", { name: /^Data sources up to date \d+ \/ \d+/ });
+    expect(sources.getAttribute("href")).toBe("/status");
+  });
+
+  test("the latest news sits under the list, with a link to all of it", async () => {
     const app = renderAppAt("/?severity=high", api);
-    const tabs = await app.findByRole("navigation", { name: "Sections" });
-    const column = app.getByRole("complementary", { name: "Latest news" });
-    expect(column.className).toContain("hidden");
-    fireEvent.click(within(tabs).getByRole("link", { name: "News" }));
-    await waitFor(() =>
-      expect(app.router.state.location.search).toEqual({ severity: "high", tab: "bulletins" }),
-    );
-    expect(column.className).not.toMatch(/(^| )hidden/);
+    const news = await app.findByRole("region", { name: "Latest news" });
+    expect(await within(news).findByText("PHP 8.5.1 released")).toBeTruthy();
+    expect(within(news).getByRole("link", { name: "All news" }).getAttribute("href")).toBe("/news");
+    const row = await app.findByText("CVE-2026-00002");
+    expect(row.compareDocumentPosition(news) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   test("an Advisory row says how many news items name it, only when some do", async () => {
@@ -212,11 +225,11 @@ describe("Latest", () => {
     expect(app.getByText("CVE-2026-00001")).toBeTruthy();
   });
 
-  test("j and k skip rows in a column that is not shown", async () => {
-    const app = renderAppAt("/?tab=bulletins", api);
+  test("j and k skip rows that are not shown", async () => {
+    const app = renderAppAt("/", api);
     await app.findByText("CVE-2026-00002");
     const bulletin = (await app.findByText("PHP 8.5.1 released")).closest("a") as HTMLElement;
-    // No stylesheet in tests, so say what the hidden Advisory column would.
+    // No stylesheet in tests, so say what hidden Advisory rows would.
     for (const row of document.querySelectorAll<HTMLElement>("[data-row]")) {
       row.checkVisibility = () => row === bulletin;
     }
@@ -238,18 +251,18 @@ describe("Latest", () => {
     const row = (await app.findByText("CVE-2026-00002")).closest("a");
     expect(row?.getAttribute("href")).toBe("/advisories/CVE-2026-00002");
     const text = row?.textContent ?? "";
-    expect(text).toContain("High8.1");
+    expect(text).toContain("High, score 8.1");
     expect(text.indexOf("High")).toBeLessThan(text.indexOf("CVE-2026-00002"));
     expect(text.indexOf("SQL injection")).toBeLessThan(text.indexOf("Exploited"));
     // At most two Product names, then "and N more"; whether a fix is stated, in words.
     expect(text).toContain("A, B and 2 more");
     expect(text).not.toContain("C,");
-    expect(text).toContain("No fix stated");
+    expect(text).toContain("None stated");
   });
 
   test("a severity filter goes into the URL and the API query", async () => {
     const app = renderAppAt("/", api);
-    fireEvent.click(await app.findByLabelText("Critical"));
+    fireEvent.click(await app.findByRole("button", { name: /^Critical/ }));
     await waitFor(() => expect(app.router.state.location.search).toEqual({ severity: "critical" }));
     await waitFor(() => expect(app.requests).toContain("/api/advisories?severity=critical"));
   });
@@ -265,7 +278,9 @@ describe("Latest", () => {
     expect(request).toContain("exploited=true");
     expect(request).toContain("publishedFrom=");
     expect(request).not.toContain("category");
-    expect((app.getByLabelText("Exploited only") as HTMLInputElement).checked).toBe(true);
+    expect(app.getByRole("switch", { name: "Exploited only" }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
   });
 
   test("says why the list is empty", async () => {

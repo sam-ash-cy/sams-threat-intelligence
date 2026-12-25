@@ -1,16 +1,17 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Command } from "cmdk";
-import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearch } from "../api/api-queries.ts";
 import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
+import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
+import { SearchIcon } from "./icons.tsx";
 import { isTyping } from "./move-through-rows.ts";
-import { SeverityBadge } from "./severity-badge.tsx";
+import { SeverityScore } from "./severity-score.tsx";
 
 const groupClass =
   "px-1 py-1 text-body [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:text-text-secondary [&_[cmdk-group-heading]]:text-dense";
 const itemClass =
-  "flex min-h-control cursor-pointer items-center gap-2 rounded-control px-2 data-[selected=true]:bg-hairline";
+  "flex min-h-control cursor-pointer items-center gap-2 rounded-control px-2 data-[selected=true]:bg-surface-sunken";
 
 /**
  * The header search: ⌘K or `/` opens a palette over `/api/search`. A pasted CVE ID or any Alias
@@ -69,13 +70,13 @@ export function SearchPalette() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex min-h-control items-center gap-2 rounded-control border border-border bg-surface px-2 text-text-secondary md:w-56"
+        className="flex min-h-control items-center gap-2.5 rounded-control border border-navy-line bg-navy-control px-3 text-on-navy-secondary hover:text-on-navy md:min-w-60"
       >
-        <Search size={16} aria-hidden="true" />
+        <SearchIcon />
         {/* The visible word is the name, so a voice command "click Search" finds it (WCAG 2.5.3). */}
         <span className="sr-only md:not-sr-only md:flex-1 md:text-left">Search</span>
         <span aria-hidden="true" className="hidden md:inline">
-          <kbd className="font-mono text-dense">⌘K</kbd>
+          <kbd className="rounded-tag border border-navy-line px-1.5 font-mono text-[12px]">⌘K</kbd>
         </span>
       </button>
       <Command.Dialog
@@ -85,8 +86,8 @@ export function SearchPalette() {
         shouldFilter={false}
         value={selected}
         onValueChange={setSelected}
-        overlayClassName="fixed inset-0 bg-black/30"
-        contentClassName="fixed top-24 left-1/2 w-[min(640px,92vw)] -translate-x-1/2 rounded-control border border-border bg-surface shadow-lg"
+        overlayClassName="fixed inset-0 bg-navy/50"
+        contentClassName="fixed top-24 left-1/2 w-[min(640px,92vw)] -translate-x-1/2 rounded-card border border-hairline bg-surface shadow-overlay"
       >
         <Command.Input
           value={text}
@@ -108,7 +109,9 @@ export function SearchPalette() {
                         go(() => navigate({ to: "/advisories/$id", params: { id: a.id } }))
                       }
                     >
-                      <SeverityBadge severity={a.severity} />
+                      <SeverityScore severity={a.severity} size="small">
+                        {SEVERITY_LABELS[a.severity]}
+                      </SeverityScore>
                       <span className="font-mono">{a.id}</span>
                       <span className="truncate text-text-secondary">{a.title}</span>
                     </Command.Item>

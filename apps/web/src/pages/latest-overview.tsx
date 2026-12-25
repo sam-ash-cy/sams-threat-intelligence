@@ -4,13 +4,17 @@ import {
   scopeParams,
   useBulletinList,
   useCategories,
+  useSources,
   useStats,
 } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { useFollowed } from "../following/following-store.ts";
 import { BulletinRow } from "../ui/bulletin-row.tsx";
+import { buttonClass } from "../ui/button.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
+import { FlameIcon, GlyphIcon, HomeRadarArt, StarIcon } from "../ui/icons.tsx";
+import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { SiteSearchForm } from "../ui/site-search-form.tsx";
 
@@ -22,6 +26,7 @@ const BREAKING_SHOWN = "5";
 const BREAKING_PARAMS = new URLSearchParams({ breaking: "true", limit: BREAKING_SHOWN });
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const lastWeek = (weeks: number[] | undefined) => weeks?.at(-1);
 
 /**
  * This week in one sentence, each number a link to the list it counts. Nothing
@@ -32,9 +37,9 @@ function ThisWeekLine() {
   if (stats === undefined) return null;
   const count = (weeks: number[]) => weeks.at(-1) ?? 0;
   // Underlined: links inside a sentence must not rely on colour alone (WCAG 1.4.1).
-  const link = "text-accent underline underline-offset-2";
+  const link = "font-semibold text-on-navy underline underline-offset-2";
   return (
-    <p className="text-text-secondary">
+    <p>
       <Link to="/this-week" className={link}>
         In the last 7 days
       </Link>
@@ -55,27 +60,93 @@ function ThisWeekLine() {
   );
 }
 
+/** The hero's four tiles: this week's counts, each a link to its list, and how many Sources are current. */
+function useHomeStats(): HeroStat[] {
+  const stats = useStats().data;
+  const sources = useSources().data?.items;
+  const current = sources?.filter((s) => !s.behind && s.lastSuccessAt !== null).length;
+  return [
+    {
+      label: "New advisories",
+      value: lastWeek(stats?.newAdvisories) ?? "–",
+      detail: "last 7 days",
+      link: { to: "/", search: { published: "7d" } },
+    },
+    {
+      label: "Critical",
+      value: lastWeek(stats?.critical) ?? "–",
+      detail: "last 7 days",
+      tone: "red",
+      link: { to: "/", search: { published: "7d", severity: "critical" } },
+    },
+    {
+      label: "Newly exploited",
+      value: lastWeek(stats?.exploited) ?? "–",
+      detail: "added to CISA KEV, last 7 days",
+      tone: "red",
+      link: { to: "/exploited", search: { added: "7d" } },
+    },
+    {
+      label: "Data sources up to date",
+      value: sources === undefined ? "–" : `${current} / ${sources.length}`,
+      detail: "see status",
+      tone: sources !== undefined && current === sources.length ? "green" : "amber",
+      link: { to: "/status" },
+    },
+  ];
+}
+
 /**
- * The top of the home page: what the site is in one line, this week
- * in one sentence, and the one search box. While the list shows an Advisory
- * search (`?q=`) only the box stays, so the results are not pushed down.
+ * The navy top of the home page: what the site is, this week in one sentence and in four
+ * tiles, the key actions and the one search box. While the list shows an Advisory search
+ * (`?q=`) only the title and box stay, so the results are not pushed down.
  */
-export function HomeIntro({ searching }: { searching: boolean }) {
+export function HomeHero({ searching }: { searching: boolean }) {
+  const stats = useHomeStats();
+  if (searching)
+    return (
+      <PageHero title="Latest security advisories">
+        <div className="max-w-2xl">
+          <SiteSearchForm />
+        </div>
+      </PageHero>
+    );
   return (
-    <div className="space-y-3">
-      {!searching && (
-        <>
-          <h1 className="font-semibold text-title">Security advisories for the software you run</h1>
-          <p className="max-w-prose text-text-secondary">
+    <PageHero
+      eyebrow="Security advisories for the software you run"
+      title="Know what’s exploited in the software you run."
+      description={
+        <div className="space-y-2">
+          <p>
             Published vulnerabilities for every tracked product, merged from public data sources and
             marked when they are known to be exploited.
           </p>
           <ThisWeekLine />
+        </div>
+      }
+      actions={
+        <>
+          <Link to="/fix-first" className={`${buttonClass("primary", "large")} min-h-13`}>
+            <GlyphIcon glyph="target" size={18} />
+            Fix this first
+          </Link>
+          <Link to="/exploited" className={`${buttonClass("red", "large")} min-h-13`}>
+            <FlameIcon />
+            Exploited now
+          </Link>
+          <Link to="/products" className={`${buttonClass("on-dark", "large")} min-h-13`}>
+            <StarIcon />
+            Follow your products
+          </Link>
         </>
-      )}
-      {searching && <h1 className="sr-only">Latest security advisories</h1>}
-      <SiteSearchForm />
-    </div>
+      }
+      stats={stats}
+      art={<HomeRadarArt />}
+    >
+      <div className="max-w-2xl">
+        <SiteSearchForm />
+      </div>
+    </PageHero>
   );
 }
 
@@ -88,7 +159,7 @@ function BreakingStrip() {
   if (items.length === 0) return null;
   return (
     <PageSection title="Official and vendor news, last 24 hours">
-      <div className="@container overflow-hidden rounded-control border border-hairline">
+      <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
         {items.map((bulletin) => (
           <BulletinRow
             key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
@@ -108,7 +179,7 @@ function BreakingStrip() {
 export function HomeMore({ searching }: { searching: boolean }) {
   if (searching) return null;
   return (
-    <div className="space-y-6 pt-4">
+    <div className="space-y-6">
       <WaysInAndFixFirst />
       <BreakingStrip />
     </div>
@@ -134,7 +205,7 @@ function WaysInAndFixFirst() {
             (followed.products.length > products.length
               ? `Across your vendors and the first ${MAX_PRODUCTS_PER_REQUEST} products you follow.`
               : "Across what you follow.")}{" "}
-          <Link to="/fix-first" className="text-accent underline underline-offset-2">
+          <Link to="/fix-first" className="font-semibold text-accent underline underline-offset-2">
             See the full list and how it is ranked
           </Link>
         </p>
@@ -153,7 +224,10 @@ function WaysInAndFixFirst() {
           {featured.length > 0 && (
             <CategoryLinks label="Featured categories" categories={featured} />
           )}
-          <Link to="/categories" className="inline-flex min-h-target items-center text-accent">
+          <Link
+            to="/categories"
+            className="inline-flex min-h-target items-center font-semibold text-accent"
+          >
             All categories
           </Link>
         </div>

@@ -1,7 +1,7 @@
 import { FIX_FIRST_EPSS_THRESHOLD, FIX_FIRST_TIER_LABELS, type FixFirstItem } from "@sti/core";
 import { Fragment, type ReactNode } from "react";
 import { useFixFirst } from "../api/api-queries.ts";
-import { AdvisoryRow } from "./advisory-row.tsx";
+import { AdvisoryTableHead, AdvisoryTableRow } from "./advisory-table.tsx";
 import { EmptyState, QueryState } from "./page-states.tsx";
 import { SectionHeading } from "./section-heading.tsx";
 
@@ -49,24 +49,27 @@ export function FixFirstList({
 
 function RankedRows({ label, items }: { label: string; items: readonly FixFirstItem[] }) {
   return (
-    <ol aria-label={label} className="overflow-hidden rounded-control border border-hairline">
-      {items.map((item, i) => (
-        <Fragment key={item.id}>
-          {item.tier !== items[i - 1]?.tier && (
-            <li className="border-hairline border-b bg-page px-3 py-1 font-medium text-dense">
-              Tier {item.tier}: {item.tierLabel}
+    <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
+      <AdvisoryTableHead />
+      <ol aria-label={label}>
+        {items.map((item, i) => (
+          <Fragment key={item.id}>
+            {item.tier !== items[i - 1]?.tier && (
+              <li className="border-divider border-b bg-surface-sunken px-4 py-1.5 font-semibold text-dense">
+                Tier {item.tier}: {item.tierLabel}
+              </li>
+            )}
+            {/* The reasons sit under the row, so the row drops its own bottom line. */}
+            <li className="border-divider border-b bg-surface last:border-b-0 [&>a]:border-b-0">
+              <AdvisoryTableRow advisory={item} />
+              <p className="px-4 pb-3 text-dense text-text-secondary">
+                Why: {item.reasons.join("; ")}.
+              </p>
             </li>
-          )}
-          {/* The reasons sit under the row, so the row drops its own bottom line. */}
-          <li className="border-hairline border-b bg-surface [&>a]:border-b-0">
-            <AdvisoryRow advisory={item} />
-            <p className="px-3 pb-2 text-dense text-text-secondary">
-              Why: {item.reasons.join("; ")}.
-            </p>
-          </li>
-        </Fragment>
-      ))}
-    </ol>
+          </Fragment>
+        ))}
+      </ol>
+    </div>
   );
 }
 

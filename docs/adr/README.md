@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023), the OSV part of 0024 and the Wordfence filter of 0027 (by 0037); the build order in 0015, 0017 and 0018 (by 0031); 0004's flat Categories (by 0039); the MSRC part of 0046 (by 0062); 0023's one-at-a-time Syncs (by 0064); 0051's single Admin page (by 0069); 0036's seed-once start-up (by 0073); parts of 0059's page order and 0016's font (by 0068 and 0070). Number 0066 was never used. Rejected by the owner: 0049's navy look and sidebar (its page order stands) and 0054 (accounts stay after launch). The order of the work is in [`../roadmap.md`](../roadmap.md).
+One decision per file. To change a decision, add a new ADR that supersedes the old one instead of rewriting history, and mark the old one's status line. Superseded: 0009 (by 0020); partly superseded: 0001, 0002 and 0003 (by 0019), and 0008 (by 0023), the OSV part of 0024 and the Wordfence filter of 0027 (by 0037); the build order in 0015, 0017 and 0018 (by 0031); 0004's flat Categories (by 0039); the MSRC part of 0046 (by 0062); 0023's one-at-a-time Syncs (by 0064); 0051's single Admin page (by 0069); 0036's seed-once start-up (by 0073); parts of 0059's page order and 0016's font (by 0068 and 0070); 0016's look, dark theme and severity shapes and 0068's home order and header (by 0074). Number 0066 was never used. Rejected by the owner: 0049's navy look and sidebar (its page order stands) and 0054 (accounts stay after launch). The order of the work is in [`../roadmap.md`](../roadmap.md).
 
 ## Foundations and testing phase (just the Admin, a handful of Products)
 
@@ -47,7 +47,7 @@ One decision per file. To change a decision, add a new ADR that supersedes the o
 The website pages of 0016 are built; its `/admin` and `/suggest` pages, and 0015's Admin login and Suggestions, come after the scale phase. The site opens to everyone last (0031).
 
 - [0015](0015-one-shared-catalog-no-accounts.md) Just the Admin at first, then a public site with one shared Catalog and no accounts
-- [0016](0016-website-ui.md) Website UI: a calm, dense advisory reader
+- [0016](0016-website-ui.md) Website UI: a calm, dense advisory reader (look superseded in part by 0074)
 - [0031](0031-open-to-the-public-last.md) Open the site to the public last, after every other decision is built (supersedes the order in 0015, 0017, 0018)
 - [0063](0063-admins-can-start-a-sync-from-admin.md) Admins can start a Sync from /admin (supersedes 0008's "pages never trigger a fetch" for the Admin only, refines 0051)
 
@@ -92,7 +92,7 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 
 ## The website after the UI review
 
-- [0068](0068-home-order-plex-and-plain-words.md) Home page order, IBM Plex, plain words on screen, and the Zero-Day rule stated (supersedes part of 0059 and 0016's font)
+- [0068](0068-home-order-plex-and-plain-words.md) Home page order, IBM Plex, plain words on screen, and the Zero-Day rule stated (supersedes part of 0059 and 0016's font; superseded in part by 0074)
 - [0069](0069-admin-pages-needs-attention-and-undo.md) Admin pages, Needs attention first, and confirm or undo on every action (changes 0051's single page)
 - [0070](0070-advisory-answer-first-exploited-and-this-week.md) The Advisory page answers first; Exploited, This week and Fix this first get pages; lists show count, sort and fix (supersedes part of 0059, extends 0068)
 - [0071](0071-ecosystems-status-page-and-atom-feeds.md) Package ecosystem pages, `/status` as the public list of Sources (moved from `/about`), and Atom feeds per Product, Vendor and for exploited Advisories
@@ -101,3 +101,7 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 
 - [0072](0072-logging-and-error-reporting.md) One redacting logger, request ids, optional error reporting to a Sentry-compatible DSN, browser errors to `/api/client-errors`, and the quarterly restore reminder (extends 0022, 0055)
 - [0073](0073-start-up-loads-new-catalog-entries.md) Every start loads the catalog entries the database lacks, never changing held rows (supersedes part of 0036)
+
+## The redesign
+
+- [0074](0074-redesign-navy-hero-one-accent-severity-squares.md) Navy header and page hero over a light body, one accent, severity squares, a left filter panel and tables (supersedes part of 0016 and 0068)

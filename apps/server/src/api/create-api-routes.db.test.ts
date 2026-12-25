@@ -187,6 +187,20 @@ async function expectNotFound(path: string) {
 }
 
 describe("GET /api/advisories", () => {
+  test("counts each severity with every filter but severity, for the severity buttons", async () => {
+    const all = (await get("/api/advisories")).body as AdvisoryListResponse;
+    const counts = Object.values(all.bySeverity);
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(all.total);
+    const severity = (Object.keys(all.bySeverity) as (keyof typeof all.bySeverity)[]).find(
+      (s) => all.bySeverity[s] > 0,
+    );
+    if (severity === undefined) throw new Error("the seed has no Advisories");
+    const narrowed = (await get(`/api/advisories?severity=${severity}`))
+      .body as AdvisoryListResponse;
+    expect(narrowed.bySeverity).toEqual(all.bySeverity);
+    expect(narrowed.total).toBe(all.bySeverity[severity]);
+  });
+
   test("lists matched Advisories newest first, with Product chips and dates as ISO text", async () => {
     const { status, headers, body } = await get("/api/advisories");
     const list = body as AdvisoryListResponse;

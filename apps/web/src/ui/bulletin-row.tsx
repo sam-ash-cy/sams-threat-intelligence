@@ -1,7 +1,7 @@
 import type { BulletinSummary } from "@sti/core";
 import { isWebUrl } from "./external-link.tsx";
 import { RelativeTime } from "./relative-time.tsx";
-import { BulletinLabel } from "./severity-badge.tsx";
+import { BulletinLabel } from "./severity-score.tsx";
 
 /**
  * A Bulletin in the Advisory row's layout: a neutral "News" label where the
@@ -14,7 +14,7 @@ import { BulletinLabel } from "./severity-badge.tsx";
  */
 export function BulletinRow({ bulletin }: { bulletin: BulletinSummary }) {
   const className =
-    "flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 border-hairline border-b bg-surface px-3 py-2 text-dense hover:bg-page @2xl:flex-nowrap";
+    "flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-divider border-b bg-surface px-4 py-2.5 text-dense text-text last:border-b-0 hover:bg-[#f7f9ff] @2xl:flex-nowrap";
   const { name, publisherKind: kind } = bulletin.source;
   const reported = kind !== null && kind !== "official" && kind !== "vendor";
   const cells = (

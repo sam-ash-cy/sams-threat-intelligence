@@ -108,7 +108,7 @@ export function createApiRoutes(
   api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
   api.get("/advisories", async (c) => {
-    const { items, total, next } = await readAdvisoryList(
+    const { items, total, bySeverity, next } = await readAdvisoryList(
       db,
       readQuery(c, advisoryListQuerySchema),
     );
@@ -116,6 +116,7 @@ export function createApiRoutes(
       advisoryListResponseSchema.encode({
         items,
         total,
+        bySeverity,
         nextCursor: next === null ? null : encodePageCursor(next),
       }),
     );

@@ -1,6 +1,6 @@
 # Home page order, IBM Plex, plain words on screen, and the Zero-Day rule stated
 
-Status: Accepted. Supersedes ADR-0059's order of the home page and ADR-0016's choice of Geist. Keeps ADR-0016's colours, severity rule and layout grid, and CONTEXT.md's terms in code.
+Status: Accepted; superseded in part by ADR-0074 (the home page order and the header links). Supersedes ADR-0059's order of the home page and ADR-0016's choice of Geist. Keeps ADR-0016's colours, severity rule and layout grid, and CONTEXT.md's terms in code.
 
 ## Context
 

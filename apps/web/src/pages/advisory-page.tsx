@@ -3,17 +3,18 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAdvisory, useAdvisorySourceRecords } from "../api/api-queries.ts";
+import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
+import { ExploitedTag } from "../ui/advisory-tags.tsx";
 import { Breadcrumbs } from "../ui/breadcrumbs.tsx";
 import { Card } from "../ui/card.tsx";
-import { ExploitedBadge } from "../ui/exploited-badge.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { PageHeader } from "../ui/page-header.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage, SkeletonRows } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { SectionHeading } from "../ui/section-heading.tsx";
-import { SeverityBadge } from "../ui/severity-badge.tsx";
+import { SeverityScore } from "../ui/severity-score.tsx";
 import { VendorFixPanel } from "../ui/vendor-fix-panel.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -226,7 +227,13 @@ function AnswerBlock({
       <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[9rem_1fr]">
         <dt className="text-text-secondary">Severity</dt>
         <dd>
-          <SeverityBadge severity={a.severity} score={a.cvssScore} cvssVersion={a.cvssVersion} />
+          <span className="inline-flex items-center gap-2">
+            <SeverityScore severity={a.severity} score={a.cvssScore} size="medium" />
+            <span aria-hidden="true">{SEVERITY_LABELS[a.severity]}</span>
+            {a.cvssScore != null && a.cvssVersion && (
+              <span className="text-text-secondary">(CVSS {a.cvssVersion})</span>
+            )}
+          </span>
           {scorer ? (
             <span className="text-text-secondary">
               {" "}
@@ -241,7 +248,7 @@ function AnswerBlock({
         <dd className="space-y-1">
           {a.exploitedAt ? (
             <p>
-              <ExploitedBadge />{" "}
+              <ExploitedTag />{" "}
               <span>
                 since{" "}
                 <time dateTime={day(a.exploitedAt)} className="tabular-nums">

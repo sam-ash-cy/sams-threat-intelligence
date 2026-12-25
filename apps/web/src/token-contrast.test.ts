@@ -12,15 +12,8 @@ function tokensIn(block: string): Record<string, string> {
     ]),
   );
 }
-function blockAfter(marker: string): string {
-  const open = css.indexOf("{", css.indexOf(marker));
-  return css.slice(open + 1, css.indexOf("}", open));
-}
-
-const light = tokensIn(blockAfter(":root {"));
-// A dark theme only overrides some tokens; the rest (severity colours) are shared.
-const dark = { ...light, ...tokensIn(blockAfter(':root[data-theme="dark"]')) };
-const osDark = { ...light, ...tokensIn(blockAfter(":root:not([data-theme")) };
+const open = css.indexOf("{", css.indexOf(":root {"));
+const tokens = tokensIn(css.slice(open + 1, css.indexOf("}", open)));
 
 function luminance(hex: string): number {
   const channel = (i: number) => {
@@ -40,51 +33,51 @@ const NON_TEXT = 3;
 const PAIRS: [string, string, number, string][] = [
   ["text", "page", TEXT, "body text on the page"],
   ["text", "surface", TEXT, "body text on cards"],
+  ["text", "surface-sunken", TEXT, "text in table heads"],
   ["text-secondary", "page", TEXT, "secondary text on the page"],
   ["text-secondary", "surface", TEXT, "secondary text on cards"],
-  ["surface", "text", TEXT, "text on pressed and Exploited fills"],
-  ["accent", "page", TEXT, "accent link text on the page"],
-  ["accent", "surface", TEXT, "accent link text on cards"],
+  ["text-secondary", "surface-sunken", TEXT, "table head labels"],
+  ["text-secondary", "unscored", TEXT, "the unscored square"],
+  ["surface", "text", TEXT, "text on pressed fills"],
+  ["accent", "page", TEXT, "links on the page"],
+  ["accent", "surface", TEXT, "links on cards"],
+  ["accent-hover", "surface", TEXT, "hovered links"],
+  ["surface", "accent", TEXT, "primary button text"],
+  ["accent", "navy", NON_TEXT, "focus ring on navy"],
   ["accent", "surface", NON_TEXT, "focus ring on cards"],
-  ["accent", "page", NON_TEXT, "focus ring on the page"],
   // WCAG 1.4.11: control borders need 3:1.
   ["border", "surface", NON_TEXT, "control borders on cards"],
   ["border", "page", NON_TEXT, "control borders on the page"],
-  // Severity shapes are graphics beside their word (WCAG 1.4.11).
-  ["critical", "surface", NON_TEXT, "Critical shape on cards"],
-  ["critical", "page", NON_TEXT, "Critical shape on the page"],
-  ["high", "surface", NON_TEXT, "High shape on cards"],
-  ["high", "page", NON_TEXT, "High shape on the page"],
-  ["medium", "surface", NON_TEXT, "Medium shape on cards"],
-  ["medium", "page", NON_TEXT, "Medium shape on the page"],
+  // Severity squares hold the score in white.
+  ["surface", "critical", TEXT, "score on a Critical square"],
+  ["surface", "high", TEXT, "score on a High square"],
+  ["surface", "medium", TEXT, "score on a Medium square"],
+  ["surface", "low", TEXT, "score on a Low square"],
+  ["surface", "exploited", TEXT, "the Exploited tag and red button"],
+  ["surface", "fixed", TEXT, "the green button"],
+  ["fixed", "surface", TEXT, "the Fixed tag"],
+  ["warning", "surface", TEXT, "warning text"],
+  ["on-navy", "navy", TEXT, "header and hero text"],
+  ["on-navy-secondary", "navy", TEXT, "hero description"],
+  ["on-navy-secondary", "navy-control", TEXT, "header search box"],
+  ["on-navy-secondary", "navy-raised", TEXT, "hero stat labels"],
+  ["on-navy-critical", "navy-raised", TEXT, "red hero stat"],
+  ["on-navy-warning", "navy-raised", TEXT, "amber hero stat"],
+  ["on-navy-fixed", "navy-raised", TEXT, "green hero stat"],
 ];
 
-describe("theme tokens", () => {
-  for (const [name, theme] of [
-    ["light", light],
-    ["dark", dark],
-    ["OS dark", osDark],
-  ] as const) {
-    test(`${name}: every colour role is defined`, () => {
-      for (const role of [
-        "page",
-        "surface",
-        "hairline",
-        "border",
-        "text",
-        "text-secondary",
-        "accent",
-      ])
-        expect(theme[role]).toBeDefined();
+describe("colour tokens", () => {
+  for (const [fg, bg, min, what] of PAIRS) {
+    test(`${what} is at least ${min}:1`, () => {
+      expect(tokens[fg]).toBeDefined();
+      expect(tokens[bg]).toBeDefined();
+      expect(contrast(tokens[fg] as string, tokens[bg] as string)).toBeGreaterThanOrEqual(min);
     });
-    for (const [fg, bg, min, what] of PAIRS) {
-      test(`${name}: ${what} is at least ${min}:1`, () => {
-        expect(contrast(theme[fg] as string, theme[bg] as string)).toBeGreaterThanOrEqual(min);
-      });
-    }
   }
 
-  test("the dark blocks agree", () => {
-    expect(osDark).toEqual({ ...light, ...dark });
+  test("no dark theme, no gradients", () => {
+    expect(css).not.toContain("prefers-color-scheme");
+    expect(css).not.toContain("data-theme");
+    expect(css).not.toContain("gradient");
   });
 });

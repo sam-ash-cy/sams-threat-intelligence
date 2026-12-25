@@ -191,7 +191,7 @@ describe("Product page", () => {
     expect(counts.textContent).toContain(
       "40 advisories, 3 known to be exploited (8%, in CISA KEV).",
     );
-    expect(app.getByRole("list", { name: "By severity" }).textContent).toContain("Critical2");
+    expect(app.getByRole("list", { name: "By severity" }).textContent).toContain("Critical 2");
     const years = app.getAllByRole("rowheader").map((r) => r.textContent);
     expect(years).toEqual(expect.arrayContaining(["2026", "2025"]));
     expect(years.indexOf("2026")).toBeLessThan(years.indexOf("2025"));

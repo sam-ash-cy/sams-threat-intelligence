@@ -19,8 +19,8 @@ test("About gives the method, who runs the site, the NVD notice and a link to th
   expect(main.getByRole("link", { name: "Suggest a product" }).getAttribute("href")).toBe(
     "/suggest",
   );
-  const header = within(app.getByRole("navigation", { name: "Main" }));
-  expect(header.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("page");
+  const footer = within(app.getByRole("navigation", { name: "Footer" }));
+  expect(footer.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("page");
 });
 
 test("each page names the tab as the server's head does", async () => {
