@@ -13,7 +13,6 @@ import {
   searchResponseSchema,
   sourceListResponseSchema,
   statsResponseSchema,
-  type ThreatProfileKind,
   threatProfileListResponseSchema,
   threatProfilePageResponseSchema,
   vendorListResponseSchema,
@@ -98,17 +97,13 @@ export const useVendorList = (slugs: readonly string[]) =>
     placeholderData: keepPreviousData,
   });
 
-/** Every threat profile of one kind, or all, by name. */
-export const useThreatProfileList = (kind: ThreatProfileKind | undefined) =>
+/** Every threat profile: the list page filters by kind and Source itself, so it can count them. */
+export const useThreatProfileList = () =>
   useQuery({
-    queryKey: ["threat-profiles", kind ?? "all"],
-    queryFn: () =>
-      readApi(
-        "/api/threat-profiles",
-        threatProfileListResponseSchema,
-        kind === undefined ? undefined : new URLSearchParams({ kind }),
-      ),
+    queryKey: ["threat-profiles", "all"],
+    queryFn: () => readApi("/api/threat-profiles", threatProfileListResponseSchema),
   });
+
 
 export const useThreatProfile = (sourceId: string, externalId: string) =>
   useQuery({

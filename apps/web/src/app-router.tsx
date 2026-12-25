@@ -145,6 +145,7 @@ const routes = [
     path: "/threat-profiles",
     validateSearch: z.object({
       kind: z.enum(THREAT_PROFILE_KINDS).optional().catch(undefined),
+      source: z.string().max(100).optional().catch(undefined),
       q: z.string().max(200).optional().catch(undefined),
     }),
     component: lazyRouteComponent(
