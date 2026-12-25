@@ -15,8 +15,10 @@ import { PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage, SkeletonRows } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { PagedRows } from "../ui/pagination.tsx";
 import { SectionHeading } from "../ui/section-heading.tsx";
 import { SeverityScore } from "../ui/severity-score.tsx";
+import { ShowMoreList, ShowMoreText } from "../ui/show-more.tsx";
 import { VendorFixPanel } from "../ui/vendor-fix-panel.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -146,9 +148,9 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
           <PageSection title="Description">
             {/* Plain text from Sources; React escapes it. */}
             <Card>
-              <p className="max-w-prose whitespace-pre-line">
+              <ShowMoreText lines={8} className="max-w-prose whitespace-pre-line">
                 {a.description || "No description published."}
-              </p>
+              </ShowMoreText>
             </Card>
           </PageSection>
           <VendorFixPanel remediations={a.remediations} sourceName={sourceName} />
@@ -204,6 +206,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
             <BulletinList
               params={new URLSearchParams({ advisory: a.id, limit: "5" })}
               empty="No news item names this advisory yet."
+              pageField="newsPage"
             />
           </PageSection>
           <PageSection title="References">
@@ -217,13 +220,17 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                 return (
                   <div key={type} className="mb-3 last:mb-0">
                     <SectionHeading level={3}>{label}</SectionHeading>
-                    <ul className="space-y-1">
-                      {links.map((r) => (
-                        <li key={r.url} className="break-all">
-                          <ExternalLink href={r.url} />
-                        </li>
-                      ))}
-                    </ul>
+                    <ShowMoreList items={links} noun="links">
+                      {(shown) => (
+                        <ul className="space-y-1">
+                          {shown.map((r) => (
+                            <li key={r.url} className="break-all">
+                              <ExternalLink href={r.url} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </ShowMoreList>
                   </div>
                 );
               })}
@@ -410,28 +417,32 @@ function AnswerBlock({
           {a.products.length === 0 ? (
             "No product in our catalog is matched."
           ) : (
-            <ul className="space-y-1">
-              {a.products.map((p) => (
-                <li key={p.slug}>
-                  <Link
-                    to="/products/$slug"
-                    params={{ slug: p.slug }}
-                    className="text-accent underline underline-offset-2"
-                  >
-                    {p.name}
-                  </Link>{" "}
-                  <span className="text-text-secondary">
-                    {TIER_WORDS[p.tier]}
-                    {p.identifier && (
-                      <>
-                        {" on "}
-                        <span className="font-mono">{p.identifier.label}</span>
-                      </>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <ShowMoreList items={a.products} noun="products">
+              {(shown) => (
+                <ul className="space-y-1">
+                  {shown.map((p) => (
+                    <li key={p.slug}>
+                      <Link
+                        to="/products/$slug"
+                        params={{ slug: p.slug }}
+                        className="text-accent underline underline-offset-2"
+                      >
+                        {p.name}
+                      </Link>{" "}
+                      <span className="text-text-secondary">
+                        {TIER_WORDS[p.tier]}
+                        {p.identifier && (
+                          <>
+                            {" on "}
+                            <span className="font-mono">{p.identifier.label}</span>
+                          </>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </ShowMoreList>
           )}
         </dd>
       </dl>
@@ -452,44 +463,50 @@ function StatedVersionsTable({
       {versions.length === 0 ? (
         <p className="text-text-secondary">No Source published version ranges.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[36rem] border-collapse text-left text-dense">
-            <thead className="text-text-secondary">
-              <tr className="border-hairline border-b">
-                <th scope="col" className="py-2 pr-4 font-normal">
-                  Package or product
-                </th>
-                <th scope="col" className="py-2 pr-4 font-normal">
-                  Affected
-                </th>
-                <th scope="col" className="py-2 pr-4 font-normal">
-                  Fixed in
-                </th>
-                <th scope="col" className="py-2 font-normal">
-                  Stated by
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {versions.map((item) => (
-                <tr key={`${item.sourceId} ${item.label}`} className="border-hairline border-b">
-                  <td className="break-all py-2 pr-4 align-top font-mono">{item.label}</td>
-                  <td className="py-2 pr-4 align-top font-mono">
-                    {item.stated.affected.join(", ") || (
-                      <span className="font-sans text-text-secondary">Not stated</span>
-                    )}
-                  </td>
-                  <td className="py-2 pr-4 align-top font-mono">
-                    {item.stated.fixed.join(", ") || (
-                      <span className="font-sans text-text-secondary">No fix stated</span>
-                    )}
-                  </td>
-                  <td className="py-2 align-top">{sourceName(item.sourceId)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PagedRows items={versions} field="versionsPage" label="Versions">
+          {(rows) => (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[36rem] border-collapse text-left text-dense">
+                <thead className="text-text-secondary">
+                  <tr className="border-hairline border-b">
+                    <th scope="col" className="py-2 pr-4 font-normal">
+                      Package or product
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-normal">
+                      Affected
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-normal">
+                      Fixed in
+                    </th>
+                    <th scope="col" className="py-2 font-normal">
+                      Stated by
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((item) => (
+                    <tr key={`${item.sourceId} ${item.label}`} className="border-hairline border-b">
+                      <td className="break-all py-2 pr-4 align-top font-mono">{item.label}</td>
+                      <td className="py-2 pr-4 align-top font-mono">
+                        {item.stated.affected.length > 0 ? (
+                          <ShowMoreText lines={3}>{item.stated.affected.join(", ")}</ShowMoreText>
+                        ) : (
+                          <span className="font-sans text-text-secondary">Not stated</span>
+                        )}
+                      </td>
+                      <td className="py-2 pr-4 align-top font-mono">
+                        {item.stated.fixed.join(", ") || (
+                          <span className="font-sans text-text-secondary">No fix stated</span>
+                        )}
+                      </td>
+                      <td className="py-2 align-top">{sourceName(item.sourceId)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PagedRows>
       )}
     </PageSection>
   );

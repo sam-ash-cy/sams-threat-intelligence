@@ -62,6 +62,8 @@ export const fixFirstWire = () =>
         reasons: ["Exploited (KEV, 2026-11-03)", "EPSS 0.94 (2026-12-19)", "Critical 9.8"],
       },
     ],
+    total: 1,
+    tierCounts: [1, 0, 0, 0, 0],
     possible: [
       {
         ...anAdvisorySummary({ id: "CVE-2026-00043", severity: "low", cvssScore: 3.1 }),
@@ -70,6 +72,7 @@ export const fixFirstWire = () =>
         reasons: ["no EPSS score", "Low 3.1"],
       },
     ],
+    possibleTotal: 1,
   });
 
 export function aBulletin(overrides: Partial<BulletinSummary> = {}): BulletinSummary {
@@ -85,7 +88,7 @@ export function aBulletin(overrides: Partial<BulletinSummary> = {}): BulletinSum
 }
 
 export const bulletinListWire = (items: BulletinSummary[]) =>
-  bulletinListResponseSchema.encode({ items, nextCursor: null });
+  bulletinListResponseSchema.encode({ items, total: items.length, nextCursor: null });
 
 type CategoryListItem = CategoryListResponse["items"][number];
 

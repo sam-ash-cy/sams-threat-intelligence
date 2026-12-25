@@ -14,6 +14,7 @@ import {
   identifierLabelSchema,
   isoDateTime,
   pageLimitSchema,
+  pageOffsetSchema,
   queryBoolean,
   searchTextSchema,
   slugSchema,
@@ -93,6 +94,8 @@ export const advisoryListQuerySchema = z.object({
   /** `nextCursor` from the previous page, from a list in the same sort. */
   cursor: pageCursorSchema.optional(),
   limit: pageLimitSchema,
+  /** Items to skip, for a page by number; with `cursor`, counted after it. */
+  offset: pageOffsetSchema,
 });
 export type AdvisoryListQuery = z.output<typeof advisoryListQuerySchema>;
 

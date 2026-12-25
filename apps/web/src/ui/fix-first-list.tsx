@@ -1,8 +1,9 @@
 import { FIX_FIRST_EPSS_THRESHOLD, FIX_FIRST_TIER_LABELS, type FixFirstItem } from "@sti/core";
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useRef } from "react";
 import { useFixFirst } from "../api/api-queries.ts";
 import { AdvisoryTableHead, AdvisoryTableRow } from "./advisory-table.tsx";
 import { EmptyState, QueryState } from "./page-states.tsx";
+import { PAGE_SIZE, Pagination, usePageNumber } from "./pagination.tsx";
 import { SectionHeading } from "./section-heading.tsx";
 
 /**
@@ -14,30 +15,61 @@ export function FixFirstList({
   params,
   empty,
   ruleOpen = false,
+  preview = false,
 }: {
   params: URLSearchParams;
   empty: ReactNode;
   ruleOpen?: boolean;
+  /** The top of the list only, without pages: a box that links to the full list. */
+  preview?: boolean;
 }) {
-  const query = useFixFirst(params);
+  const page = usePageNumber("page");
+  const possiblePage = usePageNumber("possiblePage");
+  const query = useFixFirst(preview ? params : fixFirstPageParams(params, page, possiblePage));
+  const size = Number(params.get("limit") ?? PAGE_SIZE);
+  const sure = useRef<HTMLElement>(null);
+  const possible = useRef<HTMLElement>(null);
   return (
     <QueryState query={query} what="the Fix this first list">
       {(list) => (
         <div className="space-y-4">
           {ruleOpen && <HowThisIsRanked method={list.method} open />}
-          {list.items.length === 0 ? (
-            <EmptyState>{empty}</EmptyState>
-          ) : (
-            <RankedRows label="Fix this first" items={list.items} />
-          )}
-          {list.possible.length > 0 && (
-            <section className="space-y-2">
+          <section ref={sure} aria-label="Ranked" className="scroll-mt-24 space-y-3">
+            {list.total === 0 ? (
+              <EmptyState>{empty}</EmptyState>
+            ) : list.items.length === 0 ? (
+              <EmptyState>No rows on this page.</EmptyState>
+            ) : (
+              <RankedRows label="Fix this first" items={list.items} />
+            )}
+            {!preview && (
+              <Pagination
+                page={page}
+                total={list.total}
+                size={size}
+                label="Fix this first"
+                top={sure}
+              />
+            )}
+          </section>
+          {list.possibleTotal > 0 && (
+            <section ref={possible} className="scroll-mt-24 space-y-2">
               <SectionHeading>Possibly affects</SectionHeading>
               <p className="text-text-secondary">
                 These match only by a keyword in the text, not by a product identifier, so they may
                 not affect it.
               </p>
               <RankedRows label="Possibly affects" items={list.possible} />
+              {!preview && (
+                <Pagination
+                  page={possiblePage}
+                  total={list.possibleTotal}
+                  field="possiblePage"
+                  size={size}
+                  label="Possibly affects"
+                  top={possible}
+                />
+              )}
             </section>
           )}
           {!ruleOpen && <HowThisIsRanked method={list.method} />}
@@ -45,6 +77,16 @@ export function FixFirstList({
       )}
     </QueryState>
   );
+}
+
+/** The list's params for one page of each of its two lists, 25 rows unless `limit` says. */
+export function fixFirstPageParams(params: URLSearchParams, page: number, possiblePage: number) {
+  const paged = new URLSearchParams(params);
+  const size = Number(params.get("limit") ?? PAGE_SIZE);
+  paged.set("limit", String(size));
+  if (page > 1) paged.set("offset", String((page - 1) * size));
+  if (possiblePage > 1) paged.set("possibleOffset", String((possiblePage - 1) * size));
+  return paged;
 }
 
 function RankedRows({ label, items }: { label: string; items: readonly FixFirstItem[] }) {

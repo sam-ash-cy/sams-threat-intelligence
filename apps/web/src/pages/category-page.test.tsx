@@ -40,9 +40,9 @@ describe("Categories", () => {
   test("Fix this first ranks the Category's Products, or the one chip pressed", async () => {
     const app = renderAppAt("/categories/cms?tab=fix-first", api);
     expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
-    expect(app.requests).toContain("/api/fix-first?category=cms");
+    expect(app.requests).toContain("/api/fix-first?category=cms&limit=25");
     fireEvent.click(app.getByRole("button", { name: "Drupal" }));
-    await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=drupal"));
+    await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=drupal&limit=25"));
   });
 
   test("the index shows each top-level Category as a section with a linked tile and its count", async () => {
@@ -113,7 +113,7 @@ describe("Categories", () => {
       }),
     });
     expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
-    expect(app.requests).toContain("/api/fix-first?category=sql-injection");
+    expect(app.requests).toContain("/api/fix-first?category=sql-injection&limit=25");
   });
 
   test("the Bulletins tab lists the Category's Bulletins, linking to the post", async () => {

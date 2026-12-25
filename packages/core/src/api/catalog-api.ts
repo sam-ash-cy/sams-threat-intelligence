@@ -9,6 +9,7 @@ import {
   identifierLabelSchema,
   isoDateTime,
   pageLimitSchema,
+  pageOffsetSchema,
   productLinkSchema,
   slugSchema,
 } from "./api-fields.ts";
@@ -180,6 +181,8 @@ export type ProductPageResponse = z.output<typeof productPageResponseSchema>;
 export const productFixesQuerySchema = z.object({
   cursor: pageCursorSchema.optional(),
   limit: pageLimitSchema,
+  /** Items to skip, for a page by number; with `cursor`, counted after it. */
+  offset: pageOffsetSchema,
 });
 export type ProductFixesQuery = z.output<typeof productFixesQuerySchema>;
 
@@ -209,6 +212,8 @@ export const productFixesResponseSchema = z.object({
       remediations: z.array(vendorRemediationSchema),
     }),
   ),
+  /** How many pass the filters, over every page. */
+  total: z.number().int().min(0),
   /** Pass as `cursor` for the next page; null on the last page. */
   nextCursor: z.string().nullable(),
 });

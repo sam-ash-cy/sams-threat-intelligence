@@ -1,6 +1,6 @@
 import type { ThreatProfileKind, ThreatProfilePageResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { useSources, useThreatProfile } from "../api/api-queries.ts";
 import { buttonClass } from "../ui/button.tsx";
 import { Card, cardClass } from "../ui/card.tsx";
@@ -10,7 +10,9 @@ import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { PagedRows } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
+import { ShowMoreList, ShowMoreText } from "../ui/show-more.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/threat-profiles/$sourceId/$externalId");
@@ -99,7 +101,9 @@ function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageRespon
         <div className="min-w-0 space-y-6">
           {p.description && (
             <Card as="section" aria-label="Description">
-              <ThreatDescription text={p.description} />
+              <ShowMoreText lines={10}>
+                <ThreatDescription text={p.description} />
+              </ShowMoreText>
             </Card>
           )}
           {RELATION_GROUPS.map(({ title, kinds }) => {
@@ -107,66 +111,81 @@ function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageRespon
             return (
               relations.length > 0 && (
                 <PageSection key={title} title={`${title} (${relations.length})`}>
-                  <FoldedList
-                    noun={title.toLowerCase()}
-                    items={relations.map((r) => (
-                      <li
-                        key={`${r.direction} ${r.type} ${r.claim} ${r.sourceId} ${r.profile.sourceId} ${r.profile.externalId}`}
-                        className={`${cardClass("compact")} space-y-1`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <RelationLine relation={r} />
-                          <span className="shrink-0 rounded-tag bg-page px-2 py-0.5 font-medium text-dense">
-                            {THREAT_KIND_LABELS[r.profile.kind]}
-                          </span>
-                        </div>
-                        <div className="text-dense text-text-secondary">
-                          {r.claim === "assessed"
-                            ? `Assessed by the Admin: ${r.reason ?? ""}`
-                            : `Reported by ${sourceName(r.sourceId)}`}
-                        </div>
-                      </li>
-                    ))}
-                  />
+                  <ShowMoreList items={relations} shown={10} noun={title.toLowerCase()}>
+                    {(shown) => (
+                      <ul className="grid gap-2 sm:grid-cols-2">
+                        {shown.map((r) => (
+                          <li
+                            key={`${r.direction} ${r.type} ${r.claim} ${r.sourceId} ${r.profile.sourceId} ${r.profile.externalId}`}
+                            className={`${cardClass("compact")} space-y-1`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <RelationLine relation={r} />
+                              <span className="shrink-0 rounded-tag bg-page px-2 py-0.5 font-medium text-dense">
+                                {THREAT_KIND_LABELS[r.profile.kind]}
+                              </span>
+                            </div>
+                            <div className="text-dense text-text-secondary">
+                              {r.claim === "assessed"
+                                ? `Assessed by the Admin: ${r.reason ?? ""}`
+                                : `Reported by ${sourceName(r.sourceId)}`}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </ShowMoreList>
                 </PageSection>
               )
             );
           })}
           {p.advisories.length > 0 && (
             <PageSection title={`Advisories that mention it (${p.advisories.length})`}>
-              <Card as="ul" variant="compact" className="divide-y divide-hairline py-0">
-                {p.advisories.map((a) => (
-                  <li key={a.displayId} className="py-2">
-                    <Link
-                      to="/advisories/$id"
-                      params={{ id: a.displayId }}
-                      className="font-mono text-accent"
-                    >
-                      {a.displayId}
-                    </Link>{" "}
-                    {a.title}
-                  </li>
-                ))}
-              </Card>
+              <PagedRows
+                items={p.advisories}
+                field="advisoriesPage"
+                label="Advisories that mention it"
+              >
+                {(rows) => (
+                  <Card as="ul" variant="compact" className="divide-y divide-hairline py-0">
+                    {rows.map((a) => (
+                      <li key={a.displayId} className="py-2">
+                        <Link
+                          to="/advisories/$id"
+                          params={{ id: a.displayId }}
+                          className="font-mono text-accent"
+                        >
+                          {a.displayId}
+                        </Link>{" "}
+                        {a.title}
+                      </li>
+                    ))}
+                  </Card>
+                )}
+              </PagedRows>
             </PageSection>
           )}
           {p.bulletins.length > 0 && (
             <PageSection title={`News that mentions it (${p.bulletins.length})`}>
-              <Card as="ul" variant="compact" className="divide-y divide-hairline py-0">
-                {p.bulletins.map((b) => (
-                  <li key={b.url} className="space-y-0.5 py-2">
-                    <ExternalLink href={b.url}>{b.title}</ExternalLink>
-                    <div className="text-dense text-text-secondary">
-                      From {sourceName(b.sourceId)}
-                      {b.publishedAt && (
-                        <>
-                          , <RelativeTime iso={b.publishedAt.toISOString()} />
-                        </>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </Card>
+              <PagedRows items={p.bulletins} field="newsPage" label="News that mentions it">
+                {(rows) => (
+                  <Card as="ul" variant="compact" className="divide-y divide-hairline py-0">
+                    {rows.map((b) => (
+                      <li key={b.url} className="space-y-0.5 py-2">
+                        <ExternalLink href={b.url}>{b.title}</ExternalLink>
+                        <div className="text-dense text-text-secondary">
+                          From {sourceName(b.sourceId)}
+                          {b.publishedAt && (
+                            <>
+                              , <RelativeTime iso={b.publishedAt.toISOString()} />
+                            </>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </Card>
+                )}
+              </PagedRows>
             </PageSection>
           )}
         </div>
@@ -241,29 +260,6 @@ function ThreatDescription({ text }: { text: string }) {
         return <p key={i}>{parts}</p>;
       })}
     </div>
-  );
-}
-
-/** Lists longer than this show their first rows and a button for the rest. */
-const FOLD_AT = 10;
-
-function FoldedList({ items, noun }: { items: ReactNode[]; noun: string }) {
-  const [open, setOpen] = useState(false);
-  const shown = open ? items : items.slice(0, FOLD_AT);
-  return (
-    <>
-      <ul className="grid gap-2 sm:grid-cols-2">{shown}</ul>
-      {items.length > FOLD_AT && (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className="inline-flex min-h-target items-center text-accent underline-offset-2 hover:underline"
-        >
-          {open ? `Show the first ${FOLD_AT} only` : `Show all ${items.length} ${noun}`}
-        </button>
-      )}
-    </>
   );
 }
 

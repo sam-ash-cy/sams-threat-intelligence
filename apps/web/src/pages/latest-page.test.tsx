@@ -228,16 +228,15 @@ describe("Latest", () => {
     expect(app.queryByText(/^0 news items$/)).toBeNull();
   });
 
-  test("a failed next page keeps the rows and offers a retry", async () => {
+  test("a page that fails to load offers a retry", async () => {
     const app = renderAppAt("/", {
       ...api,
-      "/api/advisories": advisoryListWire([anAdvisorySummary()], "abc"),
+      "/api/advisories": { ...advisoryListWire([anAdvisorySummary()]), total: 30 },
     });
-    const more = await app.findByRole("button", { name: "Next" });
+    const next = await app.findByRole("link", { name: "Next" });
     globalThis.fetch = (async () => new Response("", { status: 500 })) as unknown as typeof fetch;
-    fireEvent.click(more);
-    expect(await app.findByText("Could not load more Advisories.")).toBeTruthy();
-    expect(app.getByText("CVE-2026-00001")).toBeTruthy();
+    fireEvent.click(next);
+    expect(await app.findByText("Could not load Advisories.")).toBeTruthy();
   });
 
   test("j and k skip rows that are not shown", async () => {
@@ -327,32 +326,37 @@ describe("Latest", () => {
     expect(app.getByText("Data sources and status")).toBeTruthy();
   });
 
-  test("loads the next page with the cursor", async () => {
-    const app = renderAppAt("/", {
-      ...api,
-      "/api/advisories": advisoryListWire([anAdvisorySummary()], "abc"),
-    });
-    fireEvent.click(await app.findByRole("button", { name: "Next" }));
-    await waitFor(() => expect(app.requests).toContain("/api/advisories?cursor=abc"));
-  });
-
-  test("Next shows the next page alone, and Previous goes back without a request", async () => {
+  test("pages by number in the URL, asking the API for that page's offset", async () => {
     const first = anAdvisorySummary({ id: "CVE-2026-10001" });
     const second = anAdvisorySummary({ id: "CVE-2026-10002" });
     const app = renderAppAt("/", {
       ...api,
-      "/api/advisories": advisoryListWire([first], "abc"),
-      "/api/advisories?cursor=abc": advisoryListWire([second]),
+      "/api/advisories": { ...advisoryListWire([first]), total: 30 },
+      "/api/advisories?offset=25": { ...advisoryListWire([second]), total: 30 },
     });
-    const previous = await app.findByRole("button", { name: "Previous" });
-    expect(previous.hasAttribute("disabled")).toBe(true);
     await app.findByText("CVE-2026-10001");
-    fireEvent.click(app.getByRole("button", { name: "Next" }));
+    expect(app.getByText("Showing 1–25 of 30")).toBeTruthy();
+    expect(app.getByText("Previous").getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(app.getByRole("link", { name: "Page 2" }));
     expect(await app.findByText("CVE-2026-10002")).toBeTruthy();
+    expect(app.router.state.location.search).toMatchObject({ page: 2 });
+    expect(app.getByText("Showing 26–30 of 30")).toBeTruthy();
+    expect(app.getByRole("link", { name: "Page 1" }).getAttribute("aria-current")).toBeNull();
+    expect(app.getByRole("link", { name: "Page 2" }).getAttribute("aria-current")).toBe("page");
     expect(app.queryByText("CVE-2026-10001")).toBeNull();
-    fireEvent.click(app.getByRole("button", { name: "Previous" }));
+    fireEvent.click(app.getByRole("link", { name: "Previous" }));
     expect(await app.findByText("CVE-2026-10001")).toBeTruthy();
-    expect(app.requests.filter((r) => r.startsWith("/api/advisories?cursor"))).toHaveLength(1);
+    expect(app.requests.filter((r) => r.includes("offset="))).toHaveLength(1);
+  });
+
+  test("a filter change goes back to page 1", async () => {
+    const app = renderAppAt("/?page=2", {
+      ...api,
+      "/api/advisories": { ...advisoryListWire([anAdvisorySummary()]), total: 30 },
+    });
+    await app.findByRole("link", { name: "Page 1" });
+    await app.router.navigate({ to: "/", search: (prev) => ({ ...prev, severity: "high" }) });
+    await waitFor(() => expect(app.router.state.location.search).toEqual({ severity: "high" }));
   });
 
   test("j and k move focus through the rows", async () => {

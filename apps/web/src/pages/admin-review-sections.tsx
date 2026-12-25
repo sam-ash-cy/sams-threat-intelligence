@@ -18,6 +18,7 @@ import { Card } from "../ui/card.tsx";
 import { isTyping } from "../ui/move-through-rows.ts";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { PagedRows } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SearchInput } from "../ui/search-input.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
@@ -112,62 +113,66 @@ export function PossibleMatchQueue({ csrfToken }: { csrfToken: string }) {
           items.length === 0 ? (
             <EmptyState>No possible Matches to review.</EmptyState>
           ) : (
-            <Card as="ul" className="divide-y divide-hairline">
-              {items.map((m) => {
-                const label = `${m.advisoryDisplayId} and ${m.productName}`;
-                return (
-                  <li
-                    key={`${m.advisoryDisplayId} ${m.productSlug}`}
-                    data-row
-                    // biome-ignore lint/a11y/noNoninteractiveTabindex: the row takes focus so c and x can decide it.
-                    tabIndex={0}
-                    aria-label={label}
-                    onKeyDown={(e) => onRowKey(e, m)}
-                    className="flex flex-wrap items-start gap-3 rounded-control py-3 first:pt-0 last:pb-0 focus-visible:outline-2 focus-visible:outline-accent"
-                  >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div>
-                        <Link
-                          to="/advisories/$id"
-                          params={{ id: m.advisoryDisplayId }}
-                          className={`${linkClass} font-mono`}
-                        >
-                          {m.advisoryDisplayId}
-                        </Link>{" "}
-                        and{" "}
-                        <Link
-                          to="/products/$slug"
-                          params={{ slug: m.productSlug }}
-                          className={linkClass}
-                        >
-                          {m.productName}
-                        </Link>
-                      </div>
-                      <p>{m.advisoryTitle}</p>
-                      <p className="text-dense text-text-secondary">
-                        {matchReason(m)} Found <RelativeTime iso={m.matchedAt.toISOString()} />.
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        disabled={decide.isPending}
-                        aria-label={`Confirm ${label}`}
-                        onClick={() => decideRow(m, "confirmed")}
+            <PagedRows items={items} field="matchesPage" label="Possible Matches">
+              {(rows) => (
+                <Card as="ul" className="divide-y divide-hairline">
+                  {rows.map((m) => {
+                    const label = `${m.advisoryDisplayId} and ${m.productName}`;
+                    return (
+                      <li
+                        key={`${m.advisoryDisplayId} ${m.productSlug}`}
+                        data-row
+                        // biome-ignore lint/a11y/noNoninteractiveTabindex: the row takes focus so c and x can decide it.
+                        tabIndex={0}
+                        aria-label={label}
+                        onKeyDown={(e) => onRowKey(e, m)}
+                        className="flex flex-wrap items-start gap-3 rounded-control py-3 first:pt-0 last:pb-0 focus-visible:outline-2 focus-visible:outline-accent"
                       >
-                        Confirm
-                      </Button>
-                      <Button
-                        disabled={decide.isPending}
-                        aria-label={`Reject ${label}`}
-                        onClick={() => decideRow(m, "rejected")}
-                      >
-                        Reject
-                      </Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </Card>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div>
+                            <Link
+                              to="/advisories/$id"
+                              params={{ id: m.advisoryDisplayId }}
+                              className={`${linkClass} font-mono`}
+                            >
+                              {m.advisoryDisplayId}
+                            </Link>{" "}
+                            and{" "}
+                            <Link
+                              to="/products/$slug"
+                              params={{ slug: m.productSlug }}
+                              className={linkClass}
+                            >
+                              {m.productName}
+                            </Link>
+                          </div>
+                          <p>{m.advisoryTitle}</p>
+                          <p className="text-dense text-text-secondary">
+                            {matchReason(m)} Found <RelativeTime iso={m.matchedAt.toISOString()} />.
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            disabled={decide.isPending}
+                            aria-label={`Confirm ${label}`}
+                            onClick={() => decideRow(m, "confirmed")}
+                          >
+                            Confirm
+                          </Button>
+                          <Button
+                            disabled={decide.isPending}
+                            aria-label={`Reject ${label}`}
+                            onClick={() => decideRow(m, "rejected")}
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </Card>
+              )}
+            </PagedRows>
           )
         }
       </QueryState>
@@ -192,50 +197,54 @@ export function MatchDecisionList({ csrfToken }: { csrfToken: string }) {
           items.length === 0 ? (
             <EmptyState>No decisions yet.</EmptyState>
           ) : (
-            <Card as="ul" className="divide-y divide-hairline">
-              {items.map((d) => (
-                <li
-                  key={`${d.advisoryDisplayId} ${d.productSlug}`}
-                  className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0 flex-1">
-                    <span className="font-medium">
-                      {d.decision === "confirmed" ? "Confirmed" : "Rejected"}
-                    </span>{" "}
-                    <Link
-                      to="/advisories/$id"
-                      params={{ id: d.advisoryDisplayId }}
-                      className={`${linkClass} font-mono`}
+            <PagedRows items={items} field="decisionsPage" label="Match decisions">
+              {(rows) => (
+                <Card as="ul" className="divide-y divide-hairline">
+                  {rows.map((d) => (
+                    <li
+                      key={`${d.advisoryDisplayId} ${d.productSlug}`}
+                      className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
                     >
-                      {d.advisoryDisplayId}
-                    </Link>{" "}
-                    and{" "}
-                    <Link
-                      to="/products/$slug"
-                      params={{ slug: d.productSlug }}
-                      className={linkClass}
-                    >
-                      {d.productSlug}
-                    </Link>{" "}
-                    <span className="text-text-secondary">
-                      <RelativeTime iso={d.decidedAt.toISOString()} />
-                    </span>
-                  </div>
-                  <Button
-                    disabled={undo.isPending}
-                    aria-label={`Undo ${d.advisoryDisplayId} and ${d.productSlug}`}
-                    onClick={() =>
-                      undo.mutate({
-                        advisoryDisplayId: d.advisoryDisplayId,
-                        productSlug: d.productSlug,
-                      })
-                    }
-                  >
-                    Undo
-                  </Button>
-                </li>
-              ))}
-            </Card>
+                      <div className="min-w-0 flex-1">
+                        <span className="font-medium">
+                          {d.decision === "confirmed" ? "Confirmed" : "Rejected"}
+                        </span>{" "}
+                        <Link
+                          to="/advisories/$id"
+                          params={{ id: d.advisoryDisplayId }}
+                          className={`${linkClass} font-mono`}
+                        >
+                          {d.advisoryDisplayId}
+                        </Link>{" "}
+                        and{" "}
+                        <Link
+                          to="/products/$slug"
+                          params={{ slug: d.productSlug }}
+                          className={linkClass}
+                        >
+                          {d.productSlug}
+                        </Link>{" "}
+                        <span className="text-text-secondary">
+                          <RelativeTime iso={d.decidedAt.toISOString()} />
+                        </span>
+                      </div>
+                      <Button
+                        disabled={undo.isPending}
+                        aria-label={`Undo ${d.advisoryDisplayId} and ${d.productSlug}`}
+                        onClick={() =>
+                          undo.mutate({
+                            advisoryDisplayId: d.advisoryDisplayId,
+                            productSlug: d.productSlug,
+                          })
+                        }
+                      >
+                        Undo
+                      </Button>
+                    </li>
+                  ))}
+                </Card>
+              )}
+            </PagedRows>
           )
         }
       </QueryState>
@@ -402,27 +411,33 @@ export function AuditLog({ q, onSearch }: { q: string; onSearch: (q: string) => 
           if (items.length === 0) return <EmptyState>No changes yet.</EmptyState>;
           if (shown.length === 0) return <EmptyState>No changes match "{q}".</EmptyState>;
           return (
-            <Card as="ul" className="divide-y divide-hairline">
-              {shown.map((entry) => (
-                <li key={entry.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
-                  <div className="flex flex-wrap items-baseline gap-x-3">
-                    <span className="font-medium">{AUDIT_WORDS[entry.action] ?? entry.action}</span>
-                    <span className="break-all font-mono">{entry.target}</span>
-                    <span className="text-dense text-text-secondary">
-                      <RelativeTime iso={entry.at.toISOString()} />
-                    </span>
-                  </div>
-                  <details className="text-dense">
-                    <summary className="cursor-pointer text-text-secondary">
-                      Before and after
-                    </summary>
-                    <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words font-mono">
-                      {`Before: ${JSON.stringify(entry.before, null, 2)}\nAfter: ${JSON.stringify(entry.after, null, 2)}`}
-                    </pre>
-                  </details>
-                </li>
-              ))}
-            </Card>
+            <PagedRows items={shown} field="auditPage" label="Audit log">
+              {(rows) => (
+                <Card as="ul" className="divide-y divide-hairline">
+                  {rows.map((entry) => (
+                    <li key={entry.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
+                      <div className="flex flex-wrap items-baseline gap-x-3">
+                        <span className="font-medium">
+                          {AUDIT_WORDS[entry.action] ?? entry.action}
+                        </span>
+                        <span className="break-all font-mono">{entry.target}</span>
+                        <span className="text-dense text-text-secondary">
+                          <RelativeTime iso={entry.at.toISOString()} />
+                        </span>
+                      </div>
+                      <details className="text-dense">
+                        <summary className="cursor-pointer text-text-secondary">
+                          Before and after
+                        </summary>
+                        <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words font-mono">
+                          {`Before: ${JSON.stringify(entry.before, null, 2)}\nAfter: ${JSON.stringify(entry.after, null, 2)}`}
+                        </pre>
+                      </details>
+                    </li>
+                  ))}
+                </Card>
+              )}
+            </PagedRows>
           );
         }}
       </QueryState>

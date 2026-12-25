@@ -1,6 +1,6 @@
 import { FIXED_PAGE_TITLES, type ProductListResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef } from "react";
 import { useAllProducts, useAllVendors, useCategories } from "../api/api-queries.ts";
 import { buttonClass } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
@@ -11,14 +11,11 @@ import { HeroArt, PlusIcon } from "../ui/icons.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { Pager } from "../ui/pager.tsx";
+import { Pagination, pageOf, usePageNumber } from "../ui/pagination.tsx";
 import { SearchInput } from "../ui/search-input.tsx";
 import { SeverityCounts, totalOf } from "../ui/severity-counts.tsx";
 
 const route = getRouteApi("/products");
-
-/** Rows shown at first, and added by each "Show more". */
-const PAGE_ROWS = 25;
 
 type Product = ProductListResponse["items"][number];
 
@@ -114,9 +111,10 @@ function ProductTable({
   total: number;
   q: string;
 }) {
-  const [rows, setRows] = useState(PAGE_ROWS);
+  const page = usePageNumber();
+  const top = useRef<HTMLElement>(null);
   return (
-    <section aria-label="Products" className="min-w-0 flex-1 space-y-3">
+    <section ref={top} aria-label="Products" className="min-w-0 flex-1 scroll-mt-24 space-y-3">
       <p role="status" className="text-dense text-text-secondary">
         {items.length === total
           ? `${total.toLocaleString("en")} products`
@@ -148,7 +146,7 @@ function ProductTable({
               </tr>
             </thead>
             <tbody>
-              {items.slice(0, rows).map((p) => (
+              {pageOf(items, page).map((p) => (
                 <tr key={p.slug} className="border-hairline border-t">
                   <th scope="row" className={`${cell} font-normal`}>
                     <Link
@@ -196,13 +194,7 @@ function ProductTable({
         </Card>
       )}
       {items.length > 0 && (
-        <Pager
-          shown={Math.min(rows, items.length)}
-          total={items.length}
-          hasMore={rows < items.length}
-          loading={false}
-          onMore={() => setRows(rows + PAGE_ROWS)}
-        />
+        <Pagination page={page} total={items.length} label="Products" top={top} />
       )}
     </section>
   );

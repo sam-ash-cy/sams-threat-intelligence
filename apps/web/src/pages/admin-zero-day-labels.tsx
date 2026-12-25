@@ -14,6 +14,7 @@ import { Card } from "../ui/card.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { PagedRows } from "../ui/pagination.tsx";
 import { TextInput } from "../ui/text-input.tsx";
 import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
@@ -124,46 +125,50 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
           items.length === 0 ? (
             <EmptyState>No zero-day labels.</EmptyState>
           ) : (
-            <Card as="ul" className="divide-y divide-hairline">
-              {items.map((l) => (
-                <li
-                  key={l.advisoryDisplayId}
-                  className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0 flex-1">
-                    <Link
-                      to="/advisories/$id"
-                      params={{ id: l.shownOn ?? l.advisoryDisplayId }}
-                      className="font-medium font-mono text-accent"
+            <PagedRows items={items} field="labelsPage" label="Zero-day labels">
+              {(rows) => (
+                <Card as="ul" className="divide-y divide-hairline">
+                  {rows.map((l) => (
+                    <li
+                      key={l.advisoryDisplayId}
+                      className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
                     >
-                      {l.advisoryDisplayId}
-                    </Link>{" "}
-                    <ExternalLink href={l.proofUrl}>
-                      Exploited before a fix ({l.statedBy}, {l.statedOn})
-                    </ExternalLink>
-                    {l.shownOn === null ? (
-                      <div className="text-text-secondary">
-                        Not shown: no Advisory has this ID now.
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          to="/advisories/$id"
+                          params={{ id: l.shownOn ?? l.advisoryDisplayId }}
+                          className="font-medium font-mono text-accent"
+                        >
+                          {l.advisoryDisplayId}
+                        </Link>{" "}
+                        <ExternalLink href={l.proofUrl}>
+                          Exploited before a fix ({l.statedBy}, {l.statedOn})
+                        </ExternalLink>
+                        {l.shownOn === null ? (
+                          <div className="text-text-secondary">
+                            Not shown: no Advisory has this ID now.
+                          </div>
+                        ) : (
+                          l.shownOn !== l.advisoryDisplayId && (
+                            <div className="text-text-secondary">Shown on {l.shownOn}.</div>
+                          )
+                        )}
                       </div>
-                    ) : (
-                      l.shownOn !== l.advisoryDisplayId && (
-                        <div className="text-text-secondary">Shown on {l.shownOn}.</div>
-                      )
-                    )}
-                  </div>
-                  <Button
-                    disabled={remove.isPending}
-                    aria-label={`Remove the zero-day label of ${l.advisoryDisplayId}`}
-                    onClick={() =>
-                      window.confirm(`Remove the zero-day label of ${l.advisoryDisplayId}?`) &&
-                      remove.mutate(l.advisoryDisplayId)
-                    }
-                  >
-                    Remove
-                  </Button>
-                </li>
-              ))}
-            </Card>
+                      <Button
+                        disabled={remove.isPending}
+                        aria-label={`Remove the zero-day label of ${l.advisoryDisplayId}`}
+                        onClick={() =>
+                          window.confirm(`Remove the zero-day label of ${l.advisoryDisplayId}?`) &&
+                          remove.mutate(l.advisoryDisplayId)
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </li>
+                  ))}
+                </Card>
+              )}
+            </PagedRows>
           )
         }
       </QueryState>

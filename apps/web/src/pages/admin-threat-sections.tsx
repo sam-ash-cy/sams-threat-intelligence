@@ -20,6 +20,7 @@ import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
+import { PagedRows } from "../ui/pagination.tsx";
 import { TextInput } from "../ui/text-input.tsx";
 import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
@@ -77,62 +78,66 @@ export function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
           items.length === 0 ? (
             <EmptyState>No threat profile mentions to review.</EmptyState>
           ) : (
-            <Card as="ul" className="divide-y divide-hairline">
-              {items.map((c) => {
-                const where = c.target.kind === "advisory" ? c.target.displayId : "news item";
-                const label = `${c.profile.externalId} in ${where} ${c.title}`;
-                const body = { profile: refOf(c.profile), target: c.target };
-                return (
-                  <li
-                    key={`${c.profile.externalId} ${JSON.stringify(c.target)}`}
-                    className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div>
-                        <ProfileLink profile={c.profile} />{" "}
-                        <span className="font-mono text-dense text-text-secondary">
-                          {c.profile.externalId}
-                        </span>
-                      </div>
-                      <div className="text-text-secondary">
-                        {c.target.kind === "advisory" ? (
-                          <Link
-                            to="/advisories/$id"
-                            params={{ id: c.target.displayId }}
-                            className="font-mono text-accent"
-                          >
-                            {c.target.displayId}
-                          </Link>
-                        ) : (
-                          "News item"
-                        )}
-                        : {c.title}
-                      </div>
-                    </div>
-                    <Button
-                      disabled={decide.isPending}
-                      aria-label={`Confirm ${label}`}
-                      onClick={() =>
-                        window.confirm(`Confirm that ${where} is about ${c.profile.name}?`) &&
-                        decide.mutate({ ...body, decision: "confirmed" })
-                      }
-                    >
-                      Confirm
-                    </Button>
-                    <Button
-                      disabled={decide.isPending}
-                      aria-label={`Reject ${label}`}
-                      onClick={() =>
-                        window.confirm(`Reject the link of ${where} to ${c.profile.name}?`) &&
-                        decide.mutate({ ...body, decision: "rejected" })
-                      }
-                    >
-                      Reject
-                    </Button>
-                  </li>
-                );
-              })}
-            </Card>
+            <PagedRows items={items} field="threatLinksPage" label="Threat profile links">
+              {(rows) => (
+                <Card as="ul" className="divide-y divide-hairline">
+                  {rows.map((c) => {
+                    const where = c.target.kind === "advisory" ? c.target.displayId : "news item";
+                    const label = `${c.profile.externalId} in ${where} ${c.title}`;
+                    const body = { profile: refOf(c.profile), target: c.target };
+                    return (
+                      <li
+                        key={`${c.profile.externalId} ${JSON.stringify(c.target)}`}
+                        className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div>
+                            <ProfileLink profile={c.profile} />{" "}
+                            <span className="font-mono text-dense text-text-secondary">
+                              {c.profile.externalId}
+                            </span>
+                          </div>
+                          <div className="text-text-secondary">
+                            {c.target.kind === "advisory" ? (
+                              <Link
+                                to="/advisories/$id"
+                                params={{ id: c.target.displayId }}
+                                className="font-mono text-accent"
+                              >
+                                {c.target.displayId}
+                              </Link>
+                            ) : (
+                              "News item"
+                            )}
+                            : {c.title}
+                          </div>
+                        </div>
+                        <Button
+                          disabled={decide.isPending}
+                          aria-label={`Confirm ${label}`}
+                          onClick={() =>
+                            window.confirm(`Confirm that ${where} is about ${c.profile.name}?`) &&
+                            decide.mutate({ ...body, decision: "confirmed" })
+                          }
+                        >
+                          Confirm
+                        </Button>
+                        <Button
+                          disabled={decide.isPending}
+                          aria-label={`Reject ${label}`}
+                          onClick={() =>
+                            window.confirm(`Reject the link of ${where} to ${c.profile.name}?`) &&
+                            decide.mutate({ ...body, decision: "rejected" })
+                          }
+                        >
+                          Reject
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </Card>
+              )}
+            </PagedRows>
           )
         }
       </QueryState>
@@ -255,34 +260,38 @@ export function AssessedRelations({ csrfToken }: { csrfToken: string }) {
           items.length === 0 ? (
             <EmptyState>No assessed relations yet.</EmptyState>
           ) : (
-            <Card as="ul" className="divide-y divide-hairline">
-              {items.map((r) => {
-                const key = { from: refOf(r.from), to: refOf(r.to), type: r.type };
-                const label = `${r.from.name} ${r.type} ${r.to.name}`;
-                return (
-                  <li
-                    key={`${r.from.sourceId}/${r.from.externalId} ${r.type} ${r.to.sourceId}/${r.to.externalId}`}
-                    className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div>
-                        <ProfileLink profile={r.from} />{" "}
-                        <span className="text-text-secondary">{r.type}</span>{" "}
-                        <ProfileLink profile={r.to} />
-                      </div>
-                      <div className="text-text-secondary">{r.reason}</div>
-                    </div>
-                    <Button
-                      disabled={remove.isPending}
-                      aria-label={`Remove ${label}`}
-                      onClick={() => window.confirm(`Remove "${label}"?`) && remove.mutate(key)}
-                    >
-                      Remove
-                    </Button>
-                  </li>
-                );
-              })}
-            </Card>
+            <PagedRows items={items} field="relationsPage" label="Assessed relations">
+              {(rows) => (
+                <Card as="ul" className="divide-y divide-hairline">
+                  {rows.map((r) => {
+                    const key = { from: refOf(r.from), to: refOf(r.to), type: r.type };
+                    const label = `${r.from.name} ${r.type} ${r.to.name}`;
+                    return (
+                      <li
+                        key={`${r.from.sourceId}/${r.from.externalId} ${r.type} ${r.to.sourceId}/${r.to.externalId}`}
+                        className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div>
+                            <ProfileLink profile={r.from} />{" "}
+                            <span className="text-text-secondary">{r.type}</span>{" "}
+                            <ProfileLink profile={r.to} />
+                          </div>
+                          <div className="text-text-secondary">{r.reason}</div>
+                        </div>
+                        <Button
+                          disabled={remove.isPending}
+                          aria-label={`Remove ${label}`}
+                          onClick={() => window.confirm(`Remove "${label}"?`) && remove.mutate(key)}
+                        >
+                          Remove
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </Card>
+              )}
+            </PagedRows>
           )
         }
       </QueryState>

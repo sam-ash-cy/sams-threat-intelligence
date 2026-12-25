@@ -177,7 +177,8 @@ export async function readAdvisoryList(
       .from(advisories)
       .where(paged)
       .orderBy(sql`${sortedOn} DESC NULLS LAST`, sql`${advisories.id} DESC NULLS LAST`)
-      .limit(query.limit + 1),
+      .limit(query.limit + 1)
+      .offset(query.offset ?? 0),
     withCounts
       ? shareCounts(() =>
           db

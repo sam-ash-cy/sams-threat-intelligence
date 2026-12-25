@@ -1,6 +1,6 @@
 import { FIXED_PAGE_TITLES, type VendorListResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef } from "react";
 import { useAllProducts, useAllVendors } from "../api/api-queries.ts";
 import { buttonClass } from "../ui/button.tsx";
 import { cardClass } from "../ui/card.tsx";
@@ -10,13 +10,13 @@ import { HeroArt, PlusIcon } from "../ui/icons.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState, SkeletonCards } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { Pager } from "../ui/pager.tsx";
+import { Pagination, pageOf, usePageNumber } from "../ui/pagination.tsx";
 import { SearchInput } from "../ui/search-input.tsx";
 import { SeverityCounts, totalOf } from "../ui/severity-counts.tsx";
 
 const route = getRouteApi("/vendors");
 
-/** Tiles shown at first, and added by each "Show more". */
+/** Tiles on one page. */
 const PAGE_TILES = 24;
 const GRID = "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3";
 
@@ -103,9 +103,10 @@ export function VendorsPage() {
 }
 
 function VendorTiles({ items, total, q }: { items: readonly Vendor[]; total: number; q: string }) {
-  const [shown, setShown] = useState(PAGE_TILES);
+  const page = usePageNumber();
+  const top = useRef<HTMLElement>(null);
   return (
-    <section aria-label="Vendors" className="min-w-0 flex-1 space-y-3">
+    <section ref={top} aria-label="Vendors" className="min-w-0 flex-1 scroll-mt-24 space-y-3">
       <p role="status" className="text-dense text-text-secondary">
         {items.length === total
           ? `${total.toLocaleString("en")} vendors`
@@ -115,7 +116,7 @@ function VendorTiles({ items, total, q }: { items: readonly Vendor[]; total: num
         <NoNameMatch noun="vendor" q={q} />
       ) : (
         <ul className={`grid gap-3 ${GRID}`}>
-          {items.slice(0, shown).map((v) => (
+          {pageOf(items, page, PAGE_TILES).map((v) => (
             <li key={v.slug}>
               <Link
                 to="/vendors/$slug"
@@ -136,13 +137,7 @@ function VendorTiles({ items, total, q }: { items: readonly Vendor[]; total: num
         </ul>
       )}
       {items.length > 0 && (
-        <Pager
-          shown={Math.min(shown, items.length)}
-          total={items.length}
-          hasMore={shown < items.length}
-          loading={false}
-          onMore={() => setShown(shown + PAGE_TILES)}
-        />
+        <Pagination page={page} total={items.length} size={PAGE_TILES} label="Vendors" top={top} />
       )}
     </section>
   );

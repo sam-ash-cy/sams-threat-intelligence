@@ -3,6 +3,7 @@ import { useProductFixes } from "../api/api-queries.ts";
 import { PagedList } from "./advisory-list.tsx";
 import { AdvisoryTableRow } from "./advisory-table.tsx";
 import { ExternalLink } from "./external-link.tsx";
+import { usePageNumber } from "./pagination.tsx";
 import { VendorFixPanel } from "./vendor-fix-panel.tsx";
 
 type FixItem = ProductFixesResponse["items"][number];
@@ -15,33 +16,37 @@ type FixItem = ProductFixesResponse["items"][number];
  * whether a Visitor's version is affected.
  */
 export function ProductFixesList({ slug, name }: { slug: string; name: string }) {
-  const query = useProductFixes(slug);
+  const page = usePageNumber("fixesPage");
+  const query = useProductFixes(slug, page);
   return (
     <div className="space-y-3">
       <p className="text-text-secondary">
         Versions as each Source states them. The site does not know which version you run, and a
         newer release is never called a fix unless a Source says so.
       </p>
-      <PagedList query={query} label="Fixes" empty={`No Advisories for ${name} yet.`}>
-        {query.data?.pages.flatMap((page) =>
-          page.items.map((item) => (
-            <div
-              key={item.id}
-              className="border-divider border-b bg-surface last:border-b-0 [&>a]:border-b-0"
-            >
-              <AdvisoryTableRow advisory={item} />
-              <StatedFixes item={item} />
-              {item.remediations.length > 0 && (
-                <div className="px-3 pb-2">
-                  <VendorFixPanel
-                    remediations={item.remediations}
-                    sourceName={(id) => item.versions.find((v) => v.sourceId === id)?.source ?? id}
-                  />
-                </div>
-              )}
-            </div>
-          )),
-        )}
+      <PagedList
+        query={query}
+        label="Fixes"
+        empty={`No Advisories for ${name} yet.`}
+        paging={{ field: "fixesPage", page }}
+      >
+        {query.data?.items.map((item) => (
+          <div
+            key={item.id}
+            className="border-divider border-b bg-surface last:border-b-0 [&>a]:border-b-0"
+          >
+            <AdvisoryTableRow advisory={item} />
+            <StatedFixes item={item} />
+            {item.remediations.length > 0 && (
+              <div className="px-3 pb-2">
+                <VendorFixPanel
+                  remediations={item.remediations}
+                  sourceName={(id) => item.versions.find((v) => v.sourceId === id)?.source ?? id}
+                />
+              </div>
+            )}
+          </div>
+        ))}
       </PagedList>
     </div>
   );

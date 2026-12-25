@@ -1,5 +1,11 @@
-import { FIX_FIRST_MAX_LIMIT, FIXED_PAGE_TITLES, fixFirstToCsv } from "@sti/core";
+import {
+  FIX_FIRST_MAX_LIMIT,
+  FIXED_PAGE_TITLES,
+  fixFirstResponseSchema,
+  fixFirstToCsv,
+} from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   MAX_PRODUCTS_PER_REQUEST,
   scopeParams,
@@ -8,14 +14,16 @@ import {
   useProduct,
   useVendor,
 } from "../api/api-queries.ts";
+import { readApi } from "../api/read-api.ts";
 import { useFollowed } from "../following/following-store.ts";
 import { Button, buttonClass } from "../ui/button.tsx";
 import { CopyButton } from "../ui/copy-button.tsx";
 import { downloadText } from "../ui/download-text.ts";
-import { FixFirstList } from "../ui/fix-first-list.tsx";
+import { FixFirstList, fixFirstPageParams } from "../ui/fix-first-list.tsx";
 import { DownloadIcon, HeroArt, StarIcon } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { usePageNumber } from "../ui/pagination.tsx";
 
 const route = getRouteApi("/fix-first");
 
@@ -47,22 +55,34 @@ export function FixFirstPage() {
     : scope === "following" && following
       ? scopeParams({ products, vendors: followed.vendors })
       : new URLSearchParams({ catalog: "true" });
-  params.set("limit", String(FIX_FIRST_MAX_LIMIT));
 
-  // The same query as the list's, so the tiles and the CSV cost no extra request.
-  const list = useFixFirst(params).data;
-  const items = list?.items;
-  const count = (tier: number) =>
-    items?.filter((i) => i.tier === tier).length.toLocaleString("en") ?? "–";
+  // The same query as the list's, so the tiles cost no extra request.
+  const list = useFixFirst(
+    fixFirstPageParams(params, usePageNumber("page"), usePageNumber("possiblePage")),
+  ).data;
+  const count = (n: number | undefined) => n?.toLocaleString("en") ?? "–";
   const stats: HeroStat[] = [
-    { label: "Exploited", value: count(1), detail: "fix these today", tone: "red" },
-    { label: "Exploitation reported", value: count(2), tone: "amber" },
     {
-      label: "Ranked",
-      value: items?.length.toLocaleString("en") ?? "–",
-      detail: `the top ${FIX_FIRST_MAX_LIMIT} at most`,
+      label: "Exploited",
+      value: count(list?.tierCounts[0]),
+      detail: "fix these today",
+      tone: "red",
     },
+    { label: "Exploitation reported", value: count(list?.tierCounts[1]), tone: "amber" },
+    { label: "Ranked", value: count(list?.total), detail: "sure matches" },
   ];
+  const [exporting, setExporting] = useState(false);
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const top = new URLSearchParams(params);
+      top.set("limit", String(FIX_FIRST_MAX_LIMIT));
+      const all = await readApi("/api/fix-first", fixFirstResponseSchema, top);
+      downloadText("fix-this-first.csv", fixFirstToCsv(all.items));
+    } finally {
+      setExporting(false);
+    }
+  };
   // What you follow lives in this browser only, so a link to it would show the reader's own.
   const shareable = named !== undefined || !(scope === "following" && following);
 
@@ -98,8 +118,10 @@ export function FixFirstPage() {
             <Button
               variant="on-dark"
               size="large"
-              disabled={!items || items.length === 0}
-              onClick={() => items && downloadText("fix-this-first.csv", fixFirstToCsv(items))}
+              disabled={!list || list.total === 0}
+              loading={exporting}
+              title={`Saves the top ${FIX_FIRST_MAX_LIMIT} ranked advisories as a CSV file`}
+              onClick={exportCsv}
             >
               <DownloadIcon />
               Export CSV
@@ -154,9 +176,6 @@ export function FixFirstPage() {
                 : "No advisory affects a tracked product yet."
           }
         />
-        <p className="text-dense text-text-secondary">
-          Shows the top {FIX_FIRST_MAX_LIMIT} of each list.
-        </p>
       </div>
     </>
   );

@@ -20,6 +20,7 @@ import { usePageTitle } from "../ui/page-title.ts";
 import { ProductFixesList } from "../ui/product-fixes-list.tsx";
 import { ProductStats } from "../ui/product-stats.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
+import { ShowMoreList } from "../ui/show-more.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
@@ -33,8 +34,7 @@ function FixFirstBox({ product: p }: { product: ProductPageResponse }) {
   // The same query FixFirstList runs, so it is read once; a full list may have more.
   const { data } = useFixFirst(params);
   const full =
-    data !== undefined &&
-    (data.items.length >= FIX_FIRST_SHOWN || data.possible.length >= FIX_FIRST_SHOWN);
+    data !== undefined && (data.total > FIX_FIRST_SHOWN || data.possibleTotal > FIX_FIRST_SHOWN);
   return (
     <Card
       as="section"
@@ -56,7 +56,7 @@ function FixFirstBox({ product: p }: { product: ProductPageResponse }) {
           </Link>
         )}
       </div>
-      <FixFirstList params={params} empty={`No advisories for ${p.name} yet.`} />
+      <FixFirstList params={params} preview empty={`No advisories for ${p.name} yet.`} />
     </Card>
   );
 }
@@ -265,13 +265,17 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
                 <p className="text-dense text-text-secondary">
                   An advisory is linked to {p.name} when a Source names one of these:
                 </p>
-                <ul aria-label="Identifiers" className="space-y-1 font-mono text-dense">
-                  {p.identifiers.map((i) => (
-                    <li key={i.label} className="break-all">
-                      {i.label}
-                    </li>
-                  ))}
-                </ul>
+                <ShowMoreList items={p.identifiers} noun="identifiers">
+                  {(shown) => (
+                    <ul aria-label="Identifiers" className="space-y-1 font-mono text-dense">
+                      {shown.map((i) => (
+                        <li key={i.label} className="break-all">
+                          {i.label}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </ShowMoreList>
               </>
             ) : (
               <p className="text-dense text-text-secondary">

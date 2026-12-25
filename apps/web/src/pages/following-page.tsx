@@ -43,7 +43,7 @@ function FollowedCounts({ scope, hero }: { scope: FollowScope; hero: HeroProps }
   const params = scopeParams(scope);
   params.set("exploited", "true");
   params.set("limit", "1");
-  const exploited = useAdvisoryList(params).data?.pages[0]?.total;
+  const exploited = useAdvisoryList(params).data?.total;
   const [before = 0, latest] = useStats(scope).data?.newAdvisories.slice(-2) ?? [];
   const stats: HeroStat[] = [
     ...followedTotals(scope),
@@ -198,6 +198,7 @@ export function FollowingPage() {
           <PageSection title="Fix this first">
             <FixFirstList
               params={fixFirstParams(firstSlugs, followed.vendors)}
+              preview
               empty="Nothing you follow has an Advisory yet."
             />
             <Link
