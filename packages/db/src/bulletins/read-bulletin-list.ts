@@ -1,7 +1,11 @@
 import type { BulletinListQuery, BulletinSummary, PageCursor, PublisherKind } from "@sti/core";
 import { and, eq, exists, gte, inArray, or, type SQL, sql } from "drizzle-orm";
 import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
-import { productIdsChosen, productIdsInCategory } from "../advisories/read-advisory-list.ts";
+import {
+  categoryIdsUnder,
+  productIdsChosen,
+  productIdsInCategory,
+} from "../advisories/read-advisory-list.ts";
 import { afterPageCursor } from "../after-page-cursor.ts";
 import type { Database } from "../open-db.ts";
 import {
@@ -21,7 +25,8 @@ type BulletinsTable = Record<
 >;
 
 /**
- * The Bulletins of a Category: its Products' and its own feeds'.
+ * The Bulletins of a Category: its Products' and its feeds', and those of every
+ * Category under it.
  * A Category feed's Bulletin is stored once, however many Categories use the feed.
  */
 export function bulletinsInCategory(
@@ -33,11 +38,8 @@ export function bulletinsInCategory(
     inArray(table.productId, productIdsInCategory(slug)),
     inArray(
       table.sourceId,
-      db
-        .select({ id: categoryFeeds.sourceId })
-        .from(categoryFeeds)
-        .innerJoin(categories, eq(categories.id, categoryFeeds.categoryId))
-        .where(eq(categories.slug, slug)),
+      sql`(SELECT ${categoryFeeds.sourceId} FROM ${categoryFeeds}
+      WHERE ${categoryFeeds.categoryId} IN ${categoryIdsUnder(slug)})`,
     ),
   );
 }

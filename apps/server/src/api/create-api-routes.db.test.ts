@@ -1496,6 +1496,30 @@ categories:
     const list = (await get("/api/advisories?product=php")).body as AdvisoryListResponse;
     expect(list.items.find((a) => a.id === "CVE-2024-4577")?.bulletinCount).toBe(2);
   });
+
+  test("a group Category's Bulletins include the feeds of the Categories under it", async () => {
+    await db
+      .insert(schema.categories)
+      .values({ slug: "all-news", name: "All news", section: true });
+    const idOf = async (slug: string) =>
+      (
+        await db
+          .select({ id: schema.categories.id })
+          .from(schema.categories)
+          .where(eq(schema.categories.slug, slug))
+      )[0]?.id ?? 0;
+    await db
+      .insert(schema.categoryParents)
+      .values({ childId: await idOf("gov-news"), parentId: await idOf("all-news") });
+    try {
+      const titles = async (q: string) =>
+        ((await get(`/api/bulletins${q}`)).body as BulletinListResponse).items.map((b) => b.title);
+      expect(await titles("?category=all-news")).toEqual(await titles("?category=gov-news"));
+      expect((await titles("?category=all-news")).length).toBeGreaterThan(0);
+    } finally {
+      await db.delete(schema.categories).where(eq(schema.categories.slug, "all-news"));
+    }
+  });
 });
 
 describe("package ecosystems", () => {

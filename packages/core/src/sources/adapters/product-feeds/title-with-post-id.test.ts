@@ -28,4 +28,5 @@ test("a title that already names its ID, or a link with no ID, stays as it is", 
   expect(titleWithPostId("8.4.1", "https://example.com/php-8-4-1")).toBe("8.4.1");
   expect(titleWithPostId("May news", "https://example.com/news-2024-05-12")).toBe("May news");
   expect(titleWithPostId("No link", "")).toBe("No link");
+  expect(titleWithPostId("Bad escape", "https://example.com/news/100%ZZ")).toBe("Bad escape");
 });

@@ -13,7 +13,8 @@ const POST_ID = /^[a-z]{2,5}(?:-[a-z]{2,5})?-\d{2}-\d{2,}(?:-\d+)?$/i;
 export function titleWithPostId(title: string, link: string): string {
   if (!URL.canParse(link)) return title;
   const last = new URL(link).pathname.split("/").filter(Boolean).at(-1) ?? "";
-  const id = decodeURIComponent(last).replace(/\.html?$/i, "");
+  // Matched undecoded: an ID needs no escapes, and a bad escape must not throw.
+  const id = last.replace(/\.html?$/i, "");
   if (!POST_ID.test(id) || title.toUpperCase().includes(id.toUpperCase())) return title;
   return `${id.toUpperCase()}: ${title}`;
 }

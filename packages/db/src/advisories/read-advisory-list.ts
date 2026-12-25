@@ -312,11 +312,11 @@ export async function readCategoryFilter(
 }
 
 /**
- * The IDs of the Products in a Category or any active Category under it, as a subquery,
- * so a group such as Network Security lists what its sub-Categories hold.
+ * The IDs of a Category and every active Category under it, at any depth, as a subquery,
+ * so a group such as Network Security covers what its sub-Categories hold.
  * UNION, not UNION ALL, so a loop in the tree still ends.
  */
-export const productIdsInCategory = (slug: string) =>
+export const categoryIdsUnder = (slug: string) =>
   sql`(WITH RECURSIVE under(id) AS (
     SELECT ${categories.id} FROM ${categories} WHERE ${categories.slug} = ${slug}
     UNION
@@ -324,8 +324,12 @@ export const productIdsInCategory = (slug: string) =>
     JOIN under ON cp.parent_id = under.id
     JOIN ${categories} child ON child.id = cp.child_id AND child.active
   )
-  SELECT ${productCategories.productId} FROM ${productCategories}
-  WHERE ${productCategories.categoryId} IN (SELECT id FROM under))`;
+  SELECT id FROM under)`;
+
+/** The IDs of the Products in a Category or any Category under it, as a subquery. */
+export const productIdsInCategory = (slug: string) =>
+  sql`(SELECT ${productCategories.productId} FROM ${productCategories}
+  WHERE ${productCategories.categoryId} IN ${categoryIdsUnder(slug)})`;
 
 const TIER_ORDER: Record<MatchTier, number> = { exact: 0, name: 1, possible: 2 };
 
