@@ -9,7 +9,10 @@ export const ADVISORY_CSV_MAX_ROWS = 5_000;
  * apostrophe, since titles and product names come from outside sources.
  */
 function cell(value: string): string {
-  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  // Spreadsheets also skip leading spaces and read the full-width signs as formulas.
+  const safe = /^[\s\u3000]*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]|^[\t\r\n]/.test(value)
+    ? `'${value}`
+    : value;
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
