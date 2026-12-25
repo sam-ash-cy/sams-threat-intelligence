@@ -127,11 +127,11 @@ test("is the data fresh: the footer opens the status page, with no error text", 
   await expect(page.getByRole("region", { name: "Vulnerability data" })).toBeVisible();
 });
 
-test("news from official publishers only: the filter goes in the URL", async ({ page }) => {
+test("news from vendors only: the filter goes in the URL", async ({ page }) => {
   await page.goto("/news");
   await settled(page);
-  await page.getByRole("button", { name: "Official" }).click();
-  await expect(page).toHaveURL(/publisher=official/);
+  await page.getByRole("checkbox", { name: "Vendors" }).check();
+  await expect(page).toHaveURL(/publisher=vendor/);
   await page.getByLabel("Search news titles").fill("patch");
   await expect(page).toHaveURL(/q=patch/);
 });
@@ -176,6 +176,43 @@ test("the Advisory list keeps its sort in the URL", async ({ page }) => {
   await expect(page).toHaveURL(/sort=exploited/);
   await page.goBack();
   await expect(page).not.toHaveURL(/sort=exploited/);
+});
+
+test("choosing a filter or sort keeps the page where it is", async ({ page }) => {
+  await page.goto("/");
+  await settled(page);
+  const high = page.getByRole("button", { name: /^High/ });
+  await high.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  const before = await page.evaluate(() => window.scrollY);
+  await high.click();
+  await expect(page).toHaveURL(/severity=high/);
+  await settled(page);
+  await page.getByLabel("Sort").selectOption("exploited");
+  await expect(page).toHaveURL(/sort=exploited/);
+  await settled(page);
+  const after = await page.evaluate(() => window.scrollY);
+  expect(Math.abs(after - before)).toBeLessThan(80);
+  // A link to another page still starts at its top.
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "News" }).click();
+  await expect(page).toHaveURL(/\/news/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("Reset filters clears every filter and the sort, in the URL and the controls", async ({
+  page,
+}) => {
+  await page.goto("/?severity=critical,high&published=7d&sort=score&exploited=true&source=nvd");
+  await settled(page);
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("button", { name: /^Critical/ })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await expect(page.getByRole("checkbox", { name: "NVD" })).not.toBeChecked();
+  await expect(page.getByLabel("Sort")).not.toHaveValue("score");
 });
 
 test("keyboard: the first Tab reaches the skip link, which moves focus to the page", async ({

@@ -4,6 +4,7 @@ import {
   describeCategoryCount,
   describeCategoryFill,
   isOnlyAGroup,
+  soleProductOf,
 } from "./describe-category-fill.ts";
 
 test("a card counts what its kind holds, else the Categories in it", () => {
@@ -85,4 +86,24 @@ test("a group with feeds of its own is not only a group", () => {
       links: [],
     } as unknown as Parameters<typeof isOnlyAGroup>[0]),
   ).toBe(false);
+});
+
+test("a Category holding one Product and nothing else goes straight to it", () => {
+  const sole = (has: object) =>
+    soleProductOf({
+      kind: "products",
+      filterRule: null,
+      children: [],
+      products: [{ slug: "php", name: "PHP" }],
+      feeds: [],
+      links: [],
+      ...has,
+    } as unknown as Parameters<typeof soleProductOf>[0]);
+  expect(sole({})).toBe("php");
+  expect(sole({ products: [{ slug: "php" }, { slug: "perl" }] })).toBeNull();
+  expect(sole({ products: [] })).toBeNull();
+  expect(sole({ children: [{}] })).toBeNull();
+  expect(sole({ feeds: [{}] })).toBeNull();
+  expect(sole({ links: [{}] })).toBeNull();
+  expect(sole({ kind: "directory" })).toBeNull();
 });

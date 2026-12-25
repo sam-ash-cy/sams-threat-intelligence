@@ -52,6 +52,22 @@ export function isOnlyAGroup(category: CategoryPageResponse): boolean {
   );
 }
 
+/**
+ * The one Product a Category holds when that Product is all it has (no sub-Categories,
+ * feeds, links or filter rule), so its page can go straight to the Product; else null.
+ */
+export function soleProductOf(category: CategoryPageResponse): string | null {
+  const [only, ...more] = category.products;
+  const nothingElse =
+    category.kind === "products" &&
+    more.length === 0 &&
+    category.children.length === 0 &&
+    category.feeds.length === 0 &&
+    category.links.length === 0 &&
+    category.filterRule === null;
+  return nothingElse && only ? only.slug : null;
+}
+
 /** How a Category page is filled, said plainly. */
 export function describeCategoryFill(category: CategoryPageResponse): string {
   if (isOnlyAGroup(category)) return "Grouped into the Categories below.";

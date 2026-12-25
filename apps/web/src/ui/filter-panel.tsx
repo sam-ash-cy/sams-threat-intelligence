@@ -1,4 +1,9 @@
-import { SEVERITIES, type Severity } from "@sti/core";
+import {
+  type CategoryListResponse,
+  MAX_SOURCES_PER_FILTER,
+  SEVERITIES,
+  type Severity,
+} from "@sti/core";
 import type { ReactNode } from "react";
 import { useCategories, useSources } from "../api/api-queries.ts";
 import {
@@ -7,12 +12,56 @@ import {
   type PublishedWindow,
   SEVERITY_LABELS,
   selectedSeverities,
+  selectedSources,
+  toggleInList,
 } from "../filters/advisory-filters.ts";
 import { Button } from "./button.tsx";
 import { ErrorState } from "./page-states.tsx";
 import { Select } from "./select.tsx";
 import { SeverityScore } from "./severity-score.tsx";
 import { Switch } from "./switch.tsx";
+
+type CategoryItem = CategoryListResponse["items"][number];
+
+/**
+ * A Category the filter can pick: one with Products somewhere under it, or a filter of
+ * its own (an advisory-filter Category that no other lists as its parent). Feed-only
+ * Categories and empty groups would only ever show an empty list.
+ */
+export function listsAdvisories(
+  c: Pick<CategoryItem, "kind" | "slug" | "totalProductCount">,
+  _index: number,
+  all: readonly Pick<CategoryItem, "parents">[],
+): boolean {
+  if (c.totalProductCount > 0) return true;
+  return c.kind === "advisory-filter" && !all.some((o) => o.parents.some((p) => p.slug === c.slug));
+}
+
+/** A checkbox with its label beside it, the whole row pressable. */
+export function Checkbox({
+  checked,
+  disabled,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  disabled?: boolean;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex min-h-target items-center gap-2.5 rounded-control px-1 hover:bg-page has-disabled:opacity-50 has-checked:font-semibold">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={onChange}
+        className="size-4 shrink-0"
+      />
+      <span className="min-w-0">{children}</span>
+    </label>
+  );
+}
 
 /** What each severity button's square says: the score it starts at. */
 const SEVERITY_FLOOR: Record<Severity, string> = {
@@ -59,6 +108,7 @@ export function FilterPanel({
   const categories = useCategories();
   const sources = useSources();
   const severities = selectedSeverities(filters);
+  const picked = selectedSources(filters);
   const set = (patch: Partial<AdvisoryFilters>) => onChange({ ...filters, ...patch });
 
   return (
@@ -147,7 +197,7 @@ export function FilterPanel({
               onChange={(event) => set({ category: event.target.value || undefined })}
             >
               <option value="">All Categories</option>
-              {categories.data?.items.map((c) => (
+              {categories.data?.items.filter(listsAdvisories).map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.name}
                 </option>
@@ -159,22 +209,29 @@ export function FilterPanel({
       {sources.isError && !sources.data ? (
         <ErrorState what="Sources" error={sources.error} onRetry={() => void sources.refetch()} />
       ) : (
-        <label className="block">
-          <span className="mb-1.5 block font-semibold text-dense">Source</span>
-          <Select
-            value={filters.source ?? ""}
-            onChange={(event) => set({ source: event.target.value || undefined })}
-          >
-            <option value="">All Sources</option>
+        <fieldset>
+          <legend className="mb-1.5 font-semibold text-dense">Source</legend>
+          <p className="mb-1 text-dense text-text-secondary">
+            Pick up to {MAX_SOURCES_PER_FILTER}; an Advisory from any of them shows.
+          </p>
+          <div className="space-y-0.5">
             {sources.data?.items
               .filter((s) => s.reportsAdvisories)
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.attribution?.name ?? s.id}
-                </option>
-              ))}
-          </Select>
-        </label>
+              .map((s) => {
+                const on = picked.includes(s.id);
+                return (
+                  <Checkbox
+                    key={s.id}
+                    checked={on}
+                    disabled={!on && picked.length >= MAX_SOURCES_PER_FILTER}
+                    onChange={() => set({ source: toggleInList(picked, s.id) })}
+                  >
+                    {s.attribution?.name ?? s.id}
+                  </Checkbox>
+                );
+              })}
+          </div>
+        </fieldset>
       )}
 
       {onReset && (
@@ -186,8 +243,12 @@ export function FilterPanel({
   );
 }
 
+/** A segment of a joined choice; the chosen one is filled and bold, so it never relies on a shadow. */
+export const SEGMENT =
+  "min-h-8 flex-1 rounded-[7px] px-1 font-medium text-dense text-text-secondary hover:bg-surface hover:text-text aria-pressed:bg-accent aria-pressed:font-bold aria-pressed:text-on-navy aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-on-navy";
+
 /**
- * One choice of a few, as joined buttons; the chosen one is raised. The group's name comes
+ * One choice of a few, as joined buttons; the chosen one is filled in the accent blue and bold. The group's name comes
  * from its fieldset's legend; `name` is an option's full name for screen readers.
  */
 export function SegmentedControl<V extends string>({
@@ -208,7 +269,7 @@ export function SegmentedControl<V extends string>({
           aria-pressed={o.value === value}
           aria-label={o.name}
           onClick={() => onChange(o.value)}
-          className="min-h-8 flex-1 rounded-[7px] px-1 font-semibold text-dense text-text-secondary hover:text-text aria-pressed:bg-surface aria-pressed:text-text aria-pressed:shadow-raised"
+          className={SEGMENT}
         >
           {o.label}
         </button>
