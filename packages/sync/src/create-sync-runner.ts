@@ -46,15 +46,15 @@ import {
 import { DEFAULT_SYNC_SETTINGS, type SyncSettings } from "./sync-settings.ts";
 
 /**
- * The shared Sync runner (ADR-0008, ADR-0013, ADR-0023). For one Source it:
+ * The shared Sync runner. For one Source it:
  *
  *   1. registers it and, if it needs a key that is not set, marks it
- *      "needs-key" and stops (ADR-0010);
+ *      "needs-key" and stops;
  *   2. takes the Source's lease, or reports "already-running";
  *   3. reads the cursor and ETag / Last-Modified of the last successful Sync;
  *   4. runs the adapter with the guarded, rate-limited fetch;
  *   5. checks each draft and stores it idempotently, in batches, and for a
- *      feed Source rebuilds its Bulletins from the stored records (ADR-0012);
+ *      feed Source rebuilds its Bulletins from the stored records;
  *   6. on success saves the new cursor and marks the Source "working";
  *      on any failure marks it "failing" and leaves the cursor alone, so the
  *      next Sync asks again from the same place. Records fetched before the
@@ -151,12 +151,12 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
   const settings: SyncSettings = { ...DEFAULT_SYNC_SETTINGS, ...deps.settings };
   const log = deps.log ?? silentLogger;
   // One limiter per Source for the life of the process, so back-to-back Syncs
-  // share the Source's rate limit (ADR-0008).
+  // share the Source's rate limit.
   const limiters = new Map<string, SourceRateLimiter>();
   const limiterFor = (source: Source, hasKey: boolean) => {
     let limiter = limiters.get(source.id);
     if (limiter === undefined) {
-      // A key that raises the limit (ADR-0025). Keys are fixed for the life of the process.
+      // A key that raises the limit. Keys are fixed for the life of the process.
       const limit = hasKey ? (source.rateLimitWithKey ?? source.rateLimit) : source.rateLimit;
       limiter = createSourceRateLimiter(limit, deps.clock);
       limiters.set(source.id, limiter);
@@ -240,7 +240,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     // The EPSS file has hundreds of thousands of small rows: store more at once.
     const batchSize = settings.batchSize * (source.stores === "epss-scores" ? 10 : 1);
     let batch: CheckedSourceRecord[] = [];
-    // What the Source left out, stored with each batch of records (ADR-0024).
+    // What the Source left out, stored with each batch of records.
     let skips: SourceSkip[] = [];
     const flush = async () => {
       if (batch.length === 0 && skips.length === 0) return;
@@ -264,7 +264,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       logProgress();
     };
     const recordSkip = (skip: SourceSkip) => {
-      // Checked like a record: only a short ID and reason, never upstream text (ADR-0022).
+      // Checked like a record: only a short ID and reason, never upstream text.
       if (!isValidSourceSkip(skip)) {
         log.warn(`${source.id}: left out a skip it could not record`, { sourceId: source.id });
         return;
@@ -312,7 +312,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       throw error;
     }
     await flush();
-    // A feed's items are also Bulletins of the Product that lists it (ADR-0012).
+    // A feed's items are also Bulletins of the Product that lists it.
     if (source.route === "feed") await storeBulletinsFromFeedRecords(db, source.id);
     // Also after a 304, so a newly added Identifier gets its stored data.
     if (source.builds === "lifecycles") {
@@ -322,7 +322,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
         });
       }
     }
-    // ATT&CK and MISP profiles are rebuilt together, so links between them survive either Sync (ADR-0052).
+    // ATT&CK and MISP profiles are rebuilt together, so links between them survive either Sync.
     if (source.builds === "threat-profiles") {
       if (seen !== undefined && seen.size > 0) {
         const removed = await deleteUnseenSourceRecords(db, source.id, seen);
@@ -401,7 +401,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
           error: { name: (recordError as Error).name },
         });
       }
-      // The summary only, never the raw error: it could quote upstream text or a key (ADR-0022).
+      // The summary only, never the raw error: it could quote upstream text or a key.
       const failed = { sourceId: source.id, cause: message, durationMs: durationMs() };
       if (error instanceof SyncStoppedError) log.warn(`${source.id}: stopped, ${message}`, failed);
       else log.error(`${source.id}: failed, ${message}`, failed);

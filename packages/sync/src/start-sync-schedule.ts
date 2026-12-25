@@ -2,7 +2,7 @@ import { type Logger, type Source, silentLogger } from "@sti/core";
 import type { SyncOutcome } from "./create-sync-runner.ts";
 
 /**
- * The in-process schedule the server starts (ADR-0008): each Source runs on
+ * The in-process schedule the server starts: each Source runs on
  * its own timer, every `syncIntervalMinutes` (or the default), and the next
  * run is timed from the end of the last, so a slow Source never piles up runs.
  * Pages never trigger a fetch. The runner's lease still guards against a

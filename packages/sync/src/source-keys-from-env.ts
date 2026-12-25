@@ -1,7 +1,7 @@
 import type { Env, Secret } from "@sti/core";
 
 /**
- * Which environment variable holds each Source's key (ADR-0010). Keys stay in
+ * Which environment variable holds each Source's key. Keys stay in
  * `Secret` until the fetch layer adds them to a request header.
  */
 export const SOURCE_KEY_VARIABLES = {

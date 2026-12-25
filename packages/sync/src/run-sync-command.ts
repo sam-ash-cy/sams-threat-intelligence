@@ -5,7 +5,7 @@ import type { SyncOutcome, SyncRunner } from "./create-sync-runner.ts";
  * `bun run sync [sourceId]`: runs every registered Source, or just one, once,
  * and prints how each went. An ID ending in `*` selects every Source it
  * starts, so `bun run sync 'feed:*'` runs every feed. Then, if given
- * `rebuildAdvisories`, merges and matches what was stored (ADR-0026).
+ * `rebuildAdvisories`, merges and matches what was stored.
  * Returns the process exit code: 0 when every Sync succeeded or was skipped,
  * 1 when any failed or the rebuild failed, 2 for an unknown Source ID.
  */
@@ -53,7 +53,7 @@ export async function runSyncCommand(input: {
       const line = await input.rebuildAdvisories(outcomes);
       if (line !== undefined) print(line);
     } catch (error) {
-      // The error name only: a database error could quote record text (ADR-0022).
+      // The error name only: a database error could quote record text.
       print(`Rebuilding Advisories FAILED (${(error as Error).name})`);
       rebuildFailed = true;
     }

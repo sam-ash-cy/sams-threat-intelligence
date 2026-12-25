@@ -18,7 +18,7 @@ import { createFakeFetch, fakeResolveHostAddresses } from "@sti/testing";
 import { eq } from "drizzle-orm";
 import { createSyncRunner } from "./create-sync-runner.ts";
 
-/** ATT&CK and the MISP galaxy through the real runner and database (ADR-0052). */
+/** ATT&CK and the MISP galaxy through the real runner and database. */
 
 const handle = await createTestDb();
 const db = handle.db;

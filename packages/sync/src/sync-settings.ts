@@ -1,7 +1,7 @@
 import { DEFAULT_RETRY_POLICY, type RetryPolicy } from "@sti/core";
 
 /**
- * Limits the runner applies to every Source request (ADR-0008, ADR-0022).
+ * Limits the runner applies to every Source request.
  * Tests shrink them; nothing else should need to.
  */
 export interface SyncSettings {
@@ -26,7 +26,7 @@ export const SYNC_USER_AGENT = "sti-sync/0.1 (vulnerability dashboard; automated
 
 export const DEFAULT_SYNC_SETTINGS: SyncSettings = {
   timeoutMs: 30_000,
-  // OSV returned 586 KB for Laravel's whole history (ADR-0008); leave headroom.
+  // OSV returned 586 KB for Laravel's whole history; leave headroom.
   maxBodyBytes: 20 * 1024 * 1024,
   maxRedirects: 3,
   userAgent: SYNC_USER_AGENT,

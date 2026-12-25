@@ -41,11 +41,9 @@ test("a plain http address and an insecure cookie block the launch", () => {
 test("Sources needing review block the launch, unless a missing key keeps them from running", () => {
   const problems = (extra: Record<string, string>) =>
     findLaunchProblems(loadEnv({ ...launchEnv, ...extra }), registeredSources());
-  expect(problems({})).not.toContain("Source wordfence: terms need review (ADR-0043)");
-  expect(problems({})).toContain("Source msrc: terms need review (ADR-0043)");
-  expect(problems({ WORDFENCE_API_KEY: "k" })).toContain(
-    "Source wordfence: terms need review (ADR-0043)",
-  );
+  expect(problems({})).not.toContain("Source wordfence: terms need review");
+  expect(problems({})).toContain("Source msrc: terms need review");
+  expect(problems({ WORDFENCE_API_KEY: "k" })).toContain("Source wordfence: terms need review");
 });
 
 test("a reviewed Source whose terms do not allow commercial use blocks the launch", () => {
@@ -55,7 +53,7 @@ test("a reviewed Source whose terms do not allow commercial use blocks the launc
     ...msrc,
     terms: { ...msrc.terms, review: "reviewed" as const, commercial },
   });
-  const blocked = "Source msrc: terms do not allow commercial use (ADR-0043)";
+  const blocked = "Source msrc: terms do not allow commercial use";
   expect(findLaunchProblems(loadEnv(launchEnv), [reviewed("permission-required")])).toEqual([
     blocked,
   ]);

@@ -398,7 +398,6 @@ describe("several Sources at once", () => {
       ...exampleSource,
       id,
       allowedHosts: [host],
-      // biome-ignore lint/correctness/useYield: only waits, stores nothing
       async *sync() {
         running.push(host);
         most = Math.max(most, running.length);
@@ -486,7 +485,7 @@ describe("several Sources at once", () => {
   });
 });
 
-describe("keys (ADR-0010)", () => {
+describe("keys", () => {
   const keyed: Source = {
     ...exampleSource,
     id: "keyed",
@@ -515,7 +514,7 @@ describe("keys (ADR-0010)", () => {
     expect(calls[0]?.headers.get("x-api-key")).toBeNull();
   });
 
-  test("a key that raises the limit gives the faster limit, and none the slower (ADR-0025)", async () => {
+  test("a key that raises the limit gives the faster limit, and none the slower", async () => {
     const throttled: Source = {
       ...exampleSource,
       rateLimit: { requests: 1, perSeconds: 60 },
@@ -707,7 +706,7 @@ describe("a streamed response when the Sync is stopped", () => {
   });
 });
 
-describe("conditional requests (ADR-0008)", () => {
+describe("conditional requests", () => {
   const FILE = `https://${EXAMPLE_SOURCE_HOST}/catalog.json`;
   const bulkFile: Source = {
     ...exampleSource,
@@ -739,7 +738,7 @@ describe("conditional requests (ADR-0008)", () => {
 });
 
 /**
- * The same pipeline against a real Postgres server through Bun.sql (ADR-0020),
+ * The same pipeline against a real Postgres server through Bun.sql,
  * when TEST_DATABASE_URL is set (CI provides one; locally `bun run pg:up`).
  */
 const serverUrl = process.env["TEST_DATABASE_URL"];

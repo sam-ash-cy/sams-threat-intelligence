@@ -22,7 +22,7 @@ try {
   );
   if (problems.length > 0) process.exitCode = 1;
 } catch (error) {
-  // The error name only: a database error could quote record text (ADR-0022).
+  // The error name only: a database error could quote record text.
   console.log(`Launch check FAILED (${(error as Error).name})`);
   process.exitCode = 1;
 } finally {
