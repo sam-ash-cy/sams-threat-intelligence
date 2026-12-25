@@ -124,7 +124,11 @@ export function StatusPage() {
             value={show ?? "all"}
             options={[
               { value: "all", label: "All" },
-              { value: "problems", label: "Problems", name: "Only sources with a problem" },
+              {
+                value: "problems",
+                label: "Problems",
+                name: "Problems: only sources with a problem",
+              },
             ]}
             onChange={(next) =>
               navigate({
@@ -186,7 +190,9 @@ function FailingSources({ sources }: { sources: Source[] }) {
   return (
     <Card as="section" aria-label="Failing data sources" className="border-l-4 border-l-critical">
       <h2 className="font-semibold text-heading">
-        {failing.length === 1 ? "1 data source is failing" : `${failing.length} data sources are failing`}
+        {failing.length === 1
+          ? "1 data source is failing"
+          : `${failing.length} data sources are failing`}
       </h2>
       <ul className="mt-2 space-y-1 text-text-secondary">
         {failing.map((s) => (
@@ -315,7 +321,11 @@ function SourceRow({ source: s }: { source: Source }) {
         {s.syncIntervalMinutes === null ? "–" : `Every ${intervalText(s.syncIntervalMinutes)}`}
       </td>
       <td className="px-3 py-2 text-text-secondary">
-        {s.lastSuccessAt === null ? "Never synced" : <RelativeTime iso={s.lastSuccessAt.toISOString()} />}
+        {s.lastSuccessAt === null ? (
+          "Never synced"
+        ) : (
+          <RelativeTime iso={s.lastSuccessAt.toISOString()} />
+        )}
       </td>
       <td className="px-3 py-2">
         {s.attribution?.licence == null ? (

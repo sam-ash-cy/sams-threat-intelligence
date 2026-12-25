@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { buttonClass } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
-import { GlyphIcon, type HeroGlyph, HeroArt } from "../ui/icons.tsx";
+import { GlyphIcon, HeroArt, type HeroGlyph } from "../ui/icons.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 
@@ -69,14 +69,14 @@ export function AboutPage() {
         <AboutCard glyph="target" title="Coverage">
           <p>
             Coverage says which data sources are currently able to report on a product. A product
-            with no working source is shown as not covered, so an empty list there does not mean
-            it has no vulnerabilities.
+            with no working source is shown as not covered, so an empty list there does not mean it
+            has no vulnerabilities.
           </p>
         </AboutCard>
         <AboutCard glyph="search" title="How matching works">
           <p>
-            An advisory is linked to a product by an <strong>exact</strong> match when a data
-            source names the product's package, CPE, WordPress slug or GitHub repository; by a{" "}
+            An advisory is linked to a product by an <strong>exact</strong> match when a data source
+            names the product's package, CPE, WordPress slug or GitHub repository; by a{" "}
             <strong>name</strong> match when it names the vendor and product as written in CVE
             records; and by a <strong>possible</strong> match when only a keyword fits. Possible
             matches are hidden unless you ask for them.

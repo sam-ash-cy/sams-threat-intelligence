@@ -244,7 +244,6 @@ function ThreatDescription({ text }: { text: string }) {
   );
 }
 
-
 /** Lists longer than this show their first rows and a button for the rest. */
 const FOLD_AT = 10;
 

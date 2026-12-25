@@ -15,8 +15,8 @@ export function NotFoundPage({ what = "page" }: { what?: string }) {
       art={<HeroArt glyph="compass" />}
       description={
         <p>
-          There is no such {what}. The link may be old, or the CVE may not be published yet. Try
-          a search.
+          There is no such {what}. The link may be old, or the CVE may not be published yet. Try a
+          search.
         </p>
       }
       actions={

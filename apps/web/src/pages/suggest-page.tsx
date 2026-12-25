@@ -7,11 +7,10 @@ import {
 } from "@sti/core";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { buttonClass } from "../ui/button.tsx";
 import { type FormEvent, useState } from "react";
 import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { sendSuggestion } from "../api/suggestion-requests.ts";
-import { Button } from "../ui/button.tsx";
+import { Button, buttonClass } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { controlBox } from "../ui/control-style.ts";
 import { SegmentedControl } from "../ui/filter-panel.tsx";
@@ -84,8 +83,8 @@ export function SuggestPage() {
         art={<HeroArt glyph="bubble" />}
         description={
           <p>
-            Tell us what to track, or what to fix. The Admin checks every Suggestion before
-            anything changes. No account is needed, and we ask for nothing about you.
+            Tell us what to track, or what to fix. The Admin checks every Suggestion before anything
+            changes. No account is needed, and we ask for nothing about you.
           </p>
         }
       />
@@ -119,86 +118,86 @@ export function SuggestPage() {
               </Select>
             </label>
           )}
-        <label className="block space-y-1">
-          <span className="block font-medium">Product name</span>
-          <TextInput
-            required
-            maxLength={100}
-            value={form.productName}
-            onChange={(e) => setForm({ ...form, productName: e.target.value })}
-          />
-        </label>
-        {forTracked && (
           <label className="block space-y-1">
-            <span className="block font-medium">Product slug</span>
-            <span className="block text-text-secondary text-dense">
-              The last part of its page address, such as nginx in /products/nginx.
-            </span>
+            <span className="block font-medium">Product name</span>
             <TextInput
               required
-              maxLength={200}
-              value={form.productSlug}
-              onChange={(e) => setForm({ ...form, productSlug: e.target.value })}
+              maxLength={100}
+              value={form.productName}
+              onChange={(e) => setForm({ ...form, productName: e.target.value })}
             />
           </label>
-        )}
-        <label htmlFor="suggestion-details" className="block font-medium">
-          Details (optional)
-        </label>
-        <textarea
-          id="suggestion-details"
-          value={form.details}
-          maxLength={MAX_SUGGESTION_DETAILS}
-          rows={5}
-          placeholder="Its website, a CPE or package name, a feed address, or what is wrong."
-          onChange={(e) => setForm({ ...form, details: e.target.value })}
-          className={`${controlBox} w-full py-2`}
-        />
-        {/* The spam trap: hidden from people and screen readers, so only a bot fills it. */}
-        <div aria-hidden="true" className="hidden">
-          <label>
-            Website
-            <input
-              name="website"
-              tabIndex={-1}
-              autoComplete="off"
-              value={trap}
-              onChange={(e) => setTrap(e.target.value)}
-            />
+          {forTracked && (
+            <label className="block space-y-1">
+              <span className="block font-medium">Product slug</span>
+              <span className="block text-text-secondary text-dense">
+                The last part of its page address, such as nginx in /products/nginx.
+              </span>
+              <TextInput
+                required
+                maxLength={200}
+                value={form.productSlug}
+                onChange={(e) => setForm({ ...form, productSlug: e.target.value })}
+              />
+            </label>
+          )}
+          <label htmlFor="suggestion-details" className="block font-medium">
+            Details (optional)
           </label>
-        </div>
-        {(problem ?? failure) && (
-          <p role="alert" className="text-text-secondary">
-            {problem ?? failure}
-          </p>
-        )}
-        {send.data?.result === "received" && (
-          <p role="status" className="text-text-secondary">
-            Thank you. The Admin will review your Suggestion.
-          </p>
-        )}
-        {send.data?.result === "already-tracked" && (
-          <p role="status" className="text-text-secondary">
-            That Product is already tracked:{" "}
-            <Link
-              to="/products/$slug"
-              params={{ slug: send.data.productSlug }}
-              className="text-accent"
-            >
-              see its page
+          <textarea
+            id="suggestion-details"
+            value={form.details}
+            maxLength={MAX_SUGGESTION_DETAILS}
+            rows={5}
+            placeholder="Its website, a CPE or package name, a feed address, or what is wrong."
+            onChange={(e) => setForm({ ...form, details: e.target.value })}
+            className={`${controlBox} w-full py-2`}
+          />
+          {/* The spam trap: hidden from people and screen readers, so only a bot fills it. */}
+          <div aria-hidden="true" className="hidden">
+            <label>
+              Website
+              <input
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={trap}
+                onChange={(e) => setTrap(e.target.value)}
+              />
+            </label>
+          </div>
+          {(problem ?? failure) && (
+            <p role="alert" className="text-text-secondary">
+              {problem ?? failure}
+            </p>
+          )}
+          {send.data?.result === "received" && (
+            <p role="status" className="text-text-secondary">
+              Thank you. The Admin will review your Suggestion.
+            </p>
+          )}
+          {send.data?.result === "already-tracked" && (
+            <p role="status" className="text-text-secondary">
+              That Product is already tracked:{" "}
+              <Link
+                to="/products/$slug"
+                params={{ slug: send.data.productSlug }}
+                className="text-accent"
+              >
+                see its page
+              </Link>
+              .
+            </p>
+          )}
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" variant="green" loading={send.isPending}>
+              Send suggestion
+            </Button>
+            <Link to="/" className={buttonClass("quiet")}>
+              Cancel
             </Link>
-            .
-          </p>
-        )}
-        <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant="green" loading={send.isPending}>
-            Send suggestion
-          </Button>
-          <Link to="/" className={buttonClass("quiet")}>
-            Cancel
-          </Link>
-        </div>
-      </Card>
+          </div>
+        </Card>
         <aside className="space-y-4">
           <Card as="section" aria-labelledby="suggest-check" className="space-y-3">
             <h2 id="suggest-check" className="font-semibold text-heading">

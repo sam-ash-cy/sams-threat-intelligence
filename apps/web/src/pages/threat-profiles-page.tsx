@@ -181,7 +181,9 @@ export function ThreatProfilesPage() {
                             {p.externalId}
                           </td>
                           <td className="px-3 py-1 text-right tabular-nums">{p.advisoryCount}</td>
-                          <td className="px-3 py-1 text-text-secondary">{sourceName(p.sourceId)}</td>
+                          <td className="px-3 py-1 text-text-secondary">
+                            {sourceName(p.sourceId)}
+                          </td>
                         </tr>
                       );
                     })}

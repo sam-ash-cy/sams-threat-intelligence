@@ -6,6 +6,7 @@ import {
   lazyRouteComponent,
   Outlet,
   type RouterHistory,
+  redirect,
 } from "@tanstack/react-router";
 import { z } from "zod";
 import { advisoryFiltersSchema } from "./filters/advisory-filters.ts";
@@ -202,15 +203,18 @@ const routes = [
     path: "/admin",
     component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminAttentionPage"),
   }),
+  // The old Review page's main queue moved to its own tab.
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/admin/review",
-    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminReviewPage"),
+    beforeLoad: () => {
+      throw redirect({ to: "/admin/matches", replace: true });
+    },
   }),
   createRoute({
     getParentRoute: () => rootRoute,
-    path: "/admin/sources",
-    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSourcesPage"),
+    path: "/admin/suggestions",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSuggestionsPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -219,8 +223,28 @@ const routes = [
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/admin/matches",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminMatchesPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/conflicts",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminConflictsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/admin/labels",
     component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminLabelsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/threats",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminThreatsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/admin/sources",
+    component: lazyRouteComponent(() => import("./pages/admin-page.tsx"), "AdminSourcesPage"),
   }),
   createRoute({
     getParentRoute: () => rootRoute,

@@ -125,6 +125,7 @@ export const adminSourceSkipListSchema = z.strictObject({
   ),
 });
 export type AdminSourceSkipList = z.output<typeof adminSourceSkipListSchema>;
+export type AdminSourceSkip = AdminSourceSkipList["items"][number];
 
 /** `POST /api/admin/review/merge-conflicts/resolve` and `/dismiss`: one conflict, by its key. */
 export const adminMergeConflictActionRequestSchema = z.strictObject({

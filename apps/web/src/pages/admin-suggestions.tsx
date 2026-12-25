@@ -1,8 +1,16 @@
-import type { AdminSuggestionList, SuggestionKind } from "@sti/core";
+import {
+  type AdminSuggestionList,
+  MAX_BULK_REJECT_SUGGESTIONS,
+  type SuggestionKind,
+} from "@sti/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
-import { decideSuggestion, readWaitingSuggestions } from "../api/admin-review-requests.ts";
+import {
+  decideSuggestion,
+  readWaitingSuggestions,
+  rejectSuggestions,
+} from "../api/admin-review-requests.ts";
 import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { PageSection } from "../ui/page-section.tsx";
@@ -26,6 +34,13 @@ const KIND_LABELS: Record<SuggestionKind, string> = {
  */
 export type CatalogDraft = ({ slug: string } | { yaml: string }) & { note: string };
 
+declare module "@tanstack/react-router" {
+  interface HistoryState {
+    /** An accepted Suggestion's draft, handed to the Catalogue tab; `n` remounts its editor. */
+    catalogDraft?: { n: number; draft: CatalogDraft };
+  }
+}
+
 type Suggestion = AdminSuggestionList["items"][number];
 
 /** A new Product's starting YAML; the name is JSON-quoted, which YAML reads as-is. */
@@ -41,22 +56,37 @@ export function draftFor(s: Suggestion): CatalogDraft {
 /**
  * Visitors' Suggestions. Accept records the decision and
  * opens the Catalog editor on the Product, so the change is saved through the
- * `catalog:load` checks; Reject only records it. Visitor text is shown as
- * plain text, never as HTML or a link.
+ * `catalog:load` checks; Reject only records it, one at a time or the selected
+ * ones at once. Visitor text is shown as plain text, never as HTML or a link.
  */
 export function SuggestionQueue({
   csrfToken,
   onAccepted,
-  mayReplaceEditor,
 }: {
   csrfToken: string;
   onAccepted: (draft: CatalogDraft) => void;
-  /** False when the Admin keeps unsaved Catalog editor text instead. */
-  mayReplaceEditor: () => boolean;
 }) {
   const client = useQueryClient();
   const suggestions = useQuery({ queryKey: SUGGESTIONS_KEY, queryFn: readWaitingSuggestions });
   const [notice, setNotice] = useState<ActionNotice | null>(null);
+  const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
+  const refresh = () => {
+    void client.invalidateQueries({ queryKey: SUGGESTIONS_KEY });
+    void client.invalidateQueries({ queryKey: AUDIT_KEY });
+  };
+  const rejectMany = useMutation({
+    mutationFn: (ids: number[]) => rejectSuggestions(csrfToken, ids),
+    onSuccess: (rejected) => {
+      setSelected(new Set());
+      setNotice({
+        done: true,
+        text: `Rejected ${rejected} ${rejected === 1 ? "Suggestion" : "Suggestions"}.`,
+      });
+    },
+    onError: () =>
+      setNotice({ done: false, text: "Could not reject those Suggestions. The list is reloaded." }),
+    onSettled: refresh,
+  });
   const decide = useMutation({
     mutationFn: ({ s, decision }: { s: Suggestion; decision: "accepted" | "rejected" }) =>
       decideSuggestion(csrfToken, { id: s.id, decision }),
@@ -67,7 +97,7 @@ export function SuggestionQueue({
       }
       setNotice({
         done: true,
-        text: `Accepted. ${s.productName} is open in the catalog editor below: check it, then Save.`,
+        text: `Accepted. ${s.productName} is open in the catalog editor: check it, then Save.`,
       });
       onAccepted(draftFor(s));
     },
@@ -76,11 +106,14 @@ export function SuggestionQueue({
         done: false,
         text: "Could not save that decision. It may already be decided; the list is reloaded.",
       }),
-    onSettled: () => {
-      void client.invalidateQueries({ queryKey: SUGGESTIONS_KEY });
-      void client.invalidateQueries({ queryKey: AUDIT_KEY });
-    },
+    onSettled: refresh,
   });
+  const toggle = (id: number) =>
+    setSelected((now) => {
+      const next = new Set(now);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   return (
     <PageSection id="suggestions" title="Suggestions from visitors">
@@ -90,55 +123,95 @@ export function SuggestionQueue({
       </p>
       <ActionNoticeLine notice={notice} />
       <QueryState query={suggestions} what="the Suggestions">
-        {({ items }) =>
-          items.length === 0 ? (
-            <EmptyState>No Suggestions waiting.</EmptyState>
-          ) : (
-            <Card as="ul" className="divide-y divide-hairline">
-              {items.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div>
-                      <span className="font-medium">{KIND_LABELS[s.kind]}:</span> {s.productName}
-                      {s.productSlug !== null && (
-                        <span className="font-mono text-text-secondary"> ({s.productSlug})</span>
-                      )}
-                    </div>
-                    {s.details !== "" && (
-                      <p className="whitespace-pre-wrap break-words text-text-secondary">
-                        {s.details}
-                      </p>
-                    )}
-                    <div className="text-dense text-text-secondary">
-                      Suggested <RelativeTime iso={s.suggestedAt.toISOString()} />
-                    </div>
-                  </div>
-                  <Button
-                    aria-label={`Accept and edit the Suggestion for ${s.productName}`}
-                    loading={decide.isPending && decide.variables?.s.id === s.id}
-                    onClick={() => mayReplaceEditor() && decide.mutate({ s, decision: "accepted" })}
-                  >
-                    Accept and edit
-                  </Button>
-                  <Button
-                    disabled={decide.isPending}
-                    aria-label={`Reject the Suggestion for ${s.productName}`}
-                    onClick={() =>
-                      window.confirm(
-                        `Reject the Suggestion for ${s.productName}? It cannot be undone.`,
-                      ) && decide.mutate({ s, decision: "rejected" })
+        {({ items }) => {
+          if (items.length === 0) return <EmptyState>No Suggestions waiting.</EmptyState>;
+          // Only ids still waiting count, so a reload never rejects one that is gone.
+          const chosen = items
+            .filter((s) => selected.has(s.id))
+            .slice(0, MAX_BULK_REJECT_SUGGESTIONS)
+            .map((s) => s.id);
+          const all = items.slice(0, MAX_BULK_REJECT_SUGGESTIONS);
+          const allChosen = chosen.length === all.length;
+          return (
+            <Card className="space-y-3">
+              <div className="flex flex-wrap items-center gap-3 border-hairline border-b pb-3">
+                <label className="flex min-h-control items-center gap-2">
+                  <input
+                    type="checkbox"
+                    className="size-4"
+                    checked={allChosen}
+                    onChange={() =>
+                      setSelected(allChosen ? new Set() : new Set(all.map((s) => s.id)))
                     }
+                  />
+                  Select all
+                </label>
+                <Button
+                  disabled={chosen.length === 0 || decide.isPending}
+                  loading={rejectMany.isPending}
+                  onClick={() =>
+                    window.confirm(
+                      `Reject ${chosen.length} ${chosen.length === 1 ? "Suggestion" : "Suggestions"}? It cannot be undone.`,
+                    ) && rejectMany.mutate(chosen)
+                  }
+                >
+                  Reject selected ({chosen.length})
+                </Button>
+              </div>
+              <ul className="divide-y divide-hairline">
+                {items.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
                   >
-                    Reject
-                  </Button>
-                </li>
-              ))}
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4"
+                      aria-label={`Select the Suggestion for ${s.productName}`}
+                      checked={selected.has(s.id)}
+                      onChange={() => toggle(s.id)}
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div>
+                        <span className="font-medium">{KIND_LABELS[s.kind]}:</span> {s.productName}
+                        {s.productSlug !== null && (
+                          <span className="font-mono text-text-secondary"> ({s.productSlug})</span>
+                        )}
+                      </div>
+                      {s.details !== "" && (
+                        <p className="whitespace-pre-wrap break-words text-text-secondary">
+                          {s.details}
+                        </p>
+                      )}
+                      <div className="text-dense text-text-secondary">
+                        Suggested <RelativeTime iso={s.suggestedAt.toISOString()} />
+                      </div>
+                    </div>
+                    <Button
+                      aria-label={`Accept and edit the Suggestion for ${s.productName}`}
+                      loading={decide.isPending && decide.variables?.s.id === s.id}
+                      disabled={rejectMany.isPending}
+                      onClick={() => decide.mutate({ s, decision: "accepted" })}
+                    >
+                      Accept and edit
+                    </Button>
+                    <Button
+                      disabled={decide.isPending || rejectMany.isPending}
+                      aria-label={`Reject the Suggestion for ${s.productName}`}
+                      onClick={() =>
+                        window.confirm(
+                          `Reject the Suggestion for ${s.productName}? It cannot be undone.`,
+                        ) && decide.mutate({ s, decision: "rejected" })
+                      }
+                    >
+                      Reject
+                    </Button>
+                  </li>
+                ))}
+              </ul>
             </Card>
-          )
-        }
+          );
+        }}
       </QueryState>
     </PageSection>
   );

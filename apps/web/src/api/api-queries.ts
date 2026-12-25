@@ -104,7 +104,6 @@ export const useThreatProfileList = () =>
     queryFn: () => readApi("/api/threat-profiles", threatProfileListResponseSchema),
   });
 
-
 export const useThreatProfile = (sourceId: string, externalId: string) =>
   useQuery({
     queryKey: ["threat-profile", sourceId, externalId],

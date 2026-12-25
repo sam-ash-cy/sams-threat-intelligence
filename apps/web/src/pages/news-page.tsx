@@ -36,7 +36,7 @@ const WINDOW_OPTIONS = [
   ...(Object.keys(PUBLISHED_WINDOWS) as PublishedWindow[]).map((w) => ({
     value: w,
     label: w,
-    name: `Published in the ${windowLabel(w)}`,
+    name: `${w}, published in the ${windowLabel(w)}`,
   })),
 ];
 
@@ -81,8 +81,8 @@ export function NewsPage() {
         art={<HeroArt glyph="news" />}
         description={
           <p>
-            Release notes and security posts from the feeds of tracked products, newest first.
-            Each links to the original post.
+            Release notes and security posts from the feeds of tracked products, newest first. Each
+            links to the original post.
           </p>
         }
       >
@@ -118,7 +118,9 @@ export function NewsPage() {
               value={published ?? "any"}
               options={WINDOW_OPTIONS}
               onChange={(next) =>
-                navigate({ search: (s) => ({ ...s, published: next === "any" ? undefined : next }) })
+                navigate({
+                  search: (s) => ({ ...s, published: next === "any" ? undefined : next }),
+                })
               }
             />
           </fieldset>

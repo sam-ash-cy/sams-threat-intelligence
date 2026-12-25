@@ -50,6 +50,27 @@ function freshState() {
     ] as Json[],
     catalog: new Map<string, string>([["products/nginx", "products:\n  - name: nginx\n"]]),
     zeroDays: [] as Json[],
+    conflicts: [
+      {
+        key: "CVE-2026-00004 CVE-2026-00005",
+        cveIds: ["CVE-2026-00004", "CVE-2026-00005"],
+        sharedAliases: ["GHSA-aaaa-bbbb-cccc"],
+        recordCount: 2,
+        heldBackCount: 2,
+        firstDetectedAt: AT,
+        updatedAt: AT,
+      },
+    ] as Json[],
+    skips: [
+      {
+        sourceId: "cve-list",
+        kind: "gap",
+        key: "2026-12-18",
+        reason: "not-published",
+        firstSeenAt: AT,
+        lastSeenAt: AT,
+      },
+    ] as Json[],
     audit: [] as Json[],
   };
 }
@@ -214,8 +235,25 @@ export async function answerAdmin(request: Request): Promise<Response | undefine
   }
   if (path === "/review/threat-links" && method === "GET") return Response.json({ items: [] });
   if (path === "/threat-relations" && method === "GET") return Response.json({ items: [] });
-  if (path === "/review/merge-conflicts") return Response.json({ items: [] });
-  if (path === "/review/source-skips") return Response.json({ items: [] });
+  if (path === "/review/merge-conflicts") return Response.json({ items: state.conflicts });
+  const conflictAction = path.match(/^\/review\/merge-conflicts\/(resolve|dismiss)$/);
+  if (conflictAction && method === "POST") {
+    const before = state.conflicts.length;
+    state.conflicts = state.conflicts.filter((c) => c["key"] !== body["key"]);
+    if (state.conflicts.length === before) return refused(404, "not-found");
+    audit(state, `merge-conflict.${conflictAction[1]}`, String(body["key"]), null);
+    return done();
+  }
+  if (path === "/review/source-skips") return Response.json({ items: state.skips });
+  const skipAction = path.match(/^\/review\/source-skips\/(resolve|dismiss)$/);
+  if (skipAction && method === "POST") {
+    const same = (s: Json) =>
+      s["sourceId"] === body["sourceId"] && s["kind"] === body["kind"] && s["key"] === body["key"];
+    if (!state.skips.some(same)) return refused(404, "not-found");
+    state.skips = state.skips.filter((s) => !same(s));
+    audit(state, `source-skip.${skipAction[1]}`, String(body["key"]), null);
+    return done();
+  }
   if (path === "/audit") return Response.json({ items: state.audit });
   return refused(404, "not-found");
 }

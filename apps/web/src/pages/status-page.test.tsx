@@ -77,8 +77,10 @@ test("Problems shows only the sources that are not working, and the hero counts 
   const app = renderAppAt("/status", {
     "/api/sources": sourcesWire([{}, { id: "epss", reportsAdvisories: false, status: "failing" }]),
   });
-  expect(await app.findByRole("heading", { level: 1, name: "1 of 2 data sources up to date." })).toBeTruthy();
-  fireEvent.click(app.getByRole("button", { name: "Only sources with a problem" }));
+  expect(
+    await app.findByRole("heading", { level: 1, name: "1 of 2 data sources up to date." }),
+  ).toBeTruthy();
+  fireEvent.click(app.getByRole("button", { name: "Problems: only sources with a problem" }));
   await waitFor(() => expect(app.queryByRole("region", { name: "Vulnerability data" })).toBeNull());
   expect(app.getByRole("region", { name: "Scores and reference data" })).toBeTruthy();
   expect(app.router.state.location.search).toEqual({ show: "problems" });
