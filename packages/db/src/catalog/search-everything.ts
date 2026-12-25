@@ -9,11 +9,7 @@ import {
 import { and, asc, desc, eq, exists, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { advisoryFilterCondition } from "../advisories/compile-advisory-filter.ts";
-import {
-  advisoryTextMatches,
-  advisoryTextVector,
-  readAdvisoryList,
-} from "../advisories/read-advisory-list.ts";
+import { advisoryTextMatches, advisoryTextVector } from "../advisories/read-advisory-list.ts";
 import { readBulletinList } from "../bulletins/read-bulletin-list.ts";
 import type { Database } from "../open-db.ts";
 import {
@@ -109,12 +105,18 @@ export async function searchEverything(
             .limit(LIMIT),
     ]);
 
-  const counts =
+  const [counts, [advisoryCount]] = await Promise.all([
     text === ""
       ? { products: 0, vendors: 0, bulletins: 0, threatProfiles: 0 }
-      : await countMatches(db, { productWhere, vendorWhere, profileWhere, text });
-  // As many as the Advisory list `/?q=` shows, the page the group's "All" link opens.
-  const listed = await readAdvisoryList(db, { q, limit: 1 });
+      : countMatches(db, { productWhere, vendorWhere, profileWhere, text }),
+    // Every Advisory the group's rows are drawn from, not only those Matched to the Catalog.
+    text === "" && filter === null
+      ? [{ n: 0 }]
+      : db
+          .select({ n: sql<number>`count(*)::int` })
+          .from(advisories)
+          .where(and(...advisorySearchConditions(db, text, filter))),
+  ]);
   const found = [...idHit, ...advisoryRows.filter((a) => a.id !== idHit[0]?.id)];
   // Only a CWE ID: its weakness Category opens at once.
   const onlyOneCwe = text === "" && filter?.cwe?.length === 1 && Object.keys(filter).length === 1;
@@ -133,7 +135,11 @@ export async function searchEverything(
     categories: categoryRows.map(({ slug, name }) => ({ slug, name })),
     bulletins: bulletinList?.items ?? [],
     threatProfiles: profileRows,
-    counts: { ...counts, advisories: listed.total, categories: categoryRows.length },
+    counts: {
+      ...counts,
+      advisories: Math.max(advisoryCount?.n ?? 0, found.length),
+      categories: categoryRows.length,
+    },
   };
 }
 
@@ -196,11 +202,17 @@ function findAdvisoryByAlias(db: Database, text: string, filter: AdvisoryFilter 
  * Every Advisory, not only Matched ones: the filter's newest when there are
  * no words, else the newest word matches ranked by `ts_rank`.
  */
+const advisorySearchConditions = (
+  db: Database,
+  text: string,
+  filter: AdvisoryFilter | null,
+): (SQL | undefined)[] => [
+  filter === null ? undefined : advisoryFilterCondition(db, filter),
+  text === "" ? undefined : advisoryTextMatches(text),
+];
+
 function searchAdvisories(db: Database, text: string, filter: AdvisoryFilter | null) {
-  const conditions: (SQL | undefined)[] = [
-    filter === null ? undefined : advisoryFilterCondition(db, filter),
-    text === "" ? undefined : advisoryTextMatches(text),
-  ];
+  const conditions = advisorySearchConditions(db, text, filter);
   const newest = [
     sql`${advisories.publishedAt} DESC NULLS LAST`,
     sql`${advisories.id} DESC NULLS LAST`,

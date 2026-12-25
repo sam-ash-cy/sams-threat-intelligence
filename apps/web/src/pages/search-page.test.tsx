@@ -93,19 +93,20 @@ describe("the search page", () => {
       }),
     );
     const all = await app.findByRole("link", {
-      name: /See the advisories matching “memory”, with filters/,
+      name: /See the advisories matching “memory” for tracked products, with filters/,
     });
     expect(all.getAttribute("href")).toBe("/?q=memory");
   });
 
   test("a group with more matches than shown says how many, and links to them all", async () => {
     const app = renderAppAt(
-      "/search?q=memory",
+      "/search?q=kev:true%20memory",
       results({
         advisories: [{ id: "CVE-2026-00001", title: "Memory corruption", severity: "critical" }],
+        products: [{ slug: "memory-db", name: "Memory DB" }],
         counts: {
           advisories: 40,
-          products: 0,
+          products: 12,
           vendors: 0,
           categories: 0,
           bulletins: 0,
@@ -113,9 +114,10 @@ describe("the search page", () => {
         },
       }),
     );
-    const all = await app.findByRole("link", { name: /All 40 advisories matching “memory”/ });
-    expect(all.getAttribute("href")).toBe("/?q=memory");
-    expect(app.getByRole("heading", { name: "Advisories (40)" })).toBeTruthy();
+    expect(await app.findByRole("heading", { name: "Advisories (40)" })).toBeTruthy();
+    // Product names do not take field filters, so only the words go to the Products list.
+    const all = app.getByRole("link", { name: "All 12 products matching “memory”" });
+    expect(all.getAttribute("href")).toBe("/products?q=memory");
   });
 
   test("says when nothing matches, an unknown ID apart, and gives runnable examples", async () => {

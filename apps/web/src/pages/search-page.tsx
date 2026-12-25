@@ -1,5 +1,5 @@
 import type { SearchResponse } from "@sti/core";
-import { FIXED_PAGE_TITLES } from "@sti/core";
+import { FIXED_PAGE_TITLES, parseSearchQuery } from "@sti/core";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useSearch } from "../api/api-queries.ts";
@@ -151,6 +151,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
     data.bulletins.length +
     data.threatProfiles.length;
   const { counts } = data;
+  // Other lists match names, so their links carry the words without field filters.
+  const words = parseSearchQuery(q).text;
   return (
     <div className="space-y-6">
       <GroupLinks
@@ -187,8 +189,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
             }))}
           />
           <AllLink count={counts.products} shown={data.products.length}>
-            <Link to="/products" search={{ q }} className={linkClass}>
-              All {counts.products.toLocaleString("en")} products matching “{q}”
+            <Link to="/products" search={{ q: words }} className={linkClass}>
+              All {counts.products.toLocaleString("en")} products matching “{words}”
             </Link>
           </AllLink>
         </PageSection>
@@ -207,8 +209,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
             }))}
           />
           <AllLink count={counts.vendors} shown={data.vendors.length}>
-            <Link to="/vendors" search={{ q }} className={linkClass}>
-              All {counts.vendors.toLocaleString("en")} vendors matching “{q}”
+            <Link to="/vendors" search={{ q: words }} className={linkClass}>
+              All {counts.vendors.toLocaleString("en")} vendors matching “{words}”
             </Link>
           </AllLink>
         </PageSection>
@@ -234,9 +236,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
             ))}
           </ul>
           <Link to="/" search={{ q }} className={linkClass}>
-            {counts.advisories > data.advisories.length
-              ? `All ${counts.advisories.toLocaleString("en")} advisories matching “${q}”, with filters`
-              : `See the advisories matching “${q}”, with filters`}
+            {/* The list shows only Advisories matched to tracked products, so no count here. */}
+            See the advisories matching “{q}” for tracked products, with filters
           </Link>
         </PageSection>
       )}
@@ -266,8 +267,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
             }))}
           />
           <AllLink count={counts.threatProfiles} shown={data.threatProfiles.length}>
-            <Link to="/threat-profiles" search={{ q }} className={linkClass}>
-              All {counts.threatProfiles.toLocaleString("en")} threat profiles matching “{q}”
+            <Link to="/threat-profiles" search={{ q: words }} className={linkClass}>
+              All {counts.threatProfiles.toLocaleString("en")} threat profiles matching “{words}”
             </Link>
           </AllLink>
         </PageSection>
@@ -282,8 +283,8 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
             ))}
           </ul>
           <AllLink count={counts.bulletins} shown={data.bulletins.length}>
-            <Link to="/news" search={{ q }} className={linkClass}>
-              All {counts.bulletins.toLocaleString("en")} news items matching “{q}”
+            <Link to="/news" search={{ q: words }} className={linkClass}>
+              All {counts.bulletins.toLocaleString("en")} news items matching “{words}”
             </Link>
           </AllLink>
         </PageSection>

@@ -37,10 +37,13 @@ import { advisoryFilterCondition, isZeroDay } from "./compile-advisory-filter.ts
  * with every filter but severity (the severity buttons' counts). Possible Matches
  * count only when asked for. The published order walks
  * `advisories_published_id_idx`, the score order `advisories_score_id_idx`.
+ * With `counted: false` (a walk over every page, such as the CSV export) the
+ * counts are skipped and come back as 0.
  */
 export async function readAdvisoryList(
   db: Database,
   query: AdvisoryListQuery,
+  { counted: withCounts = true }: { counted?: boolean } = {},
 ): Promise<{
   items: AdvisoryListItem[];
   total: number;
@@ -159,11 +162,13 @@ export async function readAdvisoryList(
       .where(paged)
       .orderBy(sql`${sortedOn} DESC NULLS LAST`, sql`${advisories.id} DESC NULLS LAST`)
       .limit(query.limit + 1),
-    db
-      .select({ severity: advisories.severity, n: sql<number>`count(*)::int` })
-      .from(advisories)
-      .where(unlessSeverity)
-      .groupBy(advisories.severity),
+    withCounts
+      ? db
+          .select({ severity: advisories.severity, n: sql<number>`count(*)::int` })
+          .from(advisories)
+          .where(unlessSeverity)
+          .groupBy(advisories.severity)
+      : [],
   ]);
   const bySeverity = Object.fromEntries(SEVERITIES.map((s) => [s, 0])) as Record<Severity, number>;
   for (const { severity, n } of counted) bySeverity[severity] = n;

@@ -32,6 +32,7 @@ import { createTestDb } from "@sti/db/testing";
 import { fixtureAdvisoryDraftReaders, readAdvisoryFixture } from "@sti/testing";
 import { eq, inArray } from "drizzle-orm";
 import { createApp } from "../create-app.ts";
+import { CSV_EXPORTS_PER_MINUTE } from "./create-api-routes.ts";
 
 const handle = await createTestDb();
 const db = handle.db;
@@ -375,6 +376,16 @@ describe("GET /api/advisories.csv", () => {
 
   test("refuses invalid queries like the list does", async () => {
     expect((await app.request("/api/advisories.csv?sort=oldest")).status).toBe(400);
+  });
+
+  // Last in this file to call the export: it uses up the minute's exports.
+  test("has its own lower limit, since one export reads many pages", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i <= CSV_EXPORTS_PER_MINUTE; i++) {
+      statuses.push((await app.request("/api/advisories.csv")).status);
+    }
+    expect(statuses).toContain(429);
+    expect((await app.request("/api/advisories")).status).toBe(200);
   });
 });
 
