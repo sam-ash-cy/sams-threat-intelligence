@@ -181,6 +181,19 @@ describe("Advisory page", () => {
     expect(link.getAttribute("href")).toBe(proofUrl);
   });
 
+  test("the hero gives the score, Exploited and fix tiles and the key actions", async () => {
+    const app = renderAppAt("/advisories/CVE-2026-00001", api);
+    const tiles = await app.findByRole("list", { name: "At a glance" });
+    expect(tiles.textContent).toContain("CVSS 3.1");
+    expect(tiles.textContent).toContain("since 2026-12-15");
+    expect(tiles.textContent).toContain("fixed in 8.4.9");
+    expect(app.getByRole("button", { name: "Copy IDs" })).toBeTruthy();
+    expect(app.getByRole("button", { name: /Follow PHP/ })).toBeTruthy();
+    expect(app.getByRole("link", { name: "Report a problem" }).getAttribute("href")).toBe(
+      "/suggest",
+    );
+  });
+
   test("sections come in the Advisory page order", async () => {
     const app = renderAppAt("/advisories/CVE-2026-00001", {
       ...api,
@@ -196,12 +209,14 @@ describe("Advisory page", () => {
       "Versions",
       "Description",
       "Vendor fixes",
-      "Weaknesses and exploitation",
-      "Likelihood of exploitation (estimate)",
+      "Timeline",
+      "Sources",
       "News",
       "References",
-      "Sources",
-      "Timeline",
+      "Likelihood of exploitation (estimate)",
+      "Weaknesses and exploitation",
+      "Also known as",
+      "Wrong product or details?",
     ]);
   });
 

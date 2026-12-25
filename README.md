@@ -194,9 +194,10 @@ apps/
     src/ui/site-footer.tsx          what the site is, About, status, suggest, ecosystem and threat profile links, the freshness line, the NVD notice
     src/ui/advisory-list.tsx        Advisory and Bulletin lists: toolbar, pager, skeleton, empty and error states
     src/ui/advisory-table.tsx       the Advisory table: its header row and one Advisory as one row link (score, ID, title, Product, Exploited, Fix, date)
-    src/ui/advisory-csv.ts          Export CSV: the loaded Advisory rows as a CSV file, cells that start a formula defused
+    src/ui/download-text.ts         saves text made in the browser as a file, such as Fix this first's CSV
+    src/ui/copy-button.tsx          CopyButton: copies text and says "Copied" to screen readers too
     src/ui/toolbar.tsx              Toolbar: a list's count, its sort, its controls and its actions
-    src/ui/pager.tsx                Pager: "Showing 1–N of M" and Show more
+    src/ui/pager.tsx                Pager: "Showing N–M of T" with Show more, or Previous and Next
     src/ui/fix-first-list.tsx       Fix this first: rows in tiers with their reasons, possible Matches apart, "How this is ranked"
     src/ui/bulletin-row.tsx         one Bulletin in the same layout with its publisher label, linking to the post
     src/ui/filter-panel.tsx         FilterPanel: severity buttons with counts, published, Exploited and possible-match switches, Category, Source, Reset
@@ -263,8 +264,9 @@ packages/
       admin-catalog-api.ts            the Catalog editor's entry YAML, edit body (64 KiB at most), save, filter-preview and delete answers
       admin-threat-review-api.ts      the Admin's assessed threat relations and threat profile mention review: bodies and answers
       admin-session-api.ts            the Admin login body, the session answer with its CSRF token, the CSRF header name
-      page-cursor.ts                  the cursor of a newest-first list
+      page-cursor.ts                  the cursor of a newest-first or highest-score-first list
       advisory-api.ts                 the Advisory list query and rows, the Advisory page, its raw records
+      advisory-csv.ts                 Advisory and Fix this first rows as CSV, cells that start a formula defused, the row cap
       bulletin-api.ts                 the Bulletin list query and rows
       fix-first-api.ts                the Fix this first query (a products or filter Category, Products, Vendors or the whole Catalog) and ranked rows
       catalog-api.ts                  the Category list and page, Products by slug, the Product page with its Coverage, the Vendor list and page with its Coverage
@@ -390,7 +392,7 @@ packages/
     src/advisories/read-catalog-match-index.ts  the Catalog's Identifiers, indexed for matching
     src/advisories/read-latest-kev-catalog.ts   the stored KEV catalog list, for the Exploited flag
     src/advisories/mark-records-pending.ts      the rebuild lock, and marking records to merge again
-    src/advisories/read-advisory-list.ts        the latest matched Advisories, or an advisory-filter Category's, filtered, by cursor page (/api/advisories)
+    src/advisories/read-advisory-list.ts        the latest matched Advisories, or an advisory-filter Category's, filtered, by cursor page, newest or highest score first, with field filters in `q` (/api/advisories and its CSV)
     src/advisories/read-ecosystem-list.ts       each package ecosystem in stored Advisories, with counts; one ecosystem's packages; whether one has any (/api/ecosystems, ADR-0071)
     src/advisories/compile-advisory-filter.ts   the one place an Advisory filter becomes SQL, with bound values (ADR-0041)
     src/advisories/read-fix-first-list.ts       Fix this first, ranked in SQL by the same tiers (/api/fix-first)
@@ -402,7 +404,7 @@ packages/
     src/seo/read-page-head-facts.ts             a Product's, Vendor's, Category's (with its SEO fields) or Advisory's facts for its <head>, and which Categories have content
     src/seo/read-sitemap-urls.ts                each sitemap kind's URLs by page of 50,000, with lastmod
     src/catalog/search-everything.ts            /api/search: an Advisory by Alias, ranked and filtered Advisories, Products, Vendors, Categories, Bulletins, threat profiles
-    src/after-page-cursor.ts                    the condition for rows after a newest-first cursor
+    src/after-page-cursor.ts                    the condition for rows after a cursor, on the date or the score
     src/sync/read-catalog-feeds.ts        every Catalog feed: the Product that lists it, or once for the Categories that own it
     src/sync/read-catalog-watch-all.ts    the kinds any Category watches in full (`watch-all`)
     src/sync/store-bulletins-from-feed-records.ts  rebuilds a feed's Bulletins from its Source Records, for the feed's current owner

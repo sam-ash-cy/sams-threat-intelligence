@@ -359,6 +359,7 @@ export const advisories = pgTable(
     check("advisories_cvss_range_check", sql`cvss_score IS NULL OR cvss_score BETWEEN 0 AND 10`),
     // "Newest" means published date; the ID breaks ties for cursor pages.
     index("advisories_published_id_idx").on(t.publishedAt.desc().nullsLast(), t.id.desc()),
+    index("advisories_score_id_idx").on(t.cvssScore.desc().nullsLast(), t.id.desc()),
     // The Newly Exploited stat tile counts by KEV date; few Advisories have one.
     index("advisories_exploited_at_idx").on(t.exploitedAt).where(sql`exploited_at IS NOT NULL`),
     // Full-text search over the title and description. Queries must repeat this expression.

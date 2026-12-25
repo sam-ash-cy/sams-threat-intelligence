@@ -128,7 +128,7 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/exploited",
-    validateSearch: advisoryFiltersSchema.pick({ added: true }),
+    validateSearch: advisoryFiltersSchema.omit({ exploited: true }),
     component: lazyRouteComponent(() => import("./pages/exploited-page.tsx"), "ExploitedPage"),
   }),
   createRoute({

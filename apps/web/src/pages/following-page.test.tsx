@@ -101,7 +101,11 @@ describe("Following", () => {
     expect(app.requests).toContain("/api/vendors?slug=microsoft");
     expect(app.requests).toContain("/api/advisories?product=php&vendor=microsoft");
     expect(app.requests).toContain("/api/stats?product=php&vendor=microsoft");
-    expect(app.requests.filter((r) => r.startsWith("/api/advisories"))).toHaveLength(1);
+    // The list, and the hero's count of exploited ones.
+    expect(app.requests).toContain(
+      "/api/advisories?product=php&vendor=microsoft&exploited=true&limit=1",
+    );
+    expect(app.requests.filter((r) => r.startsWith("/api/advisories"))).toHaveLength(2);
     act(() => fireEvent.click(app.getByRole("button", { name: "Unfollow Vendor Microsoft" })));
     expect(app.queryByRole("link", { name: "Microsoft" })).toBeNull();
   });

@@ -32,6 +32,7 @@ import { createTestDb } from "@sti/db/testing";
 import { fixtureAdvisoryDraftReaders, readAdvisoryFixture } from "@sti/testing";
 import { eq, inArray } from "drizzle-orm";
 import { createApp } from "../create-app.ts";
+import { CSV_EXPORTS_PER_MINUTE } from "./create-api-routes.ts";
 
 const handle = await createTestDb();
 const db = handle.db;
@@ -245,6 +246,27 @@ describe("GET /api/advisories", () => {
     expect(await listIds("?exploitedFrom=2024-06-13")).toEqual([]);
   });
 
+  test("sort=score lists the highest CVSS score first, unscored last, and pages on it", async () => {
+    const all = (await get("/api/advisories?sort=score")).body as AdvisoryListResponse;
+    const scores = all.items.map((i) => i.cvssScore ?? -1);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    do {
+      const query: string = `?sort=score&limit=2${cursor === null ? "" : `&cursor=${cursor}`}`;
+      const page = (await get(`/api/advisories${query}`)).body as AdvisoryListResponse;
+      seen.push(...page.items.map((i) => i.id));
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+    expect(seen).toEqual(all.items.map((i) => i.id));
+  });
+
+  test("q takes the search field filters as well as words", async () => {
+    expect(await listIds("?q=kev:true")).toEqual(["CVE-2024-4577"]);
+    expect(await listIds("?q=kev:true%20php")).toEqual(["CVE-2024-4577"]);
+    expect(await listIds("?q=kev:true%20wordpress")).toEqual([]);
+  });
+
   test("zeroDay=true lists only labelled Advisories, with the label on the row", async () => {
     const label = {
       advisoryDisplayId: "CVE-2024-4577",
@@ -334,6 +356,36 @@ describe("GET /api/advisories pages", () => {
     const page = (await get("/api/advisories?limit=5")).body as AdvisoryListResponse;
     expect(page.items).toHaveLength(5);
     expect(page.nextCursor).toBeNull();
+  });
+});
+
+describe("GET /api/advisories.csv", () => {
+  test("saves the whole filtered list as a CSV file, in the list's sort", async () => {
+    const res = await app.request("/api/advisories.csv?sort=score&limit=1");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("text/csv; charset=utf-8");
+    expect(res.headers.get("content-disposition")).toBe('attachment; filename="advisories.csv"');
+    const lines = (await res.text()).trim().split("\r\n");
+    expect(lines[0]).toStartWith("ID,");
+    expect(lines.slice(1).map((line) => line.split(",")[0])).toEqual(
+      ((await get("/api/advisories?sort=score")).body as AdvisoryListResponse).items.map(
+        (i) => i.id,
+      ),
+    );
+  });
+
+  test("refuses invalid queries like the list does", async () => {
+    expect((await app.request("/api/advisories.csv?sort=oldest")).status).toBe(400);
+  });
+
+  // Last in this file to call the export: it uses up the minute's exports.
+  test("has its own lower limit, since one export reads many pages", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i <= CSV_EXPORTS_PER_MINUTE; i++) {
+      statuses.push((await app.request("/api/advisories.csv")).status);
+    }
+    expect(statuses).toContain(429);
+    expect((await app.request("/api/advisories")).status).toBe(200);
   });
 });
 
@@ -860,6 +912,7 @@ describe("GET /api/search", () => {
     categories: [],
     bulletins: [],
     threatProfiles: [],
+    counts: expect.any(Object) as never,
   };
   let categoryId = 0;
   let s1 = 0;
@@ -918,6 +971,22 @@ describe("GET /api/search", () => {
     expect(
       ((await get("/api/search?q=t9")).body as SearchResponse).threatProfiles.map((p) => p.name),
     ).toEqual(["Sofacy"]);
+  });
+
+  test("counts every match in each group, not only the five shown", async () => {
+    expect(((await get("/api/search?q=word")).body as SearchResponse).counts).toEqual({
+      advisories: 0,
+      products: 1,
+      vendors: 1,
+      categories: 1,
+      bulletins: 0,
+      threatProfiles: 1,
+    });
+    const php = (await get("/api/search?q=php")).body as SearchResponse;
+    expect(php.counts.bulletins).toBe(php.bulletins.length);
+    expect(php.counts.advisories).toBe(
+      ((await get("/api/advisories?q=php")).body as AdvisoryListResponse).total,
+    );
   });
 
   test("an ID opens its record: an Advisory by any Alias", async () => {

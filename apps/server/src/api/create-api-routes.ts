@@ -1,5 +1,8 @@
 import {
+  ADVISORY_CSV_MAX_ROWS,
   type AdvisoryDraftReader,
+  type AdvisoryListItem,
+  advisoriesToCsv,
   advisoryIdSchema,
   advisoryListQuerySchema,
   advisoryListResponseSchema,
@@ -91,6 +94,11 @@ const BREAKING_HOURS = 24;
  * reaches a query, and every response is encoded through its schema, so
  * only the fields the contract lists leave the server.
  */
+/** CSV exports one IP may start in a minute. */
+export const CSV_EXPORTS_PER_MINUTE = 5;
+/** Rows read per query while walking an export; larger than a list page, so fewer queries. */
+const CSV_PAGE_ROWS = 1_000;
+
 export function createApiRoutes(
   db: Database,
   readers: readonly AdvisoryDraftReader[],
@@ -126,6 +134,35 @@ export function createApiRoutes(
       }),
     );
   });
+
+  // Every page of the same list, walked by cursor, up to the cap; the list's own sort and filters.
+  // One export does the work of several list pages, so it has its own, lower limit.
+  api.get(
+    "/advisories.csv",
+    limitRequestsPerIp(db, { ...rateLimit, requestsPerMinute: CSV_EXPORTS_PER_MINUTE }, "csv"),
+    async (c) => {
+      const query = readQuery(c, advisoryListQuerySchema);
+      const items: AdvisoryListItem[] = [];
+      let cursor = query.cursor;
+      while (items.length < ADVISORY_CSV_MAX_ROWS) {
+        const page = await readAdvisoryList(
+          db,
+          {
+            ...query,
+            cursor,
+            limit: Math.min(CSV_PAGE_ROWS, ADVISORY_CSV_MAX_ROWS - items.length),
+          },
+          { counted: false },
+        );
+        items.push(...page.items);
+        if (page.next === null) break;
+        cursor = page.next;
+      }
+      c.header("Content-Type", "text/csv; charset=utf-8");
+      c.header("Content-Disposition", 'attachment; filename="advisories.csv"');
+      return c.body(advisoriesToCsv(items));
+    },
+  );
 
   api.get("/advisories/:id", async (c) => {
     const page = await readAdvisoryPage(db, readParam(c, "id", advisoryIdSchema), {

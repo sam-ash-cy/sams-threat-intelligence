@@ -41,5 +41,17 @@ export const searchResponseSchema = z.object({
   bulletins: z.array(bulletinSummarySchema),
   /** ATT&CK and MISP profiles by name, alias or exact ID. */
   threatProfiles: z.array(threatProfileLinkSchema),
+  /**
+   * How many match in each group, over every page: the list each group's "All" link
+   * opens. `advisories` counts that list, `/api/advisories?q=`: Advisories of tracked Products.
+   */
+  counts: z.object({
+    advisories: z.number().int().min(0),
+    products: z.number().int().min(0),
+    vendors: z.number().int().min(0),
+    categories: z.number().int().min(0),
+    bulletins: z.number().int().min(0),
+    threatProfiles: z.number().int().min(0),
+  }),
 });
 export type SearchResponse = z.output<typeof searchResponseSchema>;

@@ -128,9 +128,7 @@ function vendorPage(slug: string) {
 function search(q: string) {
   const words = q.toLowerCase();
   const id = advisories.find((a) => a.id.toLowerCase() === words);
-  return searchResponseSchema.encode({
-    idMatch: id === undefined ? null : { kind: "advisory", id: id.id },
-    filter: null,
+  const found = {
     advisories: advisories
       .filter((a) => `${a.id} ${a.title}`.toLowerCase().includes(words))
       .map(({ id, title, severity }) => ({ id, title, severity })),
@@ -138,9 +136,22 @@ function search(q: string) {
     vendors: vendors
       .filter((v) => v.name.toLowerCase().includes(words))
       .map(({ slug, name }) => ({ slug, name })),
+  };
+  return searchResponseSchema.encode({
+    idMatch: id === undefined ? null : { kind: "advisory", id: id.id },
+    filter: null,
+    ...found,
     categories: [],
     bulletins: [],
     threatProfiles: [],
+    counts: {
+      advisories: found.advisories.length,
+      products: found.products.length,
+      vendors: found.vendors.length,
+      categories: 0,
+      bulletins: 0,
+      threatProfiles: 0,
+    },
   });
 }
 

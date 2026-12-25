@@ -42,7 +42,9 @@ export const commaList = <T extends z.ZodType<unknown, string>>(item: T, max: nu
 export const queryBoolean = z.stringbool();
 
 /** How many items one page holds: 50 unless asked, never more than 100. */
-export const pageLimitSchema = z.coerce.number().int().min(1).max(100).default(50);
+/** The most rows one page of a list may ask for. */
+export const PAGE_LIMIT_MAX = 100;
+export const pageLimitSchema = z.coerce.number().int().min(1).max(PAGE_LIMIT_MAX).default(50);
 
 /** A short, trimmed text to search for. */
 export const searchTextSchema = z.string().trim().min(1).max(200);
