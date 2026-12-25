@@ -10,8 +10,8 @@ import { isFromBlockedUpstream } from "./osv-upstreams.ts";
 import { readTextLines, TextLineError } from "./read-text-lines.ts";
 
 /**
- * OSV (osv.dev), synced in bulk from its public data export, for every ecosystem the Catalog names in a package Identifier.
- * Each ecosystem's folder in the export bucket holds:
+ * OSV (osv.dev), synced in bulk from its public data export, for every ecosystem the Catalog names
+ * in a package Identifier. Each ecosystem's folder in the export bucket holds:
  *
  *   - `modified_id.csv`: `<modified>,<id>` for every record, newest first.
  *   - `all.zip`: every record, one `<id>.json` per entry.

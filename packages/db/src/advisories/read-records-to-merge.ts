@@ -13,11 +13,11 @@ import type { Database } from "../open-db.ts";
 import { aliases, sourceRecords } from "../schema.ts";
 
 /**
- * Picks the next batch of records to merge, and reads them: up to `PENDING_RECORDS_PER_BATCH` records stored or changed
- * since they were last merged, then every record that shares an Alias with
- * them or is linked to the same Advisory, again and again until nothing new
- * joins. That closed set is exactly what the merge needs to rebuild those
- * Advisories, so a rebuild never reads the records nothing touched.
+ * Picks the next batch of records to merge, and reads them: up to `PENDING_RECORDS_PER_BATCH`
+ * records stored or changed since they were last merged, then every record that shares an Alias
+ * with them or is linked to the same Advisory, again and again until nothing new joins. That closed
+ * set is exactly what the merge needs to rebuild those Advisories, so a rebuild never reads the
+ * records nothing touched.
  *
  * Each record is turned into a checked draft. A record its reader returns
  * null for (withdrawn, rejected, not an Advisory) is skipped. A record whose

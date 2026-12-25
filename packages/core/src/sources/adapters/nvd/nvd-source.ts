@@ -6,7 +6,8 @@ import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error
 import { isRateLimitError, readResponseShape } from "../read-response-shape.ts";
 
 /**
- * NVD, the US National Vulnerability Database: CVE API 2.0. It adds CVSS scores and CPEs to CVEs, when NVD gets to them.
+ * NVD, the US National Vulnerability Database: CVE API 2.0. It adds CVSS scores and CPEs to CVEs,
+ * when NVD gets to them.
  *
  * Each Sync asks for every CVE whose last-modified date falls between the
  * cursor and now, in windows of at most 120 days (NVD's limit), each paged

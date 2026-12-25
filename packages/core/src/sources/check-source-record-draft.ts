@@ -1,8 +1,8 @@
 import type { SourceRecordDraft } from "../domain/source.ts";
 
 /**
- * Checks a draft a Source yielded before the runner stores it: it must belong to the Source being synced, have a usable
- * external ID, and carry a JSON payload of a sane size. A bad draft fails the
+ * Checks a draft a Source yielded before the runner stores it: it must belong to the Source being
+ * synced, have a usable external ID, and carry a JSON payload of a sane size. A bad draft fails the
  * Sync instead of being half-stored.
  */
 
