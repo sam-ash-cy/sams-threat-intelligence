@@ -552,6 +552,8 @@ test("the Admin accepts Suggestions into the Catalogue tab and rejects one, then
     ),
   );
   expect(app.getByRole("link", { name: "Catalogue" }).getAttribute("aria-current")).toBe("page");
+  // The draft is taken once, so a reload or Back does not reopen it.
+  await waitFor(() => expect(app.router.state.location.state.catalogDraft).toBeUndefined());
 
   // The editor shows the accepted Suggestion's own words, as plain text.
   const note = 'New Product: Acme "Router"\n<b>not html</b>';

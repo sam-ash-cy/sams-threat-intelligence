@@ -5,9 +5,10 @@ import {
   type ThreatProfileListQuery,
   type ThreatProfilePageResponse,
 } from "@sti/core";
-import { aliasedTable, and, asc, count, eq, isNotNull, or } from "drizzle-orm";
+import { aliasedTable, and, asc, countDistinct, eq, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
+  advisories,
   threatProfileAliases,
   threatProfileLinks,
   threatProfiles,
@@ -41,14 +42,14 @@ export async function readThreatProfileList(
       .where(ofKind)
       .orderBy(asc(threatProfileAliases.alias)),
     db
-      .select({ profileId: threatProfileLinks.profileId, advisories: count() })
+      // Joined like the profile page, so both count only Advisories that exist.
+      .select({
+        profileId: threatProfileLinks.profileId,
+        advisories: countDistinct(advisories.displayId),
+      })
       .from(threatProfileLinks)
-      .where(
-        and(
-          eq(threatProfileLinks.decision, "confirmed"),
-          isNotNull(threatProfileLinks.advisoryDisplayId),
-        ),
-      )
+      .innerJoin(advisories, eq(advisories.displayId, threatProfileLinks.advisoryDisplayId))
+      .where(eq(threatProfileLinks.decision, "confirmed"))
       .groupBy(threatProfileLinks.profileId),
   ]);
   const advisoriesOf = new Map(countRows.map((r) => [r.profileId, r.advisories]));

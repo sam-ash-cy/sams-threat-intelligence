@@ -9,7 +9,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
-import { type FormEvent, type ReactNode, useCallback, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import { readAdminSession, signInAsAdmin, signOutAdmin } from "../api/admin-session-requests.ts";
 import { ApiRequestError, isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
@@ -246,7 +246,14 @@ export function AdminSuggestionsPage() {
 /** `/admin/catalog`: the Catalog editor, opened on an accepted Suggestion's draft if there is one. */
 export function AdminCatalogPage() {
   const csrfToken = useCsrfToken();
-  const opened = useRouterState({ select: (r) => r.location.state.catalogDraft });
+  const navigate = useNavigate();
+  const fromHistory = useRouterState({ select: (r) => r.location.state.catalogDraft });
+  const [opened] = useState(fromHistory);
+  // Take the draft once: history state survives a reload and Back, and must not reopen it.
+  useEffect(() => {
+    if (opened)
+      void navigate({ to: "/admin/catalog", replace: true, state: {}, ignoreBlocker: true });
+  }, [opened, navigate]);
   const editorUnsaved = useRef(false);
   const keepUnsaved = useCallback((unsaved: boolean) => {
     editorUnsaved.current = unsaved;
