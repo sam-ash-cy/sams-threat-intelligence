@@ -328,7 +328,7 @@ test("only package Identifiers in known ecosystems are read; a suffix reads the 
   expect(run.cursor).toEqual({ ecosystems: {} });
 });
 
-test("a record from a non-commercial upstream (Chainguard) is not stored, and is recorded (ADR-0043)", async () => {
+test("a record from a non-commercial upstream (Chainguard) is not stored, and is recorded", async () => {
   const CGA = "CGA-abcd-1234-efgh";
   const zip = await zipOf([recordWithId(GHSA_NEWEST, NEWEST_MODIFIED), recordWithId(CGA)]);
   const fromZip = await runSync({

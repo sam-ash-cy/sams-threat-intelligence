@@ -12,7 +12,7 @@ import { NVD_SOURCE_ID } from "./nvd-source.ts";
 
 /**
  * Reads a stored NVD API 2.0 vulnerability (`{ cve: … }`) into an Advisory
- * draft (ADR-0026). Rejected CVEs give null. Affected Products are the
+ * draft. Rejected CVEs give null. Affected Products are the
  * vulnerable CPE matches of its configurations.
  */
 

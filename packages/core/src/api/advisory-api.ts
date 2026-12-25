@@ -23,7 +23,7 @@ import {
 import { pageCursorSchema } from "./page-cursor.ts";
 
 /**
- * The Advisory routes (ADR-0029):
+ * The Advisory routes:
  *
  *   GET /api/advisories                       the latest Advisories, filtered, newest first
  *   GET /api/advisories/:id                   one Advisory, by its display ID or any Alias
@@ -54,7 +54,7 @@ export const advisoryListQuerySchema = z.object({
   product: commaList(slugSchema, 200).optional(),
   /**
    * Only Advisories matching a Product of one of these Vendors, including
-   * Products added later (ADR-0060). With `product`, either one counts: the
+   * Products added later. With `product`, either one counts: the
    * Following view.
    */
   vendor: commaList(slugSchema, 200).optional(),
@@ -63,7 +63,7 @@ export const advisoryListQuerySchema = z.object({
   /**
    * Only Advisories naming a package in this OSV ecosystem, e.g. `npm`. Alone,
    * it reads every such Advisory, matched to the Catalog or not, like an
-   * advisory-filter Category (ADR-0041).
+   * advisory-filter Category.
    */
   ecosystem: osvEcosystemNameSchema.optional(),
   /** Published on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */
@@ -74,9 +74,9 @@ export const advisoryListQuerySchema = z.object({
   q: searchTextSchema.optional(),
   /** Added to CISA KEV on or after this date (`2026-12-01`, UTC, or a full ISO date-time). */
   exploitedFrom: dateOrDateTime(false).optional(),
-  /** `true`: only Advisories the Admin labelled zero-day (ADR-0047). */
+  /** `true`: only Advisories the Admin labelled zero-day. */
   zeroDay: queryBoolean.optional(),
-  /** `true`: also count possible (keyword) Matches, hidden by default (ADR-0005). */
+  /** `true`: also count possible (keyword) Matches, hidden by default. */
   possible: queryBoolean.optional(),
   /**
    * `published` (default): newest published first. `exploited`: newest added
@@ -89,16 +89,16 @@ export const advisoryListQuerySchema = z.object({
 });
 export type AdvisoryListQuery = z.output<typeof advisoryListQuerySchema>;
 
-/** A Product an Advisory affects, and how sure the Match is (ADR-0005). */
+/** A Product an Advisory affects, and how sure the Match is. */
 export const matchedProductSchema = z.object({
   slug: z.string(),
   name: z.string(),
   tier: z.enum(MATCH_TIERS),
 });
 
-/** One row of an Advisory list (ADR-0016, "The Advisory row"). */
+/** One row of an Advisory list ("The Advisory row"). */
 export const advisorySummarySchema = z.object({
-  /** The display ID: the CVE when there is one (ADR-0007). */
+  /** The display ID: the CVE when there is one. */
   id: z.string(),
   title: z.string(),
   severity: z.enum(SEVERITIES),
@@ -112,7 +112,7 @@ export const advisorySummarySchema = z.object({
 });
 export type AdvisorySummary = z.output<typeof advisorySummarySchema>;
 
-/** The Admin's zero-day label: "Exploited before a fix", with its proof (ADR-0047). */
+/** The Admin's zero-day label: "Exploited before a fix", with its proof. */
 export const zeroDayLabelSchema = z.object({
   proofUrl: z.string(),
   statedBy: z.string(),
@@ -121,8 +121,8 @@ export const zeroDayLabelSchema = z.object({
 
 /**
  * An Advisory in a list, with how many Bulletins name it, one link from
- * several feeds once (ADR-0042), whether a Source states a fixed version
- * (ADR-0045), and its zero-day label.
+ * several feeds once, whether a Source states a fixed version,
+ *and its zero-day label.
  */
 export const advisoryListItemSchema = advisorySummarySchema.extend({
   bulletinCount: z.number().int(),
@@ -141,7 +141,7 @@ export const advisoryListResponseSchema = z.object({
 });
 export type AdvisoryListResponse = z.output<typeof advisoryListResponseSchema>;
 
-/** One vendor fix, workaround or mitigation from a CSAF or MSRC record (ADR-0046). */
+/** One vendor fix, workaround or mitigation from a CSAF or MSRC record. */
 export const vendorRemediationSchema = z.object({
   sourceId: z.string(),
   kind: z.enum(REMEDIATION_KINDS),
@@ -151,7 +151,7 @@ export const vendorRemediationSchema = z.object({
   products: z.array(z.string()),
 });
 
-/** `GET /api/advisories/:id`: everything the Advisory page shows (ADR-0016). */
+/** `GET /api/advisories/:id`: everything the Advisory page shows. */
 export const advisoryPageResponseSchema = z.object({
   id: z.string(),
   aliases: z.array(z.object({ id: z.string(), kind: z.enum(["CVE", "GHSA", "PKSA", "OTHER"]) })),
@@ -164,7 +164,7 @@ export const advisoryPageResponseSchema = z.object({
   modifiedAt: isoDateTime.nullable(),
   firstSeenAt: isoDateTime,
   exploitedAt: isoDateTime.nullable(),
-  /** FIRST's latest EPSS estimate for its CVE (ADR-0044); null means no data, never zero. */
+  /** FIRST's latest EPSS estimate for its CVE; null means no data, never zero. */
   epss: z
     .object({
       cveId: z.string(),
@@ -174,11 +174,11 @@ export const advisoryPageResponseSchema = z.object({
       modelVersion: z.string(),
     })
     .nullable(),
-  /** KEV's ransomware flag: true "Known", false "Unknown", null when not in KEV (ADR-0044). */
+  /** KEV's ransomware flag: true "Known", false "Unknown", null when not in KEV. */
   knownRansomwareUse: z.boolean().nullable(),
-  /** The chosen score's vector (ADR-0044). */
+  /** The chosen score's vector. */
   cvssVector: z.string().nullable(),
-  /** The CWEs it is classified under, with the Sources that gave each (ADR-0044). */
+  /** The CWEs it is classified under, with the Sources that gave each. */
   weaknesses: z.array(
     z.object({
       cweId: z.string(),
@@ -186,11 +186,11 @@ export const advisoryPageResponseSchema = z.object({
       name: z.string().nullable(),
       sources: z.array(z.string()),
       fromCisaAdp: z.boolean(),
-      /** CAPEC attack patterns that MITRE relates to this CWE, by number (ADR-0044). */
+      /** CAPEC attack patterns that MITRE relates to this CWE, by number. */
       attackPatterns: z.array(z.object({ capecId: z.string(), name: z.string() })),
     }),
   ),
-  /** CISA's SSVC decision from Vulnrichment; null when CISA gave none. Not KEV (ADR-0044). */
+  /** CISA's SSVC decision from Vulnrichment; null when CISA gave none. Not KEV. */
   ssvc: z
     .object({
       exploitation: z.enum(SSVC_EXPLOITATION_VALUES).nullable(),
@@ -199,11 +199,11 @@ export const advisoryPageResponseSchema = z.object({
       assessedAt: isoDateTime.nullable(),
     })
     .nullable(),
-  /** Some reference is typed Exploit: a link, not exploitation in the wild (ADR-0047). */
+  /** Some reference is typed Exploit: a link, not exploitation in the wild. */
   hasExploitReference: z.boolean(),
-  /** The Admin's zero-day label: "Exploited before a fix", with its proof; null when unset (ADR-0047). */
+  /** The Admin's zero-day label: "Exploited before a fix", with its proof; null when unset. */
   zeroDay: zeroDayLabelSchema.nullable(),
-  /** Every Source's CVSS scores; `cvssScore` above is the one chosen (ADR-0026). */
+  /** Every Source's CVSS scores; `cvssScore` above is the one chosen. */
   scores: z.array(
     z.object({
       sourceId: z.string(),
@@ -213,15 +213,15 @@ export const advisoryPageResponseSchema = z.object({
       fromCveRecord: z.boolean(),
     }),
   ),
-  /** Affected Identifiers and their versions exactly as each Source published them (ADR-0011). */
+  /** Affected Identifiers and their versions exactly as each Source published them. */
   affected: z.array(identifierLabelSchema.extend({ sourceId: z.string(), versions: z.unknown() })),
-  /** Reference links from every Source, each once, typed as the merge types them (ADR-0033). */
+  /** Reference links from every Source, each once, typed as the merge types them. */
   references: z.array(z.object({ url: z.string(), type: z.enum(REFERENCE_TYPES) })),
-  /** Vendor fixes, workarounds and mitigations from CSAF and MSRC records (ADR-0046). */
+  /** Vendor fixes, workarounds and mitigations from CSAF and MSRC records. */
   remediations: z.array(vendorRemediationSchema),
   /** Every Matched Product, possible ones included; `identifier` is what matched, if still listed. */
   products: z.array(matchedProductSchema.extend({ identifier: identifierLabelSchema.nullable() })),
-  /** Each Source Record it was built from, with a link to the original and its terms (ADR-0014). */
+  /** Each Source Record it was built from, with a link to the original and its terms. */
   sources: z.array(
     z.object({
       sourceId: z.string(),

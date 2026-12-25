@@ -2,7 +2,7 @@
  * Reads one top-level JSON object, `{ "<key>": <value>, ... }`, from a stream
  * of bytes, and yields each entry as soon as its value is complete. Only one
  * entry's text is held at a time, so a feed of any size is read in flat
- * memory (ADR-0027). This is the shape of the Wordfence production feed.
+ * memory. This is the shape of the Wordfence production feed.
  *
  * It finds where each value ends by counting brackets outside strings, then
  * hands that slice to `JSON.parse`. So:

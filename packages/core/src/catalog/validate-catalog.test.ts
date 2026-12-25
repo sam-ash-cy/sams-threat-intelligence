@@ -110,7 +110,7 @@ describe("parseCatalog: valid files", () => {
     expect(product?.feeds).toHaveLength(1);
   });
 
-  test("watch-all marks a Category to watch WordPress plugins or themes in full (ADR-0027)", () => {
+  test("watch-all marks a Category to watch WordPress plugins or themes in full", () => {
     const built = aCatalog().withCategory(
       aCategory().named("WordPress plugins").watchingAll("wordpress-plugin"),
       aCategory().named("WordPress themes").watchingAll("wordpress-theme"),
@@ -176,7 +176,7 @@ describe("parseCatalog: errors point at the bad entry", () => {
     expect(problem).toStartWith(`products[0] "P" > identifiers[0] > ${field}: `);
   });
 
-  test("feeds must be public https URLs (ADR-0022)", () => {
+  test("feeds must be public https URLs", () => {
     expect(problems({ products: [{ name: "P", feeds: ["http://p.example.org/feed"] }] })).toEqual([
       'products[0] "P" > feeds[0]: feed URL must use https',
     ]);
@@ -200,13 +200,13 @@ describe("parseCatalog: errors point at the bad entry", () => {
     ]);
   });
 
-  test("keywords cannot be combined with other Identifiers (ADR-0005)", () => {
+  test("keywords cannot be combined with other Identifiers", () => {
     expect(
       problems({
         products: [{ name: "P", identifiers: [{ cpe: "cpe:2.3:a:p:p" }, { keywords: ["p"] }] }],
       }),
     ).toEqual([
-      'products[0] "P" > identifiers: keywords are only allowed on a Product with no other Identifier (ADR-0005)',
+      'products[0] "P" > identifiers: keywords are only allowed on a Product with no other Identifier',
     ]);
   });
 
@@ -267,8 +267,8 @@ describe("parseCatalog: errors point at the bad entry", () => {
       'categories[1] "CMS": duplicate Category name',
       'categories[2] "C M S": duplicate Category slug "cms"',
       'products[1] "php": slug "php" is already used by Product "PHP"',
-      'products[1] "php" > feeds: feed https://php.example.org/feed already belongs to Product "PHP"; a feed has one owner (ADR-0012)',
-      'products[2] "PHP 2" > feeds: feed https://PHP.example.org/feed already belongs to Product "php"; a feed has one owner (ADR-0012)',
+      'products[1] "php" > feeds: feed https://php.example.org/feed already belongs to Product "PHP"; a feed has one owner',
+      'products[2] "PHP 2" > feeds: feed https://PHP.example.org/feed already belongs to Product "php"; a feed has one owner',
     ]);
   });
 
@@ -289,7 +289,7 @@ describe("parseCatalog: errors point at the bad entry", () => {
   });
 });
 
-describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
+describe("parseCatalog: the Category tree and kinds", () => {
   const file = {
     categories: [
       { name: "Standards", kind: "directory", icon: "scale", featured: true, section: true },
@@ -364,12 +364,12 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
     ]);
   });
 
-  test("a section has no parent (ADR-0040)", () => {
+  test("a section has no parent", () => {
     expect(
       problems({
         categories: [{ name: "A" }, { name: "B", section: true, parents: [{ name: "A" }] }],
       }),
-    ).toEqual(['categories[1] "B" > parents: a section has no parent (ADR-0040)']);
+    ).toEqual(['categories[1] "B" > parents: a section has no parent']);
   });
 
   test("a filter only on advisory-filter, watch-all only on products", () => {
@@ -386,7 +386,7 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
     ]);
   });
 
-  test("a filter is closed: an unknown field or a bad value is refused (ADR-0041)", () => {
+  test("a filter is closed: an unknown field or a bad value is refused", () => {
     expect(
       problems({
         categories: [
@@ -409,13 +409,13 @@ describe("parseCatalog: the Category tree and kinds (ADR-0039)", () => {
         ],
       }),
     ).toEqual([
-      'categories[0] "A" > icon: must be one of the icons the site bundles (ADR-0039)',
+      'categories[0] "A" > icon: must be one of the icons the site bundles',
       'categories[0] "A" > links[0] > url: link URL must use https',
     ]);
   });
 });
 
-describe("parseCatalog: Vendors (ADR-0060)", () => {
+describe("parseCatalog: Vendors", () => {
   test("reads a Vendor with its names, and a Product's vendor, description and website", () => {
     const catalog = parseCatalog({
       vendors: [
@@ -485,7 +485,7 @@ describe("parseCatalog: Vendors (ADR-0060)", () => {
   });
 });
 
-describe("endoflife-date Identifiers (ADR-0045)", () => {
+describe("endoflife-date Identifiers", () => {
   const catalogWith = (identifiers: object[]) => ({
     categories: [{ name: "Languages" }],
     products: [{ name: "X", categories: ["Languages"], identifiers }],
@@ -503,7 +503,7 @@ describe("endoflife-date Identifiers (ADR-0045)", () => {
   });
 });
 
-describe("parseCatalog: Category feeds (ADR-0042, ADR-0043)", () => {
+describe("parseCatalog: Category feeds", () => {
   const CISA = "https://www.cisa.gov/news.xml";
   const terms = {
     "terms-url": "https://www.cisa.gov/notification",
@@ -622,7 +622,7 @@ describe("parseCatalog: Category feeds (ADR-0042, ADR-0043)", () => {
       }),
     ).toEqual([
       `categories[1] "B" > feeds[0]: feed ${CISA} is also listed by Category "A" with another publisher or terms; one feed has one description`,
-      `products[0] "P" > feeds: feed ${CISA} already belongs to Category "B"; a feed is owned by Products or Categories, never both (ADR-0042)`,
+      `products[0] "P" > feeds: feed ${CISA} already belongs to Category "B"; a feed is owned by Products or Categories, never both`,
     ]);
   });
 
@@ -648,7 +648,7 @@ describe("parseCatalog: Category feeds (ADR-0042, ADR-0043)", () => {
       }),
     ).toEqual([
       `categories[0] "A" > feeds[1]: feed ${CISA} is listed twice`,
-      'categories[1] "B" > feeds[0] > terms: commercial use is permission-required; such feeds are left out unless their owner agrees in writing (ADR-0043)',
+      'categories[1] "B" > feeds[0] > terms: commercial use is permission-required; such feeds are left out unless their owner agrees in writing',
     ]);
     expect(
       problems({

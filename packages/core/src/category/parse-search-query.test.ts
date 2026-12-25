@@ -9,7 +9,7 @@ describe("parseSearchQuery", () => {
     });
   });
 
-  test("reads the ADR-0048 fields into the ADR-0041 filter", () => {
+  test("reads the search fields into the Advisory filter", () => {
     expect(
       parseSearchQuery("kev:true cwe:89,CWE-79 epss>0.5 severity:Critical ecosystem:pypi sql"),
     ).toEqual({

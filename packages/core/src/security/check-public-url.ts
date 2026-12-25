@@ -1,10 +1,10 @@
 /**
- * Static checks for URLs the server will fetch (ADR-0022, SSRF).
+ * Static checks for URLs the server will fetch (SSRF).
  *
  * This is the first of two layers. It rejects anything that is obviously not a
- * public https URL before it is stored. The fetch layer (a later wave) must
- * still resolve the host and refuse private, loopback and link-local addresses,
- * and must re-check every redirect, because DNS can point a public name anywhere.
+ * public https URL before it is stored. The fetch layer still resolves the host
+ * and refuses private, loopback and link-local addresses, and re-checks every
+ * redirect, because DNS can point a public name anywhere.
  */
 
 const BLOCKED_HOST_SUFFIXES = [".localhost", ".local", ".internal", ".home.arpa", ".lan"];

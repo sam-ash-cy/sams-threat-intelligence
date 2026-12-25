@@ -152,7 +152,7 @@ describe("fitAdvisoryDraftToLimits", () => {
   });
 });
 
-describe("weaknesses and SSVC in a draft (ADR-0044)", () => {
+describe("weaknesses and SSVC in a draft", () => {
   test("refuses an unknown SSVC value or a malformed CWE ID", () => {
     const ssvc = {
       exploitation: "maybe",
@@ -179,7 +179,7 @@ describe("weaknesses and SSVC in a draft (ADR-0044)", () => {
   });
 });
 
-describe("vendor remediations in a draft (ADR-0046)", () => {
+describe("vendor remediations in a draft", () => {
   test("fitting keeps only web links, cuts long details and drops blank product names", () => {
     const draft = {
       ...valid(),

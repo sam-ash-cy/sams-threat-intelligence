@@ -164,7 +164,7 @@ describe("createConditionalFetch", () => {
     expect((await session.request.fetch(URL_, { acceptStatuses: [200, 404] })).status).toBe(404);
   });
 
-  describe("conditional requests (ADR-0008)", () => {
+  describe("conditional requests", () => {
     test("sends stored validators and reports 304 as not modified", async () => {
       const { session, calls } = setUp(
         { [URL_]: new Response(null, { status: 304 }) },
@@ -215,7 +215,7 @@ describe("createConditionalFetch", () => {
     });
   });
 
-  describe("API keys (ADR-0010)", () => {
+  describe("API keys", () => {
     const key = new Secret("live-key-123");
 
     test("adds the key in the Source's header, with its scheme", async () => {

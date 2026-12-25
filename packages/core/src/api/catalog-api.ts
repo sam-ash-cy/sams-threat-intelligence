@@ -15,14 +15,14 @@ import {
 import { pageCursorSchema } from "./page-cursor.ts";
 
 /**
- * The Catalog routes (ADR-0029):
+ * The Catalog routes:
  *
  *   GET /api/categories          every active Category with its kind, parents, text and counts
  *   GET /api/categories/:slug    one active Category with its Products, feeds, children, text and links
- *   GET /api/products?slug=      some Products by slug, with their names (ADR-0032)
+ *   GET /api/products?slug=      some Products by slug, with their names
  *   GET /api/products/:slug      one Product: its Vendor, Categories, Identifiers, feeds, lifecycle, stats and Coverage
  *   GET /api/products/:slug/fixes  its Advisories, newest first, with the versions and Patch links Sources state
- *   GET /api/vendors?slug=       every Vendor, or some by slug, with their Products' slugs (ADR-0060)
+ *   GET /api/vendors?slug=       every Vendor, or some by slug, with their Products' slugs
  *   GET /api/vendors/:slug       one Vendor: its text, links, Products and their Coverage
  *
  * A Category's or Product's Advisories come from
@@ -34,7 +34,7 @@ const categoryKindSchema = z.enum(CATEGORY_KINDS);
 const categoryIconSchema = z.enum(CATEGORY_ICONS).nullable();
 
 /**
- * Inactive Categories (ADR-0039) are left out everywhere, also as parents,
+ * Inactive Categories are left out everywhere, also as parents,
  * children and related Categories.
  */
 export const categoryListResponseSchema = z.object({
@@ -51,7 +51,7 @@ export const categoryListResponseSchema = z.object({
       advisoryCount: z.number().int().nullable(),
       /** How many official links it has. */
       linkCount: z.number().int(),
-      /** How many Bulletins its own feeds hold (ADR-0042). */
+      /** How many Bulletins its own feeds hold. */
       feedItemCount: z.number().int(),
       /** Plain text, shown escaped. */
       description: z.string().nullable(),
@@ -60,7 +60,7 @@ export const categoryListResponseSchema = z.object({
       parents: z.array(z.object({ slug: z.string(), position: z.number().int() })),
       icon: categoryIconSchema,
       featured: z.boolean(),
-      /** A top-level section (ADR-0040). With no sections yet, parentless Categories are the top level. */
+      /** A top-level section. With no sections yet, parentless Categories are the top level. */
       section: z.boolean(),
     }),
   ),
@@ -82,11 +82,11 @@ export const categoryPageResponseSchema = categoryLinkSchema.extend({
   /** Official https links. */
   links: z.array(z.object({ label: z.string(), url: z.string() })),
   products: z.array(productLinkSchema),
-  /** The feeds it owns, by publisher (ADR-0042); their Bulletins are in `GET /api/bulletins?category=`. */
+  /** The feeds it owns, by publisher; their Bulletins are in `GET /api/bulletins?category=`. */
   feeds: z.array(
     z.object({ url: z.string(), publisher: z.string(), publisherKind: z.enum(PUBLISHER_KINDS) }),
   ),
-  /** An advisory-filter Category's rule in words, e.g. "CWE-89" (ADR-0041); null for other kinds. */
+  /** An advisory-filter Category's rule in words, e.g. "CWE-89"; null for other kinds. */
   filterRule: z.string().nullable(),
   /** How many Advisories pass the filter, by the list's own query; null for other kinds. */
   advisoryCount: z.number().int().nullable(),
@@ -97,9 +97,9 @@ export type CategoryPageResponse = z.output<typeof categoryPageResponseSchema>;
 export const vendorLinkSchema = z.object({ slug: z.string(), name: z.string() });
 
 export const productPageResponseSchema = productLinkSchema.extend({
-  /** The Vendor that makes it, if the Catalog names one (ADR-0060). */
+  /** The Vendor that makes it, if the Catalog names one. */
   vendor: vendorLinkSchema.nullable(),
-  /** Our own plain text from the Catalog, shown escaped (ADR-0061). */
+  /** Our own plain text from the Catalog, shown escaped. */
   description: z.string().nullable(),
   /** Its official https website. */
   website: z.string().nullable(),
@@ -108,7 +108,7 @@ export const productPageResponseSchema = productLinkSchema.extend({
   /** RSS or Atom feeds whose posts become this Product's Bulletins. */
   feeds: z.array(z.string()),
   /**
-   * Release cycles with their support dates (ADR-0045), newest first.
+   * Release cycles with their support dates, newest first.
    * `supportUntil` and `eol`: a date, `yes` (ended), `no` (not ended) or null
    * (not tracked). Version strings are Source text.
    */
@@ -123,7 +123,7 @@ export const productPageResponseSchema = productLinkSchema.extend({
       lts: z.boolean(),
     }),
   ),
-  /** The newest releases a Source states, at most 10 (ADR-0045). */
+  /** The newest releases a Source states, at most 10. */
   releases: z.array(
     z.object({
       version: z.string(),
@@ -131,7 +131,7 @@ export const productPageResponseSchema = productLinkSchema.extend({
       url: z.string().nullable(),
     }),
   ),
-  /** Who said the lifecycle and releases, from our own attribution (ADR-0043); null without data. */
+  /** Who said the lifecycle and releases, from our own attribution; null without data. */
   lifecycleSource: z
     .object({ name: z.string(), homepage: z.string(), notice: z.string().nullable() })
     .nullable(),
@@ -153,14 +153,14 @@ export const productPageResponseSchema = productLinkSchema.extend({
     ),
   }),
   /**
-   * Coverage (ADR-0034): each Source that can report on this Product, from
+   * Coverage: each Source that can report on this Product, from
    * our own Source definitions, with its health. Empty or none working means
    * the Product is not covered.
    */
   coverage: z.array(
     z.object({
       sourceId: z.string(),
-      /** The Source's name from our own attribution (ADR-0014). */
+      /** The Source's name from our own attribution. */
       name: z.string(),
       /** The Product's Identifiers this Source matches on, or the feed's URL. */
       matchesOn: z.array(z.string()),
@@ -168,7 +168,7 @@ export const productPageResponseSchema = productLinkSchema.extend({
       status: z.enum(COVERAGE_STATUSES).nullable(),
       lastAttemptAt: isoDateTime.nullable(),
       lastSuccessAt: isoDateTime.nullable(),
-      /** Our own short summary of the last failure, never upstream text (ADR-0022). */
+      /** Our own short summary of the last failure, never upstream text. */
       lastError: z.string().nullable(),
     }),
   ),
@@ -185,9 +185,9 @@ export type ProductFixesQuery = z.output<typeof productFixesQuerySchema>;
 /**
  * A Product's Advisories (exact and name Matches), newest first, each with
  * what its Sources state for this Product: affected versions and the
- * versions they say fix it, per Source, and Patch links
- * (ADR-0045, ADR-0033). Computed when read; ranges are never evaluated
- * against a version (ADR-0011). Version strings are Source text.
+ * versions they say fix it, per Source, and Patch links.
+ *Computed when read; ranges are never evaluated
+ * against a version. Version strings are Source text.
  */
 export const productFixesResponseSchema = z.object({
   items: z.array(
@@ -196,7 +196,7 @@ export const productFixesResponseSchema = z.object({
       versions: z.array(
         z.object({
           sourceId: z.string(),
-          /** The Source's name from our own attribution (ADR-0014). */
+          /** The Source's name from our own attribution. */
           source: z.string(),
           affected: z.array(z.string()),
           fixed: z.array(z.string()),
@@ -229,14 +229,14 @@ export type VendorListQuery = z.output<typeof vendorListQuerySchema>;
 
 /**
  * Vendors by name, each with its Products' slugs, so Following a Vendor means
- * every Product it has now (ADR-0060). A slug not in the Catalog is left out.
+ * every Product it has now. A slug not in the Catalog is left out.
  */
 export const vendorListResponseSchema = z.object({
   items: z.array(vendorLinkSchema.extend({ productSlugs: z.array(z.string()) })),
 });
 export type VendorListResponse = z.output<typeof vendorListResponseSchema>;
 
-/** `GET /api/vendors/:slug`: text from the Catalog only, never Source data (ADR-0060). */
+/** `GET /api/vendors/:slug`: text from the Catalog only, never Source data. */
 export const vendorPageResponseSchema = vendorLinkSchema.extend({
   /** Plain text, shown escaped. */
   description: z.string().nullable(),
@@ -245,7 +245,7 @@ export const vendorPageResponseSchema = vendorLinkSchema.extend({
   securityUrl: z.string().nullable(),
   /** Its Products, by name. */
   products: z.array(productLinkSchema),
-  /** The Coverage of its Products together (ADR-0034, ADR-0060). */
+  /** The Coverage of its Products together. */
   coverage: z.object({
     /** Slugs of the Products that no working Source can report on. */
     uncoveredProducts: z.array(z.string()),
@@ -253,7 +253,7 @@ export const vendorPageResponseSchema = vendorLinkSchema.extend({
     sources: z.array(
       z.object({
         sourceId: z.string(),
-        /** The Source's name from our own attribution (ADR-0014). */
+        /** The Source's name from our own attribution. */
         name: z.string(),
         /** The URL of a feed Source, to tell two feeds of one host apart; else null. */
         feedUrl: z.string().nullable(),

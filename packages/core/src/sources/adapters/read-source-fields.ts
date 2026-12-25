@@ -27,7 +27,7 @@ export const CVE_ID_PATTERN = /^CVE-\d{4}-\d{4,}$/;
 /**
  * The CWE IDs among a Source's weakness values, each once, in canonical case
  * (`cwe-79` becomes `CWE-79`). Anything else, NVD's `NVD-CWE-Other` and
- * `NVD-CWE-noinfo` included, is dropped (ADR-0044).
+ * `NVD-CWE-noinfo` included, is dropped.
  */
 export function cweIdsIn(values: readonly (string | null | undefined)[]): string[] {
   const ids = values

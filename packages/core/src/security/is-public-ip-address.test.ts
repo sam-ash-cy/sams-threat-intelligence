@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { isPublicIpAddress } from "./is-public-ip-address.ts";
 
-describe("isPublicIpAddress (ADR-0022, SSRF)", () => {
+describe("isPublicIpAddress (SSRF)", () => {
   test.each([
     "8.8.8.8",
     "1.1.1.1",

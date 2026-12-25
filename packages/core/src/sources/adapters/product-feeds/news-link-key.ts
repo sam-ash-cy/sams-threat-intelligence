@@ -1,6 +1,6 @@
 /**
  * The key that makes one item published by several feeds one Bulletin on
- * screen (ADR-0042): its link without the fragment and without tracking
+ * screen: its link without the fragment and without tracking
  * parameters (`utm_*`, `fbclid`). "" for no link or one that is not a URL,
  * which is never matched with another.
  */

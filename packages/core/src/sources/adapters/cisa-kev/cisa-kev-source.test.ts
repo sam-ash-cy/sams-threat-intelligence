@@ -12,7 +12,7 @@ const LAST_MODIFIED = "Fri, 18 Dec 2026 19:46:52 GMT";
 const catalogResponse = (body: unknown = catalog) =>
   jsonResponse(body, { headers: { etag: ETAG, "last-modified": LAST_MODIFIED } });
 
-test("is a well-formed Source with no key and CISA's licence (ADR-0014)", () => {
+test("is a well-formed Source with no key and CISA's licence", () => {
   expect(() => checkSourceDefinition(cisaKevSource)).not.toThrow();
   expect(cisaKevSource.key).toBe("none");
   expect(cisaKevSource.attribution.licence).toBe("CC0 1.0");
@@ -43,7 +43,7 @@ test("yields one draft per CVE, then the catalog's CVE list, and keeps the versi
   expect(result.validators).toEqual({ etag: ETAG, lastModified: LAST_MODIFIED });
 });
 
-describe("a CVE that CISA removes stops counting as Exploited (ADR-0025)", () => {
+describe("a CVE that CISA removes stops counting as Exploited", () => {
   const listFrom = (drafts: { externalId: string; payload: unknown }[]) =>
     drafts.find((d) => d.externalId === CISA_KEV_CATALOG_LIST_ID)?.payload;
 
@@ -93,7 +93,7 @@ describe("a CVE that CISA removes stops counting as Exploited (ADR-0025)", () =>
   });
 });
 
-test("an unchanged catalog costs one 304 and changes nothing (ADR-0008)", async () => {
+test("an unchanged catalog costs one 304 and changes nothing", async () => {
   const result = await syncSourceWithFakes(cisaKevSource, {
     routes: { [CISA_KEV_URL]: new Response(null, { status: 304 }) },
     now: NOW,

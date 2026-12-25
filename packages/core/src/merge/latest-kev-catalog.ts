@@ -4,7 +4,7 @@ import type { CisaKevCatalogList } from "../sources/adapters/cisa-kev/cisa-kev-s
 
 /**
  * A CVE counts as Exploited only while it is in the latest CISA KEV catalog
- * download (ADR-0026). The KEV adapter stores, besides one record per CVE,
+ * download. The KEV adapter stores, besides one record per CVE,
  * one list record naming every CVE of the latest catalog it downloaded:
  * Source `cisa-kev`, external ID `kev-catalog-cve-list`, payload
  * `{ catalogVersion, dateReleased, cveIds }`. That record is never read as

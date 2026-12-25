@@ -1,8 +1,8 @@
-/** The kind of access a Source uses, in order of preference (ADR-0006); `dataset` downloads a whole reference dataset (ADR-0052). */
+/** The kind of access a Source uses, in order of preference; `dataset` downloads a whole reference dataset. */
 export const ROUTES = ["aggregator", "feed", "keyed", "scrape", "dataset"] as const;
 export type Route = (typeof ROUTES)[number];
 
-/** One item exactly as a Source returned it, before merging (ADR-0007, ADR-0013). */
+/** One item exactly as a Source returned it, before merging. */
 export interface SourceRecordDraft {
   readonly sourceId: string;
   /** The Source's own ID for the item, stable across Syncs. */
@@ -16,7 +16,7 @@ export interface SourceRecordDraft {
  * Something a Sync left out, stored so it can be found and reloaded later:
  * a whole or partial day not read (`gap`), or one record not stored
  * (`skipped-record`). Only an ID and a short reason the adapter chose, never
- * record text (ADR-0022).
+ * record text.
  */
 export const SOURCE_SKIP_KINDS = ["gap", "skipped-record"] as const;
 export type SourceSkipKind = (typeof SOURCE_SKIP_KINDS)[number];
@@ -33,7 +33,7 @@ export interface SourceSkip {
 export const COVERAGE_STATUSES = ["working", "failing", "needs-key"] as const;
 export type CoverageStatus = (typeof COVERAGE_STATUSES)[number];
 
-/** Whether a Source needs an API key (ADR-0010). */
+/** Whether a Source needs an API key. */
 export const KEY_REQUIREMENTS = ["none", "optional", "required"] as const;
 export type KeyRequirement = (typeof KEY_REQUIREMENTS)[number];
 

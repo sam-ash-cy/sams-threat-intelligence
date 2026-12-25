@@ -38,7 +38,7 @@ test("reads a Siemens advisory: the CVE as the only Alias, scores, CWE and the a
     url: "https://cert-portal.siemens.com/productcert/html/ssa-810379.html",
     type: "advisory",
   });
-  // Siemens names its products without CPEs or purls, so they give no Identifier (ADR-0046).
+  // Siemens names its products without CPEs or purls, so they give no Identifier.
   expect(draft.affected).toEqual([]);
 });
 

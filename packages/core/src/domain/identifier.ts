@@ -1,5 +1,5 @@
 /**
- * Identifiers: precise names for a Product in an outside system (ADR-0005, catalog/README.md).
+ * Identifiers: precise names for a Product in an outside system (catalog/README.md).
  */
 
 export const IDENTIFIER_KINDS = [
@@ -17,19 +17,19 @@ export type IdentifierKind = (typeof IDENTIFIER_KINDS)[number];
 
 /**
  * Whether a Product with this Identifier still needs its keywords to find
- * Advisories (ADR-0005): `endoflife-date` names it for lifecycle data only
- * (ADR-0045), so it does not switch keyword matching off.
+ * Advisories: `endoflife-date` names it for lifecycle data only,
+ *so it does not switch keyword matching off.
  */
 export function replacesKeywords(kind: string): boolean {
   return kind !== "keyword" && kind !== "endoflife-date";
 }
 
-/** The Match tier an Identifier kind produces (ADR-0005). */
+/** The Match tier an Identifier kind produces. */
 export type MatchTier = "exact" | "name" | "possible";
 
 export const MATCH_TIERS = ["exact", "name", "possible"] as const satisfies readonly MatchTier[];
 
-/** The Admin's verdict on a possible Match (ADR-0051). */
+/** The Admin's verdict on a possible Match. */
 export const MATCH_DECISIONS = ["confirmed", "rejected"] as const;
 export type MatchDecision = (typeof MATCH_DECISIONS)[number];
 
@@ -62,7 +62,7 @@ export function matchTierFor(kind: IdentifierKind): MatchTier {
 /**
  * Normalises a vendor or product name as written in CVE records, so that
  * "PHP Group" equals "php  group" and "Drupal core" equals "drupal-core".
- * Names must then be compared for equality, never containment (ADR-0005).
+ * Names must then be compared for equality, never containment.
  */
 export function normaliseName(name: string): string {
   return name
@@ -75,7 +75,7 @@ export function normaliseName(name: string): string {
 
 /**
  * The canonical lookup key of an Identifier. Two Identifiers with the same kind
- * and key name the same thing; the database enforces this (ADR-0020).
+ * and key name the same thing; the database enforces this.
  */
 export function identifierKey(identifier: Identifier): string {
   switch (identifier.kind) {

@@ -30,7 +30,7 @@ function firstSyncRoutes(overrides: Record<string, FakeRoute> = {}): Record<stri
   return { ...routes, ...overrides };
 }
 
-test("is a well-formed Source with NVD's required notice (ADR-0014)", () => {
+test("is a well-formed Source with NVD's required notice", () => {
   expect(() => checkSourceDefinition(nvdSource)).not.toThrow();
   expect(nvdSource.attribution.notice).toContain("not endorsed or certified by the NVD");
   expect(nvdSource.key).toBe("optional");

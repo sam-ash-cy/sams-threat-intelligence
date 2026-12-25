@@ -1,7 +1,7 @@
 /**
  * The site's name and the titles of its fixed pages, shared by the server's
- * `<head>` (ADR-0050) and the browser's in-app navigation, so a page opened
- * either way gets the same tab title (ADR-0068).
+ * `<head>` and the browser's in-app navigation, so a page opened
+ * either way gets the same tab title.
  */
 export const SITE_NAME = "Threat Intel";
 
@@ -24,7 +24,7 @@ export const FIXED_PAGE_TITLES = {
   "/status": "Data sources and status",
 } as const;
 
-/** The Admin area's pages (ADR-0051); never indexed, whatever the path (ADR-0050). */
+/** The Admin area's pages; never indexed, whatever the path. */
 export const ADMIN_PAGE_TITLES = {
   "/admin": "Admin: needs attention",
   "/admin/review": "Admin: review",

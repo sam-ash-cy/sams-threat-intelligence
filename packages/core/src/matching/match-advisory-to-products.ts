@@ -9,8 +9,8 @@ import { cpeComponents, cpePrefixCovers } from "./cpe-prefix-covers.ts";
 import { wordpressSlugsFromReferences } from "./wordpress-slugs-from-references.ts";
 
 /**
- * Matches an Advisory to the Catalog's Products by Identifier, in three tiers
- * (ADR-0005). Pure: the caller loads the Catalog's Identifiers once, builds an
+ * Matches an Advisory to the Catalog's Products by Identifier, in three tiers.
+ *Pure: the caller loads the Catalog's Identifiers once, builds an
  * index, and matches every Advisory against it.
  *
  * - **Exact:** a package (ecosystem and name), a CPE (version ignored, see
@@ -22,7 +22,7 @@ import { wordpressSlugsFromReferences } from "./wordpress-slugs-from-references.
  * - **Possible:** a keyword, only for a Product with no other Identifier. The
  *   keyword must appear in the title or description as whole words.
  *
- * Versions play no part (ADR-0011): a Product matches whatever versions an
+ * Versions play no part: a Product matches whatever versions an
  * Advisory names. Each Product is matched once, at its best tier.
  */
 

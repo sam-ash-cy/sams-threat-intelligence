@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CVE_ID_PATTERN } from "../read-source-fields.ts";
 
 /**
- * Reads a CSAF 2.0 document (ADR-0046) into one Source Record payload per
+ * Reads a CSAF 2.0 document into one Source Record payload per
  * CVE it describes. The document is untrusted: only the fields read here are
  * validated, unknown fields are ignored, and sizes are capped.
  *
@@ -172,7 +172,7 @@ export function readCsafDocument(json: unknown): CsafDocumentReading {
   const seen = new Set<string>();
   for (const vulnerability of vulnerabilities) {
     const ids = vulnerabilityIdSchema.safeParse(vulnerability);
-    // A vulnerability without a CVE has no Alias to merge by (ADR-0007).
+    // A vulnerability without a CVE has no Alias to merge by.
     if (!ids.success || seen.has(ids.data.cve)) continue;
     seen.add(ids.data.cve);
     const status = ids.data.product_status;

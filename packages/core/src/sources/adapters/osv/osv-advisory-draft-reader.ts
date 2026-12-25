@@ -6,7 +6,7 @@ import { parseSourceDate } from "../read-source-fields.ts";
 import { OSV_SOURCE_ID } from "./osv-source.ts";
 
 /**
- * Reads a stored OSV record into an Advisory draft (ADR-0026). Withdrawn
+ * Reads a stored OSV record into an Advisory draft. Withdrawn
  * records give null. OSV publishes CVSS vectors but no base scores, so no
  * scores are read; other Sources supply them.
  */
@@ -40,7 +40,7 @@ export const osvAdvisoryDraftReader: AdvisoryDraftReader = {
     const osv = osvSchema.parse(payload);
     if (osv.withdrawn !== undefined) return null;
     return {
-      // `aliases` only: `related` names different vulnerabilities (ADR-0007).
+      // `aliases` only: `related` names different vulnerabilities.
       aliases: [...new Set([osv.id, ...(osv.aliases ?? [])])],
       title: osv.summary ?? null,
       description: osv.details ?? null,

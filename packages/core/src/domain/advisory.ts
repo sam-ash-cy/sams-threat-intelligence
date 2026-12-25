@@ -1,6 +1,6 @@
 import type { MatchTier } from "./identifier.ts";
 
-/** Severity labels from the standard CVSS bands (ADR-0007). */
+/** Severity labels from the standard CVSS bands. */
 export const SEVERITIES = ["critical", "high", "medium", "low", "unscored"] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
@@ -34,14 +34,14 @@ export function parseAlias(raw: string): Alias {
   return { id, kind: "OTHER" };
 }
 
-/** The ID an Advisory is displayed under: its CVE when it has one (ADR-0007). */
+/** The ID an Advisory is displayed under: its CVE when it has one. */
 export function primaryAlias(aliases: readonly Alias[]): Alias | undefined {
   return (
     aliases.find((a) => a.kind === "CVE") ?? aliases.find((a) => a.kind === "GHSA") ?? aliases[0]
   );
 }
 
-/** One vulnerability, merged from every Source Record that describes it (ADR-0007). */
+/** One vulnerability, merged from every Source Record that describes it. */
 export interface Advisory {
   readonly aliases: readonly Alias[];
   readonly title: string;
@@ -52,19 +52,19 @@ export interface Advisory {
   readonly publishedAt: Date | null;
   readonly modifiedAt: Date | null;
   readonly firstSeenAt: Date;
-  /** When CISA KEV added it; set only from KEV (ADR-0007). */
+  /** When CISA KEV added it; set only from KEV. */
   readonly exploitedAt: Date | null;
-  /** Affected version ranges exactly as the Sources published them (ADR-0011). */
+  /** Affected version ranges exactly as the Sources published them. */
   readonly affected: unknown;
 }
 
-/** The link between an Advisory and a Product it affects (ADR-0005). */
+/** The link between an Advisory and a Product it affects. */
 export interface Match {
   readonly productSlug: string;
   readonly tier: MatchTier;
 }
 
-/** A post from a vendor or project feed. Never has a severity (ADR-0012). */
+/** A post from a vendor or project feed. Never has a severity. */
 export interface Bulletin {
   readonly productSlug: string;
   readonly sourceId: string;

@@ -6,17 +6,16 @@ import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error
 import { isRateLimitError, readResponseShape } from "../read-response-shape.ts";
 
 /**
- * NVD, the US National Vulnerability Database: CVE API 2.0 (ADR-0006,
- * ADR-0018). It adds CVSS scores and CPEs to CVEs, when NVD gets to them.
+ * NVD, the US National Vulnerability Database: CVE API 2.0. It adds CVSS scores and CPEs to CVEs, when NVD gets to them.
  *
  * Each Sync asks for every CVE whose last-modified date falls between the
  * cursor and now, in windows of at most 120 days (NVD's limit), each paged
- * with `startIndex`. The first Sync goes back 365 days (ADR-0008).
+ * with `startIndex`. The first Sync goes back 365 days.
  *
  *   GET https://services.nvd.nist.gov/rest/json/cves/2.0
  *       ?lastModStartDate=…&lastModEndDate=…&startIndex=…&resultsPerPage=2000
  *
- * Rate limits (ADR-0010, ADR-0025): without a key, one request every 6 s,
+ * Rate limits: without a key, one request every 6 s,
  * which NVD asks for and which keeps within its 5 per 30 s. `NVD_API_KEY`,
  * sent in the `apiKey` header by the fetch layer, raises it to 50 per 30 s.
  * NVD answers 403 when the limit is passed anyway (another client on the same
@@ -37,7 +36,7 @@ export const NVD_MAX_WINDOW_DAYS = 120;
  * response limit; 1,000 keeps well under it.
  */
 export const NVD_PAGE_SIZE = 1000;
-/** The non-endorsement notice NVD's terms ask for, also shown in the site footer (ADR-0014). */
+/** The non-endorsement notice NVD's terms ask for, also shown in the site footer. */
 export const NVD_NOTICE =
   "This product uses the NVD API but is not endorsed or certified by the NVD.";
 const FIRST_SYNC_DAYS = 365;
@@ -202,7 +201,7 @@ export const nvdSource: Source = {
     reviewedAt: "2026-12-20",
     review: "needs-review",
     caveats:
-      "The terms ask for the not-endorsed notice (ADR-0014). Whether the data may be redistributed or used commercially is not confirmed; the NVD name must not imply endorsement.",
+      "The terms ask for the not-endorsed notice. Whether the data may be redistributed or used commercially is not confirmed; the NVD name must not imply endorsement.",
   },
   async *sync({ cursor, request, now }) {
     const saved = cursorSchema.safeParse(cursor);

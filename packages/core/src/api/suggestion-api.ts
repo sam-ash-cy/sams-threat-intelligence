@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isoDateTime, slugSchema } from "./api-fields.ts";
 
 /**
- * Suggestions (ADR-0015, ADR-0016, ADR-0067): a Visitor asks for a new
+ * Suggestions: a Visitor asks for a new
  * Product, or an Identifier, feed or correction for a tracked one. Nothing
  * personal is asked for or kept, not even the IP address; each waits for the
  * Admin in the review queue.
@@ -13,7 +13,7 @@ export type SuggestionKind = (typeof SUGGESTION_KINDS)[number];
 
 export const SUGGESTION_DECISIONS = ["accepted", "rejected"] as const;
 
-/** Most characters of free text a Suggestion keeps (ADR-0022: size-limited). */
+/** Most characters of free text a Suggestion keeps (size-limited). */
 export const MAX_SUGGESTION_DETAILS = 2_000;
 
 /** Trimmed text of 1 to `max` characters, with no control or invisible format characters (bidi overrides, zero-width). */
@@ -28,7 +28,7 @@ const plainText = (max: number) =>
 /**
  * `POST /api/suggestions`. `productSlug` names the tracked Product an
  * Identifier, feed or correction is for. `website` is the spam trap: hidden
- * from people, so only a bot fills it (ADR-0015).
+ * from people, so only a bot fills it.
  */
 export const suggestionRequestSchema = z
   .strictObject({

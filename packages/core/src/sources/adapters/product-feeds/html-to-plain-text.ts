@@ -1,6 +1,6 @@
 /**
  * Reduces untrusted feed text, which may be HTML, escaped HTML or plain text,
- * to plain text before it is stored (ADR-0012, ADR-0022). The result is never
+ * to plain text before it is stored. The result is never
  * rendered as HTML: the website shows it escaped. This step only makes sure no
  * markup, script or style content is kept as if it were words.
  *

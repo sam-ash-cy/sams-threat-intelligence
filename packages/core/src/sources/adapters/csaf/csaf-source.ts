@@ -18,14 +18,14 @@ import { CISA_CSAF_SIGNING_KEY, SIEMENS_CSAF_SIGNING_KEY } from "./csaf-signing-
 import { readCsafDocument } from "./read-csaf-document.ts";
 
 /**
- * One generic CSAF 2.0 Source adapter, one Source per provider (ADR-0046).
+ * One generic CSAF 2.0 Source adapter, one Source per provider.
  * A provider is configured in code with its ROLIE feed (named in its
- * `provider-metadata.json`), its allowed hosts and its terms (ADR-0043).
+ * `provider-metadata.json`), its allowed hosts and its terms.
  *
  * Each Sync reads the feed, then fetches only the documents updated since
  * the cursor, oldest first, at most `MAX_CSAF_DOCUMENTS_PER_SYNC` new ones;
  * the next Sync carries on from there. The first Sync goes back
- * `CSAF_FIRST_SYNC_DAYS` (ADR-0025: a large backlog starts from a recent
+ * `CSAF_FIRST_SYNC_DAYS` (a large backlog starts from a recent
  * window). Each CVE of a document becomes one Source Record,
  * `<tracking ID>/<CVE>`, merged by Alias.
  *
@@ -245,7 +245,7 @@ export const cisaIcsCsafProvider: CsafProvider = {
   // raw.githubusercontent.com serves every public repository: only CISA's is trusted.
   documentUrlPrefix: "https://raw.githubusercontent.com/cisagov/CSAF/",
   // CISA republishes many ICS vendors' advisories, but its documents name products without
-  // CPEs (none of 39 read on 2026-12-24), so it Matches no Product and covers none (ADR-0062).
+  // CPEs (none of 39 read on 2026-12-24), so it Matches no Product and covers none.
   coverageCpeVendors: [],
   signingKeys: [CISA_CSAF_SIGNING_KEY],
   attribution: {

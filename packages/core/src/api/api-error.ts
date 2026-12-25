@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The one error shape every `/api` route answers with (ADR-0029). The
+ * The one error shape every `/api` route answers with. The
  * message is our own fixed text; it never repeats what the request sent.
  * `fields` names the query or path fields that failed validation.
  */

@@ -5,7 +5,7 @@ import type { ConditionalFetch } from "./conditional-fetch.ts";
 import type { SourceTerms } from "./source-terms.ts";
 
 /**
- * The one interface every Source adapter implements (ADR-0013).
+ * The one interface every Source adapter implements.
  *
  * A Source only fetches and translates. It never decides which Product a record
  * belongs to, never talks to the database, and never sees its API key: the
@@ -21,7 +21,7 @@ export type JsonValue =
   string | number | boolean | null | readonly JsonValue[] | { readonly [key: string]: JsonValue };
 
 /**
- * How to credit a Source and follow its terms (ADR-0014). Written in our own
+ * How to credit a Source and follow its terms. Written in our own
  * code, never taken from Source data.
  */
 export interface SourceAttribution {
@@ -61,7 +61,7 @@ export interface SourceSyncInput {
   /** What the Catalog wants. Bulk Sources ignore it. */
   readonly identifiers: readonly Identifier[];
   /**
-   * Identifier kinds some Catalog Category watches in full (ADR-0027): keep
+   * Identifier kinds some Catalog Category watches in full: keep
    * every item of that kind, not only the listed ones. Missing means none.
    */
   readonly watchAll?: readonly WatchAllKind[];
@@ -75,7 +75,7 @@ export interface SourceSyncInput {
    * Tells the operator about something the Sync left out, such as a day too
    * large to download. The runner logs it under the Source's ID; it is not
    * stored or shown publicly. Write it in the adapter's own words with values
-   * the adapter checked, never upstream text (ADR-0022).
+   * the adapter checked, never upstream text.
    */
   readonly note?: (message: string) => void;
   /**
@@ -97,19 +97,19 @@ export interface Source {
   readonly rateLimit: SourceRateLimit;
   /**
    * The limit when the runner has this Source's key, for an optional key that
-   * raises it (NVD, GitHub; ADR-0025). Without it, `rateLimit` applies always.
+   * raises it (NVD, GitHub). Without it, `rateLimit` applies always.
    */
   readonly rateLimitWithKey?: SourceRateLimit;
-  /** The only hosts this Source may fetch from, redirects included (ADR-0022). */
+  /** The only hosts this Source may fetch from, redirects included. */
   readonly allowedHosts: readonly string[];
   readonly attribution: SourceAttribution;
-  /** What its terms let us store, show and reuse (ADR-0043). */
+  /** What its terms let us store, show and reuse. */
   readonly terms: SourceTerms;
-  /** A feed Source's publisher kind, from the Catalog, for its Bulletins' labels (ADR-0042). */
+  /** A feed Source's publisher kind, from the Catalog, for its Bulletins' labels. */
   readonly publisherKind?: PublisherKind;
   /**
-   * The Identifier kinds this Source's records can match a Product by
-   * (ADR-0005), for each Product's Coverage (ADR-0034). Missing means none:
+   * The Identifier kinds this Source's records can match a Product by,
+   *for each Product's Coverage. Missing means none:
    * a feed covers only its own Product, and CISA KEV only marks Advisories
    * Exploited.
    */
@@ -118,13 +118,13 @@ export interface Source {
    * For a vendor's own Source (MSRC, a vendor's CSAF): it covers a Product
    * only through a CPE naming one of these CPE vendors, such as "microsoft".
    * Other Identifier kinds do not count. Missing means every Identifier of a
-   * `matchesOn` kind counts. Coverage only (ADR-0034); matching is unchanged.
+   * `matchesOn` kind counts. Coverage only; matching is unchanged.
    */
   readonly coverageCpeVendors?: readonly string[];
   /**
    * The largest response this Source accepts, in bytes. Defaults to the
    * runner's limit (20 MiB). A Source that needs more says so here, and a
-   * smaller one can ask for less (ADR-0022).
+   * smaller one can ask for less.
    */
   readonly maxResponseBytes?: number;
   /**
@@ -133,7 +133,7 @@ export interface Source {
    */
   readonly timeoutMs?: number;
   /**
-   * Set when the drafts are not Source Records (ADR-0044): EPSS scores
+   * Set when the drafts are not Source Records: EPSS scores
    * (`epssScoreSchema`), of which the runner keeps only the latest per CVE in
    * `epss_scores`, or CWE and CAPEC entries (`weaknessCatalogEntrySchema`),
    * kept in `cwe_entries` and `capec_entries`.
@@ -141,9 +141,9 @@ export interface Source {
   readonly stores?: "epss-scores" | "weakness-catalog";
   /**
    * Set when the Source's records are endoflife.date products: after a Sync the
-   * runner rebuilds their lifecycle rows (ADR-0045). `threat-profiles`: the
+   * runner rebuilds their lifecycle rows. `threat-profiles`: the
    * records are ATT&CK or MISP galaxy data, and the runner rebuilds the threat
-   * profiles and relations of both from them (ADR-0052).
+   * profiles and relations of both from them.
    */
   readonly builds?: "lifecycles" | "threat-profiles";
   /** How often the schedule runs this Source. Defaults to the server's setting. */

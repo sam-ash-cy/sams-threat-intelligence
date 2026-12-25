@@ -6,7 +6,7 @@ import { SourceFetchError } from "../../source-fetch-error.ts";
 import { JsonStreamError, readJsonObjectEntries } from "./read-json-object-entries.ts";
 
 /**
- * Wordfence Intelligence v3, the keyed Route (ADR-0006, ADR-0010): the best
+ * Wordfence Intelligence v3, the keyed Route: the best
  * data on WordPress plugins, themes and core. It needs a free key, read from
  * `WORDFENCE_API_KEY` and sent by the fetch layer as `Authorization: Bearer`.
  * Without a key the runner skips it and marks it "needs-key".
@@ -19,9 +19,9 @@ import { JsonStreamError, readJsonObjectEntries } from "./read-json-object-entri
  * stops past `WORDFENCE_MAX_RESPONSE_BYTES`, and asks with ETag /
  * Last-Modified so an unchanged feed costs one small 304.
  *
- * Bulk (ADR-0018, ADR-0037): it keeps every record in the feed, whichever
+ * Bulk: it keeps every record in the feed, whichever
  * Product it affects; matching links records to Products later from the
- * stored payloads (ADR-0005). A cursor from the filtered testing phase makes
+ * stored payloads. A cursor from the filtered testing phase makes
  * the first bulk Sync ask without ETag, so it reads the whole feed once.
  * A record that does not have the expected shape is skipped, so one odd
  * entry never blocks every WordPress Product.
@@ -41,8 +41,8 @@ const MAX_RECORD_CHARACTERS = 4 * 1024 * 1024;
 
 /**
  * The fields this Source reads. Everything else in the record is kept as
- * Wordfence sent it, because the stored Source Record is the raw item
- * (ADR-0007), including its `copyrights` notices (ADR-0014).
+ * Wordfence sent it, because the stored Source Record is the raw item,
+ *including its `copyrights` notices.
  */
 const wordfenceSoftwareSchema = z.looseObject({
   type: z.string(),
@@ -92,7 +92,7 @@ export const wordfenceSource: Source = {
     recordUrl: (id) =>
       `https://www.wordfence.com/threat-intel/vulnerabilities/id/${encodeURIComponent(id)}`,
     // Each record carries its own copyright notices (`copyrights`), kept in the
-    // stored payload. Re-read the terms before the public launch (ADR-0014).
+    // stored payload. Re-read the terms before the public launch.
     notice:
       "Vulnerability data from Wordfence Intelligence, copyright Defiant Inc., used under its licence.",
   },
@@ -106,7 +106,7 @@ export const wordfenceSource: Source = {
     reviewedAt: "2026-12-20",
     review: "needs-review",
     caveats:
-      "Terms not yet confirmed: they must be re-read for display and attribution requirements before launch (ADR-0014). The key stays private (ADR-0010).",
+      "Terms not yet confirmed: they must be re-read for display and attribution requirements before launch. The key stays private.",
   },
   sync: syncWordfence,
 };

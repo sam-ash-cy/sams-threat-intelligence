@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 /**
- * The Admin's Catalog editor (ADR-0051) under `/api/admin/catalog`, behind the
- * session and CSRF token (ADR-0022). An entry is edited as catalog-file YAML,
- * the import format (ADR-0036), so saving runs the same validation as
+ * The Admin's Catalog editor under `/api/admin/catalog`, behind the
+ * session and CSRF token. An entry is edited as catalog-file YAML,
+ * the import format, so saving runs the same validation as
  * `catalog:load`.
  */
 
@@ -36,7 +36,7 @@ export type AdminCatalogSaveResponse = z.output<typeof adminCatalogSaveResponseS
 
 /**
  * `POST /api/admin/catalog/preview`: how many Advisories each filter in the
- * YAML would show (ADR-0041), without saving.
+ * YAML would show, without saving.
  */
 export const adminCatalogPreviewResponseSchema = z.discriminatedUnion("result", [
   z.strictObject({

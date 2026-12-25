@@ -5,8 +5,8 @@ import { parseSourceDate } from "../read-source-fields.ts";
 import { WORDFENCE_SOURCE_ID } from "./wordfence-source.ts";
 
 /**
- * Reads a stored Wordfence Intelligence record into an Advisory draft
- * (ADR-0026). Informational records (not a vulnerability) give null.
+ * Reads a stored Wordfence Intelligence record into an Advisory draft.
+ *Informational records (not a vulnerability) give null.
  * Plugins and themes are named by slug; WordPress core by its CPE, which the
  * Catalog's WordPress Product lists.
  */
@@ -79,7 +79,7 @@ export const wordfenceAdvisoryDraftReader: AdvisoryDraftReader = {
               },
             ];
       }),
-      // Wordfence gives bare URLs, so every reference is Other (ADR-0033).
+      // Wordfence gives bare URLs, so every reference is Other.
       references: (record.references ?? []).map((url) => ({ url, type: "other" })),
     };
   },

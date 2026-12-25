@@ -55,7 +55,7 @@ const signed = async (doc: unknown) => ({
   [SIG_URL]: await signatureOf(JSON.stringify(doc)),
 });
 
-test("each provider is a well-formed Source with its terms (ADR-0043, ADR-0046)", () => {
+test("each provider is a well-formed Source with its terms", () => {
   for (const source of [siemensCsafSource, cisaIcsCsafSource]) {
     expect(() => checkSourceDefinition(source)).not.toThrow();
     expect(source.matchesOn).toEqual(["cpe", "package"]);

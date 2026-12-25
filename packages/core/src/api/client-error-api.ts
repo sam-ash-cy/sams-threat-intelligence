@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * `POST /api/client-errors` (ADR-0072): an error the website hit in a
+ * `POST /api/client-errors`: an error the website hit in a
  * Visitor's browser, logged on the server and sent on to error reporting.
  * Only what helps fix the bug: never cookies, page text or the query string.
  */

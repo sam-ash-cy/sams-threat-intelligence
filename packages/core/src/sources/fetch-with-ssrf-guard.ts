@@ -3,7 +3,7 @@ import { isPublicIpAddress } from "../security/is-public-ip-address.ts";
 import { describeUrlForErrors, SourceFetchError } from "./source-fetch-error.ts";
 
 /**
- * The one way the server fetches from a Source (ADR-0013, ADR-0022, ADR-0023).
+ * The one way the server fetches from a Source.
  *
  * Every hop, the first URL and each redirect, must pass all of:
  *   1. `checkPublicHttpsUrl`: https, a host name, no credentials or port;

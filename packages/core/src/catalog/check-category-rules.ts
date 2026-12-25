@@ -8,7 +8,7 @@ export interface CategoryTreeProblem {
 
 /**
  * Checks the Category tree is at most MAX_CATEGORY_DEPTH deep and has no
- * cycles (ADR-0039). `parentsOf` maps each Category's slug to its parents'
+ * cycles. `parentsOf` maps each Category's slug to its parents'
  * slugs; a slug with none is a top-level section. Run before anything is written.
  */
 export function findCategoryTreeProblems(
@@ -50,8 +50,8 @@ export function findCategoryTreeProblems(
 
 /**
  * A Category may be active only once it has something to show: a Product, a
- * filter, a feed (ADR-0042), or directory text with at least one link
- * (ADR-0039). The import also counts an active child, so a section or group
+ * filter, a feed, or directory text with at least one link.
+ *The import also counts an active child, so a section or group
  * of Categories can show.
  */
 export function categoryHasContent(

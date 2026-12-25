@@ -6,7 +6,7 @@ import { SourceFetchError } from "./source-fetch-error.ts";
 
 /**
  * Turns a failed Sync's error into the short text stored as the Source's last
- * error and shown on its health (ADR-0022). Only messages this project wrote
+ * error and shown on its health. Only messages this project wrote
  * are kept; anything else (a driver error, a parser's message quoting the
  * response) becomes its error name, so upstream text and internals never leak.
  * Any key value is redacted as a last line of defence.

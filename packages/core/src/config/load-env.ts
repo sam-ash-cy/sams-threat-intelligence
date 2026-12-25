@@ -3,9 +3,8 @@ import { Secret } from "./secret.ts";
 
 /**
  * Server configuration from environment variables. Every key is optional: the
- * app runs end to end with none set (ADR-0010). Secrets are wrapped in
- * `Secret`, and validation errors name the variable but never echo its value
- * (ADR-0022).
+ * app runs end to end with none set. Secrets are wrapped in
+ * `Secret`, and validation errors name the variable but never echo its value.
  */
 
 /** Treats an empty string (as in `KEY=` in .env.example) as unset. */
@@ -20,11 +19,11 @@ const secret = (schema: z.ZodString = z.string()) =>
 
 export const envSchema = z.object({
   NODE_ENV: optional(z.enum(["development", "test", "production"])).default("development"),
-  /** Lowest level the logger writes (ADR-0072). */
+  /** Lowest level the logger writes. */
   LOG_LEVEL: optional(z.enum(["debug", "info", "warn", "error"])).default("info"),
   /**
    * A Sentry-compatible DSN, such as `https://key@o1.ingest.sentry.io/123`.
-   * When set, error log entries and website errors are sent there (ADR-0072).
+   * When set, error log entries and website errors are sent there.
    */
   ERROR_REPORTING_DSN: secret(
     z
@@ -38,29 +37,29 @@ export const envSchema = z.object({
         "must be an http(s) DSN with a key and a project ID",
       ),
   ),
-  /** Address the web server listens on. Loopback by default so it is not reachable from the network (ADR-0022). */
+  /** Address the web server listens on. Loopback by default so it is not reachable from the network. */
   HOST: optional(z.string()).default("127.0.0.1"),
   /** Port the web server listens on. */
   PORT: optional(z.coerce.number().int().min(1).max(65535)).default(3000),
-  /** When set, the hosted Postgres server is used through Bun.sql; otherwise PGlite (ADR-0020). */
+  /** When set, the hosted Postgres server is used through Bun.sql; otherwise PGlite. */
   DATABASE_URL: secret(
     z.string().regex(/^postgres(ql)?:\/\//, "must be a postgres:// or postgresql:// URL"),
   ),
   /** PGlite data folder for local runs. */
   PGLITE_DATA_DIR: optional(z.string()).default("./data/pglite"),
-  /** Default minutes between scheduled Syncs of each Source; 0 turns the schedule off (ADR-0008). */
+  /** Default minutes between scheduled Syncs of each Source; 0 turns the schedule off. */
   SYNC_INTERVAL_MINUTES: optional(z.coerce.number().int().min(0).max(10_080)).default(60), // a week at most
   /**
    * The header the site's own proxy or CDN sets to the visitor's IP, such as
    * `CF-Connecting-IP`, for the API rate limit. Set it only when every request
-   * comes through that proxy; unset, the socket address is used (ADR-0029).
+   * comes through that proxy; unset, the socket address is used.
    */
   TRUSTED_PROXY_IP_HEADER: optional(
     z.string().regex(/^[A-Za-z0-9-]{1,100}$/, "must be a header name"),
   ),
   /**
    * The site's public address, such as `https://example.org`, that canonical
-   * URLs and sitemaps start with (ADR-0050). Unset, http://localhost and PORT.
+   * URLs and sitemaps start with. Unset, http://localhost and PORT.
    */
   SITE_URL: optional(
     z
@@ -68,16 +67,16 @@ export const envSchema = z.object({
       .transform((v) => v.replace(/\/+$/, "")),
   ),
   /**
-   * The launch switch (ADR-0050, ADR-0055): `on` lets search engines index the
+   * The launch switch: `on` lets search engines index the
    * site. Off by default, so every page is `noindex` and robots.txt disallows all.
    */
   SITE_INDEXING: optional(z.enum(["on", "off"]).transform((v) => v === "on")).default(false),
-  /** Most /api requests one IP may make per minute (ADR-0015, ADR-0029). */
+  /** Most /api requests one IP may make per minute. */
   API_REQUESTS_PER_MINUTE: optional(z.coerce.number().int().min(1).max(100_000)).default(300),
   NVD_API_KEY: secret(),
   GITHUB_TOKEN: secret(),
   WORDFENCE_API_KEY: secret(),
-  /** argon2id hash of the Admin password, made with Bun.password.hash (ADR-0015, ADR-0022). */
+  /** argon2id hash of the Admin password, made with Bun.password.hash. */
   ADMIN_PASSWORD_HASH: secret(
     z
       .string()
@@ -87,7 +86,7 @@ export const envSchema = z.object({
       ),
   ),
   /**
-   * Whether the Admin session cookie is sent only over https (ADR-0022).
+   * Whether the Admin session cookie is sent only over https.
    * Browsers treat http://localhost as secure, so keep it on unless the site
    * is served over plain http from another host.
    */

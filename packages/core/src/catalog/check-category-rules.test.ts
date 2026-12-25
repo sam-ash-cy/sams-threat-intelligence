@@ -3,7 +3,7 @@ import { categoryHasContent, findCategoryTreeProblems } from "./check-category-r
 
 const tree = (edges: Record<string, string[]>) => new Map(Object.entries(edges));
 
-describe("findCategoryTreeProblems (ADR-0039)", () => {
+describe("findCategoryTreeProblems", () => {
   test("accepts three levels and several parents", () => {
     expect(
       findCategoryTreeProblems(tree({ a: [], b: ["a"], c: ["a"], leaf: ["b", "c"], other: [] })),
@@ -26,7 +26,7 @@ describe("findCategoryTreeProblems (ADR-0039)", () => {
   });
 });
 
-describe("categoryHasContent (ADR-0039)", () => {
+describe("categoryHasContent", () => {
   const empty = { filter: null, description: null, links: [], feeds: [] };
   const link = { label: "NIST", url: "https://www.nist.gov/" };
 

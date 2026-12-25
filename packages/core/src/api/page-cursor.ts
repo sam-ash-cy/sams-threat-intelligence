@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The cursor of a list sorted newest first (ADR-0029): the last item's
+ * The cursor of a list sorted newest first: the last item's
  * published date and database ID, so the next page starts right after it.
  * Opaque to clients: send back `nextCursor` as `cursor`, unchanged.
  */

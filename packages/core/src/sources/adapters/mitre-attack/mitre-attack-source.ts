@@ -15,7 +15,7 @@ import { JsonStreamError } from "../wordfence/read-json-object-entries.ts";
 import { readJsonArrayItems } from "./read-json-array-items.ts";
 
 /**
- * MITRE ATT&CK for Enterprise (ADR-0052): groups, software, campaigns and
+ * MITRE ATT&CK for Enterprise: groups, software, campaigns and
  * techniques, and the relations ATT&CK states between them, from the STIX 2.1
  * bundle MITRE publishes on GitHub. A `dataset` Source: one conditional
  * download a week (an unchanged file costs a 304), read as a stream, so the
@@ -35,7 +35,7 @@ export const MITRE_ATTACK_SOURCE_ID = "mitre-attack";
 export const MITRE_ATTACK_HOST = "raw.githubusercontent.com";
 export const MITRE_ATTACK_URL = `https://${MITRE_ATTACK_HOST}/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json`;
 
-/** The bundle was 55 MiB in December 2026; room to grow, still bounded (ADR-0022). */
+/** The bundle was 55 MiB in December 2026; room to grow, still bounded. */
 const MAX_BUNDLE_BYTES = 256 * 1024 * 1024;
 /** The longest one STIX object may be: the collection object, which lists every other, was 5 MiB in 2026. */
 const MAX_OBJECT_CHARACTERS = 32 * 1024 * 1024;

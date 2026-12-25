@@ -5,7 +5,7 @@ import { type AdvisoryReference, mergeReferences, REFERENCE_TYPES } from "./advi
 
 /**
  * The Advisory draft: what one stored Source Record says about one
- * vulnerability, in a shape every Source shares (ADR-0007, ADR-0026).
+ * vulnerability, in a shape every Source shares.
  *
  * Each Source adapter registers an `AdvisoryDraftReader` that turns its raw,
  * stored payload into a draft. The merge reads only drafts, never raw
@@ -16,8 +16,8 @@ import { type AdvisoryReference, mergeReferences, REFERENCE_TYPES } from "./advi
 
 /**
  * Which kind of Source a draft came from. It ranks the draft when Sources
- * disagree (ADR-0007). Set in our own code when a reader is registered, never
- * taken from Source data, so no Source can promote itself (ADR-0022).
+ * disagree. Set in our own code when a reader is registered, never
+ * taken from Source data, so no Source can promote itself.
  *
  * - `cve-record`: the official CVE record, as filed by the vendor or researcher (CVE List).
  * - `nvd`: NVD's analysis of a CVE.
@@ -50,12 +50,12 @@ export interface CvssScore {
   /**
    * True when this score was filed in the CVE record itself (by the vendor or
    * researcher), even if another Source relayed it, such as NVD's "Secondary"
-   * metrics. Such scores rank first (ADR-0007).
+   * metrics. Such scores rank first.
    */
   readonly fromCveRecord?: boolean;
 }
 
-/** A weakness (CWE) a Source classifies the vulnerability under (ADR-0044). */
+/** A weakness (CWE) a Source classifies the vulnerability under. */
 export interface DraftWeakness {
   /** `CWE-` and digits; `NVD-CWE-Other` and `NVD-CWE-noinfo` are never read. */
   readonly cweId: string;
@@ -63,7 +63,7 @@ export interface DraftWeakness {
   readonly fromCisaAdp?: boolean;
 }
 
-/** CISA's SSVC decision points from Vulnrichment (ADR-0044). Each is null when CISA gave none we know. */
+/** CISA's SSVC decision points from Vulnrichment. Each is null when CISA gave none we know. */
 export const SSVC_EXPLOITATION_VALUES = ["none", "poc", "active"] as const;
 export type SsvcExploitation = (typeof SSVC_EXPLOITATION_VALUES)[number];
 export const SSVC_TECHNICAL_IMPACT_VALUES = ["partial", "total"] as const;
@@ -77,7 +77,7 @@ export interface SsvcDecision {
   readonly assessedAt: Date | null;
 }
 
-/** What a vendor tells users to do, as CSAF names its remediation categories (ADR-0046). */
+/** What a vendor tells users to do, as CSAF names its remediation categories. */
 export const REMEDIATION_KINDS = [
   "vendor-fix",
   "workaround",
@@ -87,7 +87,7 @@ export const REMEDIATION_KINDS = [
 ] as const;
 export type RemediationKind = (typeof REMEDIATION_KINDS)[number];
 
-/** One vendor remediation from a CSAF or MSRC record, read at page time, never merged (ADR-0046). */
+/** One vendor remediation from a CSAF or MSRC record, read at page time, never merged. */
 export interface DraftRemediation {
   readonly kind: RemediationKind;
   /** The vendor's own words, as plain text; null when it gave none. */
@@ -104,7 +104,7 @@ export const CWE_ID_PATTERN = /^CWE-\d{1,7}$/;
 export interface AffectedProduct {
   /** Any Identifier kind except `keyword`: package, CPE, WordPress slug, GitHub repository or CVE vendor/product names. */
   readonly identifier: Exclude<Identifier, { kind: "keyword" }>;
-  /** The affected version ranges exactly as published; stored, never evaluated (ADR-0011). */
+  /** The affected version ranges exactly as published; stored, never evaluated. */
   readonly versions: JsonValue | null;
 }
 
@@ -113,7 +113,7 @@ export interface AdvisoryDraft {
    * Every ID that names this same vulnerability, the record's own ID
    * included: OSV `id` and `aliases`, GitHub `ghsa_id` and `cve_id`, the CVE
    * ID, Wordfence's UUID and `cve`. Never OSV `related`, which names other
-   * vulnerabilities (ADR-0007). At least one.
+   * vulnerabilities. At least one.
    */
   readonly aliases: readonly string[];
   /** A short title or summary, if the Source has one. */
@@ -127,13 +127,13 @@ export interface AdvisoryDraft {
   readonly exploitedAt: Date | null;
   readonly affected: readonly AffectedProduct[];
   /**
-   * Reference links, each typed from the Source's own tags, else Other
-   * (ADR-0033). WordPress plugin and theme slugs are read from these (ADR-0005).
+   * Reference links, each typed from the Source's own tags, else Other.
+   *WordPress plugin and theme slugs are read from these.
    */
   readonly references: readonly AdvisoryReference[];
-  /** CWE IDs the Source gives (ADR-0044). Left out means none. */
+  /** CWE IDs the Source gives. Left out means none. */
   readonly weaknesses?: readonly DraftWeakness[];
-  /** CISA's SSVC decision, read only from `cve-record` readers (ADR-0044). */
+  /** CISA's SSVC decision, read only from `cve-record` readers. */
   readonly ssvc?: SsvcDecision | null;
   /** KEV's `knownRansomwareCampaignUse`: true for "Known", false for "Unknown". Read only from `kev` readers. */
   readonly knownRansomwareUse?: boolean | null;
@@ -145,7 +145,7 @@ export interface AdvisoryDraft {
 export interface StoredSourceRecord {
   readonly sourceId: string;
   readonly externalId: string;
-  /** The raw payload, untrusted: validate it before reading (ADR-0022). */
+  /** The raw payload, untrusted: validate it before reading. */
   readonly payload: unknown;
   readonly modifiedAt: Date | null;
 }
@@ -335,7 +335,7 @@ export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
       draft.affected.filter((a) => affectedIdentifierSchema.safeParse(a.identifier).success),
       (a) => JSON.stringify(a),
     ).slice(0, L.affected),
-    // A URL listed twice keeps its strongest type (ADR-0033).
+    // A URL listed twice keeps its strongest type.
     references: mergeReferences(
       draft.references
         .map((r) => ({ ...r, url: r.url.trim() }))
@@ -358,7 +358,7 @@ export function fitAdvisoryDraftToLimits(draft: AdvisoryDraft): AdvisoryDraft {
               r.details === null
                 ? null
                 : r.details.slice(0, L.remediationDetailsLength).toWellFormed(),
-            // Shown as a link, so only http(s) (ADR-0022).
+            // Shown as a link, so only http(s).
             url:
               r.url !== null && /^https?:\/\//i.test(r.url) && r.url.length <= L.referenceLength
                 ? r.url
@@ -380,7 +380,7 @@ export function withinIsoYears(date: Date | null): Date | null {
 }
 
 /**
- * Checks a reader's output before the merge trusts it (ADR-0022): the right
+ * Checks a reader's output before the merge trusts it: the right
  * shape, sane sizes, scores in range, real dates, storable text. The message
  * names the problem's field path only, never the record's content.
  */

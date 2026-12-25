@@ -11,7 +11,7 @@ export interface NamedVendorProduct {
 
 /**
  * The vendors an Advisory's affected list names: each CPE's vendor part and
- * each CVE vendor name (ADR-0060). Used only to find missing Products
+ * each CVE vendor name. Used only to find missing Products
  * (`catalog:gaps`), never to match.
  */
 export function vendorsNamedInAffected(

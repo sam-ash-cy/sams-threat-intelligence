@@ -2,19 +2,19 @@ import { z } from "zod";
 import { osvEcosystemName } from "../sources/adapters/osv/osv-source.ts";
 
 /**
- * The saved filter of an `advisory-filter` Category (ADR-0041): a closed
+ * The saved filter of an `advisory-filter` Category: a closed
  * schema, never SQL. Each key is one clause and every clause must hold; a
  * list clause passes when any of its values matches. The one compiler in
  * `packages/db` (`advisoryFilterCondition`) turns it into a bound query.
  *
  * `zeroDay` passes the Advisories the Admin labelled "exploited before a
- * fix", each with its proof (ADR-0047). A new field is a code change with a test.
+ * fix", each with its proof. A new field is a code change with a test.
  */
 
 export const ADVISORY_FILTER_SEVERITIES = ["critical", "high", "medium", "low"] as const;
 export const ATTACK_VECTORS = ["network", "adjacent", "local", "physical"] as const;
 
-/** At most this many clauses, and this many values over all of them (ADR-0041). */
+/** At most this many clauses, and this many values over all of them. */
 export const MAX_FILTER_CLAUSES = 8;
 export const MAX_FILTER_VALUES = 50;
 
@@ -69,7 +69,7 @@ function either(values: readonly (string | number)[]): string {
 }
 
 /**
- * The rule in words, for the Category page (ADR-0041): what it checks and no
+ * The rule in words, for the Category page: what it checks and no
  * more, e.g. "CWE-94, 77, 78 or 502, reachable over the network".
  */
 export function describeAdvisoryFilter(filter: AdvisoryFilter): string {

@@ -17,7 +17,7 @@ import {
 } from "./group-drafts-by-alias.ts";
 
 /**
- * Merges Advisory drafts into Advisories (ADR-0007, ADR-0026). Pure: the same
+ * Merges Advisory drafts into Advisories. Pure: the same
  * drafts, in any order, always give the same Advisories, so rebuilding from
  * stored Source Records is safe to repeat.
  *
@@ -37,15 +37,15 @@ import {
  *   date is when it was listed, not published). **Modified:** the latest.
  * - **First seen:** when the earliest of its Source Records was fetched.
  * - **References:** each URL once, typed Exploit, then Patch, then Advisory,
- *   then Other: the first of these any Source gives it (ADR-0033).
- * - **CVSS vector:** the chosen score's (ADR-0044).
+ *   then Other: the first of these any Source gives it.
+ * - **CVSS vector:** the chosen score's.
  * - **Weaknesses:** every CWE any Source gives, each once, with the Sources
- *   that gave it (ADR-0044).
+ *   that gave it.
  * - **SSVC:** CISA's, from the CVE record. **Ransomware use:** from CISA KEV,
  *   only while it counts as Exploited.
  */
 
-/** One CWE an Advisory is classified under, with who said so (ADR-0044). */
+/** One CWE an Advisory is classified under, with who said so. */
 export interface MergedWeakness {
   readonly cweId: string;
   /** The Sources whose records gave it, each once, sorted. */
@@ -61,38 +61,38 @@ export interface AffectedEntry {
 }
 
 export interface MergedAdvisory {
-  /** The ID shown: the CVE when there is one (ADR-0007). */
+  /** The ID shown: the CVE when there is one. */
   readonly displayId: string;
   readonly aliases: readonly Alias[];
   readonly title: string;
   readonly description: string;
   readonly cvssScore: number | null;
   readonly cvssVersion: CvssVersion | null;
-  /** The chosen score's vector, so attack-vector filters work (ADR-0044). */
+  /** The chosen score's vector, so attack-vector filters work. */
   readonly cvssVector: string | null;
   readonly severity: Severity;
   readonly publishedAt: Date | null;
   readonly modifiedAt: Date | null;
   readonly firstSeenAt: Date;
   readonly exploitedAt: Date | null;
-  /** KEV's ransomware flag: true "Known", false "Unknown", null when not Exploited (ADR-0044). */
+  /** KEV's ransomware flag: true "Known", false "Unknown", null when not Exploited. */
   readonly knownRansomwareUse: boolean | null;
   readonly weaknesses: readonly MergedWeakness[];
-  /** CISA's SSVC decision, never a reason to set `exploitedAt` (ADR-0044). */
+  /** CISA's SSVC decision, never a reason to set `exploitedAt`. */
   readonly ssvc: SsvcDecision | null;
-  /** Some http(s) reference is typed Exploit (ADR-0033, ADR-0047). */
+  /** Some http(s) reference is typed Exploit. */
   readonly hasExploitReference: boolean;
-  /** Every affected Product and version range, per Source, exactly as published (ADR-0011). */
+  /** Every affected Product and version range, per Source, exactly as published. */
   readonly affected: readonly AffectedEntry[];
   /** Every reference link from every Source, each once, with its merged type. */
   readonly references: readonly AdvisoryReference[];
   /**
    * The reference links of the CVE record itself: from the CVE List and from
-   * NVD, which republishes them. Only these name WordPress slugs for matching
-   * (ADR-0005), so a background link in another Source never makes a Match.
+   * NVD, which republishes them. Only these name WordPress slugs for matching,
+   *so a background link in another Source never makes a Match.
    */
   readonly cveRecordReferences: readonly string[];
-  /** The Source Records it was built from, for attribution (ADR-0014). */
+  /** The Source Records it was built from, for attribution. */
   readonly sourceRecordIds: readonly number[];
   /** The Sources it was built from, each once, sorted. */
   readonly sourceIds: readonly string[];
@@ -313,7 +313,7 @@ export function mergeDraftGroup(group: DraftGroup, options: MergeOptions = {}): 
     knownRansomwareUse: knownRansomwareUse(kev),
     weaknesses: collectWeaknesses(drafts),
     ssvc: chooseSsvc(drafts),
-    // Only a web link counts: the page never shows any other scheme (ADR-0022).
+    // Only a web link counts: the page never shows any other scheme.
     hasExploitReference: references.some(
       (r) => r.type === "exploit" && /^https?:\/\//i.test(r.url),
     ),

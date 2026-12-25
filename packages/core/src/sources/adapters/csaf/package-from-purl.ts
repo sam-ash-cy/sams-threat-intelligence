@@ -1,6 +1,6 @@
 /**
  * A package URL (purl) as a package Identifier, with OSV's ecosystem names,
- * which the Catalog uses (ADR-0005). Only the ecosystems below are read;
+ * which the Catalog uses. Only the ecosystems below are read;
  * anything else, distribution packages included, gives null.
  */
 

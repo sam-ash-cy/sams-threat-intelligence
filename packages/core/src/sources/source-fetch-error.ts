@@ -1,7 +1,7 @@
 /**
  * Why a Source request failed. The message names the host and path only, never
  * the query string, headers or body, so it is safe to store as a Source's last
- * error and to log (ADR-0022).
+ * error and to log.
  */
 export type SourceFetchFailure =
   | "blocked-url" // failed the static check: not https, IP literal, internal name...

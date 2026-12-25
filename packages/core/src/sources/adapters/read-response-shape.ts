@@ -4,7 +4,7 @@ import { describeUrlForErrors, SourceFetchError } from "../source-fetch-error.ts
 
 /**
  * Parses a Source's JSON response with a zod schema before an adapter uses it
- * (ADR-0022: validate at the boundary). A body of any other shape fails the
+ * (validate at the boundary). A body of any other shape fails the
  * Sync as "invalid-response". The message names the host, path and what was
  * expected, never the body or zod's issues, which would quote upstream text.
  */

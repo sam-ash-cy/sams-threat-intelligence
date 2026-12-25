@@ -10,8 +10,7 @@ import { isFromBlockedUpstream } from "./osv-upstreams.ts";
 import { readTextLines, TextLineError } from "./read-text-lines.ts";
 
 /**
- * OSV (osv.dev), synced in bulk from its public data export (ADR-0018,
- * ADR-0037), for every ecosystem the Catalog names in a package Identifier.
+ * OSV (osv.dev), synced in bulk from its public data export, for every ecosystem the Catalog names in a package Identifier.
  * Each ecosystem's folder in the export bucket holds:
  *
  *   - `modified_id.csv`: `<modified>,<id>` for every record, newest first.
@@ -27,11 +26,11 @@ import { readTextLines, TextLineError } from "./read-text-lines.ts";
  *      per Sync; a longer backlog carries on next Sync.
  *
  * Every record in the ecosystem is kept, whichever Product it affects; the
- * matcher links records to Products later by Identifier (ADR-0005, ADR-0013).
+ * matcher links records to Products later by Identifier.
  * The cursor is `{ ecosystems: { <name>: <modified time to read from> } }`,
  * at the CSV's nanosecond precision and never after the Sync's `now`.
  *
- * Bad data is skipped and recorded, never fatal (ADR-0024): a row or record
+ * Bad data is skipped and recorded, never fatal: a row or record
  * that is not usable is a `skipped-record`, a zip that is too large or
  * unreadable a `gap` keyed by the ecosystem. An ecosystem that fails to
  * download keeps its cursor and is tried again next Sync; the Sync fails only
@@ -251,7 +250,7 @@ function draftFromRecord(value: unknown, expectedId: string): SourceRecordDraft 
   const parsed = vulnerabilitySchema.safeParse(value);
   // Its ID must be the one asked for, so one record cannot overwrite another.
   if (!parsed.success || parsed.data.id !== expectedId) return "unreadable";
-  // Not stored while the site may be commercial (ADR-0043).
+  // Not stored while the site may be commercial.
   if (isFromBlockedUpstream(parsed.data.id)) return "non-commercial-upstream";
   const draft: SourceRecordDraft = {
     sourceId: OSV_SOURCE_ID,

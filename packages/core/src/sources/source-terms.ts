@@ -1,7 +1,7 @@
 import { truncateText } from "./adapters/product-feeds/html-to-plain-text.ts";
 
 /**
- * What each Source's terms let us store, show and reuse (ADR-0043). Written in
+ * What each Source's terms let us store, show and reuse. Written in
  * our own code, never taken from Source data. Unknown is not permission: a
  * Source whose terms are `unknown` or `needs-review` gets the conservative
  * handling (metadata and a link, no excerpt, no export).
@@ -25,7 +25,7 @@ export interface SourceTerms {
   readonly store: (typeof TERMS_STORE)[number];
   readonly display: (typeof TERMS_DISPLAY)[number];
   readonly redistribute: (typeof TERMS_REDISTRIBUTE)[number];
-  /** The site is treated as possibly commercial (ADR-0043). */
+  /** The site is treated as possibly commercial. */
   readonly commercial: (typeof TERMS_COMMERCIAL)[number];
   readonly logos: (typeof TERMS_LOGOS)[number];
   /** The day the terms were last read, `YYYY-MM-DD`. */
@@ -40,7 +40,7 @@ export function blocksCommercialUse(terms: Pick<SourceTerms, "commercial">): boo
   return terms.commercial === "non-commercial" || terms.commercial === "permission-required";
 }
 
-/** What a feed gets until the Catalog says more: metadata and a link only (ADR-0043). */
+/** What a feed gets until the Catalog says more: metadata and a link only. */
 export function defaultFeedTerms(host: string): SourceTerms {
   return {
     credit: `Headlines and links from ${host}.`,
@@ -56,12 +56,12 @@ export function defaultFeedTerms(host: string): SourceTerms {
   };
 }
 
-/** The longest excerpt of a news item shown, when its feed's terms allow one (ADR-0042). */
+/** The longest excerpt of a news item shown, when its feed's terms allow one. */
 export const MAX_NEWS_EXCERPT_LENGTH = 280;
 
 /**
  * The part of a feed item's summary a Visitor may see: none unless the terms
- * were read and allow more than a link (ADR-0042, ADR-0043).
+ * were read and allow more than a link.
  */
 export function shownNewsExcerpt(
   summary: string,
