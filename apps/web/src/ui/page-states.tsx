@@ -1,8 +1,6 @@
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { isNotFound, isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { Button } from "./button.tsx";
-import { SiteSearchForm } from "./site-search-form.tsx";
 
 /** The states every page shares: a query result always renders one of them. */
 
@@ -180,21 +178,3 @@ export function QueryState<T>({
   );
 }
 
-/** An unknown address, slug or ID: a way on, by search or Categories. */
-export function NotFoundState({ what }: { what: string }) {
-  return (
-    <div className="mx-auto max-w-md space-y-3 py-12 text-center">
-      <h1 className="font-semibold text-title">Not found</h1>
-      <p className="text-text-secondary">There is no such {what}.</p>
-      <SiteSearchForm />
-      <p className="flex justify-center gap-4">
-        <Link to="/categories" className="inline-flex min-h-target items-center text-accent">
-          Browse Categories
-        </Link>
-        <Link to="/" className="inline-flex min-h-target items-center text-accent">
-          Back to Latest
-        </Link>
-      </p>
-    </div>
-  );
-}

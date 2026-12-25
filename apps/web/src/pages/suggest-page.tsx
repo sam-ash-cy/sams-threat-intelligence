@@ -7,23 +7,27 @@ import {
 } from "@sti/core";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { buttonClass } from "../ui/button.tsx";
 import { type FormEvent, useState } from "react";
 import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { sendSuggestion } from "../api/suggestion-requests.ts";
 import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { controlBox } from "../ui/control-style.ts";
-import { PageHeader } from "../ui/page-header.tsx";
+import { SegmentedControl } from "../ui/filter-panel.tsx";
+import { HeroArt } from "../ui/icons.tsx";
+import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { Select } from "../ui/select.tsx";
+import { SiteSearchForm } from "../ui/site-search-form.tsx";
 import { TextInput } from "../ui/text-input.tsx";
 
-const KIND_LABELS: Record<SuggestionKind, string> = {
-  product: "A new Product to track",
-  identifier: "An Identifier for a tracked Product",
-  feed: "A feed for a tracked Product",
-  correction: "A correction to a tracked Product",
+const FIX_LABELS: Record<Exclude<SuggestionKind, "product">, string> = {
+  correction: "Something is wrong",
+  identifier: "A missing Identifier, such as a CPE or package",
+  feed: "A missing feed",
 };
+const FIX_KINDS = SUGGESTION_KINDS.filter((k) => k !== "product");
 
 const EMPTY = { kind: "product" as SuggestionKind, productName: "", productSlug: "", details: "" };
 
@@ -72,27 +76,49 @@ export function SuggestPage() {
     : null;
 
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <PageHeader title="Suggest a product">
-        <p className="text-text-secondary">
-          Tell us what to track, or what to fix. The Admin reviews every Suggestion before anything
-          changes. We ask for nothing about you.
-        </p>
-      </PageHeader>
-      <Card as="form" onSubmit={submit} className="space-y-3" aria-label="Suggest a product">
-        <label className="block space-y-1">
-          <span className="block font-medium">What are you suggesting?</span>
-          <Select
-            value={form.kind}
-            onChange={(e) => setForm({ ...form, kind: e.target.value as SuggestionKind })}
-          >
-            {SUGGESTION_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {KIND_LABELS[k]}
-              </option>
-            ))}
-          </Select>
-        </label>
+    <>
+      <PageHero
+        crumbs={[{ label: "Home", link: { to: "/" } }, { label: "Suggest a product" }]}
+        eyebrow="Suggest a product"
+        title="Missing something, or wrong?"
+        art={<HeroArt glyph="bubble" />}
+        description={
+          <p>
+            Tell us what to track, or what to fix. The Admin checks every Suggestion before
+            anything changes. No account is needed, and we ask for nothing about you.
+          </p>
+        }
+      />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <Card as="form" onSubmit={submit} className="space-y-4" aria-label="Suggest a product">
+          <fieldset className="space-y-2">
+            <legend className="mb-1 font-medium">What are you suggesting?</legend>
+            <SegmentedControl
+              value={forTracked ? "fix" : "add"}
+              options={[
+                { value: "add", label: "Add a new product" },
+                { value: "fix", label: "Fix an existing one" },
+              ]}
+              onChange={(mode) =>
+                setForm({ ...form, kind: mode === "add" ? "product" : "correction" })
+              }
+            />
+          </fieldset>
+          {forTracked && (
+            <label className="block space-y-1">
+              <span className="block font-medium">What needs fixing?</span>
+              <Select
+                value={form.kind}
+                onChange={(e) => setForm({ ...form, kind: e.target.value as SuggestionKind })}
+              >
+                {FIX_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {FIX_LABELS[k]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          )}
         <label className="block space-y-1">
           <span className="block font-medium">Product name</span>
           <TextInput
@@ -164,10 +190,35 @@ export function SuggestPage() {
             .
           </p>
         )}
-        <Button type="submit" loading={send.isPending}>
-          Send Suggestion
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" variant="green" loading={send.isPending}>
+            Send suggestion
+          </Button>
+          <Link to="/" className={buttonClass("quiet")}>
+            Cancel
+          </Link>
+        </div>
       </Card>
-    </div>
+        <aside className="space-y-4">
+          <Card as="section" aria-labelledby="suggest-check" className="space-y-3">
+            <h2 id="suggest-check" className="font-semibold text-heading">
+              Check first
+            </h2>
+            <p className="text-text-secondary">It may already be tracked under another name.</p>
+            <SiteSearchForm />
+          </Card>
+          <Card as="section" aria-labelledby="suggest-next" className="space-y-3">
+            <h2 id="suggest-next" className="font-semibold text-heading">
+              What happens next
+            </h2>
+            <ol className="list-decimal space-y-1 pl-5 text-text-secondary">
+              <li>Your Suggestion goes to the Admin's review queue.</li>
+              <li>The Admin checks it against the data sources.</li>
+              <li>If it is right, the product or fix appears on the site.</li>
+            </ol>
+          </Card>
+        </aside>
+      </div>
+    </>
   );
 }

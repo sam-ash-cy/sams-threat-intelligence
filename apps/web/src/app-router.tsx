@@ -93,6 +93,7 @@ const routes = [
     validateSearch: advisoryFiltersSchema.pick({ published: true }).extend({
       q: z.string().max(200).optional().catch(undefined),
       publisher: z.enum(PUBLISHER_KINDS).optional().catch(undefined),
+      scope: z.literal("following").optional().catch(undefined),
     }),
     component: lazyRouteComponent(() => import("./pages/news-page.tsx"), "NewsPage"),
   }),
@@ -184,7 +185,10 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/status",
-    validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+    validateSearch: z.object({
+      q: z.string().max(200).optional().catch(undefined),
+      show: z.literal("problems").optional().catch(undefined),
+    }),
     component: lazyRouteComponent(() => import("./pages/status-page.tsx"), "StatusPage"),
   }),
   createRoute({
