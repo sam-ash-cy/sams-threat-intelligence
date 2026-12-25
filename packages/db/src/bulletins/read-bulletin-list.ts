@@ -1,10 +1,22 @@
 import type { BulletinListQuery, BulletinSummary, PageCursor, PublisherKind } from "@sti/core";
-import { and, eq, gte, inArray, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, exists, gte, inArray, or, type SQL, sql } from "drizzle-orm";
 import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
-import { productIdsChosen, productIdsInCategory } from "../advisories/read-advisory-list.ts";
+import {
+  categoryIdsUnder,
+  productIdsChosen,
+  productIdsInCategory,
+} from "../advisories/read-advisory-list.ts";
 import { afterPageCursor } from "../after-page-cursor.ts";
 import type { Database } from "../open-db.ts";
-import { advisories, aliases, bulletins, categories, categoryFeeds, products } from "../schema.ts";
+import {
+  advisories,
+  aliases,
+  bulletins,
+  categories,
+  categoryFeeds,
+  products,
+  sources,
+} from "../schema.ts";
 
 /** `bulletins` or an alias of it: the columns a filter reads. */
 type BulletinsTable = Record<
@@ -13,7 +25,8 @@ type BulletinsTable = Record<
 >;
 
 /**
- * The Bulletins of a Category: its Products' and its own feeds'.
+ * The Bulletins of a Category: its Products' and its feeds', and those of every
+ * Category under it.
  * A Category feed's Bulletin is stored once, however many Categories use the feed.
  */
 export function bulletinsInCategory(
@@ -22,14 +35,11 @@ export function bulletinsInCategory(
   table: BulletinsTable = bulletins,
 ): SQL | undefined {
   return or(
-    inArray(table.productId, productIdsInCategory(db, slug)),
+    inArray(table.productId, productIdsInCategory(slug)),
     inArray(
       table.sourceId,
-      db
-        .select({ id: categoryFeeds.sourceId })
-        .from(categoryFeeds)
-        .innerJoin(categories, eq(categories.id, categoryFeeds.categoryId))
-        .where(eq(categories.slug, slug)),
+      sql`(SELECT ${categoryFeeds.sourceId} FROM ${categoryFeeds}
+      WHERE ${categoryFeeds.categoryId} IN ${categoryIdsUnder(slug)})`,
     ),
   );
 }
@@ -183,4 +193,15 @@ export async function readBulletinList(
         ? { publishedAt: last.publishedAt, id: last.id }
         : null,
   };
+}
+
+/** The IDs of the Sources holding at least one Bulletin: one index probe per Source. */
+export async function readSourceIdsWithBulletins(db: Database): Promise<string[]> {
+  const rows = await db
+    .select({ id: sources.id })
+    .from(sources)
+    .where(
+      exists(db.select({ one: sql`1` }).from(bulletins).where(eq(bulletins.sourceId, sources.id))),
+    );
+  return rows.map((r) => r.id);
 }

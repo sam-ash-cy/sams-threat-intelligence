@@ -55,10 +55,10 @@ export function FilteredAdvisoryList({
     (f) => (showCategory || f.key !== "category") && (showExploited || f.key !== "exploited"),
   );
 
-  // A removed pill or Reset button unmounts, so focus moves to the results first.
+  // A removed pill or Reset button unmounts, so focus moves to the results first, in place.
   const results = useRef<HTMLElement>(null);
   const change = (next: AdvisoryFilters) => {
-    results.current?.focus();
+    results.current?.focus({ preventScroll: true });
     onChange(next);
   };
 

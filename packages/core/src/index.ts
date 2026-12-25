@@ -82,6 +82,7 @@ export * from "./sources/adapters/product-feeds/html-to-plain-text.ts";
 export * from "./sources/adapters/product-feeds/news-link-key.ts";
 export * from "./sources/adapters/product-feeds/parse-feed-xml.ts";
 export * from "./sources/adapters/product-feeds/product-feed-source.ts";
+export * from "./sources/adapters/product-feeds/title-with-post-id.ts";
 export * from "./sources/adapters/read-response-shape.ts";
 export * from "./sources/adapters/read-source-fields.ts";
 export * from "./sources/adapters/wordfence/wordfence-advisory-draft-reader.ts";

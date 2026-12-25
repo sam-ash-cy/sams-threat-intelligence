@@ -343,6 +343,7 @@ packages/
           html-to-plain-text.ts         reduces feed HTML to plain text (no tags, scripts or styles)
           find-aliases-in-text.ts       the CVE, GHSA and PKSA IDs written in a post
           news-link-key.ts              a post's link without tracking or fragment, so one item from two feeds shows once
+          title-with-post-id.ts         puts an advisory ID from the link in front of a generic title, so look-alike posts read apart
           feed-bulletin-payload.ts      the shape of a feed item's Source Record
         wordfence/                    Wordfence Intelligence v3, needs WORDFENCE_API_KEY (ADR-0010, ADR-0027, ADR-0037)
           wordfence-source.ts           streams the production feed and keeps every record in it

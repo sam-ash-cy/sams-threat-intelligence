@@ -8,12 +8,11 @@ import {
 } from "../api/api-queries.ts";
 import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
+import { SEGMENT } from "../ui/filter-panel.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { PartialNotice } from "../ui/page-states.tsx";
 
-const switchClass =
-  "flex min-h-8 flex-1 items-center justify-center rounded-[7px] px-3 font-semibold text-dense text-text-secondary hover:text-text";
-const switchActive = { className: "bg-surface text-text shadow-raised" };
+const switchClass = `${SEGMENT} flex items-center justify-center px-3`;
 
 /**
  * The Latest view: the filtered Advisory list with
@@ -82,7 +81,6 @@ export function AdvisoryFeedView({
               search={filters}
               activeOptions={{ includeSearch: false }}
               className={switchClass}
-              activeProps={switchActive}
             >
               Everything
             </Link>
@@ -91,7 +89,6 @@ export function AdvisoryFeedView({
               search={filters}
               activeOptions={{ includeSearch: false }}
               className={switchClass}
-              activeProps={switchActive}
             >
               Following
             </Link>
