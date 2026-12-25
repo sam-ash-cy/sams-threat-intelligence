@@ -106,3 +106,5 @@ The plan and its order are in [`docs/roadmap.md`](../roadmap.md).
 
 - [0074](0074-redesign-navy-hero-one-accent-severity-squares.md) Navy header and page hero over a light body, one accent, severity squares, a left filter panel and tables (supersedes part of 0016 and 0068)
 - [0075](0075-admin-tabs-resolve-and-dismiss.md) Nine Admin tabs, and resolve or dismiss for merge conflicts and skips (changes part of 0069)
+- [0076](0076-host-on-hetzner-behind-cloudflare.md) Host on one Hetzner server behind Cloudflare: Registrar, DNS, Tunnel, Access on the Admin, R2 backups (decides 0055's hosting)
+- [0077](0077-privacy-notice-terms-and-uk-gdpr.md) Privacy notice, terms of use and UK GDPR before launch: no cookie banner, contact alias, ICO fee, processor agreements (adds to 0055)
