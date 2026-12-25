@@ -143,9 +143,24 @@ function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemP
       )}
       {shown.length === 0 ? (
         <EmptyState>
-          {data.items.length === 0
-            ? `No ${ecosystem} package is named yet.`
-            : `No package is called “${find.trim()}”.`}
+          {data.items.length === 0 ? (
+            `No ${ecosystem} package is named yet.`
+          ) : data.total > data.items.length ? (
+            // Only the newest packages are here, so a miss does not mean it has none.
+            <>
+              “{find.trim()}” is not among the packages shown.{" "}
+              <Link
+                to="/ecosystems/$name"
+                params={{ name: ecosystem }}
+                search={{ tab: "advisories", package: find.trim() }}
+                className="text-accent hover:underline"
+              >
+                Show advisories naming “{find.trim()}”
+              </Link>
+            </>
+          ) : (
+            `No package is called “${find.trim()}”.`
+          )}
         </EmptyState>
       ) : (
         <Card className="p-0! px-4!">

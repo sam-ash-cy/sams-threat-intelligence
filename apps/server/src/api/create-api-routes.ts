@@ -277,9 +277,15 @@ export function createApiRoutes(
     return page === null ? notFound(c) : c.json(categoryPageResponseSchema.encode(page));
   });
 
+  // The full lists count every matched Advisory; a minute old is fresh enough to share.
+  const shareProducts = shareRecentResults<Awaited<ReturnType<typeof readProductList>>>(60_000, 1);
   api.get("/products", async (c) => {
     const { slug } = readQuery(c, productListQuerySchema);
-    return c.json(productListResponseSchema.encode(await readProductList(db, slug)));
+    const list =
+      slug === undefined
+        ? await shareProducts("all", () => readProductList(db, slug))
+        : await readProductList(db, slug);
+    return c.json(productListResponseSchema.encode(list));
   });
 
   api.get("/products/:slug", async (c) => {
@@ -318,9 +324,14 @@ export function createApiRoutes(
     );
   });
 
+  const shareVendors = shareRecentResults<Awaited<ReturnType<typeof readVendorList>>>(60_000, 1);
   api.get("/vendors", async (c) => {
     const { slug } = readQuery(c, vendorListQuerySchema);
-    return c.json(vendorListResponseSchema.encode(await readVendorList(db, slug)));
+    const list =
+      slug === undefined
+        ? await shareVendors("all", () => readVendorList(db, slug))
+        : await readVendorList(db, slug);
+    return c.json(vendorListResponseSchema.encode(list));
   });
 
   api.get("/vendors/:slug", async (c) => {

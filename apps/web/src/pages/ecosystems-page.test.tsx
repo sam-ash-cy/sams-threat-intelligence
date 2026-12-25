@@ -86,6 +86,17 @@ test("an ecosystem page lists its packages, each opening its advisories", async 
   expect(app.getByRole("link", { name: "@scope/pad" })).toBeTruthy();
 });
 
+test("a package missing from a capped list links to its advisories, not a dead end", async () => {
+  const app = renderAppAt("/ecosystems/npm", {
+    "/api/ecosystems": ecosystems,
+    "/api/ecosystems/npm/packages": { ...packages, total: 900 },
+  });
+  typeInto(await app.findByRole("searchbox", { name: "Filter npm packages by name" }), "express");
+  const link = await app.findByRole("link", { name: "Show advisories naming “express”" });
+  expect(link.getAttribute("href")).toBe("/ecosystems/npm?tab=advisories&package=express");
+  expect(app.queryByText(/No package is called/)).toBeNull();
+});
+
 test("the advisories tab asks for one package's advisories, keeping filters in the URL", async () => {
   const app = renderAppAt("/ecosystems/PyPI?tab=advisories&package=django&severity=critical", {
     "/api/ecosystems": ecosystems,
