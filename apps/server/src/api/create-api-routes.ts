@@ -74,6 +74,7 @@ import {
   readVendorList,
   readVendorPage,
   readWeeklyStats,
+  type SeverityCount,
   searchEverything,
 } from "@sti/db";
 import { readSourcesToRun, registeredAdvisoryDraftReaders, registeredSources } from "@sti/sync";
@@ -120,11 +121,15 @@ export function createApiRoutes(
 
   api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
+  // The severity counts read every matching row: one read a minute per set of filters serves
+  // every page of that list (the next pages ask with the same filters) and every client.
+  const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000);
   api.get("/advisories", async (c) => {
-    const { items, total, bySeverity, next } = await readAdvisoryList(
-      db,
-      readQuery(c, advisoryListQuerySchema),
-    );
+    const query = readQuery(c, advisoryListQuerySchema);
+    const { cursor: _cursor, limit: _limit, severity: _severity, ...filters } = query;
+    const { items, total, bySeverity, next } = await readAdvisoryList(db, query, {
+      shareCounts: (count) => shareSeverityCounts(JSON.stringify(filters), count),
+    });
     return c.json(
       advisoryListResponseSchema.encode({
         items,

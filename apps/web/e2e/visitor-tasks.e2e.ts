@@ -184,6 +184,8 @@ test("every page has its own tab title", async ({ page }) => {
     "/fix-first",
     "/ecosystems",
     "/status",
+    "/privacy",
+    "/terms",
   ]) {
     await page.goto(path);
     await settled(page);
@@ -191,7 +193,7 @@ test("every page has its own tab title", async ({ page }) => {
     await expect(page).toHaveTitle(/ \| Threat Intel$/);
     titles.add(await page.title());
   }
-  expect(titles.size).toBe(12);
+  expect(titles.size).toBe(14);
 });
 
 test.describe("375 px phone", () => {
@@ -217,6 +219,8 @@ test.describe("375 px phone", () => {
       "/ecosystems",
       "/status",
       "/about",
+      "/privacy",
+      "/terms",
     ]) {
       await page.goto(path);
       await settled(page);

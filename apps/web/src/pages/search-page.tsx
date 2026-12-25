@@ -4,7 +4,7 @@ import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useSearch } from "../api/api-queries.ts";
 import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
-import { BulletinRow } from "../ui/bulletin-row.tsx";
+import { BulletinRow, BulletinTableHead } from "../ui/bulletin-row.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
 import { HeroArt } from "../ui/icons.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
@@ -275,13 +275,19 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
       )}
       {data.bulletins.length > 0 && (
         <PageSection id="news" title={titled("News", counts.bulletins)}>
-          <ul aria-label="News found" className="@container">
-            {data.bulletins.map((b) => (
-              <li key={`${b.source.id} ${b.url} ${b.title}`}>
-                <BulletinRow bulletin={b} />
-              </li>
-            ))}
-          </ul>
+          <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
+            <BulletinTableHead />
+            <ul aria-label="News found">
+              {data.bulletins.map((b) => (
+                <li
+                  key={`${b.source.id} ${b.url} ${b.title}`}
+                  className="border-divider border-b last:border-b-0"
+                >
+                  <BulletinRow bulletin={b} />
+                </li>
+              ))}
+            </ul>
+          </div>
           <AllLink count={counts.bulletins} shown={data.bulletins.length}>
             <Link to="/news" search={{ q: words }} className={linkClass}>
               All {counts.bulletins.toLocaleString("en")} news items matching “{words}”

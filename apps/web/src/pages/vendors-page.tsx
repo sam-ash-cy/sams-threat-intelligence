@@ -17,7 +17,7 @@ import { SeverityCounts, totalOf } from "../ui/severity-counts.tsx";
 const route = getRouteApi("/vendors");
 
 /** Tiles shown at first, and added by each "Show more". */
-const PAGE_TILES = 60;
+const PAGE_TILES = 24;
 const GRID = "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3";
 
 type Vendor = VendorListResponse["items"][number];

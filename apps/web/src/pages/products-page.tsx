@@ -18,7 +18,7 @@ import { SeverityCounts, totalOf } from "../ui/severity-counts.tsx";
 const route = getRouteApi("/products");
 
 /** Rows shown at first, and added by each "Show more". */
-const PAGE_ROWS = 50;
+const PAGE_ROWS = 25;
 
 type Product = ProductListResponse["items"][number];
 

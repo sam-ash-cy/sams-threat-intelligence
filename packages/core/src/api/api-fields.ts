@@ -41,10 +41,10 @@ export const commaList = <T extends z.ZodType<unknown, string>>(item: T, max: nu
 /** `true` or `false` in a query string. */
 export const queryBoolean = z.stringbool();
 
-/** How many items one page holds: 50 unless asked, never more than 100. */
+/** How many items one page holds: 25 unless asked, so a page loads quickly. */
 /** The most rows one page of a list may ask for. */
 export const PAGE_LIMIT_MAX = 100;
-export const pageLimitSchema = z.coerce.number().int().min(1).max(PAGE_LIMIT_MAX).default(50);
+export const pageLimitSchema = z.coerce.number().int().min(1).max(PAGE_LIMIT_MAX).default(25);
 
 /** A short, trimmed text to search for. */
 export const searchTextSchema = z.string().trim().min(1).max(200);

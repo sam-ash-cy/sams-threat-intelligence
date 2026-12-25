@@ -26,7 +26,7 @@ import { NotFoundPage } from "./not-found-page.tsx";
 const route = getRouteApi("/ecosystems/$name");
 
 /** Package rows shown at first, and added by each "Show more". */
-const PAGE_ROWS = 50;
+const PAGE_ROWS = 25;
 const count = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString("en"));
 const cell = "py-2.5 pr-3 align-middle";
 

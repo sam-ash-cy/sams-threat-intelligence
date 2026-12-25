@@ -177,3 +177,22 @@ describe("advisoryFilterCondition: every field", () => {
     expect(await passing(filter)).toEqual(["GHSA-aaaa-bbbb-cccc"]);
   });
 });
+
+describe("the list's severity counts", () => {
+  test("come from shareCounts when given, so a later page reuses the first page's", async () => {
+    let asked = 0;
+    const list = await readAdvisoryList(
+      db,
+      { limit: 1, severity: ["high"] },
+      {
+        shareCounts: async () => {
+          asked += 1;
+          return [{ severity: "high", n: 7 }];
+        },
+      },
+    );
+    expect(asked).toBe(1);
+    expect(list.total).toBe(7);
+    expect(list.bySeverity.high).toBe(7);
+  });
+});

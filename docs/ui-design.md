@@ -33,7 +33,7 @@ All tokens are CSS variables in `apps/web/src/styles.css`, exposed to Tailwind t
 | `on-navy`, `on-navy-secondary`           | `#ffffff`, `#b8c2d6`            | text on navy                                      |
 | `on-navy-critical`, `-warning`, `-fixed` | `#ff6b82`, `#ffb547`, `#2bd4a4` | stat tile numbers on navy                         |
 
-`inverse` and `on-inverse` stay for pressed chips and buttons on pages not yet redesigned.
+`inverse` and `on-inverse` are the pressed state of toggle buttons and the directory's current letter.
 
 Type: `text-dense` 13, `text-body` 14, `text-lead` 16, `text-heading` 18, `text-title` 24, `text-display` 32, `text-hero` 38 (px). Radius: `rounded-tag` 6, `rounded-control` 10, `rounded-button` 12, `rounded-card` 16, `rounded-pill`. Space: `target` 1.5 rem (the smallest tap target), `control` 2.375 rem, `button` 2.875 rem. Width: `max-w-page` 85 rem. Layers: `z-sticky` for the header, `z-dialog` for menus, drawer and the skip link.
 
@@ -76,7 +76,7 @@ Rules for every page:
 
 ## Pages and navigation
 
-Header, left to right at 1024 px and wider: **Advisories** (`/`), **Exploited**, **Products**, **Vendors**, **Categories** (`/categories`), **Threats** (`/threat-profiles`), **News**, **Following**; then search (`/` or ⌘K). Below 1024 px these move into the menu drawer, with the Category tree, Package ecosystems and About. Footer: About, Data sources and status, Suggest a product, Package ecosystems, Threat profiles, the freshness line and the NVD notice.
+Header, left to right at 1024 px and wider: **Advisories** (`/`), **Exploited**, **Products**, **Vendors**, **Categories** (`/categories`), **Threats** (`/threat-profiles`), **News**, **Following**; then search (`/` or ⌘K). Below 1024 px these move into the menu drawer, with the Category tree, Package ecosystems and About. Footer: About, Data sources and status, Suggest a product, Package ecosystems, Threat profiles, Privacy, Terms of use, the freshness line and the NVD notice.
 
 | Page                                    | Status                 | Nav slot                                                                              |
 | --------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
@@ -90,6 +90,7 @@ Header, left to right at 1024 px and wider: **Advisories** (`/`), **Exploited**,
 | `/status`                               | built (stage 2b)       | footer, "Data sources and status"; the freshness banner and `/about` link to it       |
 | Atom feeds (product, vendor, exploited) | built (stage 2b)       | a "Feed" link in each page's header actions, and `<link rel="alternate">`             |
 | `/fix-first`                            | built (stage 2a)       | not in the header; linked from the home page, product pages and Following             |
+| `/privacy`, `/terms`                    | built                  | footer, "Privacy" and "Terms of use" (ADR-0077)                                       |
 
 - **`/exploited`**: known-exploited Advisories, newest first, by the date CISA KEV added them, with the Admin's zero-day labels and their proof. Its rule is stated in one sentence above the list.
 - **`/fix-first`**: the whole Fix this first list, for what the visitor follows or every tracked product, or one product, vendor or category from the URL, with the ranking rule in words above it (ADR-0070).

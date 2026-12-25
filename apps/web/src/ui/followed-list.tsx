@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import type { FollowKind } from "../following/following-store.ts";
-import { Chip } from "./chip.tsx";
 import { IconButton } from "./icon-button.tsx";
 
 /** Above this many, chips give way to a compact list. */
@@ -94,9 +93,10 @@ function FollowedEntry({
     </li>
   ) : (
     <li>
-      <Chip className="bg-surface" trailing={remove}>
+      <span className="inline-flex min-h-target items-center gap-1 rounded-control border border-hairline bg-surface pr-0 pl-2 text-dense">
         {label}
-      </Chip>
+        {remove}
+      </span>
     </li>
   );
 }

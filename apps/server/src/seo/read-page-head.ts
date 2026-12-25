@@ -116,6 +116,17 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
     description: "Every data source this site reads, when each last synced, its health and terms.",
     noindex: false,
   },
+  "/privacy": {
+    title: FIXED_PAGE_TITLES["/privacy"],
+    description:
+      "What personal data this site keeps, why, for how long, who processes it and your rights.",
+    noindex: false,
+  },
+  "/terms": {
+    title: FIXED_PAGE_TITLES["/terms"],
+    description: "The terms for using this site and its data, which is given as it is.",
+    noindex: false,
+  },
 };
 
 /**

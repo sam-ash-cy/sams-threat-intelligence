@@ -188,6 +188,16 @@ const routes = [
   }),
   createRoute({
     getParentRoute: () => rootRoute,
+    path: "/privacy",
+    component: lazyRouteComponent(() => import("./pages/privacy-page.tsx"), "PrivacyPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/terms",
+    component: lazyRouteComponent(() => import("./pages/terms-page.tsx"), "TermsPage"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
     path: "/ecosystems",
     validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
     component: lazyRouteComponent(() => import("./pages/ecosystems-page.tsx"), "EcosystemsPage"),

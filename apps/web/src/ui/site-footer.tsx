@@ -52,6 +52,8 @@ const FOOTER_LINKS = [
   ["/suggest", "Suggest a product"],
   ["/ecosystems", "Package ecosystems"],
   ["/threat-profiles", "Threat profiles"],
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms of use"],
 ] as const;
 
 /** The newest success is never shown as proof that every Source is current. */

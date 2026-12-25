@@ -17,6 +17,8 @@ const PAGES = [
   "/ecosystems/npm",
   "/status",
   "/about",
+  "/privacy",
+  "/terms",
   "/categories",
 ];
 

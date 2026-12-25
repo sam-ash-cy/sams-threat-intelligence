@@ -21,6 +21,7 @@ beforeAll(async () => {
   await mkdir(join(websiteDir, "assets"));
   await writeFile(join(websiteDir, "index.html"), "<!doctype html><title>Threat Intel</title>");
   await writeFile(join(websiteDir, "assets", "app-abc123.js"), "console.log(1)");
+  await writeFile(join(websiteDir, "assets", "big-abc123.js"), "console.log(1);\n".repeat(500));
   await writeFile(join(websiteDir, "favicon.svg"), "<svg/>");
   app = createApp(handle.db, { websiteDir });
 }, 30_000); // PGlite open and migrate, slow under a full parallel run
@@ -60,6 +61,15 @@ describe("the website", () => {
     expect(asset.headers.get("content-type")).toContain("javascript");
     expect(asset.headers.get("cache-control")).toContain("immutable");
     expect((await app.request("/assets/missing.js")).status).toBe(404);
+  });
+
+  test("a large answer is gzipped for a browser that accepts it, an Admin answer never", async () => {
+    const gzip = { headers: { "Accept-Encoding": "gzip" } };
+    const big = await app.request("/assets/big-abc123.js", gzip);
+    expect(big.headers.get("content-encoding")).toBe("gzip");
+    expect((await app.request("/assets/big-abc123.js")).headers.get("content-encoding")).toBeNull();
+    const admin = await app.request("/api/admin/session", gzip);
+    expect(admin.headers.get("content-encoding")).toBeNull();
   });
 
   test("the favicon is served, and /favicon.ico points to it", async () => {

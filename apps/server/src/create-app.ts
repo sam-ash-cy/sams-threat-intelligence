@@ -2,6 +2,7 @@ import { type Logger, silentLogger } from "@sti/core";
 import type { Database } from "@sti/db";
 import { registeredAdvisoryDraftReaders } from "@sti/sync";
 import { Hono } from "hono";
+import { compress } from "hono/compress";
 import { secureHeaders } from "hono/secure-headers";
 import { type AdminSettings, createAdminRoutes } from "./admin/create-admin-routes.ts";
 import { apiErrorResponse, InvalidRequestError } from "./api/api-error-response.ts";
@@ -76,6 +77,12 @@ export function createApp(
       },
     }),
   );
+
+  // Gzip for lists, pages and scripts: the main script and the Product list are each about
+  // 0.5 MB as plain text. Admin answers stay plain, since they carry the CSRF token next to
+  // what the Admin typed (the BREACH attack reads a secret from compressed sizes).
+  const compressed = compress();
+  app.use((c, next) => (c.req.path.startsWith("/api/admin") ? next() : compressed(c, next)));
 
   // Before the launch nothing is indexed; the API and Admin pages never are.
   app.use(async (c, next) => {
