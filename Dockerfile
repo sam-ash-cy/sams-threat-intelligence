@@ -44,4 +44,4 @@ HEALTHCHECK --interval=5s --timeout=3s --retries=20 \
 
 # Seed every Catalog file into a new database only (applies migrations first):
 # after that the database is the Catalog's source of truth. Then serve.
-CMD ["sh", "-c", "bun packages/db/src/cli/load-catalog.ts --all --if-empty && exec bun apps/server/src/start-server.ts"]
+CMD ["sh", "-c", "bun packages/db/src/cli/load-catalog.ts --all --new-only && exec bun apps/server/src/start-server.ts"]

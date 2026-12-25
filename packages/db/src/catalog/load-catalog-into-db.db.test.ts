@@ -14,8 +14,13 @@ import { asc, sql } from "drizzle-orm";
 import { schema } from "../index.ts";
 import type { Database } from "../open-db.ts";
 import { createTestDb } from "../test-database.ts";
-import { CatalogConflictError, loadCatalog } from "./load-catalog-into-db.ts";
+import {
+  CatalogConflictError,
+  keepNewCatalogEntries,
+  loadCatalog,
+} from "./load-catalog-into-db.ts";
 import { readCatalogFile } from "./read-catalog-file.ts";
+import { readCatalogFromDb } from "./read-catalog-from-db.ts";
 
 const handle = await createTestDb();
 const db: Database = handle.db;
@@ -924,5 +929,65 @@ describe("loading Category feeds", () => {
       products: [aProduct().named("P").build()],
     });
     expect((await snapshot()).categories.map((c) => c.active)).toEqual([true]);
+  });
+});
+
+describe("keeping only new catalog entries", () => {
+  test("drops entries the database holds by slug or Identifier, so the Admin's edits stay", async () => {
+    const acme = aVendor().named("Acme");
+    await loadCatalog(
+      db,
+      aCatalog()
+        .withVendor(acme)
+        .withCategory(aCategory().named("CMS"))
+        .withProduct(
+          aProduct().named("Old").byVendor("acme").withIdentifier(cpe("cpe:2.3:a:x:old")),
+        )
+        .build(),
+    );
+    // The Admin renames the Category and the Product.
+    await db.update(schema.categories).set({ name: "Edited CMS" });
+    await db.update(schema.products).set({ name: "Edited" });
+
+    const file = aCatalog()
+      .withVendor(acme, aVendor().named("Beta"))
+      .withCategory(aCategory().named("CMS"), aCategory().named("Shops"))
+      .withProduct(
+        aProduct().named("Old").byVendor("acme"),
+        aProduct().named("Renamed").withIdentifier(cpe("cpe:2.3:a:x:old")),
+        aProduct().named("New").byVendor("acme").withIdentifier(keyword("new")),
+      )
+      .build();
+    const fresh = await keepNewCatalogEntries(db, file);
+    expect(fresh.vendors.map((v) => v.slug)).toEqual(["beta"]);
+    expect(fresh.categories.map((c) => c.slug)).toEqual(["shops"]);
+    expect(fresh.products.map((p) => p.slug)).toEqual(["new"]);
+
+    await loadCatalog(db, fresh);
+    const after = await snapshot();
+    expect(after.categories.map((c) => c.name).sort()).toEqual(["Edited CMS", "Shops"]);
+    expect(after.products.map((p) => p.name).sort()).toEqual(["Edited", "New"]);
+    // Nothing new: the result loads nothing.
+    expect(await keepNewCatalogEntries(db, file)).toEqual({
+      categories: [],
+      vendors: [],
+      products: [],
+    });
+  });
+
+  test("a held Category with no parent takes the file's parents and keeps the Admin's name", async () => {
+    await loadCatalog(
+      db,
+      aCatalog().withCategory(aCategory().named("CMS")).withProduct(aProduct().named("P")).build(),
+    );
+    await db.update(schema.categories).set({ name: "Edited CMS" });
+    const web = aCategory().named("Web").asSection();
+    const file = aCatalog().withCategory(web, aCategory().named("CMS").under("web")).build();
+
+    await loadCatalog(db, await keepNewCatalogEntries(db, file));
+    const tree = await readCatalogFromDb(db);
+    const cms = tree.categories.find((c) => c.slug === "cms");
+    expect(cms?.name).toBe("Edited CMS");
+    expect(cms?.parents.map((p) => p.slug)).toEqual(["web"]);
   });
 });

@@ -1,11 +1,13 @@
 // `bun run catalog:load [file]`: validates a catalog file and imports it into
 // the database, the Catalog's source of truth. Admin-only:
-// there is no HTTP route for it. `--if-empty` seeds a new database only, so a
-// server start never overwrites the Catalog. `--all` (`catalog:load-all`)
+// there is no HTTP route for it. `--new-only` adds only the Categories, Vendors
+// and Products the database lacks, so a server start picks up new catalog
+// entries and never overwrites the Admin's edits. `--all` (`catalog:load-all`)
 // loads every file in catalog/, all of them or none.
 import { CatalogError, loadEnv } from "@sti/core";
 import {
   CatalogConflictError,
+  keepNewCatalogEntries,
   type LoadSummary,
   loadCatalog,
 } from "../catalog/load-catalog-into-db.ts";
@@ -14,11 +16,10 @@ import {
   type CatalogFileToLoad,
   readCatalogFilesInLoadOrder,
 } from "../catalog/read-catalog-files-in-load-order.ts";
-import { catalogIsEmpty } from "../catalog/read-catalog-from-db.ts";
 import { dbConfigFromEnv, openDb } from "../open-db.ts";
 
 const args = process.argv.slice(2);
-const ifEmpty = args.includes("--if-empty");
+const newOnly = args.includes("--new-only");
 const all = args.includes("--all");
 const file = args.find((a) => !a.startsWith("--")) ?? "catalog/starter.yaml";
 const env = loadEnv(process.env);
@@ -64,26 +65,23 @@ const handle = await openDb(dbConfigFromEnv(env));
 let loading = file;
 try {
   await handle.migrate();
-  if (ifEmpty && !(await catalogIsEmpty(handle.db))) {
-    console.log(
-      `The Catalog in ${handle.kind} is not empty; ${all ? "catalog/" : file} not loaded (--if-empty).`,
-    );
-  } else {
-    // One transaction, so a failed start-up seed leaves the database empty to try again.
-    const summaries = await handle.db.transaction(async (tx) => {
-      const loaded: [string, LoadSummary][] = [];
-      for (const one of files) {
-        loading = one.file;
-        loaded.push([one.file, await loadCatalog(tx, one.catalog)]);
-      }
-      return loaded;
-    });
-    for (const [name, summary] of summaries) printSummary(name, handle.kind, summary);
-  }
+  // One transaction, so a failed load leaves the database as it was.
+  const summaries = await handle.db.transaction(async (tx) => {
+    const loaded: [string, LoadSummary][] = [];
+    for (const one of files) {
+      loading = one.file;
+      const catalog = newOnly ? await keepNewCatalogEntries(tx, one.catalog) : one.catalog;
+      loaded.push([one.file, await loadCatalog(tx, catalog)]);
+    }
+    return loaded;
+  });
+  for (const [name, summary] of summaries) printSummary(name, handle.kind, summary);
 } catch (error) {
   if (error instanceof CatalogConflictError) {
     console.error(`${loading}: ${error.message}`);
-    process.exitCode = 1;
+    // At start-up the site still starts, on the Catalog it already has.
+    if (newOnly) console.error("No new catalog entries loaded (--new-only).");
+    else process.exitCode = 1;
   } else {
     throw error;
   }

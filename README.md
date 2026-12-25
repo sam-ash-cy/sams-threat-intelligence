@@ -50,8 +50,8 @@ Optional: copy `.env.example` to `.env` (Bun reads it automatically). Every key 
 | `bun run test:unit` / `test:db` | Only unit tests / only `*.db.test.ts`                                                                        |
 | `bun run test:coverage`         | Tests with coverage, checked against the thresholds in `scripts/merge-coverage.ts`                           |
 | `bun run test:timings`          | Refresh `test-timings.json`, which balances CI shards                                                        |
-| `bun run catalog:load [file]`   | Validate a catalog file and import it into the database (idempotent; `--if-empty` seeds a new database only) |
-| `bun run catalog:load-all`      | Load every file in `catalog/`, in dependency order (`--if-empty` seeds a new database only)                  |
+| `bun run catalog:load [file]`   | Validate a catalog file and import it into the database (idempotent; `--new-only` adds only missing entries) |
+| `bun run catalog:load-all`      | Load every file in `catalog/`, in dependency order (`--new-only` adds only missing entries)                  |
 | `bun run catalog:seed-taxonomy` | Load the navigation taxonomy, `catalog/taxonomy.yaml` (ADR-0040), into the database; safe to repeat          |
 | `bun run catalog:export [file]` | Write the Catalog in the database to a catalog YAML file (default `catalog/export.yaml`)                     |
 | `bun run sync [sourceId]`       | Sync all Sources now, one, or `'feed:*'`. With PGlite, stop `bun run dev` first                              |

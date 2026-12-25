@@ -26,6 +26,7 @@ import {
   vendors,
 } from "../schema.ts";
 import { storeLifecyclesFromRecords } from "../sync/store-lifecycles-from-records.ts";
+import { readCatalogFromDb } from "./read-catalog-from-db.ts";
 
 /**
  * Writes a Catalog into the database. Idempotent: loading the same
@@ -174,6 +175,83 @@ export async function findProductsByIdentifiers(
     return { ...product, slug };
   });
   return { catalog: { ...catalog, products: resolved }, found };
+}
+
+/**
+ * Keeps only the Categories, Vendors and Products the database does not hold
+ * yet, so loading the result adds new catalog entries and never changes a row
+ * the Admin may have edited. A Product counts as held when its slug is in the
+ * database or one of its exact or name Identifiers belongs to a Product there.
+ * One exception: a held Category with no parent takes the file's parents, and
+ * keeps everything else as the database has it, so a database seeded before
+ * the taxonomy can load it.
+ */
+export async function keepNewCatalogEntries(tx: Database, catalog: Catalog): Promise<Catalog> {
+  const heldSlugs = async (
+    table: typeof categories | typeof vendors | typeof products,
+    slugs: readonly string[],
+  ) =>
+    new Set(
+      (
+        await inSlices(slugs, KEYS_PER_LOOKUP, (slice) =>
+          tx.select({ slug: table.slug }).from(table).where(inArray(table.slug, slice)),
+        )
+      ).map((r) => r.slug),
+    );
+  const heldCategories = await heldSlugs(
+    categories,
+    catalog.categories.map((c) => c.slug),
+  );
+  const heldVendors = await heldSlugs(
+    vendors,
+    catalog.vendors.map((v) => v.slug),
+  );
+  const heldProducts = await heldSlugs(
+    products,
+    catalog.products.map((p) => p.slug),
+  );
+
+  const unknown = catalog.products.filter((p) => !heldProducts.has(p.slug));
+  const matchable = (p: Catalog["products"][number]) =>
+    p.identifiers.filter((i) => i.kind !== "keyword");
+  const values = [...new Set(unknown.flatMap((p) => matchable(p).map((i) => identifierKey(i))))];
+  const owned = new Set(
+    (
+      await inSlices(values, KEYS_PER_LOOKUP, (slice) =>
+        tx
+          .select({ kind: identifiers.kind, value: identifiers.value })
+          .from(identifiers)
+          .where(and(ne(identifiers.kind, "keyword"), inArray(identifiers.value, slice))),
+      )
+    ).map((o) => keyOf(o.kind, o.value)),
+  );
+  const child = alias(categories, "child");
+  const withParent = new Set(
+    (
+      await inSlices([...heldCategories], KEYS_PER_LOOKUP, (slugs) =>
+        tx
+          .select({ slug: child.slug })
+          .from(categoryParents)
+          .innerJoin(child, eq(child.id, categoryParents.childId))
+          .where(inArray(child.slug, slugs)),
+      )
+    ).map((r) => r.slug),
+  );
+  const orphans = catalog.categories.filter(
+    (c) => heldCategories.has(c.slug) && !withParent.has(c.slug) && c.parents.length > 0,
+  );
+  const held = orphans.length === 0 ? [] : (await readCatalogFromDb(tx)).categories;
+  const adopted = orphans.flatMap((c) => {
+    const inDb = held.find((h) => h.slug === c.slug);
+    return inDb === undefined ? [] : [{ ...inDb, parents: c.parents }];
+  });
+  return {
+    categories: [...catalog.categories.filter((c) => !heldCategories.has(c.slug)), ...adopted],
+    vendors: catalog.vendors.filter((v) => !heldVendors.has(v.slug)),
+    products: unknown.filter(
+      (p) => !matchable(p).some((i) => owned.has(keyOf(i.kind, identifierKey(i)))),
+    ),
+  };
 }
 
 /** The SQL names of the Category columns a catalog file sets. */

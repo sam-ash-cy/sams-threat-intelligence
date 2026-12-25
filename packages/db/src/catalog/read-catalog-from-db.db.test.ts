@@ -14,7 +14,7 @@ import { createTestDb } from "../test-database.ts";
 import { formatCatalogYaml } from "./format-catalog-yaml.ts";
 import { loadCatalog } from "./load-catalog-into-db.ts";
 import { parseCatalogYaml, readCatalogFile } from "./read-catalog-file.ts";
-import { catalogIsEmpty, readCatalogFromDb } from "./read-catalog-from-db.ts";
+import { readCatalogFromDb } from "./read-catalog-from-db.ts";
 
 const handle = await createTestDb();
 const db: Database = handle.db;
@@ -35,12 +35,6 @@ async function exportAndReload() {
 }
 
 describe("exporting the Catalog from the database", () => {
-  test("is empty until something is loaded", async () => {
-    expect(await catalogIsEmpty(db)).toBe(true);
-    await loadCatalog(db, aCatalog().withCategory(aCategory().named("CMS")).build());
-    expect(await catalogIsEmpty(db)).toBe(false);
-  });
-
   test("the starter catalog exports to YAML that reads back the same and loads unchanged", async () => {
     const starter = await readCatalogFile(STARTER);
     await loadCatalog(db, starter);
@@ -121,11 +115,6 @@ categories:
 });
 
 describe("exporting Vendors", () => {
-  test("a database holding only Vendors is not empty, so the starter is not seeded into it", async () => {
-    await loadCatalog(db, parseCatalogYaml("vendors: [{ name: Acme }]"));
-    expect(await catalogIsEmpty(db)).toBe(false);
-  });
-
   test("Vendors, their names and each Product's Vendor, description and website export and load back unchanged", async () => {
     const catalog = parseCatalogYaml(`
 vendors:
