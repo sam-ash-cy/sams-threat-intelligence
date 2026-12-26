@@ -246,7 +246,7 @@ describe("header, footer and filter panel", () => {
     expect(app.router.state.location.search).toEqual({ q: "wordpress" });
   });
 
-  test("the footer links About, data sources, suggestions, ecosystems, threat profiles, privacy and terms", async () => {
+  test("the footer links About, data sources, suggestions, ecosystems, threat profiles, privacy, terms and the source code", async () => {
     const app = renderAppAt("/", api);
     const nav = await app.findByRole("navigation", { name: "Footer" });
     expect(
@@ -261,6 +261,7 @@ describe("header, footer and filter panel", () => {
       "Threat profiles",
       "Privacy",
       "Terms of use",
+      "Source code",
     ]);
     // The NVD notice lives on /about and /terms only.
     expect(app.queryByText(/not endorsed or certified by the NVD/)).toBeNull();
