@@ -1,6 +1,6 @@
 # Pull requests into main: only this repository's release/vX.Y.Z branch, with a
-# version that is ready to release. GitHub rules cannot limit the source branch,
-# so this check does. It is apart from CI so that editing a pull request does
+# version that is ready to release, or its hotfix/ branches, which release
+# nothing. GitHub rules cannot limit the source branch, so this check does. It is apart from CI so that editing a pull request does
 # not run every test again.
 #
 # A pull request runs its own copy of this check, so look twice at one that
@@ -30,7 +30,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - name: From a release branch, ready to release
+      - name: From a release branch that is ready, or a hotfix branch
         env:
           # The author chooses the branch name, so it is only ever passed as data.
           HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}

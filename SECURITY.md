@@ -8,7 +8,7 @@ Include what you found, how to reproduce it, and what an attacker could do with 
 
 ## Supported versions
 
-Only the newest release is supported. A fix reaches `main` through a release branch and goes out as a new release (see [CONTRIBUTING.md](CONTRIBUTING.md)). Until the first release, `main` is what is supported.
+Only the newest release is supported. A fix reaches `main` through a release or hotfix branch and goes out in a new release (see [CONTRIBUTING.md](CONTRIBUTING.md)). Until the first release, `main` is what is supported.
 
 ## Disclosure timeline
 
