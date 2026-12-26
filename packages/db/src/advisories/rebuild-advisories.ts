@@ -1,11 +1,16 @@
-import { type AdvisoryDraftReader, matchAdvisoryToProducts, mergeAdvisoryDrafts } from "@sti/core";
+import {
+  type AdvisoryDraftReader,
+  type CatalogMatchIndex,
+  matchAdvisoryToProducts,
+  mergeAdvisoryDrafts,
+} from "@sti/core";
 import { and, eq, inArray, isNotNull, notExists, sql } from "drizzle-orm";
 import { applyMatchDecisions } from "../admin/match-decisions-store.ts";
 import type { Database } from "../open-db.ts";
 import { advisories, aliases, mergeConflicts, sourceRecords } from "../schema.ts";
 import { splitIntoBatches } from "../split-into-batches.ts";
 import { lockRebuild, markRecordsPending } from "./mark-records-pending.ts";
-import { readCatalogMatchIndex } from "./read-catalog-match-index.ts";
+import { type ReadCatalogMatchIndex, readCatalogMatchIndex } from "./read-catalog-match-index.ts";
 import { readLatestKevCatalog } from "./read-latest-kev-catalog.ts";
 import { markRecordsMerged, readRecordsToMerge } from "./read-records-to-merge.ts";
 import { type SavedMatchCounts, saveMatches, type WantedMatch } from "./save-matches.ts";
@@ -98,10 +103,12 @@ export async function rebuildAdvisories(
     await db.transaction((tx) => markRecordsPending(tx, sourceIds));
   }
   let total = EMPTY;
+  let catalog: ReadCatalogMatchIndex | null = null;
   for (;;) {
     const batch = await db.transaction(async (tx) => {
       await lockRebuild(tx);
-      return rebuildOneBatch(tx, input);
+      catalog = await readCatalogMatchIndex(tx, catalog);
+      return rebuildOneBatch(tx, input, catalog.index);
     });
     if (batch === null) break;
     total = addSummaries(total, batch);
@@ -119,6 +126,7 @@ export async function rebuildAdvisories(
 async function rebuildOneBatch(
   db: Database,
   input: { readonly readers: readonly AdvisoryDraftReader[]; readonly now: Date },
+  index: CatalogMatchIndex,
 ): Promise<RebuildSummary | null> {
   // A new KEV catalog changes Exploited for the CVEs in it and the ones that left it.
   const kev = await readLatestKevCatalog(db);
@@ -154,7 +162,6 @@ async function rebuildOneBatch(
     now: input.now,
   });
 
-  const index = await readCatalogMatchIndex(db);
   const matched: WantedMatch[] = [];
   for (const advisory of merged.advisories) {
     const advisoryId = saved.idByDisplayId.get(advisory.displayId) as number;

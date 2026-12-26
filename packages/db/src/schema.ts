@@ -470,8 +470,10 @@ export const sourceRecords = pgTable(
   },
   (t) => [
     uniqueIndex("source_records_source_external_uq").on(t.sourceId, t.externalId),
-    index("source_records_advisory_idx").on(t.advisoryId),
-    index("source_records_aliases_idx").using("gin", t.aliases),
+    // With the Source, so an Advisory list filtered by Source reads the index alone.
+    index("source_records_advisory_source_idx").on(t.advisoryId, t.sourceId),
+    // Without `fastupdate`, whose waiting list made each lookup of a rebuild 13 times slower.
+    index("source_records_aliases_idx").using("gin", t.aliases).with({ fastupdate: false }),
     index("source_records_merge_pending_idx").on(t.id).where(sql`merge_pending`),
   ],
 );

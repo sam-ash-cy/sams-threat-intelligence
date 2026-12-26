@@ -3,8 +3,11 @@ import { type SQL, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { advisories } from "../schema.ts";
 
+/** Answered by the index on `affected`: few Advisories name a package, and reading them all is slow. */
+const namesAPackage = sql`${advisories.affected} @> '[{"identifier":{"kind":"package"}}]'::jsonb`;
+
 /** One row per Advisory and package it names: `p.id`, `p.exploited`, `p.severity`, `p.at`, `p.ecosystem`, `p.package`. */
-const namedPackages = (where: SQL = sql`true`) => sql`(
+const namedPackages = (where: SQL = namesAPackage) => sql`(
   SELECT DISTINCT ${advisories.id} AS id,
     ${advisories.exploitedAt} IS NOT NULL AS exploited,
     ${advisories.severity} AS severity,
@@ -30,8 +33,8 @@ const bySeverityOf = (row: Record<Severity, number>) =>
  * Every package ecosystem the stored Advisories name, with how many name a
  * package in it, how many of those are Exploited, how many packages, by severity
  * and the newest, most Advisories first. Only OSV's own spellings are kept, so
- * each name works as `?ecosystem=`. Reads every Advisory: the caller shares the
- * answer between requests.
+ * each name works as `?ecosystem=`. Reads every Advisory that names a package: the
+ * caller shares the answer between requests.
  */
 export async function readEcosystemList(db: Database) {
   const rows = await db
