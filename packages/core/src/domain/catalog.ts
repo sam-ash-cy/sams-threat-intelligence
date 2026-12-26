@@ -150,6 +150,8 @@ export interface Category {
   readonly keepsDatabaseParents?: boolean;
   /** Slugs of related Categories. */
   readonly related: readonly string[];
+  /** True when a catalog file leaves `related` out: the import keeps the ones in the database. */
+  readonly keepsDatabaseRelated?: boolean;
 }
 
 /**

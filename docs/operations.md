@@ -57,7 +57,9 @@ worth a minute.
   status 503 when a Source has been failing for more than a day or the newest
   Sync is more than twice its interval old (the site's stale banner). Point an
   uptime monitor at it and send its alerts to the Admin. It names only Source
-  IDs, never errors or upstream text.
+  IDs, never errors or upstream text. News feeds do not count: with hundreds of
+  third-party feeds, one is often down. Look for those on `/status` or the
+  Admin's Sources page.
 - The Admin's Sources page (`/admin`) shows each Source's last success, error
   summary and failing-since, and has "Sync now".
 - Logs keep no personal data: no IPs, passwords, cookies or keys.

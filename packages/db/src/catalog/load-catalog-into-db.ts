@@ -307,9 +307,36 @@ const CATEGORY_COLUMNS = (
 ).map((key) => [key, categories[key].name] as const);
 
 /**
- * Gives each file Category that leaves `parents` out the parents it has in the
+ * Gives each file Category that leaves `parents` or `related` out the ones it has in the
  * database, so the rest of the load treats them as the file's own.
  */
+async function keepDatabaseLinks(tx: Database, file: Catalog): Promise<Catalog> {
+  return keepDatabaseRelated(tx, await keepDatabaseParents(tx, file));
+}
+
+async function keepDatabaseRelated(tx: Database, catalog: Catalog): Promise<Catalog> {
+  const keep = catalog.categories.filter((c) => c.keepsDatabaseRelated).map((c) => c.slug);
+  if (keep.length === 0) return catalog;
+  const other = alias(categories, "other");
+  const links = await inSlices(keep, KEYS_PER_LOOKUP, (slugs) =>
+    tx
+      .select({ slug: categories.slug, related: other.slug })
+      .from(categoryRelated)
+      .innerJoin(categories, eq(categories.id, categoryRelated.categoryId))
+      .innerJoin(other, eq(other.id, categoryRelated.relatedId))
+      .where(inArray(categories.slug, slugs)),
+  );
+  if (links.length === 0) return catalog;
+  return {
+    ...catalog,
+    categories: catalog.categories.map((c) =>
+      c.keepsDatabaseRelated
+        ? { ...c, related: links.filter((l) => l.slug === c.slug).map((l) => l.related) }
+        : c,
+    ),
+  };
+}
+
 async function keepDatabaseParents(tx: Database, catalog: Catalog): Promise<Catalog> {
   const keep = catalog.categories.filter((c) => c.keepsDatabaseParents).map((c) => c.slug);
   if (keep.length === 0) return catalog;
@@ -961,7 +988,7 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
     await lockRebuild(tx);
     const now = new Date();
     const byIdentifiers = await findProductsByIdentifiers(tx, file);
-    const catalog = await keepDatabaseParents(tx, byIdentifiers.catalog);
+    const catalog = await keepDatabaseLinks(tx, byIdentifiers.catalog);
     const found = byIdentifiers.found;
 
     // Category names are unique too. A name already held under another slug

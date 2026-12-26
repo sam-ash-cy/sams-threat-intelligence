@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { afterAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { Secret, type Source, type SyncClock } from "@sti/core";
 import {
   acquireSyncLease,
@@ -154,7 +154,7 @@ describe("a Sync of the example Source, end to end", () => {
     });
   });
 
-  test("passes the Catalog's Identifiers to the Source", async () => {
+  test("reads the Catalog's Identifiers only when the Source asks", async () => {
     await loadCatalog(
       db,
       aCatalog()
@@ -167,13 +167,30 @@ describe("a Sync of the example Source, end to end", () => {
     const spy: Source = {
       ...exampleSource,
       id: "spy",
-      async *sync({ identifiers }) {
-        seen = identifiers;
+      async *sync({ readIdentifiers }) {
+        seen = await readIdentifiers();
         yield* [];
         return undefined;
       },
     };
-    await runnerFor({}).runner.runSource(spy);
+    const select = spyOn(db, "selectDistinct");
+    try {
+      const reads = async (source: Source) => {
+        select.mockClear();
+        await runnerFor({}).runner.runSource(source);
+        return select.mock.calls.length;
+      };
+      const unasked = await reads({
+        ...spy,
+        async *sync() {
+          yield* [];
+          return undefined;
+        },
+      });
+      expect(await reads(spy)).toBe(unasked + 1);
+    } finally {
+      select.mockRestore();
+    }
     expect(seen).toEqual([{ kind: "package", ecosystem: "Packagist", name: "example/widgets" }]);
   });
 

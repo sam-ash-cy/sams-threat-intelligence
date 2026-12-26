@@ -284,7 +284,7 @@ describe("reading the feed as a stream", () => {
     let asked: unknown;
     const generator = wordfenceSource.sync({
       cursor: null,
-      identifiers: catalog,
+      readIdentifiers: async () => catalog,
       hasKey: true,
       now: new Date(),
       request: {

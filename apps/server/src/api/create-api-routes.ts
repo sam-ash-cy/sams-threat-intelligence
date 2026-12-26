@@ -476,8 +476,9 @@ export function createApiRoutes(
           isSourceBehind({ ...h, syncIntervalMinutes: intervalFor(sourceId) }, now),
       };
     });
-    // A retired Source never syncs again, so it must not hold the site "partial".
-    const registered = items.filter((s) => sourceFor(s.id) !== undefined);
+    // Neither a dead news feed nor a retired Source may hold the site "partial": see `checkSyncHealth`.
+    const shipped = new Set(registeredSources().map((s) => s.id));
+    const registered = items.filter((s) => shipped.has(s.id));
     const { healthy } = judgeSyncHealth(registered, now);
     return c.json(
       sourceListResponseSchema.encode({

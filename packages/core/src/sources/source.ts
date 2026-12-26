@@ -58,8 +58,8 @@ export interface SourceKeyPlacement {
 export interface SourceSyncInput {
   /** Where the last successful Sync stopped; null on the first Sync. */
   readonly cursor: SyncCursor | null;
-  /** What the Catalog wants. Bulk Sources ignore it. */
-  readonly identifiers: readonly Identifier[];
+  /** Reads what the Catalog wants. A large read: call it only when the Sync needs it. */
+  readonly readIdentifiers: () => Promise<readonly Identifier[]>;
   /**
    * Identifier kinds some Catalog Category watches in full: keep
    * every item of that kind, not only the listed ones. Missing means none.

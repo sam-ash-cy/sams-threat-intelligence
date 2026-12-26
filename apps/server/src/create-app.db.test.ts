@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createLogger, type LogEntry } from "@sti/core";
 import type { DbHandle } from "@sti/db";
-import { loadCatalog } from "@sti/db";
+import { acquireSyncLease, loadCatalog, recordSyncFailure, registerSource } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import { aCatalog, aCategory, aProduct, keyword } from "@sti/testing";
 import { sql } from "drizzle-orm";
@@ -163,6 +163,30 @@ describe("with a loaded Catalog", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(await res.json()).toEqual({ healthy: true, freshness: "unknown", failingOverADay: [] });
+  });
+
+  test("GET /health/sync answers 503 for a Source failing over a day, but not for a dead news feed", async () => {
+    const fail = async (id: string) => {
+      const longAgo = new Date(Date.now() - 48 * 60 * 60_000);
+      await registerSource(handle.db, { id, route: "aggregator" });
+      await acquireSyncLease(handle.db, id, "t", longAgo, 60_000);
+      await recordSyncFailure(handle.db, {
+        sourceId: id,
+        token: "t",
+        error: "HTTP 404",
+        now: longAgo,
+      });
+    };
+    try {
+      await fail("feed:https://gone.example/rss");
+      expect((await app.request("/health/sync")).status).toBe(200);
+      await fail("cisa-kev");
+      const res = await app.request("/health/sync");
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({ healthy: false, failingOverADay: ["cisa-kev"] });
+    } finally {
+      await handle.db.execute(sql`TRUNCATE sources CASCADE`);
+    }
   });
 
   test("every response carries strict security headers", async () => {

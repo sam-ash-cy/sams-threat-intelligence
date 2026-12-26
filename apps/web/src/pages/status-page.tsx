@@ -169,7 +169,7 @@ function OverallLine({ data }: { data: SourceListResponse }) {
     <div className="space-y-1">
       <p className="font-semibold text-heading">
         {data.healthy
-          ? data.freshness === "current"
+          ? data.freshness === "current" && !data.items.some((s) => s.behind)
             ? "All data is up to date."
             : "Data is mostly up to date."
           : "Some data is out of date."}

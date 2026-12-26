@@ -80,7 +80,7 @@ export async function runSourceWithFakeNetwork(
   });
   const generator = source.sync({
     cursor: options.cursor ?? null,
-    identifiers: options.identifiers ?? [],
+    readIdentifiers: async () => options.identifiers ?? [],
     watchAll: options.watchAll ?? [],
     request: session.request,
     hasKey: key !== null,

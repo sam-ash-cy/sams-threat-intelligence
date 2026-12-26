@@ -1,6 +1,6 @@
 import { type SourceFreshnessInput, summarizeSourceFreshness } from "@sti/core";
 import { type Database, readSourceHealth } from "@sti/db";
-import { readSourcesToRun } from "@sti/sync";
+import { registeredSources } from "@sti/sync";
 
 /** A Source failing this long is worth an alert. */
 const FAILING_TOO_LONG_MS = 24 * 3_600_000;
@@ -34,14 +34,20 @@ export function judgeSyncHealth(
   };
 }
 
-/** Reads every registered Source's health; retired Sources never sync again, so they do not count. */
+/**
+ * Reads the health of the Sources that ship with the site. A news feed is one of hundreds of
+ * third-party sites, so one that dies shows on /status but does not count here; nor does a
+ * retired Source, which never syncs again.
+ */
 export async function checkSyncHealth(
   db: Database,
   syncIntervalMinutes: number,
   now = new Date(),
 ): Promise<SyncHealth> {
-  const [health, toRun] = await Promise.all([readSourceHealth(db, now), readSourcesToRun(db)]);
-  const intervals = new Map(toRun.map((s) => [s.id, s.syncIntervalMinutes ?? syncIntervalMinutes]));
+  const health = await readSourceHealth(db, now);
+  const intervals = new Map(
+    registeredSources().map((s) => [s.id, s.syncIntervalMinutes ?? syncIntervalMinutes]),
+  );
   return judgeSyncHealth(
     health.flatMap((h) => {
       const interval = intervals.get(h.sourceId);

@@ -90,11 +90,8 @@ describe("loading the taxonomy over the starter catalog", () => {
     const summary = await loadCatalog(db, taxonomy);
     expect(await snapshot()).toEqual(before);
     expect(summary.categories.unchanged).toBe(taxonomy.categories.length);
-    // The starter file leaves `parents` out, so loading it again keeps them.
-    // It leaves `related` out too, which clears it until the taxonomy is loaded again.
+    // The starter file leaves `parents` and `related` out, so loading it again keeps them.
     await loadCatalog(db, await readCatalogFile(STARTER));
-    expect((await snapshot()).parents).toEqual(before.parents);
-    await loadCatalog(db, taxonomy);
     expect(await snapshot()).toEqual(before);
   });
 });

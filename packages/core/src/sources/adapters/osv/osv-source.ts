@@ -426,7 +426,7 @@ async function* syncEcosystem(
 
 async function* syncOsv({
   cursor,
-  identifiers,
+  readIdentifiers,
   request,
   now,
   note = () => {},
@@ -434,7 +434,7 @@ async function* syncOsv({
 }: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void> {
   // Catalog text, not upstream text, so it is safe to name in a note.
   const unsupported = new Set<string>();
-  const ecosystems = catalogEcosystems(identifiers, (name) => unsupported.add(name));
+  const ecosystems = catalogEcosystems(await readIdentifiers(), (name) => unsupported.add(name));
   for (const name of unsupported) note(`left out "${name}", an ecosystem OSV does not know`);
 
   const previous = cursorSchema.safeParse(cursor);

@@ -110,7 +110,7 @@ export async function syncSourceWithFakes(
   try {
     const generator = source.sync({
       cursor: options.cursor ?? null,
-      identifiers: options.identifiers ?? [],
+      readIdentifiers: async () => options.identifiers ?? [],
       request: session.request,
       hasKey: key !== null,
       now: options.now,
