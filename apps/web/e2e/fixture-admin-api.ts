@@ -80,6 +80,7 @@ function freshState() {
       before: null,
       after: null,
     })) as Json[],
+    siteName: null as string | null,
   };
 }
 type State = ReturnType<typeof freshState>;
@@ -158,6 +159,10 @@ function pageOf<T>(items: T[], q: URLSearchParams) {
 /** The answer to an `/api/admin` request, or undefined for any other path. */
 export async function answerAdmin(request: Request): Promise<Response | undefined> {
   const url = new URL(request.url);
+  // The public name follows this browser's Admin setting, so parallel tests never share it.
+  if (url.pathname === "/api/site") {
+    return Response.json({ name: sessionOf(request)?.siteName ?? "Threat Intel", logoUrl: null });
+  }
   if (!url.pathname.startsWith("/api/admin/")) return undefined;
   const path = url.pathname.slice("/api/admin".length);
   const method = request.method;
@@ -336,6 +341,21 @@ export async function answerAdmin(request: Request): Promise<Response | undefine
       last: last ? { at: last.at, ip: last.ip, country: "GB" } : null,
       failedSince,
     });
+  }
+  const siteSettings = () =>
+    Response.json({
+      name: state.siteName,
+      hasLogo: false,
+      nameFromEnv: false,
+      logoFromEnv: false,
+      shown: { name: state.siteName ?? "Threat Intel", logoUrl: null },
+    });
+  if (path === "/site-settings") return siteSettings();
+  if (path === "/site-settings/name" && method === "PUT") {
+    const name = typeof body["name"] === "string" ? body["name"].trim() : null;
+    audit(state, "site.name", "site", { before: state.siteName, after: name });
+    state.siteName = name;
+    return siteSettings();
   }
   return refused(404, "not-found");
 }

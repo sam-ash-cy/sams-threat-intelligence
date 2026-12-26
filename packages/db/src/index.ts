@@ -32,6 +32,7 @@ export * from "./rate-limits/rate-limit-store.ts";
 export * as schema from "./schema.ts";
 export * from "./seo/read-page-head-facts.ts";
 export * from "./seo/read-sitemap-urls.ts";
+export * from "./site/site-settings-store.ts";
 export * from "./stats/read-weekly-stats.ts";
 export * from "./sync/delete-unseen-source-records.ts";
 export * from "./sync/read-catalog-feeds.ts";

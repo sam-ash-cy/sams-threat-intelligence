@@ -13,4 +13,5 @@ export const ADMIN_KEYS = {
   audit: ["admin", "audit"],
   signIns: ["admin", "sign-ins"],
   signInSummary: ["admin", "sign-in-summary"],
+  siteSettings: ["admin", "site-settings"],
 } as const;

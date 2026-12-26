@@ -157,11 +157,27 @@ function search(q: string) {
   });
 }
 
+// More Sources than a filter group shows at first, so the e2e checks see a long group.
+const sources = sourcesWire([
+  {},
+  ...Array.from({ length: 19 }, (_, i) => ({
+    id: `feed-${i + 1}`,
+    attribution: {
+      name: `Feed ${i + 1}`,
+      homepage: `https://feed-${i + 1}.example/`,
+      termsUrl: `https://feed-${i + 1}.example/terms`,
+      notice: null,
+      licence: null,
+      licenceUrl: null,
+    },
+  })),
+]);
+
 function answer(url: URL): unknown {
   const path = url.pathname;
   const q = url.searchParams;
   if (path === "/api/stats") return statsWire();
-  if (path === "/api/sources") return sourcesWire();
+  if (path === "/api/sources") return sources;
   if (path === "/api/ecosystems") {
     return {
       items: [
@@ -207,7 +223,21 @@ function answer(url: URL): unknown {
       total: 2,
     };
   }
-  if (path === "/api/fix-first") return fixFirstWire();
+  if (path === "/api/fix-first") {
+    const wire = fixFirstWire();
+    const severities = q.get("severity")?.split(",");
+    if (!severities) return wire;
+    const items = wire.items.filter((i) => severities.includes(i.severity));
+    const possible = wire.possible.filter((i) => severities.includes(i.severity));
+    return {
+      ...wire,
+      items,
+      total: items.length,
+      tierCounts: [items.length, 0, 0, 0, 0],
+      possible,
+      possibleTotal: possible.length,
+    };
+  }
   if (path === "/api/categories") {
     return categoriesWire([
       { slug: "languages", name: "Languages", productCount: 1, featured: true },

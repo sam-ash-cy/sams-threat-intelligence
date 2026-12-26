@@ -169,6 +169,28 @@ test("what to fix first: the rule is stated above the list, in words", async ({ 
   await expect(page.getByText(/\bADR\b/)).toHaveCount(0);
 });
 
+test("what to fix first: a severity filter narrows the list and sits in the URL", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/fix-first");
+  await settled(page);
+  const ranked = page.getByRole("list", { name: "Fix this first" });
+  await expect(ranked.getByText("CVE-2026-00042")).toBeVisible();
+  const filters = page.getByRole("complementary", { name: "Filters" });
+  await filters.getByRole("button", { name: /^Low/ }).click();
+  await expect(page).toHaveURL(/severity=low/);
+  await settled(page);
+  await expect(page.getByText("No ranked advisory matches these filters.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Possibly affects" })).toBeVisible();
+  await page
+    .getByRole("list", { name: "Active filters" })
+    .getByRole("button", { name: "Remove filter Severity: Low" })
+    .click();
+  await expect(page).not.toHaveURL(/severity=/);
+  await expect(ranked.getByText("CVE-2026-00042")).toBeVisible();
+});
+
 test("the Advisory list keeps its sort in the URL", async ({ page }) => {
   await page.goto("/");
   await settled(page);
@@ -291,4 +313,30 @@ test.describe("375 px phone", () => {
       expect(overflow, path).toBeLessThanOrEqual(0);
     }
   });
+});
+
+test("long filter groups: no group draws more than its first options until opened", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const shown = 8; // OPTIONS_SHOWN; a group of one more is shown whole
+  for (const path of ["/", "/exploited", "/fix-first", "/news"]) {
+    await page.goto(path);
+    await expect(page.locator("fieldset").first()).toBeVisible();
+    for (const group of await page.locator("fieldset").all()) {
+      expect(await group.getByRole("checkbox").count()).toBeLessThanOrEqual(shown + 1);
+    }
+  }
+  await page.goto("/");
+  const filters = page.getByRole("complementary", { name: "Filters" });
+  const more = filters.getByRole("button", { name: "Show all 20 sources" });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(filters.getByRole("button", { name: "Show less" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(filters.getByRole("checkbox", { name: /^Feed / })).toHaveCount(19);
+  await filters.getByRole("searchbox", { name: "Find sources" }).fill("feed 1");
+  await expect(filters.getByRole("checkbox", { name: /^Feed / })).toHaveCount(11);
 });

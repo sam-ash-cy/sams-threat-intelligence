@@ -139,6 +139,7 @@ const ADMIN_PAGES = [
   "/admin/sources",
   "/admin/audit",
   "/admin/sign-ins",
+  "/admin/settings",
 ];
 test("the Admin pages have no axe violations", async ({ page }) => {
   // Ten pages, while the other browser tests run beside it.
@@ -247,4 +248,22 @@ test("clicking a public page's tab keeps the page where it is", async ({ page })
   await page.goto("/vendors/wordpress");
   await settled(page);
   await expectTabsStayPut(page, page.getByRole("navigation", { name: "Sections" }));
+});
+
+test("the Admin renames the site: the header and tab title follow, and reset brings it back", async ({
+  page,
+}) => {
+  await signIn(page, "/admin/settings");
+  await expect(page).toHaveTitle(/^Admin: site name and logo/);
+  const header = page.getByRole("banner");
+  await expect(header).toContainText("Threat Intel");
+  const name = page.getByRole("form", { name: "Site name" });
+  await name.getByLabel("Site name").fill("Acme Intel");
+  await name.getByRole("button", { name: "Save name" }).click();
+  await expect(header).toContainText("Acme Intel");
+  await expect(page).toHaveTitle("Admin: site name and logo | Acme Intel");
+
+  await name.getByRole("button", { name: "Reset to default" }).click();
+  await expect(header).toContainText("Threat Intel");
+  await expect(page).toHaveTitle("Admin: site name and logo | Threat Intel");
 });

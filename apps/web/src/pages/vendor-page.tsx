@@ -12,8 +12,7 @@ import { buttonClass } from "../ui/button.tsx";
 import { cardClass } from "../ui/card.tsx";
 import { isWebUrl } from "../ui/external-link.tsx";
 import { HeroFeedLink } from "../ui/feed-link.tsx";
-import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
-import { FixFirstList } from "../ui/fix-first-list.tsx";
+import { FilteredAdvisoryList, FilteredFixFirstList } from "../ui/filtered-advisory-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
 import { ExternalIcon, FlameIcon, HeroArt } from "../ui/icons.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
@@ -198,8 +197,10 @@ function VendorDetails({ vendor: v }: { vendor: VendorPageResponse }) {
                 />
               )}
               {tab === "fix-first" && (
-                <FixFirstList
-                  params={new URLSearchParams({ vendor: v.slug })}
+                <FilteredFixFirstList
+                  filters={filters}
+                  onChange={(next) => navigate({ search: { ...next, tab } })}
+                  scope={new URLSearchParams({ vendor: v.slug })}
                   empty={`No Advisories for ${v.name}'s Products yet.`}
                 />
               )}

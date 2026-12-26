@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { SiteLogo } from "./icons.tsx";
 import { NavigationDrawer } from "./navigation-drawer.tsx";
+import { SiteNameAndLogo } from "./site-name-and-logo.tsx";
 import { SiteSearchForm } from "./site-search-form.tsx";
 
 // The current page is white on a raised tile, not marked by colour alone.
@@ -59,8 +59,7 @@ export function SiteHeader() {
           to="/"
           className="mr-4 flex items-center gap-2.5 whitespace-nowrap font-bold text-[17px]"
         >
-          <SiteLogo />
-          Threat Intel
+          <SiteNameAndLogo />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
           <NavLinks className={barLink} />

@@ -1,5 +1,5 @@
 {
-  "id": "31745f0d-396e-493e-a56a-c76679273084",
+  "id": "664823b3-c98c-44e7-bfd5-54a535350288",
   "prevId": "1c45f994-b0f6-4558-a30b-5399a434a1f5",
   "version": "7",
   "dialect": "postgresql",
@@ -58,17 +58,11 @@
         }
       },
       "indexes": {
-        "admin_audit_at_id_idx": {
-          "name": "admin_audit_at_id_idx",
+        "admin_audit_at_idx": {
+          "name": "admin_audit_at_idx",
           "columns": [
             {
               "expression": "at",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
               "isExpression": false,
               "asc": false,
               "nulls": "last"
@@ -129,125 +123,6 @@
           "value": "id_hash ~ '^[0-9a-f]{64}$'"
         }
       },
-      "isRLSEnabled": false
-    },
-    "public.admin_sign_in": {
-      "name": "admin_sign_in",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "admin_sign_in_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "9223372036854775807",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "at": {
-          "name": "at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "event": {
-          "name": "event",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "ip": {
-          "name": "ip",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "user_agent": {
-          "name": "user_agent",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "accept_language": {
-          "name": "accept_language",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "country": {
-          "name": "country",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cf_ray": {
-          "name": "cf_ray",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "method": {
-          "name": "method",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "path": {
-          "name": "path",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "session_ref": {
-          "name": "session_ref",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "failure_count": {
-          "name": "failure_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "admin_sign_in_at_id_idx": {
-          "name": "admin_sign_in_at_id_idx",
-          "columns": [
-            {
-              "expression": "at",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": false,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.advisories": {
@@ -2533,6 +2408,64 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.site_settings": {
+      "name": "site_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "default": 1
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "logo": {
+          "name": "logo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "logo_type": {
+          "name": "logo_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "site_settings_one_row_check": {
+          "name": "site_settings_one_row_check",
+          "value": "id = 1"
+        },
+        "site_settings_logo_type_check": {
+          "name": "site_settings_logo_type_check",
+          "value": "(logo IS NULL) = (logo_type IS NULL)"
+        },
+        "site_settings_logo_type_known_check": {
+          "name": "site_settings_logo_type_known_check",
+          "value": "logo_type IS NULL OR logo_type IN ('image/png', 'image/webp', 'image/svg+xml')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.source_records": {

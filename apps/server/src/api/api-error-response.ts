@@ -24,6 +24,7 @@ export function apiErrorResponse(
     "internal-error": "Internal server error.",
     unauthorized: "Sign in as the Admin first.",
     forbidden: "This request was refused.",
+    locked: "An env variable sets this, so it cannot be changed here.",
   }[code];
   c.header("Cache-Control", "no-store");
   return c.json({ error: { code, message, ...(fields === undefined ? {} : { fields }) } }, status);

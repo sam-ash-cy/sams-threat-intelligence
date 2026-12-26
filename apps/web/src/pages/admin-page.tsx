@@ -29,6 +29,7 @@ import {
   SourceHealthList,
 } from "./admin-review-sections.tsx";
 import { LastSignInBanner, SignInLog } from "./admin-sign-in-log.tsx";
+import { SiteSettings } from "./admin-site-settings.tsx";
 import { type CatalogDraft, SuggestionQueue } from "./admin-suggestions.tsx";
 import { AssessedRelations, ThreatLinkQueue } from "./admin-threat-sections.tsx";
 import { ZeroDayLabels } from "./admin-zero-day-labels.tsx";
@@ -147,6 +148,7 @@ const TABS: readonly { to: AdminPagePath; label: string }[] = [
   { to: "/admin/sources", label: "Data sources" },
   { to: "/admin/audit", label: "Audit log" },
   { to: "/admin/sign-ins", label: "Sign-in log" },
+  { to: "/admin/settings", label: "Site name and logo" },
 ];
 
 // Set by a tab click and read when the new tab's page mounts, so only a tab click moves focus.
@@ -367,6 +369,16 @@ export function AdminSourcesPage() {
         <SourceHealthList csrfToken={csrfToken} />
         <SourceSkipList csrfToken={csrfToken} />
       </div>
+    </AdminLayout>
+  );
+}
+
+/** `/admin/settings`: the site's name and logo. */
+export function AdminSettingsPage() {
+  const csrfToken = useCsrfToken();
+  return (
+    <AdminLayout>
+      <SiteSettings csrfToken={csrfToken} />
     </AdminLayout>
   );
 }

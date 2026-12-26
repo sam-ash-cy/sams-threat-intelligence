@@ -15,11 +15,13 @@ import {
   useVendor,
 } from "../api/api-queries.ts";
 import { readApi } from "../api/read-api.ts";
+import { fixFirstParams } from "../filters/advisory-filters.ts";
 import { useFollowed } from "../following/following-store.ts";
 import { Button, buttonClass } from "../ui/button.tsx";
 import { CopyButton } from "../ui/copy-button.tsx";
 import { downloadText } from "../ui/download-text.ts";
-import { FixFirstList, fixFirstPageParams } from "../ui/fix-first-list.tsx";
+import { FilteredFixFirstList } from "../ui/filtered-advisory-list.tsx";
+import { fixFirstPageParams } from "../ui/fix-first-list.tsx";
 import { DownloadIcon, HeroArt, StarIcon } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
@@ -38,14 +40,16 @@ const tabLink =
  */
 export function FixFirstPage() {
   usePageTitle(FIXED_PAGE_TITLES["/fix-first"]);
-  const search = route.useSearch();
+  const { severity, exploited, published, ...search } = route.useSearch();
+  const filters = { severity, exploited, published };
+  const navigate = route.useNavigate();
   const followed = useFollowed();
   const products = followed.products.slice(0, MAX_PRODUCTS_PER_REQUEST);
   const following = products.length > 0 || followed.vendors.length > 0;
   const named = search.product ?? search.vendor ?? search.category;
   const scope = search.scope ?? (following ? "following" : "everything");
 
-  const params = named
+  const scopeOnly = named
     ? new URLSearchParams(
         search.product
           ? { product: search.product }
@@ -56,6 +60,7 @@ export function FixFirstPage() {
     : scope === "following" && following
       ? scopeParams({ products, vendors: followed.vendors })
       : new URLSearchParams({ catalog: "true" });
+  const params = fixFirstParams(scopeOnly, filters);
 
   // The same query as the list's, so the tiles cost no extra request.
   const list = useFixFirst(
@@ -150,7 +155,7 @@ export function FixFirstPage() {
             <nav aria-label="Whose list" className="flex flex-wrap gap-x-4">
               <Link
                 to="/fix-first"
-                search={{ scope: "following" }}
+                search={{ ...filters, scope: "following" }}
                 activeOptions={{ exact: true, includeSearch: true }}
                 aria-current={scope === "following" ? "page" : undefined}
                 className={tabLink}
@@ -159,7 +164,7 @@ export function FixFirstPage() {
               </Link>
               <Link
                 to="/fix-first"
-                search={{ scope: "everything" }}
+                search={{ ...filters, scope: "everything" }}
                 activeOptions={{ exact: true, includeSearch: true }}
                 aria-current={scope === "everything" ? "page" : undefined}
                 className={tabLink}
@@ -169,8 +174,10 @@ export function FixFirstPage() {
             </nav>
           )
         )}
-        <FixFirstList
-          params={params}
+        <FilteredFixFirstList
+          filters={filters}
+          onChange={(next) => navigate({ search: { ...search, ...next } })}
+          scope={scopeOnly}
           ruleOpen
           empty={
             named

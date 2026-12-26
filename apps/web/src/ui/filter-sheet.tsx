@@ -18,6 +18,7 @@ export function FilterSheet({
   count,
   showCategory,
   showExploited = true,
+  ranked = false,
   counts,
 }: {
   filters: AdvisoryFilters;
@@ -26,6 +27,7 @@ export function FilterSheet({
   count: number;
   showCategory: boolean;
   showExploited?: boolean;
+  ranked?: boolean;
   counts?: Record<Severity, number> | undefined;
 }) {
   const { open, setOpen, onCloseAutoFocus } = usePhoneOverlay();
@@ -63,10 +65,11 @@ export function FilterSheet({
               counts={counts}
               showCategory={showCategory}
               showExploited={showExploited}
+              ranked={ranked}
             />
           </div>
           <div className="flex justify-between gap-2 border-hairline border-t px-4 py-2">
-            <Button variant="quiet" onClick={() => setDraft(clearFilters(draft))}>
+            <Button variant="quiet" onClick={() => setDraft(clearFilters(draft, ranked))}>
               Reset
             </Button>
             <Button

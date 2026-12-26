@@ -17,6 +17,8 @@ import { readCatalogOverview } from "./read-catalog-overview.ts";
 import { addSearchEngineRoutes } from "./seo/add-search-engine-routes.ts";
 import type { SearchEngineSettings } from "./seo/render-page-head.ts";
 import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
+import { createSiteRoutes, LOGO_CONTENT_SECURITY_POLICY } from "./site/create-site-routes.ts";
+import { createSiteIdentityStore, type SiteIdentityFromEnv } from "./site/site-identity-store.ts";
 
 /** The Admin pages and the Admin API, which Cloudflare Access also guards. */
 const ADMIN_PATH = /^\/(api\/)?admin(\/|$)/;
@@ -53,6 +55,7 @@ export function createApp(
     admin = {},
     searchEngines = { siteUrl: "http://localhost:3000", indexing: false },
     logger = silentLogger,
+    siteIdentity = {},
   }: {
     websiteDir?: string;
     rateLimit?: RateLimitSettings;
@@ -60,10 +63,18 @@ export function createApp(
     admin?: AdminSettings;
     searchEngines?: SearchEngineSettings;
     logger?: Logger;
+    /** SITE_NAME and the SITE_LOGO_PATH file, which win over the Admin's settings. */
+    siteIdentity?: SiteIdentityFromEnv;
   } = {},
 ) {
   const app = new Hono();
+  const site = createSiteIdentityStore(db, siteIdentity);
   app.use(logRequests(logger.child({ component: "http" })));
+  // Before secureHeaders, so this runs after it and replaces its policy for the logo alone.
+  app.use("/api/site/logo", async (c, next) => {
+    await next();
+    if (c.res.ok) c.header("Content-Security-Policy", LOGO_CONTENT_SECURITY_POLICY);
+  });
 
   // Strict security headers on every response. The website loads
   // only its own scripts; Radix sets a few inline styles, so styles allow them.
@@ -132,7 +143,8 @@ export function createApp(
   });
 
   // Before the public API, so its public cache headers never reach an Admin answer.
-  app.route("/api/admin", createAdminRoutes(db, admin, rateLimit));
+  app.route("/api/admin", createAdminRoutes(db, admin, rateLimit, site));
+  app.route("/api/site", createSiteRoutes(db, site, rateLimit));
   app.route("/api/suggestions", createSuggestionRoutes(db, rateLimit));
   app.route("/api/client-errors", createClientErrorRoutes(db, rateLimit));
   app.route(
@@ -161,9 +173,9 @@ export function createApp(
     c.header("Cache-Control", "no-store");
     return c.json(health, health.healthy ? 200 : 503);
   });
-  app.route("/feeds", createFeedRoutes(db, rateLimit, searchEngines));
+  app.route("/feeds", createFeedRoutes(db, rateLimit, searchEngines, site));
   addSearchEngineRoutes(app, db, searchEngines, syncIntervalMinutes);
-  serveWebsite(app, websiteDir, db, searchEngines);
+  serveWebsite(app, websiteDir, db, searchEngines, site);
 
   const isApi = (path: string) => path === "/api" || path.startsWith("/api/");
 

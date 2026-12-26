@@ -1,9 +1,10 @@
+import { DEFAULT_SITE_NAME } from "./site-identity.ts";
+
 /**
- * The site's name and the titles of its fixed pages, shared by the server's
+ * The titles of the site's fixed pages, shared by the server's
  * `<head>` and the browser's in-app navigation, so a page opened
  * either way gets the same tab title.
  */
-export const SITE_NAME = "Threat Intel";
 
 export const FIXED_PAGE_TITLES = {
   "/": "Latest security advisories",
@@ -38,6 +39,7 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/sources": "Admin: data sources",
   "/admin/audit": "Admin: audit log",
   "/admin/sign-ins": "Admin: sign-in log",
+  "/admin/settings": "Admin: site name and logo",
 } as const;
 export type AdminPagePath = keyof typeof ADMIN_PAGE_TITLES;
 
@@ -45,4 +47,5 @@ export type AdminPagePath = keyof typeof ADMIN_PAGE_TITLES;
 export const ecosystemPageTitle = (name: string) => `${name} advisories`;
 
 /** The whole `<title>`: the page's own title, then the site name. */
-export const fullPageTitle = (title: string) => `${title} | ${SITE_NAME}`;
+export const fullPageTitle = (title: string, siteName: string = DEFAULT_SITE_NAME) =>
+  `${title} | ${siteName}`;

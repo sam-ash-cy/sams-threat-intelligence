@@ -36,6 +36,9 @@ services:
       # The public address and the launch switch, from the shell or .env.
       SITE_URL: ${SITE_URL:-http://localhost:3000}
       SITE_INDEXING: ${SITE_INDEXING:-off}
+    # For SITE_LOGO_PATH=/config/logo.svg in .env.site, mount the file read-only:
+    # volumes:
+    #   - ./logo.svg:/config/logo.svg:ro
     ports:
       # Bound to loopback only, so the site is reachable from this machine but
       # not from the rest of the network.

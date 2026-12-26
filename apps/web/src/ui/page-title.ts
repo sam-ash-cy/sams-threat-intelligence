@@ -1,5 +1,6 @@
-import { fullPageTitle, SITE_NAME } from "@sti/core";
+import { fullPageTitle } from "@sti/core";
 import { useEffect } from "react";
+import { useSiteIdentity } from "../api/use-site-identity.ts";
 
 /**
  * Names the browser tab after the page, the way the server's `<head>` does for
@@ -8,11 +9,12 @@ import { useEffect } from "react";
  * behind. `full` uses the title as it is (an Admin-set Category SEO title).
  */
 export function usePageTitle(title: string | undefined, full = false) {
+  const siteName = useSiteIdentity().name;
   useEffect(() => {
     if (title === undefined) return;
-    document.title = full ? title : fullPageTitle(title);
+    document.title = full ? title : fullPageTitle(title, siteName);
     return () => {
-      document.title = SITE_NAME;
+      document.title = siteName;
     };
-  }, [title, full]);
+  }, [title, full, siteName]);
 }

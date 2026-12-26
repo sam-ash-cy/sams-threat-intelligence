@@ -227,3 +227,26 @@ test("ranks an advisory-filter Category's Advisories that are Matched to the Cat
   expect(drupal.items.map((i) => i.id)).toEqual(["CVE-2026-0012"]);
   expect(drupal.possible).toEqual([]);
 });
+
+test("severity, exploited and published filters narrow the set and keep its order", async () => {
+  const base = { product: ["wordpress"], limit: 100 };
+  const exploited = await readFixFirstList(db, { ...base, exploited: true });
+  expect(exploited.items.map((i) => i.id)).toEqual(["CVE-2026-0002"]);
+  expect(exploited.possible.map((i) => i.id)).toEqual(["CVE-2026-0013"]);
+  const notExploited = await readFixFirstList(db, { ...base, exploited: false });
+  expect(notExploited.items.map((i) => i.id)).toEqual(
+    expectedOrder((s) => sure(["wordpress"])(s) && s.exploitedAt === undefined),
+  );
+  const recent = await readFixFirstList(db, {
+    ...base,
+    publishedFrom: new Date("2026-06-01"),
+    publishedTo: new Date("2026-12-31"),
+  });
+  expect(recent.items.map((i) => i.id)).toEqual(["CVE-2026-0007"]);
+  expect(recent.tierCounts).toEqual([0, 0, 0, 1, 0]);
+  // Every seed is stored unscored.
+  expect((await readFixFirstList(db, { ...base, severity: ["critical"] })).total).toBe(0);
+  expect(
+    (await readFixFirstList(db, { ...base, severity: ["unscored"] })).items.map((i) => i.id),
+  ).toEqual(expectedOrder(sure(["wordpress"])));
+});

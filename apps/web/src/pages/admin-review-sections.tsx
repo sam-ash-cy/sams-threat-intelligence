@@ -512,6 +512,8 @@ const AUDIT_WORDS: Record<string, string> = {
   "merge-conflict.dismiss": "Dismissed a merge conflict",
   "source-skip.resolve": "Resolved a skipped record",
   "source-skip.dismiss": "Dismissed a skipped record",
+  "site.name": "Changed the site name",
+  "site.logo": "Changed the site logo",
 };
 
 /** Longer before/after JSON is cut here, so a big catalog entry does not flood the page. */

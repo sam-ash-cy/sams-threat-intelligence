@@ -1,4 +1,4 @@
-import { fullPageTitle, PRIVACY_EMAIL, SITE_NAME } from "@sti/core";
+import { DEFAULT_SITE_NAME, fullPageTitle, PRIVACY_EMAIL } from "@sti/core";
 /** What one page's server-rendered `<head>` says. */
 export interface PageHead {
   /** The page's own title; the site name is added unless `fullTitle` is set. */
@@ -57,15 +57,19 @@ export function shortDescription(text: string): string {
 }
 
 /** The `<title>` and every tag after it, each value escaped. */
-export function renderPageHead(head: PageHead, settings: SearchEngineSettings): string {
-  const title = head.fullTitle === true ? head.title : fullPageTitle(head.title);
+export function renderPageHead(
+  head: PageHead,
+  settings: SearchEngineSettings,
+  siteName: string = DEFAULT_SITE_NAME,
+): string {
+  const title = head.fullTitle === true ? head.title : fullPageTitle(head.title, siteName);
   const description = shortDescription(head.description);
   const url = `${settings.siteUrl}${head.path}`;
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
-    `<meta property="og:site_name" content="${SITE_NAME}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(siteName)}" />`,
     `<meta property="og:type" content="${head.ogType ?? "website"}" />`,
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,

@@ -58,6 +58,64 @@ describe("Categories", () => {
     await waitFor(() => expect(app.requests).toContain("/api/fix-first?product=drupal&limit=25"));
   });
 
+  test("Fix this first takes the severity filter from the URL and its pill removes it", async () => {
+    const app = renderAppAt("/categories/cms?tab=fix-first&severity=critical&source=nvd", api);
+    expect(await app.findByRole("list", { name: "Fix this first" })).toBeTruthy();
+    // Source is an Advisories-tab filter: Fix this first neither sends nor shows it.
+    expect(app.requests).toContain("/api/fix-first?category=cms&severity=critical&limit=25");
+    const pills = app.getByRole("list", { name: "Active filters" });
+    expect(within(pills).queryByRole("button", { name: /Source/ })).toBeNull();
+    fireEvent.click(
+      within(pills).getByRole("button", { name: "Remove filter Severity: Critical" }),
+    );
+    await waitFor(() => expect(app.requests).toContain("/api/fix-first?category=cms&limit=25"));
+    expect(app.router.state.location.search).toMatchObject({ source: "nvd" });
+  });
+
+  test("a big Category shows its busiest Products, the pressed one first, then all with a find box", async () => {
+    const products = Array.from({ length: 30 }, (_, i) => ({
+      slug: `p${i}`,
+      name: `Product ${i}`,
+    }));
+    const counts = (n: number) => ({
+      bySeverity: { critical: n, high: 0, medium: 0, low: 0, unscored: 0 },
+      exploited: 0,
+    });
+    const app = renderAppAt("/categories/big?product=p0", {
+      ...api,
+      "/api/categories/big": categoryWire({ slug: "big", name: "Big", products }),
+      "/api/products": {
+        items: products.map((p, i) => ({
+          ...p,
+          vendor: null,
+          category: null,
+          advisories: counts(i),
+        })),
+      },
+    });
+    const names = () =>
+      within(app.getByRole("list", { name: "Products" }))
+        .getAllByRole("button")
+        .map((b) => b.textContent);
+    await waitFor(() =>
+      expect(names()).toEqual([
+        "Product 0",
+        ...[29, 28, 27, 26, 25, 24, 23].map((n) => `Product ${n}`),
+      ]),
+    );
+    expect(app.queryByRole("searchbox", { name: "Find products" })).toBeNull();
+    const more = app.getByRole("button", { name: "Show all 30 products" });
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(more);
+    expect(names()).toHaveLength(30);
+    typeInto(app.getByRole("searchbox", { name: "Find products" }), "product 1");
+    // The pressed one stays; the rest narrow to the names that match.
+    expect(names()).toEqual([
+      "Product 0",
+      ...[21, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 1].map((n) => `Product ${n}`),
+    ]);
+  });
+
   test("the index shows each top-level Category as a section with a linked tile and its count", async () => {
     const app = renderAppAt("/categories", api);
     expect(await app.findByRole("heading", { level: 2, name: "CMS" })).toBeTruthy();

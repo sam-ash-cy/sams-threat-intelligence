@@ -1,8 +1,8 @@
 import type { SourceListResponse } from "@sti/core";
 import { Link } from "@tanstack/react-router";
 import { useSources } from "../api/api-queries.ts";
-import { SiteLogo } from "./icons.tsx";
 import { RelativeTime } from "./relative-time.tsx";
+import { SiteNameAndLogo } from "./site-name-and-logo.tsx";
 
 /**
  * What the site is, the links and the one freshness line, judged by the server.
@@ -15,8 +15,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-page py-6">
         <div className="space-y-1">
           <p className="flex items-center gap-2 font-bold text-body text-text">
-            <SiteLogo />
-            Threat Intel
+            <SiteNameAndLogo />
           </p>
           <p>
             Published security advisories for a hand-picked list of tracked products, merged from

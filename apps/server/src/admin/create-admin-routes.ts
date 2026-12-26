@@ -4,6 +4,7 @@ import {
   adminLoginRequestSchema,
   adminSessionResponseSchema,
   MAX_CATALOG_EDIT_BYTES,
+  MAX_LOGO_BYTES,
   type Secret,
 } from "@sti/core";
 import {
@@ -30,9 +31,11 @@ import {
   rateLimitKey,
 } from "../api/limit-requests-per-ip.ts";
 import { requestLog } from "../logging/log-requests.ts";
+import type { SiteIdentityStore } from "../site/site-identity-store.ts";
 import { addAdminCatalogRoutes } from "./add-admin-catalog-routes.ts";
 import { addAdminReviewRoutes } from "./add-admin-review-routes.ts";
 import { addAdminSignInRoutes } from "./add-admin-sign-in-routes.ts";
+import { addAdminSiteRoutes } from "./add-admin-site-routes.ts";
 import { addAdminThreatRoutes } from "./add-admin-threat-routes.ts";
 import { checkAdminPassword } from "./check-admin-password.ts";
 import { signInRequestDetails } from "./sign-in-request-details.ts";
@@ -64,6 +67,7 @@ const LOCKOUT = { maxFailures: 5, windowMs: 15 * 60_000 };
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 const SAFE_METHOD = /^(GET|HEAD)$/;
 const CATALOG_PATH = /\/catalog(\/|$)/;
+const LOGO_PATH = /\/site-settings\/logo$/;
 
 export type AdminEnv = {
   Variables: {
@@ -91,6 +95,7 @@ export function createAdminRoutes(
   db: Database,
   settings: AdminSettings,
   rateLimit: RateLimitSettings,
+  site: SiteIdentityStore,
 ) {
   const admin = new Hono<AdminEnv>();
   const clock = rateLimit.now ?? Date.now;
@@ -108,7 +113,14 @@ export function createAdminRoutes(
   const onError = (c: Context) => apiErrorResponse(c, 400, "invalid-request");
   const smallBody = bodyLimit({ maxSize: 4096, onError });
   const catalogBody = bodyLimit({ maxSize: 2 * MAX_CATALOG_EDIT_BYTES, onError });
-  admin.use((c, next) => (CATALOG_PATH.test(c.req.path) ? catalogBody : smallBody)(c, next));
+  const logoBody = bodyLimit({ maxSize: MAX_LOGO_BYTES, onError });
+  admin.use((c, next) =>
+    (CATALOG_PATH.test(c.req.path)
+      ? catalogBody
+      : LOGO_PATH.test(c.req.path)
+        ? logoBody
+        : smallBody)(c, next),
+  );
   // CSRF, first layer: a browser's cross-site write is refused before anything
   // runs. SameSite=Strict and the CSRF token are the other two.
   admin.use(async (c, next) => {
@@ -244,6 +256,7 @@ export function createAdminRoutes(
   addAdminThreatRoutes(admin, db, clock);
   addAdminCatalogRoutes(admin, db, clock);
   addAdminSignInRoutes(admin, db);
+  addAdminSiteRoutes(admin, db, site, clock);
 
   // Unknown Admin paths are a 404 for the signed-in Admin, a 401 for anyone else.
   admin.all("*", (c) => apiErrorResponse(c, 404, "not-found"));
