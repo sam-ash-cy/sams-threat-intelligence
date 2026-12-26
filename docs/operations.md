@@ -49,6 +49,59 @@ they stop with an error, so cron mail shows what went wrong.
 Rate-limit counts (`rate_limits`) are left out of every dump: they are only
 worth a minute.
 
+## Upgrade Postgres
+
+A new major version of Postgres cannot read the old version's files, so each
+one gets its own Docker volume in `compose.yaml` and the data moves in a backup.
+Dependabot therefore proposes only minor versions. A move to a new major changes
+the image and the volume name in `compose.yaml`, and the image in
+`.github/workflows/ci.yml`, together.
+
+From 17 (volume `postgres-data`) to 19 (volume `postgres-19-data`): **if you pull
+this change and run `bun run site:up` without these steps, the site starts on a
+new, empty database**, loads the Catalog files into it and syncs again. Your data
+is still in the old volume, but the site does not use it.
+
+You need the 17 site still running, and disk space for a second copy of the
+database. Stop if a step fails.
+
+1. Stop the site, so nothing is written after the backup, then make the backup and
+   note the path it prints:
+
+   ```sh
+   docker compose stop site
+   bun run db:back-up
+   ```
+
+2. Get the change (`git pull`, or check it out again if you went back to 17), then
+   start Postgres 19 alone. It is empty, on its own volume:
+
+   ```sh
+   docker compose up -d --wait postgres
+   ```
+
+3. Restore the backup from step 1 (put its path in the first line), then start the site:
+
+   ```sh
+   dump=backups/sti-2026-12-26T220000Z.dump
+   docker compose exec -T postgres pg_restore --username=sti --dbname=sti --no-owner --exit-on-error <"$dump"
+   docker compose exec -T postgres psql --username=sti --dbname=sti --command=ANALYZE
+   bun run site:up
+   ```
+
+**If you already started the site on the new, empty database**, go back to 17
+first (next paragraph) and check your data is there. Then delete only the new
+volume, `docker volume rm sams-threat-intelligence_postgres-19-data`, and start at
+step 1. Do not back up the empty site: that dump does not hold your data.
+
+To go back to 17, run `docker compose down`, check out the commit before the
+change and run `bun run site:up`: it uses the old volume again, as it was when 17
+last ran. Anything written since then on 19 stays in the 19 volume.
+
+`docker compose down -v` deletes the 19 volume but no longer the 17 one. Once 19
+has run well for a while and you have a newer backup, delete the old data by hand:
+`docker volume rm sams-threat-intelligence_postgres-data`.
+
 ## Monitoring
 
 - `GET /health` answers `ok` when the server and the database respond. The
@@ -118,4 +171,5 @@ Migration 0026 turns `jit` off for the database (`ALTER DATABASE ... SET jit = o
 on large Advisory lists JIT compiling added about 5 s and saved nothing. It is a database setting, not a connection parameter, so poolers such
 as PgBouncer need no change. Only the database owner may set it: if the site's
 role is not the owner, the migration skips it with a notice, and the owner runs
-that statement once by hand. Check with `SHOW jit;`.
+that statement once by hand. Check with `SHOW jit;`. A dump does not carry the
+setting, but since Postgres 19 `jit` is off by default.

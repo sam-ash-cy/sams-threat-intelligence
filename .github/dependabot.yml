@@ -27,6 +27,10 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # A new major needs a new volume and a restore (docs/operations.md, "Upgrade Postgres").
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /

@@ -16,3 +16,7 @@ What changed in each release, newest first. The format follows
 - Threat profiles from ATT&CK and the MISP galaxy.
 - The Admin area: Match review, the Catalog editor, Suggestions, Sync, sign-in log and audit log.
 - A Docker site with Postgres, database backups with a restore test, and a launch check.
+
+### Changed
+
+- The Docker site runs Postgres 19, on a new volume. Before `site:up`, move your data as `docs/operations.md`, "Upgrade Postgres", says, or the site starts on an empty database.

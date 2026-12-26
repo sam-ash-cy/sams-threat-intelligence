@@ -58,9 +58,12 @@ services:
     security_opt: ["no-new-privileges:true"]
 
   postgres:
-    # Pinned by digest so every machine and CI run the same image.
+    # Pinned by digest so every machine and CI run the same image: change it in
+    # .github/workflows/ci.yml too. A new major version cannot read the old
+    # version's volume: give it a new one, and restore a backup into it
+    # (docs/operations.md, "Upgrade Postgres").
     restart: unless-stopped
-    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     environment:
       POSTGRES_USER: sti
       POSTGRES_PASSWORD: sti
@@ -69,13 +72,15 @@ services:
       # Bound to loopback only, so the database is not reachable from the network.
       - "127.0.0.1:5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # Since Postgres 18 the image keeps its data in a folder per version below this.
+      - postgres-19-data:/var/lib/postgresql
     logging: *rotated-logs
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sti -d sti"]
+      # Over TCP: on a new volume the image first starts a temporary server on the socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sti -d sti"]
       interval: 2s
       timeout: 3s
       retries: 30
 
 volumes:
-  postgres-data:
+  postgres-19-data:
