@@ -1,10 +1,11 @@
 # Lint, typecheck and tests. The "required" job is the one
 # to mark as required in branch protection: it passes only if all others pass.
+# On main, the "release" job then tags and releases a new version.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "release/*"]
   pull_request:
   workflow_dispatch:
 
@@ -12,7 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # On main, each commit has its own group, so a newer push never cancels a release.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.ref == 'refs/heads/main' && github.sha) || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -216,3 +218,38 @@ jobs:
           for result in $RESULTS; do
             if [ "$result" != "success" ]; then exit 1; fi
           done
+
+  release:
+    name: Release
+    # Also when CI is started by hand on main. Pull requests have their own ref.
+    if: github.ref == 'refs/heads/main'
+    needs: [required]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Tag and release a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(jq -r .version package.json)
+          if [ "$version" = "0.0.0" ]; then
+            echo "No version set yet: nothing to release."
+            exit 0
+          fi
+          tag=$(git ls-remote origin "refs/tags/v$version")
+          if [ -n "$tag" ]; then
+            echo "v$version is already released: nothing to do."
+            exit 0
+          fi
+          bun scripts/print-release-notes.ts > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"

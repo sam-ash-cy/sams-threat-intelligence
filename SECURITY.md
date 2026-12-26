@@ -8,13 +8,13 @@ Include what you found, how to reproduce it, and what an attacker could do with 
 
 ## Supported versions
 
-Only the `main` branch is supported. Fixes land on `main`; there are no release branches.
+Only the newest release is supported. A fix reaches `main` through a release branch and goes out as a new release (see [CONTRIBUTING.md](CONTRIBUTING.md)). Until the first release, `main` is what is supported.
 
 ## Disclosure timeline
 
 - Acknowledgement within 3 working days.
 - A first assessment, and a fix or a plan, within 14 days.
-- Public disclosure through a GitHub security advisory once a fix is on `main`, or after 90 days, whichever comes first. The reporter is credited unless they ask not to be.
+- Public disclosure through a GitHub security advisory once a fix is released, or after 90 days, whichever comes first. The reporter is credited unless they ask not to be.
 
 ## Scope
 
