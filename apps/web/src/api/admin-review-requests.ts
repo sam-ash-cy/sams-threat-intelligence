@@ -14,6 +14,7 @@ import {
   type AdminZeroDayLabelList,
   type AdminZeroDayLabelRequest,
   adminAuditListSchema,
+  adminAuditQuerySchema,
   adminMatchDecisionListSchema,
   adminMergeConflictListSchema,
   adminPossibleMatchListSchema,
@@ -101,11 +102,22 @@ export async function startSourceSync(
   return adminSyncStartSchema.parse(await response.json());
 }
 
-/** A list's query string: the page and the filters that are set. */
-export function listQuery(query: Record<string, string | number>): string {
+/** The server's query schema, to check each value against before it is sent. */
+interface QuerySchema {
+  readonly shape: Record<string, { safeParse(value: unknown): { success: boolean } }>;
+}
+
+/**
+ * A list's query string: the page and the filters that are set. With `schema`, a value the
+ * server would refuse, such as half a country code being typed, is left out, not sent.
+ */
+export function listQuery(query: Record<string, string | number>, schema?: QuerySchema): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value !== "" && value !== 0) params.set(key, String(value));
+    if (value === "" || value === 0) continue;
+    const field = schema?.shape[key];
+    if (field !== undefined && !field.safeParse(String(value)).success) continue;
+    params.set(key, String(value));
   }
   const text = params.toString();
   return text === "" ? "" : `?${text}`;
@@ -115,7 +127,9 @@ export function listQuery(query: Record<string, string | number>): string {
 export async function readAdminAudit(
   query: Record<string, string | number> = {},
 ): Promise<AdminAuditList> {
-  const response = await sendAdminRequest(`/api/admin/audit${listQuery(query)}`);
+  const response = await sendAdminRequest(
+    `/api/admin/audit${listQuery(query, adminAuditQuerySchema)}`,
+  );
   return adminAuditListSchema.parse(await response.json());
 }
 

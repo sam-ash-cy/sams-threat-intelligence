@@ -86,7 +86,7 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
   the trusted proxy), method, path, the first 12 characters of the session ID's hash
   and the count of failures in a row. Never the attempted password or any part,
   length or hash of it, and never a cookie or CSRF token. Rows are deleted after 180
-  days by the session cleanup. The Admin pages show the last sign-in and the failed
+  days, by a daily purge and by the session cleanup. The Admin pages show the last sign-in and the failed
   attempts since it, and flag an IP not seen in 30 days.
 - **Logo uploads** (Admin or `SITE_LOGO_PATH`): PNG, WebP or SVG only, at most
   256 KB, the type read from the bytes, never from the name or header. An SVG

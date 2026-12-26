@@ -143,13 +143,22 @@ export function createAdminRoutes(
       failureCount: extra.failureCount ?? null,
     });
 
+  // One blocked row per IP per lockout window, so a flood of refused logins cannot fill the log.
+  const signInBlocked = async (c: Context<AdminEnv>, failureCount?: number) => {
+    const key = `login-blocked:${rateLimitKey(clientIp(c, rateLimit.trustedProxyIpHeader))}`;
+    const blocks = await countRateLimitHit(db, key, LOCKOUT.windowMs, clock());
+    if (blocks.count === 1) {
+      await signIn(c, "login-blocked", failureCount === undefined ? {} : { failureCount });
+    }
+  };
+
   admin.post(
     "/login",
     // A login the per-minute limit refuses never reaches the handler: record it here.
     async (c, next) => {
       await next();
       if (c.res.status === 429 && c.get("signInRecorded") !== true) {
-        await signIn(c, "login-blocked");
+        await signInBlocked(c);
       }
     },
     limitRequestsPerIp(
@@ -171,7 +180,7 @@ export function createAdminRoutes(
             minutes: Math.round(LOCKOUT.windowMs / 60_000),
           });
         }
-        await signIn(c, "login-blocked", { failureCount: failures.count - 1 });
+        await signInBlocked(c, failures.count - 1);
         c.set("signInRecorded", true);
         return apiErrorResponse(c, 429, "rate-limited");
       }

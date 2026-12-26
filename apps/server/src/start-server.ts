@@ -2,7 +2,7 @@
 // Reads settings from the environment, applies migrations, starts the Sync
 // schedule, then listens.
 import { createLoggerFromEnv, type LogEntry, loadEnv, PRIVACY_EMAIL } from "@sti/core";
-import { dbConfigFromEnv, openDb } from "@sti/db";
+import { dbConfigFromEnv, deleteOldAdminSignIns, openDb } from "@sti/db";
 import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
 import { createErrorSender } from "./logging/send-errors-to-dsn.ts";
@@ -75,6 +75,14 @@ serverLog.info("Migrations applied");
 // the Admin's "Sync now" uses the same runner.
 const syncs = await startServerSyncSchedule(handle.db, env, log);
 
+// The sign-in log keeps 180 days: purged at start and daily, even if the Admin never signs in.
+const purgeOldSignIns = () =>
+  deleteOldAdminSignIns(handle.db, new Date()).catch((error: unknown) =>
+    serverLog.error("Sign-in log purge failed", { error }),
+  );
+await purgeOldSignIns();
+const signInPurge = setInterval(() => void purgeOldSignIns(), 86_400_000);
+
 const server = Bun.serve({
   hostname: env.HOST,
   port: env.PORT,
@@ -116,6 +124,7 @@ const shutDown = async (signal: string) => {
   serverLog.info("Shutting down", { signal });
   try {
     await server.stop();
+    clearInterval(signInPurge);
     await syncs.stop();
     await handle.close();
   } catch (error) {

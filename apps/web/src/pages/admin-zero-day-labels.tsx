@@ -1,4 +1,4 @@
-import { adminZeroDayLabelRequestSchema } from "@sti/core";
+import { ADMIN_QUEUE_MAX, adminZeroDayLabelRequestSchema } from "@sti/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
@@ -135,6 +135,12 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
                 label="Filter the zero-day labels"
                 filters={[{ key: "labelQ", label: "Advisory or who said so", type: "text" }]}
               />
+              {items.length >= ADMIN_QUEUE_MAX && (
+                <p className="text-text-secondary">
+                  Only the first {ADMIN_QUEUE_MAX.toLocaleString("en")} zero-day labels are loaded,
+                  so the filter and pages cover those only.
+                </p>
+              )}
               {shown.length === 0 ? (
                 <EmptyState>No zero-day labels pass this filter.</EmptyState>
               ) : (

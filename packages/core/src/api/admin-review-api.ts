@@ -97,6 +97,9 @@ export const adminLogRangeSchema = z.object({ from: queryDay.optional(), to: que
 export const endOfDay = (day: Date | undefined) =>
   day === undefined ? undefined : new Date(day.getTime() + 86_400_000);
 
+/** The most rows an Admin queue loads whole, to page and filter in the browser. */
+export const ADMIN_QUEUE_MAX = 1000;
+
 /** `GET /api/admin/audit` query: one page, by action, target text and date range. */
 export const adminAuditQuerySchema = adminLogRangeSchema.extend({
   limit: pageLimitSchema,

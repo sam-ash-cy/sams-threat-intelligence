@@ -115,12 +115,13 @@ test("each login, block, logout and ended session leaves a row, never the passwo
   expect(logged).not.toContain("203.0.113.7");
 });
 
-test("a login the per-minute limit refuses is recorded as blocked", async () => {
+test("a flood of refused logins leaves one blocked row per lockout window", async () => {
   const site = appBehind();
-  for (let i = 0; i < 10; i++) await login(site, WRONG);
-  expect((await login(site, WRONG)).status).toBe(429);
-  const rows = await signInRows();
-  expect(rows.at(-1)).toMatchObject({ event: "login-blocked", failure_count: null });
+  // Five failures, five refused by the lockout, then five by the per-minute limit.
+  for (let i = 0; i < 5; i++) await login(site, WRONG);
+  for (let i = 0; i < 10; i++) expect((await login(site, WRONG)).status).toBe(429);
+  const blocked = (await signInRows()).filter((r) => r.event === "login-blocked");
+  expect(blocked).toHaveLength(1);
 });
 
 test("without the trusted proxy, Cloudflare's headers are ignored", async () => {

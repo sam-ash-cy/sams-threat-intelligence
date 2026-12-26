@@ -1,4 +1,4 @@
-import type { ThreatProfileLink, ThreatProfileRef } from "@sti/core";
+import { ADMIN_QUEUE_MAX, type ThreatProfileLink, type ThreatProfileRef } from "@sti/core";
 import { aliasedTable, and, asc, eq, sql } from "drizzle-orm";
 import { recordAdminAudit } from "../admin/admin-audit-store.ts";
 import type { Database } from "../open-db.ts";
@@ -30,7 +30,7 @@ const refText = (r: ThreatProfileRef) => `${r.sourceId}/${r.externalId}`;
 const auditTarget = (k: AssessedRelationKey) => `${refText(k.from)} ${k.type} ${refText(k.to)}`;
 
 /** The most assessed relations the Admin page loads: it pages them in the browser. */
-export const ASSESSED_RELATIONS_MAX = 1000;
+export const ASSESSED_RELATIONS_MAX = ADMIN_QUEUE_MAX;
 
 /** The assessed relations, by the `from` profile's name, at most `ASSESSED_RELATIONS_MAX`. */
 export async function readAssessedRelations(db: Database): Promise<AssessedRelation[]> {

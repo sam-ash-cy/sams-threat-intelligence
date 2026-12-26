@@ -1,4 +1,5 @@
 import {
+  ADMIN_QUEUE_MAX,
   type AdminAssessedRelationRemove,
   type AdminThreatLinkDecisionRequest,
   adminAssessedRelationRequestSchema,
@@ -326,6 +327,12 @@ export function AssessedRelations({ csrfToken }: { csrfToken: string }) {
                   { key: "relationQ", label: "Profile or reason", type: "text" },
                 ]}
               />
+              {items.length >= ADMIN_QUEUE_MAX && (
+                <p className="text-text-secondary">
+                  Only the first {ADMIN_QUEUE_MAX.toLocaleString("en")} assessed relations are
+                  loaded, so the filter and pages cover those only.
+                </p>
+              )}
               {shown.length === 0 ? (
                 <EmptyState>No assessed relations pass these filters.</EmptyState>
               ) : (

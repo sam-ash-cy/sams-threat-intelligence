@@ -2,6 +2,7 @@ import {
   type AdminSignInList,
   type AdminSignInSummary,
   adminSignInListSchema,
+  adminSignInQuerySchema,
   adminSignInSummarySchema,
 } from "@sti/core";
 import { listQuery } from "./admin-review-requests.ts";
@@ -11,7 +12,9 @@ import { sendAdminRequest } from "./admin-session-requests.ts";
 export async function readAdminSignIns(
   query: Record<string, string | number>,
 ): Promise<AdminSignInList> {
-  const response = await sendAdminRequest(`/api/admin/sign-ins${listQuery(query)}`);
+  const response = await sendAdminRequest(
+    `/api/admin/sign-ins${listQuery(query, adminSignInQuerySchema)}`,
+  );
   return adminSignInListSchema.parse(await response.json());
 }
 

@@ -1,3 +1,4 @@
+import { ADMIN_QUEUE_MAX } from "@sti/core";
 import { asc, eq, inArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Database } from "../open-db.ts";
@@ -20,7 +21,7 @@ export interface ZeroDayLabel {
 }
 
 /** The most zero-day labels the Admin page loads: it pages them in the browser. */
-export const ZERO_DAY_LABELS_MAX = 1000;
+export const ZERO_DAY_LABELS_MAX = ADMIN_QUEUE_MAX;
 
 /**
  * The labels (at most `ZERO_DAY_LABELS_MAX`), by display ID, with `shownOn`: the display ID of the Advisory

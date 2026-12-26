@@ -50,9 +50,10 @@ export function DataTable<T>({
         <tbody>
           {rows.map((row) => {
             const more = detail?.(row);
+            const props = rowProps?.(row);
             return (
               <Fragment key={rowKey(row)}>
-                <tr {...rowProps?.(row)} className="border-hairline border-t">
+                <tr {...props} className={`border-hairline border-t ${props?.className ?? ""}`}>
                   {columns.map((c) => (
                     <td key={c.label} className={`py-2.5 pr-3 align-middle ${c.className ?? ""}`}>
                       {c.cell(row)}
