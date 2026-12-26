@@ -36,13 +36,13 @@ test("what needs me today: counts first, each a link to its queue", async ({ pag
 
 test("a Source is failing: its error shows first, Sync now re-runs it", async ({ page }) => {
   await signIn(page, "/admin/sources");
-  const rows = page.locator("#sources li");
-  await expect(rows.first()).toContainText("osv");
-  await expect(rows.first()).toContainText("osv.dev answered 503");
+  const table = page.locator("#sources table");
+  await expect(table.locator("tbody tr").first()).toContainText("osv");
+  await expect(table).toContainText("osv.dev answered 503");
   await page.getByRole("button", { name: "Sync now: osv" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Sync started" })).toBeVisible();
   // The list looks again while a Sync runs; the fake's Sync then works.
-  await expect(rows.filter({ hasText: "osv" })).not.toContainText("osv.dev answered 503", {
+  await expect(table).not.toContainText("osv.dev answered 503", {
     timeout: 20_000,
   });
 });
@@ -51,7 +51,7 @@ test("accept or reject a match: the reason shows, c confirms, x rejects", async 
   // The old Review address still opens the possible Matches.
   await signIn(page, "/admin/review");
   await expect(page).toHaveURL(/\/admin\/matches$/);
-  const first = page.getByRole("listitem", { name: "CVE-2026-00002 and Elementor" });
+  const first = page.getByRole("row", { name: "CVE-2026-00002 and Elementor" });
   await expect(first).toContainText('The Advisory\'s text has "page builder"');
   await expect(first.getByRole("link", { name: "CVE-2026-00002" })).toHaveAttribute(
     "href",
@@ -63,9 +63,7 @@ test("accept or reject a match: the reason shows, c confirms, x rejects", async 
     page.getByRole("main").getByText("Confirmed: CVE-2026-00002 and elementor."),
   ).toBeVisible();
   // Focus moved to the next row: x rejects it.
-  await expect(
-    page.getByRole("listitem", { name: "CVE-2026-00003 and WP File Manager" }),
-  ).toBeFocused();
+  await expect(page.getByRole("row", { name: "CVE-2026-00003 and WP File Manager" })).toBeFocused();
   await page.keyboard.press("x");
   await expect(
     page.getByRole("main").getByText("Rejected: CVE-2026-00003 and wp-file-manager."),
@@ -84,7 +82,9 @@ test("undo a decision: from the message, and from Your decisions", async ({ page
   await page.locator("#decided").getByRole("button", { name: /^Undo/ }).click();
   await expect(page.locator("#decided")).toContainText("No decisions yet.");
   await page.getByRole("link", { name: "Audit log" }).click();
-  await expect(page.getByText("Undid a Match decision").first()).toBeVisible();
+  await expect(
+    page.getByRole("table", { name: "Audit log" }).getByText("Undid a Match decision").first(),
+  ).toBeVisible();
 });
 
 test("accept a Suggestion into the Catalog: it opens in the editor, then Save", async ({
@@ -138,6 +138,7 @@ const ADMIN_PAGES = [
   "/admin/threats",
   "/admin/sources",
   "/admin/audit",
+  "/admin/sign-ins",
   "/admin/settings",
 ];
 test("the Admin pages have no axe violations", async ({ page }) => {
@@ -156,6 +157,97 @@ test("the Admin pages have no axe violations", async ({ page }) => {
       ),
     ).toEqual([]);
   }
+});
+
+test("the audit log: an edit adds a row; filters and pages live in the URL", async ({ page }) => {
+  await signIn(page, "/admin/labels");
+  await page.getByLabel("Advisory ID").fill("CVE-2026-00001");
+  await page.getByLabel("Proof link (https)").fill("https://vendor.example.com/psirt/1");
+  await page.getByLabel("Said by (vendor or CISA)").fill("Vendor");
+  await page.getByLabel("Said on").fill("2026-12-20");
+  await page.getByRole("button", { name: "Set label" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Labelled CVE-2026-00001" }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Audit log" }).click();
+  await settled(page);
+  const table = page.getByRole("table", { name: "Audit log" });
+  await expect(table.locator("tbody tr").first()).toContainText("CVE-2026-00001");
+  // 31 rows: the second page has the oldest six.
+  await page
+    .getByRole("navigation", { name: "Pages of Audit log" })
+    .getByRole("link", { name: "Page 2" })
+    .click();
+  await expect(page).toHaveURL(/auditPage=2/);
+  await expect(table.locator("tbody tr").first()).not.toContainText("CVE-2026-00001");
+  // A filter starts the list again at page 1, and survives a reload.
+  await page.getByRole("searchbox", { name: "Target" }).fill("products/p1");
+  await expect(page).toHaveURL(/q=products%2Fp1/);
+  await expect(page).not.toHaveURL(/auditPage=/);
+  await page.reload();
+  await settled(page);
+  await expect(page.getByRole("searchbox", { name: "Target" })).toHaveValue("products/p1");
+  await expect(table).toContainText("products/p1");
+  await expect(table).not.toContainText("CVE-2026-00001");
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(table.locator("tbody tr").first()).toContainText("CVE-2026-00001");
+});
+
+test("the banner counts the failed sign-in since the last one", async ({ page, context }) => {
+  // Its own client id, so the fake keeps this browser's sign-ins apart from other tests'.
+  await page.goto("/admin");
+  const url = new URL(page.url()).origin;
+  await context.addCookies([{ name: "e2e-client", value: crypto.randomUUID(), url }]);
+  await signIn(page);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByLabel("Password").fill("not-the-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByLabel("Password").fill("e2e-admin");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  const banner = page.getByRole("status").filter({ hasText: "Last sign-in" });
+  await expect(banner).toContainText("from 127.0.0.1, GB");
+  await expect(banner).toContainText("1 failed attempt since your last sign-in.");
+  await page.getByRole("link", { name: "Sign-in log" }).click();
+  const log = page.getByRole("table", { name: "Sign-in log" });
+  await expect(log.locator("tbody tr").first()).toContainText("Signed in");
+  await expect(log).toContainText("Wrong password");
+  await expect(log).toContainText("Signed out");
+});
+
+/** Scrolls so `bar` is near the top, below the sticky site header, clicks each link in it, and checks nothing moved. */
+async function expectTabsStayPut(page: Page, bar: ReturnType<Page["locator"]>) {
+  await bar.evaluate((el) =>
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 100),
+  );
+  const links = await bar.getByRole("link").all();
+  for (const link of links) {
+    const before = await page.evaluate(() => window.scrollY);
+    const top = await bar.evaluate((el) => el.getBoundingClientRect().top);
+    await link.click();
+    await settled(page);
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThanOrEqual(2);
+    expect(
+      Math.abs((await bar.evaluate((el) => el.getBoundingClientRect().top)) - top),
+    ).toBeLessThanOrEqual(2);
+  }
+}
+
+test("clicking an Admin tab keeps the page where it is", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await signIn(page, "/admin/matches");
+  await expectTabsStayPut(page, page.getByRole("navigation", { name: "Admin" }));
+  // Focus moved to the new tab's heading, for a screen reader.
+  await expect(page.locator("h2:focus")).toHaveCount(1);
+});
+
+test("clicking a public page's tab keeps the page where it is", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/vendors/wordpress");
+  await settled(page);
+  await expectTabsStayPut(page, page.getByRole("navigation", { name: "Sections" }));
 });
 
 test("the Admin renames the site: the header and tab title follow, and reset brings it back", async ({

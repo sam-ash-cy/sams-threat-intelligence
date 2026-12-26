@@ -124,6 +124,23 @@ test("a logo is checked by its bytes, served safely with a cache-busting URL, an
   expect((await site.request("/api/site/logo")).status).toBe(404);
 });
 
+test("every site-settings write leaves an audit row, without the logo's bytes", async () => {
+  const site = app();
+  const admin = await signIn(site);
+  await admin("/name", "PUT", { name: "Acme Intel" });
+  await admin("/logo", "PUT", SVG);
+  await admin("/logo", "DELETE");
+  const audit = await admin("/../audit?limit=10");
+  const { items } = (await audit.json()) as {
+    items: { action: string; target: string; before: unknown; after: unknown }[];
+  };
+  expect(items.map((e) => [e.action, e.target, e.before, e.after])).toEqual([
+    ["site.logo", "site", null, null],
+    ["site.logo", "site", null, { type: "image/svg+xml", bytes: SVG.length }],
+    ["site.name", "site", null, "Acme Intel"],
+  ]);
+});
+
 test("env beats the Admin's setting, which beats the default; env locks the field", async () => {
   // The Admin's setting first, with no env.
   const plain = app();

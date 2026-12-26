@@ -1,4 +1,4 @@
-import type { ThreatProfileLink, ThreatProfileRef } from "@sti/core";
+import { ADMIN_QUEUE_MAX, type ThreatProfileLink, type ThreatProfileRef } from "@sti/core";
 import { aliasedTable, and, asc, eq, sql } from "drizzle-orm";
 import { recordAdminAudit } from "../admin/admin-audit-store.ts";
 import type { Database } from "../open-db.ts";
@@ -29,7 +29,10 @@ export interface AssessedRelation {
 const refText = (r: ThreatProfileRef) => `${r.sourceId}/${r.externalId}`;
 const auditTarget = (k: AssessedRelationKey) => `${refText(k.from)} ${k.type} ${refText(k.to)}`;
 
-/** Every assessed relation, by the `from` profile's name. */
+/** The most assessed relations the Admin page loads: it pages them in the browser. */
+export const ASSESSED_RELATIONS_MAX = ADMIN_QUEUE_MAX;
+
+/** The assessed relations, by the `from` profile's name, at most `ASSESSED_RELATIONS_MAX`. */
 export async function readAssessedRelations(db: Database): Promise<AssessedRelation[]> {
   const from = aliasedTable(threatProfiles, "from_profile");
   const to = aliasedTable(threatProfiles, "to_profile");
@@ -50,7 +53,8 @@ export async function readAssessedRelations(db: Database): Promise<AssessedRelat
     .innerJoin(from, eq(from.id, threatRelations.fromId))
     .innerJoin(to, eq(to.id, threatRelations.toId))
     .where(eq(threatRelations.claim, "assessed"))
-    .orderBy(asc(from.name), asc(threatRelations.type), asc(to.name));
+    .orderBy(asc(from.name), asc(threatRelations.type), asc(to.name))
+    .limit(ASSESSED_RELATIONS_MAX);
   return rows.map((r) => ({ ...r, reason: r.reason ?? "" }));
 }
 

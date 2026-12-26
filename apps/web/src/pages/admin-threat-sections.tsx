@@ -1,4 +1,5 @@
 import {
+  ADMIN_QUEUE_MAX,
   type AdminAssessedRelationRemove,
   type AdminThreatLinkDecisionRequest,
   adminAssessedRelationRequestSchema,
@@ -18,6 +19,8 @@ import {
 import { isNotFound } from "../api/read-api.ts";
 import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
+import { DataTable } from "../ui/data-table.tsx";
+import { ListFilters, matchesText, useListFilters } from "../ui/list-filters.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { PagedRows } from "../ui/pagination.tsx";
@@ -51,6 +54,7 @@ function ProfileLink({ profile: p }: { profile: ThreatProfileLink }) {
 export function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const candidates = useQuery({ queryKey: LINKS_KEY, queryFn: readThreatLinkCandidates });
+  const { linkWhere: where, linkQ: q } = useListFilters(["linkWhere", "linkQ"]);
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const decide = useMutation({
     mutationFn: (body: AdminThreatLinkDecisionRequest) => decideThreatLink(csrfToken, body),
@@ -74,72 +78,116 @@ export function ThreatLinkQueue({ csrfToken }: { csrfToken: string }) {
       </p>
       <ActionNoticeLine notice={notice} />
       <QueryState query={candidates} what="the threat profile mentions">
-        {({ items }) =>
-          items.length === 0 ? (
-            <EmptyState>No threat profile mentions to review.</EmptyState>
-          ) : (
-            <PagedRows items={items} field="threatLinksPage" label="Threat profile links">
-              {(rows) => (
-                <Card as="ul" className="divide-y divide-hairline">
-                  {rows.map((c) => {
-                    const where = c.target.kind === "advisory" ? c.target.displayId : "news item";
-                    const label = `${c.profile.externalId} in ${where} ${c.title}`;
-                    const body = { profile: refOf(c.profile), target: c.target };
-                    return (
-                      <li
-                        key={`${c.profile.externalId} ${JSON.stringify(c.target)}`}
-                        className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div>
-                            <ProfileLink profile={c.profile} />{" "}
-                            <span className="font-mono text-dense text-text-secondary">
-                              {c.profile.externalId}
-                            </span>
-                          </div>
-                          <div className="text-text-secondary">
-                            {c.target.kind === "advisory" ? (
-                              <Link
-                                to="/advisories/$id"
-                                params={{ id: c.target.displayId }}
-                                className="font-mono text-accent"
-                              >
-                                {c.target.displayId}
-                              </Link>
-                            ) : (
-                              "News item"
-                            )}
-                            : {c.title}
-                          </div>
-                        </div>
-                        <Button
-                          disabled={decide.isPending}
-                          aria-label={`Confirm ${label}`}
-                          onClick={() =>
-                            window.confirm(`Confirm that ${where} is about ${c.profile.name}?`) &&
-                            decide.mutate({ ...body, decision: "confirmed" })
-                          }
-                        >
-                          Confirm
-                        </Button>
-                        <Button
-                          disabled={decide.isPending}
-                          aria-label={`Reject ${label}`}
-                          onClick={() =>
-                            window.confirm(`Reject the link of ${where} to ${c.profile.name}?`) &&
-                            decide.mutate({ ...body, decision: "rejected" })
-                          }
-                        >
-                          Reject
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </Card>
+        {({ items }) => {
+          if (items.length === 0)
+            return <EmptyState>No threat profile mentions to review.</EmptyState>;
+          const shown = items.filter(
+            (c) =>
+              (where === "" || c.target.kind === where) &&
+              matchesText(q, c.profile.name, c.profile.externalId, c.title),
+          );
+          return (
+            <>
+              <ListFilters
+                label="Filter the threat profile mentions"
+                filters={[
+                  {
+                    key: "linkWhere",
+                    label: "Mentioned in",
+                    type: "select",
+                    options: [
+                      { value: "advisory", label: "Advisories" },
+                      { value: "bulletin", label: "News items" },
+                    ],
+                  },
+                  { key: "linkQ", label: "Profile or title", type: "text" },
+                ]}
+              />
+              {shown.length === 0 ? (
+                <EmptyState>No mentions pass these filters.</EmptyState>
+              ) : (
+                <PagedRows items={shown} field="threatLinksPage" label="Threat profile links">
+                  {(rows) => (
+                    <DataTable
+                      caption="Threat profile mentions"
+                      rows={rows}
+                      rowKey={(c) => `${c.profile.externalId} ${JSON.stringify(c.target)}`}
+                      columns={[
+                        {
+                          label: "Profile",
+                          cell: (c) => (
+                            <div>
+                              <ProfileLink profile={c.profile} />{" "}
+                              <span className="font-mono text-dense text-text-secondary">
+                                {c.profile.externalId}
+                              </span>
+                            </div>
+                          ),
+                        },
+                        {
+                          label: "Mentioned in",
+                          className: "text-text-secondary",
+                          cell: (c) => (
+                            <>
+                              {c.target.kind === "advisory" ? (
+                                <Link
+                                  to="/advisories/$id"
+                                  params={{ id: c.target.displayId }}
+                                  className="font-mono text-accent"
+                                >
+                                  {c.target.displayId}
+                                </Link>
+                              ) : (
+                                "News item"
+                              )}
+                              : {c.title}
+                            </>
+                          ),
+                        },
+                        {
+                          label: "Decide",
+                          hideLabel: true,
+                          cell: (c) => {
+                            const where =
+                              c.target.kind === "advisory" ? c.target.displayId : "news item";
+                            const label = `${c.profile.externalId} in ${where} ${c.title}`;
+                            const body = { profile: refOf(c.profile), target: c.target };
+                            return (
+                              <div className="flex flex-wrap justify-end gap-2">
+                                <Button
+                                  disabled={decide.isPending}
+                                  aria-label={`Confirm ${label}`}
+                                  onClick={() =>
+                                    window.confirm(
+                                      `Confirm that ${where} is about ${c.profile.name}?`,
+                                    ) && decide.mutate({ ...body, decision: "confirmed" })
+                                  }
+                                >
+                                  Confirm
+                                </Button>
+                                <Button
+                                  disabled={decide.isPending}
+                                  aria-label={`Reject ${label}`}
+                                  onClick={() =>
+                                    window.confirm(
+                                      `Reject the link of ${where} to ${c.profile.name}?`,
+                                    ) && decide.mutate({ ...body, decision: "rejected" })
+                                  }
+                                >
+                                  Reject
+                                </Button>
+                              </div>
+                            );
+                          },
+                        },
+                      ]}
+                    />
+                  )}
+                </PagedRows>
               )}
-            </PagedRows>
-          )
-        }
+            </>
+          );
+        }}
       </QueryState>
     </PageSection>
   );
@@ -162,6 +210,7 @@ type Field = (typeof FIELDS)[number]["id"];
 export function AssessedRelations({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const relations = useQuery({ queryKey: RELATIONS_KEY, queryFn: readAssessedRelations });
+  const { relationType: type, relationQ } = useListFilters(["relationType", "relationQ"]);
   const [form, setForm] = useState<Record<Field, string>>({
     from: "",
     type: "",
@@ -256,44 +305,86 @@ export function AssessedRelations({ csrfToken }: { csrfToken: string }) {
       </Card>
       <ActionNoticeLine notice={notice} />
       <QueryState query={relations} what="the assessed relations">
-        {({ items }) =>
-          items.length === 0 ? (
-            <EmptyState>No assessed relations yet.</EmptyState>
-          ) : (
-            <PagedRows items={items} field="relationsPage" label="Assessed relations">
-              {(rows) => (
-                <Card as="ul" className="divide-y divide-hairline">
-                  {rows.map((r) => {
-                    const key = { from: refOf(r.from), to: refOf(r.to), type: r.type };
-                    const label = `${r.from.name} ${r.type} ${r.to.name}`;
-                    return (
-                      <li
-                        key={`${r.from.sourceId}/${r.from.externalId} ${r.type} ${r.to.sourceId}/${r.to.externalId}`}
-                        className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div>
-                            <ProfileLink profile={r.from} />{" "}
-                            <span className="text-text-secondary">{r.type}</span>{" "}
-                            <ProfileLink profile={r.to} />
-                          </div>
-                          <div className="text-text-secondary">{r.reason}</div>
-                        </div>
-                        <Button
-                          disabled={remove.isPending}
-                          aria-label={`Remove ${label}`}
-                          onClick={() => window.confirm(`Remove "${label}"?`) && remove.mutate(key)}
-                        >
-                          Remove
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </Card>
+        {({ items }) => {
+          if (items.length === 0) return <EmptyState>No assessed relations yet.</EmptyState>;
+          const types = [...new Set(items.map((r) => r.type))].sort();
+          const shown = items.filter(
+            (r) =>
+              (type === "" || r.type === type) &&
+              matchesText(relationQ, r.from.name, r.to.name, r.reason),
+          );
+          return (
+            <>
+              <ListFilters
+                label="Filter the assessed relations"
+                filters={[
+                  {
+                    key: "relationType",
+                    label: "Relation",
+                    type: "select",
+                    options: types.map((t) => ({ value: t, label: t })),
+                  },
+                  { key: "relationQ", label: "Profile or reason", type: "text" },
+                ]}
+              />
+              {items.length >= ADMIN_QUEUE_MAX && (
+                <p className="text-text-secondary">
+                  Only the first {ADMIN_QUEUE_MAX.toLocaleString("en")} assessed relations are
+                  loaded, so the filter and pages cover those only.
+                </p>
               )}
-            </PagedRows>
-          )
-        }
+              {shown.length === 0 ? (
+                <EmptyState>No assessed relations pass these filters.</EmptyState>
+              ) : (
+                <PagedRows items={shown} field="relationsPage" label="Assessed relations">
+                  {(rows) => (
+                    <DataTable
+                      caption="Assessed relations"
+                      rows={rows}
+                      rowKey={(r) =>
+                        `${r.from.sourceId}/${r.from.externalId} ${r.type} ${r.to.sourceId}/${r.to.externalId}`
+                      }
+                      columns={[
+                        { label: "From", cell: (r) => <ProfileLink profile={r.from} /> },
+                        {
+                          label: "Relation",
+                          className: "text-text-secondary",
+                          cell: (r) => r.type,
+                        },
+                        { label: "To", cell: (r) => <ProfileLink profile={r.to} /> },
+                        {
+                          label: "Reason",
+                          className: "hidden text-text-secondary md:table-cell",
+                          cell: (r) => r.reason,
+                        },
+                        {
+                          label: "Remove",
+                          hideLabel: true,
+                          className: "text-right",
+                          cell: (r) => {
+                            const key = { from: refOf(r.from), to: refOf(r.to), type: r.type };
+                            const label = `${r.from.name} ${r.type} ${r.to.name}`;
+                            return (
+                              <Button
+                                disabled={remove.isPending}
+                                aria-label={`Remove ${label}`}
+                                onClick={() =>
+                                  window.confirm(`Remove "${label}"?`) && remove.mutate(key)
+                                }
+                              >
+                                Remove
+                              </Button>
+                            );
+                          },
+                        },
+                      ]}
+                    />
+                  )}
+                </PagedRows>
+              )}
+            </>
+          );
+        }}
       </QueryState>
     </PageSection>
   );

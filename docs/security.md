@@ -80,6 +80,14 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
   `api/admin/*`. The server refuses Admin paths reached only by percent-decoding
   or written in another letter case.
 - Every Admin action is written to the audit log.
+- Every sign-in attempt, sign-out and ended session is written to the sign-in log
+  (`admin_sign_in`): time, event, client IP (from the trusted proxy header when set),
+  browser (512 characters), Accept-Language, Cloudflare country and ray (only behind
+  the trusted proxy), method, path, the first 12 characters of the session ID's hash
+  and the count of failures in a row. Never the attempted password or any part,
+  length or hash of it, and never a cookie or CSRF token. Rows are deleted after 180
+  days, by a daily purge and by the session cleanup. The Admin pages show the last sign-in and the failed
+  attempts since it, and flag an IP not seen in 30 days.
 - **Logo uploads** (Admin or `SITE_LOGO_PATH`): PNG, WebP or SVG only, at most
   256 KB, the type read from the bytes, never from the name or header. An SVG
   with a script, `foreignObject`, a DOCTYPE or entity, an `on*` attribute, a
@@ -119,7 +127,9 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
 
 - No secrets, passwords, cookies or personal data in logs: the logger redacts
   secret fields, emails, IP addresses and URL passwords.
-- IP addresses are kept only inside rate-limit counters, for about a minute.
+- IP addresses are kept only inside rate-limit counters, for about a minute, and in
+  the Admin sign-in log, for 180 days (legitimate interest: securing the service). App
+  logs never hold them.
 - Following stays in the visitor's browser; the server stores nothing about
   visitors. What personal data exists is listed in
   [privacy-record.md](privacy-record.md).

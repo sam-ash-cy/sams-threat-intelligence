@@ -1,5 +1,6 @@
 import {
   adminAuditListSchema,
+  adminAuditQuerySchema,
   adminMatchDecisionListSchema,
   adminMatchDecisionRequestSchema,
   adminMatchDecisionUndoRequestSchema,
@@ -17,6 +18,7 @@ import {
   adminZeroDayLabelListSchema,
   adminZeroDayLabelRemoveRequestSchema,
   adminZeroDayLabelRequestSchema,
+  endOfDay,
   sourceIdSchema,
 } from "@sti/core";
 import {
@@ -78,7 +80,7 @@ export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
  *   POST /review/suggestions/reject  { ids }: reject up to 100 at once
  *   GET  /sources               each Source's health, with `failingSince` and its terms
  *   POST /sources/:id/sync      starts a Sync, answers { result } at once
- *   GET  /audit                 the latest Admin writes
+ *   GET  /audit                 one page of Admin writes, by action, target and date
  */
 export function addAdminReviewRoutes(
   admin: Hono<AdminEnv>,
@@ -226,7 +228,15 @@ export function addAdminReviewRoutes(
       await audit("already-running");
       return c.json(adminSyncStartSchema.encode({ result: "already-running" }));
     }
-    const started = await syncs?.syncSourceNow(id);
+    let started: Awaited<ReturnType<ServerSyncs["syncSourceNow"]>> | undefined;
+    try {
+      started = await syncs?.syncSourceNow(id);
+    } catch (error) {
+      // A press that failed to start still leaves its row, so no Admin write goes unrecorded.
+      await release();
+      await audit("failed-to-start");
+      throw error;
+    }
     if (started === undefined) {
       await release();
       return apiErrorResponse(c, 404, "not-found");
@@ -242,9 +252,13 @@ export function addAdminReviewRoutes(
     return c.json(adminSyncStartSchema.encode({ result: "started" }));
   });
 
-  admin.get("/audit", async (c) =>
-    c.json(adminAuditListSchema.encode({ items: await readAdminAudit(db) })),
-  );
+  admin.get("/audit", async (c) => {
+    const query = adminAuditQuerySchema.safeParse(c.req.query());
+    if (!query.success) return apiErrorResponse(c, 400, "invalid-request");
+    const { q, to, ...rest } = query.data;
+    const page = await readAdminAudit(db, { ...rest, target: q, to: endOfDay(to) });
+    return c.json(adminAuditListSchema.encode(page));
+  });
 }
 
 function adminSourceRow(h: Awaited<ReturnType<typeof readSourceHealth>>[number]) {

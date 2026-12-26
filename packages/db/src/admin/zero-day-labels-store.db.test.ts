@@ -81,7 +81,9 @@ test("replacing and removing a label are audited; an unknown Advisory changes no
   expect(await removeZeroDayLabel(db, CVE, NOW)).toBeTrue();
   expect(await removeZeroDayLabel(db, CVE, NOW)).toBeFalse();
   expect(await readZeroDayLabels(db)).toEqual([]);
-  expect((await readAdminAudit(db)).map((a) => [a.action, a.before, a.after])).toEqual([
+  expect(
+    (await readAdminAudit(db, { limit: 100 })).items.map((a) => [a.action, a.before, a.after]),
+  ).toEqual([
     ["zero-day.remove", { ...LABEL, statedBy: "CISA" }, null],
     ["zero-day.set", LABEL, { ...LABEL, statedBy: "CISA" }],
     ["zero-day.set", null, LABEL],

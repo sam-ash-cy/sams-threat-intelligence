@@ -1,6 +1,7 @@
 import { and, eq, gt, lte, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { adminSessions } from "../schema.ts";
+import { deleteOldAdminSignIns, recordAdminSignIn, sessionRefOf } from "./admin-sign-in-store.ts";
 
 /**
  * Storage for Admin sessions. Callers pass the SHA-256 of the
@@ -28,42 +29,66 @@ export async function saveAdminSession(
 
 /**
  * The session's CSRF token when it is still live, marking it as just used;
- * null when there is none or it has ended (an ended one is deleted).
+ * "ended" when it has just ended (it is deleted), null when there is none.
  */
 export async function useLiveAdminSession(
   db: Database,
   idHash: string,
   now: Date,
   limits: AdminSessionLimits,
-): Promise<{ csrfToken: string } | null> {
+): Promise<{ csrfToken: string } | "ended" | null> {
   const [live] = await db
     .update(adminSessions)
     .set({ lastSeenAt: now })
     .where(and(eq(adminSessions.idHash, idHash), isLive(now, limits)))
     .returning({ csrfToken: adminSessions.csrfToken });
   if (live !== undefined) return live;
-  await deleteAdminSession(db, idHash);
-  return null;
+  return (await deleteAdminSession(db, idHash)) ? "ended" : null;
 }
 
-export async function deleteAdminSession(db: Database, idHash: string): Promise<void> {
-  await db.delete(adminSessions).where(eq(adminSessions.idHash, idHash));
+/** True when there was such a session. */
+export async function deleteAdminSession(db: Database, idHash: string): Promise<boolean> {
+  const deleted = await db
+    .delete(adminSessions)
+    .where(eq(adminSessions.idHash, idHash))
+    .returning({ idHash: adminSessions.idHash });
+  return deleted.length > 0;
 }
 
-/** Removes every ended session, so the table only holds live ones and recent leftovers. */
+/**
+ * Removes every ended session, so the table only holds live ones and recent leftovers,
+ * with a "session-ended" row in the sign-in log for each; and sign-in rows past their time.
+ */
 export async function deleteEndedAdminSessions(
   db: Database,
   now: Date,
   limits: AdminSessionLimits,
 ): Promise<void> {
-  await db
+  const ended = await db
     .delete(adminSessions)
     .where(
       or(
         lte(adminSessions.lastSeenAt, new Date(now.getTime() - limits.idleMs)),
         lte(adminSessions.createdAt, new Date(now.getTime() - limits.maxAgeMs)),
       ),
-    );
+    )
+    .returning({ idHash: adminSessions.idHash });
+  for (const { idHash } of ended) {
+    await recordAdminSignIn(db, {
+      at: now,
+      event: "session-ended",
+      ip: null,
+      userAgent: null,
+      acceptLanguage: null,
+      country: null,
+      cfRay: null,
+      method: null,
+      path: null,
+      sessionRef: sessionRefOf(idHash),
+      failureCount: null,
+    });
+  }
+  await deleteOldAdminSignIns(db, now);
 }
 
 const isLive = (now: Date, limits: AdminSessionLimits) =>

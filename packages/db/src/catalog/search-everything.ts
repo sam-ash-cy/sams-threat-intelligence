@@ -28,7 +28,7 @@ const LIMIT = SEARCH_MATCHES_PER_GROUP;
 const RANKED_POOL = 200;
 
 /** `%`, `_` and `\` matched literally inside an ILIKE pattern. */
-const escapeLike = (text: string) => text.replace(/[\\%_]/g, "\\$&");
+export const escapeLike = (text: string) => text.replace(/[\\%_]/g, "\\$&");
 
 /** Names containing the text, those starting with it first (autocomplete), then by name. */
 const byName = (name: PgColumn, text: string) => [

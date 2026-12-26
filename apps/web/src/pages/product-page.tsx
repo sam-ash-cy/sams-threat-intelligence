@@ -292,42 +292,43 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
             { id: "coverage", label: "Data sources" },
           ]}
           current={tab}
-        />
-        {tab === "advisories" && (
-          <div className="space-y-4">
-            <ProductStats stats={p.stats} />
-            <FilteredAdvisoryList
-              filters={filters}
-              onChange={(next) => navigate({ search: { ...next, tab } })}
-              params={advisoryListParams(
-                { ...filters, product: undefined },
-                { products: [p.slug] },
-              )}
-              empty={`No advisories for ${p.name} match these filters.`}
-            />
-          </div>
-        )}
-        {tab === "fixes" && <ProductFixesList slug={p.slug} name={p.name} />}
-        {tab === "bulletins" && (
-          <div className="space-y-4">
-            {p.releases.length > 0 && (
-              <PageSection title="Recent releases">
-                <RecentReleases product={p} />
-              </PageSection>
-            )}
-            <PageSection title="News">
-              <BulletinList
-                params={new URLSearchParams({ product: p.slug })}
-                empty={
-                  p.feeds.length > 0
-                    ? `No news from ${p.name}'s feeds yet.`
-                    : `${p.name} has no news feeds in our catalog.`
-                }
+        >
+          {tab === "advisories" && (
+            <div className="space-y-4">
+              <ProductStats stats={p.stats} />
+              <FilteredAdvisoryList
+                filters={filters}
+                onChange={(next) => navigate({ search: { ...next, tab } })}
+                params={advisoryListParams(
+                  { ...filters, product: undefined },
+                  { products: [p.slug] },
+                )}
+                empty={`No advisories for ${p.name} match these filters.`}
               />
-            </PageSection>
-          </div>
-        )}
-        {tab === "coverage" && <CoverageTab product={p} />}
+            </div>
+          )}
+          {tab === "fixes" && <ProductFixesList slug={p.slug} name={p.name} />}
+          {tab === "bulletins" && (
+            <div className="space-y-4">
+              {p.releases.length > 0 && (
+                <PageSection title="Recent releases">
+                  <RecentReleases product={p} />
+                </PageSection>
+              )}
+              <PageSection title="News">
+                <BulletinList
+                  params={new URLSearchParams({ product: p.slug })}
+                  empty={
+                    p.feeds.length > 0
+                      ? `No news from ${p.name}'s feeds yet.`
+                      : `${p.name} has no news feeds in our catalog.`
+                  }
+                />
+              </PageSection>
+            </div>
+          )}
+          {tab === "coverage" && <CoverageTab product={p} />}
+        </PageTabs>
       </div>
     </>
   );

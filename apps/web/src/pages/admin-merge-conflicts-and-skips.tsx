@@ -10,7 +10,8 @@ import {
   readSourceSkips,
 } from "../api/admin-review-requests.ts";
 import { Button } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
+import { DataTable } from "../ui/data-table.tsx";
+import { ListFilters, matchesText, useListFilters } from "../ui/list-filters.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { PagedRows } from "../ui/pagination.tsx";
@@ -30,6 +31,7 @@ const FAILED = "Could not do that. It may already be gone; the list is reloaded.
 export function MergeConflictList({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const conflicts = useQuery({ queryKey: ADMIN_KEYS.mergeConflicts, queryFn: readMergeConflicts });
+  const { conflictQ: q } = useListFilters(["conflictQ"]);
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const act = useMutation({
     mutationFn: ({ c, action }: { c: Conflict; action: Action }) =>
@@ -62,61 +64,90 @@ export function MergeConflictList({ csrfToken }: { csrfToken: string }) {
       </p>
       <ActionNoticeLine notice={notice} />
       <QueryState query={conflicts} what="the merge conflicts">
-        {({ items }) =>
-          items.length === 0 ? (
-            <EmptyState>No merge conflicts.</EmptyState>
-          ) : (
-            <PagedRows items={items} field="conflictsPage" label="Merge conflicts">
-              {(rows) => (
-                <Card as="ul" className="divide-y divide-hairline border-l-4 border-l-warning">
-                  {rows.map((c) => (
-                    <li
-                      key={c.key}
-                      className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
-                    >
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex flex-wrap gap-x-3 font-medium font-mono">
-                          {c.cveIds.map((id) => (
-                            <Link
-                              key={id}
-                              to="/advisories/$id"
-                              params={{ id }}
-                              className="text-accent"
-                            >
-                              {id}
-                            </Link>
-                          ))}
-                        </div>
-                        <p className="text-dense text-text-secondary">
-                          {c.recordCount} records, {c.heldBackCount} held back.{" "}
-                          {c.sharedAliases.length > 0 && (
-                            <>They share {c.sharedAliases.join(", ")}. </>
-                          )}
-                          First seen <RelativeTime iso={c.firstDetectedAt.toISOString()} />.
-                        </p>
-                      </div>
-                      <Button
-                        disabled={act.isPending}
-                        aria-label={`Resolve the conflict for ${c.cveIds.join(", ")}`}
-                        onClick={() => ask(c, "resolve")}
-                      >
-                        Resolve
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        disabled={act.isPending}
-                        aria-label={`Dismiss the conflict for ${c.cveIds.join(", ")}`}
-                        onClick={() => ask(c, "dismiss")}
-                      >
-                        Dismiss
-                      </Button>
-                    </li>
-                  ))}
-                </Card>
+        {({ items }) => {
+          if (items.length === 0) return <EmptyState>No merge conflicts.</EmptyState>;
+          const shown = items.filter((c) => matchesText(q, ...c.cveIds, ...c.sharedAliases));
+          return (
+            <>
+              <ListFilters
+                label="Filter the merge conflicts"
+                filters={[{ key: "conflictQ", label: "CVE or alias", type: "text" }]}
+              />
+              {shown.length === 0 ? (
+                <EmptyState>No merge conflicts pass this filter.</EmptyState>
+              ) : (
+                <PagedRows items={shown} field="conflictsPage" label="Merge conflicts">
+                  {(rows) => (
+                    <DataTable
+                      caption="Merge conflicts"
+                      rows={rows}
+                      rowKey={(c) => c.key}
+                      columns={[
+                        {
+                          label: "CVE IDs",
+                          cell: (c) => (
+                            <div className="flex flex-wrap gap-x-3 font-medium font-mono">
+                              {c.cveIds.map((id) => (
+                                <Link
+                                  key={id}
+                                  to="/advisories/$id"
+                                  params={{ id }}
+                                  className="text-accent"
+                                >
+                                  {id}
+                                </Link>
+                              ))}
+                            </div>
+                          ),
+                        },
+                        {
+                          label: "Records",
+                          className: "text-dense text-text-secondary",
+                          cell: (c) => (
+                            <>
+                              {c.recordCount} records, {c.heldBackCount} held back.
+                              {c.sharedAliases.length > 0 && (
+                                <> They share {c.sharedAliases.join(", ")}.</>
+                              )}
+                            </>
+                          ),
+                        },
+                        {
+                          label: "First seen",
+                          className: "hidden whitespace-nowrap text-dense md:table-cell",
+                          cell: (c) => <RelativeTime iso={c.firstDetectedAt.toISOString()} />,
+                        },
+                        {
+                          label: "Actions",
+                          hideLabel: true,
+                          cell: (c) => (
+                            <div className="flex flex-wrap justify-end gap-2">
+                              <Button
+                                disabled={act.isPending}
+                                aria-label={`Resolve the conflict for ${c.cveIds.join(", ")}`}
+                                onClick={() => ask(c, "resolve")}
+                              >
+                                Resolve
+                              </Button>
+                              <Button
+                                variant="quiet"
+                                disabled={act.isPending}
+                                aria-label={`Dismiss the conflict for ${c.cveIds.join(", ")}`}
+                                onClick={() => ask(c, "dismiss")}
+                              >
+                                Dismiss
+                              </Button>
+                            </div>
+                          ),
+                        },
+                      ]}
+                    />
+                  )}
+                </PagedRows>
               )}
-            </PagedRows>
-          )
-        }
+            </>
+          );
+        }}
       </QueryState>
     </PageSection>
   );
@@ -129,6 +160,11 @@ export function MergeConflictList({ csrfToken }: { csrfToken: string }) {
 export function SourceSkipList({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const skips = useQuery({ queryKey: ADMIN_KEYS.sourceSkips, queryFn: readSourceSkips });
+  const {
+    skipSource: source,
+    skipKind: kind,
+    skipQ: q,
+  } = useListFilters(["skipSource", "skipKind", "skipQ"]);
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const act = useMutation({
     mutationFn: ({ s, action }: { s: AdminSourceSkip; action: Action }) =>
@@ -157,48 +193,98 @@ export function SourceSkipList({ csrfToken }: { csrfToken: string }) {
       </p>
       <ActionNoticeLine notice={notice} />
       <QueryState query={skips} what="the skipped records">
-        {({ items }) =>
-          items.length === 0 ? (
-            <EmptyState>Nothing skipped.</EmptyState>
-          ) : (
-            <PagedRows items={items} field="skipsPage" label="Skipped records">
-              {(rows) => (
-                <Card as="ul" className="divide-y divide-hairline">
-                  {rows.map((s) => (
-                    <li
-                      key={`${s.sourceId} ${s.kind} ${s.key}`}
-                      className="flex flex-wrap items-start gap-3 py-3 first:pt-0 last:pb-0"
-                    >
-                      <div className="flex min-w-0 flex-1 flex-wrap gap-x-3">
-                        <span className="font-medium">{s.sourceId}</span>
-                        <span className="break-all font-mono">{s.key}</span>
-                        <span className="text-text-secondary">
-                          {s.kind === "gap" ? "day not read" : "record not stored"}: {s.reason},
-                          last seen <RelativeTime iso={s.lastSeenAt.toISOString()} />
-                        </span>
-                      </div>
-                      <Button
-                        disabled={act.isPending}
-                        aria-label={`Resolve ${s.sourceId} ${s.key}`}
-                        onClick={() => ask(s, "resolve")}
-                      >
-                        Resolve
-                      </Button>
-                      <Button
-                        variant="quiet"
-                        disabled={act.isPending}
-                        aria-label={`Dismiss ${s.sourceId} ${s.key}`}
-                        onClick={() => ask(s, "dismiss")}
-                      >
-                        Dismiss
-                      </Button>
-                    </li>
-                  ))}
-                </Card>
+        {({ items }) => {
+          if (items.length === 0) return <EmptyState>Nothing skipped.</EmptyState>;
+          const sourceIds = [...new Set(items.map((s) => s.sourceId))].sort();
+          const shown = items.filter(
+            (s) =>
+              (source === "" || s.sourceId === source) &&
+              (kind === "" || s.kind === kind) &&
+              matchesText(q, s.key, s.reason),
+          );
+          return (
+            <>
+              <ListFilters
+                label="Filter the skipped records"
+                filters={[
+                  {
+                    key: "skipSource",
+                    label: "Source",
+                    type: "select",
+                    options: sourceIds.map((id) => ({ value: id, label: id })),
+                  },
+                  {
+                    key: "skipKind",
+                    label: "Kind",
+                    type: "select",
+                    options: [
+                      { value: "gap", label: "Day not read" },
+                      { value: "skipped-record", label: "Record not stored" },
+                    ],
+                  },
+                  { key: "skipQ", label: "Key or reason", type: "text" },
+                ]}
+              />
+              {shown.length === 0 ? (
+                <EmptyState>Nothing skipped passes these filters.</EmptyState>
+              ) : (
+                <PagedRows items={shown} field="skipsPage" label="Skipped records">
+                  {(rows) => (
+                    <DataTable
+                      caption="Skipped by Syncs"
+                      rows={rows}
+                      rowKey={(s) => `${s.sourceId} ${s.kind} ${s.key}`}
+                      columns={[
+                        { label: "Source", className: "font-medium", cell: (s) => s.sourceId },
+                        {
+                          label: "Key",
+                          cell: (s) => <span className="break-all font-mono">{s.key}</span>,
+                        },
+                        {
+                          label: "Why",
+                          className: "text-dense text-text-secondary",
+                          cell: (s) => (
+                            <>
+                              {s.kind === "gap" ? "Day not read" : "Record not stored"}: {s.reason}
+                            </>
+                          ),
+                        },
+                        {
+                          label: "Last seen",
+                          className: "hidden whitespace-nowrap text-dense md:table-cell",
+                          cell: (s) => <RelativeTime iso={s.lastSeenAt.toISOString()} />,
+                        },
+                        {
+                          label: "Actions",
+                          hideLabel: true,
+                          cell: (s) => (
+                            <div className="flex flex-wrap justify-end gap-2">
+                              <Button
+                                disabled={act.isPending}
+                                aria-label={`Resolve ${s.sourceId} ${s.key}`}
+                                onClick={() => ask(s, "resolve")}
+                              >
+                                Resolve
+                              </Button>
+                              <Button
+                                variant="quiet"
+                                disabled={act.isPending}
+                                aria-label={`Dismiss ${s.sourceId} ${s.key}`}
+                                onClick={() => ask(s, "dismiss")}
+                              >
+                                Dismiss
+                              </Button>
+                            </div>
+                          ),
+                        },
+                      ]}
+                    />
+                  )}
+                </PagedRows>
               )}
-            </PagedRows>
-          )
-        }
+            </>
+          );
+        }}
       </QueryState>
     </PageSection>
   );

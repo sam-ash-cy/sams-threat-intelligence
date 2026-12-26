@@ -45,7 +45,7 @@ test("a Suggestion waits in the queue until the Admin decides it, with one audit
   expect(await decideSuggestion(db, { id: 99, decision: "accepted", now: NOW })).toBeFalse();
   expect((await readWaitingSuggestions(db)).map((s) => s.id)).toEqual([2]);
 
-  const [entry, ...more] = await readAdminAudit(db);
+  const [entry, ...more] = (await readAdminAudit(db, { limit: 100 })).items;
   expect(more).toEqual([]);
   expect(entry).toMatchObject({
     action: "suggestion.decide",

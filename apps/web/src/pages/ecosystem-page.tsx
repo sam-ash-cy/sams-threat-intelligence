@@ -92,29 +92,30 @@ function EcosystemDetails({ name }: { name: string }) {
             { id: "advisories", label: "Latest advisories" },
           ]}
           current={tab}
-        />
-        {tab === "packages" ? (
-          <QueryState query={packages} what={`the ${name} packages`} loading={<SkeletonRows />}>
-            {(data) => <PackageTable ecosystem={name} data={data} />}
-          </QueryState>
-        ) : (
-          <>
-            {pkg !== undefined && (
-              <p role="status" className="flex flex-wrap items-center gap-2">
-                Only advisories naming <span className="font-mono font-semibold">{pkg}</span>.
-                <Button onClick={() => navigate({ search: { ...filters, tab } })}>
-                  Show every package
-                </Button>
-              </p>
-            )}
-            <FilteredAdvisoryList
-              filters={filters}
-              onChange={(next) => navigate({ search: { ...next, tab, package: pkg } })}
-              params={params}
-              empty={`No ${pkg ?? name} advisories match these filters.`}
-            />
-          </>
-        )}
+        >
+          {tab === "packages" ? (
+            <QueryState query={packages} what={`the ${name} packages`} loading={<SkeletonRows />}>
+              {(data) => <PackageTable ecosystem={name} data={data} />}
+            </QueryState>
+          ) : (
+            <div className="space-y-4">
+              {pkg !== undefined && (
+                <p role="status" className="flex flex-wrap items-center gap-2">
+                  Only advisories naming <span className="font-mono font-semibold">{pkg}</span>.
+                  <Button onClick={() => navigate({ search: { ...filters, tab } })}>
+                    Show every package
+                  </Button>
+                </p>
+              )}
+              <FilteredAdvisoryList
+                filters={filters}
+                onChange={(next) => navigate({ search: { ...next, tab, package: pkg } })}
+                params={params}
+                empty={`No ${pkg ?? name} advisories match these filters.`}
+              />
+            </div>
+          )}
+        </PageTabs>
       </div>
     </>
   );

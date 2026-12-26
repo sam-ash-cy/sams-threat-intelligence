@@ -34,10 +34,12 @@ const CVE = "CVE-2026-10003";
 
 let time = NOW.getTime();
 let finishSync: (outcome: SyncOutcome) => void = () => {};
+let failToStart = false;
 const started: string[] = [];
 const syncs = {
   async syncSourceNow(sourceId: string) {
     if (sourceId === "unknown") return undefined;
+    if (failToStart) throw new Error("runner unavailable");
     started.push(sourceId);
     return { done: new Promise<SyncOutcome>((resolve) => (finishSync = resolve)) };
   },
@@ -49,6 +51,7 @@ beforeEach(async () => {
   );
   time = NOW.getTime();
   started.length = 0;
+  failToStart = false;
 });
 
 const app = () =>
@@ -93,6 +96,9 @@ test("every review route is Admin-only, and writes need the CSRF token", async (
     "/review/merge-conflicts",
     "/review/source-skips",
     "/review/zero-days",
+    "/review/suggestions",
+    "/sign-ins",
+    "/sign-ins/summary",
   ]) {
     expect((await site.request(`/api/admin${path}`)).status).toBe(401);
   }
@@ -498,4 +504,48 @@ test("the Admin deletes a Product, and a Category only once it is empty", async 
     { action: "catalog.delete", target: "category:web-servers" },
     { action: "catalog.delete", target: "product:nginx" },
   ]);
+});
+
+test("a Sync that fails to start still leaves its audit row", async () => {
+  await registerSource(db, { id: "osv", route: "aggregator" });
+  const admin = await signIn();
+  failToStart = true;
+  expect((await admin("/sources/osv/sync", null)).status).toBe(500);
+  expect(await auditRows(admin)).toMatchObject([
+    { action: "source.sync", target: "osv", after: { result: "failed-to-start" } },
+  ]);
+});
+
+test("the audit log pages on the server and filters by action, target and day", async () => {
+  const at = (day: number) => new Date(Date.UTC(2026, 11, day, 12));
+  for (let day = 1; day <= 30; day++) {
+    await db.insert(schema.adminAudit).values({
+      at: at(day),
+      action: day % 3 === 0 ? "catalog.delete" : "catalog.save",
+      target: `product:item-${day}`,
+      before: null,
+      after: { day },
+    });
+  }
+  const admin = await signIn();
+  const read = async (query: string) =>
+    (await (await admin(`/audit?${query}`)).json()) as {
+      total: number;
+      items: { target: string }[];
+    };
+  const first = await read("");
+  expect(first.total).toBe(30);
+  expect(first.items).toHaveLength(25);
+  expect(first.items[0]?.target).toBe("product:item-30");
+  const second = await read("offset=25");
+  expect(second.items.map((e) => e.target)).toEqual(
+    [5, 4, 3, 2, 1].map((d) => `product:item-${d}`),
+  );
+  expect((await read("action=catalog.delete")).total).toBe(10);
+  expect((await read("q=item-1")).total).toBe(11);
+  // Both days of the range are included.
+  expect((await read("from=2026-12-10&to=2026-12-11")).total).toBe(2);
+  for (const bad of ["limit=500", "offset=-1", "action=DROP", "from=2026-13-01", "q="]) {
+    expect((await admin(`/audit?${bad}`)).status).toBe(400);
+  }
 });

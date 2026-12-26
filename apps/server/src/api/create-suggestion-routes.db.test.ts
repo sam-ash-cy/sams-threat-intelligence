@@ -74,7 +74,9 @@ test("a Suggestion is received, never cached, and waits in the Admin's queue", a
   expect((await adminRequest("/review/suggestions", { id: 1, decision: "rejected" })).status).toBe(
     404,
   );
-  expect((await readAdminAudit(db)).map((e) => e.action)).toEqual(["suggestion.decide"]);
+  expect((await readAdminAudit(db, { limit: 100 })).items.map((e) => e.action)).toEqual([
+    "suggestion.decide",
+  ]);
   expect((await (await adminRequest("/review/suggestions")).json()) as unknown).toEqual({
     items: [],
   });
