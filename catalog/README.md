@@ -82,7 +82,7 @@ Each Category has a `name`, and optionally a `slug` (made from the name if left 
 - `section: true`: a top-level section of the navigation. A section has no parent. Once any section exists, every other active Category needs a parent.
 - `position`: a section's place on the Categories page, first 0. Left out, it is the section's place among the sections of its file, so `taxonomy.yaml` sets the order by listing them. Only a section has one.
 - `parents`: `[{ name: Software, position: 2 }]`. Several are allowed; `position` (default 0) orders it among that parent's children. Left out, the Category keeps the parents it has in the database; `parents: []` removes them. At most 3 levels deep, counting the levels already in the database, no cycles.
-- `related`: names of related Categories.
+- `related`: names of related Categories. Left out, the Category keeps the ones it has in the database; `related: []` removes them.
 - A parent, a related Category or a Product's Category may be one the file does not declare: it then refers to the Category already in the database whose slug is made from the name (so the slug itself works too). The load is refused if there is none. Naming a Category this way changes none of its fields; a seeded Category that was hidden only for being empty is switched on once the load gives it a Product or an active child.
 - `description`, `icon` (one of `CATEGORY_ICONS` in `packages/core/src/domain/catalog.ts`), `seo-title`, `seo-description`, `featured: true`.
 - `links`: `[{ label: NIST CSF, url: "https://..." }]`, https only.

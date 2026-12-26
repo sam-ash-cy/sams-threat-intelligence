@@ -430,10 +430,7 @@ products:
       - cpe: "cpe:2.3:a:motorola:device_help"
       - cpe: "cpe:2.3:o:motorola:android"
       - cpe: "cpe:2.3:a:motorola:motorola_scanner_sdk"
-      - cpe: "cpe:2.3:a:motorola:timbuktu"
-      - cpe: "cpe:2.3:a:motorola:netoctopus"
       - cpe: "cpe:2.3:a:motorola:razr"
-      - cpe: "cpe:2.3:a:motorola:timbuktu_pro"
 
   - name: "Tecno, Infinix and itel phones"
     slug: transsion-phones
@@ -678,7 +675,6 @@ products:
       - cpe: "cpe:2.3:a:tencent:qq"
       - cpe: "cpe:2.3:a:tencent:tim"
       - cpe: "cpe:2.3:a:tencent:mobileqq"
-      - cpe: "cpe:2.3:a:tencent:qqbrowser"
       - cpe: "cpe:2.3:a:tencent:qqpimsecure"
       - cpe: "cpe:2.3:a:tencent:qqpphoto"
 
@@ -690,6 +686,14 @@ products:
     website: https://www.kakaocorp.com/page/service/service/KakaoTalk
     identifiers:
       - cpe: "cpe:2.3:a:kakaocorp:kakaotalk"
+
+  - name: "PotPlayer"
+    slug: potplayer
+    vendor: kakao
+    categories: [Desktop Applications]
+    description: "A media player for Windows."
+    website: https://potplayer.daum.net
+    identifiers:
       - cpe: "cpe:2.3:a:kakaocorp:potplayer"
 
   - name: "Zalo"
@@ -2009,7 +2013,6 @@ products:
       - cpe: "cpe:2.3:a:unify:openscape_voice_trace_manager"
       - cpe: "cpe:2.3:a:unify:session_border_controller"
       - cpe: "cpe:2.3:a:unify:openscape_voice"
-      - cpe: "cpe:2.3:a:unify:ewave_servletexec"
       - cpe: "cpe:2.3:a:unify:openscape_desk_phone_ip_sip"
       - cpe: "cpe:2.3:a:unify:openstage_sip"
       - cpe: "cpe:2.3:a:unify:openscape_deployment_service"
@@ -3997,7 +4000,6 @@ products:
       - cpe: "cpe:2.3:o:buffalo:ls210d_firmware"
       - cpe: "cpe:2.3:o:buffalo:terastation_nas_5410r_firmware"
       - cpe: "cpe:2.3:o:buffalo:ts5600d1206_firmware"
-      - cpe: "cpe:2.3:a:buffalo:open_xdmod"
       - cpe: "cpe:2.3:o:buffalotech:bhr-4grv2_firmware"
       - cpe: "cpe:2.3:o:buffalotech:airstation_extreme_n600_firmware"
       - cpe: "cpe:2.3:o:buffalo:airstation_whr-g54s_firmware"
@@ -5702,7 +5704,6 @@ products:
       - cpe: "cpe:2.3:o:avm:fritz\\!box_6840_lte_firmware"
       - cpe: "cpe:2.3:o:avm:fritz\\!box_7490_firmware"
       - cpe: "cpe:2.3:o:avm:fritz\\!os"
-      - cpe: "cpe:2.3:a:avm:ken"
       - cpe: "cpe:2.3:a:avm:fritz\\!box"
       - cpe: "cpe:2.3:a:avm:fritzbox"
 
@@ -10128,7 +10129,6 @@ products:
       - cpe: "cpe:2.3:h:dell:powervault_ml6030"
       - cpe: "cpe:2.3:a:dell:storage_manager"
       - cpe: "cpe:2.3:a:dell:storage_manager_2016"
-      - cpe: "cpe:2.3:a:dell:emc_storage_monitoring_and_reporting"
 
   - name: "Dell NetWorker"
     slug: dell-networker
@@ -12341,7 +12341,6 @@ products:
       - github-repo: pikvm/kvmd
       - cpe: "cpe:2.3:a:jetkvm:jetkvm"
       - cpe: "cpe:2.3:a:jetkvm:kvm"
-      - cpe: "cpe:2.3:a:sipeed:picoclaw"
       - cve-name: { vendor: "JetKVM", product: "JetKVM" }
       - cve-name: { vendor: "Sipeed", product: "NanoKVM" }
 
@@ -13965,7 +13964,6 @@ products:
       - cpe: "cpe:2.3:o:eufy:homebase_2_firmware"
       - cpe: "cpe:2.3:o:eufylife:solo_indoorcam_c24_firmware"
       - cpe: "cpe:2.3:o:eufylife:solo_indoorcam_p24_firmware"
-      - cpe: "cpe:2.3:a:anker:nebula_capsule_projector"
 
   - name: "Flock Safety cameras"
     slug: flock-safety-cameras
@@ -17202,6 +17200,8 @@ products:
       - cpe: "cpe:2.3:a:invensys:wonderware_historian"
       - cpe: "cpe:2.3:a:invensys:wonderware_win-xml_exporter"
       - cpe: "cpe:2.3:a:aveva:enterprise_data_management"
+      - cpe: "cpe:2.3:a:aveva:wonderware_intouch_access_anywhere"
+      - cpe: "cpe:2.3:a:aveva:wonderware_system_platform"
 
   - name: "AVEVA PI System"
     slug: aveva-pi-system
@@ -17267,6 +17267,7 @@ products:
       - cpe: "cpe:2.3:a:schneider-electric:citectfacilities"
       - cpe: "cpe:2.3:a:schneider-electric:scada_expert_vijeo_citect"
       - cpe: "cpe:2.3:a:schneider-electric:struxureware_scada_expert_vijeo_citect"
+      - cpe: "cpe:2.3:a:aveva:aveva_plant_scada"
 
   - name: "AVEVA Process Optimization"
     slug: aveva-process-optimization
@@ -17280,12 +17281,8 @@ products:
       - cpe: "cpe:2.3:a:aveva:enterprise_licensing"
       - cpe: "cpe:2.3:a:aveva:recipe_management"
       - cpe: "cpe:2.3:a:aveva:platform_common_services"
-      - cpe: "cpe:2.3:a:aveva:aveva_plant_scada"
-      - cpe: "cpe:2.3:a:aveva:clearscada"
       - cpe: "cpe:2.3:a:aveva:suitelink"
       - cpe: "cpe:2.3:a:aveva:edna_enterprise_data_historian"
-      - cpe: "cpe:2.3:a:aveva:wonderware_intouch_access_anywhere"
-      - cpe: "cpe:2.3:a:aveva:wonderware_system_platform"
       - cpe: "cpe:2.3:o:aveva:iec870ip_firmware"
 
   - name: "ICONICS software"
@@ -19372,11 +19369,11 @@ products:
       - cpe: "cpe:2.3:o:siemens:climatix_bacnet\\/ip"
       - cpe: "cpe:2.3:o:siemens:synco_ozw_web_server_firmware"
 
-  - name: "Cerberus and SiPass"
+  - name: "Cerberus, SiPass and Siveillance"
     slug: siemens-cerberus-sipass
     vendor: siemens
     categories: [Building Automation & Physical Access]
-    description: "Siemens systems for fire alarms, danger management and door access."
+    description: "Siemens systems for fire alarms, danger management, video surveillance and door access."
     website: https://www.siemens.com
     identifiers:
       - cpe: "cpe:2.3:a:siemens:cerberus_pro_en_engineering_tool"

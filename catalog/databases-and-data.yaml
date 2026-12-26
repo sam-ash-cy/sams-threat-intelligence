@@ -2133,7 +2133,6 @@ products:
       - cpe: "cpe:2.3:a:snowflake:connector_for_c\\/c\\+\\+"
       - cpe: "cpe:2.3:a:snowflake:gosnowflake"
       - cpe: "cpe:2.3:a:snowflake:snowflake_hive_metastore_connector"
-      - cpe: "cpe:2.3:a:snowflake:t3blog"
       - github-repo: snowflakedb/snowflake-connector-python
       - package: { ecosystem: PyPI, name: "snowflake-connector-python" }
       - package: { ecosystem: npm, name: "snowflake-sdk" }

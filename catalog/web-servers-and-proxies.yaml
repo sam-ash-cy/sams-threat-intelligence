@@ -387,8 +387,6 @@ products:
     website: https://acme.com/software/thttpd/
     identifiers:
       - cpe: "cpe:2.3:a:acme_labs:thttpd"
-      - cpe: "cpe:2.3:a:acme_labs:perlcal"
-      - cpe: "cpe:2.3:a:acme_labs:acme_server"
       - cpe: "cpe:2.3:a:acme:thttpd"
       - cpe: "cpe:2.3:a:acme:mini_httpd"
       - cpe: "cpe:2.3:a:acme:micro_httpd"
@@ -690,7 +688,6 @@ products:
     description: "A proxy server for Windows made by Youngzsoft."
     website: https://www.youngzsoft.net/ccproxy/
     identifiers:
-      - cpe: "cpe:2.3:a:youngzsoft:cmailserver"
       - cpe: "cpe:2.3:a:youngzsoft:ccproxy"
 
   - name: "WinGate"
@@ -1069,10 +1066,7 @@ products:
       - cpe: "cpe:2.3:a:sun:one_web_server"
       - cpe: "cpe:2.3:a:sun:iplanet_web_server"
       - cpe: "cpe:2.3:a:iplanet:iplanet_web_server"
-      - cpe: "cpe:2.3:a:iplanet:calendar_server"
       - cpe: "cpe:2.3:a:iplanet:iplanet_enterprise_server"
-      - cpe: "cpe:2.3:a:iplanet:loganpro"
-      - cpe: "cpe:2.3:a:iplanet:webexpert"
       - cpe: "cpe:2.3:a:netscape:enterprise_server"
 
   - name: "BEA WebLogic Portal and Integration"

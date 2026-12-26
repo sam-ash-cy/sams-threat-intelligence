@@ -5361,8 +5361,6 @@ products:
     website: https://www.wpgmaps.com
     identifiers:
       - cpe: "cpe:2.3:a:codecabin:wp_go_maps"
-      - cpe: "cpe:2.3:a:codecabin:super_testimonials"
-      - cpe: "cpe:2.3:a:codecabin:wp_pricing_table"
 
   - name: "AI Engine"
     slug: ai-engine
@@ -5455,7 +5453,6 @@ products:
     website: https://groundhogg.io
     identifiers:
       - cpe: "cpe:2.3:a:groundhogg:groundhogg"
-      - cpe: "cpe:2.3:a:groundhogg:hollerbox"
       - cve-name: { vendor: "Groundhogg", product: "Groundhogg" }
 
   - name: "FluentCRM and Fluent Support"
@@ -5466,7 +5463,6 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:wpmanageninja:fluentcrm"
       - cpe: "cpe:2.3:a:wpmanageninja:fluent_support"
-      - cpe: "cpe:2.3:a:wpmanageninja:ninja_tables"
 
   - name: "EmbedPress"
     slug: embedpress

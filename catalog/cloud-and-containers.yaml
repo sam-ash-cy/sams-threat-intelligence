@@ -2118,7 +2118,6 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:amazon:redshift_connector"
       - cpe: "cpe:2.3:a:amazon:redshift_odbc_driver"
-      - cpe: "cpe:2.3:a:amazon:athena_odbc"
       - github-repo: aws/amazon-redshift-jdbc-driver
       - package: { ecosystem: PyPI, name: "redshift-connector" }
 

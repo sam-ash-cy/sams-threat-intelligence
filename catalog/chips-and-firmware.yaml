@@ -4215,7 +4215,7 @@ products:
     slug: dell-supportassist
     vendor: dell
     categories: [Boot & Device Firmware]
-    description: "The app that updates and diagnoses Dell computers."
+    description: "The apps that update, diagnose and manage Dell computers, including Dell Command and Alienware tools."
     website: https://www.dell.com/support/contents/en-us/category/product-support/self-support-knowledgebase/software-and-downloads/supportassist
     identifiers:
       - cpe: "cpe:2.3:a:dell:supportassist_for_home_pcs"
@@ -4995,7 +4995,6 @@ products:
     description: "Windows drivers for Canon printers."
     website: https://global.canon/en/support/
     identifiers:
-      - cpe: "cpe:2.3:a:canon:eos_network_setting_tool"
       - cpe: "cpe:2.3:a:canon:ij_network_tool"
       - cpe: "cpe:2.3:a:canon:imagerunner_2620"
       - cpe: "cpe:2.3:a:canon:imagerunner_5000i"
@@ -5011,10 +5010,7 @@ products:
       - cpe: "cpe:2.3:a:canon:i-sensys"
       - cpe: "cpe:2.3:a:canon:imagepress"
       - cpe: "cpe:2.3:a:canon:imagerunner"
-      - cpe: "cpe:2.3:a:canon:irisnext"
-      - cpe: "cpe:2.3:a:canon:medical_vitrea_view"
       - cpe: "cpe:2.3:a:canon:print"
-      - cpe: "cpe:2.3:a:canon:vitrea_view"
 
   - name: "Lexmark printers"
     slug: lexmark-printers
@@ -5801,14 +5797,10 @@ products:
       - cpe: "cpe:2.3:o:sharp:mx-4071_firmware"
       - cpe: "cpe:2.3:o:sharp:mx-4071s_firmware"
       - cpe: "cpe:2.3:o:sharp:mx-5050n_firmware"
-      - cpe: "cpe:2.3:a:sharp:drfec.sys"
-      - cpe: "cpe:2.3:a:sharp:tosrfec.sys"
       - cpe: "cpe:2.3:a:sharp:rw-4040"
-      - cpe: "cpe:2.3:a:sharp:eva_animator"
       - cpe: "cpe:2.3:a:sharp:rw-5100"
       - cpe: "cpe:2.3:a:sharp:rw-5100_driver_installer_for_windows_7"
       - cpe: "cpe:2.3:a:sharp:rw-5100_driver_installer_for_windows_8.1"
-      - cpe: "cpe:2.3:a:sharp:zaurus"
       - cve-name: { vendor: "Sharp Corporation", product: "Multiple MFPs (multifunction printers)" }
 
   - name: "Toshiba e-STUDIO printers"
@@ -6090,7 +6082,6 @@ products:
       - cpe: "cpe:2.3:a:cesanta:mongoose"
       - cpe: "cpe:2.3:a:cesanta:mongoose_embedded_web_server_library"
       - github-repo: cesanta/mongoose
-      - cpe: "cpe:2.3:a:cesanta:mjs"
       - cve-name: { vendor: "Cesanta", product: "Mongoose" }
 
   - name: "lwIP"

@@ -398,6 +398,7 @@ products:
       - github-repo: electron/electron
       - cpe: "cpe:2.3:a:electronjs:electron"
       - endoflife-date: electron
+      - cpe: "cpe:2.3:a:atom:electron"
 
   - name: "Tauri"
     slug: tauri

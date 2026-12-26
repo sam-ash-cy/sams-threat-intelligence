@@ -73,7 +73,6 @@ products:
     website: https://www.parallels.com/products/desktop/
     identifiers:
       - cpe: "cpe:2.3:a:parallels:parallels_desktop"
-      - cpe: "cpe:2.3:a:parallels:parallels_access"
 
   - name: "Parallels Remote Application Server"
     slug: parallels-ras
@@ -505,7 +504,6 @@ products:
       - cpe: "cpe:2.3:a:vmware:vrealize_automation"
       - cpe: "cpe:2.3:a:vmware:aria_automation"
       - cpe: "cpe:2.3:a:vmware:vrealize_orchestrator"
-      - cpe: "cpe:2.3:a:vmware:vrealize_suite_lifecycle_manager"
 
   - name: "VMware Aria Operations for Logs"
     slug: vmware-aria-operations-for-logs
@@ -1020,9 +1018,7 @@ products:
       - cpe: "cpe:2.3:a:xfree86_project:xfree86_x"
       - cpe: "cpe:2.3:a:xfree86_project:xfree86_x_server"
       - cpe: "cpe:2.3:a:xfree86_project:xdm"
-      - cpe: "cpe:2.3:a:xfree86_project:xfce"
       - cpe: "cpe:2.3:a:xfree86_project:xfree86-misc"
-      - cpe: "cpe:2.3:a:xfree86_project:xlib"
 
   - name: "Xwayland"
     slug: xwayland
@@ -1094,6 +1090,7 @@ products:
       - cpe: "cpe:2.3:a:x:x.org"
       - cpe: "cpe:2.3:a:x:x_display_manager"
       - cpe: "cpe:2.3:a:x:xf86-video-intel"
+      - cpe: "cpe:2.3:a:xfree86_project:xlib"
 
   - name: "Wayland"
     slug: wayland
@@ -2892,11 +2889,11 @@ products:
       - cpe: "cpe:2.3:a:solarwinds:database_performance_analyzer"
       - cpe: "cpe:2.3:a:solarwinds:sql_sentry"
 
-  - name: "SolarWinds Log and Security Event Manager"
+  - name: "SolarWinds Security Event Manager and Kiwi tools"
     slug: solarwinds-sem
     vendor: solarwinds
     categories: [Monitoring & Observability, Security Monitoring & Testing]
-    description: "A product that collects logs and looks for security events."
+    description: "Products that collect logs, look for security events and back up device settings."
     website: https://www.solarwinds.com/security-event-manager
     identifiers:
       - cpe: "cpe:2.3:a:solarwinds:security_event_manager"
@@ -2904,31 +2901,27 @@ products:
       - cpe: "cpe:2.3:a:solarwinds:kiwi_cattools"
       - cpe: "cpe:2.3:a:solarwinds:kiwi_syslog_server"
 
-  - name: "HP Network Node Manager"
+  - name: "HP Network Node Manager and OpenView"
     slug: hp-network-node-manager
     vendor: opentext
     categories: [Monitoring & Observability]
-    description: "A network monitoring product first sold as HP OpenView."
+    description: "HP's network monitoring product and the other management tools sold as HP OpenView."
     website: https://www.opentext.com/products/network-node-manager-i
     identifiers:
       - cpe: "cpe:2.3:a:hp:openview_network_node_manager"
       - cpe: "cpe:2.3:a:hp:network_node_manager_i"
       - cpe: "cpe:2.3:a:hp:network_node_manager"
-      - cpe: "cpe:2.3:a:hp:openview_storage_data_protector"
       - cpe: "cpe:2.3:a:hp:openview_performance_insight"
       - cpe: "cpe:2.3:a:hp:openview_performance_agent"
       - cpe: "cpe:2.3:a:hp:openview_client_configuraton_manager"
       - cpe: "cpe:2.3:a:hp:openview_configuration_management"
-      - cpe: "cpe:2.3:a:hp:openview_data_protector_application_recovery_manager"
       - cpe: "cpe:2.3:a:hp:openview_emanate_snmp_agent"
       - cpe: "cpe:2.3:a:hp:openview_event_correlation_services"
       - cpe: "cpe:2.3:a:hp:openview_internet_services"
-      - cpe: "cpe:2.3:a:hp:openview_omniback_ii"
       - cpe: "cpe:2.3:a:hp:openview_operations"
       - cpe: "cpe:2.3:a:hp:openview_radia_management_portal"
       - cpe: "cpe:2.3:a:hp:openview_reporter"
       - cpe: "cpe:2.3:a:hp:openview_select_access"
-      - cpe: "cpe:2.3:a:hp:openview_storage_data_protector_cell_manager"
 
   - name: "OpenText Operations Bridge"
     slug: opentext-operations-bridge
@@ -2962,11 +2955,11 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:zohocorp:manageengine_netflow_analyzer"
 
-  - name: "System Center Operations Manager"
-    slug: system-center-operations-manager
+  - name: "Microsoft System Center"
+    slug: system-center
     vendor: microsoft
     categories: [Monitoring & Observability]
-    description: "Microsoft's product for monitoring servers and applications."
+    description: "Microsoft's suite for managing and monitoring servers, PCs and applications, including Operations Manager and Configuration Manager."
     website: https://learn.microsoft.com/en-us/system-center/scom/
     identifiers:
       - cpe: "cpe:2.3:a:microsoft:system_center_operations_manager"
@@ -5191,8 +5184,6 @@ products:
     website: https://devolutions.net/server/
     identifiers:
       - cpe: "cpe:2.3:a:devolutions:devolutions_server"
-      - cpe: "cpe:2.3:a:devolutions:password_hub"
-      - cpe: "cpe:2.3:a:devolutions:hub_reporting_service"
       - cpe: "cpe:2.3:a:devolutions:devolutions_gateway"
       - cpe: "cpe:2.3:a:devolutions:workspace"
       - cve-name: { vendor: "Devolutions", product: "Server" }
@@ -5299,6 +5290,7 @@ products:
     identifiers:
       - github-repo: slackhq/nebula
       - package: { ecosystem: Go, name: "github.com/slackhq/nebula" }
+      - cpe: "cpe:2.3:a:slack:nebula"
 
   - name: "Firezone"
     slug: firezone

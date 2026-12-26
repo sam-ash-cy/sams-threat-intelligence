@@ -866,14 +866,6 @@ products:
       - cpe: "cpe:2.3:a:electrum:bitcoin_wallet"
       - github-repo: spesmilo/electrum
 
-  - name: "Exodus Wallet"
-    slug: exodus-wallet
-    categories: [Desktop Applications]
-    description: "A software wallet for many cryptocurrencies."
-    website: https://www.exodus.com
-    identifiers:
-      - cpe: "cpe:2.3:a:exodus:field"
-
   - name: "Advanced SystemCare"
     slug: advanced-systemcare
     categories: [Desktop Applications]

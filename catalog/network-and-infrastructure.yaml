@@ -1027,10 +1027,18 @@ products:
       - cve-name: { vendor: "NetScaler", product: "NetScaler ADC" }
       - cve-name: { vendor: "citrix", product: "netscaler_application_delivery_controller" }
       - cpe: "cpe:2.3:a:citrix:netscaler"
-      - cpe: "cpe:2.3:a:citrix:application_delivery_management"
-      - cpe: "cpe:2.3:a:citrix:netscaler_console"
       - cpe: "cpe:2.3:o:citrix:netscaler_sdx_firmware"
       - cpe: "cpe:2.3:o:citrix:netscaler_service_delivery_appliance_service_vm"
+
+  - name: "NetScaler Console"
+    slug: netscaler-console
+    vendor: citrix
+    categories: ["Firewalls & VPN Gateways"]
+    description: "The tool that manages NetScaler devices, formerly Citrix Application Delivery Management."
+    website: https://docs.netscaler.com/en-us/netscaler-application-delivery-management-software/
+    identifiers:
+      - cpe: "cpe:2.3:a:citrix:application_delivery_management"
+      - cpe: "cpe:2.3:a:citrix:netscaler_console"
 
   - name: "NetScaler Gateway"
     slug: netscaler-gateway
@@ -2931,6 +2939,10 @@ products:
       - cpe: "cpe:2.3:a:hp:data_protector_manager"
       - cpe: "cpe:2.3:a:hp:data_protector_media_operations"
       - cpe: "cpe:2.3:a:microfocus:data_protector"
+      - cpe: "cpe:2.3:a:hp:openview_storage_data_protector"
+      - cpe: "cpe:2.3:a:hp:openview_storage_data_protector_cell_manager"
+      - cpe: "cpe:2.3:a:hp:openview_data_protector_application_recovery_manager"
+      - cpe: "cpe:2.3:a:hp:openview_omniback_ii"
 
   - name: "StarWind products"
     slug: starwind
@@ -3186,8 +3198,6 @@ products:
       - cpe: "cpe:2.3:o:ibm:powervm_hypervisor"
       - cpe: "cpe:2.3:o:ibm:powervm"
       - cpe: "cpe:2.3:o:ibm:powervm_hypervisor_firmware"
-      - cpe: "cpe:2.3:a:ibm:powervc"
-      - cpe: "cpe:2.3:a:ibm:powerkvm"
 
   - name: "IBM Aspera"
     slug: ibm-aspera
@@ -3572,6 +3582,7 @@ products:
       - cpe: "cpe:2.3:a:emc:smarts_voip_availability_manager"
       - cpe: "cpe:2.3:a:emc:watch4net"
       - cpe: "cpe:2.3:a:dell:storage_monitoring_and_reporting"
+      - cpe: "cpe:2.3:a:dell:emc_storage_monitoring_and_reporting"
 
   - name: "Splunk IT Service Intelligence"
     slug: splunk-itsi

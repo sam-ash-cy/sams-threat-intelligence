@@ -618,7 +618,6 @@ products:
     description: "GitHub's discontinued code editor."
     website: https://github.com/atom/atom
     identifiers:
-      - cpe: "cpe:2.3:a:atom:electron"
       - github-repo: atom/atom
 
   - name: "Cursor"

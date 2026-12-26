@@ -2755,7 +2755,6 @@ products:
     description: "TechSmith's screen recording and screenshot tools."
     website: https://www.techsmith.com
     identifiers:
-      - cpe: "cpe:2.3:a:techsmith:mp4v2"
       - cpe: "cpe:2.3:a:techsmith:snagit"
       - cpe: "cpe:2.3:a:techsmith:camtasia_studio"
       - cpe: "cpe:2.3:a:techsmith:camtasia_relay"
@@ -2791,7 +2790,6 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:pixar:openusd"
       - cpe: "cpe:2.3:a:pixar:renderman"
-      - cpe: "cpe:2.3:a:pixar:ruby-jss"
       - cpe: "cpe:2.3:a:pixar:tractor"
       - github-repo: PixarAnimationStudios/OpenUSD
 
@@ -3198,7 +3196,7 @@ products:
     slug: mupdf
     vendor: artifex
     categories: [Archive & Document Tools]
-    description: "A lightweight PDF, XPS and e-book viewer and toolkit."
+    description: "A lightweight PDF, XPS and e-book viewer and toolkit, with its MuJS script engine."
     website: https://mupdf.com
     identifiers:
       - cpe: "cpe:2.3:a:artifex:mupdf"
@@ -3601,7 +3599,7 @@ products:
   - name: "Bandizip"
     slug: bandizip
     categories: [Archive & Document Tools]
-    description: "An archive manager by Bandisoft."
+    description: "An archive manager by Bandisoft, with its Honeyview and BandiView image viewers."
     website: https://www.bandisoft.com/bandizip/
     identifiers:
       - cpe: "cpe:2.3:a:bandisoft:bandiview"
@@ -6193,12 +6191,8 @@ products:
     website: https://www.dropbox.com
     identifiers:
       - cpe: "cpe:2.3:a:dropbox:dropbox"
-      - cpe: "cpe:2.3:a:dropbox:esaml"
       - cpe: "cpe:2.3:a:dropbox:dropbox_desktop"
-      - cpe: "cpe:2.3:a:dropbox:samly"
-      - cpe: "cpe:2.3:a:dropbox:lepton"
       - cpe: "cpe:2.3:a:dropbox:dropbox_sdk"
-      - cpe: "cpe:2.3:a:dropbox:merou"
 
   - name: "Microsoft OneDrive"
     slug: microsoft-onedrive
@@ -6603,8 +6597,6 @@ products:
     website: https://cerb.ai
     identifiers:
       - cpe: "cpe:2.3:a:cerberus:cerberus_helpdesk"
-      - cpe: "cpe:2.3:a:cerberus:ftp_server"
-      - cpe: "cpe:2.3:a:cerberus:cerberus_ftp_server"
       - cpe: "cpe:2.3:a:cerberus:helpdesk"
 
   - name: "Chatwoot"
@@ -7119,7 +7111,7 @@ products:
   - name: "Openfind Mail2000"
     slug: mail2000
     categories: [Mail Servers & Groupware]
-    description: "A Taiwanese webmail and mail server."
+    description: "A Taiwanese webmail and mail server, with the MailGates and MailAudit mail filters."
     website: https://www.openfind.com.tw
     identifiers:
       - cpe: "cpe:2.3:a:openfind:mail2000"
@@ -7454,16 +7446,6 @@ products:
     website: https://delta.chat
     identifiers:
       - github-repo: chatmail/core
-
-  - name: "Slack"
-    slug: slack
-    vendor: salesforce
-    categories: [Messaging & Conferencing]
-    description: "A team messaging platform."
-    website: https://slack.com
-    identifiers:
-      - cpe: "cpe:2.3:a:slack:nebula"
-      - cpe: "cpe:2.3:a:slack:wp_slacksync"
 
   - name: "Pidgin"
     slug: pidgin
