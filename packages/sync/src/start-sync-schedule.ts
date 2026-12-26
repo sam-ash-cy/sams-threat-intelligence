@@ -20,7 +20,7 @@ export interface SyncScheduleOptions {
   readonly sources: readonly Source[];
   readonly runSource: (source: Source, options: { signal: AbortSignal }) => Promise<SyncOutcome>;
   readonly defaultIntervalMinutes: number;
-  /** Wait before each Source's first run, so the server starts answering first. */
+  /** Wait before the first Source's first run, so the server starts answering first. */
   readonly firstRunDelayMs?: number;
   readonly timers?: ScheduleTimers;
   readonly log?: Logger;
@@ -37,6 +37,8 @@ export interface SyncSchedule {
 }
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
+/** First runs start this far apart: hundreds of feeds at once would swamp the database. */
+const FIRST_RUN_GAP_MS = 250;
 
 const realTimers: ScheduleTimers = {
   setTimeout: (callback, ms) => setTimeout(callback, ms),
@@ -77,7 +79,9 @@ export function startSyncSchedule(options: SyncScheduleOptions): SyncSchedule {
   const intervalMs = (source: Source) =>
     Math.min((source.syncIntervalMinutes ?? options.defaultIntervalMinutes) * 60_000, MAX_TIMER_MS);
 
-  for (const source of options.sources) schedule(source, options.firstRunDelayMs ?? 10_000);
+  options.sources.forEach((source, i) => {
+    schedule(source, (options.firstRunDelayMs ?? 10_000) + i * FIRST_RUN_GAP_MS);
+  });
   if (options.sources.length > 0) {
     log.info(`Sync schedule started for ${options.sources.length} Source(s)`);
   }

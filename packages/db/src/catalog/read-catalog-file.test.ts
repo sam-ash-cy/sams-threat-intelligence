@@ -44,7 +44,7 @@ describe("the committed taxonomy", () => {
     expect(catalog.products).toEqual([]);
   });
 
-  test("gives each entry only slug, name, kind, section, parents, a filter, featured, feeds and a description", async () => {
+  test("gives each entry only slug, name, kind, section, parents, a filter, featured, feeds, a description, links and related Categories", async () => {
     const raw = Bun.YAML.parse(await Bun.file(TAXONOMY).text()) as {
       categories: Record<string, unknown>[];
     };
@@ -58,6 +58,8 @@ describe("the committed taxonomy", () => {
       "featured",
       "feeds",
       "description",
+      "links",
+      "related",
     ]);
     for (const entry of raw.categories) {
       expect(Object.keys(entry).filter((k) => !allowed.has(k))).toEqual([]);

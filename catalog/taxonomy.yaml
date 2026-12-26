@@ -3,12 +3,15 @@
 # Additional categories. Load it with `bun run catalog:seed-taxonomy`.
 #
 # Every entry is seeded inactive: `active` is left out, so a Category shows once it
-# has content. Category feeds are official sources whose terms
-# were read: CISA (US government work) and the UK NCSC (Open Government
-# Licence v3.0). CERT/CC and Microsoft's MSRC feed are left out: their terms need
-# permission for commercial use. Level 3, the requested
-# items, is not seeded yet, except the weakness, exploitation and severity items that
-# a filter fills: they are active from the first load.
+# has content. The exceptions are the Categories that a filter fills: they are
+# active from the first load.
+#
+# Category feeds are official sources first, then vendors, researchers and the
+# press. `terms` are written only where a source's own terms were read and allow
+# reuse: CISA, the UK NCSC, NIST, CERT-FR and the European Commission. Every other
+# feed shows only the title, publisher, date and link. Feeds whose terms forbid
+# commercial use, or need permission for it, are left out, such as CERT/CC and
+# Microsoft's MSRC.
 # A concept is one entry; one asked for under two sections has two parents.
 categories:
   # ---- Sections, in the brief's order (the Intelligence Dashboard is the home page)
@@ -48,153 +51,509 @@ categories:
           caveats: Crown copyright under the Open Government Licence v3.0, which requires this acknowledgement and a link to the licence. Third-party material, images and NCSC logos are not covered.
           licence: Open Government Licence v3.0
           licence-url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+      - url: https://cert.cyber.gouv.fr/feed/
+        publisher: CERT-FR
+        publisher-kind: official
+        terms: &certfr-terms
+          terms-url: https://cert.cyber.gouv.fr/mentions-legales/
+          credit: "Alerts, notices and reports from CERT-FR (ANSSI), under the French Open Licence 2.0. CERT-FR does not endorse this site."
+          store: full
+          display: excerpt
+          redistribute: allowed
+          commercial: allowed
+          logos: not-allowed
+          reviewed-at: "2026-12-26"
+          review: reviewed
+          caveats: "In French. Open Licence 2.0 asks for the source and the date of last update. The ANSSI logo may not be used and nothing may imply its endorsement."
+          licence: "Open Licence 2.0 (Etalab)"
+          licence-url: https://www.etalab.gouv.fr/licence-ouverte-open-licence/
+      - url: https://www.cyber.gc.ca/api/cccs/atom/v1/get?feed=alerts_advisories&lang=en
+        publisher: Canadian Centre for Cyber Security
+        publisher-kind: official
+      - url: https://cert.pl/en/rss.xml
+        publisher: CERT Polska
+        publisher-kind: official
+      - url: https://www.cert.se/feed/rss.xml
+        publisher: CERT-SE
+        publisher-kind: official
+      - url: https://cert.lv/en/feed/rss/all
+        publisher: CERT.LV
+        publisher-kind: official
+      - url: https://www.acn.gov.it/portale/feedrss/-/journal/rss/20119/723192
+        publisher: CSIRT Italia
+        publisher-kind: official
+      - url: https://www.kyberturvallisuuskeskus.fi/feed/rss/en
+        publisher: NCSC-FI
+        publisher-kind: official
+      - url: https://www.jpcert.or.jp/english/rss/jpcert-en.rdf
+        publisher: "JPCERT/CC"
+        publisher-kind: official
+      - url: https://www.cisa.gov/blog.xml
+        publisher: CISA
+        publisher-kind: official
+        terms: *cisa-terms
+      - url: https://isc.sans.edu/rssfeed_full.xml
+        publisher: SANS Internet Storm Center
+        publisher-kind: research
+      - url: https://krebsonsecurity.com/feed/
+        publisher: Krebs on Security
+        publisher-kind: outlet
+      - url: https://www.bleepingcomputer.com/feed/
+        publisher: BleepingComputer
+        publisher-kind: outlet
+      - url: https://feeds.feedburner.com/TheHackersNews
+        publisher: The Hacker News
+        publisher-kind: outlet
+      - url: https://therecord.media/feed
+        publisher: The Record
+        publisher-kind: outlet
+      - url: https://www.securityweek.com/feed/
+        publisher: SecurityWeek
+        publisher-kind: outlet
+      - url: https://cyberscoop.com/feed/
+        publisher: CyberScoop
+        publisher-kind: outlet
+      - url: https://www.helpnetsecurity.com/feed/
+        publisher: Help Net Security
+        publisher-kind: outlet
+      - url: https://grahamcluley.com/feed/
+        publisher: Graham Cluley
+        publisher-kind: outlet
+      - url: https://www.schneier.com/feed/atom/
+        publisher: Schneier on Security
+        publisher-kind: outlet
+      - url: https://www.troyhunt.com/rss/
+        publisher: Troy Hunt
+        publisher-kind: outlet
+    links:
+      - { label: CISA news and events, url: "https://www.cisa.gov/news-events" }
+      - { label: NCSC news, url: "https://www.ncsc.gov.uk/section/keep-up-to-date/ncsc-news" }
+    related: [Threat Intelligence, Vulnerabilities & CVEs, Data Breaches & Leaks]
   - name: Technology News
     slug: technology-news
     kind: feed
     section: true
     description: News about the technologies and Products the site watches.
+    feeds:
+      - url: https://lwn.net/headlines/rss
+        publisher: LWN.net
+        publisher-kind: outlet
+      - url: https://feed.infoq.com/
+        publisher: InfoQ
+        publisher-kind: outlet
+      - url: https://www.phoronix.com/rss.php
+        publisher: Phoronix
+        publisher-kind: outlet
   - name: Threat Intelligence
     slug: threat-intelligence
     kind: feed
     section: true
     description: Reports and alerts on who attacks what, and how.
+    links:
+      - { label: "MITRE ATT&CK", url: "https://attack.mitre.org/" }
+      - {
+          label: CISA cybersecurity advisories,
+          url: "https://www.cisa.gov/news-events/cybersecurity-advisories",
+        }
+    related: [Threat Actors & APT Groups, Malware Intelligence, Ransomware Intelligence]
+    feeds:
+      - url: https://unit42.paloaltonetworks.com/feed/
+        publisher: Palo Alto Networks Unit 42
+        publisher-kind: vendor
+      - url: https://blog.talosintelligence.com/rss/
+        publisher: Cisco Talos
+        publisher-kind: vendor
+      - url: https://feeds.feedburner.com/threatintelligence/pvexyqv7v0v
+        publisher: Google Threat Intelligence
+        publisher-kind: vendor
   - name: Vulnerabilities & CVEs
     slug: vulnerabilities-cves
     featured: true
     kind: advisory-filter
     section: true
     description: Published vulnerabilities by weakness, severity and affected technology.
+    links:
+      - { label: CVE Program, url: "https://www.cve.org/" }
+      - { label: National Vulnerability Database, url: "https://nvd.nist.gov/" }
+      - {
+          label: CISA Known Exploited Vulnerabilities Catalog,
+          url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        }
+      - { label: Common Weakness Enumeration, url: "https://cwe.mitre.org/" }
+    related: [Zero-Day Intelligence, Exploits & Research, Patches & Security Updates]
   - name: Zero-Day Intelligence
     slug: zero-day-intelligence
     kind: advisory-filter
     section: true
     filter: { zeroDay: true }
     description: Vulnerabilities exploited before a fix was out. Each is labelled on its Advisory page, with a vendor or CISA link.
+    links:
+      - { label: Google Project Zero, url: "https://projectzero.google/" }
+      - {
+          label: Zero Day Initiative advisories,
+          url: "https://www.zerodayinitiative.com/advisories/published/",
+        }
+    related: [Exploits & Research, Patches & Security Updates]
+    feeds:
+      - url: https://projectzero.google/feed.xml
+        publisher: Google Project Zero
+        publisher-kind: research
+      - url: https://www.zerodayinitiative.com/rss/published/
+        publisher: Zero Day Initiative
+        publisher-kind: research
   - name: Exploits & Research
     slug: exploits-research
     kind: feed
     section: true
     description: Advisories with public exploits or known exploitation, and the research behind them.
+    links:
+      - { label: MITRE CAPEC attack patterns, url: "https://capec.mitre.org/" }
+      - {
+          label: OWASP Web Security Testing Guide,
+          url: "https://owasp.org/www-project-web-security-testing-guide/",
+        }
+    related: [Zero-Day Intelligence, Vulnerabilities & CVEs]
+    feeds:
+      - url: https://labs.watchtowr.com/rss/
+        publisher: watchTowr Labs
+        publisher-kind: research
+      - url: https://portswigger.net/research/rss
+        publisher: PortSwigger Research
+        publisher-kind: research
+      - url: https://www.exploit-db.com/rss.xml
+        publisher: Exploit Database
+        publisher-kind: research
   - name: Patches & Security Updates
     slug: patches-security-updates
     featured: true
     kind: products
     section: true
     description: Vendor fixes, security updates and support status for watched Products.
+    links:
+      - { label: endoflife.date, url: "https://endoflife.date/" }
+      - { label: Microsoft Security Update Guide, url: "https://msrc.microsoft.com/update-guide" }
+      - { label: Apple security releases, url: "https://support.apple.com/en-us/100100" }
+    related: [Vulnerabilities & CVEs, Software & Applications]
   - name: Software & Applications
     slug: software-applications
     featured: true
     kind: products
     section: true
     description: Operating systems, desktop and server software, and the advisories for each.
+    related: [Application Security, Patches & Security Updates]
   - name: Malware Intelligence
     slug: malware-intelligence
     kind: feed
     section: true
     description: Malware families and the tools attackers use.
+    links:
+      - { label: "MITRE ATT&CK software", url: "https://attack.mitre.org/software/" }
+      - { label: abuse.ch, url: "https://abuse.ch/" }
+    related: [Ransomware Intelligence, Threat Intelligence]
+    feeds:
+      - url: https://securelist.com/feed/
+        publisher: Kaspersky Securelist
+        publisher-kind: vendor
+      - url: https://www.malwarebytes.com/blog/feed/index.xml
+        publisher: Malwarebytes
+        publisher-kind: vendor
   - name: Ransomware Intelligence
     slug: ransomware-intelligence
     kind: feed
     section: true
     description: Vulnerabilities CISA lists as used in ransomware campaigns.
+    links:
+      - { label: CISA StopRansomware, url: "https://www.cisa.gov/stopransomware" }
+      - { label: No More Ransom, url: "https://www.nomoreransom.org/" }
+    related: [Data Breaches & Leaks, Malware Intelligence]
+    feeds:
+      - url: https://thedfirreport.com/feed/
+        publisher: The DFIR Report
+        publisher-kind: research
   - name: Threat Actors & APT Groups
     slug: threat-actors-apt-groups
     kind: directory
     section: true
     description: Named threat groups and the organisations they are reported to target.
+    links:
+      - { label: "MITRE ATT&CK groups", url: "https://attack.mitre.org/groups/" }
+      - { label: MISP threat actor galaxy, url: "https://github.com/MISP/misp-galaxy" }
+    related: [Threat Intelligence, Malware Intelligence]
+    feeds:
+      - url: https://feeds.feedburner.com/threatintelligence/pvexyqv7v0v
+        publisher: Google Threat Intelligence
+        publisher-kind: vendor
+      - url: https://securelist.com/feed/
+        publisher: Kaspersky Securelist
+        publisher-kind: vendor
+      - url: https://citizenlab.ca/feed/
+        publisher: Citizen Lab
+        publisher-kind: research
   - name: Data Breaches & Leaks
     slug: data-breaches-leaks
     kind: feed
     section: true
     description: Official reporting on data breaches and leaks.
+    links:
+      - { label: Have I Been Pwned, url: "https://haveibeenpwned.com/" }
+    related: [Ransomware Intelligence, Identity & Access Security]
+    feeds:
+      - url: https://haveibeenpwned.com/feed/breaches/
+        publisher: Have I Been Pwned
+        publisher-kind: research
+      - url: https://databreaches.net/feed/
+        publisher: DataBreaches.Net
+        publisher-kind: outlet
   - name: Network Security
     slug: network-security
     featured: true
     kind: products
     section: true
     description: Routers, firewalls, VPNs and other network gear, and their advisories.
+    links:
+      - {
+          label: CISA guidance for edge devices,
+          url: "https://www.cisa.gov/topics/cyber-threats-and-advisories",
+        }
+    related: [Hardware & Firmware, Cloud Security]
   - name: Cloud Security
     slug: cloud-security
     featured: true
     kind: products
     section: true
     description: Cloud platforms, containers and orchestration, and their advisories.
+    links:
+      - { label: Cloud Security Alliance, url: "https://cloudsecurityalliance.org/" }
+      - { label: CIS Benchmarks, url: "https://www.cisecurity.org/cis-benchmarks" }
+    related: [Network Security, Identity & Access Security]
+    feeds:
+      - url: https://docs.cloud.google.com/feeds/google-cloud-security-bulletins.xml
+        publisher: Google Cloud
+        publisher-kind: vendor
+      - url: https://www.wiz.io/feed/rss.xml
+        publisher: Wiz
+        publisher-kind: vendor
   - name: AI & Emerging Technology
     slug: ai-emerging-technology
     kind: feed
     section: true
     description: AI frameworks, models' tooling and other new technology, and their advisories.
+    links:
+      - {
+          label: NIST AI Risk Management Framework,
+          url: "https://www.nist.gov/itl/ai-risk-management-framework",
+        }
+      - { label: OWASP GenAI Security Project, url: "https://genai.owasp.org/" }
+      - { label: MITRE ATLAS, url: "https://atlas.mitre.org/" }
+    related: [Application Security, Supply Chain Security]
+    feeds:
+      - url: https://openai.com/news/rss.xml
+        publisher: OpenAI
+        publisher-kind: vendor
+      - url: https://huggingface.co/blog/feed.xml
+        publisher: Hugging Face
+        publisher-kind: vendor
+      - url: https://deepmind.google/blog/rss.xml
+        publisher: Google DeepMind
+        publisher-kind: vendor
   - name: OSINT Intelligence
     slug: osint-intelligence
     kind: directory
     section: true
     description: Open-source intelligence tools and public reporting.
+    links:
+      - { label: OSINT Framework, url: "https://osintframework.com/" }
+    feeds:
+      - url: https://www.bellingcat.com/feed/
+        publisher: Bellingcat
+        publisher-kind: research
   - name: Digital Forensics
     slug: digital-forensics
     kind: directory
     section: true
     description: Forensics and incident response tools and guidance.
+    links:
+      - {
+          label: NIST Computer Forensics Tool Testing,
+          url: "https://www.nist.gov/itl/ssd/software-quality-group/computer-forensics-tool-testing-program-cftt",
+        }
+    related: [Malware Intelligence, Security Tools & Products]
+    feeds:
+      - url: https://thisweekin4n6.com/feed/
+        publisher: This Week in 4n6
+        publisher-kind: research
   - name: Application Security
     slug: application-security
     featured: true
     kind: advisory-filter
     section: true
     description: Web applications, frameworks, libraries and packages, by weakness and ecosystem.
+    links:
+      - { label: OWASP Top 10, url: "https://owasp.org/www-project-top-ten/" }
+      - { label: OWASP Cheat Sheet Series, url: "https://cheatsheetseries.owasp.org/" }
+      - { label: CWE Top 25, url: "https://cwe.mitre.org/top25/" }
+    related: [Supply Chain Security, Software & Applications]
+    feeds:
+      - url: https://portswigger.net/research/rss
+        publisher: PortSwigger Research
+        publisher-kind: research
   - name: Hardware & Firmware
     slug: hardware-firmware
     kind: products
     section: true
     description: Processors, firmware and devices, and their advisories.
+    links:
+      - { label: UEFI Forum, url: "https://uefi.org/" }
+    related: [IoT & Industrial Security, Network Security]
   - name: IoT & Industrial Security
     slug: iot-industrial-security
     kind: products
     section: true
     description: IoT devices and industrial control systems, with CISA's ICS advisories.
+    links:
+      - {
+          label: CISA industrial control systems,
+          url: "https://www.cisa.gov/topics/industrial-control-systems",
+        }
+      - {
+          label: ETSI consumer IoT security,
+          url: "https://www.etsi.org/technologies/consumer-iot-security",
+        }
+    related: [Critical Infrastructure, Hardware & Firmware]
   - name: Identity & Access Security
     slug: identity-access-security
     kind: products
     section: true
     description: Identity providers, directories and access management Products.
+    links:
+      - { label: NIST Digital Identity Guidelines, url: "https://pages.nist.gov/800-63-4/" }
+      - { label: FIDO Alliance, url: "https://fidoalliance.org/" }
+    related: [Cryptography, Cloud Security]
   - name: Security Tools & Products
     slug: security-tools-products
     kind: products
     section: true
     description: Security software and appliances, and the advisories for them.
+    related: [Security Vendors, Digital Forensics]
   - name: Security Vendors
     slug: security-vendors
     kind: directory
     section: true
     description: The companies that make security Products, with each one's advisories.
+    links:
+      - { label: FIRST member teams, url: "https://www.first.org/members/teams/" }
+    related: [Security Tools & Products]
   - name: Supply Chain Security
     slug: supply-chain-security
     kind: advisory-filter
     section: true
     description: Open-source packages and the software supply chain.
+    links:
+      - { label: OpenSSF, url: "https://openssf.org/" }
+      - { label: SLSA framework, url: "https://slsa.dev/" }
+      - { label: OSV vulnerability database, url: "https://osv.dev/" }
+    related: [Application Security, Vulnerabilities & CVEs]
+    feeds:
+      - url: https://openssf.org/feed/
+        publisher: OpenSSF
+        publisher-kind: project
+      - url: https://socket.dev/api/blog/feed.atom
+        publisher: Socket
+        publisher-kind: vendor
   - name: Cryptography
     slug: cryptography
     kind: products
     section: true
     description: Cryptographic libraries, protocols and their weaknesses.
+    links:
+      - {
+          label: NIST post-quantum cryptography,
+          url: "https://csrc.nist.gov/projects/post-quantum-cryptography",
+        }
+      - {
+          label: NIST Cryptographic Module Validation Program,
+          url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program",
+        }
+    related: [Identity & Access Security]
+    feeds:
+      - url: https://eprint.iacr.org/rss/rss.xml
+        publisher: IACR ePrint Archive
+        publisher-kind: research
   - name: Critical Infrastructure
     slug: critical-infrastructure
     kind: feed
     section: true
     description: Energy, water, health and other critical sectors, with official guidance.
+    links:
+      - {
+          label: CISA critical infrastructure sectors,
+          url: "https://www.cisa.gov/topics/critical-infrastructure-security-and-resilience/critical-infrastructure-sectors",
+        }
+    related: [IoT & Industrial Security, Cybersecurity Standards & Compliance]
   - name: Cybersecurity Standards & Compliance
     slug: cybersecurity-standards-compliance
     kind: directory
     section: true
     description: Security frameworks, standards and official guidance.
+    links:
+      - { label: NIST Cybersecurity Framework, url: "https://www.nist.gov/cyberframework" }
+      - { label: "ISO/IEC 27001", url: "https://www.iso.org/standard/27001" }
+    related: [Critical Infrastructure]
+    feeds:
+      - url: https://www.nist.gov/blogs/cybersecurity-insights/rss.xml
+        publisher: NIST
+        publisher-kind: official
+        terms: &nist-terms
+          terms-url: https://www.nist.gov/oism/copyrights
+          credit: "News from the US National Institute of Standards and Technology. NIST does not endorse this site."
+          store: full
+          display: excerpt
+          redistribute: allowed
+          commercial: allowed
+          logos: not-allowed
+          reviewed-at: "2026-12-26"
+          review: reviewed
+          caveats: "US government information that may be distributed or copied, with credit asked for. Material marked as copyrighted by others and the NIST logo are not covered."
   - name: Research & Whitepapers
     slug: research-whitepapers
     kind: directory
     section: true
     description: Analysis reports and research papers from official sources.
+    links:
+      - {
+          label: NIST Computer Security Resource Center publications,
+          url: "https://csrc.nist.gov/publications",
+        }
+      - { label: IACR ePrint Archive, url: "https://eprint.iacr.org/" }
+      - { label: arXiv cryptography and security, url: "https://arxiv.org/list/cs.CR/recent" }
+      - { label: USENIX Security Symposium, url: "https://www.usenix.org/conferences/byname/108" }
+    feeds:
+      - url: https://blog.trailofbits.com/index.xml
+        publisher: Trail of Bits
+        publisher-kind: research
+      - url: https://feeds.feedburner.com/GoogleOnlineSecurityBlog
+        publisher: Google Security
+        publisher-kind: vendor
   - name: Education & Resources
     slug: education-resources
     kind: directory
     section: true
     description: Guides and learning resources for defenders.
+    links:
+      - {
+          label: Cybersecurity training from CISA,
+          url: "https://www.cisa.gov/cybersecurity-training-exercises",
+        }
+      - { label: Web Security Academy, url: "https://portswigger.net/web-security" }
+      - {
+          label: NICE Framework Resource Center,
+          url: "https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center",
+        }
+    feeds:
+      - url: https://www.nist.gov/blogs/cybersecurity-insights/rss.xml
+        publisher: NIST
+        publisher-kind: official
+        terms: *nist-terms
 
   # ---- Requested groups (level 2)
   # Group 1
@@ -202,11 +561,65 @@ categories:
     slug: vulnerabilities
     kind: advisory-filter
     parents: [{ name: Vulnerabilities & CVEs, position: 1 }]
+    description: Published flaws grouped by what goes wrong, how serious they are and whether attackers use them.
+    links:
+      - { label: CVSS v4.0, url: "https://www.first.org/cvss/" }
+      - { label: How CWE and CVE relate, url: "https://cwe.mitre.org/about/index.html" }
+    related: [Vulnerability Exploitability, Application & Web Security]
+    feeds:
+      - url: https://seclists.org/rss/oss-sec.rss
+        publisher: oss-security mailing list
+        publisher-kind: project
+      - url: https://www.zerodayinitiative.com/rss/published/
+        publisher: Zero Day Initiative
+        publisher-kind: research
+      - url: https://advisories.ncsc.nl/rss/advisories
+        publisher: NCSC-NL
+        publisher-kind: official
+      - url: https://wid.cert-bund.de/content/public/securityAdvisory/rss
+        publisher: CERT-Bund
+        publisher-kind: official
+      - url: https://jvn.jp/en/rss/jvn.rdf
+        publisher: JVN
+        publisher-kind: official
+      - url: https://www.hkcert.org/getrss/security-bulletin
+        publisher: HKCERT
+        publisher-kind: official
+      - url: https://cert.cyber.gouv.fr/avis/feed/
+        publisher: CERT-FR
+        publisher-kind: official
+        terms: *certfr-terms
   # Group 2
   - name: Patches, Updates & Security Advisories
     slug: patches-updates-security-advisories
     kind: products
     parents: [{ name: Patches & Security Updates, position: 1 }]
+    description: Security updates and official advisories for the Products in the Catalog, with what each fix covers.
+    links:
+      - { label: CISA advisories, url: "https://www.cisa.gov/news-events/cybersecurity-advisories" }
+      - { label: CERT-FR security notices, url: "https://cert.cyber.gouv.fr/avis/" }
+      - { label: JVN vulnerability notes, url: "https://jvn.jp/en/" }
+    related: [Vulnerabilities, known-exploited-vulnerabilities]
+    feeds:
+      - url: https://cert.cyber.gouv.fr/avis/feed/
+        publisher: CERT-FR
+        publisher-kind: official
+        terms: *certfr-terms
+      - url: https://www.cyber.gc.ca/api/cccs/atom/v1/get?feed=alerts_advisories&lang=en
+        publisher: Canadian Centre for Cyber Security
+        publisher-kind: official
+      - url: https://advisories.ncsc.nl/rss/advisories
+        publisher: NCSC-NL
+        publisher-kind: official
+      - url: https://wid.cert-bund.de/content/public/securityAdvisory/rss
+        publisher: CERT-Bund
+        publisher-kind: official
+      - url: https://www.hkcert.org/getrss/security-bulletin
+        publisher: HKCERT
+        publisher-kind: official
+      - url: https://jvn.jp/en/rss/jvn.rdf
+        publisher: JVN
+        publisher-kind: official
   # Group 3
   - name: Cyber Threat Intelligence
     slug: cyber-threat-intelligence
@@ -221,6 +634,67 @@ categories:
         publisher: CISA
         publisher-kind: official
         terms: *cisa-terms
+      - url: https://cert.cyber.gouv.fr/alerte/feed/
+        publisher: CERT-FR
+        publisher-kind: official
+        terms: *certfr-terms
+      - url: https://cert.pl/en/rss.xml
+        publisher: CERT Polska
+        publisher-kind: official
+      - url: https://www.ic3.gov/CSA/RSS
+        publisher: FBI IC3
+        publisher-kind: official
+      - url: https://unit42.paloaltonetworks.com/feed/
+        publisher: Palo Alto Networks Unit 42
+        publisher-kind: vendor
+      - url: https://blog.talosintelligence.com/rss/
+        publisher: Cisco Talos
+        publisher-kind: vendor
+      - url: https://securelist.com/feed/
+        publisher: Kaspersky Securelist
+        publisher-kind: vendor
+      - url: https://www.eset.com/blog/en/rss/feed/
+        publisher: ESET Research
+        publisher-kind: vendor
+      - url: https://www.sentinelone.com/labs/feed/
+        publisher: SentinelLabs
+        publisher-kind: vendor
+      - url: https://feeds.feedburner.com/threatintelligence/pvexyqv7v0v
+        publisher: Google Threat Intelligence
+        publisher-kind: vendor
+      - url: https://research.checkpoint.com/feed/
+        publisher: Check Point Research
+        publisher-kind: vendor
+      - url: https://www.proofpoint.com/us/rss.xml
+        publisher: Proofpoint
+        publisher-kind: vendor
+      - url: https://www.huntress.com/blog/rss.xml
+        publisher: Huntress
+        publisher-kind: vendor
+      - url: https://redcanary.com/feed/
+        publisher: Red Canary
+        publisher-kind: vendor
+      - url: https://www.recordedfuture.com/feed
+        publisher: Recorded Future
+        publisher-kind: vendor
+      - url: https://www.crowdstrike.com/en-us/blog/feed
+        publisher: CrowdStrike
+        publisher-kind: vendor
+      - url: https://www.greynoise.io/blog/rss.xml
+        publisher: GreyNoise
+        publisher-kind: vendor
+      - url: https://www.zscaler.com/blogs/feeds/security-research
+        publisher: Zscaler ThreatLabz
+        publisher-kind: vendor
+    description: Reports on active campaigns, attacker methods and indicators, from government agencies and research teams.
+    links:
+      - { label: "MITRE ATT&CK", url: "https://attack.mitre.org/" }
+      - { label: MISP open standards, url: "https://www.misp-standard.org/" }
+      - {
+          label: STIX and TAXII documentation,
+          url: "https://oasis-open.github.io/cti-documentation/",
+        }
+    related: [Malware & Malicious Software, Emerging Attack Techniques, Threat Actor Infrastructure]
   # Group 4
   - name: Malware & Malicious Software
     slug: malware-malicious-software
@@ -231,101 +705,569 @@ categories:
         publisher: CISA
         publisher-kind: official
         terms: *cisa-terms
+      - url: https://securelist.com/feed/
+        publisher: Kaspersky Securelist
+        publisher-kind: vendor
+      - url: https://www.eset.com/blog/en/rss/feed/
+        publisher: ESET Research
+        publisher-kind: vendor
+      - url: https://www.malwarebytes.com/blog/feed/index.xml
+        publisher: Malwarebytes
+        publisher-kind: vendor
+      - url: https://www.bitdefender.com/nuxt/api/en-us/rss/labs/
+        publisher: Bitdefender Labs
+        publisher-kind: vendor
+      - url: https://research.checkpoint.com/feed/
+        publisher: Check Point Research
+        publisher-kind: vendor
+      - url: https://objective-see.org/rss.xml
+        publisher: Objective-See
+        publisher-kind: research
+      - url: https://www.zscaler.com/blogs/feeds/security-research
+        publisher: Zscaler ThreatLabz
+        publisher-kind: vendor
+    description: "How malicious programs work, spread and are found: trojans, stealers, loaders, worms and spyware."
+    links:
+      - { label: "MITRE ATT&CK software", url: "https://attack.mitre.org/software/" }
+      - { label: MalwareBazaar, url: "https://bazaar.abuse.ch/" }
+      - { label: YARA documentation, url: "https://yara.readthedocs.io/" }
+    related:
+      [
+        Ransomware & Data Breaches,
+        Malicious Package Detection,
+        Forensics & Reverse Engineering Tools,
+      ]
   # Group 6
   - name: Software Intelligence & Applications
     slug: software-intelligence-applications
     kind: products
     parents: [{ name: Software & Applications, position: 1 }]
+    description: Operating systems, programming languages, databases, servers and applications, each with its Advisories and support dates.
+    links:
+      - { label: endoflife.date, url: "https://endoflife.date/" }
+      - { label: CISA Secure by Design, url: "https://www.cisa.gov/securebydesign" }
+    related: [Application & Web Security, Browser Intelligence]
+    feeds:
+      - url: https://news.apache.org/feed
+        publisher: Apache Software Foundation
+        publisher-kind: project
+      - url: https://www.redhat.com/en/rss/blog
+        publisher: Red Hat
+        publisher-kind: vendor
+      - url: https://ubuntu.com/blog/feed
+        publisher: Ubuntu
+        publisher-kind: vendor
   # Group 7
   - name: Network Security & Infrastructure
     slug: network-security-infrastructure
     kind: products
     parents: [{ name: Network Security, position: 1 }]
+    description: Routers, firewalls, VPN gateways, remote access tools and the software that runs networks.
+    links:
+      - {
+          label: NIST Zero Trust Architecture (SP 800-207),
+          url: "https://csrc.nist.gov/pubs/sp/800/207/final",
+        }
+      - {
+          label: IANA service names and port numbers,
+          url: "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml",
+        }
+    related: [Internet Infrastructure, Security Products & Vendors]
+    feeds:
+      - url: https://blog.cloudflare.com/tag/security/rss/
+        publisher: Cloudflare
+        publisher-kind: vendor
+      - url: https://www.greynoise.io/blog/rss.xml
+        publisher: GreyNoise
+        publisher-kind: vendor
+      - url: https://censys.com/feed/
+        publisher: Censys
+        publisher-kind: vendor
   # Group 8
   - name: Cloud Security & Infrastructure
     slug: cloud-security-infrastructure
     kind: products
     parents: [{ name: Cloud Security, position: 1 }]
+    description: Containers, orchestration, infrastructure tools and the cloud services they run on.
+    links:
+      - {
+          label: Kubernetes security documentation,
+          url: "https://kubernetes.io/docs/concepts/security/",
+        }
+      - { label: CNCF landscape, url: "https://landscape.cncf.io/" }
+      - {
+          label: CSA Cloud Controls Matrix,
+          url: "https://cloudsecurityalliance.org/research/cloud-controls-matrix",
+        }
+    related: [Supply Chain & Third-Party Security, Data Centre Intelligence]
+    feeds:
+      - url: https://docs.cloud.google.com/feeds/google-cloud-security-bulletins.xml
+        publisher: Google Cloud
+        publisher-kind: vendor
+      - url: https://www.wiz.io/feed/rss.xml
+        publisher: Wiz
+        publisher-kind: vendor
+      - url: https://www.sysdig.com/rss-rewrite/rss.xml
+        publisher: Sysdig
+        publisher-kind: vendor
+      - url: https://securitylabs.datadoghq.com/rss/feed.xml
+        publisher: Datadog Security Labs
+        publisher-kind: vendor
+      - url: https://www.cncf.io/feed/
+        publisher: Cloud Native Computing Foundation
+        publisher-kind: project
   # Group 9
   - name: Artificial Intelligence & Emerging Technology
     slug: artificial-intelligence-emerging-technology
     kind: feed
     parents: [{ name: AI & Emerging Technology, position: 1 }]
+    description: Machine learning frameworks, model servers, assistants and agents, robots and blockchains.
+    links:
+      - { label: OWASP Top 10 for LLM applications, url: "https://genai.owasp.org/llm-top-10/" }
+      - {
+          label: NIST AI Risk Management Framework,
+          url: "https://www.nist.gov/itl/ai-risk-management-framework",
+        }
+      - { label: MITRE ATLAS, url: "https://atlas.mitre.org/" }
+      - {
+          label: Model Context Protocol specification,
+          url: "https://modelcontextprotocol.io/specification",
+        }
+    related: [AI Infrastructure Security, Application & Web Security]
+    feeds:
+      - url: https://openai.com/news/rss.xml
+        publisher: OpenAI
+        publisher-kind: vendor
+      - url: https://blog.google/innovation-and-ai/technology/ai/rss/
+        publisher: Google AI
+        publisher-kind: vendor
+      - url: https://deepmind.google/blog/rss.xml
+        publisher: Google DeepMind
+        publisher-kind: vendor
+      - url: https://research.google/blog/rss/
+        publisher: Google Research
+        publisher-kind: vendor
+      - url: https://huggingface.co/blog/feed.xml
+        publisher: Hugging Face
+        publisher-kind: vendor
   # Group 10
   - name: Identity, Access & Authentication Security
     slug: identity-access-authentication-security
     kind: products
     parents: [{ name: Identity & Access Security, position: 1 }]
+    description: Sign-in, single sign-on, directories, passkeys and privileged access.
+    links:
+      - { label: OAuth 2.0, url: "https://oauth.net/2/" }
+      - { label: OpenID Connect, url: "https://openid.net/developers/how-connect-works/" }
+      - { label: Passkeys, url: "https://fidoalliance.org/passkeys/" }
+      - {
+          label: OWASP Authentication Cheat Sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+        }
+    related: [Digital Identity Intelligence, Authentication Bypass]
+    feeds:
+      - url: https://auth0.com/blog/rss.xml
+        publisher: Auth0
+        publisher-kind: vendor
+      - url: https://fidoalliance.org/feed/
+        publisher: FIDO Alliance
+        publisher-kind: project
+      - url: https://openid.net/feed/
+        publisher: OpenID Foundation
+        publisher-kind: project
   # Group 11
   - name: Digital Forensics & Incident Response
     slug: digital-forensics-incident-response
     kind: directory
     parents: [{ name: Digital Forensics, position: 1 }]
+    description: Collecting evidence, working out what happened and recovering after an attack.
+    links:
+      - {
+          label: NIST incident response guide (SP 800-61),
+          url: "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+        }
+      - {
+          label: NIST guide to integrating forensic techniques (SP 800-86),
+          url: "https://csrc.nist.gov/pubs/sp/800/86/final",
+        }
+      - {
+          label: FIRST CSIRT services framework,
+          url: "https://www.first.org/standards/frameworks/csirts/csirt_services_framework_v2.1",
+        }
+    related: [Malware & Malicious Software, Digital Forensics Research]
+    feeds:
+      - url: https://thedfirreport.com/feed/
+        publisher: The DFIR Report
+        publisher-kind: research
+      - url: https://www.forensicfocus.com/feed/
+        publisher: Forensic Focus
+        publisher-kind: outlet
+      - url: https://thisweekin4n6.com/feed/
+        publisher: This Week in 4n6
+        publisher-kind: research
   # Group 12
   - name: OSINT & Open-Source Intelligence
     slug: osint-open-source-intelligence
     kind: directory
     parents: [{ name: OSINT Intelligence, position: 1 }]
+    description: "Finding and checking facts from public sources: domains, certificates, images, records and posts."
+    links:
+      - { label: Bellingcat resources, url: "https://www.bellingcat.com/category/resources/" }
+      - { label: Certificate Transparency, url: "https://certificate.transparency.dev/" }
+      - { label: OSINT Framework, url: "https://osintframework.com/" }
+    related: [Threat Actor Infrastructure, Digital Forensics & Incident Response]
+    feeds:
+      - url: https://www.bellingcat.com/feed/
+        publisher: Bellingcat
+        publisher-kind: research
+      - url: https://citizenlab.ca/feed/
+        publisher: Citizen Lab
+        publisher-kind: research
   # Group 13
   - name: Application & Web Security
     slug: application-web-security
     kind: advisory-filter
     parents: [{ name: Application Security, position: 1 }]
+    description: Flaws in websites, APIs, frameworks and libraries, and how to build software without them.
+    links:
+      - { label: OWASP Top 10, url: "https://owasp.org/www-project-top-ten/" }
+      - { label: OWASP API Security, url: "https://owasp.org/www-project-api-security/" }
+      - {
+          label: OWASP Application Security Verification Standard,
+          url: "https://owasp.org/www-project-application-security-verification-standard/",
+        }
+      - { label: MDN web security, url: "https://developer.mozilla.org/en-US/docs/Web/Security" }
+    related: [Vulnerabilities, Supply Chain & Third-Party Security]
+    feeds:
+      - url: https://portswigger.net/research/rss
+        publisher: PortSwigger Research
+        publisher-kind: research
+      - url: https://www.sonarsource.com/rss/blog.xml
+        publisher: Sonar
+        publisher-kind: vendor
+      - url: https://snyk.io/blog/feed/
+        publisher: Snyk
+        publisher-kind: vendor
+      - url: https://blog.doyensec.com/atom.xml
+        publisher: Doyensec
+        publisher-kind: research
+      - url: https://feeds.feedburner.com/GoogleOnlineSecurityBlog
+        publisher: Google Security
+        publisher-kind: vendor
   # Group 14
   - name: Hardware, Firmware & IoT Security
     slug: hardware-firmware-iot-security
     kind: products
     parents:
       [{ name: Hardware & Firmware, position: 1 }, { name: IoT & Industrial Security, position: 1 }]
+    description: Processors, boot firmware, routers, cameras, printers, vehicles and industrial controllers.
+    links:
+      - {
+          label: CISA ICS advisories,
+          url: "https://www.cisa.gov/news-events/cybersecurity-advisories?f%5B0%5D=advisory_type%3A95",
+        }
+      - {
+          label: NIST Cybersecurity for IoT,
+          url: "https://www.nist.gov/itl/applied-cybersecurity/nist-cybersecurity-iot-program",
+        }
+      - { label: Trusted Computing Group, url: "https://trustedcomputinggroup.org/" }
+    related: [Critical Infrastructure & National Security, Network Security & Infrastructure]
+    feeds:
+      - url: https://www.raspberrypi.com/news/feed/
+        publisher: Raspberry Pi
+        publisher-kind: vendor
+      - url: https://www.forescout.com/feed/
+        publisher: Forescout
+        publisher-kind: vendor
   # Group 15
   - name: Penetration Testing & Security Research
     slug: penetration-testing-security-research
     kind: feed
     parents:
       [{ name: Exploits & Research, position: 1 }, { name: Research & Whitepapers, position: 1 }]
+    description: New attack research, exploit write-ups and testing methods from researchers and public mailing lists.
+    links:
+      - {
+          label: OWASP Web Security Testing Guide,
+          url: "https://owasp.org/www-project-web-security-testing-guide/",
+        }
+      - {
+          label: NIST technical guide to security testing (SP 800-115),
+          url: "https://csrc.nist.gov/pubs/sp/800/115/final",
+        }
+    related: [exploit-proof-of-concept-advisories, Vulnerabilities]
+    feeds:
+      - url: https://projectzero.google/feed.xml
+        publisher: Google Project Zero
+        publisher-kind: research
+      - url: https://portswigger.net/research/rss
+        publisher: PortSwigger Research
+        publisher-kind: research
+      - url: https://labs.watchtowr.com/rss/
+        publisher: watchTowr Labs
+        publisher-kind: research
+      - url: https://blog.trailofbits.com/index.xml
+        publisher: Trail of Bits
+        publisher-kind: research
+      - url: https://blog.quarkslab.com/feeds/all.rss.xml
+        publisher: Quarkslab
+        publisher-kind: research
+      - url: https://blog.doyensec.com/atom.xml
+        publisher: Doyensec
+        publisher-kind: research
+      - url: https://bishopfox.com/feeds/blog.rss
+        publisher: Bishop Fox
+        publisher-kind: research
+      - url: https://specterops.io/feed/
+        publisher: SpecterOps
+        publisher-kind: research
+      - url: https://trustedsec.com/feed.rss
+        publisher: TrustedSec
+        publisher-kind: research
+      - url: https://www.blackhillsinfosec.com/feed/
+        publisher: Black Hills Information Security
+        publisher-kind: research
+      - url: https://starlabs.sg/blog/index.xml
+        publisher: STAR Labs
+        publisher-kind: research
+      - url: https://seclists.org/rss/fulldisclosure.rss
+        publisher: Full Disclosure mailing list
+        publisher-kind: project
+      - url: https://www.exploit-db.com/rss.xml
+        publisher: Exploit Database
+        publisher-kind: research
+      - url: https://www.kali.org/rss.xml
+        publisher: Kali Linux
+        publisher-kind: project
   # Group 16
   - name: Ransomware & Data Breaches
     slug: ransomware-data-breaches
     kind: feed
     parents:
       [{ name: Ransomware Intelligence, position: 1 }, { name: Data Breaches & Leaks, position: 1 }]
+    description: "Extortion attacks and stolen data: the flaws used, official guidance and reported breaches."
+    links:
+      - {
+          label: CISA StopRansomware guide,
+          url: "https://www.cisa.gov/stopransomware/ransomware-guide",
+        }
+      - {
+          label: No More Ransom decryption tools,
+          url: "https://www.nomoreransom.org/en/decryption-tools.html",
+        }
+      - { label: Report to the FBI IC3, url: "https://www.ic3.gov/" }
+    related: [Malware & Malicious Software, Dark Web & Underground Cybercrime Intelligence]
+    feeds:
+      - url: https://haveibeenpwned.com/feed/breaches/
+        publisher: Have I Been Pwned
+        publisher-kind: research
+      - url: https://databreaches.net/feed/
+        publisher: DataBreaches.Net
+        publisher-kind: outlet
+      - url: https://thedfirreport.com/feed/
+        publisher: The DFIR Report
+        publisher-kind: research
+      - url: https://www.ic3.gov/PSA/RSS
+        publisher: FBI IC3
+        publisher-kind: official
   # Group 17
   - name: Cryptography & Encryption
     slug: cryptography-encryption
     kind: products
     parents: [{ name: Cryptography, position: 1 }]
+    description: Encryption, signatures, hashes, keys and the libraries that implement them, including post-quantum work.
+    links:
+      - {
+          label: "Post-quantum standards FIPS 203, 204 and 205",
+          url: "https://csrc.nist.gov/projects/post-quantum-cryptography",
+        }
+      - { label: TLS 1.3 (RFC 8446), url: "https://www.rfc-editor.org/rfc/rfc8446" }
+      - {
+          label: Mozilla server-side TLS guide,
+          url: "https://wiki.mozilla.org/Security/Server_Side_TLS",
+        }
+    related: [Certificate Intelligence, Weak Cryptography]
+    feeds:
+      - url: https://eprint.iacr.org/rss/rss.xml
+        publisher: IACR ePrint Archive
+        publisher-kind: research
+      - url: https://blog.cryptographyengineering.com/feed/
+        publisher: Cryptography Engineering
+        publisher-kind: research
+      - url: https://letsencrypt.org/feed.xml
+        publisher: "Let's Encrypt"
+        publisher-kind: project
   # Group 18
   - name: Security Products & Vendors
     slug: security-products-vendors
     kind: products
     parents:
       [{ name: Security Tools & Products, position: 1 }, { name: Security Vendors, position: 1 }]
+    description: Endpoint protection, monitoring, scanning and filtering products, and the companies that make them.
+    links:
+      - { label: "MITRE ATT&CK evaluations", url: "https://evals.mitre.org/" }
+    related: [Network Security & Infrastructure, Security Product Lifecycle]
+    feeds:
+      - url: https://www.rapid7.com/rss.xml
+        publisher: Rapid7
+        publisher-kind: vendor
+      - url: https://blog.qualys.com/feed
+        publisher: Qualys
+        publisher-kind: vendor
+      - url: https://www.tenable.com/blog/feed
+        publisher: Tenable
+        publisher-kind: vendor
+      - url: https://www.runzero.com/blog/index.xml
+        publisher: runZero
+        publisher-kind: vendor
   # Group 19
   - name: Cybersecurity Standards, Frameworks & Compliance
     slug: cybersecurity-standards-frameworks-compliance
     kind: directory
     parents: [{ name: Cybersecurity Standards & Compliance, position: 1 }]
+    description: Frameworks, control catalogues and rules that organisations follow or are audited against.
+    links:
+      - { label: NIST Cybersecurity Framework, url: "https://www.nist.gov/cyberframework" }
+      - {
+          label: NIST security and privacy controls (SP 800-53),
+          url: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+        }
+      - { label: CIS Critical Security Controls, url: "https://www.cisecurity.org/controls" }
+      - { label: PCI Security Standards Council, url: "https://www.pcisecuritystandards.org/" }
+      - { label: "ISO/IEC 27001", url: "https://www.iso.org/standard/27001" }
+      - { label: Cyber Essentials (UK), url: "https://www.ncsc.gov.uk/cyberessentials/overview" }
+      - {
+          label: SOC 2,
+          url: "https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2",
+        }
+    related: [Technology Regulation, Privacy Technology]
+    feeds:
+      - url: https://www.nist.gov/blogs/cybersecurity-insights/rss.xml
+        publisher: NIST
+        publisher-kind: official
+        terms: *nist-terms
+      - url: https://cloudsecurityalliance.org/feed
+        publisher: Cloud Security Alliance
+        publisher-kind: project
   # Group 20
   - name: Mobile & Telecommunications Security
     slug: mobile-telecommunications-security
     kind: products
     parents: [{ name: Network Security, position: 2 }, { name: Hardware & Firmware, position: 2 }]
+    description: Phones, mobile systems and apps, 5G cores and phone systems.
+    links:
+      - {
+          label: Android security bulletins,
+          url: "https://source.android.com/docs/security/bulletin",
+        }
+      - { label: Apple security releases, url: "https://support.apple.com/en-us/100100" }
+      - { label: OWASP Mobile Application Security, url: "https://mas.owasp.org/" }
+      - {
+          label: 3GPP security group,
+          url: "https://www.3gpp.org/3gpp-groups/service-system-aspects-sa/sa-wg3",
+        }
+    related: ["Email, Messaging & Communication Security", "Hardware, Firmware & IoT Security"]
+    feeds:
+      - url: https://developer.android.com/blog/atom.xml
+        publisher: Android Developers
+        publisher-kind: vendor
+      - url: https://citizenlab.ca/feed/
+        publisher: Citizen Lab
+        publisher-kind: research
+      - url: https://securitylab.amnesty.org/feed/
+        publisher: Amnesty International Security Lab
+        publisher-kind: research
   # Group 21
   - name: Email, Messaging & Communication Security
     slug: email-messaging-communication-security
     kind: products
     parents:
       [{ name: Application Security, position: 2 }, { name: Threat Intelligence, position: 2 }]
+    description: Mail servers, chat and meeting apps, and defences against phishing and spoofed mail.
+    links:
+      - { label: DMARC, url: "https://dmarc.org/" }
+      - { label: SPF (RFC 7208), url: "https://www.rfc-editor.org/rfc/rfc7208" }
+      - { label: DKIM (RFC 6376), url: "https://www.rfc-editor.org/rfc/rfc6376" }
+      - {
+          label: "Avoiding phishing, from CISA",
+          url: "https://www.cisa.gov/secure-our-world/recognize-and-report-phishing",
+        }
+    related: ["Identity, Access & Authentication Security", Mobile & Telecommunications Security]
+    feeds:
+      - url: https://www.proofpoint.com/us/rss.xml
+        publisher: Proofpoint
+        publisher-kind: vendor
+      - url: https://signal.org/blog/rss.xml
+        publisher: Signal
+        publisher-kind: project
   # Group 22
   - name: Dark Web & Underground Cybercrime Intelligence
     slug: dark-web-underground-cybercrime-intelligence
     kind: directory
     parents: [{ name: Threat Intelligence, position: 3 }]
+    description: Criminal markets, fraud and the police operations against them, from official and research sources.
+    links:
+      - {
+          label: Europol cybercrime reports,
+          url: "https://www.europol.europa.eu/crime-areas/cybercrime",
+        }
+      - { label: FBI cyber investigations, url: "https://www.fbi.gov/investigate/cyber" }
+      - { label: Tor Project, url: "https://www.torproject.org/" }
+    related: [Ransomware & Data Breaches, Threat Actor Infrastructure]
+    feeds:
+      - url: https://www.justice.gov/news/rss?type=press_release
+        publisher: US Department of Justice
+        publisher-kind: official
+      - url: https://www.fbi.gov/feeds/national-press-releases/rss.xml
+        publisher: FBI
+        publisher-kind: official
+      - url: https://www.ic3.gov/PSA/RSS
+        publisher: FBI IC3
+        publisher-kind: official
+      - url: https://flashpoint.io/feed/
+        publisher: Flashpoint
+        publisher-kind: vendor
+      - url: https://www.chainalysis.com/feed/
+        publisher: Chainalysis
+        publisher-kind: vendor
   # Group 23
   - name: Supply Chain & Third-Party Security
     slug: supply-chain-third-party-security
     kind: advisory-filter
     parents: [{ name: Supply Chain Security, position: 1 }]
+    description: Risks that arrive through dependencies, build systems, registries and suppliers.
+    links:
+      - { label: SLSA framework, url: "https://slsa.dev/" }
+      - { label: CycloneDX, url: "https://cyclonedx.org/" }
+      - { label: SPDX, url: "https://spdx.dev/" }
+      - { label: Sigstore, url: "https://www.sigstore.dev/" }
+      - { label: OpenSSF Scorecard, url: "https://scorecard.dev/" }
+    related: [Application & Web Security, Cloud Security & Infrastructure]
+    feeds:
+      - url: https://openssf.org/feed/
+        publisher: OpenSSF
+        publisher-kind: project
+      - url: https://slsa.dev/feed.xml
+        publisher: SLSA
+        publisher-kind: project
+      - url: https://blog.pypi.org/feed_rss_created.xml
+        publisher: Python Package Index
+        publisher-kind: project
+      - url: https://socket.dev/api/blog/feed.atom
+        publisher: Socket
+        publisher-kind: vendor
+      - url: https://snyk.io/blog/feed/
+        publisher: Snyk
+        publisher-kind: vendor
+      - url: https://www.sonatype.com/blog/rss.xml
+        publisher: Sonatype
+        publisher-kind: vendor
+      - url: https://jfrog.com/blog/feed/
+        publisher: JFrog
+        publisher-kind: vendor
+      - url: https://checkmarx.com/feed/
+        publisher: Checkmarx
+        publisher-kind: vendor
   # Group 24
   - name: Critical Infrastructure & National Security
     slug: critical-infrastructure-national-security
@@ -340,91 +1282,504 @@ categories:
         publisher: CISA
         publisher-kind: official
         terms: *cisa-terms
+      - url: https://www.ic3.gov/CSA/RSS
+        publisher: FBI IC3
+        publisher-kind: official
+      - url: https://www.forescout.com/feed/
+        publisher: Forescout
+        publisher-kind: vendor
+    description: Power, water, transport, health and government systems, with official advisories for their equipment.
+    links:
+      - {
+          label: CISA critical infrastructure sectors,
+          url: "https://www.cisa.gov/topics/critical-infrastructure-security-and-resilience/critical-infrastructure-sectors",
+        }
+      - {
+          label: IEC 62443 standards,
+          url: "https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards",
+        }
+      - { label: UK National Protective Security Authority, url: "https://www.npsa.gov.uk/" }
+    related: [Medical Devices, Building Automation & Physical Access]
   # Group 25
   - name: Technology News & Industry Intelligence
     slug: technology-news-industry-intelligence
     kind: feed
     parents: [{ name: Technology News, position: 1 }]
+    description: Releases and changes in languages, platforms, open source and hardware.
+    related: [Software Intelligence & Applications, Artificial Intelligence & Emerging Technology]
+    feeds:
+      - url: https://lwn.net/headlines/rss
+        publisher: LWN.net
+        publisher-kind: outlet
+      - url: https://feed.infoq.com/
+        publisher: InfoQ
+        publisher-kind: outlet
+      - url: https://www.phoronix.com/rss.php
+        publisher: Phoronix
+        publisher-kind: outlet
+      - url: https://lobste.rs/rss
+        publisher: Lobsters
+        publisher-kind: outlet
+      - url: https://news.apache.org/feed
+        publisher: Apache Software Foundation
+        publisher-kind: project
+      - url: https://blog.github.com/feed/
+        publisher: GitHub
+        publisher-kind: vendor
+      - url: https://blog.github.com/changelog/feed/
+        publisher: GitHub Changelog
+        publisher-kind: vendor
+      - url: https://blog.jetbrains.com/feed/
+        publisher: JetBrains
+        publisher-kind: vendor
+      - url: https://www.redhat.com/en/rss/blog
+        publisher: Red Hat
+        publisher-kind: vendor
+      - url: https://ubuntu.com/blog/feed
+        publisher: Ubuntu
+        publisher-kind: vendor
+      - url: https://blog.cloudflare.com/rss/
+        publisher: Cloudflare
+        publisher-kind: vendor
+      - url: https://www.raspberrypi.com/news/feed/
+        publisher: Raspberry Pi
+        publisher-kind: vendor
+      - url: https://www.servethehome.com/feed/
+        publisher: ServeTheHome
+        publisher-kind: outlet
   # Group 26
   - name: Security Tools & Technology Directory
     slug: security-tools-technology-directory
     kind: directory
     parents: [{ name: Security Tools & Products, position: 2 }]
+    description: Free and open tools for defenders and testers, and where to find them.
+    links:
+      - {
+          label: CISA free cybersecurity services and tools,
+          url: "https://www.cisa.gov/resources-tools/resources/free-cybersecurity-services-and-tools",
+        }
+      - { label: Kali Linux tools, url: "https://www.kali.org/tools/" }
+      - { label: OWASP projects, url: "https://owasp.org/projects/" }
+      - { label: CyberChef, url: "https://gchq.github.io/CyberChef/" }
+    related: [Forensics & Reverse Engineering Tools, Vulnerability & Patch Management]
+    feeds:
+      - url: https://www.kali.org/rss.xml
+        publisher: Kali Linux
+        publisher-kind: project
   # Group 27
   - name: Cybersecurity Education & Knowledge
     slug: cybersecurity-education-knowledge
     kind: directory
     parents: [{ name: Education & Resources, position: 1 }]
+    description: Courses, labs, glossaries and guides for learning security.
+    links:
+      - { label: NIST glossary, url: "https://csrc.nist.gov/glossary" }
+      - { label: Web Security Academy, url: "https://portswigger.net/web-security" }
+      - { label: OWASP Cheat Sheet Series, url: "https://cheatsheetseries.owasp.org/" }
+      - { label: OWASP Juice Shop, url: "https://owasp.org/www-project-juice-shop/" }
+      - {
+          label: NCSC advice and guidance,
+          url: "https://www.ncsc.gov.uk/section/advice-guidance/all-topics",
+        }
+      - { label: MITRE D3FEND, url: "https://d3fend.mitre.org/" }
+    related: [Security Tools & Technology Directory]
+    feeds:
+      - url: https://isc.sans.edu/rssfeed_full.xml
+        publisher: SANS Internet Storm Center
+        publisher-kind: research
+      - url: https://www.blackhillsinfosec.com/feed/
+        publisher: Black Hills Information Security
+        publisher-kind: research
 
   # ---- Additional categories (level 2), placed one by one
   - name: Digital Identity Intelligence
     slug: digital-identity-intelligence
     kind: feed
     parents: [{ name: Identity & Access Security, position: 2 }]
+    description: Passkeys, digital wallets, verified credentials and the standards behind online identity.
+    links:
+      - { label: NIST Digital Identity Guidelines, url: "https://pages.nist.gov/800-63-4/" }
+      - { label: W3C Verifiable Credentials, url: "https://www.w3.org/TR/vc-data-model-2.0/" }
+      - { label: W3C Web Authentication, url: "https://www.w3.org/TR/webauthn-3/" }
+    related: ["Identity, Access & Authentication Security"]
+    feeds:
+      - url: https://fidoalliance.org/feed/
+        publisher: FIDO Alliance
+        publisher-kind: project
+      - url: https://openid.net/feed/
+        publisher: OpenID Foundation
+        publisher-kind: project
   - name: Browser Intelligence
     slug: browser-intelligence
     kind: products
     parents: [{ name: Software & Applications, position: 2 }]
+    description: Web browsers, their engines and extensions, with Advisories and release news.
+    links:
+      - { label: Chrome releases, url: "https://chromereleases.googleblog.com/" }
+      - {
+          label: Mozilla security advisories,
+          url: "https://www.mozilla.org/en-US/security/advisories/",
+        }
+      - {
+          label: Chrome extension security,
+          url: "https://developer.chrome.com/docs/extensions/develop/security-privacy/stay-secure",
+        }
+    related: [Application & Web Security]
+    feeds:
+      - url: https://webkit.org/feed/
+        publisher: WebKit
+        publisher-kind: project
+      - url: https://v8.dev/blog.atom
+        publisher: V8
+        publisher-kind: project
+      - url: https://developer.chrome.com/static/blog/feed.xml
+        publisher: Chrome for Developers
+        publisher-kind: vendor
+      - url: https://blog.mozilla.org/security/feed/
+        publisher: Mozilla Security
+        publisher-kind: vendor
+      - url: https://blog.mozilla.org/en/feed/
+        publisher: Mozilla
+        publisher-kind: vendor
   - name: Internet Infrastructure
     slug: internet-infrastructure
     kind: feed
     parents: [{ name: Network Security, position: 3 }]
+    description: Domain names, routing, time, certificates and the bodies that keep the internet running.
+    links:
+      - { label: IANA, url: "https://www.iana.org/" }
+      - { label: MANRS routing security, url: "https://manrs.org/" }
+      - {
+          label: "DNSSEC, from ICANN",
+          url: "https://www.icann.org/resources/pages/dnssec-what-is-it-why-important-2019-03-05-en",
+        }
+      - { label: RIPEstat, url: "https://stat.ripe.net/" }
+    related: [Network Security & Infrastructure, Certificate Intelligence]
+    feeds:
+      - url: https://blog.apnic.net/feed/
+        publisher: APNIC
+        publisher-kind: project
+      - url: https://labs.ripe.net/feed.xml
+        publisher: RIPE Labs
+        publisher-kind: project
+      - url: https://www.internetsociety.org/feed/
+        publisher: Internet Society
+        publisher-kind: project
+      - url: https://www.ietf.org/blog/feed/
+        publisher: IETF
+        publisher-kind: project
+      - url: https://www.w3.org/news/feed/
+        publisher: W3C
+        publisher-kind: project
+      - url: https://blog.cloudflare.com/rss/
+        publisher: Cloudflare
+        publisher-kind: vendor
+      - url: https://www.cloudflarestatus.com/history.atom
+        publisher: Cloudflare Status
+        publisher-kind: vendor
   - name: Data Centre Intelligence
     slug: data-centre-intelligence
     kind: feed
     parents: [{ name: Cloud Security, position: 2 }]
+    description: Servers, storage, management controllers and the facilities that house them.
+    links:
+      - { label: DMTF Redfish, url: "https://www.dmtf.org/standards/redfish" }
+      - { label: Open Compute Project, url: "https://www.opencompute.org/" }
+    related: [Cloud Security & Infrastructure, Hardware Lifecycle]
+    feeds:
+      - url: https://www.datacenterdynamics.com/en/rss/
+        publisher: Data Center Dynamics
+        publisher-kind: outlet
+      - url: https://www.servethehome.com/feed/
+        publisher: ServeTheHome
+        publisher-kind: outlet
   - name: Hardware Lifecycle
     slug: hardware-lifecycle
     kind: products
     parents: [{ name: Hardware & Firmware, position: 3 }]
+    description: When support ends for routers, servers, phones and other equipment, and why old devices are a risk.
+    links:
+      - { label: endoflife.date, url: "https://endoflife.date/" }
+      - {
+          label: Cisco end-of-life policy,
+          url: "https://www.cisco.com/c/en/us/products/eos-eol-policy.html",
+        }
+      - {
+          label: Fortinet product life cycle,
+          url: "https://support.fortinet.com/Information/ProductLifeCycle.aspx",
+        }
+    related: [Security Product Lifecycle, Data Centre Intelligence]
   - name: Certificate Intelligence
     slug: certificate-intelligence
     kind: directory
     parents: [{ name: Cryptography, position: 2 }]
+    description: How web certificates are issued, logged, checked and revoked.
+    links:
+      - {
+          label: "CA/Browser Forum baseline requirements",
+          url: "https://cabforum.org/working-groups/server/baseline-requirements/",
+        }
+      - { label: Certificate Transparency, url: "https://certificate.transparency.dev/" }
+      - {
+          label: Mozilla included CA certificates,
+          url: "https://wiki.mozilla.org/CA/Included_Certificates",
+        }
+    related: [Cryptography & Encryption, Improper Certificate Validation]
+    feeds:
+      - url: https://letsencrypt.org/feed.xml
+        publisher: "Let's Encrypt"
+        publisher-kind: project
   - name: Vulnerability Exploitability
     slug: vulnerability-exploitability
     kind: advisory-filter
     parents: [{ name: Vulnerabilities & CVEs, position: 2 }]
+    description: Which flaws are being used, or are likely to be, so the right ones are fixed first.
+    links:
+      - { label: EPSS, url: "https://www.first.org/epss/" }
+      - {
+          label: CISA SSVC guide,
+          url: "https://www.cisa.gov/stakeholder-specific-vulnerability-categorization-ssvc",
+        }
+      - {
+          label: CISA Known Exploited Vulnerabilities Catalog,
+          url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        }
+    related: [known-exploited-vulnerabilities, Vulnerabilities]
+    feeds:
+      - url: https://www.vulncheck.com/feed/blog/atom.xml
+        publisher: VulnCheck
+        publisher-kind: vendor
+      - url: https://www.greynoise.io/blog/rss.xml
+        publisher: GreyNoise
+        publisher-kind: vendor
   - name: Security Automation
     slug: security-automation
     kind: products
     parents: [{ name: Security Tools & Products, position: 3 }]
+    description: "Tools and formats that let security work run by itself: detection rules, playbooks and machine-readable advisories."
+    links:
+      - { label: Sigma detection rules, url: "https://sigmahq.io/" }
+      - { label: CSAF machine-readable advisories, url: "https://www.csaf.io/" }
+      - { label: OpenVEX, url: "https://openvex.dev/" }
+      - {
+          label: NIST SCAP,
+          url: "https://csrc.nist.gov/projects/security-content-automation-protocol",
+        }
+    related: [CI/CD & Automation, Vulnerability & Patch Management]
   - name: Threat Actor Infrastructure
     slug: threat-actor-infrastructure
     kind: directory
     parents: [{ name: Threat Actors & APT Groups, position: 1 }]
+    description: Servers, domains and networks that attackers use, and the projects that track and take them down.
+    links:
+      - { label: ThreatFox indicators, url: "https://threatfox.abuse.ch/" }
+      - { label: URLhaus, url: "https://urlhaus.abuse.ch/" }
+      - { label: Feodo Tracker, url: "https://feodotracker.abuse.ch/" }
+      - { label: Shadowserver Foundation, url: "https://www.shadowserver.org/" }
+    related: [Cyber Threat Intelligence, Dark Web & Underground Cybercrime Intelligence]
+    feeds:
+      - url: https://censys.com/feed/
+        publisher: Censys
+        publisher-kind: vendor
+      - url: https://www.greynoise.io/blog/rss.xml
+        publisher: GreyNoise
+        publisher-kind: vendor
   - name: Cyber Insurance Intelligence
     slug: cyber-insurance-intelligence
     kind: feed
     parents: [{ name: Cybersecurity Standards & Compliance, position: 2 }]
+    description: Cover for cyber incidents, what insurers ask for and official views of the market.
+    links:
+      - {
+          label: NCSC cyber insurance guidance,
+          url: "https://www.ncsc.gov.uk/guidance/cyber-insurance-guidance",
+        }
+      - {
+          label: NAIC cybersecurity,
+          url: "https://content.naic.org/insurance-topics/cybersecurity",
+        }
+    related: [Ransomware & Data Breaches, Technology Regulation]
   - name: Privacy Technology
     slug: privacy-technology
     kind: directory
     parents: [{ name: Cybersecurity Standards & Compliance, position: 3 }]
+    description: Tools and rules that keep personal data private.
+    links:
+      - { label: NIST Privacy Framework, url: "https://www.nist.gov/privacy-framework" }
+      - { label: Tor Project, url: "https://www.torproject.org/" }
+      - { label: Surveillance Self-Defense, url: "https://ssd.eff.org/" }
+    related: [Technology Regulation, Cryptography & Encryption]
+    feeds:
+      - url: https://www.eff.org/rss/updates.xml
+        publisher: Electronic Frontier Foundation
+        publisher-kind: research
+      - url: https://blog.torproject.org/feed.xml
+        publisher: Tor Project
+        publisher-kind: project
+      - url: https://signal.org/blog/rss.xml
+        publisher: Signal
+        publisher-kind: project
+      - url: https://privacyinternational.org/rss.xml
+        publisher: Privacy International
+        publisher-kind: research
   - name: Technology Regulation
     slug: technology-regulation
     kind: feed
     parents: [{ name: Cybersecurity Standards & Compliance, position: 4 }]
+    description: Laws and decisions on data protection, product security, AI and online services.
+    links:
+      - { label: GDPR text, url: "https://eur-lex.europa.eu/eli/reg/2016/679/oj" }
+      - {
+          label: Cyber Resilience Act,
+          url: "https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act",
+        }
+      - {
+          label: NIS2 Directive,
+          url: "https://digital-strategy.ec.europa.eu/en/policies/nis2-directive",
+        }
+      - {
+          label: EU AI Act,
+          url: "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+        }
+      - {
+          label: "DORA, from EIOPA",
+          url: "https://www.eiopa.europa.eu/digital-operational-resilience-act-dora_en",
+        }
+    related: [Privacy Technology, "Cybersecurity Standards, Frameworks & Compliance"]
+    feeds:
+      - url: https://digital-strategy.ec.europa.eu/en/rss.xml
+        publisher: European Commission
+        publisher-kind: official
+        terms: &ec-terms
+          terms-url: https://commission.europa.eu/legal-notice_en
+          credit: "News from the European Commission, under CC BY 4.0. Excerpts are shortened."
+          store: full
+          display: excerpt
+          redistribute: allowed
+          commercial: allowed
+          logos: not-allowed
+          reviewed-at: "2026-12-26"
+          review: reviewed
+          caveats: "CC BY 4.0 unless marked otherwise: give credit and say when text was changed. Logos and third-party material are not covered."
+          licence: "CC BY 4.0"
+          licence-url: https://creativecommons.org/licenses/by/4.0/
+      - url: https://www.edpb.europa.eu/feed/news_en
+        publisher: European Data Protection Board
+        publisher-kind: official
+      - url: https://www.cnil.fr/en/rss.xml
+        publisher: CNIL
+        publisher-kind: official
+      - url: https://www.sec.gov/news/pressreleases.rss
+        publisher: US SEC
+        publisher-kind: official
+      - url: https://noyb.eu/en/rss
+        publisher: noyb
+        publisher-kind: research
+      - url: https://www.accessnow.org/feed/
+        publisher: Access Now
+        publisher-kind: research
+      - url: https://www.eff.org/rss/updates.xml
+        publisher: Electronic Frontier Foundation
+        publisher-kind: research
   - name: Digital Forensics Research
     slug: digital-forensics-research
     kind: feed
     parents: [{ name: Digital Forensics, position: 2 }]
+    description: New methods for reading memory, disks, phones and logs.
+    links:
+      - { label: Volatility 3 documentation, url: "https://volatility3.readthedocs.io/" }
+      - { label: DFRWS papers, url: "https://dfrws.org/" }
+    related: [Digital Forensics & Incident Response]
+    feeds:
+      - url: https://volatilityfoundation.org/feed/
+        publisher: Volatility Foundation
+        publisher-kind: project
+      - url: https://thisweekin4n6.com/feed/
+        publisher: This Week in 4n6
+        publisher-kind: research
+      - url: https://www.forensicfocus.com/feed/
+        publisher: Forensic Focus
+        publisher-kind: outlet
   - name: AI Infrastructure Security
     slug: ai-infrastructure-security
     kind: feed
     parents: [{ name: AI & Emerging Technology, position: 2 }]
+    description: "Security of the systems that train and serve models: GPUs, notebooks, model files, vector stores and agents."
+    links:
+      - { label: OWASP GenAI Security Project, url: "https://genai.owasp.org/" }
+      - {
+          label: Guidelines for secure AI system development,
+          url: "https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development",
+        }
+      - { label: MITRE ATLAS, url: "https://atlas.mitre.org/" }
+    related: [AI Frameworks & Model Serving, Graphics Processors & Drivers]
+    feeds:
+      - url: https://www.wiz.io/feed/rss.xml
+        publisher: Wiz
+        publisher-kind: vendor
+      - url: https://huggingface.co/blog/feed.xml
+        publisher: Hugging Face
+        publisher-kind: vendor
+      - url: https://blog.trailofbits.com/index.xml
+        publisher: Trail of Bits
+        publisher-kind: research
   - name: Emerging Attack Techniques
     slug: emerging-attack-techniques
     kind: feed
     parents: [{ name: Threat Intelligence, position: 4 }]
+    description: Methods seen recently in attacks or shown for the first time by researchers.
+    links:
+      - { label: "MITRE ATT&CK updates", url: "https://attack.mitre.org/resources/updates/" }
+    related: [Penetration Testing & Security Research, Cyber Threat Intelligence]
+    feeds:
+      - url: https://isc.sans.edu/rssfeed_full.xml
+        publisher: SANS Internet Storm Center
+        publisher-kind: research
+      - url: https://redcanary.com/feed/
+        publisher: Red Canary
+        publisher-kind: vendor
+      - url: https://specterops.io/feed/
+        publisher: SpecterOps
+        publisher-kind: research
+      - url: https://www.huntress.com/blog/rss.xml
+        publisher: Huntress
+        publisher-kind: vendor
+      - url: https://www.netskope.com/feed
+        publisher: Netskope
+        publisher-kind: vendor
   - name: Security Product Lifecycle
     slug: security-product-lifecycle
     kind: products
     parents: [{ name: Security Tools & Products, position: 4 }]
+    description: Support dates for firewalls, scanners and other security products.
+    links:
+      - { label: endoflife.date, url: "https://endoflife.date/" }
+      - {
+          label: Palo Alto Networks end-of-life summary,
+          url: "https://www.paloaltonetworks.com/services/support/end-of-life-announcements",
+        }
+    related: [Hardware Lifecycle, Security Products & Vendors]
   - name: Cybersecurity Market Intelligence
     slug: cybersecurity-market-intelligence
     kind: feed
     parents: [{ name: Security Vendors, position: 2 }]
+    description: Company news, official filings and moves in the security industry.
+    links:
+      - {
+          label: SEC cybersecurity disclosure rules,
+          url: "https://www.sec.gov/newsroom/press-releases/2023-139",
+        }
+    related: [Security Products & Vendors, Technology News & Industry Intelligence]
+    feeds:
+      - url: https://www.securityweek.com/feed/
+        publisher: SecurityWeek
+        publisher-kind: outlet
+      - url: https://cyberscoop.com/feed/
+        publisher: CyberScoop
+        publisher-kind: outlet
+      - url: https://www.sec.gov/news/pressreleases.rss
+        publisher: US SEC
+        publisher-kind: official
 
   # ---- Requested items a filter fills (level 3). The CWE sets are our
   # reading of each topic; the page shows the rule in words.
@@ -433,96 +1788,1058 @@ categories:
     kind: advisory-filter
     filter: { exploited: true }
     parents: [{ name: Vulnerabilities, position: 1 }]
+    description: Flaws that CISA has confirmed are used in real attacks. Fix these first.
+    links:
+      - {
+          label: CISA KEV Catalog,
+          url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        }
+      - {
+          label: Binding Operational Directive 22-01,
+          url: "https://www.cisa.gov/news-events/directives/bod-22-01-reducing-significant-risk-known-exploited-vulnerabilities",
+        }
+    related: [Ransomware-Exploited Vulnerabilities, Critical Vulnerabilities]
   - name: Critical Vulnerabilities
     slug: critical-vulnerabilities
     kind: advisory-filter
     filter: { severity: [critical] }
     parents: [{ name: Vulnerabilities, position: 2 }]
+    description: Advisories scored critical (CVSS 9.0 to 10.0). Many can be used remotely without signing in.
+    links:
+      - { label: CVSS severity ratings, url: "https://www.first.org/cvss/specification-document" }
+    related: [High-Severity Vulnerabilities, remote-code-execution]
   - name: High-Severity Vulnerabilities
     slug: high-severity-vulnerabilities
     kind: advisory-filter
     filter: { severity: [high] }
     parents: [{ name: Vulnerabilities, position: 3 }]
+    description: Advisories scored high (CVSS 7.0 to 8.9).
+    links:
+      - { label: CVSS severity ratings, url: "https://www.first.org/cvss/specification-document" }
+    related: [Critical Vulnerabilities]
   - name: Remote Code Execution (RCE)
     slug: remote-code-execution
     kind: advisory-filter
     filter: { cwe: [94, 77, 78, 502], attackVector: [network] }
     parents: [{ name: Vulnerabilities, position: 4 }]
+    description: Flaws that let an attacker run their own code on a system over the network, often the first step of a full takeover.
+    links:
+      - { label: CWE-94, url: "https://cwe.mitre.org/data/definitions/94.html" }
+      - { label: CWE-77, url: "https://cwe.mitre.org/data/definitions/77.html" }
+      - { label: CWE-78, url: "https://cwe.mitre.org/data/definitions/78.html" }
+      - { label: CWE-502, url: "https://cwe.mitre.org/data/definitions/502.html" }
+    related: [Command Injection, Code Injection, Insecure Deserialization]
   - name: Local Privilege Escalation (LPE)
     slug: local-privilege-escalation
     kind: advisory-filter
     filter: { cwe: [269], attackVector: [local] }
     parents: [{ name: Vulnerabilities, position: 5 }]
+    description: Flaws that turn an ordinary account on a machine into an administrator.
+    links:
+      - { label: CWE-269, url: "https://cwe.mitre.org/data/definitions/269.html" }
+    related: [Improper Privilege Management, Untrusted Search Path & DLL Hijacking]
   - name: SQL Injection
     slug: sql-injection
     kind: advisory-filter
     filter: { cwe: [89] }
     parents: [{ name: Vulnerabilities, position: 6 }]
+    description: Input that reaches a database query as code, letting attackers read or change data. Bound parameters prevent it.
+    links:
+      - {
+          label: OWASP SQL injection prevention,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+        }
+      - {
+          label: SQL injection at Web Security Academy,
+          url: "https://portswigger.net/web-security/sql-injection",
+        }
+      - { label: CWE-89, url: "https://cwe.mitre.org/data/definitions/89.html" }
+    related: [Command Injection, NoSQL & Query Injection]
   - name: Cross-Site Scripting (XSS)
     slug: cross-site-scripting
     kind: advisory-filter
     filter: { cwe: [79] }
     parents: [{ name: Vulnerabilities, position: 7 }]
+    description: Pages that show untrusted input as code, so an attacker's script runs in a visitor's browser.
+    links:
+      - {
+          label: OWASP XSS prevention,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+        }
+      - {
+          label: XSS at Web Security Academy,
+          url: "https://portswigger.net/web-security/cross-site-scripting",
+        }
+      - { label: CWE-79, url: "https://cwe.mitre.org/data/definitions/79.html" }
+    related: [cross-site-request-forgery, Clickjacking & Misleading Interfaces]
   - name: Cross-Site Request Forgery (CSRF)
     slug: cross-site-request-forgery
     kind: advisory-filter
     filter: { cwe: [352] }
     parents: [{ name: Vulnerabilities, position: 8 }]
+    description: Sites that accept requests a visitor never meant to send, using the visitor's own session.
+    links:
+      - {
+          label: OWASP CSRF prevention,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+        }
+      - { label: CWE-352, url: "https://cwe.mitre.org/data/definitions/352.html" }
+    related: [cross-site-scripting, Session Management Flaws]
   - name: Server-Side Request Forgery (SSRF)
     slug: server-side-request-forgery
     kind: advisory-filter
     filter: { cwe: [918] }
     parents: [{ name: Vulnerabilities, position: 9 }]
+    description: Servers tricked into calling addresses an attacker chose, such as internal services or cloud metadata.
+    links:
+      - {
+          label: OWASP SSRF prevention,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+        }
+      - { label: CWE-918, url: "https://cwe.mitre.org/data/definitions/918.html" }
+    related: [Open Redirect, XML External Entities (XXE)]
   - name: Authentication Bypass
     slug: authentication-bypass
     kind: advisory-filter
     filter: { cwe: [287, 288, 290, 294, 302, 306, 1390] }
     parents: [{ name: Vulnerabilities, position: 10 }]
+    description: Ways past the sign-in step, including functions with no sign-in check at all.
+    links:
+      - {
+          label: OWASP Authentication Cheat Sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+        }
+      - { label: CWE-287, url: "https://cwe.mitre.org/data/definitions/287.html" }
+      - { label: CWE-288, url: "https://cwe.mitre.org/data/definitions/288.html" }
+      - { label: CWE-290, url: "https://cwe.mitre.org/data/definitions/290.html" }
+      - { label: CWE-294, url: "https://cwe.mitre.org/data/definitions/294.html" }
+    related: [Missing Authorization, Hard-Coded Credentials]
   - name: Directory Traversal
     slug: directory-traversal
     kind: advisory-filter
     filter: { cwe: [22, 23, 36] }
     parents: [{ name: Vulnerabilities, position: 11 }]
+    description: File paths built from input, so an attacker can read or write outside the intended folder.
+    links:
+      - {
+          label: Path traversal at OWASP,
+          url: "https://owasp.org/www-community/attacks/Path_Traversal",
+        }
+      - { label: CWE-22, url: "https://cwe.mitre.org/data/definitions/22.html" }
+      - { label: CWE-23, url: "https://cwe.mitre.org/data/definitions/23.html" }
+      - { label: CWE-36, url: "https://cwe.mitre.org/data/definitions/36.html" }
+    related: [File Inclusion, Link Following & Symlink Attacks]
   - name: Buffer Overflow
     slug: buffer-overflow
     kind: advisory-filter
     filter: { cwe: [119, 120, 121, 122, 787] }
     parents: [{ name: Vulnerabilities, position: 12 }]
+    description: Writes past the end of a memory buffer, a classic cause of crashes and code execution in C and C++.
+    links:
+      - {
+          label: CISA on eliminating buffer overflows,
+          url: "https://www.cisa.gov/resources-tools/resources/secure-design-alert-eliminating-buffer-overflow-vulnerabilities",
+        }
+      - { label: CWE-119, url: "https://cwe.mitre.org/data/definitions/119.html" }
+      - { label: CWE-120, url: "https://cwe.mitre.org/data/definitions/120.html" }
+      - { label: CWE-121, url: "https://cwe.mitre.org/data/definitions/121.html" }
+      - { label: CWE-122, url: "https://cwe.mitre.org/data/definitions/122.html" }
+    related: [Memory Corruption, Integer Overflow]
   - name: Memory Corruption
     slug: memory-corruption
     kind: advisory-filter
     filter: { cwe: [119, 121, 122, 125, 415, 416, 787, 824] }
     parents: [{ name: Vulnerabilities, position: 13 }]
+    description: "Errors that damage a program's memory: overflows, use after free and double free."
+    links:
+      - {
+          label: The case for memory safe roadmaps,
+          url: "https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps",
+        }
+      - { label: CWE-119, url: "https://cwe.mitre.org/data/definitions/119.html" }
+      - { label: CWE-121, url: "https://cwe.mitre.org/data/definitions/121.html" }
+      - { label: CWE-122, url: "https://cwe.mitre.org/data/definitions/122.html" }
+      - { label: CWE-125, url: "https://cwe.mitre.org/data/definitions/125.html" }
+    related: [Buffer Overflow, Use After Free, Out-of-Bounds Read]
   - name: Insecure Deserialization
     slug: insecure-deserialization
     kind: advisory-filter
     filter: { cwe: [502] }
     parents: [{ name: Vulnerabilities, position: 14 }]
+    description: Programs that rebuild objects from untrusted data, which can run an attacker's code.
+    links:
+      - {
+          label: OWASP deserialization cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html",
+        }
+      - { label: CWE-502, url: "https://cwe.mitre.org/data/definitions/502.html" }
+    related: [remote-code-execution, Code Injection]
   - name: Command Injection
     slug: command-injection
     kind: advisory-filter
     filter: { cwe: [77, 78] }
     parents: [{ name: Vulnerabilities, position: 15 }]
+    description: Input that ends up in a system command, so an attacker can run commands on the server.
+    links:
+      - {
+          label: OWASP OS command injection defense,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html",
+        }
+      - { label: CWE-77, url: "https://cwe.mitre.org/data/definitions/77.html" }
+      - { label: CWE-78, url: "https://cwe.mitre.org/data/definitions/78.html" }
+    related: [Code Injection, Argument Injection]
   - name: Denial of Service (DoS)
     slug: denial-of-service
     kind: advisory-filter
     filter: { cwe: [400, 770, 835, 1333] }
     parents: [{ name: Vulnerabilities, position: 16 }]
+    description: Flaws that let an attacker crash a service or use up its memory, processor or connections.
+    links:
+      - {
+          label: OWASP denial of service cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html",
+        }
+      - { label: CWE-400, url: "https://cwe.mitre.org/data/definitions/400.html" }
+      - { label: CWE-770, url: "https://cwe.mitre.org/data/definitions/770.html" }
+      - { label: CWE-835, url: "https://cwe.mitre.org/data/definitions/835.html" }
+      - { label: CWE-1333, url: "https://cwe.mitre.org/data/definitions/1333.html" }
+    related: [Regular Expression Denial of Service (ReDoS), NULL Pointer Dereference]
+  - name: Use After Free
+    slug: use-after-free
+    kind: advisory-filter
+    description: Memory used after it was given back, a frequent cause of browser and kernel takeovers.
+    filter: { cwe: [416] }
+    parents: [{ name: Vulnerabilities, position: 17 }]
+    links:
+      - { label: CWE-416, url: "https://cwe.mitre.org/data/definitions/416.html" }
+    related: [Memory Corruption, Double Free]
+  - name: Out-of-Bounds Read
+    slug: out-of-bounds-read
+    kind: advisory-filter
+    description: Reads past the end of a buffer that can leak secrets from memory or crash a program.
+    filter: { cwe: [125, 126, 127] }
+    parents: [{ name: Vulnerabilities, position: 18 }]
+    links:
+      - { label: CWE-125, url: "https://cwe.mitre.org/data/definitions/125.html" }
+      - { label: CWE-126, url: "https://cwe.mitre.org/data/definitions/126.html" }
+      - { label: CWE-127, url: "https://cwe.mitre.org/data/definitions/127.html" }
+    related: [Memory Corruption, Uninitialised Memory Use]
+  - name: Out-of-Bounds Write
+    slug: out-of-bounds-write
+    kind: advisory-filter
+    description: Writes outside a buffer. MITRE ranks it among the most dangerous weaknesses.
+    filter: { cwe: [787, 123, 124] }
+    parents: [{ name: Vulnerabilities, position: 19 }]
+    links:
+      - { label: CWE-787, url: "https://cwe.mitre.org/data/definitions/787.html" }
+      - { label: CWE-123, url: "https://cwe.mitre.org/data/definitions/123.html" }
+      - { label: CWE-124, url: "https://cwe.mitre.org/data/definitions/124.html" }
+    related: [Buffer Overflow, Memory Corruption]
+  - name: Double Free
+    slug: double-free
+    kind: advisory-filter
+    description: Memory released twice, which can corrupt the allocator and lead to code execution.
+    filter: { cwe: [415] }
+    parents: [{ name: Vulnerabilities, position: 20 }]
+    links:
+      - { label: CWE-415, url: "https://cwe.mitre.org/data/definitions/415.html" }
+    related: [Use After Free]
+  - name: Integer Overflow
+    slug: integer-overflow
+    kind: advisory-filter
+    description: Numbers that wrap past their limit, often leading to a buffer that is too small.
+    filter: { cwe: [190, 191, 680] }
+    parents: [{ name: Vulnerabilities, position: 21 }]
+    links:
+      - { label: CWE-190, url: "https://cwe.mitre.org/data/definitions/190.html" }
+      - { label: CWE-191, url: "https://cwe.mitre.org/data/definitions/191.html" }
+      - { label: CWE-680, url: "https://cwe.mitre.org/data/definitions/680.html" }
+    related: [Buffer Overflow]
+  - name: NULL Pointer Dereference
+    slug: null-pointer-dereference
+    kind: advisory-filter
+    description: Use of a pointer that points nowhere, which usually crashes the program.
+    filter: { cwe: [476] }
+    parents: [{ name: Vulnerabilities, position: 22 }]
+    links:
+      - { label: CWE-476, url: "https://cwe.mitre.org/data/definitions/476.html" }
+    related: [denial-of-service]
+  - name: Type Confusion
+    slug: type-confusion
+    kind: advisory-filter
+    description: Data treated as the wrong type, common in script engines and a route to code execution.
+    filter: { cwe: [843, 704] }
+    parents: [{ name: Vulnerabilities, position: 23 }]
+    links:
+      - { label: CWE-843, url: "https://cwe.mitre.org/data/definitions/843.html" }
+      - { label: CWE-704, url: "https://cwe.mitre.org/data/definitions/704.html" }
+    related: [Memory Corruption]
+  - name: Uninitialised Memory Use
+    slug: uninitialised-memory-use
+    kind: advisory-filter
+    description: Memory read before anything was stored there, which can leak old data.
+    filter: { cwe: [908, 457, 824, 909] }
+    parents: [{ name: Vulnerabilities, position: 24 }]
+    links:
+      - { label: CWE-908, url: "https://cwe.mitre.org/data/definitions/908.html" }
+      - { label: CWE-457, url: "https://cwe.mitre.org/data/definitions/457.html" }
+      - { label: CWE-824, url: "https://cwe.mitre.org/data/definitions/824.html" }
+      - { label: CWE-909, url: "https://cwe.mitre.org/data/definitions/909.html" }
+    related: [Out-of-Bounds Read]
+  - name: Race Condition
+    slug: race-condition
+    kind: advisory-filter
+    description: Flaws that depend on timing, such as a file changed between a check and its use.
+    filter: { cwe: [362, 367, 364, 366] }
+    parents: [{ name: Vulnerabilities, position: 25 }]
+    links:
+      - { label: CWE-362, url: "https://cwe.mitre.org/data/definitions/362.html" }
+      - { label: CWE-367, url: "https://cwe.mitre.org/data/definitions/367.html" }
+      - { label: CWE-364, url: "https://cwe.mitre.org/data/definitions/364.html" }
+      - { label: CWE-366, url: "https://cwe.mitre.org/data/definitions/366.html" }
+    related: [Link Following & Symlink Attacks]
+  - name: Format String
+    slug: format-string
+    kind: advisory-filter
+    description: Input used as a print format, which can read or write memory.
+    filter: { cwe: [134] }
+    parents: [{ name: Vulnerabilities, position: 26 }]
+    links:
+      - { label: CWE-134, url: "https://cwe.mitre.org/data/definitions/134.html" }
+    related: [Memory Corruption]
+  - name: Code Injection
+    slug: code-injection
+    kind: advisory-filter
+    description: Input that a program runs as its own code.
+    filter: { cwe: [94, 95, 96] }
+    parents: [{ name: Vulnerabilities, position: 27 }]
+    links:
+      - { label: CWE-94, url: "https://cwe.mitre.org/data/definitions/94.html" }
+      - { label: CWE-95, url: "https://cwe.mitre.org/data/definitions/95.html" }
+      - { label: CWE-96, url: "https://cwe.mitre.org/data/definitions/96.html" }
+    related: [Command Injection, Template Injection]
+  - name: Template Injection
+    slug: template-injection
+    kind: advisory-filter
+    description: Input evaluated by a template or expression engine on the server.
+    filter: { cwe: [1336, 917] }
+    parents: [{ name: Vulnerabilities, position: 28 }]
+    links:
+      - { label: CWE-1336, url: "https://cwe.mitre.org/data/definitions/1336.html" }
+      - { label: CWE-917, url: "https://cwe.mitre.org/data/definitions/917.html" }
+    related: [Code Injection]
+  - name: Argument Injection
+    slug: argument-injection
+    kind: advisory-filter
+    description: Input that adds options to a command the program runs.
+    filter: { cwe: [88] }
+    parents: [{ name: Vulnerabilities, position: 29 }]
+    links:
+      - { label: CWE-88, url: "https://cwe.mitre.org/data/definitions/88.html" }
+    related: [Command Injection]
+  - name: NoSQL & Query Injection
+    slug: nosql-query-injection
+    kind: advisory-filter
+    description: Untrusted input in document, LDAP, XPath and object queries.
+    filter: { cwe: [943, 564, 90, 643, 652] }
+    parents: [{ name: Vulnerabilities, position: 30 }]
+    links:
+      - { label: CWE-943, url: "https://cwe.mitre.org/data/definitions/943.html" }
+      - { label: CWE-564, url: "https://cwe.mitre.org/data/definitions/564.html" }
+      - { label: CWE-90, url: "https://cwe.mitre.org/data/definitions/90.html" }
+      - { label: CWE-643, url: "https://cwe.mitre.org/data/definitions/643.html" }
+    related: [SQL Injection]
+  - name: Header & CRLF Injection
+    slug: header-crlf-injection
+    kind: advisory-filter
+    description: Line breaks in input that add headers or split a response.
+    filter: { cwe: [93, 113, 644] }
+    parents: [{ name: Vulnerabilities, position: 31 }]
+    links:
+      - { label: CWE-93, url: "https://cwe.mitre.org/data/definitions/93.html" }
+      - { label: CWE-113, url: "https://cwe.mitre.org/data/definitions/113.html" }
+      - { label: CWE-644, url: "https://cwe.mitre.org/data/definitions/644.html" }
+    related: [HTTP Request Smuggling]
+  - name: Log Injection
+    slug: log-injection
+    kind: advisory-filter
+    description: Input that forges or damages log entries.
+    filter: { cwe: [117] }
+    parents: [{ name: Vulnerabilities, position: 32 }]
+    links:
+      - { label: CWE-117, url: "https://cwe.mitre.org/data/definitions/117.html" }
+    related: [Sensitive Data in Logs]
+  - name: CSV & Formula Injection
+    slug: csv-formula-injection
+    kind: advisory-filter
+    description: Exported cells that run as formulas when a spreadsheet opens them.
+    filter: { cwe: [1236] }
+    parents: [{ name: Vulnerabilities, position: 33 }]
+    links:
+      - { label: CWE-1236, url: "https://cwe.mitre.org/data/definitions/1236.html" }
+    related: [cross-site-scripting]
+  - name: XML External Entities (XXE)
+    slug: xml-external-entities-xxe
+    kind: advisory-filter
+    description: XML parsers that load outside files or addresses named in the document.
+    filter: { cwe: [611, 776] }
+    parents: [{ name: Vulnerabilities, position: 34 }]
+    links:
+      - {
+          label: OWASP XXE prevention,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html",
+        }
+      - { label: CWE-611, url: "https://cwe.mitre.org/data/definitions/611.html" }
+      - { label: CWE-776, url: "https://cwe.mitre.org/data/definitions/776.html" }
+    related: [server-side-request-forgery]
+  - name: Prototype Pollution
+    slug: prototype-pollution
+    kind: advisory-filter
+    description: JavaScript input that changes the base object every other object inherits from.
+    filter: { cwe: [1321] }
+    parents: [{ name: Vulnerabilities, position: 35 }]
+    links:
+      - {
+          label: Prototype pollution at Web Security Academy,
+          url: "https://portswigger.net/web-security/prototype-pollution",
+        }
+      - { label: CWE-1321, url: "https://cwe.mitre.org/data/definitions/1321.html" }
+    related: [Mass Assignment]
+  - name: Mass Assignment
+    slug: mass-assignment
+    kind: advisory-filter
+    description: Requests that set fields the application never meant to expose.
+    filter: { cwe: [915] }
+    parents: [{ name: Vulnerabilities, position: 36 }]
+    links:
+      - {
+          label: OWASP mass assignment cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html",
+        }
+      - { label: CWE-915, url: "https://cwe.mitre.org/data/definitions/915.html" }
+    related: [Prototype Pollution, Missing Authorization]
+  - name: Unrestricted File Upload
+    slug: unrestricted-file-upload
+    kind: advisory-filter
+    description: Uploads accepted without checking their type, so an attacker can place a script on the server.
+    filter: { cwe: [434] }
+    parents: [{ name: Vulnerabilities, position: 37 }]
+    links:
+      - {
+          label: OWASP file upload cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html",
+        }
+      - { label: CWE-434, url: "https://cwe.mitre.org/data/definitions/434.html" }
+    related: [remote-code-execution, File Inclusion]
+  - name: File Inclusion
+    slug: file-inclusion
+    kind: advisory-filter
+    description: File names or code sources that an attacker controls.
+    filter: { cwe: [98, 73, 829] }
+    parents: [{ name: Vulnerabilities, position: 38 }]
+    links:
+      - { label: CWE-98, url: "https://cwe.mitre.org/data/definitions/98.html" }
+      - { label: CWE-73, url: "https://cwe.mitre.org/data/definitions/73.html" }
+      - { label: CWE-829, url: "https://cwe.mitre.org/data/definitions/829.html" }
+    related: [Directory Traversal]
+  - name: Link Following & Symlink Attacks
+    slug: link-following-symlink-attacks
+    kind: advisory-filter
+    description: Links that lead a privileged program to the wrong file.
+    filter: { cwe: [59, 61] }
+    parents: [{ name: Vulnerabilities, position: 39 }]
+    links:
+      - { label: CWE-59, url: "https://cwe.mitre.org/data/definitions/59.html" }
+      - { label: CWE-61, url: "https://cwe.mitre.org/data/definitions/61.html" }
+    related: [Directory Traversal, Race Condition]
+  - name: Open Redirect
+    slug: open-redirect
+    kind: advisory-filter
+    description: Trusted addresses that send visitors to any site, useful for phishing.
+    filter: { cwe: [601] }
+    parents: [{ name: Vulnerabilities, position: 40 }]
+    links:
+      - { label: CWE-601, url: "https://cwe.mitre.org/data/definitions/601.html" }
+    related: [server-side-request-forgery]
+  - name: HTTP Request Smuggling
+    slug: http-request-smuggling
+    kind: advisory-filter
+    description: Servers and proxies that disagree on where a request ends, letting an attacker hide a second one.
+    filter: { cwe: [444] }
+    parents: [{ name: Vulnerabilities, position: 41 }]
+    links:
+      - {
+          label: Request smuggling at Web Security Academy,
+          url: "https://portswigger.net/web-security/request-smuggling",
+        }
+      - { label: CWE-444, url: "https://cwe.mitre.org/data/definitions/444.html" }
+    related: [Header & CRLF Injection]
+  - name: Clickjacking & Misleading Interfaces
+    slug: clickjacking-misleading-interfaces
+    kind: advisory-filter
+    description: Pages or prompts that trick people into clicking or trusting the wrong thing.
+    filter: { cwe: [1021, 451] }
+    parents: [{ name: Vulnerabilities, position: 42 }]
+    links:
+      - { label: CWE-1021, url: "https://cwe.mitre.org/data/definitions/1021.html" }
+      - { label: CWE-451, url: "https://cwe.mitre.org/data/definitions/451.html" }
+    related: [cross-site-scripting]
+  - name: Cross-Origin & CORS Flaws
+    slug: cross-origin-cors-flaws
+    kind: advisory-filter
+    description: Weak checks on which sites may read data or open connections.
+    filter: { cwe: [346, 942, 1385] }
+    parents: [{ name: Vulnerabilities, position: 43 }]
+    links:
+      - { label: MDN on CORS, url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS" }
+      - { label: CWE-346, url: "https://cwe.mitre.org/data/definitions/346.html" }
+      - { label: CWE-942, url: "https://cwe.mitre.org/data/definitions/942.html" }
+      - { label: CWE-1385, url: "https://cwe.mitre.org/data/definitions/1385.html" }
+    related: [cross-site-request-forgery]
+  - name: Missing Authorization
+    slug: missing-authorization
+    kind: advisory-filter
+    description: Functions that never check whether the user is allowed to use them.
+    filter: { cwe: [862] }
+    parents: [{ name: Vulnerabilities, position: 44 }]
+    links:
+      - {
+          label: OWASP authorization cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        }
+      - { label: CWE-862, url: "https://cwe.mitre.org/data/definitions/862.html" }
+    related: [Incorrect Authorization, Insecure Direct Object Reference (IDOR)]
+  - name: Incorrect Authorization
+    slug: incorrect-authorization
+    kind: advisory-filter
+    description: Permission checks that exist but give the wrong answer.
+    filter: { cwe: [863, 285, 284] }
+    parents: [{ name: Vulnerabilities, position: 45 }]
+    links:
+      - { label: CWE-863, url: "https://cwe.mitre.org/data/definitions/863.html" }
+      - { label: CWE-285, url: "https://cwe.mitre.org/data/definitions/285.html" }
+      - { label: CWE-284, url: "https://cwe.mitre.org/data/definitions/284.html" }
+    related: [Missing Authorization]
+  - name: Insecure Direct Object Reference (IDOR)
+    slug: insecure-direct-object-reference-idor
+    kind: advisory-filter
+    description: Records opened by changing an ID in the request, with no check of who owns them.
+    filter: { cwe: [639, 566] }
+    parents: [{ name: Vulnerabilities, position: 46 }]
+    links:
+      - {
+          label: OWASP IDOR prevention,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html",
+        }
+      - { label: CWE-639, url: "https://cwe.mitre.org/data/definitions/639.html" }
+      - { label: CWE-566, url: "https://cwe.mitre.org/data/definitions/566.html" }
+    related: [Missing Authorization]
+  - name: Improper Privilege Management
+    slug: improper-privilege-management
+    kind: advisory-filter
+    description: Programs that run with, hand out or keep more rights than they should.
+    filter: { cwe: [269, 266, 250, 271] }
+    parents: [{ name: Vulnerabilities, position: 47 }]
+    links:
+      - { label: CWE-269, url: "https://cwe.mitre.org/data/definitions/269.html" }
+      - { label: CWE-266, url: "https://cwe.mitre.org/data/definitions/266.html" }
+      - { label: CWE-250, url: "https://cwe.mitre.org/data/definitions/250.html" }
+      - { label: CWE-271, url: "https://cwe.mitre.org/data/definitions/271.html" }
+    related: [local-privilege-escalation]
+  - name: Insecure Permissions
+    slug: insecure-permissions
+    kind: advisory-filter
+    description: Files, folders or services that anyone on the system can change.
+    filter: { cwe: [732, 276, 277, 281] }
+    parents: [{ name: Vulnerabilities, position: 48 }]
+    links:
+      - { label: CWE-732, url: "https://cwe.mitre.org/data/definitions/732.html" }
+      - { label: CWE-276, url: "https://cwe.mitre.org/data/definitions/276.html" }
+      - { label: CWE-277, url: "https://cwe.mitre.org/data/definitions/277.html" }
+      - { label: CWE-281, url: "https://cwe.mitre.org/data/definitions/281.html" }
+    related: [Improper Privilege Management]
+  - name: Hard-Coded Credentials
+    slug: hard-coded-credentials
+    kind: advisory-filter
+    description: Passwords or keys built into a product, the same for every customer.
+    filter: { cwe: [798, 259, 321] }
+    parents: [{ name: Vulnerabilities, position: 49 }]
+    links:
+      - { label: CWE-798, url: "https://cwe.mitre.org/data/definitions/798.html" }
+      - { label: CWE-259, url: "https://cwe.mitre.org/data/definitions/259.html" }
+      - { label: CWE-321, url: "https://cwe.mitre.org/data/definitions/321.html" }
+    related: [Default & Weak Credentials]
+  - name: Default & Weak Credentials
+    slug: default-weak-credentials
+    kind: advisory-filter
+    description: Passwords that ship with a product or are too easy to guess.
+    filter: { cwe: [521, 1392, 1393, 1391] }
+    parents: [{ name: Vulnerabilities, position: 50 }]
+    links:
+      - { label: CWE-521, url: "https://cwe.mitre.org/data/definitions/521.html" }
+      - { label: CWE-1392, url: "https://cwe.mitre.org/data/definitions/1392.html" }
+      - { label: CWE-1393, url: "https://cwe.mitre.org/data/definitions/1393.html" }
+      - { label: CWE-1391, url: "https://cwe.mitre.org/data/definitions/1391.html" }
+    related: [Hard-Coded Credentials, Brute Force & Missing Rate Limits]
+  - name: Exposed & Stored Credentials
+    slug: exposed-stored-credentials
+    kind: advisory-filter
+    description: Passwords and keys stored or sent in a way others can read.
+    filter: { cwe: [522, 256, 257, 260, 555] }
+    parents: [{ name: Vulnerabilities, position: 51 }]
+    links:
+      - { label: CWE-522, url: "https://cwe.mitre.org/data/definitions/522.html" }
+      - { label: CWE-256, url: "https://cwe.mitre.org/data/definitions/256.html" }
+      - { label: CWE-257, url: "https://cwe.mitre.org/data/definitions/257.html" }
+      - { label: CWE-260, url: "https://cwe.mitre.org/data/definitions/260.html" }
+    related: [Cleartext Transmission & Storage]
+  - name: Brute Force & Missing Rate Limits
+    slug: brute-force-missing-rate-limits
+    kind: advisory-filter
+    description: Sign-in and other forms that allow endless attempts.
+    filter: { cwe: [307, 799] }
+    parents: [{ name: Vulnerabilities, position: 52 }]
+    links:
+      - { label: CWE-307, url: "https://cwe.mitre.org/data/definitions/307.html" }
+      - { label: CWE-799, url: "https://cwe.mitre.org/data/definitions/799.html" }
+    related: [Default & Weak Credentials]
+  - name: Session Management Flaws
+    slug: session-management-flaws
+    kind: advisory-filter
+    description: Sessions that can be fixed, stolen or used after sign-out.
+    filter: { cwe: [384, 613, 539, 614] }
+    parents: [{ name: Vulnerabilities, position: 53 }]
+    links:
+      - {
+          label: OWASP session management cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+        }
+      - { label: CWE-384, url: "https://cwe.mitre.org/data/definitions/384.html" }
+      - { label: CWE-613, url: "https://cwe.mitre.org/data/definitions/613.html" }
+      - { label: CWE-539, url: "https://cwe.mitre.org/data/definitions/539.html" }
+      - { label: CWE-614, url: "https://cwe.mitre.org/data/definitions/614.html" }
+    related: [Authentication Bypass]
+  - name: Weak Password Recovery
+    slug: weak-password-recovery
+    kind: advisory-filter
+    description: Password resets that let someone take over another person's account.
+    filter: { cwe: [640] }
+    parents: [{ name: Vulnerabilities, position: 54 }]
+    links:
+      - {
+          label: OWASP forgot password cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html",
+        }
+      - { label: CWE-640, url: "https://cwe.mitre.org/data/definitions/640.html" }
+    related: [Authentication Bypass]
+  - name: Spoofing & Identity Forgery
+    slug: spoofing-identity-forgery
+    kind: advisory-filter
+    description: Systems that accept a false sender, address or origin.
+    filter: { cwe: [290, 345] }
+    parents: [{ name: Vulnerabilities, position: 55 }]
+    links:
+      - { label: CWE-290, url: "https://cwe.mitre.org/data/definitions/290.html" }
+      - { label: CWE-345, url: "https://cwe.mitre.org/data/definitions/345.html" }
+    related: [Improper Signature Verification]
+  - name: Improper Certificate Validation
+    slug: improper-certificate-validation
+    kind: advisory-filter
+    description: Clients that accept a certificate they should refuse, so traffic can be intercepted.
+    filter: { cwe: [295, 297, 296, 299] }
+    parents: [{ name: Vulnerabilities, position: 56 }]
+    links:
+      - { label: CWE-295, url: "https://cwe.mitre.org/data/definitions/295.html" }
+      - { label: CWE-297, url: "https://cwe.mitre.org/data/definitions/297.html" }
+      - { label: CWE-296, url: "https://cwe.mitre.org/data/definitions/296.html" }
+      - { label: CWE-299, url: "https://cwe.mitre.org/data/definitions/299.html" }
+    related: [Weak Cryptography]
+  - name: Improper Signature Verification
+    slug: improper-signature-verification
+    kind: advisory-filter
+    description: Updates, tokens or messages accepted without checking who signed them.
+    filter: { cwe: [347, 354, 494] }
+    parents: [{ name: Vulnerabilities, position: 57 }]
+    links:
+      - { label: CWE-347, url: "https://cwe.mitre.org/data/definitions/347.html" }
+      - { label: CWE-354, url: "https://cwe.mitre.org/data/definitions/354.html" }
+      - { label: CWE-494, url: "https://cwe.mitre.org/data/definitions/494.html" }
+    related: [Improper Certificate Validation]
+  - name: Weak Cryptography
+    slug: weak-cryptography
+    kind: advisory-filter
+    description: Old or weak algorithms, short keys and fast password hashes.
+    filter: { cwe: [326, 327, 328, 916] }
+    parents: [{ name: Vulnerabilities, position: 58 }]
+    links:
+      - {
+          label: OWASP cryptographic storage cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+        }
+      - { label: CWE-326, url: "https://cwe.mitre.org/data/definitions/326.html" }
+      - { label: CWE-327, url: "https://cwe.mitre.org/data/definitions/327.html" }
+      - { label: CWE-328, url: "https://cwe.mitre.org/data/definitions/328.html" }
+      - { label: CWE-916, url: "https://cwe.mitre.org/data/definitions/916.html" }
+    related: [Predictable Random Values, Improper Certificate Validation]
+  - name: Predictable Random Values
+    slug: predictable-random-values
+    kind: advisory-filter
+    description: Tokens, keys or IDs an attacker can guess.
+    filter: { cwe: [330, 331, 335, 338, 340] }
+    parents: [{ name: Vulnerabilities, position: 59 }]
+    links:
+      - { label: CWE-330, url: "https://cwe.mitre.org/data/definitions/330.html" }
+      - { label: CWE-331, url: "https://cwe.mitre.org/data/definitions/331.html" }
+      - { label: CWE-335, url: "https://cwe.mitre.org/data/definitions/335.html" }
+      - { label: CWE-338, url: "https://cwe.mitre.org/data/definitions/338.html" }
+    related: [Weak Cryptography]
+  - name: Side-Channel & Timing Attacks
+    slug: side-channel-timing-attacks
+    kind: advisory-filter
+    description: Secrets revealed by response time, error wording or power use.
+    filter: { cwe: [203, 204, 208, 385, 1300] }
+    parents: [{ name: Vulnerabilities, position: 60 }]
+    links:
+      - { label: CWE-203, url: "https://cwe.mitre.org/data/definitions/203.html" }
+      - { label: CWE-204, url: "https://cwe.mitre.org/data/definitions/204.html" }
+      - { label: CWE-208, url: "https://cwe.mitre.org/data/definitions/208.html" }
+      - { label: CWE-385, url: "https://cwe.mitre.org/data/definitions/385.html" }
+    related: [Weak Cryptography]
+  - name: Hardware & Speculative Execution Flaws
+    slug: hardware-speculative-execution-flaws
+    kind: advisory-filter
+    description: Processor behaviour that leaks data between programs, as in Spectre and Meltdown.
+    filter: { cwe: [1037, 1303, 1420, 1421, 1422, 1423] }
+    parents: [{ name: Vulnerabilities, position: 61 }]
+    links:
+      - { label: CWE-1037, url: "https://cwe.mitre.org/data/definitions/1037.html" }
+      - { label: CWE-1303, url: "https://cwe.mitre.org/data/definitions/1303.html" }
+      - { label: CWE-1420, url: "https://cwe.mitre.org/data/definitions/1420.html" }
+      - { label: CWE-1421, url: "https://cwe.mitre.org/data/definitions/1421.html" }
+    related: [Side-Channel & Timing Attacks]
+  - name: Cleartext Transmission & Storage
+    slug: cleartext-transmission-storage
+    kind: advisory-filter
+    description: Sensitive data sent or kept without encryption.
+    filter: { cwe: [319, 312, 311, 313, 316] }
+    parents: [{ name: Vulnerabilities, position: 62 }]
+    links:
+      - { label: CWE-319, url: "https://cwe.mitre.org/data/definitions/319.html" }
+      - { label: CWE-312, url: "https://cwe.mitre.org/data/definitions/312.html" }
+      - { label: CWE-311, url: "https://cwe.mitre.org/data/definitions/311.html" }
+      - { label: CWE-313, url: "https://cwe.mitre.org/data/definitions/313.html" }
+    related: [Exposed & Stored Credentials]
+  - name: Information Disclosure
+    slug: information-disclosure
+    kind: advisory-filter
+    description: Data shown to people who should not see it, from error messages to personal details.
+    filter: { cwe: [200, 201, 209, 497, 359] }
+    parents: [{ name: Vulnerabilities, position: 63 }]
+    links:
+      - { label: CWE-200, url: "https://cwe.mitre.org/data/definitions/200.html" }
+      - { label: CWE-201, url: "https://cwe.mitre.org/data/definitions/201.html" }
+      - { label: CWE-209, url: "https://cwe.mitre.org/data/definitions/209.html" }
+      - { label: CWE-497, url: "https://cwe.mitre.org/data/definitions/497.html" }
+    related: [Sensitive Data in Logs]
+  - name: Sensitive Data in Logs
+    slug: sensitive-data-in-logs
+    kind: advisory-filter
+    description: Passwords, tokens or personal data written to log files.
+    filter: { cwe: [532] }
+    parents: [{ name: Vulnerabilities, position: 64 }]
+    links:
+      - {
+          label: OWASP logging cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+        }
+      - { label: CWE-532, url: "https://cwe.mitre.org/data/definitions/532.html" }
+    related: [Information Disclosure]
+  - name: Exposed Files & Directories
+    slug: exposed-files-directories
+    kind: advisory-filter
+    description: Files that anyone can fetch by knowing or guessing their address.
+    filter: { cwe: [552, 538, 548, 425] }
+    parents: [{ name: Vulnerabilities, position: 65 }]
+    links:
+      - { label: CWE-552, url: "https://cwe.mitre.org/data/definitions/552.html" }
+      - { label: CWE-538, url: "https://cwe.mitre.org/data/definitions/538.html" }
+      - { label: CWE-548, url: "https://cwe.mitre.org/data/definitions/548.html" }
+      - { label: CWE-425, url: "https://cwe.mitre.org/data/definitions/425.html" }
+    related: [Information Disclosure]
+  - name: Untrusted Search Path & DLL Hijacking
+    slug: untrusted-search-path-dll-hijacking
+    kind: advisory-filter
+    description: Programs that load a library or run a file from a folder an attacker can write to.
+    filter: { cwe: [426, 427, 428] }
+    parents: [{ name: Vulnerabilities, position: 66 }]
+    links:
+      - { label: CWE-426, url: "https://cwe.mitre.org/data/definitions/426.html" }
+      - { label: CWE-427, url: "https://cwe.mitre.org/data/definitions/427.html" }
+      - { label: CWE-428, url: "https://cwe.mitre.org/data/definitions/428.html" }
+    related: [local-privilege-escalation]
+  - name: Regular Expression Denial of Service (ReDoS)
+    slug: regular-expression-denial-of-service-redos
+    kind: advisory-filter
+    description: Patterns that take extremely long on crafted text.
+    filter: { cwe: [1333] }
+    parents: [{ name: Vulnerabilities, position: 67 }]
+    links:
+      - {
+          label: OWASP on ReDoS,
+          url: "https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS",
+        }
+      - { label: CWE-1333, url: "https://cwe.mitre.org/data/definitions/1333.html" }
+    related: [denial-of-service]
+  - name: Uncontrolled Recursion & Infinite Loops
+    slug: uncontrolled-recursion-infinite-loops
+    kind: advisory-filter
+    description: Input that makes a program call itself or loop until it stops.
+    filter: { cwe: [674, 835, 834] }
+    parents: [{ name: Vulnerabilities, position: 68 }]
+    links:
+      - { label: CWE-674, url: "https://cwe.mitre.org/data/definitions/674.html" }
+      - { label: CWE-835, url: "https://cwe.mitre.org/data/definitions/835.html" }
+      - { label: CWE-834, url: "https://cwe.mitre.org/data/definitions/834.html" }
+    related: [denial-of-service]
+  - name: Decompression Bombs
+    slug: decompression-bombs
+    kind: advisory-filter
+    description: Small compressed files that expand to fill memory or disk.
+    filter: { cwe: [409] }
+    parents: [{ name: Vulnerabilities, position: 69 }]
+    links:
+      - { label: CWE-409, url: "https://cwe.mitre.org/data/definitions/409.html" }
+    related: [denial-of-service]
+  - name: Memory & Resource Leaks
+    slug: memory-resource-leaks
+    kind: advisory-filter
+    description: Memory, files or connections never released, until the service fails.
+    filter: { cwe: [401, 404, 772, 459] }
+    parents: [{ name: Vulnerabilities, position: 70 }]
+    links:
+      - { label: CWE-401, url: "https://cwe.mitre.org/data/definitions/401.html" }
+      - { label: CWE-404, url: "https://cwe.mitre.org/data/definitions/404.html" }
+      - { label: CWE-772, url: "https://cwe.mitre.org/data/definitions/772.html" }
+      - { label: CWE-459, url: "https://cwe.mitre.org/data/definitions/459.html" }
+    related: [denial-of-service]
+  - name: Improper Input Validation
+    slug: improper-input-validation
+    kind: advisory-filter
+    description: Input accepted without checking its type, size or range.
+    filter: { cwe: [20, 1284, 1287] }
+    parents: [{ name: Vulnerabilities, position: 71 }]
+    links:
+      - {
+          label: OWASP input validation cheat sheet,
+          url: "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+        }
+      - { label: CWE-20, url: "https://cwe.mitre.org/data/definitions/20.html" }
+      - { label: CWE-1284, url: "https://cwe.mitre.org/data/definitions/1284.html" }
+      - { label: CWE-1287, url: "https://cwe.mitre.org/data/definitions/1287.html" }
+    related: [Buffer Overflow]
+  - name: Insecure Default Settings
+    slug: insecure-default-settings
+    kind: advisory-filter
+    description: Products that are open or weak until someone changes a setting.
+    filter: { cwe: [1188, 276, 453] }
+    parents: [{ name: Vulnerabilities, position: 72 }]
+    links:
+      - { label: CWE-1188, url: "https://cwe.mitre.org/data/definitions/1188.html" }
+      - { label: CWE-276, url: "https://cwe.mitre.org/data/definitions/276.html" }
+      - { label: CWE-453, url: "https://cwe.mitre.org/data/definitions/453.html" }
+    related: [Default & Weak Credentials]
+  - name: Security Feature Bypass
+    slug: security-feature-bypass
+    kind: advisory-filter
+    description: Protections that can be stepped around.
+    filter: { cwe: [693, 184, 358, 807] }
+    parents: [{ name: Vulnerabilities, position: 73 }]
+    links:
+      - { label: CWE-693, url: "https://cwe.mitre.org/data/definitions/693.html" }
+      - { label: CWE-184, url: "https://cwe.mitre.org/data/definitions/184.html" }
+      - { label: CWE-358, url: "https://cwe.mitre.org/data/definitions/358.html" }
+      - { label: CWE-807, url: "https://cwe.mitre.org/data/definitions/807.html" }
+    related: [Authentication Bypass]
+  - name: Backdoors & Hidden Functions
+    slug: backdoors-hidden-functions
+    kind: advisory-filter
+    description: Undocumented functions and debug code left in a product.
+    filter: { cwe: [912, 1242, 489] }
+    parents: [{ name: Vulnerabilities, position: 74 }]
+    links:
+      - { label: CWE-912, url: "https://cwe.mitre.org/data/definitions/912.html" }
+      - { label: CWE-1242, url: "https://cwe.mitre.org/data/definitions/1242.html" }
+      - { label: CWE-489, url: "https://cwe.mitre.org/data/definitions/489.html" }
+    related: [Embedded Malicious Code, Hard-Coded Credentials]
+  - name: Embedded Malicious Code
+    slug: embedded-malicious-code
+    kind: advisory-filter
+    description: Harmful code placed inside software that looks legitimate.
+    filter: { cwe: [506, 507, 509, 510, 511, 512] }
+    parents: [{ name: Vulnerabilities, position: 75 }]
+    links:
+      - { label: CWE-506, url: "https://cwe.mitre.org/data/definitions/506.html" }
+      - { label: CWE-507, url: "https://cwe.mitre.org/data/definitions/507.html" }
+      - { label: CWE-509, url: "https://cwe.mitre.org/data/definitions/509.html" }
+      - { label: CWE-510, url: "https://cwe.mitre.org/data/definitions/510.html" }
+    related: [Malicious Package Detection]
+  - name: Likely To Be Exploited (EPSS)
+    slug: likely-to-be-exploited-epss
+    kind: advisory-filter
+    description: Advisories that FIRST's model gives at least a 50% chance of being attacked in the next 30 days.
+    filter: { epssAtLeast: 0.5 }
+    parents: [{ name: Vulnerability Exploitability, position: 1 }]
+    links:
+      - { label: EPSS model, url: "https://www.first.org/epss/" }
+    related: [known-exploited-vulnerabilities]
+  - name: Critical & Remotely Reachable
+    slug: critical-remotely-reachable
+    kind: advisory-filter
+    description: Critical flaws that can be reached over a network.
+    filter: { severity: [critical], attackVector: [network] }
+    parents: [{ name: Vulnerability Exploitability, position: 2 }]
+    related: [Critical Vulnerabilities]
+  - name: Critical This Month
+    slug: critical-this-month
+    kind: advisory-filter
+    description: Critical Advisories published in the last 30 days.
+    filter: { severity: [critical], publishedWithinDays: 30 }
+    parents: [{ name: Vulnerability Exploitability, position: 3 }]
+    related: [Critical Vulnerabilities]
+  - name: Newly Published Vulnerabilities
+    slug: newly-published-vulnerabilities
+    kind: advisory-filter
+    description: Everything published in the last seven days.
+    filter: { publishedWithinDays: 7 }
+    parents: [{ name: Vulnerability Exploitability, position: 4 }]
+    related: [Critical This Month]
+  - name: Public Exploit & Critical
+    slug: public-exploit-critical
+    kind: advisory-filter
+    description: Critical flaws with a published exploit reference.
+    filter: { severity: [critical], exploitReference: true }
+    parents: [{ name: Vulnerability Exploitability, position: 5 }]
+    related: [exploit-proof-of-concept-advisories]
+  - name: Physical Access Attacks
+    slug: physical-access-attacks
+    kind: advisory-filter
+    description: Flaws that need hands on the device, such as a USB port or debug pins.
+    filter: { attackVector: [physical] }
+    parents: [{ name: Vulnerability Exploitability, position: 6 }]
+    related: [Boot & Device Firmware]
+  - name: Nearby Network Attacks
+    slug: nearby-network-attacks
+    kind: advisory-filter
+    description: Flaws that need the attacker on the same network or in radio range, such as Wi-Fi and Bluetooth.
+    filter: { attackVector: [adjacent] }
+    parents: [{ name: Vulnerability Exploitability, position: 7 }]
+    related: [Smart Home & Consumer Devices]
+  - name: npm Advisories
+    slug: npm-advisories
+    kind: advisory-filter
+    description: Every Advisory for a JavaScript or TypeScript package on npm.
+    filter: { ecosystem: [npm] }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 2 }]
+    links:
+      - {
+          label: npm security documentation,
+          url: "https://docs.npmjs.com/auditing-package-dependencies-for-security-vulnerabilities/",
+        }
+    related: [Malicious Package Detection, Package Managers]
+  - name: PyPI Advisories
+    slug: pypi-advisories
+    kind: advisory-filter
+    description: Every Advisory for a Python package on PyPI.
+    filter: { ecosystem: [PyPI] }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 3 }]
+    links:
+      - { label: PyPI security, url: "https://pypi.org/security/" }
+    related: [Malicious Package Detection, Package Managers]
+  - name: Maven Advisories
+    slug: maven-advisories
+    kind: advisory-filter
+    description: Every Advisory for a Java, Kotlin or Scala package on Maven Central.
+    filter: { ecosystem: [Maven] }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 4 }]
+    links:
+      - { label: Maven Central, url: "https://central.sonatype.com/" }
+    related: [Malicious Package Detection, Package Managers]
+  - name: Packagist Advisories
+    slug: packagist-advisories
+    kind: advisory-filter
+    description: Every Advisory for a PHP package installed with Composer.
+    filter: { ecosystem: [Packagist] }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 5 }]
+    links:
+      - { label: Packagist, url: "https://packagist.org/" }
+    related: [Malicious Package Detection, Package Managers]
+  - name: Go Module Advisories
+    slug: go-module-advisories
+    kind: advisory-filter
+    description: Every Advisory for a Go module.
+    filter: { ecosystem: [Go] }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 6 }]
+    links:
+      - { label: Go vulnerability database, url: "https://pkg.go.dev/vuln/" }
+    related: [Malicious Package Detection, Package Managers]
+  - name: Rust Crate Advisories
+    slug: rust-crate-advisories
+    kind: advisory-filter
+    description: Every Advisory for a crate on crates.io.
+    filter: { ecosystem: [crates.io] }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 7 }]
+    links:
+      - { label: RustSec database, url: "https://rustsec.org/" }
+    related: [Malicious Package Detection, Package Managers]
+  - name: NuGet Advisories
+    slug: nuget-advisories
+    kind: advisory-filter
+    description: Every Advisory for a .NET package on NuGet.
+    filter: { ecosystem: [NuGet] }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 8 }]
+    links:
+      - {
+          label: Auditing NuGet packages,
+          url: "https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages",
+        }
+    related: [Malicious Package Detection, Package Managers]
+  - name: RubyGems Advisories
+    slug: rubygems-advisories
+    kind: advisory-filter
+    description: Every Advisory for a Ruby gem.
+    filter: { ecosystem: [RubyGems] }
+    parents: [{ name: Supply Chain & Third-Party Security, position: 9 }]
+    links:
+      - { label: RubyGems security guide, url: "https://guides.rubygems.org/security/" }
+    related: [Malicious Package Detection, Package Managers]
   - name: Exploit Proof-of-Concept (PoC) Advisories
     slug: exploit-proof-of-concept-advisories
     kind: advisory-filter
     filter: { exploitReference: true }
     parents: [{ name: Exploits & Research, position: 2 }]
+    description: Advisories with a published reference marked as an exploit. Working code lowers the effort an attack takes.
+    links:
+      - { label: Exploit Database, url: "https://www.exploit-db.com/" }
+    related: [Likely To Be Exploited (EPSS), known-exploited-vulnerabilities]
   - name: Ransomware-Exploited Vulnerabilities
     slug: ransomware-exploited-vulnerabilities
     kind: advisory-filter
     filter: { ransomwareUse: true }
     parents: [{ name: Ransomware & Data Breaches, position: 1 }]
+    description: Known exploited flaws that CISA links to ransomware campaigns.
+    links:
+      - { label: CISA StopRansomware, url: "https://www.cisa.gov/stopransomware" }
+    related: [known-exploited-vulnerabilities]
   - name: Malicious Package Detection
     slug: malicious-package-detection
     kind: advisory-filter
     filter: { maliciousPackage: true }
     parents: [{ name: Supply Chain & Third-Party Security, position: 1 }]
+    description: Packages published to registries on purpose to steal data or run harmful code. Remove them, then change any exposed secrets.
+    links:
+      - { label: OpenSSF malicious packages, url: "https://github.com/ossf/malicious-packages" }
+      - { label: OSV, url: "https://osv.dev/" }
+    related: [Embedded Malicious Code, npm Advisories, PyPI Advisories]
 
   # ---- The starter Catalog's Categories (catalog/starter.yaml), given a parent so they
   # still show once sections exist. Their slugs are the ones already in the database.
@@ -534,15 +2851,517 @@ categories:
     slug: languages-runtimes
     kind: products
     parents: [{ name: Software Intelligence & Applications, position: 1 }]
+    related: [Compilers & Build Tools, Package Managers, PHP frameworks]
   - name: CMS
     slug: cms
     kind: products
     parents: [{ name: Software Intelligence & Applications, position: 2 }]
+    related: [WordPress plugins, Application & Web Security]
   - name: WordPress plugins
     slug: wordpress-plugins
     kind: products
     parents: [{ name: Software Intelligence & Applications, position: 3 }]
+    related: [CMS, cross-site-scripting]
   - name: PHP frameworks
     slug: php-frameworks
     kind: products
     parents: [{ name: Software Intelligence & Applications, position: 4 }]
+    related: [Languages & runtimes, Packagist Advisories]
+  # ---- The Categories of the domain files, declared here so that every file can use them
+  - name: Desktop Applications
+    slug: desktop-applications
+    parents: [{ name: Software Intelligence & Applications, position: 10 }]
+    related: [Browser Intelligence, Archive & Document Tools, Media & Graphics Software]
+  - name: "Containers & Orchestration"
+    slug: containers-orchestration
+    parents: [{ name: "Cloud Security & Infrastructure", position: 1 }]
+    related: [Virtualisation & Hypervisors, CI/CD & Automation, Monitoring & Observability]
+  - name: "Cloud Infrastructure & DevOps"
+    slug: cloud-infrastructure-devops
+    parents: [{ name: "Cloud Security & Infrastructure", position: 2 }]
+    related: [CI/CD & Automation, Monitoring & Observability, Server Management]
+  - name: "Web applications"
+    slug: web-applications
+    parents: [{ name: "Software Intelligence & Applications", position: 30 }]
+    related: [Application & Web Security, File Sharing & Collaboration, Business & ERP Software]
+  - name: "E-commerce platforms"
+    slug: e-commerce-platforms
+    parents: [{ name: "Software Intelligence & Applications", position: 31 }]
+    related: [Business & ERP Software, Application & Web Security]
+  - name: "WordPress themes"
+    slug: wordpress-themes
+    parents: [{ name: "Software Intelligence & Applications", position: 32 }]
+    related: [WordPress plugins, CMS]
+  - name: Database Software
+    slug: database-software
+    parents: [{ name: Software Intelligence & Applications, position: 7 }]
+    related: [Message Queues & Streaming, Scientific & Data Analysis, SQL Injection]
+  - name: "Web & application frameworks"
+    slug: web-application-frameworks
+    parents: [{ name: "Software Intelligence & Applications", position: 20 }]
+    related: [PHP frameworks, Languages & runtimes, Application & Web Security]
+  - name: "Widely used libraries"
+    slug: widely-used-libraries
+    parents: [{ name: "Software Intelligence & Applications", position: 21 }]
+    related:
+      [Cryptographic Libraries & Tools, Languages & runtimes, Supply Chain & Third-Party Security]
+  - name: "Routers & Home Network Devices"
+    slug: routers-home-network-devices
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 1 }]
+    related: [Smart Home & Consumer Devices, Nearby Network Attacks, Hardware Lifecycle]
+  - name: "NAS & Storage Devices"
+    slug: nas-storage-devices
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 2 }]
+    related: [Enterprise Storage, File Sharing & Collaboration]
+  - name: "Cameras & Surveillance"
+    slug: cameras-surveillance
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 3 }]
+    related: [Building Automation & Physical Access, Smart Home & Consumer Devices]
+  - name: "Industrial Control Systems"
+    slug: industrial-control-systems
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 4 }]
+    related:
+      [
+        Critical Infrastructure & National Security,
+        Building Automation & Physical Access,
+        Embedded & Real-Time Operating Systems,
+      ]
+  - name: "Network Operating Systems"
+    slug: network-operating-systems
+    parents: [{ name: "Network Security & Infrastructure", position: 1 }]
+    related: [Routing & Software-Defined Networking, Hardware Lifecycle]
+  - name: "Firewalls & VPN Gateways"
+    slug: firewalls-vpn-gateways
+    parents: [{ name: "Network Security & Infrastructure", position: 2 }]
+    related:
+      [known-exploited-vulnerabilities, Email & Web Security Gateways, Security Product Lifecycle]
+  - name: "Network Services & Management"
+    slug: network-services-management
+    parents: [{ name: "Network Security & Infrastructure", position: 3 }]
+    related: ["DNS, Time & Core Internet Services", Monitoring & Observability]
+  - name: "Managed File Transfer & Remote Access"
+    slug: managed-file-transfer-remote-access
+    parents: [{ name: "Network Security & Infrastructure", position: 4 }]
+    related: [Ransomware-Exploited Vulnerabilities, File Sharing & Collaboration]
+  - name: "Backup & Recovery"
+    slug: backup-recovery
+    parents: [{ name: "Network Security & Infrastructure", position: 5 }]
+    related: [Enterprise Storage, Ransomware & Data Breaches]
+  - name: Operating Systems
+    slug: operating-systems
+    parents: [{ name: Software Intelligence & Applications, position: 5 }]
+    related:
+      [
+        Mobile Operating Systems & Devices,
+        Embedded & Real-Time Operating Systems,
+        Boot & Device Firmware,
+      ]
+  - name: Linux Distributions
+    slug: linux-distributions
+    parents: [{ name: Software Intelligence & Applications, position: 6 }]
+    related: [Package Managers, Virtualisation & Hypervisors]
+  - name: "npm packages"
+    slug: npm-packages
+    parents: [{ name: "Software Intelligence & Applications", position: 22 }]
+    related: [npm Advisories, Malicious Package Detection, Package Managers]
+  - name: "Python packages"
+    slug: python-packages
+    parents: [{ name: "Software Intelligence & Applications", position: 23 }]
+    related: [PyPI Advisories, Malicious Package Detection, Package Managers]
+  - name: "Java packages"
+    slug: java-packages
+    parents: [{ name: "Software Intelligence & Applications", position: 24 }]
+    related: [Maven Advisories, Package Managers]
+  - name: "PHP packages"
+    slug: php-packages
+    parents: [{ name: "Software Intelligence & Applications", position: 25 }]
+    related: [Packagist Advisories, Package Managers]
+  - name: "Rust crates"
+    slug: rust-crates
+    parents: [{ name: "Software Intelligence & Applications", position: 26 }]
+    related: [Rust Crate Advisories, Package Managers]
+  - name: "Go modules"
+    slug: go-modules
+    parents: [{ name: "Software Intelligence & Applications", position: 27 }]
+    related: [Go Module Advisories, Package Managers]
+  - name: ".NET packages"
+    slug: net-packages
+    parents: [{ name: "Software Intelligence & Applications", position: 28 }]
+    related: [NuGet Advisories, Package Managers]
+  - name: "Ruby gems"
+    slug: ruby-gems
+    parents: [{ name: "Software Intelligence & Applications", position: 29 }]
+    related: [RubyGems Advisories, Package Managers]
+  - name: "Endpoint Security"
+    slug: endpoint-security
+    parents: [{ name: "Security Products & Vendors", position: 1 }]
+    related: [Malware & Malicious Software, Vulnerability & Patch Management]
+  - name: "Identity & Access Management"
+    slug: identity-access-management
+    parents: [{ name: "Identity, Access & Authentication Security", position: 2 }]
+    related: [Password Managers, "Identity, Access & Authentication Security"]
+  - name: "Security Monitoring & Testing"
+    slug: security-monitoring-testing
+    parents: [{ name: "Security Products & Vendors", position: 3 }]
+    related:
+      [
+        Monitoring & Observability,
+        Vulnerability & Patch Management,
+        Penetration Testing & Security Research,
+      ]
+  - name: Web Servers
+    slug: web-servers
+    parents: [{ name: Software Intelligence & Applications, position: 8 }]
+    related: [HTTP Request Smuggling, Internet Infrastructure]
+  - name: Application Servers
+    slug: application-servers
+    parents: [{ name: Software Intelligence & Applications, position: 9 }]
+    related: [Insecure Deserialization, Languages & runtimes]
+  - name: Compilers & Build Tools
+    slug: compilers-build-tools
+    kind: products
+    description: "Compilers, linkers, assemblers and build systems. A flaw here can reach every program they build."
+    parents: [{ name: Software Intelligence & Applications, position: 11 }]
+    related: [Languages & runtimes, CI/CD & Automation, Package Managers]
+  - name: Package Managers
+    slug: package-managers
+    kind: products
+    description: "Tools that download, install and publish software packages, and the registries behind them."
+    parents: [{ name: Software Intelligence & Applications, position: 12 }]
+    related: [Supply Chain & Third-Party Security, Compilers & Build Tools]
+  - name: Editors & Developer Tools
+    slug: editors-developer-tools
+    kind: products
+    description: "Code editors, version control, debuggers and other tools developers run on their own machines."
+    parents: [{ name: Software Intelligence & Applications, position: 13 }]
+    related: [Compilers & Build Tools, AI Agents & Assistants]
+  - name: "CI/CD & Automation"
+    slug: ci-cd-automation
+    kind: products
+    description: "Build servers, deployment tools and automation platforms, which hold source code and credentials."
+    parents: [{ name: Cloud Security & Infrastructure, position: 3 }]
+    links:
+      - {
+          label: "OWASP Top 10 CI/CD security risks",
+          url: "https://owasp.org/www-project-top-10-ci-cd-security-risks/",
+        }
+    related: [Compilers & Build Tools, Supply Chain & Third-Party Security]
+  - name: Processors & Chipsets
+    slug: processors-chipsets
+    kind: products
+    description: "Central processors, phone chips and modems. Fixes usually arrive through a device maker's firmware update."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 5 }]
+    links:
+      - {
+          label: Intel product security center,
+          url: "https://www.intel.com/content/www/us/en/security-center/default.html",
+        }
+      - {
+          label: AMD product security,
+          url: "https://www.amd.com/en/resources/product-security.html",
+        }
+    related:
+      [
+        Hardware & Speculative Execution Flaws,
+        Graphics Processors & Drivers,
+        Boot & Device Firmware,
+      ]
+  - name: Graphics Processors & Drivers
+    slug: graphics-processors-drivers
+    kind: products
+    description: "Graphics chips and the drivers that control them. Drivers run with high privileges, so flaws are often used to take over a device."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 6 }]
+    links:
+      - { label: NVIDIA product security, url: "https://www.nvidia.com/en-us/security/" }
+    related: [Processors & Chipsets, AI Infrastructure Security]
+  - name: Boot & Device Firmware
+    slug: boot-device-firmware
+    kind: products
+    description: "UEFI, boot loaders and trusted firmware that run before the operating system."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 7 }]
+    links:
+      - { label: UEFI Forum revocation list, url: "https://uefi.org/revocationlistfile" }
+    related: [Processors & Chipsets, Physical Access Attacks]
+  - name: Printers & Scanners
+    slug: printers-scanners
+    kind: products
+    description: "Office printers, scanners and the software that manages them."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 8 }]
+  - name: "Embedded & Real-Time Operating Systems"
+    slug: embedded-real-time-operating-systems
+    kind: products
+    description: "Small operating systems inside sensors, vehicles, medical devices and industrial equipment."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 9 }]
+    related: [Medical Devices, Vehicles & EV Charging]
+  - name: Smart Home & Consumer Devices
+    slug: smart-home-consumer-devices
+    kind: products
+    description: "Smart speakers, televisions, locks, vacuum cleaners and other connected home devices."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 10 }]
+    related: [Home Automation & Self-Hosted Apps, Nearby Network Attacks]
+  - name: Medical Devices
+    slug: medical-devices
+    kind: products
+    description: "Infusion pumps, patient monitors, imaging systems and other connected hospital equipment."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 11 }]
+    links:
+      - {
+          label: FDA medical device cybersecurity,
+          url: "https://www.fda.gov/medical-devices/digital-health-center-excellence/cybersecurity",
+        }
+    related: [Healthcare Software, Critical Infrastructure & National Security]
+  - name: Building Automation & Physical Access
+    slug: building-automation-physical-access
+    kind: products
+    description: "Door access, alarms, heating, cooling and other building control systems."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 12 }]
+  - name: Vehicles & EV Charging
+    slug: vehicles-ev-charging
+    kind: products
+    description: "Connected cars, in-vehicle systems and electric vehicle chargers."
+    parents: [{ name: "Hardware, Firmware & IoT Security", position: 13 }]
+    related: [Embedded & Real-Time Operating Systems, Nearby Network Attacks]
+  - name: Enterprise Storage
+    slug: enterprise-storage
+    kind: products
+    description: "Storage arrays and the software that manages them."
+    parents: [{ name: Data Centre Intelligence, position: 1 }]
+    related: [Data Centre Intelligence, Server Management]
+  - name: Server Management
+    slug: server-management
+    kind: products
+    description: "Remote management controllers, power units and tools that control servers even when they are switched off."
+    parents: [{ name: Data Centre Intelligence, position: 2 }]
+    related: [Data Centre Intelligence, Boot & Device Firmware]
+  - name: Mobile Operating Systems & Devices
+    slug: mobile-operating-systems-devices
+    kind: products
+    description: "Phone and tablet operating systems and the devices that run them."
+    parents: [{ name: Mobile & Telecommunications Security, position: 1 }]
+    related: [Mobile Apps, Processors & Chipsets]
+  - name: 5G & Telecom Core
+    slug: 5g-telecom-core
+    kind: products
+    description: "Mobile network cores, base stations and carrier equipment."
+    parents: [{ name: Mobile & Telecommunications Security, position: 3 }]
+    related: [VoIP & Telephony, Routing & Software-Defined Networking]
+  - name: VoIP & Telephony
+    slug: voip-telephony
+    kind: products
+    description: "Phone systems, desk phones, voice gateways and meeting devices."
+    parents: [{ name: Mobile & Telecommunications Security, position: 4 }]
+    related: [Messaging & Conferencing, 5G & Telecom Core]
+  - name: Virtualisation & Hypervisors
+    slug: virtualisation-hypervisors
+    kind: products
+    description: "Software that runs virtual machines. An escape from a guest system puts every other guest on the host at risk."
+    parents: [{ name: Software Intelligence & Applications, position: 14 }]
+    related: [Data Centre Intelligence, Server Management]
+  - name: Message Queues & Streaming
+    slug: message-queues-streaming
+    kind: products
+    description: "Brokers and streaming platforms that pass data between applications."
+    parents: [{ name: Software Intelligence & Applications, position: 15 }]
+    related: [Monitoring & Observability]
+  - name: Business & ERP Software
+    slug: business-erp-software
+    kind: products
+    description: "Finance, human resources, customer and planning systems that hold an organisation's core records."
+    parents: [{ name: Software Intelligence & Applications, position: 16 }]
+    related: [Help Desk & IT Service Management, Low-Code & Automation Platforms]
+  - name: "Design, CAD & Engineering"
+    slug: design-cad-engineering
+    kind: products
+    description: "Drawing, modelling and simulation tools. Most flaws are triggered by opening a crafted file."
+    parents: [{ name: Software Intelligence & Applications, position: 17 }]
+    related: [Media & Graphics Software, Out-of-Bounds Write]
+  - name: Media & Graphics Software
+    slug: media-graphics-software
+    kind: products
+    description: "Image, audio and video tools and the libraries that decode their files."
+    parents: [{ name: Software Intelligence & Applications, position: 18 }]
+    related: ["Design, CAD & Engineering", Media Servers & Streaming]
+  - name: Scientific & Data Analysis
+    slug: scientific-data-analysis
+    kind: products
+    description: "Statistics, research and data analysis tools."
+    parents: [{ name: Software Intelligence & Applications, position: 19 }]
+    related: [AI Frameworks & Model Serving, Maps & Geospatial Software]
+  - name: Healthcare Software
+    slug: healthcare-software
+    kind: products
+    description: "Patient records, medical imaging and laboratory systems."
+    parents: [{ name: Software Intelligence & Applications, position: 33 }]
+    related: [Medical Devices, Privacy Technology]
+  - name: Education & Learning Platforms
+    slug: education-learning-platforms
+    kind: products
+    description: "Learning platforms, school records and library systems."
+    parents: [{ name: Software Intelligence & Applications, position: 34 }]
+    related: [Cybersecurity Education & Knowledge]
+  - name: Maps & Geospatial Software
+    slug: maps-geospatial-software
+    kind: products
+    description: "Map servers, geographic databases and positioning tools."
+    parents: [{ name: Software Intelligence & Applications, position: 35 }]
+    related: [Scientific & Data Analysis]
+  - name: Games & Game Engines
+    slug: games-game-engines
+    kind: products
+    description: "Games, game servers, launchers and engines."
+    parents: [{ name: Software Intelligence & Applications, position: 36 }]
+    related: [Graphics Processors & Drivers, Media & Graphics Software]
+  - name: "Low-Code & Automation Platforms"
+    slug: low-code-automation-platforms
+    kind: products
+    description: "Tools that build applications and workflows with little code, often holding keys to many other services."
+    parents: [{ name: Software Intelligence & Applications, position: 37 }]
+    related: [AI Agents & Assistants, CI/CD & Automation]
+  - name: File Sharing & Collaboration
+    slug: file-sharing-collaboration
+    kind: products
+    description: "File sharing, wikis, project tracking and team workspaces."
+    parents: [{ name: Software Intelligence & Applications, position: 38 }]
+    related: [Messaging & Conferencing, Exposed Files & Directories]
+  - name: Help Desk & IT Service Management
+    slug: help-desk-it-service-management
+    kind: products
+    description: "Ticketing, asset tracking and support tools."
+    parents: [{ name: Software Intelligence & Applications, position: 39 }]
+    related: [Vulnerability & Patch Management, Business & ERP Software]
+  - name: Media Servers & Streaming
+    slug: media-servers-streaming
+    kind: products
+    description: "Home and professional media servers and streaming software."
+    parents: [{ name: Software Intelligence & Applications, position: 40 }]
+    related: [Home Automation & Self-Hosted Apps, Media & Graphics Software]
+  - name: "Home Automation & Self-Hosted Apps"
+    slug: home-automation-self-hosted-apps
+    kind: products
+    description: "Applications people run on their own servers at home or in small teams."
+    parents: [{ name: Software Intelligence & Applications, position: 41 }]
+    related: [Smart Home & Consumer Devices, Media Servers & Streaming]
+  - name: Archive & Document Tools
+    slug: archive-document-tools
+    kind: products
+    description: "PDF, office document and archive tools."
+    parents: [{ name: Software Intelligence & Applications, position: 42 }]
+    related: [Decompression Bombs, Directory Traversal]
+  - name: Mail Servers & Groupware
+    slug: mail-servers-groupware
+    kind: products
+    description: "Mail servers, webmail and mail filtering. They face the internet and hold private messages, so they are frequent targets."
+    parents: [{ name: "Email, Messaging & Communication Security", position: 1 }]
+    related: [Email & Web Security Gateways, Messaging & Conferencing]
+  - name: Messaging & Conferencing
+    slug: messaging-conferencing
+    kind: products
+    description: "Chat, video meeting and calling applications."
+    parents: [{ name: "Email, Messaging & Communication Security", position: 2 }]
+    related: [Mail Servers & Groupware, VoIP & Telephony]
+  - name: Monitoring & Observability
+    slug: monitoring-observability
+    kind: products
+    description: "Tools that collect metrics, logs and alerts from servers and networks."
+    parents: [{ name: Network Security & Infrastructure, position: 6 }]
+    related: [Server Management, Cloud Security & Infrastructure]
+    feeds:
+      - url: https://opentelemetry.io/blog/index.xml
+        publisher: OpenTelemetry
+        publisher-kind: project
+  - name: AI Frameworks & Model Serving
+    slug: ai-frameworks-model-serving
+    kind: products
+    description: "Libraries that train models and servers that run them."
+    parents: [{ name: Artificial Intelligence & Emerging Technology, position: 1 }]
+    related: [AI Infrastructure Security, Graphics Processors & Drivers, Scientific & Data Analysis]
+  - name: AI Agents & Assistants
+    slug: ai-agents-assistants
+    kind: products
+    description: "Coding agents, chat assistants, agent frameworks and Model Context Protocol servers. They often hold credentials and run commands."
+    parents: [{ name: Artificial Intelligence & Emerging Technology, position: 2 }]
+    related: [AI Applications & Data Tools, Editors & Developer Tools, Command Injection]
+  - name: AI Applications & Data Tools
+    slug: ai-applications-data-tools
+    kind: products
+    description: "Chat interfaces, vector databases, labelling and experiment-tracking tools."
+    parents: [{ name: Artificial Intelligence & Emerging Technology, position: 3 }]
+    related: [AI Agents & Assistants, AI Frameworks & Model Serving]
+  - name: Robotics & Drones
+    slug: robotics-drones
+    kind: products
+    description: "Robot software, robot hardware and drones."
+    parents: [{ name: Artificial Intelligence & Emerging Technology, position: 4 }]
+    related: [Vehicles & EV Charging, Embedded & Real-Time Operating Systems]
+  - name: Blockchain & Cryptocurrency
+    slug: blockchain-cryptocurrency
+    kind: products
+    description: "Blockchain nodes, wallets and smart-contract tools."
+    parents: [{ name: Artificial Intelligence & Emerging Technology, position: 10 }]
+    links:
+      - {
+          label: Ethereum smart contract security,
+          url: "https://ethereum.org/en/developers/docs/smart-contracts/security/",
+        }
+    related: [Cryptographic Libraries & Tools, Dark Web & Underground Cybercrime Intelligence]
+    feeds:
+      - url: https://blog.ethereum.org/en/feed.xml
+        publisher: Ethereum Foundation
+        publisher-kind: project
+      - url: https://www.chainalysis.com/feed/
+        publisher: Chainalysis
+        publisher-kind: vendor
+  - name: Mobile Apps
+    slug: mobile-apps
+    kind: products
+    description: "Widely used phone applications."
+    parents: [{ name: Mobile & Telecommunications Security, position: 2 }]
+    related: [Mobile Operating Systems & Devices, Messaging & Conferencing]
+  - name: Browser Engines
+    slug: browser-engines
+    kind: products
+    description: "The components that draw web pages and run scripts inside browsers and other applications."
+    parents: [{ name: Browser Intelligence, position: 1 }]
+    related: [Browser Intelligence, Type Confusion, Use After Free]
+  - name: Cryptographic Libraries & Tools
+    slug: cryptographic-libraries-tools
+    kind: products
+    description: "Libraries and tools for encryption, signatures, certificates and secure connections."
+    parents: [{ name: Cryptography & Encryption, position: 1 }]
+    related: [Improper Certificate Validation, Weak Cryptography, Side-Channel & Timing Attacks]
+  - name: "DNS, Time & Core Internet Services"
+    slug: dns-time-core-internet-services
+    kind: products
+    description: "Name servers, time servers, address assignment and other basic internet services."
+    parents: [{ name: Internet Infrastructure, position: 1 }]
+    related: [Routing & Software-Defined Networking, Internet Infrastructure]
+  - name: "Routing & Software-Defined Networking"
+    slug: routing-software-defined-networking
+    kind: products
+    description: "Routing software, network controllers and network automation tools."
+    parents: [{ name: Internet Infrastructure, position: 2 }]
+    related: ["DNS, Time & Core Internet Services", Internet Infrastructure]
+  - name: Password Managers
+    slug: password-managers
+    kind: products
+    description: "Personal and team password managers."
+    parents: [{ name: "Identity, Access & Authentication Security", position: 3 }]
+    related: ["Identity, Access & Authentication Security", Default & Weak Credentials]
+  - name: Forensics & Reverse Engineering Tools
+    slug: forensics-reverse-engineering-tools
+    kind: products
+    description: "Tools that investigators and researchers use to take apart files, disks and programs."
+    parents: [{ name: Digital Forensics & Incident Response, position: 1 }]
+    related: [Digital Forensics Research, Malware & Malicious Software]
+  - name: Email & Web Security Gateways
+    slug: email-web-security-gateways
+    kind: products
+    description: "Appliances and services that filter mail and web traffic."
+    parents: [{ name: Security Products & Vendors, position: 4 }]
+    related: [Mail Servers & Groupware, "Email, Messaging & Communication Security"]
+  - name: Vulnerability & Patch Management
+    slug: vulnerability-patch-management
+    kind: products
+    description: "Scanners, patching tools and device management platforms."
+    parents: [{ name: Security Products & Vendors, position: 5 }]
+    related: [Vulnerability Exploitability, "Patches, Updates & Security Advisories"]

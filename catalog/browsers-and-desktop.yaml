@@ -1,8 +1,4 @@
 # Browsers and desktop software. Load after taxonomy.yaml and vendors.yaml.
-categories:
-  - name: Desktop Applications
-    parents: [{ name: Software Intelligence & Applications, position: 10 }]
-
 products:
   - name: "Google Chrome"
     slug: chrome
@@ -13,6 +9,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:google:chrome"
       - cve-name: { vendor: "Google", product: "Chrome" }
+      - endoflife-date: chrome
+    feeds:
+      - https://feeds.feedburner.com/GoogleChromeReleases
 
   - name: "Microsoft Edge"
     slug: microsoft-edge
@@ -36,6 +35,7 @@ products:
       - cve-name: { vendor: "Microsoft", product: "Internet Explorer 9" }
       - cve-name: { vendor: "Microsoft", product: "Internet Explorer 10" }
       - cve-name: { vendor: "Microsoft", product: "Internet Explorer 11" }
+      - endoflife-date: internet-explorer
 
   - name: "Mozilla Firefox"
     slug: firefox
@@ -48,6 +48,7 @@ products:
       - cpe: "cpe:2.3:a:mozilla:firefox_esr"
       - cve-name: { vendor: "Mozilla", product: "Firefox" }
       - cve-name: { vendor: "Mozilla", product: "Firefox ESR" }
+      - endoflife-date: firefox
 
   - name: "Safari"
     slug: safari
@@ -69,6 +70,8 @@ products:
       - cpe: "cpe:2.3:a:brave:brave"
       - github-repo: brave/brave-browser
       - cve-name: { vendor: "Brave", product: "Brave" }
+    feeds:
+      - https://brave.com/blog/index.xml
 
   - name: "Opera"
     slug: opera
@@ -91,12 +94,13 @@ products:
   - name: "Mozilla Thunderbird"
     slug: thunderbird
     vendor: mozilla
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Mail Servers & Groupware]
     description: "An email client."
     website: https://www.thunderbird.net
     identifiers:
       - cpe: "cpe:2.3:a:mozilla:thunderbird"
       - cve-name: { vendor: "Mozilla", product: "Thunderbird" }
+      - cpe: "cpe:2.3:a:mozilla:thunderbird_esr"
 
   - name: "Microsoft Office"
     slug: microsoft-office
@@ -118,26 +122,48 @@ products:
       - cve-name: { vendor: "Microsoft", product: "Microsoft Office LTSC 2021" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft Office LTSC 2024" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft 365 Apps for Enterprise" }
+      - endoflife-date: office
+      - cpe: "cpe:2.3:a:microsoft:office_2024"
+      - cpe: "cpe:2.3:a:microsoft:office_2021"
+      - cpe: "cpe:2.3:a:microsoft:office_2019"
+      - cpe: "cpe:2.3:a:microsoft:office_2016"
+      - cpe: "cpe:2.3:a:microsoft:office_2010"
+      - cpe: "cpe:2.3:a:microsoft:office_2007"
+      - cpe: "cpe:2.3:a:microsoft:office_2013_rt"
+      - cpe: "cpe:2.3:a:microsoft:office_2007_ime"
+      - cpe: "cpe:2.3:a:microsoft:office_2013_click-to-run"
+      - cpe: "cpe:2.3:a:microsoft:microsoft_365"
+      - cpe: "cpe:2.3:a:microsoft:office_365_proplus"
+      - cpe: "cpe:2.3:a:microsoft:office_365"
+      - cpe: "cpe:2.3:a:microsoft:office_compatibility_pack"
+      - cpe: "cpe:2.3:a:microsoft:office_compatibility_pack_for_word_excel_ppt_2007"
 
   - name: "Microsoft Outlook"
     slug: microsoft-outlook
     vendor: microsoft
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Mail Servers & Groupware]
     description: "Microsoft's email and calendar client."
     website: https://www.microsoft.com/microsoft-365/outlook
     identifiers:
       - cpe: "cpe:2.3:a:microsoft:outlook"
       - cve-name: { vendor: "Microsoft", product: "Microsoft Outlook 2016" }
+      - cpe: "cpe:2.3:a:microsoft:office_outlook"
+      - cpe: "cpe:2.3:a:microsoft:outlook_2016"
+      - cpe: "cpe:2.3:a:microsoft:outlook_rt"
+      - cpe: "cpe:2.3:a:microsoft:outlook_connector"
 
   - name: "Microsoft Teams"
     slug: microsoft-teams
     vendor: microsoft
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Messaging & Conferencing]
     description: "Microsoft's chat and meeting application."
     website: https://www.microsoft.com/microsoft-teams
     identifiers:
       - cpe: "cpe:2.3:a:microsoft:teams"
       - cve-name: { vendor: "Microsoft", product: "Microsoft Teams" }
+      - cpe: "cpe:2.3:a:microsoft:teams_panels"
+      - cpe: "cpe:2.3:a:microsoft:teams_phones"
+      - cpe: "cpe:2.3:a:microsoft:teams_software_development_kit"
 
   - name: "Visual Studio Code"
     slug: visual-studio-code
@@ -149,6 +175,8 @@ products:
       - cpe: "cpe:2.3:a:microsoft:visual_studio_code"
       - cve-name: { vendor: "Microsoft", product: "Visual Studio Code" }
       - github-repo: microsoft/vscode
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_code_github_pull_requests_and_issues"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_code_kubernetes_tools"
 
   - name: "Visual Studio"
     slug: visual-studio
@@ -161,6 +189,18 @@ products:
       - cpe: "cpe:2.3:a:microsoft:visual_studio_2019"
       - cpe: "cpe:2.3:a:microsoft:visual_studio_2022"
       - cve-name: { vendor: "Microsoft", product: "Microsoft Visual Studio 2022 version 17.14" }
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_2026"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_.net"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_2015"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_community"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_live_share"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_tools_for_applications_2019"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_tools_for_applications_2019_sdk"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_tools_for_applications_2022"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_tools_for_applications_2022_sdk"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_2010_tools_for_office_runtime"
+      - endoflife-date: visual-studio
 
   - name: "IntelliJ IDEA"
     slug: intellij-idea
@@ -216,6 +256,13 @@ products:
       - cve-name: { vendor: "adobe", product: "acrobat_reader_dc" }
       - cve-name: { vendor: "adobe", product: "acrobat_dc" }
       - cve-name: { vendor: "adobe", product: "acrobat" }
+      - cpe: "cpe:2.3:a:adobe:reader"
+      - cpe: "cpe:2.3:a:adobe:reader_xi"
+      - cpe: "cpe:2.3:a:adobe:acrobat_2017"
+      - cpe: "cpe:2.3:a:adobe:acrobat_3d"
+      - cpe: "cpe:2.3:a:adobe:acrobat_reader_2017"
+      - cpe: "cpe:2.3:a:adobe:acrobat_xi"
+      - cpe: "cpe:2.3:a:adobe:acrobat_business_tools"
 
   - name: "Adobe Photoshop"
     slug: adobe-photoshop
@@ -227,6 +274,13 @@ products:
       - cpe: "cpe:2.3:a:adobe:photoshop"
       - cve-name: { vendor: "Adobe", product: "Photoshop Desktop" }
       - cve-name: { vendor: "Adobe", product: "Photoshop" }
+      - cpe: "cpe:2.3:a:adobe:photoshop_cc"
+      - cpe: "cpe:2.3:a:adobe:photoshop_2020"
+      - cpe: "cpe:2.3:a:adobe:photoshop_cs4"
+      - cpe: "cpe:2.3:a:adobe:photoshop_cs5.5"
+      - cpe: "cpe:2.3:a:adobe:photoshop_cs6"
+      - cpe: "cpe:2.3:a:adobe:photoshop_cs5"
+      - cpe: "cpe:2.3:a:adobe:photoshop_cs5.1"
 
   - name: "Adobe Illustrator"
     slug: adobe-illustrator
@@ -237,6 +291,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:adobe:illustrator"
       - cve-name: { vendor: "Adobe", product: "Illustrator" }
+      - cpe: "cpe:2.3:a:adobe:illustrator_on_ipad"
+      - cpe: "cpe:2.3:a:adobe:illustrator_cc"
+      - cpe: "cpe:2.3:a:adobe:illustrator_cs5.5"
 
   - name: "Adobe InDesign"
     slug: adobe-indesign
@@ -252,7 +309,7 @@ products:
   - name: "Foxit PDF Reader"
     slug: foxit-pdf-reader
     vendor: foxit
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Archive & Document Tools]
     description: "A PDF reader."
     website: https://www.foxit.com/pdf-reader/
     identifiers:
@@ -262,6 +319,11 @@ products:
       - cve-name: { vendor: "Foxit", product: "PDF Reader" }
       - cve-name: { vendor: "Foxit Software Inc.", product: "Foxit PDF Reader" }
       - cve-name: { vendor: "Foxit", product: "Foxit Reader" }
+      - cpe: "cpe:2.3:a:foxit:reader3.0"
+      - cpe: "cpe:2.3:a:foxitsoftware:reader"
+      - cpe: "cpe:2.3:a:foxitsoftware:enterprise_reader"
+      - cpe: "cpe:2.3:a:foxitsoftware:pdf_reader"
+      - cpe: "cpe:2.3:a:foxitsoftware:foxit_mobilepdf_-_pdf_reader"
 
   - name: "LibreOffice"
     slug: libreoffice
@@ -273,11 +335,12 @@ products:
       - cpe: "cpe:2.3:a:libreoffice:libreoffice"
       - cve-name: { vendor: "The Document Foundation", product: "LibreOffice" }
       - github-repo: LibreOffice/core
+      - endoflife-date: libreoffice
 
   - name: "Zoom Workplace"
     slug: zoom-workplace
     vendor: zoom
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Messaging & Conferencing]
     description: "Zoom's meeting and chat client."
     website: https://www.zoom.com
     identifiers:
@@ -291,7 +354,7 @@ products:
   - name: "Discord"
     slug: discord
     vendor: discord
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Messaging & Conferencing]
     description: "A voice and text chat application."
     website: https://discord.com
     identifiers:
@@ -300,7 +363,7 @@ products:
   - name: "Signal Desktop"
     slug: signal-desktop
     vendor: signal
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Messaging & Conferencing]
     description: "The desktop client of the Signal messenger."
     website: https://signal.org
     identifiers:
@@ -310,7 +373,7 @@ products:
   - name: "Telegram Desktop"
     slug: telegram-desktop
     vendor: telegram
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Messaging & Conferencing]
     description: "The desktop client of Telegram."
     website: https://desktop.telegram.org
     identifiers:
@@ -321,7 +384,7 @@ products:
   - name: "VLC media player"
     slug: vlc
     vendor: videolan
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Media & Graphics Software]
     description: "A cross-platform media player."
     website: https://www.videolan.org/vlc/
     identifiers:
@@ -332,7 +395,7 @@ products:
   - name: "OBS Studio"
     slug: obs-studio
     vendor: obsproject
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Media & Graphics Software]
     description: "Recording and live streaming software."
     website: https://obsproject.com
     identifiers:
@@ -341,7 +404,7 @@ products:
   - name: "GIMP"
     slug: gimp
     vendor: gimp
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Media & Graphics Software]
     description: "An image editor."
     website: https://www.gimp.org
     identifiers:
@@ -353,7 +416,7 @@ products:
   - name: "Inkscape"
     slug: inkscape
     vendor: inkscape
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Media & Graphics Software]
     description: "A vector graphics editor."
     website: https://inkscape.org
     identifiers:
@@ -367,11 +430,17 @@ products:
     website: https://www.adobe.com/products/flashplayer/end-of-life.html
     identifiers:
       - cpe: "cpe:2.3:a:adobe:flash_player"
+      - cpe: "cpe:2.3:a:adobe:flash_player_desktop_runtime"
+      - cpe: "cpe:2.3:a:adobe:flash_player_for_android"
+      - cpe: "cpe:2.3:a:adobe:flash_player_for_linux"
+      - cpe: "cpe:2.3:a:adobe:flash_player_extended_support_release"
+      - cpe: "cpe:2.3:a:adobe:flash_player_installer"
+      - cpe: "cpe:2.3:a:macromedia:flash_player"
 
   - name: "WinRAR"
     slug: winrar
     vendor: rarlab
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Archive & Document Tools]
     description: "A file archiver for Windows."
     website: https://www.rarlab.com
     identifiers:
@@ -381,7 +450,7 @@ products:
   - name: "7-Zip"
     slug: 7-zip
     vendor: seven-zip
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Archive & Document Tools]
     description: "A file archiver."
     website: https://www.7-zip.org
     identifiers:
@@ -398,11 +467,12 @@ products:
       - cpe: "cpe:2.3:a:notepad-plus-plus:notepad\\+\\+"
       - cve-name: { vendor: "notepad-plus-plus", product: "notepad-plus-plus" }
       - github-repo: notepad-plus-plus/notepad-plus-plus
+      - endoflife-date: notepad-plus-plus
 
   - name: "PuTTY"
     slug: putty
     vendor: putty
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Managed File Transfer & Remote Access]
     description: "An SSH and terminal client."
     website: https://www.chiark.greenend.org.uk/~sgtatham/putty/
     identifiers:
@@ -431,7 +501,7 @@ products:
   - name: "TeamViewer"
     slug: teamviewer
     vendor: teamviewer
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Managed File Transfer & Remote Access]
     description: "Remote access and support software."
     website: https://www.teamviewer.com
     identifiers:
@@ -442,7 +512,7 @@ products:
   - name: "AnyDesk"
     slug: anydesk
     vendor: anydesk
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Managed File Transfer & Remote Access]
     description: "Remote access software."
     website: https://anydesk.com
     identifiers:
@@ -452,7 +522,7 @@ products:
   - name: "Wireshark"
     slug: wireshark
     vendor: wireshark
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Security Monitoring & Testing]
     description: "A network protocol analyser."
     website: https://www.wireshark.org
     identifiers:
@@ -460,11 +530,12 @@ products:
       - cve-name: { vendor: "Wireshark Foundation", product: "Wireshark" }
       - github-repo: wireshark/wireshark
       - cve-name: { vendor: "wireshark", product: "wireshark" }
+      - endoflife-date: wireshark
 
   - name: "KeePass"
     slug: keepass
     vendor: keepass
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Password Managers]
     description: "A password manager."
     website: https://keepass.info
     identifiers:
@@ -473,7 +544,7 @@ products:
   - name: "Oracle VirtualBox"
     slug: virtualbox
     vendor: oracle
-    categories: [Desktop Applications]
+    categories: [Desktop Applications, Virtualisation & Hypervisors]
     description: "Desktop virtualisation software."
     website: https://www.virtualbox.org
     identifiers:
@@ -481,6 +552,7 @@ products:
       - cve-name: { vendor: "Oracle Corporation", product: "VM VirtualBox" }
       - cve-name: { vendor: "Oracle Corporation", product: "Oracle VM VirtualBox" }
       - github-repo: VirtualBox/virtualbox
+      - endoflife-date: virtualbox
 
   - name: "Git"
     slug: git
@@ -493,3 +565,426 @@ products:
       - cpe: "cpe:2.3:a:git:git"
       - cve-name: { vendor: "git", product: "git" }
       - github-repo: git/git
+      - endoflife-date: git
+
+  - name: "SeaMonkey"
+    slug: seamonkey
+    vendor: mozilla
+    categories: [Browser Intelligence]
+    description: "A community-built browser, mail and chat suite."
+    website: https://www.seamonkey-project.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mozilla:seamonkey"
+      - cpe: "cpe:2.3:a:mozilla:mozilla"
+      - cpe: "cpe:2.3:a:mozilla:mozilla_suite"
+
+  - name: "Firefox for Mobile"
+    slug: firefox-mobile
+    vendor: mozilla
+    categories: [Browser Intelligence, Mobile Apps]
+    description: "Firefox for Android and iOS, including Firefox Focus."
+    website: https://www.mozilla.org/firefox/browsers/mobile/
+    identifiers:
+      - cpe: "cpe:2.3:a:mozilla:firefox_mobile"
+      - cpe: "cpe:2.3:a:mozilla:firefox_focus"
+      - cpe: "cpe:2.3:a:mozilla:focus"
+      - cpe: "cpe:2.3:a:mozilla:klar"
+
+  - name: "Vivaldi"
+    slug: vivaldi
+    categories: [Browser Intelligence]
+    description: "A customisable Chromium-based browser."
+    website: https://vivaldi.com
+    identifiers:
+      - cpe: "cpe:2.3:a:vivaldi:vivaldi_installer_for_windows"
+    feeds:
+      - https://vivaldi.com/feed/
+
+  - name: "GNOME Web"
+    slug: gnome-web
+    vendor: gnome
+    categories: [Browser Intelligence]
+    description: "GNOME's web browser, also known as Epiphany."
+    website: https://apps.gnome.org/Epiphany/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnome:epiphany"
+      - github-repo: GNOME/epiphany
+
+  - name: "Konqueror"
+    slug: konqueror
+    vendor: kde
+    categories: [Browser Intelligence]
+    description: "KDE's web browser and file manager."
+    website: https://apps.kde.org/konqueror/
+    identifiers:
+      - cpe: "cpe:2.3:a:kde:konqueror"
+      - cpe: "cpe:2.3:a:kde:konqueror_embedded"
+
+  - name: "Falkon"
+    slug: falkon
+    vendor: kde
+    categories: [Browser Intelligence]
+    description: "A lightweight Qt-based browser."
+    website: https://www.falkon.org
+    identifiers:
+      - github-repo: KDE/falkon
+
+  - name: "Naver Whale"
+    slug: naver-whale
+    vendor: naver
+    categories: [Browser Intelligence]
+    description: "NAVER's Chromium-based browser."
+    website: https://whale.naver.com
+    identifiers:
+      - cpe: "cpe:2.3:a:navercorp:whale"
+      - cpe: "cpe:2.3:a:naver:whale_browser"
+      - cpe: "cpe:2.3:a:naver:whale_browser_installer"
+
+  - name: "Yandex Browser"
+    slug: yandex-browser
+    vendor: yandex
+    categories: [Browser Intelligence]
+    description: "Yandex's Chromium-based browser."
+    website: https://browser.yandex.com
+    identifiers:
+      - cpe: "cpe:2.3:a:yandex:yandex_browser"
+
+  - name: "Samsung Internet"
+    slug: samsung-internet
+    vendor: samsung
+    categories: [Browser Intelligence, Mobile Apps]
+    description: "Samsung's browser for Android devices."
+    website: https://www.samsung.com/us/support/owners/app/samsung-internet
+    identifiers:
+      - cpe: "cpe:2.3:a:samsung:internet_browser"
+
+  - name: "DuckDuckGo Browser"
+    slug: duckduckgo-browser
+    categories: [Browser Intelligence, Mobile Apps]
+    description: "A privacy-focused browser for phones and desktops."
+    website: https://duckduckgo.com/app
+    identifiers:
+      - cpe: "cpe:2.3:a:duckduckgo:duckduckgo"
+      - github-repo: duckduckgo/Android
+
+  - name: "Arc"
+    slug: arc-browser
+    categories: [Browser Intelligence]
+    description: "A Chromium-based browser by The Browser Company."
+    website: https://arc.net
+    identifiers:
+      - cpe: "cpe:2.3:a:thebrowser:arc"
+      - cpe: "cpe:2.3:a:thebrowser:arc_search"
+
+  - name: "Waterfox"
+    slug: waterfox
+    categories: [Browser Intelligence]
+    description: "An independent browser based on Firefox."
+    website: https://www.waterfox.net
+    identifiers:
+      - github-repo: BrowserWorks/waterfox
+
+  - name: "Pale Moon"
+    slug: pale-moon
+    categories: [Browser Intelligence]
+    description: "An independent browser with its own Goanna engine."
+    website: https://www.palemoon.org
+    identifiers:
+      - cpe: "cpe:2.3:a:palemoon:pale_moon"
+
+  - name: "Zen Browser"
+    slug: zen-browser
+    categories: [Browser Intelligence]
+    description: "A Firefox-based browser focused on tab organisation."
+    website: https://zen-browser.app
+    identifiers:
+      - github-repo: zen-browser/desktop
+
+  - name: "qutebrowser"
+    slug: qutebrowser
+    categories: [Browser Intelligence]
+    description: "A keyboard-driven browser."
+    website: https://qutebrowser.org
+    identifiers:
+      - cpe: "cpe:2.3:a:qutebrowser:qutebrowser"
+      - github-repo: qutebrowser/qutebrowser
+      - package: { ecosystem: PyPI, name: "qutebrowser" }
+
+  - name: "UC Browser"
+    slug: uc-browser
+    categories: [Browser Intelligence, Mobile Apps]
+    description: "A mobile browser popular in Asia."
+    website: https://www.ucweb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ucweb:uc_browser"
+      - cpe: "cpe:2.3:a:ucweb:uc_browser_hd"
+      - cpe: "cpe:2.3:a:ucweb:ucmobile_blovestorm"
+      - cpe: "cpe:2.3:a:ucweb:ucweb_uc"
+
+  - name: "Maxthon"
+    slug: maxthon
+    categories: [Browser Intelligence]
+    description: "A web browser for Windows and mobile devices."
+    website: https://www.maxthon.com
+    identifiers:
+      - cpe: "cpe:2.3:a:maxthon:maxthon_browser"
+      - cpe: "cpe:2.3:a:maxthon:maxthon"
+      - cpe: "cpe:2.3:a:maxthon:maxthon_cloud_browser"
+
+  - name: "Netscape"
+    slug: netscape
+    categories: [Browser Intelligence]
+    description: "The discontinued browser that led to Mozilla."
+    website: https://www.mozilla.org
+    identifiers:
+      - cpe: "cpe:2.3:a:netscape:navigator"
+      - cpe: "cpe:2.3:a:netscape:communicator"
+
+  - name: "Lynx"
+    slug: lynx-browser
+    categories: [Browser Intelligence]
+    description: "A text-only web browser."
+    website: https://lynx.invisible-island.net
+    identifiers:
+      - cpe: "cpe:2.3:a:lynx_project:lynx"
+      - cpe: "cpe:2.3:a:lynx:lynx"
+      - cpe: "cpe:2.3:a:invisible-island:lynx"
+
+  - name: "w3m"
+    slug: w3m
+    categories: [Browser Intelligence]
+    description: "A text-based web browser and pager."
+    website: https://github.com/tats/w3m
+    identifiers:
+      - cpe: "cpe:2.3:a:tats:w3m"
+      - github-repo: tats/w3m
+
+  - name: "WebKit"
+    slug: webkit
+    vendor: apple
+    categories: [Browser Engines]
+    description: "The browser engine behind Safari."
+    website: https://webkit.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apple:webkit"
+      - cpe: "cpe:2.3:a:webkit:webkit"
+      - cpe: "cpe:2.3:a:webkit:webkitgtk\\+"
+      - cpe: "cpe:2.3:a:webkit:javascriptcore"
+      - github-repo: WebKit/WebKit
+
+  - name: "WebKitGTK"
+    slug: webkitgtk
+    categories: [Browser Engines]
+    description: "The WebKit engine packaged for GTK applications on Linux."
+    website: https://webkitgtk.org
+    identifiers:
+      - cpe: "cpe:2.3:a:webkitgtk:webkitgtk"
+      - cpe: "cpe:2.3:a:webkitgtk:webkitgtk\\+"
+      - cpe: "cpe:2.3:a:webkitgtk:webkit2gtk3"
+
+  - name: "WPE WebKit"
+    slug: wpe-webkit
+    categories: [Browser Engines]
+    description: "The WebKit engine for embedded devices."
+    website: https://wpewebkit.org
+    identifiers:
+      - cpe: "cpe:2.3:a:wpewebkit:wpe_webkit"
+
+  - name: "Blink"
+    slug: blink-engine
+    vendor: google
+    categories: [Browser Engines]
+    description: "The rendering engine used by Chrome and other Chromium browsers."
+    website: https://www.chromium.org/blink/
+    identifiers:
+      - cpe: "cpe:2.3:a:google:blink"
+
+  - name: "Servo"
+    slug: servo
+    vendor: linux-foundation
+    categories: [Browser Engines]
+    description: "An embeddable web engine written in Rust."
+    website: https://servo.org
+    identifiers:
+      - github-repo: servo/servo
+
+  - name: "Chromium Embedded Framework"
+    slug: chromium-embedded-framework
+    categories: [Browser Engines]
+    description: "A framework for embedding Chromium in other applications."
+    website: https://bitbucket.org/chromiumembedded/cef
+    identifiers:
+      - cpe: "cpe:2.3:a:chromiumembedded:chromium_embedded_framework"
+      - github-repo: chromiumembedded/cef
+
+  - name: "Network Security Services"
+    slug: mozilla-nss
+    vendor: mozilla
+    categories: [Browser Engines]
+    description: "The cryptography library used by Firefox and other software."
+    website: https://firefox-source-docs.mozilla.org/security/nss/
+    identifiers:
+      - cpe: "cpe:2.3:a:mozilla:network_security_services"
+      - cpe: "cpe:2.3:a:mozilla:nss"
+      - cpe: "cpe:2.3:a:mozilla:nss_esr"
+
+  - name: "Ladybird"
+    slug: ladybird
+    categories: [Browser Engines]
+    description: "An independent browser engine under development."
+    website: https://ladybird.org
+    identifiers:
+      - github-repo: LadybirdBrowser/ladybird
+
+  - name: "Microsoft Silverlight"
+    slug: microsoft-silverlight
+    vendor: microsoft
+    categories: [Desktop Applications]
+    description: "Microsoft's discontinued browser plug-in for rich applications."
+    website: https://www.microsoft.com
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:silverlight"
+
+  - name: "Microsoft FrontPage"
+    slug: microsoft-frontpage
+    vendor: microsoft
+    categories: [Desktop Applications]
+    description: "Microsoft's discontinued web page editor."
+    website: https://www.microsoft.com
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:frontpage"
+      - cpe: "cpe:2.3:a:microsoft:frontpage_server_extensions"
+      - cpe: "cpe:2.3:a:microsoft:office_frontpage"
+
+  - name: "Electrum"
+    slug: electrum
+    categories: [Desktop Applications, Blockchain & Cryptocurrency]
+    description: "A lightweight Bitcoin wallet."
+    website: https://electrum.org
+    identifiers:
+      - cpe: "cpe:2.3:a:electrum:electrum"
+      - cpe: "cpe:2.3:a:electrum:bitcoin_wallet"
+      - github-repo: spesmilo/electrum
+
+  - name: "Exodus Wallet"
+    slug: exodus-wallet
+    categories: [Desktop Applications]
+    description: "A software wallet for many cryptocurrencies."
+    website: https://www.exodus.com
+    identifiers:
+      - cpe: "cpe:2.3:a:exodus:field"
+
+  - name: "Advanced SystemCare"
+    slug: advanced-systemcare
+    categories: [Desktop Applications]
+    description: "A Windows tuning utility by IObit."
+    website: https://www.iobit.com
+    identifiers:
+      - cpe: "cpe:2.3:a:iobit:advanced_systemcare_ultimate"
+      - cpe: "cpe:2.3:a:iobit:advanced_system_care"
+      - cpe: "cpe:2.3:a:iobit:advanced_systemcare"
+
+  - name: "CCleaner"
+    slug: ccleaner
+    categories: [Desktop Applications]
+    description: "A cleaning utility for Windows and Android."
+    website: https://www.ccleaner.com
+    identifiers:
+      - cpe: "cpe:2.3:a:piriform:ccleaner"
+
+  - name: "Greenshot"
+    slug: greenshot
+    categories: [Desktop Applications]
+    description: "An open-source screenshot tool for Windows."
+    website: https://getgreenshot.org
+    identifiers:
+      - github-repo: greenshot/greenshot
+
+  - name: "ShareX"
+    slug: sharex
+    categories: [Desktop Applications]
+    description: "An open-source screen capture and sharing tool."
+    website: https://getsharex.com
+    identifiers:
+      - github-repo: ShareX/ShareX
+
+  - name: "AutoHotkey"
+    slug: autohotkey
+    categories: [Desktop Applications]
+    description: "A scripting tool for automating Windows."
+    website: https://www.autohotkey.com
+    identifiers:
+      - cpe: "cpe:2.3:a:autohotkey:autohotkey"
+      - github-repo: AutoHotkey/AutoHotkey
+
+  - name: "Rufus"
+    slug: rufus
+    categories: [Desktop Applications]
+    description: "A tool that creates bootable USB drives."
+    website: https://rufus.ie
+    identifiers:
+      - cpe: "cpe:2.3:a:akeo:rufus"
+      - github-repo: pbatard/rufus
+
+  - name: "Ventoy"
+    slug: ventoy
+    categories: [Desktop Applications]
+    description: "An open-source tool for making multi-boot USB drives."
+    website: https://www.ventoy.net
+    identifiers:
+      - github-repo: ventoy/Ventoy
+
+  - name: "Spotify Desktop"
+    slug: spotify-desktop
+    vendor: spotify
+    categories: [Desktop Applications]
+    description: "Spotify's music streaming app."
+    website: https://www.spotify.com
+    identifiers:
+      - cpe: "cpe:2.3:a:spotify:spotify"
+
+  - name: "Grammarly"
+    slug: grammarly
+    categories: [Desktop Applications]
+    description: "A writing assistant for browsers and desktops."
+    website: https://www.grammarly.com
+    identifiers:
+      - cpe: "cpe:2.3:a:grammarly:grammarly"
+
+  - name: "Zotero"
+    slug: zotero
+    categories: [Desktop Applications]
+    description: "A reference manager for researchers."
+    website: https://www.zotero.org
+    identifiers:
+      - github-repo: zotero/zotero
+
+  - name: "Okular"
+    slug: okular
+    vendor: kde
+    categories: [Desktop Applications]
+    description: "KDE's document viewer."
+    website: https://okular.kde.org
+    identifiers:
+      - cpe: "cpe:2.3:a:kde:okular"
+      - github-repo: KDE/okular
+
+  - name: "KDE Connect"
+    slug: kde-connect
+    vendor: kde
+    categories: [Desktop Applications]
+    description: "A tool that links phones and computers."
+    website: https://kdeconnect.kde.org
+    identifiers:
+      - cpe: "cpe:2.3:a:kde:kdeconnect"
+      - github-repo: KDE/kdeconnect-kde
+
+  - name: "Calligra Suite"
+    slug: calligra
+    vendor: kde
+    categories: [Desktop Applications]
+    description: "KDE's office suite, formerly KOffice."
+    website: https://calligra.org
+    identifiers:
+      - cpe: "cpe:2.3:a:kde:koffice"
+      - github-repo: KDE/calligra

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
-import type { Catalog } from "@sti/core";
+import { type Catalog, categoryHasContent } from "@sti/core";
 import {
   aCatalog,
   aCategory,
@@ -69,43 +69,32 @@ describe("loading the taxonomy over the starter catalog", () => {
       .filter((c) => c.active)
       .map((c) => c.slug)
       .sort();
-    const filtered = taxonomy.categories.filter((c) => c.filter !== null).map((c) => c.slug);
-    expect(filtered).toHaveLength(20);
-    expect(active).toEqual(
-      [
-        ...filtered,
-        // The groups and sections above them.
-        "vulnerabilities",
-        "vulnerabilities-cves",
-        "exploits-research",
-        "ransomware-data-breaches",
-        "ransomware-intelligence",
-        "data-breaches-leaks",
-        "supply-chain-third-party-security",
-        "supply-chain-security",
-        "cms",
-        "languages-runtimes",
-        "php-frameworks",
-        "software-applications",
-        "software-intelligence-applications",
-        "wordpress-plugins",
-        // Category feeds and the sections above them.
-        "cybersecurity-news",
-        "cyber-threat-intelligence",
-        "threat-intelligence",
-        "malware-malicious-software",
-        "malware-intelligence",
-        "critical-infrastructure-national-security",
-        "critical-infrastructure",
-      ].sort(),
+    // Shown: a Category with content or a starter Product, and every Category above one.
+    const bySlug = new Map(taxonomy.categories.map((c) => [c.slug, c]));
+    const expected = new Set<string>();
+    const show = (slug: string) => {
+      if (expected.has(slug)) return;
+      expected.add(slug);
+      for (const parent of bySlug.get(slug)?.parents ?? []) show(parent.slug);
+    };
+    for (const c of taxonomy.categories) if (categoryHasContent(c, 0)) show(c.slug);
+    for (const slug of ["cms", "languages-runtimes", "php-frameworks", "wordpress-plugins"]) {
+      show(slug);
+    }
+    expect(active).toEqual([...expected].sort());
+    expect(active.length).toBeLessThan(taxonomy.categories.length);
+    expect((await snapshot()).categoryFeeds).toHaveLength(
+      taxonomy.categories.reduce((sum, c) => sum + c.feeds.length, 0),
     );
-    expect((await snapshot()).categoryFeeds).toHaveLength(7);
     const before = await snapshot();
     const summary = await loadCatalog(db, taxonomy);
     expect(await snapshot()).toEqual(before);
     expect(summary.categories.unchanged).toBe(taxonomy.categories.length);
     // The starter file leaves `parents` out, so loading it again keeps them.
+    // It leaves `related` out too, which clears it until the taxonomy is loaded again.
     await loadCatalog(db, await readCatalogFile(STARTER));
+    expect((await snapshot()).parents).toEqual(before.parents);
+    await loadCatalog(db, taxonomy);
     expect(await snapshot()).toEqual(before);
   });
 });
@@ -123,7 +112,7 @@ describe("loading the starter catalog", () => {
       "Laravel",
       "Drupal",
     ]);
-    expect(rows.identifiers).toHaveLength(16);
+    expect(rows.identifiers).toHaveLength(18);
     expect(rows.feeds).toHaveLength(4);
     expect(rows.links).toHaveLength(5);
   });

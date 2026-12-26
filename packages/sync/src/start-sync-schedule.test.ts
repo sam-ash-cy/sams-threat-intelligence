@@ -34,7 +34,7 @@ const source = (id: string, syncIntervalMinutes?: number): Source => ({
   ...(syncIntervalMinutes === undefined ? {} : { syncIntervalMinutes }),
 });
 
-test("runs each Source on its own timer, timed from the end of its last run", async () => {
+test("runs each Source on its own timer, first runs spaced out, timed from the end of its last run", async () => {
   const { timers, pending, fireAll } = manualTimers();
   const ran: string[] = [];
   const schedule = startSyncSchedule({
@@ -47,7 +47,7 @@ test("runs each Source on its own timer, timed from the end of its last run", as
     firstRunDelayMs: 1_000,
     timers,
   });
-  expect([...pending.values()].map((t) => t.ms)).toEqual([1_000, 1_000]);
+  expect([...pending.values()].map((t) => t.ms)).toEqual([1_000, 1_250]);
   fireAll();
   await settle();
   expect(ran).toEqual(["a", "b"]);

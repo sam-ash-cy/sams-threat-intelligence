@@ -1,10 +1,4 @@
 # Web servers, proxies and application servers. Load after taxonomy.yaml and vendors.yaml.
-categories:
-  - name: Web Servers
-    parents: [{ name: Software Intelligence & Applications, position: 8 }]
-  - name: Application Servers
-    parents: [{ name: Software Intelligence & Applications, position: 9 }]
-
 products:
   - name: "Apache HTTP Server"
     slug: apache-http-server
@@ -17,6 +11,7 @@ products:
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache HTTP Server" }
       - github-repo: apache/httpd
       - cve-name: { vendor: "apache", product: "http_server" }
+      - endoflife-date: apache-http-server
 
   - name: "nginx"
     slug: nginx
@@ -32,6 +27,9 @@ products:
       - cve-name: { vendor: "F5", product: "NGINX Plus" }
       - github-repo: nginx/nginx
       - cve-name: { vendor: "f5", product: "nginx" }
+      - endoflife-date: nginx
+    feeds:
+      - https://blog.nginx.org/feed
 
   - name: "Microsoft IIS"
     slug: microsoft-iis
@@ -56,6 +54,15 @@ products:
       - package: { ecosystem: Maven, name: "org.apache.tomcat.embed:tomcat-embed-core" }
       - github-repo: apache/tomcat
       - cve-name: { vendor: "apache", product: "tomcat" }
+      - cpe: "cpe:2.3:a:apache:tomcat_native"
+      - cpe: "cpe:2.3:a:apache:tomcat_jk_connector"
+      - cpe: "cpe:2.3:a:apache:tomcat_jk_web_server_connector"
+      - cpe: "cpe:2.3:a:apache:tomcat_connectors"
+      - endoflife-date: tomcat
+      - package: { ecosystem: Maven, name: "org.apache.tomcat:tomcat" }
+      - package: { ecosystem: Maven, name: "org.apache.tomcat:tomcat-coyote" }
+      - package: { ecosystem: Maven, name: "org.apache.tomcat:tomcat-util" }
+      - package: { ecosystem: Maven, name: "org.apache.tomcat:tomcat-tribes" }
 
   - name: "Eclipse Jetty"
     slug: eclipse-jetty
@@ -71,6 +78,13 @@ products:
       - package: { ecosystem: Maven, name: "org.eclipse.jetty:jetty-server" }
       - github-repo: jetty/jetty.project
       - cve-name: { vendor: "Eclipse Foundation", product: "Eclipse Jetty" }
+      - cpe: "cpe:2.3:a:mortbay:jetty"
+      - cpe: "cpe:2.3:a:mortbay_jetty:jetty"
+      - cpe: "cpe:2.3:a:jetty:jetty_http_server"
+      - cpe: "cpe:2.3:a:jetty:jetty"
+      - endoflife-date: eclipse-jetty
+      - package: { ecosystem: Maven, name: "org.eclipse.jetty.http2:jetty-http2-common" }
+      - package: { ecosystem: Maven, name: "org.eclipse.jetty:jetty-servlets" }
 
   - name: "WildFly"
     slug: wildfly
@@ -81,6 +95,11 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:redhat:wildfly"
       - github-repo: wildfly/wildfly
+      - cpe: "cpe:2.3:a:redhat:wildfly_core"
+      - cpe: "cpe:2.3:a:redhat:wildfly_elytron"
+      - cpe: "cpe:2.3:a:redhat:wildfly_openssl"
+      - cpe: "cpe:2.3:a:wildfly:wildfly"
+      - package: { ecosystem: Maven, name: "org.wildfly:wildfly-parent" }
 
   - name: "Undertow"
     slug: undertow
@@ -104,6 +123,7 @@ products:
       - cve-name: { vendor: "Adobe", product: "ColdFusion" }
       - cve-name: { vendor: "Adobe", product: "ColdFusion 2023" }
       - cve-name: { vendor: "Adobe", product: "ColdFusion 2025" }
+      - endoflife-date: coldfusion
 
   - name: "Oracle WebLogic Server"
     slug: oracle-weblogic
@@ -116,6 +136,10 @@ products:
       - cve-name: { vendor: "Oracle Corporation", product: "WebLogic Server" }
       - cve-name: { vendor: "Oracle Corporation", product: "Oracle WebLogic Server" }
       - cve-name: { vendor: "oracle", product: "weblogic_server" }
+      - cpe: "cpe:2.3:a:bea:weblogic_server"
+      - cpe: "cpe:2.3:a:bea_systems:weblogic_server"
+      - cpe: "cpe:2.3:a:oracle:weblogic_server_proxy_plug-in"
+      - cpe: "cpe:2.3:a:oracle:weblogic_server_component"
 
   - name: "IBM WebSphere Application Server"
     slug: ibm-websphere
@@ -150,17 +174,25 @@ products:
       - cpe: "cpe:2.3:a:haproxy:haproxy"
       - github-repo: haproxy/haproxy
       - cve-name: { vendor: "HAProxy", product: "HAProxy" }
+      - cpe: "cpe:2.3:a:haproxy:haproxy_enterprise"
+      - cpe: "cpe:2.3:a:haproxy:aloha"
+      - cpe: "cpe:2.3:a:haproxy:aloha_appliance"
+      - cpe: "cpe:2.3:a:haproxy:kubernetes_ingress_controller"
+      - cpe: "cpe:2.3:a:haproxy:proxyprotocol"
+      - endoflife-date: haproxy
 
   - name: "Envoy"
     slug: envoy
     vendor: envoy-proxy
-    categories: [Web Servers]
+    categories: [Web Servers, "Routing & Software-Defined Networking"]
     description: "A proxy for service meshes and edges."
     website: https://www.envoyproxy.io
     identifiers:
       - cpe: "cpe:2.3:a:envoyproxy:envoy"
       - cve-name: { vendor: "envoyproxy", product: "envoy" }
       - github-repo: envoyproxy/envoy
+      - endoflife-date: envoy
+      - package: { ecosystem: Go, name: "github.com/envoyproxy/envoy" }
 
   - name: "Traefik"
     slug: traefik
@@ -175,6 +207,9 @@ products:
       - package: { ecosystem: Go, name: "github.com/traefik/traefik/v2" }
       - package: { ecosystem: Go, name: "github.com/traefik/traefik/v3" }
       - github-repo: traefik/traefik
+      - cpe: "cpe:2.3:a:containous:traefik"
+      - cpe: "cpe:2.3:a:traefik:traefik_enterprise"
+      - endoflife-date: traefik
 
   - name: "Caddy"
     slug: caddy
@@ -187,6 +222,8 @@ products:
       - cve-name: { vendor: "caddyserver", product: "caddy" }
       - package: { ecosystem: Go, name: "github.com/caddyserver/caddy/v2" }
       - github-repo: caddyserver/caddy
+      - endoflife-date: caddy
+      - package: { ecosystem: Go, name: "github.com/caddyserver/caddy" }
 
   - name: "lighttpd"
     slug: lighttpd
@@ -240,17 +277,32 @@ products:
       - github-repo: varnishcache/varnish-cache
       - cve-name: { vendor: "varnish-software", product: "Varnish Cache" }
       - cpe: "cpe:2.3:a:varnish-software:varnish_cache"
+      - cpe: "cpe:2.3:a:varnish-cache:varnish"
+      - cpe: "cpe:2.3:a:varnish-cache:varnish_cache"
+      - cpe: "cpe:2.3:a:varnish-cache:varnish-modules"
+      - cpe: "cpe:2.3:a:varnish-cache:varnish-modules_klarlack"
+      - cpe: "cpe:2.3:a:varnish-software:vmod_digest"
+      - cpe: "cpe:2.3:a:varnish-software:varnish_cache_plus"
+      - cpe: "cpe:2.3:a:varnish-software:varnich_cache"
+      - cpe: "cpe:2.3:a:varnish.projects.linpro:varnish"
+      - endoflife-date: varnish
 
   - name: "Squid"
     slug: squid
     vendor: squid-cache
-    categories: [Web Servers]
+    categories: [Web Servers, Email & Web Security Gateways]
     description: "A caching and forwarding web proxy."
     website: https://www.squid-cache.org
     identifiers:
       - cpe: "cpe:2.3:a:squid-cache:squid"
       - cve-name: { vendor: "squid-cache", product: "squid" }
       - github-repo: squid-cache/squid
+      - cpe: "cpe:2.3:a:squid:squid"
+      - cpe: "cpe:2.3:a:squid:squid_web_proxy"
+      - cpe: "cpe:2.3:a:squid:squid_web_proxy_cache"
+      - cpe: "cpe:2.3:a:national_science_foundation:squid_web_proxy"
+      - cpe: "cpe:2.3:a:national_science_foundation:squid_web_proxy_cache"
+      - endoflife-date: squid
 
   - name: "Gunicorn"
     slug: gunicorn
@@ -273,6 +325,7 @@ products:
       - cpe: "cpe:2.3:a:phusion:passenger"
       - package: { ecosystem: RubyGems, name: "passenger" }
       - github-repo: phusion/passenger
+      - cpe: "cpe:2.3:a:phusionpassenger:phusion_passenger"
 
   - name: "Puma"
     slug: puma
@@ -284,3 +337,765 @@ products:
       - cve-name: { vendor: "puma", product: "puma" }
       - package: { ecosystem: RubyGems, name: "puma" }
       - github-repo: puma/puma
+
+  - name: "H2O web server"
+    slug: h2o-http-server
+    categories: [Web Servers]
+    description: "A fast web server with support for HTTP/2 and HTTP/3."
+    website: https://h2o.examp1e.net
+    identifiers:
+      - cpe: "cpe:2.3:a:h2o:h2o"
+      - cpe: "cpe:2.3:a:dena:h2o"
+      - cpe: "cpe:2.3:a:h2o_project:h2o"
+      - cpe: "cpe:2.3:a:h2o:quicly"
+      - github-repo: h2o/h2o
+
+  - name: "Cherokee"
+    slug: cherokee-web-server
+    categories: [Web Servers]
+    description: "An open source web server with a web settings page."
+    website: https://cherokee-project.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cherokee-project:cherokee"
+      - cpe: "cpe:2.3:a:cherokee-project:cherokee_web_server"
+      - cpe: "cpe:2.3:a:cherokee:cherokee_httpd"
+      - cpe: "cpe:2.3:a:cherokee:cherokee"
+      - github-repo: cherokee/webserver
+
+  - name: "Monkey HTTP Server"
+    slug: monkey-http-server
+    categories: [Web Servers]
+    description: "A small web server for Linux and embedded devices."
+    website: https://monkeywebserver.com
+    identifiers:
+      - cpe: "cpe:2.3:a:monkey-project:monkey"
+      - github-repo: monkey/monkey
+
+  - name: "Hiawatha"
+    slug: hiawatha-web-server
+    categories: [Web Servers]
+    description: "A web server from the Netherlands that focuses on security."
+    website: https://hiawatha.leisink.net
+    identifiers:
+      - cpe: "cpe:2.3:a:hiawatha-webserver:hiawatha"
+      - cpe: "cpe:2.3:a:hiawatha.leisink:hiawatha_webserver"
+
+  - name: "thttpd and mini_httpd"
+    slug: thttpd
+    categories: [Web Servers]
+    description: "Very small web servers made by ACME Laboratories."
+    website: https://acme.com/software/thttpd/
+    identifiers:
+      - cpe: "cpe:2.3:a:acme_labs:thttpd"
+      - cpe: "cpe:2.3:a:acme_labs:perlcal"
+      - cpe: "cpe:2.3:a:acme_labs:acme_server"
+      - cpe: "cpe:2.3:a:acme:thttpd"
+      - cpe: "cpe:2.3:a:acme:mini_httpd"
+      - cpe: "cpe:2.3:a:acme:micro_httpd"
+      - cpe: "cpe:2.3:a:acme:ultra_mini_httpd"
+      - cpe: "cpe:2.3:a:thttpd:thttpd_http_server"
+      - cpe: "cpe:2.3:a:sthttpd_project:sthttpd"
+
+  - name: "GoAhead"
+    slug: goahead
+    vendor: embedthis
+    categories: [Web Servers]
+    description: "A small web server used in many routers and cameras."
+    website: https://www.embedthis.com/goahead/
+    identifiers:
+      - cpe: "cpe:2.3:a:embedthis:goahead"
+      - cpe: "cpe:2.3:a:goahead:goahead_webserver"
+      - cpe: "cpe:2.3:a:goahead_software:goahead_webserver"
+      - cpe: "cpe:2.3:a:goahead_software:fs4104-aw_device"
+
+  - name: "Appweb"
+    slug: appweb
+    vendor: embedthis
+    categories: [Web Servers]
+    description: "An embedded web server for devices and applications."
+    website: https://www.embedthis.com/appweb/
+    identifiers:
+      - cpe: "cpe:2.3:a:embedthis:appweb"
+      - cpe: "cpe:2.3:a:mbedthis_software:mbedthis_appweb_http_server"
+      - cpe: "cpe:2.3:a:mbedthis:appweb_http_server"
+
+  - name: "Abyss Web Server"
+    slug: abyss-web-server
+    categories: [Web Servers]
+    description: "A small web server for Windows, macOS and Linux made by Aprelium."
+    website: https://aprelium.com/abyssws/
+    identifiers:
+      - cpe: "cpe:2.3:a:aprelium_technologies:abyss_web_server"
+      - cpe: "cpe:2.3:a:aprelium:abyss_web_server_x1"
+
+  - name: "Sambar Server"
+    slug: sambar-server
+    categories: [Web Servers]
+    description: "A discontinued web server for Windows."
+    website: https://www.sambarserver.info
+    identifiers:
+      - cpe: "cpe:2.3:a:sambar:sambar_server"
+
+  - name: "Xitami"
+    slug: xitami
+    categories: [Web Servers]
+    description: "A discontinued small web server made by iMatix."
+    website: https://imatix-legacy.github.io/xitami.com/
+    identifiers:
+      - cpe: "cpe:2.3:a:imatix:xitami"
+      - cpe: "cpe:2.3:a:xitami:xitami"
+
+  - name: "Roxen WebServer"
+    slug: roxen-webserver
+    categories: [Web Servers]
+    description: "A web server written in the Pike language."
+    website: https://roxen.com
+    identifiers:
+      - cpe: "cpe:2.3:a:roxen:roxen_web_server"
+      - cpe: "cpe:2.3:a:roxen:roxen_webserver"
+      - cpe: "cpe:2.3:a:roxen:webserver"
+
+  - name: "Zeus Web Server"
+    slug: zeus-web-server
+    categories: [Web Servers]
+    description: "A discontinued commercial web server for Unix."
+    website: https://www.riverbed.com
+    identifiers:
+      - cpe: "cpe:2.3:a:zeus_technologies:zeus_web_server"
+      - cpe: "cpe:2.3:a:zeus:zeus_web_server"
+
+  - name: "darkhttpd"
+    slug: darkhttpd
+    categories: [Web Servers]
+    description: "A tiny web server for static files."
+    website: https://unix4lyfe.org/darkhttpd/
+    identifiers:
+      - github-repo: emikulic/darkhttpd
+      - cpe: "cpe:2.3:a:unix4lyfe:darkhttpd"
+
+  - name: "Yaws"
+    slug: yaws
+    categories: [Web Servers]
+    description: "A web server written in Erlang."
+    website: https://github.com/erlyaws/yaws
+    identifiers:
+      - cpe: "cpe:2.3:a:yaws:yaws"
+      - cpe: "cpe:2.3:a:yaws:webserver"
+      - github-repo: erlyaws/yaws
+
+  - name: "Nostromo nhttpd"
+    slug: nostromo-nhttpd
+    categories: [Web Servers]
+    description: "A small open source web server for Unix."
+    website: https://www.nazgul.ch/dev_nostromo.html
+    identifiers:
+      - cpe: "cpe:2.3:a:nazgul:nostromo"
+      - cpe: "cpe:2.3:a:nazgul:nostromo_nhttpd"
+
+  - name: "Rejetto HTTP File Server"
+    slug: rejetto-hfs
+    categories: [Web Servers, File Sharing & Collaboration]
+    description: "A program that shares files over the web from a Windows computer."
+    website: https://www.rejetto.com/hfs/
+    identifiers:
+      - cpe: "cpe:2.3:a:rejetto:http_file_server"
+      - github-repo: rejetto/hfs
+      - package: { ecosystem: npm, name: "hfs" }
+
+  - name: "Static Web Server"
+    slug: static-web-server
+    categories: [Web Servers]
+    description: "A small web server for static files written in Rust."
+    website: https://static-web-server.net
+    identifiers:
+      - cpe: "cpe:2.3:a:static-web-server:static_web_server"
+      - github-repo: static-web-server/static-web-server
+
+  - name: "Apache mod_wsgi"
+    slug: mod-wsgi
+    categories: [Web Servers]
+    description: "An Apache module that runs Python web applications."
+    website: https://modwsgi.readthedocs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:modwsgi:mod_wsgi"
+      - github-repo: GrahamDumpleton/mod_wsgi
+      - package: { ecosystem: PyPI, name: "mod-wsgi" }
+
+  - name: "Apache HTTP Server modules"
+    slug: apache-http-server-modules
+    vendor: apache
+    categories: [Web Servers]
+    description: "Extra modules for the Apache HTTP Server, such as mod_python, mod_perl and mod_fcgid."
+    website: https://httpd.apache.org/modules/
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:mod_python"
+      - cpe: "cpe:2.3:a:apache:mod_perl"
+      - cpe: "cpe:2.3:a:apache:mod_fcgid"
+      - cpe: "cpe:2.3:a:apache:mod_jk"
+      - cpe: "cpe:2.3:a:apache:mod_auth_radius"
+      - cpe: "cpe:2.3:a:apache:mod_dav_svn"
+      - cpe: "cpe:2.3:a:apache:mod_dontdothat"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a1"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a2"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a3"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a4"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a5"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a6"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a7"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a8"
+      - cpe: "cpe:2.3:a:apache:http_server2.0a9"
+
+  - name: "Nginx UI"
+    slug: nginx-ui
+    categories: [Web Servers]
+    description: "A web interface for managing NGINX."
+    website: https://nginxui.com
+    identifiers:
+      - cpe: "cpe:2.3:a:nginxui:nginx_ui"
+      - github-repo: 0xJacky/nginx-ui
+      - package: { ecosystem: Go, name: "github.com/0xJacky/Nginx-UI" }
+
+  - name: "Nginx Proxy Manager"
+    slug: nginx-proxy-manager
+    categories: [Web Servers, "Home Automation & Self-Hosted Apps"]
+    description: "A web interface for setting up NGINX as a reverse proxy."
+    website: https://nginxproxymanager.com
+    identifiers:
+      - cpe: "cpe:2.3:a:jc21:nginx_proxy_manager"
+      - cpe: "cpe:2.3:a:nginxproxymanager:nginx_proxy_manager"
+      - github-repo: NginxProxyManager/nginx-proxy-manager
+
+  - name: "nginxWebUI"
+    slug: nginxwebui
+    categories: [Web Servers]
+    description: "A web interface for managing NGINX made by cym1102."
+    website: https://github.com/cym1102/nginxWebUI
+    identifiers:
+      - cpe: "cpe:2.3:a:cym1102:nginxwebui"
+      - github-repo: cym1102/nginxWebUI
+
+  - name: "NGINX management products"
+    slug: nginx-management
+    vendor: f5
+    categories: [Web Servers]
+    description: "F5 products that manage groups of NGINX servers."
+    website: https://www.f5.com/products/nginx
+    identifiers:
+      - cpe: "cpe:2.3:a:f5:nginx_instance_manager"
+      - cpe: "cpe:2.3:a:f5:nginx_controller"
+      - cpe: "cpe:2.3:a:f5:nginx_agent"
+      - cpe: "cpe:2.3:a:f5:nginx_api_connectivity_manager"
+      - cpe: "cpe:2.3:a:f5:nginx_security_monitoring"
+      - github-repo: nginx/agent
+
+  - name: "NGINX Unit"
+    slug: nginx-unit
+    vendor: f5
+    categories: [Web Servers, Application Servers]
+    description: "An archived application server that ran code in many languages."
+    website: https://unit.nginx.org
+    identifiers:
+      - cpe: "cpe:2.3:a:f5:nginx_unit"
+      - github-repo: nginx/unit
+
+  - name: "njs"
+    slug: nginx-njs
+    vendor: f5
+    categories: [Web Servers]
+    description: "A module that runs JavaScript inside NGINX."
+    website: https://nginx.org/en/docs/njs/
+    identifiers:
+      - cpe: "cpe:2.3:a:f5:njs"
+      - cpe: "cpe:2.3:a:nginx:njs"
+      - github-repo: nginx/njs
+
+  - name: "Tengine"
+    slug: tengine
+    vendor: alibaba
+    categories: [Web Servers]
+    description: "A version of NGINX made by Taobao."
+    website: https://tengine.taobao.org
+    identifiers:
+      - cpe: "cpe:2.3:a:alibaba:tengine"
+      - github-repo: alibaba/tengine
+
+  - name: "Angie"
+    slug: angie-web-server
+    categories: [Web Servers]
+    description: "A web server made by former NGINX developers."
+    website: https://angie.software
+    identifiers:
+      - github-repo: webserver-llc/angie
+
+  - name: "Pound"
+    slug: pound-proxy
+    categories: [Web Servers, Network Services & Management]
+    description: "A reverse proxy and load balancer."
+    website: https://github.com/graygnuorg/pound
+    identifiers:
+      - cpe: "cpe:2.3:a:apsis:pound"
+      - github-repo: graygnuorg/pound
+
+  - name: "Tinyproxy"
+    slug: tinyproxy
+    categories: [Web Servers, Network Services & Management]
+    description: "A small HTTP proxy for Unix systems."
+    website: https://tinyproxy.github.io
+    identifiers:
+      - cpe: "cpe:2.3:a:tinyproxy_project:tinyproxy"
+      - cpe: "cpe:2.3:a:banu:tinyproxy"
+      - cpe: "cpe:2.3:a:tinyproxy:tinyproxy"
+      - github-repo: tinyproxy/tinyproxy
+
+  - name: "Privoxy"
+    slug: privoxy
+    categories: [Web Servers, Network Services & Management]
+    description: "A web proxy that filters pages to protect privacy."
+    website: https://www.privoxy.org
+    identifiers:
+      - cpe: "cpe:2.3:a:privoxy:privoxy"
+
+  - name: "Polipo"
+    slug: polipo
+    categories: [Web Servers, Network Services & Management]
+    description: "An abandoned small caching web proxy."
+    website: https://www.irif.fr/~jch/software/polipo/
+    identifiers:
+      - cpe: "cpe:2.3:a:polipo_project:polipo"
+      - cpe: "cpe:2.3:a:pps.jussieu:polipo"
+      - cpe: "cpe:2.3:a:polipo:polipo"
+
+  - name: "3proxy"
+    slug: 3proxy
+    categories: [Web Servers, Network Services & Management]
+    description: "A small proxy server for many protocols."
+    website: https://3proxy.org
+    identifiers:
+      - cpe: "cpe:2.3:a:3proxy:3proxy"
+      - github-repo: 3proxy/3proxy
+
+  - name: "mitmproxy"
+    slug: mitmproxy
+    categories: [Web Servers, Network Services & Management, Security Monitoring & Testing]
+    description: "A tool for reading and changing web traffic."
+    website: https://mitmproxy.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mitmproxy:mitmproxy"
+      - github-repo: mitmproxy/mitmproxy
+      - package: { ecosystem: PyPI, name: "mitmproxy" }
+
+  - name: "CCProxy"
+    slug: ccproxy
+    categories: [Web Servers, Network Services & Management]
+    description: "A proxy server for Windows made by Youngzsoft."
+    website: https://www.youngzsoft.net/ccproxy/
+    identifiers:
+      - cpe: "cpe:2.3:a:youngzsoft:cmailserver"
+      - cpe: "cpe:2.3:a:youngzsoft:ccproxy"
+
+  - name: "WinGate"
+    slug: wingate
+    categories: [Web Servers, Network Services & Management]
+    description: "A proxy and gateway server for Windows made by Qbik."
+    website: https://www.wingate.com
+    identifiers:
+      - cpe: "cpe:2.3:a:qbik:wingate"
+      - cpe: "cpe:2.3:a:wingate:wingate"
+
+  - name: "Apache Traffic Control"
+    slug: apache-traffic-control
+    vendor: apache
+    categories: [Web Servers, Network Services & Management]
+    description: "Software for building a content delivery network."
+    website: https://trafficcontrol.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:traffic_control"
+      - github-repo: apache/trafficcontrol
+
+  - name: "Pingora"
+    slug: cloudflare-pingora
+    vendor: cloudflare
+    categories: [Web Servers, Network Services & Management]
+    description: "A Rust framework for building network proxies."
+    website: https://github.com/cloudflare/pingora
+    identifiers:
+      - cpe: "cpe:2.3:a:cloudflare:pingora"
+      - github-repo: cloudflare/pingora
+      - package: { ecosystem: "crates.io", name: "pingora-core" }
+
+  - name: "cloudflared"
+    slug: cloudflared
+    vendor: cloudflare
+    categories: [Web Servers, Network Services & Management]
+    description: "The program that links private servers to Cloudflare Tunnel."
+    website: https://github.com/cloudflare/cloudflared
+    identifiers:
+      - cpe: "cpe:2.3:a:cloudflare:cloudflared"
+      - github-repo: cloudflare/cloudflared
+
+  - name: "quiche"
+    slug: cloudflare-quiche
+    vendor: cloudflare
+    categories: [Web Servers, Network Services & Management, Widely used libraries]
+    description: "Cloudflare's library for the QUIC and HTTP/3 protocols."
+    website: https://github.com/cloudflare/quiche
+    identifiers:
+      - cpe: "cpe:2.3:a:cloudflare:quiche"
+      - github-repo: cloudflare/quiche
+      - package: { ecosystem: "crates.io", name: "quiche" }
+
+  - name: "Cloudflare Workers tools"
+    slug: cloudflare-workers
+    vendor: cloudflare
+    categories: [Web Servers, Network Services & Management, Cloud Infrastructure & DevOps]
+    description: "Tools for building and running code on Cloudflare Workers."
+    website: https://workers.cloudflare.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cloudflare:wrangler"
+      - cpe: "cpe:2.3:a:cloudflare:workerd"
+      - cpe: "cpe:2.3:a:cloudflare:workers-oauth-provider"
+      - github-repo: cloudflare/workers-sdk
+      - github-repo: cloudflare/workerd
+      - package: { ecosystem: npm, name: "wrangler" }
+
+  - name: "frp"
+    slug: frp-proxy
+    categories: [Web Servers, Network Services & Management]
+    description: "A tool that makes local servers reachable from the internet."
+    website: https://github.com/fatedier/frp
+    identifiers:
+      - github-repo: fatedier/frp
+      - cpe: "cpe:2.3:a:fatedier:frp"
+      - package: { ecosystem: Go, name: "github.com/fatedier/frp" }
+
+  - name: "ngrok"
+    slug: ngrok
+    categories: [Web Servers, Network Services & Management]
+    description: "A service and program that makes local servers reachable from the internet."
+    website: https://ngrok.com
+    identifiers:
+      - package: { ecosystem: npm, name: "ngrok" }
+
+  - name: "Zoraxy"
+    slug: zoraxy
+    categories: [Web Servers, Network Services & Management, "Home Automation & Self-Hosted Apps"]
+    description: "A reverse proxy with a web interface for home servers."
+    website: https://zoraxy.aroz.org
+    identifiers:
+      - cpe: "cpe:2.3:a:zoraxy:zoraxy"
+      - github-repo: tobychui/zoraxy
+
+  - name: "Pangolin"
+    slug: pangolin-proxy
+    categories: [Web Servers, Network Services & Management, "Home Automation & Self-Hosted Apps"]
+    description: "A self-hosted reverse proxy with sign-in and tunnels."
+    website: https://pangolin.net
+    identifiers:
+      - github-repo: fosrl/pangolin
+
+  - name: "Varnish Enterprise and Hitch"
+    slug: varnish-hitch
+    vendor: varnish
+    categories: [Web Servers, Network Services & Management]
+    description: "Varnish Software's TLS proxy and paid products."
+    website: https://www.varnish-software.com
+    identifiers:
+      - cpe: "cpe:2.3:a:varnish-software:varnish_enterprise"
+      - github-repo: varnish/hitch
+
+  - name: "uWSGI"
+    slug: uwsgi
+    categories: [Application Servers]
+    description: "An application server for Python and other languages."
+    website: https://uwsgi-docs.readthedocs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:unbit:uwsgi"
+      - github-repo: unbit/uwsgi
+      - package: { ecosystem: PyPI, name: "uwsgi" }
+
+  - name: "Eclipse GlassFish"
+    slug: glassfish
+    vendor: eclipse-foundation
+    categories: [Application Servers]
+    description: "A Java application server first made by Sun and Oracle."
+    website: https://glassfish.org
+    identifiers:
+      - cpe: "cpe:2.3:a:eclipse:glassfish"
+      - cpe: "cpe:2.3:a:oracle:glassfish_server"
+      - cpe: "cpe:2.3:a:oracle:glassfish_communications_server"
+      - cpe: "cpe:2.3:a:oracle:glassfish_web_space_server10.0"
+      - cpe: "cpe:2.3:a:oracle:sun_glassfish_enterprise_server"
+      - cpe: "cpe:2.3:a:sun:java_system_application_server"
+      - github-repo: eclipse-ee4j/glassfish
+
+  - name: "Payara Server"
+    slug: payara-server
+    vendor: payara-services
+    categories: [Application Servers]
+    description: "A Java application server based on GlassFish."
+    website: https://www.payara.fish
+    identifiers:
+      - cpe: "cpe:2.3:a:payara:payara"
+      - cpe: "cpe:2.3:a:payara:payara_server"
+      - cpe: "cpe:2.3:a:payara:micro_community"
+      - github-repo: payara/Payara
+
+  - name: "Resin"
+    slug: resin-server
+    vendor: caucho
+    categories: [Application Servers]
+    description: "A Java application server made by Caucho."
+    website: https://caucho.com
+    identifiers:
+      - cpe: "cpe:2.3:a:caucho_technology:resin"
+      - cpe: "cpe:2.3:a:caucho:resin"
+
+  - name: "Apache TomEE"
+    slug: apache-tomee
+    vendor: apache
+    categories: [Application Servers]
+    description: "A version of Apache Tomcat with extra Java enterprise features."
+    website: https://tomee.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:tomee"
+      - github-repo: apache/tomee
+
+  - name: "Apache Karaf"
+    slug: apache-karaf
+    vendor: apache
+    categories: [Application Servers]
+    description: "A runtime for modular Java applications."
+    website: https://karaf.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:karaf"
+      - cpe: "cpe:2.3:a:apache:karaf_cave"
+      - cpe: "cpe:2.3:a:apache:karaf_decanter"
+      - github-repo: apache/karaf
+
+  - name: "Apache Geronimo"
+    slug: apache-geronimo
+    vendor: apache
+    categories: [Application Servers]
+    description: "A retired Java application server."
+    website: https://geronimo.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:geronimo"
+      - github-repo: apache/geronimo
+
+  - name: "Red Hat JBoss EAP"
+    slug: jboss-eap
+    vendor: red-hat
+    categories: [Application Servers]
+    description: "Red Hat's supported Java application server based on WildFly."
+    website: https://www.redhat.com/en/technologies/jboss-middleware/application-platform
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_application_platform"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_application_platform_expansion_pack"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_application_platform_text-only_advisories"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_application_platform_continuous_delivery"
+      - cpe: "cpe:2.3:a:redhat:jboss_application_server"
+      - cpe: "cpe:2.3:a:jboss:jboss"
+      - cpe: "cpe:2.3:a:jboss:jboss_application_server"
+      - cpe: "cpe:2.3:a:jboss:enterprise_application_platform"
+      - cpe: "cpe:2.3:a:jboss:ironjacamar"
+      - cpe: "cpe:2.3:a:jboss:jboss-remoting"
+      - cpe: "cpe:2.3:a:jboss:jbpm"
+      - cpe: "cpe:2.3:a:jboss:seam"
+      - cpe: "cpe:2.3:a:jboss:teiid"
+      - endoflife-date: redhat-jboss-eap
+
+  - name: "Red Hat JBoss middleware"
+    slug: jboss-middleware
+    vendor: red-hat
+    categories: [Application Servers]
+    description: "Red Hat's older Java products for web hosting, integration, rules and portals."
+    website: https://www.redhat.com/en/technologies/jboss-middleware
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_web_server"
+      - cpe: "cpe:2.3:a:redhat:jboss_core_services"
+      - cpe: "cpe:2.3:a:redhat:jboss_fuse"
+      - cpe: "cpe:2.3:a:redhat:fuse"
+      - cpe: "cpe:2.3:a:redhat:jboss_a-mq"
+      - cpe: "cpe:2.3:a:redhat:jboss_a-mq_streams"
+      - cpe: "cpe:2.3:a:redhat:jboss_a-mq_streaming"
+      - cpe: "cpe:2.3:a:redhat:jboss_bpm_suite"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_brms_platform"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_portal_platform"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_web_platform"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_soa_platform"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_web_server_text-only_advisories"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_data_services_platform"
+      - cpe: "cpe:2.3:a:redhat:jboss_enterprise_service_bus"
+      - cpe: "cpe:2.3:a:redhat:jboss_web_server"
+      - cpe: "cpe:2.3:a:redhat:jboss_middleware_text-only_advisories"
+      - cpe: "cpe:2.3:a:redhat:jboss_middleware"
+      - cpe: "cpe:2.3:a:redhat:jboss_operations_network"
+      - cpe: "cpe:2.3:a:redhat:jboss_wildfly_application_server"
+      - cpe: "cpe:2.3:a:redhat:jboss_brms"
+      - cpe: "cpe:2.3:a:redhat:jboss_portal"
+      - cpe: "cpe:2.3:a:redhat:jboss_data_virtualization"
+      - cpe: "cpe:2.3:a:redhat:jboss_seam_2_framework"
+      - cpe: "cpe:2.3:a:redhat:jboss_web_framework_kit"
+      - cpe: "cpe:2.3:a:redhat:jboss_aerogear"
+      - cpe: "cpe:2.3:a:redhat:jboss_business_rules_management_system"
+      - cpe: "cpe:2.3:a:redhat:jboss_community_application_server"
+      - cpe: "cpe:2.3:a:redhat:jboss_fuse_service_works"
+      - cpe: "cpe:2.3:a:redhat:jboss_amq_clients"
+      - cpe: "cpe:2.3:a:redhat:jboss_communications_platform"
+      - cpe: "cpe:2.3:a:redhat:jboss_core_services_httpd"
+      - cpe: "cpe:2.3:a:redhat:jboss_drools"
+      - cpe: "cpe:2.3:a:redhat:jboss_remoting"
+      - cpe: "cpe:2.3:a:redhat:jboss_soa_platform"
+      - cpe: "cpe:2.3:a:redhat:jboss_amq_clients_2"
+      - cpe: "cpe:2.3:a:redhat:jboss_data_virtualization_\\&_services"
+      - cpe: "cpe:2.3:a:redhat:jboss_fuse_esb_enterprise"
+      - cpe: "cpe:2.3:a:redhat:jboss_keycloak"
+      - cpe: "cpe:2.3:a:redhat:jboss_overlord_run_time_governance"
+      - cpe: "cpe:2.3:a:redhat:jboss_web_services"
+      - cpe: "cpe:2.3:a:redhat:jboss_weld"
+      - cpe: "cpe:2.3:a:redhat:decision_manager"
+      - cpe: "cpe:2.3:a:redhat:process_automation"
+      - cpe: "cpe:2.3:a:redhat:process_automation_manager"
+      - cpe: "cpe:2.3:a:redhat:amq_broker"
+      - cpe: "cpe:2.3:a:redhat:amq"
+      - cpe: "cpe:2.3:a:redhat:amq_online"
+      - cpe: "cpe:2.3:a:redhat:integration_camel_k"
+      - cpe: "cpe:2.3:a:redhat:integration_service_registry"
+      - cpe: "cpe:2.3:a:redhat:integration_camel_for_spring_boot"
+      - cpe: "cpe:2.3:a:redhat:integration_camel_quarkus"
+
+  - name: "WebSphere Liberty and Open Liberty"
+    slug: websphere-liberty
+    vendor: ibm
+    categories: [Application Servers]
+    description: "IBM's light Java application server."
+    website: https://openliberty.io
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:websphere_application_server_liberty"
+      - cpe: "cpe:2.3:a:ibm:liberty"
+      - cpe: "cpe:2.3:a:ibm:open_liberty"
+      - cpe: "cpe:2.3:a:ibm:websphere_liberty_"
+      - github-repo: OpenLiberty/open-liberty
+
+  - name: "IBM HTTP Server"
+    slug: ibm-http-server
+    vendor: ibm
+    categories: [Application Servers, Web Servers]
+    description: "IBM's web server based on the Apache HTTP Server."
+    website: https://www.ibm.com/docs/en/ibm-http-server
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:http_server"
+
+  - name: "IBM WebSphere eXtreme Scale"
+    slug: websphere-extreme-scale
+    vendor: ibm
+    categories: [Application Servers]
+    description: "An in-memory data grid for Java applications."
+    website: https://www.ibm.com/docs/en/wxs
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:websphere_extreme_scale"
+      - cpe: "cpe:2.3:a:ibm:websphere_extreme_scale_client"
+
+  - name: "IBM CICS and TXSeries"
+    slug: ibm-cics
+    vendor: ibm
+    categories: [Application Servers]
+    description: "Transaction servers for mainframes and other systems."
+    website: https://www.ibm.com/products/cics-transaction-server
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:cics_tx"
+      - cpe: "cpe:2.3:a:ibm:cics_transaction_gateway"
+      - cpe: "cpe:2.3:a:ibm:cics_transaction_server"
+      - cpe: "cpe:2.3:a:ibm:txseries_for_multiplatforms"
+      - cpe: "cpe:2.3:a:ibm:txseries_for_multiplatform"
+      - cpe: "cpe:2.3:a:ibm:txseries"
+
+  - name: "Oracle HTTP Server"
+    slug: oracle-http-server
+    vendor: oracle
+    categories: [Application Servers, Web Servers]
+    description: "Oracle's web server based on the Apache HTTP Server."
+    website: https://docs.oracle.com/en/middleware/fusion-middleware/web-tier/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:http_server"
+
+  - name: "Oracle Fusion Middleware"
+    slug: oracle-fusion-middleware
+    vendor: oracle
+    categories: [Application Servers]
+    description: "Oracle's family of integration, portal and application server products."
+    website: https://www.oracle.com/middleware/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:fusion_middleware"
+      - cpe: "cpe:2.3:a:oracle:fusion_middleware_mapviewer"
+      - cpe: "cpe:2.3:a:oracle:fusion_middleware_common_libraries_and_tools"
+      - cpe: "cpe:2.3:a:oracle:application_server"
+      - cpe: "cpe:2.3:a:oracle:application_server_web_cache"
+      - cpe: "cpe:2.3:a:oracle:application_server_portal"
+      - cpe: "cpe:2.3:a:oracle:application_server_9i"
+      - cpe: "cpe:2.3:a:oracle:application_server_discussion_forum_portlet"
+      - cpe: "cpe:2.3:a:oracle:soa_suite"
+      - cpe: "cpe:2.3:a:oracle:service_bus"
+      - cpe: "cpe:2.3:a:oracle:jdeveloper"
+      - cpe: "cpe:2.3:a:oracle:jdeveloper_and_adf"
+      - cpe: "cpe:2.3:a:oracle:managed_file_transfer"
+      - cpe: "cpe:2.3:a:oracle:enterprise_data_quality"
+      - cpe: "cpe:2.3:a:oracle:business_process_management_suite"
+      - cpe: "cpe:2.3:a:oracle:data_integrator"
+      - cpe: "cpe:2.3:a:oracle:middleware_common_libraries_and_tools"
+
+  - name: "Oracle Tuxedo"
+    slug: oracle-tuxedo
+    vendor: oracle
+    categories: [Application Servers]
+    description: "A transaction server first made by BEA."
+    website: https://www.oracle.com/middleware/technologies/tuxedo.html
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:tuxedo"
+      - cpe: "cpe:2.3:a:oracle:tuxedo_system_and_applications_monitor"
+      - cpe: "cpe:2.3:a:bea:tuxedo"
+
+  - name: "Oracle iPlanet and Sun web servers"
+    slug: oracle-iplanet-web-server
+    vendor: oracle
+    categories: [Application Servers, Web Servers]
+    description: "Discontinued web and proxy servers first made by Netscape and Sun."
+    website: https://www.oracle.com/middleware/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:iplanet_web_server"
+      - cpe: "cpe:2.3:a:oracle:iplanet_web_proxy_server"
+      - cpe: "cpe:2.3:a:sun:java_system_web_server"
+      - cpe: "cpe:2.3:a:sun:java_system_web_proxy_server"
+      - cpe: "cpe:2.3:a:sun:one_web_server"
+      - cpe: "cpe:2.3:a:sun:iplanet_web_server"
+      - cpe: "cpe:2.3:a:iplanet:iplanet_web_server"
+      - cpe: "cpe:2.3:a:iplanet:calendar_server"
+      - cpe: "cpe:2.3:a:iplanet:iplanet_enterprise_server"
+      - cpe: "cpe:2.3:a:iplanet:loganpro"
+      - cpe: "cpe:2.3:a:iplanet:webexpert"
+      - cpe: "cpe:2.3:a:netscape:enterprise_server"
+
+  - name: "BEA WebLogic Portal and Integration"
+    slug: bea-weblogic-portal
+    vendor: oracle
+    categories: [Application Servers]
+    description: "Discontinued portal and integration products first made by BEA."
+    website: https://www.oracle.com/middleware/
+    identifiers:
+      - cpe: "cpe:2.3:a:bea:weblogic_integration"
+      - cpe: "cpe:2.3:a:bea:aqualogic_interaction"
+      - cpe: "cpe:2.3:a:bea:aqualogic_service_bus"
+      - cpe: "cpe:2.3:a:bea:aqualogic_enterprise_security"
+      - cpe: "cpe:2.3:a:bea_systems:weblogic_portal"
+      - cpe: "cpe:2.3:a:oracle:weblogic_portal"
+      - cpe: "cpe:2.3:a:bea:weblogic_workshop"
+
+  - name: "Helidon"
+    slug: helidon
+    vendor: oracle
+    categories: [Application Servers, Web & application frameworks]
+    description: "A set of Java libraries for writing microservices."
+    website: https://helidon.io
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:helidon"
+      - github-repo: helidon-io/helidon

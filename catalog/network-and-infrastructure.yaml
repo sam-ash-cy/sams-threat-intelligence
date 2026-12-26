@@ -1,16 +1,4 @@
 # Network devices, firewalls, VPNs, network services and backup. Load after taxonomy.yaml and vendors.yaml.
-categories:
-  - name: "Network Operating Systems"
-    parents: [{ name: "Network Security & Infrastructure", position: 1 }]
-  - name: "Firewalls & VPN Gateways"
-    parents: [{ name: "Network Security & Infrastructure", position: 2 }]
-  - name: "Network Services & Management"
-    parents: [{ name: "Network Security & Infrastructure", position: 3 }]
-  - name: "Managed File Transfer & Remote Access"
-    parents: [{ name: "Network Security & Infrastructure", position: 4 }]
-  - name: "Backup & Recovery"
-    parents: [{ name: "Network Security & Infrastructure", position: 5 }]
-
 products:
   - name: "Cisco IOS"
     slug: cisco-ios
@@ -32,6 +20,87 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:cisco:ios_xe"
       - cve-name: { vendor: "Cisco", product: "Cisco IOS XE Software" }
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_rom_monitor"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_16.1"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_3.3sg"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_3.3xo"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_3.4sg"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_3.2ja"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.1_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.1_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.1_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.1_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.2_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.2_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.2_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.2_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3a_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3a_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3a_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3a_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3a_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3b_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3b_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3b_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3b_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.3b_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.4_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.4_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.4_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.4_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.4_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.5_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.5_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.5_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.5_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.5_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.6_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.6_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.6_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.6_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.10.6_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1a_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1a_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1a_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1a_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1a_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1b_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1b_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1b_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1b_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1b_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1d_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1d_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1f_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1s_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1s_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1s_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1s_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.11.1s_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1_when_installed_on_1100_series_industrial_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1a_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1a_when_installed_on_1100_series_industrial_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1a_when_installed_on_4000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1a_when_installed_on_asr_1000_series_aggregation_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1a_when_installed_on_cloud_services_router_1000v"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1a_when_installed_on_integrated_services_virtual"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1b1_when_installed_on_1000_series_integrated_services"
+      - cpe: "cpe:2.3:o:cisco:ios_xe_sd-wan_16.12.1b1_when_installed_on_1100_series_industrial_integrated_services"
+      - endoflife-date: cisco-ios-xe
     feeds:
       - https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml
 
@@ -73,6 +142,18 @@ products:
             vendor: "Cisco",
             product: "Cisco Secure Firewall Adaptive Security Appliance (ASA) Software",
           }
+      - cpe: "cpe:2.3:a:cisco:adaptive_security_appliance"
+      - cpe: "cpe:2.3:a:cisco:adaptive_security_appliance_device_manager"
+      - cpe: "cpe:2.3:a:cisco:adaptive_security_device_manager"
+      - cpe: "cpe:2.3:a:cisco:adaptive_security_appliance_clientless_ssl_vpn"
+      - cpe: "cpe:2.3:a:cisco:adaptive_security_appliance_cx_context-aware_security_software"
+      - cpe: "cpe:2.3:a:cisco:adaptive_security_virtual_appliance"
+      - cpe: "cpe:2.3:o:cisco:adaptive_security_appliance"
+      - cpe: "cpe:2.3:o:cisco:adaptive_security_appliance_5505_firmware"
+      - cpe: "cpe:2.3:o:cisco:adaptive_security_appliance_5510_firmware"
+      - cpe: "cpe:2.3:o:cisco:adaptive_security_appliance_5520_firmware"
+      - cpe: "cpe:2.3:o:cisco:adaptive_security_appliance_5540_firmware"
+      - cpe: "cpe:2.3:o:cisco:adaptive_security_appliance_5550_firmware"
 
   - name: "Cisco Secure Firewall Threat Defense"
     slug: cisco-ftd
@@ -87,6 +168,7 @@ products:
       - cve-name: { vendor: "Cisco", product: "Cisco Firepower Threat Defense Software" }
       - cve-name:
           { vendor: "Cisco", product: "Cisco Secure Firewall Threat Defense (FTD) Software" }
+      - cpe: "cpe:2.3:a:cisco:secure_firewall_threat_defense"
 
   - name: "Cisco Secure Firewall Management Center"
     slug: cisco-fmc
@@ -99,11 +181,23 @@ products:
       - cpe: "cpe:2.3:a:cisco:secure_firewall_management_center"
       - cve-name: { vendor: "Cisco", product: "Cisco Firepower Management Center" }
       - cve-name: { vendor: "Cisco", product: "Cisco Secure Firewall Management Center (FMC)" }
+      - cpe: "cpe:2.3:a:cisco:firepower_management_center_virtual_appliance"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_1000_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_2000_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_4000_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_4500_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_virtual_appliance_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_1600_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_2500_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_2600_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_4600_firmware"
+      - cpe: "cpe:2.3:o:cisco:firepower_management_center_firmware"
+      - cpe: "cpe:2.3:a:cisco:firesight_system_software"
 
   - name: "Cisco Identity Services Engine"
     slug: cisco-ise
     vendor: cisco
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Identity & Access Management]
     description: "Network access control and policy."
     website: https://www.cisco.com/site/us/en/products/security/index.html
     identifiers:
@@ -111,11 +205,14 @@ products:
       - cpe: "cpe:2.3:a:cisco:identity_services_engine_software"
       - cve-name: { vendor: "Cisco", product: "Cisco ISE Passive Identity Connector" }
       - cve-name: { vendor: "Cisco", product: "Cisco Identity Services Engine Software" }
+      - cpe: "cpe:2.3:a:cisco:identity_services_engine_passive_identity_connector"
+      - cpe: "cpe:2.3:a:cisco:identity_services_engine_express"
+      - cpe: "cpe:2.3:a:cisco:identity_services_engine_virtual_appliance"
 
   - name: "Cisco Catalyst SD-WAN"
     slug: cisco-catalyst-sd-wan
     vendor: cisco
-    categories: ["Network Operating Systems"]
+    categories: ["Network Operating Systems", "Routing & Software-Defined Networking"]
     description: "Cisco's software-defined WAN, formerly Viptela."
     website: https://www.cisco.com/site/us/en/products/networking/index.html
     identifiers:
@@ -125,16 +222,28 @@ products:
       - cve-name: { vendor: "Cisco", product: "Cisco Catalyst SD-WAN Manager" }
       - cve-name: { vendor: "Cisco", product: "Cisco SD-WAN Solution" }
       - cve-name: { vendor: "Cisco", product: "Cisco SD-WAN vManage" }
+      - cpe: "cpe:2.3:a:cisco:sd-wan_vmanage"
+      - cpe: "cpe:2.3:a:cisco:sd-wan_vbond_orchestrator"
+      - cpe: "cpe:2.3:a:cisco:sd-wan_vsmart_controller"
+      - cpe: "cpe:2.3:o:cisco:sd-wan_firmware"
+      - cpe: "cpe:2.3:a:cisco:sd-wan_manager"
+      - cpe: "cpe:2.3:a:cisco:sd-wan_vedge_cloud"
+      - cpe: "cpe:2.3:a:cisco:sd-wan_vedge_router"
+      - cpe: "cpe:2.3:a:cisco:sd-wan_solution"
+      - cpe: "cpe:2.3:a:cisco:sd-wan_vsmart_controller_software"
 
   - name: "Cisco Unified Communications Manager"
     slug: cisco-unified-cm
     vendor: cisco
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", VoIP & Telephony]
     description: "Cisco's call control system."
     website: https://www.cisco.com/site/us/en/products/collaboration/index.html
     identifiers:
       - cpe: "cpe:2.3:a:cisco:unified_communications_manager"
       - cve-name: { vendor: "Cisco", product: "Cisco Unified Communications Manager" }
+      - cpe: "cpe:2.3:a:cisco:unified_communications_manager_im_and_presence_service"
+      - cpe: "cpe:2.3:a:cisco:unified_communications_manager_im_\\&_presence_service"
+      - cpe: "cpe:2.3:a:cisco:unified_communications_manager_express"
 
   - name: "Cisco Unity Connection"
     slug: cisco-unity-connection
@@ -149,7 +258,7 @@ products:
   - name: "Cisco Secure Email Gateway"
     slug: cisco-secure-email
     vendor: cisco
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Email & Web Security Gateways]
     description: "Cisco's email security appliance."
     website: https://www.cisco.com/site/us/en/products/security/index.html
     identifiers:
@@ -158,11 +267,16 @@ products:
       - cpe: "cpe:2.3:a:cisco:secure_email_gateway"
       - cve-name: { vendor: "Cisco", product: "Cisco Email Security Appliance (ESA)" }
       - cve-name: { vendor: "Cisco", product: "Cisco Secure Email" }
+      - cpe: "cpe:2.3:o:cisco:email_security_appliance_firmware"
+      - cpe: "cpe:2.3:o:cisco:email_security_appliance_firmeware"
+      - cpe: "cpe:2.3:a:cisco:email_security_virtual_appliance"
+      - cpe: "cpe:2.3:a:cisco:email_security_appliance_firmware"
+      - cpe: "cpe:2.3:o:cisco:asyncos"
 
   - name: "Cisco Secure Web Appliance"
     slug: cisco-secure-web
     vendor: cisco
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Email & Web Security Gateways]
     description: "Cisco's web security proxy."
     website: https://www.cisco.com/site/us/en/products/security/index.html
     identifiers:
@@ -184,6 +298,11 @@ products:
             vendor: "Cisco",
             product: "Cisco TelePresence Video Communication Server (VCS) Expressway",
           }
+      - cpe: "cpe:2.3:a:cisco:expressway-e"
+      - cpe: "cpe:2.3:a:cisco:expressway_software"
+      - cpe: "cpe:2.3:a:cisco:expressway_series"
+      - cpe: "cpe:2.3:a:cisco:telepresence_video_communication_server_software"
+      - cpe: "cpe:2.3:a:cisco:telepresence_video_communication_servers_software"
 
   - name: "Cisco Prime Infrastructure"
     slug: cisco-prime-infrastructure
@@ -272,11 +391,35 @@ products:
       - cpe: "cpe:2.3:o:cisco:rv345p_firmware"
       - cpe: "cpe:2.3:o:cisco:small_business_rv_series_router_firmware"
       - cve-name: { vendor: "Cisco", product: "Cisco Small Business RV Series Router Firmware" }
+      - cpe: "cpe:2.3:o:cisco:rv340w_dual_wan_gigabit_wireless-ac_vpn_router_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv160w_wireless-ac_vpn_router_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv215w_wireless-n_vpn_router_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv016_multi-wan_vpn_router_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv110w_wireless-n_vpn_firewall_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv130w_wireless-n_multifunction_vpn_router_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv260w_wireless-ac_vpn_router_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv016_multi-wan_vpn_firmware"
+      - cpe: "cpe:2.3:o:cisco:rvs4000_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv042_dual_wan_vpn"
+      - cpe: "cpe:2.3:o:cisco:rv180w_wireless-n_multifunction_vpn_router_firmware"
+      - cpe: "cpe:2.3:o:cisco:rv320_dual_gigabit_wan_vpn_router_software"
+      - cpe: "cpe:2.3:o:cisco:rv_series_router_firmware"
+      - cpe: "cpe:2.3:h:cisco:rvs4000"
+      - cpe: "cpe:2.3:h:cisco:rv120w"
+      - cpe: "cpe:2.3:h:cisco:rv180"
+      - cpe: "cpe:2.3:h:cisco:rv180w"
+      - cpe: "cpe:2.3:h:cisco:rv220w"
+      - cpe: "cpe:2.3:h:cisco:rv110w"
+      - cpe: "cpe:2.3:h:cisco:rv180w_wireless-n_multifunction_vpn_router"
+      - cpe: "cpe:2.3:h:cisco:rv215w"
+      - cpe: "cpe:2.3:h:cisco:rv220w_wireless_network_security_firewall"
+      - cpe: "cpe:2.3:a:cisco:rvs4000_software"
+      - cpe: "cpe:2.3:a:cisco:rv016_multi-wan_vpn_firmware"
 
   - name: "Cisco Webex"
     slug: cisco-webex
     vendor: cisco
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Messaging & Conferencing]
     description: "Cisco's meeting and messaging software."
     website: https://www.webex.com
     identifiers:
@@ -286,6 +429,52 @@ products:
       - cve-name: { vendor: "Cisco", product: "Cisco Webex App" }
       - cve-name: { vendor: "Cisco", product: "Cisco Webex Meetings" }
       - cve-name: { vendor: "Cisco", product: "Cisco Webex Teams" }
+      - cpe: "cpe:2.3:a:cisco:webex_contact_center"
+      - cpe: "cpe:2.3:a:cisco:webex_web_app"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_online"
+      - cpe: "cpe:2.3:a:cisco:webex_meeting_center"
+      - cpe: "cpe:2.3:a:cisco:webex_recording_format_player"
+      - cpe: "cpe:2.3:a:cisco:webex_business_suite_32"
+      - cpe: "cpe:2.3:a:cisco:webex_business_suite"
+      - cpe: "cpe:2.3:a:cisco:webex_business_suite_33"
+      - cpe: "cpe:2.3:a:cisco:webex_training_center"
+      - cpe: "cpe:2.3:a:cisco:webex_advanced_recording_format_player"
+      - cpe: "cpe:2.3:a:cisco:webex_network_recording_player"
+      - cpe: "cpe:2.3:a:cisco:webex_business_suite_31"
+      - cpe: "cpe:2.3:a:cisco:webex_player"
+      - cpe: "cpe:2.3:a:cisco:webex_social"
+      - cpe: "cpe:2.3:a:cisco:webex_sales_center"
+      - cpe: "cpe:2.3:a:cisco:webex_video_mesh"
+      - cpe: "cpe:2.3:a:cisco:webex_business_suite_lockdown"
+      - cpe: "cpe:2.3:a:cisco:webex_event_center"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_desktop"
+      - cpe: "cpe:2.3:a:cisco:webex_node_for_mcs"
+      - cpe: "cpe:2.3:a:cisco:webex_productivity_tools"
+      - cpe: "cpe:2.3:a:cisco:webex_meeting_server"
+      - cpe: "cpe:2.3:a:cisco:webex_support_center"
+      - cpe: "cpe:2.3:a:cisco:webex_wrf_player_t29"
+      - cpe: "cpe:2.3:a:cisco:webex_business_suite_39"
+      - cpe: "cpe:2.3:a:cisco:webex_conect_im"
+      - cpe: "cpe:2.3:a:cisco:webex_connect_im"
+      - cpe: "cpe:2.3:a:cisco:webex_hybrid_data_security"
+      - cpe: "cpe:2.3:a:cisco:webex_meeting_manager"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.0"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.0_mr8_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.0_mr9_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.5"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.5_mr2_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.5_mr5_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.5_mr6_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.6"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.6_mr1_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.6_mr2_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.6_mr3_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.7"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.7_mr1_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetings_server_2.7_mr2_patch"
+      - cpe: "cpe:2.3:a:cisco:webex_meetmenow"
+      - cpe: "cpe:2.3:a:cisco:webex_node_for_asr_1000_series"
+      - cpe: "cpe:2.3:a:cisco:webex_training"
 
   - name: "Cisco Secure Client"
     slug: cisco-secure-client
@@ -309,13 +498,45 @@ products:
       - cpe: "cpe:2.3:o:fortinet:fortios"
       - cve-name: { vendor: "Fortinet", product: "FortiOS" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiOS" }
+      - cpe: "cpe:2.3:h:fortinet:fortigate"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-1000c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-100d"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-110c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-1240b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-200b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-20c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-300c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-3040b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-310b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-311b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-3140b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-3240c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-3810a"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-3950b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-40c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-5001a-sw"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-5001b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-5020"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-5060"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-50b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-5101c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-5140b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-600c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-60c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-620b"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-800c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-80c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-voice-80c"
+      - cpe: "cpe:2.3:h:fortinet:fortigaterugged-100c"
+      - cpe: "cpe:2.3:h:fortinet:fortigate-1000"
+      - endoflife-date: fortios
     feeds:
       - https://filestore.fortinet.com/fortiguard/rss/ir.xml
 
   - name: "FortiProxy"
     slug: fortiproxy
     vendor: fortinet
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Email & Web Security Gateways]
     description: "Fortinet's secure web proxy."
     website: https://www.fortinet.com/products/secure-web-gateway/fortiproxy
     identifiers:
@@ -337,11 +558,12 @@ products:
       - cve-name: { vendor: "Fortinet", product: "FortiManager" }
       - cve-name: { vendor: "Fortinet", product: "FortiManager Cloud" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiManager" }
+      - cpe: "cpe:2.3:o:fortinet:fortimanager_firmware"
 
   - name: "FortiAnalyzer"
     slug: fortianalyzer
     vendor: fortinet
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Security Monitoring & Testing]
     description: "Log management and analysis for Fortinet devices."
     website: https://www.fortinet.com
     identifiers:
@@ -353,22 +575,31 @@ products:
       - cve-name: { vendor: "Fortinet", product: "FortiAnalyzer" }
       - cve-name: { vendor: "Fortinet", product: "FortiAnalyzer Cloud" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiAnalyzer" }
+      - cpe: "cpe:2.3:o:fortinet:fortianalyzer_firmware"
+      - cpe: "cpe:2.3:a:fortinet:fortianalyzer_big_data"
+      - cpe: "cpe:2.3:h:fortinet:fortianalyzer-1000d"
+      - cpe: "cpe:2.3:h:fortinet:fortianalyzer-2000b"
+      - cpe: "cpe:2.3:h:fortinet:fortianalyzer-200d"
+      - cpe: "cpe:2.3:h:fortinet:fortianalyzer-3000d"
+      - cpe: "cpe:2.3:h:fortinet:fortianalyzer-300d"
+      - cpe: "cpe:2.3:h:fortinet:fortianalyzer-4000b"
 
   - name: "FortiWeb"
     slug: fortiweb
     vendor: fortinet
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Email & Web Security Gateways]
     description: "Fortinet's web application firewall."
     website: https://www.fortinet.com
     identifiers:
       - cpe: "cpe:2.3:a:fortinet:fortiweb"
       - cve-name: { vendor: "Fortinet", product: "FortiWeb" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiWeb" }
+      - cpe: "cpe:2.3:a:fortinet:fortiweb_manager"
 
   - name: "FortiMail"
     slug: fortimail
     vendor: fortinet
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Email & Web Security Gateways]
     description: "Fortinet's email security gateway."
     website: https://www.fortinet.com
     identifiers:
@@ -379,7 +610,7 @@ products:
   - name: "FortiSandbox"
     slug: fortisandbox
     vendor: fortinet
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Security Monitoring & Testing]
     description: "Fortinet's malware sandbox."
     website: https://www.fortinet.com
     identifiers:
@@ -389,11 +620,14 @@ products:
       - cve-name: { vendor: "Fortinet", product: "FortiSandbox" }
       - cve-name: { vendor: "Fortinet", product: "FortiSandbox Cloud" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiSandbox" }
+      - cpe: "cpe:2.3:a:fortinet:fortisandbox_cloud"
+      - cpe: "cpe:2.3:a:fortinet:fortisandbox_paas"
+      - cpe: "cpe:2.3:o:fortinet:fortisandbox_firmware"
 
   - name: "FortiSIEM"
     slug: fortisiem
     vendor: fortinet
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Security Monitoring & Testing]
     description: "Fortinet's event monitoring platform."
     website: https://www.fortinet.com
     identifiers:
@@ -404,7 +638,7 @@ products:
   - name: "FortiClient EMS"
     slug: forticlient-ems
     vendor: fortinet
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Server Management]
     description: "Management server for FortiClient."
     website: https://www.fortinet.com
     identifiers:
@@ -412,6 +646,7 @@ products:
       - cpe: "cpe:2.3:a:fortinet:forticlientems"
       - cve-name: { vendor: "Fortinet", product: "FortiClientEMS" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiClientEMS" }
+      - cpe: "cpe:2.3:a:fortinet:forticlient_endpoint_management_server"
 
   - name: "FortiClient"
     slug: forticlient
@@ -453,22 +688,33 @@ products:
       - cpe: "cpe:2.3:a:fortinet:fortiadc"
       - cve-name: { vendor: "Fortinet", product: "FortiADC" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiADC" }
+      - cpe: "cpe:2.3:o:fortinet:fortiadc_firmware"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-1000e"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-1500d"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-2000d"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-200d"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-300e"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-4000d"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-400e"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-600e"
+      - cpe: "cpe:2.3:h:fortinet:fortiadc-700d"
 
   - name: "FortiAuthenticator"
     slug: fortiauthenticator
     vendor: fortinet
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Identity & Access Management]
     description: "Fortinet's authentication server."
     website: https://www.fortinet.com
     identifiers:
       - cpe: "cpe:2.3:a:fortinet:fortiauthenticator"
       - cve-name: { vendor: "Fortinet", product: "FortiAuthenticator" }
       - cve-name: { vendor: "Fortinet", product: "Fortinet FortiAuthenticator" }
+      - cpe: "cpe:2.3:a:fortinet:fortiauthenticator_agent_for_microsoft_outlook_web_access"
 
   - name: "FortiVoice"
     slug: fortivoice
     vendor: fortinet
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", VoIP & Telephony]
     description: "Fortinet's phone system."
     website: https://www.fortinet.com
     identifiers:
@@ -522,6 +768,8 @@ products:
       - cve-name: { vendor: "Palo Alto Networks", product: "PAN-OS" }
       - cve-name: { vendor: "Palo Alto Networks", product: "Palo Alto Networks PAN-OS" }
       - cve-name: { vendor: "paloaltonetworks", product: "pan-os" }
+      - cpe: "cpe:2.3:a:paloaltonetworks:panorama_virtual_appliance"
+      - endoflife-date: panos
     feeds:
       - https://security.paloaltonetworks.com/rss.xml
 
@@ -536,6 +784,7 @@ products:
       - cpe: "cpe:2.3:a:paloaltonetworks:prisma_access"
       - cpe: "cpe:2.3:o:palo_alto_networks:prisma_access"
       - cve-name: { vendor: "Palo Alto Networks", product: "Prisma Access" }
+      - cpe: "cpe:2.3:a:paloaltonetworks:prisma_access_agent"
 
   - name: "GlobalProtect"
     slug: globalprotect
@@ -552,6 +801,7 @@ products:
       - cve-name: { vendor: "Palo Alto Networks", product: "GlobalProtect App" }
       - cve-name: { vendor: "Palo Alto Networks", product: "GlobalProtect UWP App" }
       - cve-name: { vendor: "paloaltonetworks", product: "globalprotect" }
+      - endoflife-date: pangp
 
   - name: "Palo Alto Networks Expedition"
     slug: expedition
@@ -566,6 +816,7 @@ products:
       - cve-name: { vendor: "Palo Alto Networks", product: "Expedition Migration Tool" }
       - cve-name: { vendor: "Palo Alto Networks", product: "Palo Alto Networks Expedition" }
       - cve-name: { vendor: "paloaltonetworks", product: "expedition" }
+      - cpe: "cpe:2.3:a:paloaltonetworks:expedition_migration_tool"
 
   - name: "Junos OS"
     slug: junos-os
@@ -585,6 +836,18 @@ products:
       - cve-name: { vendor: "Juniper Networks, Inc.", product: "Junos OS" }
       - cve-name: { vendor: "juniper", product: "junos" }
       - cve-name: { vendor: "juniper", product: "junos_os" }
+      - cpe: "cpe:2.3:h:juniper:srx100"
+      - cpe: "cpe:2.3:h:juniper:srx110"
+      - cpe: "cpe:2.3:h:juniper:srx1400"
+      - cpe: "cpe:2.3:h:juniper:srx210"
+      - cpe: "cpe:2.3:h:juniper:srx220"
+      - cpe: "cpe:2.3:h:juniper:srx240"
+      - cpe: "cpe:2.3:h:juniper:srx3400"
+      - cpe: "cpe:2.3:h:juniper:srx3600"
+      - cpe: "cpe:2.3:h:juniper:srx550"
+      - cpe: "cpe:2.3:h:juniper:srx650"
+      - cpe: "cpe:2.3:h:juniper:srx5600"
+      - cpe: "cpe:2.3:h:juniper:srx5800"
     feeds:
       - https://supportportal.juniper.net/knowledgerss?type=Security
 
@@ -652,6 +915,13 @@ products:
       - cpe: "cpe:2.3:a:ivanti:connect_secure"
       - cve-name: { vendor: "Ivanti", product: "Connect Secure" }
       - cve-name: { vendor: "Ivanti", product: "ICS" }
+      - cpe: "cpe:2.3:a:pulsesecure:pulse_connect_secure"
+      - cpe: "cpe:2.3:a:juniper:pulse_connect_secure"
+      - cpe: "cpe:2.3:o:juniper:ive_os"
+      - cpe: "cpe:2.3:a:ivanti:secure_access_client"
+      - cpe: "cpe:2.3:a:pulsesecure:pulse_secure_desktop_client"
+      - cpe: "cpe:2.3:a:pulsesecure:pulse_secure_desktop"
+      - cpe: "cpe:2.3:a:pulsesecure:pulse_secure_installer_service"
 
   - name: "Ivanti Policy Secure"
     slug: ivanti-policy-secure
@@ -668,7 +938,7 @@ products:
   - name: "Ivanti Endpoint Manager Mobile"
     slug: ivanti-epmm
     vendor: ivanti
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Server Management]
     description: "Mobile device management, formerly MobileIron Core."
     website: https://www.ivanti.com
     identifiers:
@@ -676,11 +946,19 @@ products:
       - cpe: "cpe:2.3:a:mobileiron:core"
       - cve-name: { vendor: "Ivanti", product: "EPMM" }
       - cve-name: { vendor: "Ivanti", product: "Endpoint Manager Mobile" }
+      - cpe: "cpe:2.3:a:ivanti:mobileiron"
+      - cpe: "cpe:2.3:a:mobileiron:mobile\\@work"
+      - cpe: "cpe:2.3:a:mobileiron:enterprise_connector"
+      - cpe: "cpe:2.3:a:mobileiron:cloud"
+      - cpe: "cpe:2.3:a:mobileiron:reporting_database"
+      - cpe: "cpe:2.3:a:mobileiron:virtual_smartphone_platform"
+      - cpe: "cpe:2.3:a:mobileiron:monitor_and_reporting_database"
 
   - name: "Ivanti Endpoint Manager"
     slug: ivanti-endpoint-manager
     vendor: ivanti
-    categories: ["Network Services & Management"]
+    categories:
+      ["Network Services & Management", Vulnerability & Patch Management, Server Management]
     description: "Endpoint management, formerly LANDesk."
     website: https://www.ivanti.com/products/endpoint-manager
     identifiers:
@@ -689,6 +967,10 @@ products:
       - cpe: "cpe:2.3:a:ivanti:landesk_management_suite"
       - cve-name: { vendor: "Ivanti", product: "EPM" }
       - cve-name: { vendor: "Ivanti", product: "Endpoint Manager" }
+      - cpe: "cpe:2.3:a:landesk:landesk_management_suite"
+      - cpe: "cpe:2.3:a:landesk:landesk_security_suite"
+      - cpe: "cpe:2.3:a:landesk:landesk_server_manager"
+      - cpe: "cpe:2.3:a:landesk_software:landesk_management_suite"
 
   - name: "Ivanti Cloud Services Appliance"
     slug: ivanti-csa
@@ -718,7 +1000,7 @@ products:
   - name: "Ivanti Avalanche"
     slug: ivanti-avalanche
     vendor: ivanti
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Server Management]
     description: "Mobile and rugged device management."
     website: https://www.ivanti.com
     identifiers:
@@ -744,6 +1026,11 @@ products:
       - cve-name: { vendor: "NetScaler", product: "ADC" }
       - cve-name: { vendor: "NetScaler", product: "NetScaler ADC" }
       - cve-name: { vendor: "citrix", product: "netscaler_application_delivery_controller" }
+      - cpe: "cpe:2.3:a:citrix:netscaler"
+      - cpe: "cpe:2.3:a:citrix:application_delivery_management"
+      - cpe: "cpe:2.3:a:citrix:netscaler_console"
+      - cpe: "cpe:2.3:o:citrix:netscaler_sdx_firmware"
+      - cpe: "cpe:2.3:o:citrix:netscaler_service_delivery_appliance_service_vm"
 
   - name: "NetScaler Gateway"
     slug: netscaler-gateway
@@ -761,21 +1048,37 @@ products:
       - cve-name: { vendor: "Cloud Software Group", product: "NetScaler Gateway" }
       - cve-name: { vendor: "NetScaler", product: "Gateway" }
       - cve-name: { vendor: "NetScaler", product: "NetScaler Gateway" }
+      - cpe: "cpe:2.3:a:citrix:access_gateway"
+      - cpe: "cpe:2.3:a:citrix:secure_access_client"
+      - cpe: "cpe:2.3:a:citrix:gateway_plug-in"
+      - cpe: "cpe:2.3:a:citrix:gateway_plug-in_for_linux"
+      - cpe: "cpe:2.3:o:citrix:netscaler_access_gateway_firmware"
+      - cpe: "cpe:2.3:h:citrix:netscaler_access_gateway"
+      - cpe: "cpe:2.3:a:citrix:access_gateway_plug-in"
 
   - name: "Citrix Virtual Apps and Desktops"
     slug: citrix-virtual-apps-and-desktops
     vendor: citrix
-    categories: ["Managed File Transfer & Remote Access"]
+    categories: ["Managed File Transfer & Remote Access", Virtualisation & Hypervisors]
     description: "Virtual application and desktop delivery."
     website: https://www.citrix.com/products/citrix-virtual-apps-and-desktops/
     identifiers:
       - cpe: "cpe:2.3:a:citrix:virtual_apps_and_desktops"
       - cve-name: { vendor: "Citrix", product: "Citrix Virtual Apps and Desktops" }
+      - cpe: "cpe:2.3:a:citrix:xenapp"
+      - cpe: "cpe:2.3:a:citrix:xendesktop"
+      - cpe: "cpe:2.3:a:citrix:storefront_server"
+      - cpe: "cpe:2.3:a:citrix:session_recording"
+      - cpe: "cpe:2.3:a:citrix:metaframe"
+      - cpe: "cpe:2.3:a:citrix:metaframe_presentation_server"
+      - cpe: "cpe:2.3:a:citrix:presentation_server"
+      - cpe: "cpe:2.3:a:citrix:provisioning_services"
+      - endoflife-date: citrix-vad
 
   - name: "Citrix Workspace app"
     slug: citrix-workspace-app
     vendor: citrix
-    categories: ["Managed File Transfer & Remote Access"]
+    categories: ["Managed File Transfer & Remote Access", Virtualisation & Hypervisors]
     description: "The client for Citrix apps and desktops."
     website: https://www.citrix.com/downloads/workspace-app/
     identifiers:
@@ -785,6 +1088,12 @@ products:
       - cve-name: { vendor: "Citrix", product: "Citrix Workspace app for Windows" }
       - cve-name: { vendor: "Citrix", product: "Workspace app for Windows" }
       - cve-name: { vendor: "citrix", product: "workspace_app" }
+      - cpe: "cpe:2.3:a:citrix:workspace"
+      - cpe: "cpe:2.3:a:citrix:receiver"
+      - cpe: "cpe:2.3:a:citrix:presentation_server_client"
+      - cpe: "cpe:2.3:a:citrix:receiver_desktop"
+      - cpe: "cpe:2.3:a:citrix:receiver_for_iphone"
+      - cpe: "cpe:2.3:a:citrix:receiver_for_windows_mobile"
 
   - name: "F5 BIG-IP"
     slug: big-ip
@@ -833,6 +1142,96 @@ products:
             product: "BIG-IP (LTM, AAM, AFM, Analytics, APM, ASM, DNS, Edge Gateway, GTM, Link Controller, PEM, WebAccelerator, WebSafe)",
           }
       - cve-name: { vendor: "F5", product: "BIG-IP APM" }
+      - cpe: "cpe:2.3:a:f5:big-ip_ssl_orchestrator"
+      - cpe: "cpe:2.3:a:f5:big-ip_websafe"
+      - cpe: "cpe:2.3:a:f5:big-ip_carrier-grade_nat"
+      - cpe: "cpe:2.3:a:f5:big-ip_application_visibility_and_reporting"
+      - cpe: "cpe:2.3:a:f5:big-ip_automation_toolchain"
+      - cpe: "cpe:2.3:a:f5:big-ip_access_policy_manager_client"
+      - cpe: "cpe:2.3:a:f5:big-ip_edge"
+      - cpe: "cpe:2.3:a:f5:big-ip_service_proxy"
+      - cpe: "cpe:2.3:a:f5:big-ip_fraud_protection_services"
+      - cpe: "cpe:2.3:a:f5:big-ip_guided_configuration"
+      - cpe: "cpe:2.3:a:f5:big-ip_protocol_security_module"
+      - cpe: "cpe:2.3:a:f5:big-ip_wan_optimization_manager"
+      - cpe: "cpe:2.3:a:f5:big-ip_dns"
+      - cpe: "cpe:2.3:a:f5:big-ip_enterprise_manager"
+      - cpe: "cpe:2.3:a:f5:big-ip_afm"
+      - cpe: "cpe:2.3:a:f5:big-ip_apm"
+      - cpe: "cpe:2.3:a:f5:big-ip_asm"
+      - cpe: "cpe:2.3:a:f5:big-ip_controller"
+      - cpe: "cpe:2.3:a:f5:big-ip_ltm"
+      - cpe: "cpe:2.3:a:f5:big-ip_configuration_utility"
+      - cpe: "cpe:2.3:a:f5:big-ip_datasafe"
+      - cpe: "cpe:2.3:a:f5:big-ip_edge_client"
+      - cpe: "cpe:2.3:a:f5:big-ip_global_traffic_manager11.2.0"
+      - cpe: "cpe:2.3:a:f5:big-ip_policy_enforcement_manager11.5.1"
+      - cpe: "cpe:2.3:a:f5:big-ip_policy_webaccelerator"
+      - cpe: "cpe:2.3:a:f5:big-ip_protocol_security_manager"
+      - cpe: "cpe:2.3:a:f5:big-ip_webaccelerator12.1.1"
+      - cpe: "cpe:2.3:o:f5:big-ip_10000s_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i10600_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i10800_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i11600_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i11800_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i15600_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i15800_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i5600_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i5800_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i7600_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i7800_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10200v-f_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10200v-ssl_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10200v_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10350v-f_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_11000-f_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_11050-f_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_12000_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_5000s_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_5200v-ssl_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_5200v_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_5250v-f_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_6900-f_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_7000s_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_7200v-f_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_7200v-ssl_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_7200v_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_8900-f_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i15820-df_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i5820-df_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_i7820-df_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10050s_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10150v-n_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10200v-s_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10250v_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_10350v-n_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_12250v_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_b2250_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_b4300_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_b4340n_firmware"
+      - cpe: "cpe:2.3:o:f5:big-ip_b4450n_firmware"
+      - cpe: "cpe:2.3:h:f5:big-ip_protocol_security_manager"
+      - cpe: "cpe:2.3:h:f5:big-ip_1000"
+      - cpe: "cpe:2.3:h:f5:big-ip_11000"
+      - cpe: "cpe:2.3:h:f5:big-ip_11050"
+      - cpe: "cpe:2.3:h:f5:big-ip_1500"
+      - cpe: "cpe:2.3:h:f5:big-ip_1600"
+      - cpe: "cpe:2.3:h:f5:big-ip_2400"
+      - cpe: "cpe:2.3:h:f5:big-ip_3400"
+      - cpe: "cpe:2.3:h:f5:big-ip_3410"
+      - cpe: "cpe:2.3:h:f5:big-ip_3600"
+      - cpe: "cpe:2.3:h:f5:big-ip_3900"
+      - cpe: "cpe:2.3:h:f5:big-ip_4100"
+      - cpe: "cpe:2.3:h:f5:big-ip_5100"
+      - cpe: "cpe:2.3:h:f5:big-ip_5110"
+      - cpe: "cpe:2.3:h:f5:big-ip_6400"
+      - cpe: "cpe:2.3:h:f5:big-ip_6800"
+      - cpe: "cpe:2.3:h:f5:big-ip_6900"
+      - cpe: "cpe:2.3:h:f5:big-ip_8400"
+      - cpe: "cpe:2.3:h:f5:big-ip_8800"
+      - cpe: "cpe:2.3:h:f5:big-ip_8900"
+      - cpe: "cpe:2.3:h:f5:big-ip_8950"
+      - endoflife-date: big-ip
 
   - name: "F5 BIG-IQ"
     slug: big-iq
@@ -844,6 +1243,13 @@ products:
       - cpe: "cpe:2.3:a:f5:big-iq_centralized_management"
       - cve-name: { vendor: "F5", product: "BIG-IQ" }
       - cve-name: { vendor: "F5", product: "BIG-IQ Centralized Management" }
+      - cpe: "cpe:2.3:a:f5:big-iq_cloud"
+      - cpe: "cpe:2.3:a:f5:big-iq_device"
+      - cpe: "cpe:2.3:a:f5:big-iq_security"
+      - cpe: "cpe:2.3:a:f5:big-iq_cloud_and_orchestration"
+      - cpe: "cpe:2.3:a:f5:big-iq_application_delivery_controller"
+      - cpe: "cpe:2.3:a:f5:big-iq_adc"
+      - cpe: "cpe:2.3:h:f5:big-iq"
 
   - name: "F5OS"
     slug: f5os
@@ -870,6 +1276,59 @@ products:
       - cpe: "cpe:2.3:o:sonicwall:sonicosv"
       - cve-name: { vendor: "SonicWall", product: "SonicOS" }
       - cve-name: { vendor: "SonicWall", product: "SonicOSv" }
+      - cpe: "cpe:2.3:o:sonicwall:tz300p_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz300w_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz350_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz350w_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz370_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz370w_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz400_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz400w_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz470_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz470w_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz500_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz500w_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz570_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz570p_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz570w_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz600_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz600p_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz670_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz270_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz270w_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:tz300_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_2650_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_2700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_3650_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_3700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_4650_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_4700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_5650_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_5700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_6650_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_6700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_9250_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_9450_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsa_9650_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nssp_10700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nssp_11700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nssp_12400_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nssp_12800_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nssp_13700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nssp_15700_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_100_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_10_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_1600_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_200_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_25_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_270_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_300_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_400_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_470_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_50_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_800_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:nsv_870_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:sonicos_enhanced"
 
   - name: "SonicWall SMA 100 series"
     slug: sonicwall-sma100
@@ -895,6 +1354,7 @@ products:
       - cve-name: { vendor: "SonicWall", product: "SonicWall SRA/SMA100" }
       - cve-name: { vendor: "sonicwall", product: "sma100_firmware" }
       - cve-name: { vendor: "sonicwall", product: "sma_100" }
+      - cpe: "cpe:2.3:a:sonicwall:sma_500v"
 
   - name: "SonicWall SMA 1000 series"
     slug: sonicwall-sma1000
@@ -911,11 +1371,16 @@ products:
       - cpe: "cpe:2.3:o:sonicwall:sma7210_firmware"
       - cve-name: { vendor: "SonicWall", product: "SMA1000" }
       - cve-name: { vendor: "SonicWall", product: "SonicWall SMA1000" }
+      - cpe: "cpe:2.3:o:sonicwall:sma_6200_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:sma_6210_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:sma_7200_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:sma_7210_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:sma_8200v_firmware"
 
   - name: "SonicWall Email Security"
     slug: sonicwall-email-security
     vendor: sonicwall
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Email & Web Security Gateways]
     description: "Email security gateway."
     website: https://www.sonicwall.com
     identifiers:
@@ -925,6 +1390,15 @@ products:
       - cve-name: { vendor: "SonicWall", product: "Email Security" }
       - cve-name: { vendor: "SonicWall", product: "Email Security Appliance" }
       - cve-name: { vendor: "SonicWall", product: "SonicWall Email Security" }
+      - cpe: "cpe:2.3:a:sonicwall:hosted_email_security"
+      - cpe: "cpe:2.3:o:sonicwall:email_security_appliance_5000_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:email_security_appliance_5050_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:email_security_appliance_7000_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:email_security_appliance_7050_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:email_security_appliance_9000_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:email_security_appliance_3300_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:email_security_appliance_4300_firmware"
+      - cpe: "cpe:2.3:o:sonicwall:email_security_appliance_8300_firmware"
 
   - name: "SonicWall Global Management System"
     slug: sonicwall-gms
@@ -938,6 +1412,8 @@ products:
       - cve-name: { vendor: "SonicWall", product: "Global Management System (GMS)" }
       - cve-name: { vendor: "SonicWall", product: "SonicWall GMS" }
       - cve-name: { vendor: "sonicwall", product: "global_management_system" }
+      - cpe: "cpe:2.3:a:sonicwall:analytics"
+      - cpe: "cpe:2.3:a:sonicwall:analyzer"
 
   - name: "SonicWall NetExtender"
     slug: sonicwall-netextender
@@ -973,6 +1449,9 @@ products:
       - cpe: "cpe:2.3:a:mikrotik:routeros"
       - cpe: "cpe:2.3:o:mikrotik:routeros"
       - cve-name: { vendor: "MikroTik", product: "RouterOS" }
+      - cpe: "cpe:2.3:o:mikrotik:router_firmware"
+      - cpe: "cpe:2.3:o:mikrotik:routerboard"
+      - endoflife-date: routeros
     feeds:
       - https://cdn.mikrotik.com/web-assets/supportsec/rss.xml
 
@@ -996,6 +1475,7 @@ products:
             product: "HPE Aruba Networking Wireless Operating System (AOS)",
           }
       - cve-name: { vendor: "arubanetworks", product: "arubaos" }
+      - cpe: "cpe:2.3:o:hpe:arubaos"
 
   - name: "ArubaOS-CX"
     slug: aos-cx
@@ -1006,6 +1486,14 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:hpe:arubaos-cx"
       - cve-name: { vendor: "Hewlett Packard Enterprise (HPE)", product: "AOS-CX" }
+      - cpe: "cpe:2.3:o:arubanetworks:aos-cx"
+      - cpe: "cpe:2.3:o:arubanetworks:aos-cx_firmware"
+      - cpe: "cpe:2.3:o:arubanetworks:cx_6200f_firmware"
+      - cpe: "cpe:2.3:o:arubanetworks:cx_6300_firmware"
+      - cpe: "cpe:2.3:o:arubanetworks:cx_6400_firmware"
+      - cpe: "cpe:2.3:o:arubanetworks:cx_8320_firmware"
+      - cpe: "cpe:2.3:o:arubanetworks:cx_8325_firmware"
+      - cpe: "cpe:2.3:o:arubanetworks:cx_8400_firmware"
 
   - name: "Aruba Instant"
     slug: aruba-instant
@@ -1016,11 +1504,21 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:arubanetworks:instant"
       - cve-name: { vendor: "arubanetworks", product: "instant" }
+      - cpe: "cpe:2.3:o:hp:instantos"
+      - cpe: "cpe:2.3:o:arubanetworks:instant_access_point_firmware"
+      - cpe: "cpe:2.3:o:hpe:aruba_instant_on_1930_24g_4sfp\\/sfp\\+_firmware"
+      - cpe: "cpe:2.3:o:hpe:aruba_instant_on_1930_24g_class4_poe_4sfp\\/sfp\\+_195w_firmware"
+      - cpe: "cpe:2.3:o:hpe:aruba_instant_on_1930_24g_class4_poe_4sfp\\/sfp\\+_370w_firmware"
+      - cpe: "cpe:2.3:o:hpe:aruba_instant_on_1930_48g_4sfp\\/sfp\\+_firmware"
+      - cpe: "cpe:2.3:o:hpe:aruba_instant_on_1930_48g_class4_poe_4sfp\\/sfp\\+_370w_firmware"
+      - cpe: "cpe:2.3:o:hpe:aruba_instant_on_1930_8g_2sfp_firmware"
+      - cpe: "cpe:2.3:o:hpe:aruba_instant_on_1930_8g_class4_poe_2sfp_124w_firmware"
+      - cpe: "cpe:2.3:a:arubanetworks:aruba_instant"
 
   - name: "Aruba ClearPass Policy Manager"
     slug: clearpass
     vendor: hpe
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Identity & Access Management]
     description: "Network access control."
     website: https://www.hpe.com/us/en/aruba-networking.html
     identifiers:
@@ -1035,11 +1533,14 @@ products:
             vendor: "Hewlett Packard Enterprise (HPE)",
             product: "HPE Aruba Networking ClearPass Policy Manager",
           }
+      - cpe: "cpe:2.3:a:arubanetworks:clearpass"
+      - cpe: "cpe:2.3:a:arubanetworks:clearpass_guest"
+      - cpe: "cpe:2.3:a:hp:aruba_clearpass_policy_manager"
 
   - name: "Aruba EdgeConnect SD-WAN"
     slug: edgeconnect-sd-wan
     vendor: hpe
-    categories: ["Network Operating Systems"]
+    categories: ["Network Operating Systems", "Routing & Software-Defined Networking"]
     description: "SD-WAN gateways and orchestrator."
     website: https://www.hpe.com/us/en/aruba-networking.html
     identifiers:
@@ -1055,22 +1556,55 @@ products:
           { vendor: "Hewlett Packard Enterprise (HPE)", product: "EdgeConnect SD-WAN Gateways" }
       - cve-name:
           { vendor: "Hewlett Packard Enterprise (HPE)", product: "EdgeConnect SD-WAN Orchestrator" }
+      - cpe: "cpe:2.3:o:hpe:edgeconnect_operating_system"
+      - cpe: "cpe:2.3:o:silver-peak:unity_edgeconnect_sd-wan_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-1000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-10k_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-11k_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-2000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-3000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-5000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-6000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-7000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-700_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-8000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:nx-9000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-1000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-2000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-3000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-5000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-500_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-6000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-7000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-8000_firmware"
+      - cpe: "cpe:2.3:o:silver-peak:vx-9000_firmware"
+      - cpe: "cpe:2.3:a:arubanetworks:aruba_edgeconnect_enterprise_orchestrator"
+      - cpe: "cpe:2.3:a:silver-peak:unity_orchestrator"
+      - cpe: "cpe:2.3:a:silver-peak:unity_edgeconnect_for_amazon_web_services"
+      - cpe: "cpe:2.3:a:silver-peak:unity_edgeconnect_for_azure"
+      - cpe: "cpe:2.3:a:silver-peak:unity_edgeconnect_for_google_cloud_platform"
+      - cpe: "cpe:2.3:a:silver-peak:vx"
+      - cpe: "cpe:2.3:a:arubanetworks:sd-wan"
 
   - name: "HPE OneView"
     slug: hpe-oneview
     vendor: hpe
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Server Management]
     description: "Server and infrastructure management."
     website: https://www.hpe.com/us/en/hpe-oneview.html
     identifiers:
       - cpe: "cpe:2.3:a:hpe:oneview"
       - cve-name: { vendor: "Hewlett Packard Enterprise", product: "HPE OneView" }
       - cve-name: { vendor: "Hewlett Packard Enterprise (HPE)", product: "HPE OneView" }
+      - cpe: "cpe:2.3:a:hpe:oneview_global_dashboard"
+      - cpe: "cpe:2.3:a:hp:oneview"
+      - cpe: "cpe:2.3:a:hp:oneview_for_vmware_vcenter"
+      - cpe: "cpe:2.3:a:hp:oneview_global_dashboard"
 
   - name: "Dell PowerScale OneFS"
     slug: dell-powerscale-onefs
     vendor: dell
-    categories: ["Network Operating Systems"]
+    categories: ["Network Operating Systems", Enterprise Storage]
     description: "The operating system of Dell scale-out storage."
     website: https://www.dell.com/en-us/shop/powerscale-family/sf/powerscale
     identifiers:
@@ -1078,11 +1612,36 @@ products:
       - cpe: "cpe:2.3:o:dell:emc_powerscale_onefs"
       - cpe: "cpe:2.3:o:dell:powerscale_onefs"
       - cve-name: { vendor: "Dell", product: "PowerScale OneFS" }
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_a100_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_a2000_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_a200_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_a3000_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_a300_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_f200_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_f600_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_f800_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_f810_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_h400_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_h500_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_h5600_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_h600_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_h7000_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_h700_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_nl410_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_s210_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_x210_firmware"
+      - cpe: "cpe:2.3:o:dell:emc_powerscale_nodes_x410_firmware"
+      - cpe: "cpe:2.3:a:dell:emc_isilon_onefs"
+      - cpe: "cpe:2.3:a:dell:emc_isilon"
+      - cpe: "cpe:2.3:a:dell:emc_isilonsd_management_server"
+      - cpe: "cpe:2.3:o:emc:isilon_onefs"
+      - cpe: "cpe:2.3:o:emc:isilonsd_edge_onefs"
+      - cpe: "cpe:2.3:o:dell:isilon_insightiq_firmware"
 
   - name: "Dell OpenManage Enterprise"
     slug: dell-openmanage-enterprise
     vendor: dell
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Server Management]
     description: "Server management console."
     website: https://www.dell.com
     identifiers:
@@ -1090,11 +1649,14 @@ products:
       - cpe: "cpe:2.3:a:dell:openmanage_enterprise"
       - cve-name: { vendor: "Dell", product: "Dell OpenManage Enterprise" }
       - cve-name: { vendor: "Dell", product: "OpenManage Enterprise" }
+      - cpe: "cpe:2.3:a:dell:openmanage_enterprise_update_manager"
+      - cpe: "cpe:2.3:a:dell:openmanage_enterprise-modular"
+      - cpe: "cpe:2.3:a:dell:emc_openmanage_enterprise-modular"
 
   - name: "OpenSSH"
     slug: openssh
     vendor: openbsd
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Managed File Transfer & Remote Access]
     description: "The most widely used SSH implementation."
     website: https://www.openssh.com
     identifiers:
@@ -1105,7 +1667,7 @@ products:
   - name: "BIND 9"
     slug: bind-9
     vendor: isc
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "A DNS server."
     website: https://www.isc.org/bind/
     identifiers:
@@ -1115,11 +1677,12 @@ products:
       - cve-name: { vendor: "ISC", product: "BIND 9 Supported Preview Edition" }
       - cve-name: { vendor: "ISC", product: "BIND9" }
       - cve-name: { vendor: "isc", product: "bind" }
+      - endoflife-date: bind-9
 
   - name: "Kea"
     slug: kea
     vendor: isc
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "ISC's DHCP server."
     website: https://www.isc.org/kea/
     identifiers:
@@ -1131,28 +1694,32 @@ products:
   - name: "ISC DHCP"
     slug: isc-dhcp
     vendor: isc
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "ISC's older DHCP server, no longer maintained."
     website: https://www.isc.org/dhcp/
     identifiers:
       - cpe: "cpe:2.3:a:isc:dhcp"
       - cve-name: { vendor: "ISC", product: "ISC DHCP" }
+      - cpe: "cpe:2.3:a:isc:dhcpd"
+      - cpe: "cpe:2.3:a:isc:dhcp_client"
+      - endoflife-date: isc-dhcp
 
   - name: "Unbound"
     slug: unbound
     vendor: nlnet-labs
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "A validating DNS resolver."
     website: https://nlnetlabs.nl/projects/unbound/
     identifiers:
       - cpe: "cpe:2.3:a:nlnetlabs:unbound"
       - cve-name: { vendor: "nlnetlabs", product: "unbound" }
       - github-repo: NLnetLabs/unbound
+      - cpe: "cpe:2.3:a:unbound:unbound"
 
   - name: "NSD"
     slug: nsd
     vendor: nlnet-labs
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "An authoritative DNS server."
     website: https://nlnetlabs.nl/projects/nsd/
     identifiers:
@@ -1163,7 +1730,7 @@ products:
   - name: "PowerDNS Authoritative Server"
     slug: powerdns-authoritative
     vendor: powerdns
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "An authoritative DNS server."
     website: https://www.powerdns.com
     identifiers:
@@ -1172,11 +1739,12 @@ products:
       - cve-name: { vendor: "PowerDNS", product: "Authoritative" }
       - cve-name: { vendor: "PowerDNS", product: "PowerDNS Authoritative" }
       - cve-name: { vendor: "PowerDNS", product: "PowerDNS Authoritative Server" }
+      - cpe: "cpe:2.3:a:powerdns:pdns"
 
   - name: "PowerDNS Recursor"
     slug: powerdns-recursor
     vendor: powerdns
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "A recursive DNS server."
     website: https://www.powerdns.com
     identifiers:
@@ -1188,7 +1756,7 @@ products:
   - name: "DNSdist"
     slug: dnsdist
     vendor: powerdns
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "A DNS load balancer."
     website: https://www.dnsdist.org
     identifiers:
@@ -1198,7 +1766,7 @@ products:
   - name: "dnsmasq"
     slug: dnsmasq
     vendor: dnsmasq
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", "DNS, Time & Core Internet Services"]
     description: "A small DNS and DHCP server."
     website: https://thekelleys.org.uk/dnsmasq/doc.html
     identifiers:
@@ -1220,6 +1788,7 @@ products:
       - cve-name: { vendor: "OpenVPN", product: "OpenVPN 2 (Community)" }
       - cve-name: { vendor: "openvpn", product: "openvpn2" }
       - github-repo: OpenVPN/openvpn
+      - endoflife-date: openvpn
 
   - name: "OpenVPN Access Server"
     slug: openvpn-access-server
@@ -1285,6 +1854,7 @@ products:
       - cve-name: { vendor: "Opnsense", product: "OPNsense" }
       - cve-name: { vendor: "opnsense", product: "core" }
       - github-repo: opnsense/core
+      - endoflife-date: opnsense
 
   - name: "Sophos Firewall"
     slug: sophos-firewall
@@ -1297,6 +1867,7 @@ products:
       - cpe: "cpe:2.3:o:sophos:sfos"
       - cpe: "cpe:2.3:o:sophos:xg_firewall_firmware"
       - cve-name: { vendor: "Sophos", product: "Sophos Firewall" }
+      - cpe: "cpe:2.3:o:sophos:firewall_firmware"
     feeds:
       - https://www.sophos.com/en-us/security-advisories/feed
 
@@ -1311,17 +1882,24 @@ products:
       - cpe: "cpe:2.3:a:sophos:unified_threat_management_up2date"
       - cve-name: { vendor: "Sophos", product: "SG UTM" }
       - cve-name: { vendor: "Sophos", product: "Sophos UTM" }
+      - cpe: "cpe:2.3:a:sophos:unified_threat_management_software"
+      - cpe: "cpe:2.3:o:sophos:astaro_security_gateway_firmware"
+      - cpe: "cpe:2.3:o:sophos:astaro_security_linux"
+      - cpe: "cpe:2.3:a:astaro:security_gateway"
+      - cpe: "cpe:2.3:a:astaro:security_gateway_software"
+      - cpe: "cpe:2.3:o:astaro:security_linux"
 
   - name: "Sophos Web Appliance"
     slug: sophos-web-appliance
     vendor: sophos
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Email & Web Security Gateways]
     description: "Sophos's retired web security gateway."
     website: https://www.sophos.com
     identifiers:
       - cpe: "cpe:2.3:a:sophos:web_appliance"
       - cpe: "cpe:2.3:h:sophos:web_appliance"
       - cve-name: { vendor: "Sophos", product: "Sophos Web Appliance" }
+      - cpe: "cpe:2.3:o:sophos:web_appliance_firmware"
 
   - name: "WatchGuard Fireware OS"
     slug: fireware-os
@@ -1333,6 +1911,10 @@ products:
       - cpe: "cpe:2.3:a:watchguard:fireware_os"
       - cpe: "cpe:2.3:o:watchguard:fireware"
       - cve-name: { vendor: "WatchGuard", product: "Fireware OS" }
+      - cpe: "cpe:2.3:h:watchguard:firebox"
+      - cpe: "cpe:2.3:h:watchguard:firebox_ii"
+      - cpe: "cpe:2.3:h:watchguard:firebox_2500"
+      - cpe: "cpe:2.3:h:watchguard:firebox_4500"
 
   - name: "Check Point Quantum Security Gateway"
     slug: check-point-security-gateway
@@ -1345,6 +1927,22 @@ products:
       - cpe: "cpe:2.3:o:checkpoint:quantum_security_gateway_firmware"
       - cve-name: { vendor: "checkpoint", product: "Quantum Security Gateway" }
       - cve-name: { vendor: "checkpoint", product: "quantum_security_gateway_firmware" }
+      - cpe: "cpe:2.3:a:checkpoint:security_gateway"
+      - cpe: "cpe:2.3:o:checkpoint:gaia_os"
+      - cpe: "cpe:2.3:o:checkpoint:gaia_embedded"
+      - cpe: "cpe:2.3:a:checkpoint:cloudguard_network_security"
+      - cpe: "cpe:2.3:o:checkpoint:quantum_spark_firmware"
+      - cpe: "cpe:2.3:a:checkpoint:firewall-1"
+      - cpe: "cpe:2.3:a:checkpoint:vpn-1"
+      - cpe: "cpe:2.3:a:checkpoint:mobile_access"
+      - cpe: "cpe:2.3:a:checkpoint:vpn-1_firewall-1"
+      - cpe: "cpe:2.3:a:checkpoint:vpn-1_secureclient"
+      - cpe: "cpe:2.3:a:checkpoint:vpn-1_firewall-1_next_generation"
+      - cpe: "cpe:2.3:a:checkpoint:vpn-1_firewall-1_vsx"
+      - cpe: "cpe:2.3:a:checkpoint:vpn-1_power_utm"
+      - cpe: "cpe:2.3:a:checkpoint:vpn-1_power_utm_with_ngx"
+      - cpe: "cpe:2.3:a:checkpoint:vpn-1_utm_edge_w_embedded_ngx"
+      - cpe: "cpe:2.3:a:checkpoint:connectra_ngx"
 
   - name: "Check Point Security Management"
     slug: check-point-security-management
@@ -1357,11 +1955,16 @@ products:
       - cpe: "cpe:2.3:a:checkpoint:quantum_security_management"
       - cve-name: { vendor: "checkpoint", product: "Multi-Domain Security Management" }
       - cve-name: { vendor: "checkpoint", product: "Quantum Security Management" }
+      - cpe: "cpe:2.3:a:checkpoint:multi-domain_security_management"
+      - cpe: "cpe:2.3:o:checkpoint:quantum_security_management_firmware"
+      - cpe: "cpe:2.3:a:checkpoint:multi-domain_management\\/provider-1"
+      - cpe: "cpe:2.3:a:checkpoint:smartconsole"
+      - cpe: "cpe:2.3:a:checkpoint:provider-1"
 
   - name: "Barracuda Email Security Gateway"
     slug: barracuda-esg
     vendor: barracuda
-    categories: ["Firewalls & VPN Gateways"]
+    categories: ["Firewalls & VPN Gateways", Email & Web Security Gateways]
     description: "Email security appliance."
     website: https://www.barracuda.com/products/email-protection
     identifiers:
@@ -1402,6 +2005,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:ubiquiti:unifi_network_application"
       - cve-name: { vendor: "Ubiquiti Inc", product: "UniFi Network Application" }
+      - cpe: "cpe:2.3:a:ui:unifi_network_application"
+      - cpe: "cpe:2.3:a:ui:unifi_controller"
+      - cpe: "cpe:2.3:a:ui:unifi_network_controller"
 
   - name: "UniFi OS"
     slug: unifi-os
@@ -1412,6 +2018,29 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:ubiquiti:unifi_os"
       - cve-name: { vendor: "Ubiquiti Inc", product: "UniFi OS Server" }
+      - cpe: "cpe:2.3:o:ui:unifi_dream_machine_pro_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_dream_machine_beast_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_dream_machine_pro_max_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_dream_machine_special_edition_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_dream_router_7_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_dream_router_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_dream_wall_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_dream_router_5g_max_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_dream_machine_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloud_gateway_fiber_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloud_gateway_industrial_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloud_gateway_max_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloudkey_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloud_gateway_ultra_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloud_key_plus_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloudkey_enterprise_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloud_key_gen2_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_cloud_key_gen2_plus_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_express_7_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_express_firmware"
+      - cpe: "cpe:2.3:o:ui:enterprise_fortress_gateway_firmware"
+      - cpe: "cpe:2.3:o:ui:unifi_os"
+      - cpe: "cpe:2.3:a:ui:unifi_os_server"
 
   - name: "Zyxel firewalls (ZLD)"
     slug: zyxel-firewalls
@@ -1526,11 +2155,18 @@ products:
       - cve-name: { vendor: "zyxel", product: "usg_flex_firmware" }
       - cve-name: { vendor: "zyxel", product: "usg_lite_60ax_firmware" }
       - cve-name: { vendor: "zyxel", product: "vpn_firmware" }
+      - cpe: "cpe:2.3:o:zyxel:zld"
+      - cpe: "cpe:2.3:o:zyxel:uos"
+      - cpe: "cpe:2.3:o:zyxel:vpn_orchestrator"
+      - cpe: "cpe:2.3:o:zyxel:nsg300_firmware"
+      - cpe: "cpe:2.3:o:zyxel:nsg100_firmware"
+      - cpe: "cpe:2.3:o:zyxel:nsg50_firmware"
+      - cpe: "cpe:2.3:o:zyxel:nsg_firmware"
 
   - name: "Zabbix"
     slug: zabbix
     vendor: zabbix
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Monitoring & Observability]
     description: "Infrastructure monitoring."
     website: https://www.zabbix.com
     identifiers:
@@ -1547,11 +2183,13 @@ products:
       - cve-name: { vendor: "zabbix", product: "zabbix-agent2" }
       - cve-name: { vendor: "zabbix", product: "zabbix_server" }
       - github-repo: zabbix/zabbix
+      - cpe: "cpe:2.3:a:zabbix:web_service_report_generation"
+      - endoflife-date: zabbix
 
   - name: "Nagios XI"
     slug: nagios-xi
     vendor: nagios
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Monitoring & Observability]
     description: "Commercial infrastructure monitoring."
     website: https://www.nagios.com/products/nagios-xi/
     identifiers:
@@ -1563,7 +2201,7 @@ products:
   - name: "Nagios Core"
     slug: nagios-core
     vendor: nagios
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Monitoring & Observability]
     description: "Open-source monitoring."
     website: https://www.nagios.org
     identifiers:
@@ -1574,7 +2212,7 @@ products:
   - name: "Nagios Log Server"
     slug: nagios-log-server
     vendor: nagios
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Monitoring & Observability]
     description: "Log management."
     website: https://www.nagios.com/products/nagios-log-server/
     identifiers:
@@ -1584,7 +2222,7 @@ products:
   - name: "PRTG Network Monitor"
     slug: prtg
     vendor: paessler
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Monitoring & Observability]
     description: "Network monitoring."
     website: https://www.paessler.com/prtg
     identifiers:
@@ -1594,7 +2232,7 @@ products:
   - name: "SolarWinds Platform"
     slug: solarwinds-platform
     vendor: solarwinds
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Monitoring & Observability]
     description: "The monitoring platform formerly called Orion."
     website: https://www.solarwinds.com/solarwinds-platform
     identifiers:
@@ -1602,6 +2240,20 @@ products:
       - cpe: "cpe:2.3:a:solarwinds:solarwinds_platform"
       - cve-name: { vendor: "SolarWinds", product: "Orion Platform" }
       - cve-name: { vendor: "SolarWinds", product: "SolarWinds Platform" }
+      - cpe: "cpe:2.3:a:solarwinds:orion_network_performance_monitor"
+      - cpe: "cpe:2.3:a:solarwinds:orion_web_performance_monitor"
+      - cpe: "cpe:2.3:a:solarwinds:orion_ip_address_manager"
+      - cpe: "cpe:2.3:a:solarwinds:orion_job_scheduler"
+      - cpe: "cpe:2.3:a:solarwinds:orion_netflow_traffic_analyzer"
+      - cpe: "cpe:2.3:a:solarwinds:orion_network_configuration_manager"
+      - cpe: "cpe:2.3:a:solarwinds:orion_server_and_application_manager"
+      - cpe: "cpe:2.3:a:solarwinds:orion_user_device_tracker"
+      - cpe: "cpe:2.3:a:solarwinds:orion_voip_\\&_network_quality_manager"
+      - cpe: "cpe:2.3:a:solarwinds:network_performance_monitor"
+      - cpe: "cpe:2.3:a:solarwinds:observability_self-hosted"
+      - cpe: "cpe:2.3:a:solarwinds:network_configuration_manager"
+      - cpe: "cpe:2.3:a:solarwinds:server_and_application_monitor"
+      - cpe: "cpe:2.3:a:solarwinds:ip_address_manager_web_interface"
 
   - name: "SolarWinds Serv-U"
     slug: serv-u
@@ -1617,7 +2269,7 @@ products:
   - name: "SolarWinds Web Help Desk"
     slug: web-help-desk
     vendor: solarwinds
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Help Desk & IT Service Management]
     description: "Help desk software."
     website: https://www.solarwinds.com/web-help-desk
     identifiers:
@@ -1628,7 +2280,7 @@ products:
   - name: "SolarWinds Access Rights Manager"
     slug: access-rights-manager
     vendor: solarwinds
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Identity & Access Management]
     description: "Access rights auditing."
     website: https://www.solarwinds.com/access-rights-manager
     identifiers:
@@ -1638,7 +2290,7 @@ products:
   - name: "WhatsUp Gold"
     slug: whatsup-gold
     vendor: progress
-    categories: ["Network Services & Management"]
+    categories: ["Network Services & Management", Monitoring & Observability]
     description: "Network monitoring."
     website: https://www.whatsupgold.com
     identifiers:
@@ -1658,6 +2310,13 @@ products:
       - cpe: "cpe:2.3:a:progress:loadmaster"
       - cve-name: { vendor: "Progress", product: "LoadMaster" }
       - cve-name: { vendor: "Progress Software", product: "LoadMaster" }
+      - cpe: "cpe:2.3:a:kemptechnologies:web_application_firewall"
+      - cpe: "cpe:2.3:a:kemptechnologies:load_master"
+      - cpe: "cpe:2.3:o:kemptechnologies:multi-tenant_hypervisor_firmware"
+      - cpe: "cpe:2.3:o:kemptechnologies:loadmaster_operating_system"
+      - cpe: "cpe:2.3:a:progress:multi-tenant_loadmaster"
+      - cpe: "cpe:2.3:a:progress:ecs_connection_manager"
+      - cpe: "cpe:2.3:a:progress:connection_manager_for_objectscale"
 
   - name: "MOVEit Transfer"
     slug: moveit-transfer
@@ -1671,6 +2330,7 @@ products:
       - cve-name: { vendor: "Progress", product: "MOVEit Transfer" }
       - cve-name: { vendor: "Progress Software", product: "MOVEit Transfer" }
       - cve-name: { vendor: "Progress Software Corporation", product: "MOVEit Transfer" }
+      - cpe: "cpe:2.3:a:progress:moveit_web_application_firewall"
 
   - name: "WS_FTP Server"
     slug: ws-ftp-server
@@ -1682,11 +2342,12 @@ products:
       - cpe: "cpe:2.3:a:progress:ws_ftp_server"
       - cve-name: { vendor: "Progress Software", product: "WS_FTP Server" }
       - cve-name: { vendor: "Progress Software Corporation", product: "WS_FTP Server" }
+      - cpe: "cpe:2.3:a:ipswitch:ws_ftp_server"
 
   - name: "ShareFile Storage Zones Controller"
     slug: sharefile-storage-zones-controller
     vendor: progress
-    categories: ["Managed File Transfer & Remote Access"]
+    categories: ["Managed File Transfer & Remote Access", File Sharing & Collaboration]
     description: "On-premises storage for ShareFile."
     website: https://www.sharefile.com
     identifiers:
@@ -1797,6 +2458,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:mitel:micollab"
       - cve-name: { vendor: "Mitel", product: "MiCollab" }
+      - cpe: "cpe:2.3:a:mitel:micollab_audio\\,_web_\\&_video_conferencing"
 
   - name: "Veeam Backup & Replication"
     slug: veeam-backup-and-replication
@@ -1811,16 +2473,20 @@ products:
       - cve-name: { vendor: "Veeam", product: "Backup & Replication" }
       - cve-name: { vendor: "Veeam", product: "Backup and Recovery" }
       - cve-name: { vendor: "Veeam", product: "Backup and Replication" }
+      - endoflife-date: veeam-backup-and-replication
+    feeds:
+      - https://www.veeam.com/kb_rss.xml
 
   - name: "Veeam ONE"
     slug: veeam-one
     vendor: veeam
-    categories: ["Backup & Recovery"]
+    categories: ["Backup & Recovery", Monitoring & Observability]
     description: "Monitoring for backup and virtual environments."
     website: https://www.veeam.com
     identifiers:
       - cpe: "cpe:2.3:a:veeam:one"
       - cve-name: { vendor: "Veeam", product: "ONE" }
+      - endoflife-date: veeam-one
 
   - name: "Veeam Service Provider Console"
     slug: veeam-service-provider-console
@@ -1843,6 +2509,7 @@ products:
       - cve-name: { vendor: "Commvault", product: "CommCell" }
       - cve-name: { vendor: "Commvault", product: "Commvault" }
       - cve-name: { vendor: "Commvault", product: "Commvault Cloud" }
+      - endoflife-date: commvault
 
   - name: "Veritas Enterprise Vault"
     slug: veritas-enterprise-vault
@@ -1862,6 +2529,31 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:veritas:netbackup"
       - cve-name: { vendor: "veritas", product: "netbackup" }
+      - cpe: "cpe:2.3:h:veritas:netbackup_appliance"
+      - cpe: "cpe:2.3:a:veritas:netbackup_appliance"
+      - cpe: "cpe:2.3:a:veritas:netbackup_flex_scale_appliance"
+      - cpe: "cpe:2.3:a:veritas:netbackup_it_analytics"
+      - cpe: "cpe:2.3:a:veritas:netbackup_opscenter"
+      - cpe: "cpe:2.3:a:veritas:netbackup_snapshot_manager"
+      - cpe: "cpe:2.3:a:veritas:netbackup_cloudpoint"
+      - cpe: "cpe:2.3:a:symantec_veritas:netbackup_advanced_reporter"
+      - cpe: "cpe:2.3:a:symantec_veritas:netbackup_global_data_manager"
+      - cpe: "cpe:2.3:a:symantec_veritas:netbackup_data_and_business_center"
+      - cpe: "cpe:2.3:a:symantec_veritas:netbackup_enterprise_server"
+      - cpe: "cpe:2.3:a:symantec_veritas:netbackup_enterprise_server_client"
+      - cpe: "cpe:2.3:a:symantec_veritas:netbackup_puredisk_remote_office_edition"
+      - cpe: "cpe:2.3:a:symantec_veritas:netbackup_server"
+      - cpe: "cpe:2.3:a:symantec:veritas_netbackup_client"
+      - cpe: "cpe:2.3:a:symantec:veritas_netbackup_enterprise_server"
+      - cpe: "cpe:2.3:a:symantec:veritas_netbackup_server"
+      - cpe: "cpe:2.3:a:symantec:veritas_netbackup_operations_manager"
+      - cpe: "cpe:2.3:a:symantec:veritas_netbackup_reporter"
+      - cpe: "cpe:2.3:a:symantec:veritas_netbackup_server_\\/enterprise_server"
+      - cpe: "cpe:2.3:a:symantec:netbackup_opscenter"
+      - cpe: "cpe:2.3:a:symantec:netbackup_enterprise_server"
+      - cpe: "cpe:2.3:a:symantec:netbackup_puredisk"
+      - cpe: "cpe:2.3:a:symantec:netbackup_server"
+      - endoflife-date: netbackup-appliance-os
 
   - name: "Acronis Cyber Protect"
     slug: acronis-cyber-protect
@@ -1882,3 +2574,1083 @@ products:
       - cve-name: { vendor: "Acronis", product: "Acronis Cyber Protect Home Office" }
     feeds:
       - https://security-advisory.acronis.com/feed
+
+  - name: "BorgBackup"
+    slug: borgbackup
+    categories: [Backup & Recovery]
+    description: "An open source backup program that stores each piece of data only once."
+    website: https://www.borgbackup.org
+    identifiers:
+      - cpe: "cpe:2.3:a:borgbackup:borg"
+      - cpe: "cpe:2.3:a:borg_project:borg"
+      - cpe: "cpe:2.3:a:borg:borg"
+      - github-repo: borgbackup/borg
+      - package: { ecosystem: PyPI, name: "borgbackup" }
+
+  - name: "restic"
+    slug: restic
+    categories: [Backup & Recovery]
+    description: "An open source backup program that encrypts data."
+    website: https://restic.net
+    identifiers:
+      - github-repo: restic/restic
+
+  - name: "Duplicati"
+    slug: duplicati
+    categories: [Backup & Recovery]
+    description: "An open source program that backs up files to cloud storage."
+    website: https://duplicati.com
+    identifiers:
+      - github-repo: duplicati/duplicati
+
+  - name: "Kopia"
+    slug: kopia
+    categories: [Backup & Recovery]
+    description: "An open source backup program with a desktop app."
+    website: https://kopia.io
+    identifiers:
+      - github-repo: kopia/kopia
+
+  - name: "Duplicity"
+    slug: duplicity
+    categories: [Backup & Recovery]
+    description: "A backup program that sends encrypted changes to remote storage."
+    website: https://duplicity.gitlab.io
+    identifiers:
+      - cpe: "cpe:2.3:a:debian:duplicity"
+      - cpe: "cpe:2.3:a:duplicity_project:duplicity"
+      - package: { ecosystem: PyPI, name: "duplicity" }
+
+  - name: "BackupPC"
+    slug: backuppc
+    categories: [Backup & Recovery]
+    description: "An open source system for backing up computers on a network."
+    website: https://backuppc.github.io/backuppc/
+    identifiers:
+      - cpe: "cpe:2.3:a:backuppc:backuppc"
+      - github-repo: backuppc/backuppc
+
+  - name: "Bacula"
+    slug: bacula
+    vendor: bacula-project
+    categories: [Backup & Recovery]
+    description: "An open source network backup system."
+    website: https://www.bacula.org
+    identifiers:
+      - cpe: "cpe:2.3:a:bacula:bacula-web"
+      - cpe: "cpe:2.3:a:bacula:bacula"
+
+  - name: "Bareos"
+    slug: bareos
+    vendor: bareos-gmbh
+    categories: [Backup & Recovery]
+    description: "An open source network backup system that began as a fork of Bacula."
+    website: https://www.bareos.com
+    identifiers:
+      - cpe: "cpe:2.3:a:bareos:bareos"
+      - github-repo: bareos/bareos
+
+  - name: "Amanda and Zmanda"
+    slug: amanda-backup
+    categories: [Backup & Recovery]
+    description: "An open source network backup system and its paid version."
+    website: https://www.zmanda.com
+    identifiers:
+      - cpe: "cpe:2.3:a:zmanda:amanda"
+      - cpe: "cpe:2.3:a:zmanda:zrm_for_my_sql"
+      - cpe: "cpe:2.3:a:amanda:amanda"
+      - github-repo: zmanda/amanda
+
+  - name: "UrBackup"
+    slug: urbackup
+    categories: [Backup & Recovery]
+    description: "An open source system for backing up files and disk images."
+    website: https://www.urbackup.org
+    identifiers:
+      - cpe: "cpe:2.3:a:urbackup:urbackup_server"
+      - cpe: "cpe:2.3:a:urbackup:urbackup"
+      - github-repo: uroni/urbackup_backend
+
+  - name: "Rdiffweb"
+    slug: rdiffweb
+    vendor: ikus-software
+    categories: [Backup & Recovery]
+    description: "A web interface for backups made with rdiff-backup."
+    website: https://rdiffweb.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ikus-soft:rdiffweb"
+      - cpe: "cpe:2.3:a:rdiffweb:rdiffweb"
+      - github-repo: ikus060/rdiffweb
+      - package: { ecosystem: PyPI, name: "rdiffweb" }
+
+  - name: "Timeshift"
+    slug: timeshift
+    categories: [Backup & Recovery]
+    description: "A tool that saves and restores snapshots of a Linux system."
+    website: https://github.com/linuxmint/timeshift
+    identifiers:
+      - cpe: "cpe:2.3:a:timeshift_project:timeshift"
+      - github-repo: linuxmint/timeshift
+
+  - name: "Arcserve UDP and Backup"
+    slug: arcserve-backup
+    vendor: arcserve
+    categories: [Backup & Recovery]
+    description: "Backup products once sold by CA as BrightStor ARCserve."
+    website: https://www.arcserve.com
+    identifiers:
+      - cpe: "cpe:2.3:a:arcserve:udp"
+      - cpe: "cpe:2.3:a:arcserve:arcserve_unified_data_protection"
+      - cpe: "cpe:2.3:a:arcserve:brightstor"
+      - cpe: "cpe:2.3:a:arcserve:d2d"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_arcserve_backup"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_enterprise_backup"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_arcserve_backup_laptops_desktops"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_portal"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_san_manager"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_hierarchical_storage_manager"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_mobile_backup"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_arcserve_backup_hp"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_arcserve_backup_server"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_arcserve_client"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_process_automation_manager"
+      - cpe: "cpe:2.3:a:broadcom:brightstor_storage_resource_manager"
+      - cpe: "cpe:2.3:a:ca:brightstor_arcserve_backup"
+      - cpe: "cpe:2.3:a:ca:brightstor_arcserve_backup_agent"
+      - cpe: "cpe:2.3:a:ca:brightstor_arcserve_client"
+      - cpe: "cpe:2.3:a:ca:brightstor_enterprise_backup"
+      - cpe: "cpe:2.3:a:ca:brightstor_enterprise_backup_agent"
+      - cpe: "cpe:2.3:a:ca:arcserve_backup"
+      - cpe: "cpe:2.3:a:ca:arcserve_backup_2000"
+      - cpe: "cpe:2.3:a:ca:arcserve_for_windows_client_agent"
+      - cpe: "cpe:2.3:a:ca:arcserve_for_windows_server_component"
+      - cpe: "cpe:2.3:a:ca:arcserve_backup_for_laptops_and_desktops"
+      - cpe: "cpe:2.3:a:ca:arcserve_d2d"
+      - cpe: "cpe:2.3:a:ca:arcserve_replication_and_high_availability"
+      - cpe: "cpe:2.3:a:broadcom:arcserve_backup"
+      - cpe: "cpe:2.3:a:broadcom:arcserve_backup_2000"
+      - cpe: "cpe:2.3:a:broadcom:arcserve_client_agent"
+
+  - name: "Unitrends Backup"
+    slug: unitrends-backup
+    vendor: kaseya
+    categories: [Backup & Recovery]
+    description: "A backup product owned by Kaseya."
+    website: https://www.unitrends.com
+    identifiers:
+      - cpe: "cpe:2.3:a:kaseya:unitrends_backup"
+      - cpe: "cpe:2.3:a:unitrends:enterprise_backup"
+      - cpe: "cpe:2.3:a:unitrends:backup"
+
+  - name: "Zerto"
+    slug: zerto
+    vendor: hpe
+    categories: [Backup & Recovery]
+    description: "A product that copies virtual machines for disaster recovery."
+    website: https://www.zerto.com
+    identifiers:
+      - endoflife-date: zerto
+
+  - name: "Veeam Backup for Microsoft 365"
+    slug: veeam-backup-for-microsoft-365
+    vendor: veeam
+    categories: [Backup & Recovery]
+    description: "A product that backs up Microsoft 365 data."
+    website: https://www.veeam.com/products/saas/backup-microsoft-office-365.html
+    identifiers:
+      - endoflife-date: veeam-backup-for-microsoft-365
+
+  - name: "Veeam Agent"
+    slug: veeam-agent
+    vendor: veeam
+    categories: [Backup & Recovery]
+    description: "Veeam's programs that back up single computers."
+    website: https://www.veeam.com
+    identifiers:
+      - cpe: "cpe:2.3:a:veeam:veeam_agent_for_windows"
+      - cpe: "cpe:2.3:a:veeam:recovery_orchestrator"
+      - cpe: "cpe:2.3:a:veeam:disaster_recovery_orchestrator"
+
+  - name: "Backup Exec"
+    slug: backup-exec
+    vendor: veritas
+    categories: [Backup & Recovery]
+    description: "A backup product for small and medium businesses."
+    website: https://www.veritas.com/protection/backup-exec
+    identifiers:
+      - cpe: "cpe:2.3:a:veritas:backup_exec"
+      - cpe: "cpe:2.3:a:symantec:backup_exec"
+      - cpe: "cpe:2.3:a:symantec:backup_exec_for_windows_server"
+      - cpe: "cpe:2.3:a:symantec:backup_exec_continuous_protection_server"
+      - cpe: "cpe:2.3:a:symantec:backup_exec_system_recovery"
+      - cpe: "cpe:2.3:a:symantec_veritas:backup_exec"
+      - cpe: "cpe:2.3:a:symantec_veritas:backup_exec_remote_agent"
+      - cpe: "cpe:2.3:a:symantec:veritas_backup_exec"
+
+  - name: "Veritas InfoScale"
+    slug: veritas-infoscale
+    vendor: veritas
+    categories: [Backup & Recovery, Enterprise Storage]
+    description: "Software that manages storage and keeps applications running."
+    website: https://www.veritas.com
+    identifiers:
+      - cpe: "cpe:2.3:a:veritas:infoscale_operations_manager"
+      - cpe: "cpe:2.3:a:veritas:infoscale"
+      - cpe: "cpe:2.3:a:veritas:storage_foundation"
+      - cpe: "cpe:2.3:a:veritas:storage_foundation_and_high_availability"
+      - cpe: "cpe:2.3:a:veritas:storage_foundation_ha"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_cluster_file_system_for_oracle_rac"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_cluster_file_system"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_for_db2"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_for_high_availability"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_for_oracle"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_for_oracle_real_application_cluster"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_for_sybase"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_for_windows_high_availability"
+      - cpe: "cpe:2.3:a:symantec:veritas_storage_foundation_manager"
+      - cpe: "cpe:2.3:a:veritas:cluster_server"
+
+  - name: "Veritas appliances"
+    slug: veritas-appliances
+    vendor: veritas
+    categories: [Backup & Recovery, Enterprise Storage]
+    description: "Veritas Flex and Access appliances for backup storage."
+    website: https://www.veritas.com
+    identifiers:
+      - cpe: "cpe:2.3:a:veritas:flex_appliance"
+      - cpe: "cpe:2.3:a:veritas:flex_scale"
+      - cpe: "cpe:2.3:a:veritas:access_appliance"
+      - cpe: "cpe:2.3:a:veritas:access"
+
+  - name: "Veritas System Recovery and other tools"
+    slug: veritas-system-recovery
+    vendor: veritas
+    categories: [Backup & Recovery]
+    description: "Veritas tools for system recovery, desktop backup and storage reports."
+    website: https://www.veritas.com
+    identifiers:
+      - cpe: "cpe:2.3:a:veritas:system_recovery"
+      - cpe: "cpe:2.3:a:veritas:desktop_and_laptop_option"
+      - cpe: "cpe:2.3:a:veritas:resiliency_platform"
+      - cpe: "cpe:2.3:a:veritas:opscenter"
+      - cpe: "cpe:2.3:a:veritas:aptare_it_analytics"
+      - cpe: "cpe:2.3:a:veritas:aptare"
+      - cpe: "cpe:2.3:a:symantec:system_recovery"
+      - cpe: "cpe:2.3:a:symantec:system_recovery_2011"
+      - cpe: "cpe:2.3:a:symantec:livestate_recovery"
+      - cpe: "cpe:2.3:a:symantec:livestate_agent_for_windows"
+      - cpe: "cpe:2.3:a:veritas:cloudpoint"
+
+  - name: "IBM Storage Protect"
+    slug: ibm-storage-protect
+    vendor: ibm
+    categories: [Backup & Recovery]
+    description: "IBM's backup product, once called Tivoli Storage Manager and Spectrum Protect."
+    website: https://www.ibm.com/products/storage-protect
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_fastback"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_client"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_express"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_for_space_management"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_for_virtual_environments_data_protection_for_vmware"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_for_databases_data_protection_for_microsoft_sql_server"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_for_mail_data_protection_for_microsoft_exchange_server"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_for_virtual_environments"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_for_mail"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_for_virtual_environments_data_protection_for_hyper-v"
+      - cpe: "cpe:2.3:a:ibm:tivoli_storage_manager_hsm"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_plus"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_for_virtual_environments"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_client"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_backup-archive_client"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_for_space_management"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_server"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_operations_center"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_snapshot"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_for_virtual_environments_data_protection_for_hyper-v"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_manager_for_virtual_environments_data_protection_for_vmware"
+      - cpe: "cpe:2.3:a:ibm:spectrum_protect_plus_container_backup_and_restore"
+      - cpe: "cpe:2.3:a:ibm:storage_protect"
+      - cpe: "cpe:2.3:a:ibm:storage_protect_for_virtual_environments"
+      - cpe: "cpe:2.3:a:ibm:storage_protect_plus"
+      - cpe: "cpe:2.3:a:ibm:storage_protect_client"
+      - cpe: "cpe:2.3:a:ibm:storage_protect_server"
+
+  - name: "IBM Storage Scale"
+    slug: ibm-storage-scale
+    vendor: ibm
+    categories: [Backup & Recovery, Enterprise Storage]
+    description: "IBM's parallel file system, once called GPFS and Spectrum Scale."
+    website: https://www.ibm.com/products/storage-scale
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:spectrum_scale"
+      - cpe: "cpe:2.3:a:ibm:spectrum_scale_container_native_storage_access"
+      - cpe: "cpe:2.3:a:ibm:spectrum_scale_data_access_services"
+      - cpe: "cpe:2.3:a:ibm:storage_scale"
+      - cpe: "cpe:2.3:a:ibm:general_parallel_file_system"
+      - cpe: "cpe:2.3:a:ibm:general_parallel_file_system_storage_server"
+      - cpe: "cpe:2.3:a:ibm:elastic_storage_system"
+      - cpe: "cpe:2.3:a:ibm:elastic_storage_server"
+
+  - name: "Quest NetVault"
+    slug: quest-netvault
+    vendor: quest
+    categories: [Backup & Recovery]
+    description: "A backup product made by Quest."
+    website: https://www.quest.com/products/netvault/
+    identifiers:
+      - cpe: "cpe:2.3:a:quest:netvault_backup"
+      - cpe: "cpe:2.3:a:bakbone:netvault"
+      - cpe: "cpe:2.3:a:bakbone:netvault_reporter"
+      - cpe: "cpe:2.3:a:dell:netvault_backup"
+
+  - name: "Quest QoreStor and DR appliances"
+    slug: quest-disk-backup
+    vendor: quest
+    categories: [Backup & Recovery, Enterprise Storage]
+    description: "Storage products that remove duplicate data from backups."
+    website: https://www.quest.com/products/qorestor/
+    identifiers:
+      - cpe: "cpe:2.3:a:quest:disk_backup"
+
+  - name: "OpenText Data Protector"
+    slug: opentext-data-protector
+    vendor: opentext
+    categories: [Backup & Recovery]
+    description: "A backup product first sold by HP."
+    website: https://www.opentext.com/products/data-protector
+    identifiers:
+      - cpe: "cpe:2.3:a:hp:storage_data_protector"
+      - cpe: "cpe:2.3:a:hp:data_protector"
+      - cpe: "cpe:2.3:a:hp:data_protector_express"
+      - cpe: "cpe:2.3:a:hp:data_protector_for_personal_computers"
+      - cpe: "cpe:2.3:a:hp:data_protector_notebook_extension"
+      - cpe: "cpe:2.3:a:hp:data_protector_manager"
+      - cpe: "cpe:2.3:a:hp:data_protector_media_operations"
+      - cpe: "cpe:2.3:a:microfocus:data_protector"
+
+  - name: "StarWind products"
+    slug: starwind
+    vendor: datacore
+    categories: [Backup & Recovery, Enterprise Storage]
+    description: "Storage and virtual machine products made by StarWind."
+    website: https://www.starwindsoftware.com
+    identifiers:
+      - cpe: "cpe:2.3:a:starwindsoftware:starwind_virtual_san"
+      - cpe: "cpe:2.3:a:starwindsoftware:starwind_san_\\&_nas"
+      - cpe: "cpe:2.3:a:starwindsoftware:command_center"
+      - cpe: "cpe:2.3:a:starwindsoftware:iscsi_san"
+      - cpe: "cpe:2.3:a:starwindsoftware:nas"
+      - cpe: "cpe:2.3:a:starwindsoftware:san"
+      - cpe: "cpe:2.3:a:starwindsoftware:san_\\&_nas"
+      - cpe: "cpe:2.3:a:starwindsoftware:starwind_hyperconverged_appliance"
+      - cpe: "cpe:2.3:a:starwind:command_center"
+      - cpe: "cpe:2.3:a:starwind:san\\&nas"
+
+  - name: "Nakivo Backup and Replication"
+    slug: nakivo-backup
+    categories: [Backup & Recovery]
+    description: "A backup product for virtual machines."
+    website: https://www.nakivo.com
+    identifiers:
+      - cpe: "cpe:2.3:a:nakivo:backup_\\&_replication_director"
+      - cpe: "cpe:2.3:a:nakivo:backup_\\&_replication_transporter"
+
+  - name: "Vembu BDR"
+    slug: vembu-bdr
+    categories: [Backup & Recovery]
+    description: "A backup product for virtual machines and computers."
+    website: https://www.bdrsuite.com
+    identifiers:
+      - cpe: "cpe:2.3:a:vembu:bdr_suite"
+      - cpe: "cpe:2.3:a:vembu:offsite_dr"
+      - cpe: "cpe:2.3:a:vembu:storegrid"
+
+  - name: "Cohesity"
+    slug: cohesity
+    categories: [Backup & Recovery]
+    description: "A platform for storing and protecting backup data."
+    website: https://www.cohesity.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cohesity:tranzman"
+      - cpe: "cpe:2.3:a:cohesity:cohesity_dataplatform"
+      - cpe: "cpe:2.3:a:cohesity:dataplatform"
+      - cpe: "cpe:2.3:a:cohesity:linux_agent"
+
+  - name: "Rubrik"
+    slug: rubrik
+    categories: [Backup & Recovery]
+    description: "A platform for backup and data security."
+    website: https://www.rubrik.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rubrik:cloud_data_management"
+      - cpe: "cpe:2.3:a:rubrik:cdm"
+
+  - name: "Druva inSync"
+    slug: druva-insync
+    categories: [Backup & Recovery]
+    description: "A cloud backup service and its desktop client."
+    website: https://www.druva.com
+    identifiers:
+      - cpe: "cpe:2.3:a:druva:insync_client"
+      - cpe: "cpe:2.3:a:druva:insync"
+
+  - name: "Code42 CrashPlan"
+    slug: crashplan
+    categories: [Backup & Recovery]
+    description: "A cloud backup service for businesses."
+    website: https://www.crashplan.com
+    identifiers:
+      - cpe: "cpe:2.3:a:code42:code42"
+      - cpe: "cpe:2.3:a:code42:code42_for_enterprise"
+      - cpe: "cpe:2.3:a:code42:crashplan_for_small_business"
+      - cpe: "cpe:2.3:a:code42:crashplan"
+
+  - name: "EaseUS Todo Backup"
+    slug: easeus-backup
+    categories: [Backup & Recovery]
+    description: "Backup and disk tools for Windows."
+    website: https://www.easeus.com
+    identifiers:
+      - cpe: "cpe:2.3:a:easeus:eudskacs.sys_driver"
+      - cpe: "cpe:2.3:a:easeus:todo_backup"
+
+  - name: "Paragon disk tools"
+    slug: paragon-software
+    categories: [Backup & Recovery]
+    description: "Tools for managing disks and partitions."
+    website: https://www.paragon-software.com
+    identifiers:
+      - cpe: "cpe:2.3:a:paragon-software:paragon_backup_\\&_recovery"
+      - cpe: "cpe:2.3:a:paragon-software:paragon_disk_wiper"
+      - cpe: "cpe:2.3:a:paragon-software:paragon_drive_copy"
+      - cpe: "cpe:2.3:a:paragon-software:paragon_hard_disk_manager"
+      - cpe: "cpe:2.3:a:paragon-software:paragon_migrate_os_to_ssd"
+      - cpe: "cpe:2.3:a:paragon-software:paragon_partition_manager"
+
+  - name: "Dell EMC Data Protection Advisor"
+    slug: dell-data-protection-advisor
+    vendor: dell
+    categories: [Backup & Recovery]
+    description: "A tool that reports on backups across a company."
+    website: https://www.dell.com
+    identifiers:
+      - cpe: "cpe:2.3:a:dell:data_protection_advisor"
+      - cpe: "cpe:2.3:a:dell:data_protection_central"
+
+  - name: "FortiSwitch"
+    slug: fortiswitch
+    vendor: fortinet
+    categories: [Network Services & Management]
+    description: "The operating system of Fortinet's network switches."
+    website: https://www.fortinet.com/products/ethernet-switches
+    identifiers:
+      - cpe: "cpe:2.3:o:fortinet:fortiswitch"
+
+  - name: "FortiAP and FortiWLC"
+    slug: fortiap
+    vendor: fortinet
+    categories: [Network Services & Management]
+    description: "Fortinet's wireless access points and controllers."
+    website: https://www.fortinet.com/products/wireless-access-points
+    identifiers:
+      - cpe: "cpe:2.3:o:fortinet:fortiap-s"
+      - cpe: "cpe:2.3:o:fortinet:fortiap-u"
+      - cpe: "cpe:2.3:o:fortinet:fortiap-w2"
+      - cpe: "cpe:2.3:a:fortinet:fortiap-w2"
+      - cpe: "cpe:2.3:a:fortinet:fortiap"
+      - cpe: "cpe:2.3:a:fortinet:fortiap-u"
+      - cpe: "cpe:2.3:a:fortinet:fortiap-s"
+      - cpe: "cpe:2.3:a:fortinet:fortiap-c"
+      - cpe: "cpe:2.3:a:fortinet:fortiwlc"
+      - cpe: "cpe:2.3:o:fortinet:fortiwlc-sd"
+      - cpe: "cpe:2.3:a:fortinet:fortiwlm"
+      - cpe: "cpe:2.3:o:fortinet:meru_firmware"
+
+  - name: "FortiExtender"
+    slug: fortiextender
+    vendor: fortinet
+    categories: [Network Services & Management]
+    description: "Fortinet devices that connect branch offices over mobile networks."
+    website: https://www.fortinet.com
+    identifiers:
+      - cpe: "cpe:2.3:o:fortinet:fortiextender_firmware"
+
+  - name: "FortiRecorder and FortiCamera"
+    slug: fortirecorder
+    vendor: fortinet
+    categories: [Network Services & Management, Building Automation & Physical Access]
+    description: "Fortinet's video recorder and security cameras."
+    website: https://www.fortinet.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortirecorder"
+      - cpe: "cpe:2.3:o:fortinet:fortirecorder_firmware"
+      - cpe: "cpe:2.3:o:fortinet:forticamera_firmware"
+
+  - name: "FortiToken Mobile"
+    slug: fortitoken-mobile
+    vendor: fortinet
+    categories: [Network Services & Management, Identity & Access Management, Mobile Apps]
+    description: "Fortinet's app for two-step sign-in."
+    website: https://www.fortinet.com/products/identity-access-management/fortitoken-mobile
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortitoken_mobile"
+
+  - name: "Fortinet antivirus engine and services"
+    slug: fortinet-engines
+    vendor: fortinet
+    categories: [Network Services & Management, Endpoint Security]
+    description: "Fortinet's scanning engines and cloud services."
+    website: https://www.fortinet.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortinet_antivirus"
+      - cpe: "cpe:2.3:a:fortinet:antivirus_engine"
+      - cpe: "cpe:2.3:a:fortinet:fortios_ips_engine"
+
+  - name: "HP Matrix Operating Environment"
+    slug: hp-matrix-operating-environment
+    vendor: hpe
+    categories: [Network Services & Management, Server Management]
+    description: "A discontinued HP product for managing groups of servers."
+    website: https://www.hpe.com
+    identifiers:
+      - cpe: "cpe:2.3:a:hp:matrix_operating_environment"
+
+  - name: "OpenText LoadRunner"
+    slug: loadrunner
+    vendor: opentext
+    categories: [Network Services & Management, Editors & Developer Tools]
+    description: "A tool that tests how software behaves under heavy load."
+    website: https://www.opentext.com/products/loadrunner
+    identifiers:
+      - cpe: "cpe:2.3:a:hp:loadrunner"
+      - cpe: "cpe:2.3:a:hp:loadrunner_web_tours"
+
+  - name: "IBM API Connect"
+    slug: ibm-api-connect
+    vendor: ibm
+    categories: [Network Services & Management, Cloud Infrastructure & DevOps]
+    description: "IBM's platform for managing APIs."
+    website: https://www.ibm.com/products/api-connect
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:api_connect"
+
+  - name: "IBM DataPower Gateway"
+    slug: ibm-datapower
+    vendor: ibm
+    categories: [Network Services & Management, Email & Web Security Gateways]
+    description: "A gateway for security and integration of services."
+    website: https://www.ibm.com/products/datapower-gateway
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:datapower_gateway"
+
+  - name: "IBM Guardium"
+    slug: ibm-guardium
+    vendor: ibm
+    categories: [Network Services & Management, Security Monitoring & Testing]
+    description: "IBM products that watch, protect and encrypt data."
+    website: https://www.ibm.com/guardium
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:security_guardium"
+      - cpe: "cpe:2.3:a:ibm:guardium_data_protection"
+      - cpe: "cpe:2.3:a:ibm:security_guardium_key_lifecycle_manager"
+      - cpe: "cpe:2.3:a:ibm:security_guardium_insights"
+      - cpe: "cpe:2.3:a:ibm:security_guardium_big_data_intelligence"
+      - cpe: "cpe:2.3:a:ibm:security_guardium_database_activity_monitor"
+      - cpe: "cpe:2.3:a:ibm:security_guardium_data_encryption"
+      - cpe: "cpe:2.3:a:ibm:guardium_cloud_key_manager"
+      - cpe: "cpe:2.3:a:ibm:guardium_key_lifecycle_manager"
+      - cpe: "cpe:2.3:a:ibm:guardium_data_encryption"
+      - cpe: "cpe:2.3:a:ibm:guardium_for_cloud_key_management"
+      - cpe: "cpe:2.3:a:ibm:infosphere_guardium"
+      - cpe: "cpe:2.3:a:ibm:infosphere_guardium_database_activity_monitoring"
+      - cpe: "cpe:2.3:a:ibm:infosphere_guardium_activity_monitor"
+      - cpe: "cpe:2.3:a:ibm:security_key_lifecycle_manager"
+      - cpe: "cpe:2.3:a:ibm:tivoli_key_lifecycle_manager"
+
+  - name: "IBM PowerVM VIOS"
+    slug: ibm-powervm-vios
+    vendor: ibm
+    categories: [Network Services & Management, Virtualisation & Hypervisors]
+    description: "The IBM software that shares disks and networks between virtual servers on Power hardware."
+    website: https://www.ibm.com/products/powervm
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:vios"
+      - cpe: "cpe:2.3:o:ibm:vios"
+      - cpe: "cpe:2.3:a:ibm:powervm_hypervisor"
+      - cpe: "cpe:2.3:a:ibm:powervm_novalink"
+      - cpe: "cpe:2.3:a:ibm:powervm_virtual_i\\/o_server"
+      - cpe: "cpe:2.3:o:ibm:powervm_hypervisor"
+      - cpe: "cpe:2.3:o:ibm:powervm"
+      - cpe: "cpe:2.3:o:ibm:powervm_hypervisor_firmware"
+      - cpe: "cpe:2.3:a:ibm:powervc"
+      - cpe: "cpe:2.3:a:ibm:powerkvm"
+
+  - name: "IBM Aspera"
+    slug: ibm-aspera
+    vendor: ibm
+    categories: [Network Services & Management, Managed File Transfer & Remote Access]
+    description: "IBM products that send large files at high speed."
+    website: https://www.ibm.com/products/aspera
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:aspera_faspex"
+      - cpe: "cpe:2.3:a:ibm:aspera_console"
+      - cpe: "cpe:2.3:a:ibm:aspera_shares"
+      - cpe: "cpe:2.3:a:ibm:aspera_orchestrator"
+      - cpe: "cpe:2.3:a:ibm:aspera_high-speed_transfer_endpoint"
+      - cpe: "cpe:2.3:a:ibm:aspera_high-speed_transfer_server"
+      - cpe: "cpe:2.3:a:ibm:aspera_connect"
+      - cpe: "cpe:2.3:a:ibm:aspera_cargo"
+      - cpe: "cpe:2.3:a:ibm:aspera_high-speed_transfer_server_for_cloud_pak_for_integration"
+      - cpe: "cpe:2.3:a:ibm:aspera_faspio_gateway"
+      - cpe: "cpe:2.3:a:ibm:aspera_http_gateway"
+      - cpe: "cpe:2.3:a:ibm:aspera_application_platform_on_demand"
+      - cpe: "cpe:2.3:a:ibm:aspera_faspex_on_demand"
+      - cpe: "cpe:2.3:a:ibm:aspera_proxy_server"
+      - cpe: "cpe:2.3:a:ibm:aspera_server_on_demand"
+      - cpe: "cpe:2.3:a:ibm:aspera_shares_on_demand"
+      - cpe: "cpe:2.3:a:ibm:aspera_streaming"
+      - cpe: "cpe:2.3:a:ibm:aspera_transfer_cluster_manager"
+      - cpe: "cpe:2.3:a:ibm:aspera_on_cloud"
+      - cpe: "cpe:2.3:a:ibm:aspera"
+
+  - name: "IBM Sterling Connect:Direct"
+    slug: ibm-connect-direct
+    vendor: ibm
+    categories: [Network Services & Management, Managed File Transfer & Remote Access]
+    description: "IBM products that send files between companies."
+    website: https://www.ibm.com/products/connect-direct
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:sterling_connect\\"
+      - cpe: "cpe:2.3:a:ibm:sterling_connect_direct_web_services"
+      - cpe: "cpe:2.3:a:ibm:sterling_connect"
+      - cpe: "cpe:2.3:a:ibm:sterling_connect_direct_user_interface"
+      - cpe: "cpe:2.3:a:ibm:sterling_connect_enterprise_http_option"
+      - cpe: "cpe:2.3:a:ibm:sterling_secure_proxy"
+      - cpe: "cpe:2.3:a:ibm:sterling_external_authentication_server"
+
+  - name: "IBM Cloud Pak"
+    slug: ibm-cloud-pak
+    vendor: ibm
+    categories: [Network Services & Management, Cloud Infrastructure & DevOps]
+    description: "IBM software bundles that run on OpenShift."
+    website: https://www.ibm.com/cloud-paks
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_for_security"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_for_business_automation"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_system"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_for_data"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_for_multicloud_management_monitoring"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_for_data_system_-_cyclops"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_system_software_suite"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_for_applications"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_for_automation"
+      - cpe: "cpe:2.3:a:ibm:cloud_pak_for_multicloud_management"
+      - cpe: "cpe:2.3:a:ibm:cloud_private"
+
+  - name: "IBM DevOps Deploy"
+    slug: ibm-urbancode-deploy
+    vendor: ibm
+    categories: [Network Services & Management, "CI/CD & Automation"]
+    description: "A tool that deploys applications, once called UrbanCode Deploy."
+    website: https://www.ibm.com/products/devops-deploy
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:urbancode_deploy"
+      - cpe: "cpe:2.3:a:ibm:urbancode_velocity"
+      - cpe: "cpe:2.3:a:ibm:urbancode_build"
+      - cpe: "cpe:2.3:a:ibm:devops_deploy"
+
+  - name: "IBM Concert"
+    slug: ibm-concert
+    vendor: ibm
+    categories: [Network Services & Management, Monitoring & Observability]
+    description: "An IBM tool that uses AI to manage the health of applications."
+    website: https://www.ibm.com/products/concert
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:concert"
+      - cpe: "cpe:2.3:a:ibm:concert_software"
+
+  - name: "IBM Tivoli and automation tools"
+    slug: ibm-tivoli-tools
+    vendor: ibm
+    categories: [Network Services & Management, Server Management]
+    description: "IBM's older products for managing systems, jobs and events."
+    website: https://www.ibm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:tivoli_workload_scheduler"
+      - cpe: "cpe:2.3:a:ibm:workload_scheduler"
+      - cpe: "cpe:2.3:a:ibm:workload_automation"
+      - cpe: "cpe:2.3:a:ibm:tivoli_system_automation_application_manager"
+      - cpe: "cpe:2.3:a:ibm:tivoli_application_dependency_discovery_manager"
+      - cpe: "cpe:2.3:a:ibm:tivoli_provisioning_manager_os_deployment"
+      - cpe: "cpe:2.3:a:ibm:tivoli_provisioning_manager_express"
+      - cpe: "cpe:2.3:a:ibm:tivoli_provisioning_manager_express_for_software_distribution"
+      - cpe: "cpe:2.3:a:ibm:tivoli_provisioning_manager"
+      - cpe: "cpe:2.3:a:ibm:tivoli_business_service_manager"
+      - cpe: "cpe:2.3:a:ibm:tivoli_business_systems_manager"
+      - cpe: "cpe:2.3:a:ibm:tivoli_management_framework"
+      - cpe: "cpe:2.3:a:ibm:tivoli_common_reporting"
+      - cpe: "cpe:2.3:a:ibm:jazz_for_service_management"
+
+  - name: "Oracle Enterprise Manager"
+    slug: oracle-enterprise-manager
+    vendor: oracle
+    categories: [Network Services & Management, Monitoring & Observability]
+    description: "Oracle's tool for managing its databases, servers and applications."
+    website: https://www.oracle.com/enterprise-manager/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_base_platform"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_for_oracle_database"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_for_systems_infrastructure"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_for_fusion_middleware"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_ops_center"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_grid_control"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_database_control"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_plugin_for_database_control"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_for_virtualization"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_for_storage_management"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_for_mysql_database"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_for_peoplesoft"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_for_fusion_applications"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_10g"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_application_server_control"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_express_user_interface"
+      - cpe: "cpe:2.3:a:oracle:enterprise_manager_grid_control_10g"
+
+  - name: "HCL Sametime"
+    slug: hcl-sametime
+    vendor: hcl-software
+    categories: [Network Services & Management, Messaging & Conferencing]
+    description: "A chat and meeting product first made by IBM."
+    website: https://www.hcl-software.com/sametime
+    identifiers:
+      - cpe: "cpe:2.3:a:hcltech:sametime"
+      - cpe: "cpe:2.3:a:ibm:sametime"
+      - cpe: "cpe:2.3:a:ibm:sametime_meeting_server"
+      - cpe: "cpe:2.3:a:ibm:sametime_proxy_server_and_web_client"
+      - cpe: "cpe:2.3:a:ibm:lotus_sametime"
+      - cpe: "cpe:2.3:a:hcltech:sametime_chat_and_meetings"
+
+  - name: "Citrix Endpoint Management"
+    slug: citrix-xenmobile
+    vendor: citrix
+    categories: [Network Services & Management, Server Management]
+    description: "Citrix's product for managing phones and other devices, once called XenMobile."
+    website: https://www.citrix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:citrix:xenmobile_server"
+      - cpe: "cpe:2.3:a:citrix:xenmobile"
+      - cpe: "cpe:2.3:a:citrix:xenmobile_device_manager"
+      - cpe: "cpe:2.3:a:citrix:xenmobile_device_manager_mdm"
+      - cpe: "cpe:2.3:a:citrix:xenmobile_mdx_toolkit"
+
+  - name: "OpenText iPrint"
+    slug: iprint
+    vendor: opentext
+    categories: [Network Services & Management, Printers & Scanners]
+    description: "A print service first made by Novell."
+    website: https://www.opentext.com
+    identifiers:
+      - cpe: "cpe:2.3:a:novell:iprint"
+      - cpe: "cpe:2.3:a:novell:iprint_client"
+      - cpe: "cpe:2.3:a:novell:iprint_open_enterprise_server"
+      - cpe: "cpe:2.3:a:novell:iprint_open_enterprise_server_2"
+
+  - name: "OpenText Filr"
+    slug: opentext-filr
+    vendor: opentext
+    categories: [Network Services & Management, File Sharing & Collaboration]
+    description: "A file sharing product first made by Novell."
+    website: https://www.opentext.com
+    identifiers:
+      - cpe: "cpe:2.3:a:novell:filr"
+      - cpe: "cpe:2.3:a:microfocus:filr"
+      - cpe: "cpe:2.3:a:opentext:filr"
+      - cpe: "cpe:2.3:a:novell:vibe_onprem"
+
+  - name: "Novell NetWare tools"
+    slug: novell-netware-tools
+    vendor: opentext
+    categories: [Network Services & Management]
+    description: "Novell's older client, proxy and server products."
+    website: https://www.opentext.com
+    identifiers:
+      - cpe: "cpe:2.3:a:novell:client"
+      - cpe: "cpe:2.3:a:novell:client_firewall"
+      - cpe: "cpe:2.3:a:novell:client_login_extension_\\(cle\\)"
+      - cpe: "cpe:2.3:a:novell:bordermanager"
+      - cpe: "cpe:2.3:a:novell:ichain"
+      - cpe: "cpe:2.3:a:novell:netmail"
+      - cpe: "cpe:2.3:a:novell:netmail_xe"
+      - cpe: "cpe:2.3:a:novell:open_enterprise_server_11"
+      - cpe: "cpe:2.3:a:novell:open_enterprise_server_2015"
+
+  - name: "Micro Focus COBOL and Enterprise Server"
+    slug: micro-focus-enterprise-server
+    vendor: opentext
+    categories: [Network Services & Management, Application Servers]
+    description: "Tools that run mainframe COBOL programs on other systems."
+    website: https://www.opentext.com/products/enterprise-server
+    identifiers:
+      - cpe: "cpe:2.3:a:microfocus:enterprise_server"
+      - cpe: "cpe:2.3:a:microfocus:enterprise_developer"
+      - cpe: "cpe:2.3:a:microfocus:enterprise_test_server"
+      - cpe: "cpe:2.3:a:microfocus:enterprise_server_monitor_and_control"
+      - cpe: "cpe:2.3:a:microfocus:visibroker"
+
+  - name: "CA and Broadcom automation tools"
+    slug: ca-automation
+    vendor: broadcom
+    categories: [Network Services & Management, Server Management]
+    description: "Tools for managing jobs, servers and software, first made by CA."
+    website: https://www.broadcom.com/products/software
+    identifiers:
+      - cpe: "cpe:2.3:a:ca:client_automation"
+      - cpe: "cpe:2.3:a:ca:workload_automation_ae"
+      - cpe: "cpe:2.3:a:ca:unicenter_management"
+      - cpe: "cpe:2.3:a:ca:unicenter_software_delivery"
+      - cpe: "cpe:2.3:a:ca:unicenter_asset_management"
+      - cpe: "cpe:2.3:a:ca:unicenter_enterprise_job_manager"
+      - cpe: "cpe:2.3:a:ca:unicenter_tng"
+      - cpe: "cpe:2.3:a:ca:unicenter_remote_control"
+      - cpe: "cpe:2.3:a:ca:unicenter_web_services_distributed_management"
+      - cpe: "cpe:2.3:a:ca:unicenter_application_performance_monitor"
+      - cpe: "cpe:2.3:a:ca:unicenter_application_server_managment"
+      - cpe: "cpe:2.3:a:ca:unicenter_ca_web_services_distributed_management"
+      - cpe: "cpe:2.3:a:ca:unicenter_exchange_management_console"
+      - cpe: "cpe:2.3:a:ca:unicenter_nsm"
+      - cpe: "cpe:2.3:a:ca:unicenter_remote_control_option"
+      - cpe: "cpe:2.3:a:ca:unicenter_service_catalog_fulfillment_accounting"
+      - cpe: "cpe:2.3:a:ca:unicenter_service_fulfillment"
+      - cpe: "cpe:2.3:a:ca:unicenter_service_level_management"
+      - cpe: "cpe:2.3:a:ca:unicenter_web_server_management"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_network_and_systems_management"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_asset_management"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_remote_control"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_tng"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_application_performance_monitor"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_data_transport_option"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_jasmine"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_service_level_management"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_software_delivery"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_nsm_wireless_network_management_option"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_performance_management"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_management_portal"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_remote_control_host"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_asset_portfolio_management"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_autosys_jm"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_remote_control_option"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_service_delivery"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_service_desk"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_service_desk_knowledge_tools"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_service_fulfillment"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_service_metric_analysis"
+      - cpe: "cpe:2.3:a:broadcom:unicenter_serviceplus_service_desk"
+      - cpe: "cpe:2.3:a:broadcom:automic_workload_automation"
+      - cpe: "cpe:2.3:a:ca:common_services"
+      - cpe: "cpe:2.3:a:broadcom:common_services"
+      - cpe: "cpe:2.3:a:broadcom:client_automation"
+      - cpe: "cpe:2.3:a:broadcom:ca_automic_automation"
+      - cpe: "cpe:2.3:a:broadcom:ca_client_automation"
+      - cpe: "cpe:2.3:a:broadcom:ca_workload_automation_ae"
+
+  - name: "CA API management"
+    slug: ca-api-management
+    vendor: broadcom
+    categories: [Network Services & Management, Cloud Infrastructure & DevOps]
+    description: "A gateway and portal for managing APIs, now called Layer7."
+    website: https://www.broadcom.com/products/software/api-management
+    identifiers:
+      - cpe: "cpe:2.3:a:ca:api_developer_portal"
+      - cpe: "cpe:2.3:a:broadcom:ca_api_developer_portal"
+      - cpe: "cpe:2.3:a:broadcom:layer7_api_management_oauth_toolkit"
+
+  - name: "CA and etrust security products"
+    slug: ca-etrust
+    vendor: broadcom
+    categories: [Network Services & Management, Endpoint Security]
+    description: "CA's older antivirus, access and security products."
+    website: https://www.broadcom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:broadcom:etrust_antivirus"
+      - cpe: "cpe:2.3:a:broadcom:etrust_intrusion_detection"
+      - cpe: "cpe:2.3:a:broadcom:etrust_ez_antivirus"
+      - cpe: "cpe:2.3:a:broadcom:etrust_ez_armor"
+      - cpe: "cpe:2.3:a:broadcom:etrust_secure_content_manager"
+      - cpe: "cpe:2.3:a:broadcom:etrust_antivirus_gateway"
+      - cpe: "cpe:2.3:a:broadcom:etrust_admin"
+      - cpe: "cpe:2.3:a:broadcom:etrust_integrated_threat_management"
+      - cpe: "cpe:2.3:a:broadcom:etrust_antivirus_webscan"
+      - cpe: "cpe:2.3:a:broadcom:etrust_security_command_center"
+      - cpe: "cpe:2.3:a:broadcom:etrust_antivirus_ee"
+      - cpe: "cpe:2.3:a:broadcom:etrust_pestpatrol"
+      - cpe: "cpe:2.3:a:broadcom:etrust_siteminder"
+      - cpe: "cpe:2.3:a:broadcom:etrust_access_control"
+      - cpe: "cpe:2.3:a:broadcom:etrust_antivirus_iris_engine"
+      - cpe: "cpe:2.3:a:broadcom:etrust_antivirus_sdk"
+      - cpe: "cpe:2.3:a:broadcom:etrust_audit_aries"
+      - cpe: "cpe:2.3:a:broadcom:etrust_audit_client"
+      - cpe: "cpe:2.3:a:broadcom:etrust_audit_datatools"
+      - cpe: "cpe:2.3:a:broadcom:etrust_audit_irecorder"
+      - cpe: "cpe:2.3:a:broadcom:etrust_audit_policy_manager"
+      - cpe: "cpe:2.3:a:broadcom:etrust_ez_armor_le"
+      - cpe: "cpe:2.3:a:broadcom:etrust_identity_minder"
+      - cpe: "cpe:2.3:a:broadcom:etrust_internet_security_suite"
+      - cpe: "cpe:2.3:a:broadcom:etrust_threat_management_console"
+      - cpe: "cpe:2.3:a:ca:etrust_secure_content_manager"
+      - cpe: "cpe:2.3:a:ca:etrust_antivirus"
+      - cpe: "cpe:2.3:a:ca:etrust_intrusion_detection"
+      - cpe: "cpe:2.3:a:ca:etrust_admin"
+      - cpe: "cpe:2.3:a:ca:etrust_vet_antivirus"
+      - cpe: "cpe:2.3:a:ca:etrust_anti-virus_gateway"
+      - cpe: "cpe:2.3:a:ca:etrust_anti-virus_sdk"
+      - cpe: "cpe:2.3:a:ca:etrust_ez_antivirus"
+      - cpe: "cpe:2.3:a:ca:etrust_access_control"
+      - cpe: "cpe:2.3:a:ca:etrust_audit_aries"
+      - cpe: "cpe:2.3:a:ca:etrust_directory"
+      - cpe: "cpe:2.3:a:ca:etrust_pestpatrole_ppctl.dll_activex"
+      - cpe: "cpe:2.3:a:broadcom:anti-virus_for_the_enterprise"
+      - cpe: "cpe:2.3:a:broadcom:anti-virus"
+      - cpe: "cpe:2.3:a:broadcom:anti-virus_sdk"
+      - cpe: "cpe:2.3:a:ca:anti-virus_for_the_enterprise"
+      - cpe: "cpe:2.3:a:ca:anti-virus"
+      - cpe: "cpe:2.3:a:ca:anti-virus_gateway"
+      - cpe: "cpe:2.3:a:ca:anti-virus_plus"
+      - cpe: "cpe:2.3:a:ca:internet_security_suite_2008"
+      - cpe: "cpe:2.3:a:ca:internet_security_suite_plus_2008"
+      - cpe: "cpe:2.3:a:ca:internet_security_suite_2010"
+      - cpe: "cpe:2.3:a:ca:internet_security_suite_plus_2009"
+      - cpe: "cpe:2.3:a:ca:internet_security_suite"
+      - cpe: "cpe:2.3:a:ca:internet_security_suite_2007"
+      - cpe: "cpe:2.3:a:ca:internet_security_suite_2011"
+      - cpe: "cpe:2.3:a:ca:internet_security_suite_plus_2010"
+      - cpe: "cpe:2.3:a:broadcom:internet_security_suite"
+      - cpe: "cpe:2.3:a:ca:protection_suites"
+      - cpe: "cpe:2.3:a:ca:threat_manager"
+      - cpe: "cpe:2.3:a:ca:threat_manager_for_the_enterprise"
+      - cpe: "cpe:2.3:a:ca:threat_manager_total_defense"
+
+  - name: "BMC Control-M"
+    slug: bmc-control-m
+    categories: [Network Services & Management, "CI/CD & Automation"]
+    description: "A product that schedules and runs business jobs."
+    website: https://www.bmc.com/it-solutions/control-m.html
+    identifiers:
+      - cpe: "cpe:2.3:a:bmc:control-m\\/managed_file_transfer"
+
+  - name: "BMC PATROL and TrueSight"
+    slug: bmc-patrol
+    categories: [Network Services & Management, Monitoring & Observability]
+    description: "BMC products for monitoring and automating servers."
+    website: https://www.bmc.com
+    identifiers:
+      - cpe: "cpe:2.3:a:bmc:patrol_agent"
+      - cpe: "cpe:2.3:a:bmc:patrol"
+      - cpe: "cpe:2.3:a:bmc:patrol_perform_agent"
+      - cpe: "cpe:2.3:a:bmc:bladelogic_server_automation_console"
+      - cpe: "cpe:2.3:a:bmc:performance_manager"
+      - cpe: "cpe:2.3:a:bmc:server_automation"
+
+  - name: "Dell SRM and Smarts"
+    slug: dell-srm
+    vendor: dell
+    categories: [Network Services & Management, Monitoring & Observability]
+    description: "Dell EMC tools that watch storage and networks."
+    website: https://www.dell.com
+    identifiers:
+      - cpe: "cpe:2.3:a:emc:vipr_srm"
+      - cpe: "cpe:2.3:a:emc:smarts_network_configuration_manager"
+      - cpe: "cpe:2.3:a:emc:smarts_ip_manager"
+      - cpe: "cpe:2.3:a:emc:smarts_mpls_manager"
+      - cpe: "cpe:2.3:a:emc:smarts_network_protocol_manager"
+      - cpe: "cpe:2.3:a:emc:smarts_server_manager"
+      - cpe: "cpe:2.3:a:emc:smarts_services_assurance_manager"
+      - cpe: "cpe:2.3:a:emc:smarts_voip_availability_manager"
+      - cpe: "cpe:2.3:a:emc:watch4net"
+      - cpe: "cpe:2.3:a:dell:storage_monitoring_and_reporting"
+
+  - name: "Splunk IT Service Intelligence"
+    slug: splunk-itsi
+    vendor: splunk
+    categories: [Network Services & Management, Monitoring & Observability]
+    description: "A Splunk app that shows the health of services."
+    website: https://www.splunk.com/en_us/products/it-service-intelligence.html
+    identifiers:
+      - cpe: "cpe:2.3:a:splunk:it_service_intelligence"
+
+  - name: "MOVEit Automation"
+    slug: moveit-automation
+    vendor: progress
+    categories: [Network Services & Management, Managed File Transfer & Remote Access]
+    description: "A tool that runs file transfers automatically."
+    website: https://www.progress.com/moveit/moveit-automation
+    identifiers:
+      - cpe: "cpe:2.3:a:progress:moveit_automation"
+
+  - name: "Progress OpenEdge"
+    slug: progress-openedge
+    vendor: progress
+    categories: [Network Services & Management, Application Servers]
+    description: "A platform and database for building business applications."
+    website: https://www.progress.com/openedge
+    identifiers:
+      - cpe: "cpe:2.3:a:progress:openedge"
+      - cpe: "cpe:2.3:a:progress:openedge_innovation"
+      - cpe: "cpe:2.3:a:progress:openedge_explorer"
+      - cpe: "cpe:2.3:a:progress:openedge_management"
+      - cpe: "cpe:2.3:a:progress:webspeed"
+      - cpe: "cpe:2.3:a:progress:webspeed_messenger"
+      - cpe: "cpe:2.3:a:progress:progress"
+
+  - name: "Progress MarkLogic"
+    slug: marklogic
+    vendor: progress
+    categories: [Network Services & Management, Database Software]
+    description: "A database for documents and linked data."
+    website: https://www.progress.com/marklogic
+    identifiers:
+      - cpe: "cpe:2.3:a:progress:marklogic_server"
+      - cpe: "cpe:2.3:a:marklogic:marklogic"
+
+  - name: "Quest management tools"
+    slug: quest-management-tools
+    vendor: quest
+    categories: [Network Services & Management, Identity & Access Management]
+    description: "Quest tools for Active Directory, auditing, privileges and monitoring."
+    website: https://www.quest.com
+    identifiers:
+      - cpe: "cpe:2.3:a:quest:privilege_manager"
+      - cpe: "cpe:2.3:a:quest:privilege_manager_for_unix"
+      - cpe: "cpe:2.3:a:quest:intrust"
+      - cpe: "cpe:2.3:a:quest:foglight_evolve"
+      - cpe: "cpe:2.3:a:quest:policy_authority_for_unified_communications"
+
+  - name: "Ivanti Virtual Traffic Manager"
+    slug: ivanti-virtual-traffic-manager
+    vendor: ivanti
+    categories: [Network Services & Management]
+    description: "A software load balancer and application delivery controller, once sold by Pulse Secure."
+    website: https://www.ivanti.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ivanti:virtual_traffic_manager"
+      - cpe: "cpe:2.3:a:pulsesecure:virtual_traffic_manager"
+      - cpe: "cpe:2.3:a:pulsesecure:pulse_secure_virtual_application_delivery_controller"
+
+  - name: "Cisco Secure Email and Web Manager"
+    slug: cisco-secure-email-and-web-manager
+    vendor: cisco
+    categories: [Network Services & Management, Email & Web Security Gateways]
+    description: "The central management appliance for Cisco email and web security gateways."
+    website: https://www.cisco.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cisco:secure_email_and_web_manager"
+      - cpe: "cpe:2.3:a:cisco:secure_email_and_web_manager_virtual_appliance_m100v"
+      - cpe: "cpe:2.3:a:cisco:secure_email_and_web_manager_virtual_appliance_m300v"
+      - cpe: "cpe:2.3:a:cisco:secure_email_and_web_manager_virtual_appliance_m600v"
+      - cpe: "cpe:2.3:a:cisco:content_security_management_appliance"
+      - cpe: "cpe:2.3:o:cisco:content_security_management_appliance"
+      - cpe: "cpe:2.3:h:cisco:content_security_management_appliance"

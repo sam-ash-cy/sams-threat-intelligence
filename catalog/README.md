@@ -8,12 +8,12 @@ The database is the source of truth. These YAML files are the format for bulk im
 - `bun run catalog:export [file]` writes the database's Catalog as one file.
 - The Catalog editor on `/admin` opens one Product or Category in this format and saves it into the database with the same checks as `catalog:load`. It never writes these files: export first if a file should keep an edit, since loading a file again sets what it lists back to what it says.
 - `bun run catalog:gaps [--days N]` lists CVEs of the last N days (default 90) whose CPE or CVE vendor belongs to a known Vendor but which matched none of its Products: add the Product, or an Identifier.
-- `taxonomy.yaml` is the navigation tree: the 29 sections and the requested groups under them, all seeded inactive until they have content. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; it also gives the starter Categories a parent.
+- `taxonomy.yaml` is the navigation tree: the 29 sections and the groups under them, all seeded inactive until they have content, except the Categories a filter fills. Load it with `bun run catalog:seed-taxonomy` (the same as `bun run catalog:load catalog/taxonomy.yaml`), safe to repeat; it also gives the starter Categories a parent.
 - `starter.yaml` is the small set used for testing. Every server start loads the Categories, Vendors and Products of every file here that the database does not hold yet (`--new-only`), so new entries arrive on a restart and the Admin's edits are never overwritten. Changes to entries the database already holds are loaded with `bun run catalog:load-all`.
 
 ## Domain files
 
-`vendors.yaml` holds the Vendors. The domain files hold the Products, each with at least one exact or name Identifier:
+`vendors.yaml` holds the Vendors and `taxonomy.yaml` the Categories. Declare a new Category there rather than in a domain file: two domain files that each need a Category from the other cannot be loaded. The domain files hold the Products, each with at least one exact or name Identifier:
 
 - `languages-and-runtimes.yaml`
 - `operating-systems.yaml`
@@ -27,6 +27,12 @@ The database is the source of truth. These YAML files are the format for bulk im
 - `frameworks-and-libraries.yaml`
 - `packages-by-ecosystem.yaml`: package names picked once from the download and dependent counts of [ecosyste.ms](https://packages.ecosyste.ms) (CC BY-SA 4.0), never synced
 - `cms-and-web-apps.yaml`
+- `developer-tools.yaml`
+- `chips-and-firmware.yaml`
+- `phones-and-devices.yaml`
+- `systems-and-virtualisation.yaml`
+- `business-and-creative-apps.yaml`
+- `ai-and-blockchain.yaml`
 
 `bun run catalog:load-all` loads every `.yaml` file here (except `export.yaml`) in one transaction. Each file is loaded after the files that declare a Vendor or Category it names, so a new file needs no change to the script. Running it again is safe, but like `catalog:load` it sets what the files list back to what they say.
 

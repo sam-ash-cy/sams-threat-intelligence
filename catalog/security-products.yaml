@@ -1,12 +1,4 @@
 # Endpoint security, identity and security tooling. Load after taxonomy.yaml and vendors.yaml.
-categories:
-  - name: "Endpoint Security"
-    parents: [{ name: "Security Products & Vendors", position: 1 }]
-  - name: "Identity & Access Management"
-    parents: [{ name: "Identity, Access & Authentication Security", position: 2 }]
-  - name: "Security Monitoring & Testing"
-    parents: [{ name: "Security Products & Vendors", position: 3 }]
-
 products:
   - name: "Microsoft Defender"
     slug: microsoft-defender
@@ -28,6 +20,22 @@ products:
       - cve-name: { vendor: "Microsoft", product: "Microsoft Malware Protection Engine" }
       - cve-name: { vendor: "Microsoft", product: "Windows Defender" }
       - cve-name: { vendor: "Microsoft", product: "Windows Defender Antimalware Platform" }
+      - cpe: "cpe:2.3:a:microsoft:windows_defender_engine"
+      - cpe: "cpe:2.3:a:microsoft:security_essentials"
+      - cpe: "cpe:2.3:a:microsoft:windows_defender_platform"
+      - cpe: "cpe:2.3:a:microsoft:windows_defender_security_intelligence_updates"
+      - cpe: "cpe:2.3:a:microsoft:windows_defender_for_endpoint"
+      - cpe: "cpe:2.3:a:microsoft:defender_for_iot"
+      - cpe: "cpe:2.3:a:microsoft:defender_antimalware_platform"
+      - cpe: "cpe:2.3:a:microsoft:defender_for_endpoint_edr_sensor"
+      - cpe: "cpe:2.3:a:microsoft:defender_for_identity"
+      - cpe: "cpe:2.3:a:microsoft:defender_security_intelligence_updates"
+      - cpe: "cpe:2.3:a:microsoft:forefront_client_security"
+      - cpe: "cpe:2.3:a:microsoft:forefront_endpoint_protection_2010"
+      - cpe: "cpe:2.3:a:microsoft:forefront_endpoint_protection"
+      - cpe: "cpe:2.3:a:microsoft:forefront_security"
+      - cpe: "cpe:2.3:a:microsoft:forefront_security_for_exchange_server"
+      - cpe: "cpe:2.3:a:microsoft:forefront_security_for_sharepoint"
 
   - name: "CrowdStrike Falcon sensor"
     slug: crowdstrike-falcon
@@ -70,6 +78,7 @@ products:
       - cpe: "cpe:2.3:a:trendmicro:apexcentral"
       - cve-name: { vendor: "Trend Micro", product: "Trend Micro Apex Central" }
       - cve-name: { vendor: "Trend Micro, Inc.", product: "Trend Micro Apex Central" }
+      - cpe: "cpe:2.3:a:trendmicro:control_manager"
 
   - name: "Trend Micro OfficeScan"
     slug: trend-micro-officescan
@@ -80,6 +89,11 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:trendmicro:officescan"
       - cve-name: { vendor: "Trend Micro", product: "Trend Micro OfficeScan" }
+      - cpe: "cpe:2.3:a:trend_micro:officescan"
+      - cpe: "cpe:2.3:a:trend_micro:officescan_corporate_edition"
+      - cpe: "cpe:2.3:a:trendmicro:officescan_xg"
+      - cpe: "cpe:2.3:a:trendmicro:officescan_cloud"
+      - cpe: "cpe:2.3:a:trendmicro:officescan_monthly"
 
   - name: "Trend Micro Worry-Free Business Security"
     slug: trend-micro-worry-free
@@ -94,6 +108,9 @@ products:
       - cve-name:
           { vendor: "Trend Micro, Inc.", product: "Trend Micro Worry-Free Business Security" }
       - cve-name: { vendor: "Trend Micro, Inc.", product: "Worry-Free Business Security" }
+      - cpe: "cpe:2.3:a:trendmicro:officescan_business_security"
+      - cpe: "cpe:2.3:a:trendmicro:officescan_business_security_service"
+      - cpe: "cpe:2.3:a:trendmicro:worry-free_business_security_services"
 
   - name: "Trend Micro Deep Security"
     slug: trend-micro-deep-security
@@ -107,6 +124,8 @@ products:
       - cve-name: { vendor: "Trend Micro", product: "Trend Micro Deep Security" }
       - cve-name: { vendor: "Trend Micro, Inc.", product: "Trend Micro Deep Security" }
       - cve-name: { vendor: "Trend Micro, Inc.", product: "Trend Micro Deep Security Agent" }
+      - cpe: "cpe:2.3:a:trendmicro:deep_security_manager"
+      - cpe: "cpe:2.3:a:trendmicro:deep_security_as_a_service"
 
   - name: "Sophos Intercept X"
     slug: sophos-intercept-x
@@ -156,6 +175,13 @@ products:
       - cve-name: { vendor: "Bitdefender", product: "GravityZone Console On-Premise" }
       - cve-name: { vendor: "Bitdefender", product: "GravityZone Control Center (On Premises)" }
       - cve-name: { vendor: "Bitdefender", product: "GravityZone Update Server" }
+      - cpe: "cpe:2.3:a:bitdefender:gravityzone_control_center"
+      - cpe: "cpe:2.3:a:bitdefender:gravityzone_update_server"
+      - cpe: "cpe:2.3:a:bitdefender:gravityzone_business_security"
+      - cpe: "cpe:2.3:a:bitdefender:endpoint_security"
+      - cpe: "cpe:2.3:a:bitdefender:endpoint_security_tools"
+      - cpe: "cpe:2.3:a:bitdefender:endpoint_security_tool"
+      - cpe: "cpe:2.3:a:bitdefender:update_server"
 
   - name: "Bitdefender Total Security"
     slug: bitdefender-total-security
@@ -166,6 +192,16 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:bitdefender:total_security"
       - cve-name: { vendor: "Bitdefender", product: "Total Security" }
+      - cpe: "cpe:2.3:a:bitdefender:total_security_2020"
+      - cpe: "cpe:2.3:a:bitdefender:bitdefender_total_security_2010"
+      - cpe: "cpe:2.3:a:bitdefender:internet_security"
+      - cpe: "cpe:2.3:a:bitdefender:internet_security_2018"
+      - cpe: "cpe:2.3:a:bitdefender:antivirus_plus"
+      - cpe: "cpe:2.3:a:bitdefender:antivirus"
+      - cpe: "cpe:2.3:a:bitdefender:antivirus_2020"
+      - cpe: "cpe:2.3:a:bitdefender:bitdefender_antivirus"
+      - cpe: "cpe:2.3:a:bitdefender:bitdefender"
+      - cpe: "cpe:2.3:a:bitdefender:safepay"
 
   - name: "Malwarebytes"
     slug: malwarebytes
@@ -186,7 +222,7 @@ products:
   - name: "Trellix ePolicy Orchestrator"
     slug: trellix-epolicy-orchestrator
     vendor: trellix
-    categories: ["Endpoint Security"]
+    categories: ["Endpoint Security", Server Management]
     description: "Central security management, formerly McAfee ePO."
     website: https://www.trellix.com
     identifiers:
@@ -209,6 +245,7 @@ products:
       - cve-name: { vendor: "McAfee,LLC", product: "McAfee Agent ePO extension" }
       - cve-name: { vendor: "McAfee,LLC", product: "McAfee Agent for Windows" }
       - cve-name: { vendor: "Trellix", product: "Trellix Agent" }
+      - cpe: "cpe:2.3:a:mcafee:epolicy_orchestrator_agent"
 
   - name: "ClamAV"
     slug: clamav
@@ -221,6 +258,9 @@ products:
       - cve-name: { vendor: "Cisco", product: "ClamAV" }
       - cve-name: { vendor: "ClamAV", product: "ClamAV" }
       - github-repo: Cisco-Talos/clamav
+      - cpe: "cpe:2.3:a:clam_anti-virus:clamav"
+      - cpe: "cpe:2.3:a:clamavs:clamav"
+      - endoflife-date: clamav
 
   - name: "Keycloak"
     slug: keycloak
@@ -237,6 +277,12 @@ products:
       - package: { ecosystem: Maven, name: "org.keycloak:keycloak-services" }
       - package: { ecosystem: Maven, name: "org.keycloak:keycloak-core" }
       - github-repo: keycloak/keycloak
+      - cpe: "cpe:2.3:a:keycloak:keycloak"
+      - endoflife-date: keycloak
+      - package: { ecosystem: Maven, name: "org.keycloak:keycloak-parent" }
+      - package: { ecosystem: Maven, name: "org.keycloak:keycloak-quarkus-server" }
+      - package: { ecosystem: Maven, name: "org.keycloak:keycloak-server-spi-private" }
+      - package: { ecosystem: Maven, name: "org.keycloak:keycloak-ldap-federation" }
 
   - name: "authentik"
     slug: authentik
@@ -248,6 +294,8 @@ products:
       - cpe: "cpe:2.3:a:goauthentik:authentik"
       - cve-name: { vendor: "goauthentik", product: "authentik" }
       - github-repo: goauthentik/authentik
+      - endoflife-date: authentik
+      - package: { ecosystem: Go, name: "goauthentik.io" }
 
   - name: "Authelia"
     slug: authelia
@@ -260,6 +308,7 @@ products:
       - cve-name: { vendor: "authelia", product: "authelia" }
       - package: { ecosystem: Go, name: "github.com/authelia/authelia/v4" }
       - github-repo: authelia/authelia
+      - package: { ecosystem: Go, name: "github.com/authelia/authelia" }
 
   - name: "Microsoft Entra ID"
     slug: entra-id
@@ -271,6 +320,14 @@ products:
       - cpe: "cpe:2.3:a:microsoft:azure_active_directory"
       - cpe: "cpe:2.3:a:microsoft:entra_id"
       - cve-name: { vendor: "Microsoft", product: "Azure Active Directory" }
+      - cpe: "cpe:2.3:a:microsoft:entra_connect"
+      - cpe: "cpe:2.3:a:microsoft:entra_provisioning_service"
+      - cpe: "cpe:2.3:a:microsoft:entra_application_proxy"
+      - cpe: "cpe:2.3:a:microsoft:entra_jira_sso_plugin"
+      - cpe: "cpe:2.3:a:microsoft:azure_active_directory_b2c"
+      - cpe: "cpe:2.3:a:microsoft:azure_active_directory_connect"
+      - cpe: "cpe:2.3:a:microsoft:azure_active_directory_connect_provisioning_agent"
+      - cpe: "cpe:2.3:a:microsoft:azure_active_directory_passport"
 
   - name: "Active Directory Federation Services"
     slug: active-directory-federation-services
@@ -319,6 +376,7 @@ products:
       - cve-name: { vendor: "Cisco", product: "Cisco Duo Authentication Proxy" }
       - cve-name: { vendor: "Cisco", product: "Cisco Duo Authentication for Epic" }
       - cve-name: { vendor: "Cisco", product: "Cisco Duo Device Health Application" }
+      - cpe: "cpe:2.3:a:duo:authentication_proxy"
 
   - name: "PingFederate"
     slug: pingfederate
@@ -335,7 +393,7 @@ products:
   - name: "CyberArk Privileged Access Manager"
     slug: cyberark-pam
     vendor: cyberark
-    categories: ["Identity & Access Management"]
+    categories: ["Identity & Access Management", Password Managers]
     description: "Privileged access management."
     website: https://www.cyberark.com/products/privileged-access-manager/
     identifiers:
@@ -343,32 +401,38 @@ products:
       - cpe: "cpe:2.3:a:cyberark:password_vault"
       - cpe: "cpe:2.3:a:cyberark:privileged_access_manager"
       - cve-name: { vendor: "CyberArk", product: "Privileged Access Manager" }
+      - cpe: "cpe:2.3:a:cyberark:identity"
+      - cpe: "cpe:2.3:a:cyberark:credential_provider"
+      - cpe: "cpe:2.3:a:cyberark:privileged_session_manager"
 
   - name: "CyberArk Endpoint Privilege Manager"
     slug: cyberark-endpoint-privilege-manager
     vendor: cyberark
-    categories: ["Identity & Access Management"]
+    categories: ["Identity & Access Management", Endpoint Security]
     description: "Least privilege on endpoints."
     website: https://www.cyberark.com/products/endpoint-privilege-manager/
     identifiers:
       - cpe: "cpe:2.3:a:cyberark:endpoint_privilege_manager"
       - cve-name: { vendor: "CyberArk", product: "Endpoint Privilege Manager" }
+      - cpe: "cpe:2.3:a:cyberark:viewfinity"
 
   - name: "Conjur"
     slug: conjur
     vendor: cyberark
-    categories: ["Identity & Access Management"]
+    categories: ["Identity & Access Management", Password Managers]
     description: "Secrets management for applications."
     website: https://www.conjur.org
     identifiers:
       - cpe: "cpe:2.3:a:cyberark:conjur"
       - cve-name: { vendor: "cyberark", product: "conjur" }
       - github-repo: cyberark/conjur
+      - cpe: "cpe:2.3:a:cyberark:conjur_oss_helm_chart"
+      - cpe: "cpe:2.3:a:cyberark:conjur_service_broker"
 
   - name: "Delinea Secret Server"
     slug: delinea-secret-server
     vendor: delinea
-    categories: ["Identity & Access Management"]
+    categories: ["Identity & Access Management", Password Managers]
     description: "Privileged password vault."
     website: https://delinea.com/products/secret-server
     identifiers:
@@ -376,11 +440,12 @@ products:
       - cpe: "cpe:2.3:a:thycotic:secret_server"
       - cve-name: { vendor: "Delinea", product: "Secret Server" }
       - cve-name: { vendor: "Delinea", product: "Secret Server (On-Prem)" }
+      - cpe: "cpe:2.3:a:delinea:distributed_engine"
 
   - name: "Bitwarden Server"
     slug: bitwarden-server
     vendor: bitwarden
-    categories: ["Identity & Access Management"]
+    categories: ["Identity & Access Management", Password Managers]
     description: "The server of the Bitwarden password manager."
     website: https://bitwarden.com
     identifiers:
@@ -388,6 +453,8 @@ products:
       - cve-name: { vendor: "bitwarden", product: "bitwarden server" }
       - cve-name: { vendor: "bitwarden", product: "server" }
       - github-repo: bitwarden/server
+      - cpe: "cpe:2.3:a:bitwarden:bitwarden"
+      - cpe: "cpe:2.3:a:bitwarden:cli"
 
   - name: "ManageEngine ADSelfService Plus"
     slug: manageengine-adselfservice-plus
@@ -430,7 +497,7 @@ products:
   - name: "ManageEngine Password Manager Pro"
     slug: manageengine-password-manager-pro
     vendor: zoho
-    categories: ["Identity & Access Management"]
+    categories: ["Identity & Access Management", Password Managers]
     description: "Privileged password vault."
     website: https://www.manageengine.com/products/passwordmanagerpro/
     identifiers:
@@ -443,7 +510,7 @@ products:
   - name: "ManageEngine PAM360"
     slug: manageengine-pam360
     vendor: zoho
-    categories: ["Identity & Access Management"]
+    categories: ["Identity & Access Management", Password Managers]
     description: "Privileged access management."
     website: https://www.manageengine.com/privileged-access-management/
     identifiers:
@@ -455,7 +522,7 @@ products:
   - name: "ManageEngine OpManager"
     slug: manageengine-opmanager
     vendor: zoho
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Monitoring & Observability]
     description: "Network monitoring."
     website: https://www.manageengine.com/network-monitoring/
     identifiers:
@@ -466,7 +533,7 @@ products:
   - name: "ManageEngine Applications Manager"
     slug: manageengine-applications-manager
     vendor: zoho
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Monitoring & Observability]
     description: "Application performance monitoring."
     website: https://www.manageengine.com/products/applications_manager/
     identifiers:
@@ -479,7 +546,8 @@ products:
   - name: "ManageEngine Endpoint Central"
     slug: manageengine-endpoint-central
     vendor: zoho
-    categories: ["Security Monitoring & Testing"]
+    categories:
+      ["Security Monitoring & Testing", Vulnerability & Patch Management, Server Management]
     description: "Endpoint management, formerly Desktop Central."
     website: https://www.manageengine.com/products/desktop-central/
     identifiers:
@@ -495,7 +563,7 @@ products:
   - name: "ManageEngine ServiceDesk Plus"
     slug: manageengine-servicedesk-plus
     vendor: zoho
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Help Desk & IT Service Management]
     description: "Help desk software."
     website: https://www.manageengine.com/products/service-desk/
     identifiers:
@@ -508,7 +576,7 @@ products:
   - name: "Splunk Enterprise"
     slug: splunk-enterprise
     vendor: splunk
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Monitoring & Observability]
     description: "Log search and analytics platform."
     website: https://www.splunk.com/en_us/products/splunk-enterprise.html
     identifiers:
@@ -516,13 +584,15 @@ products:
       - cpe: "cpe:2.3:a:splunk:splunk_enterprise"
       - cve-name: { vendor: "Splunk", product: "Splunk Enterprise" }
       - cve-name: { vendor: "splunk", product: "splunk" }
+      - cpe: "cpe:2.3:a:splunk:universal_forwarder"
+      - endoflife-date: splunk
     feeds:
       - https://advisory.splunk.com/feed.xml
 
   - name: "Splunk Cloud Platform"
     slug: splunk-cloud-platform
     vendor: splunk
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Monitoring & Observability]
     description: "Hosted Splunk."
     website: https://www.splunk.com/en_us/products/splunk-cloud-platform.html
     identifiers:
@@ -568,11 +638,12 @@ products:
       - cve-name: { vendor: "wazuh", product: "wazuh" }
       - cve-name: { vendor: "wazuh", product: "wazuh-dashboard" }
       - github-repo: wazuh/wazuh
+      - cpe: "cpe:2.3:a:wazuh:wazuh-kibana-app"
 
   - name: "Graylog"
     slug: graylog
     vendor: graylog
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Monitoring & Observability]
     description: "Log management."
     website: https://graylog.org
     identifiers:
@@ -580,17 +651,20 @@ products:
       - cve-name: { vendor: "Graylog2", product: "Graylog" }
       - cve-name: { vendor: "Graylog2", product: "graylog2-server" }
       - github-repo: Graylog2/graylog2-server
+      - endoflife-date: graylog
+      - package: { ecosystem: Maven, name: "org.graylog2:graylog2-server" }
 
   - name: "Velociraptor"
     slug: velociraptor
     vendor: rapid7
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Forensics & Reverse Engineering Tools]
     description: "Endpoint forensics and hunting."
     website: https://docs.velociraptor.app
     identifiers:
       - cpe: "cpe:2.3:a:rapid7:velociraptor"
       - cve-name: { vendor: "Rapid7", product: "Velociraptor" }
       - github-repo: Velocidex/velociraptor
+      - package: { ecosystem: Go, name: "www.velocidex.com/golang/velociraptor" }
 
   - name: "Metasploit"
     slug: metasploit
@@ -604,11 +678,12 @@ products:
       - cve-name: { vendor: "Rapid7", product: "Metasploit Framework" }
       - cve-name: { vendor: "Rapid7", product: "Metasploit Pro" }
       - github-repo: rapid7/metasploit-framework
+      - cpe: "cpe:2.3:a:metasploit:metasploit_framework"
 
   - name: "Rapid7 InsightVM and Nexpose"
     slug: insightvm
     vendor: rapid7
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Vulnerability & Patch Management]
     description: "Vulnerability management."
     website: https://www.rapid7.com/products/insightvm/
     identifiers:
@@ -630,7 +705,7 @@ products:
   - name: "Nessus"
     slug: nessus
     vendor: tenable
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Vulnerability & Patch Management]
     description: "Vulnerability scanner."
     website: https://www.tenable.com/products/nessus
     identifiers:
@@ -643,13 +718,14 @@ products:
       - cve-name: { vendor: "Tenable", product: "Tenable Nessus" }
       - cve-name: { vendor: "Tenable, Inc.", product: "Nessus" }
       - cve-name: { vendor: "Tenable, Inc.", product: "Tenable Nessus" }
+      - cpe: "cpe:2.3:a:nessus:nessus"
     feeds:
       - https://www.tenable.com/security/feed
 
   - name: "Tenable Security Center"
     slug: tenable-security-center
     vendor: tenable
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Vulnerability & Patch Management]
     description: "On-premises vulnerability management."
     website: https://www.tenable.com/products/security-center
     identifiers:
@@ -661,7 +737,7 @@ products:
   - name: "OpenVAS"
     slug: openvas
     vendor: greenbone
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Vulnerability & Patch Management]
     description: "Open-source vulnerability scanner."
     website: https://www.openvas.org
     identifiers:
@@ -670,11 +746,13 @@ products:
       - cpe: "cpe:2.3:a:openvas:openvas_scanner"
       - cve-name: { vendor: "greenbone", product: "openvas-scanner" }
       - github-repo: greenbone/openvas-scanner
+      - cpe: "cpe:2.3:a:openvas:openvas_manager"
+      - cpe: "cpe:2.3:a:openvas:openvas_administrator"
 
   - name: "Nuclei"
     slug: nuclei
     vendor: projectdiscovery
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Vulnerability & Patch Management]
     description: "Template-based vulnerability scanner."
     website: https://github.com/projectdiscovery/nuclei
     identifiers:
@@ -683,6 +761,7 @@ products:
       - package: { ecosystem: Go, name: "github.com/projectdiscovery/nuclei/v3" }
       - package: { ecosystem: Go, name: "github.com/projectdiscovery/nuclei/v2" }
       - github-repo: projectdiscovery/nuclei
+      - package: { ecosystem: Go, name: "github.com/projectdiscovery/nuclei" }
 
   - name: "Zed Attack Proxy (ZAP)"
     slug: zap
@@ -707,7 +786,7 @@ products:
   - name: "DefectDojo"
     slug: defectdojo
     vendor: owasp
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Vulnerability & Patch Management]
     description: "Vulnerability management application."
     website: https://www.defectdojo.org
     identifiers:
@@ -718,13 +797,15 @@ products:
   - name: "ModSecurity"
     slug: modsecurity
     vendor: owasp
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Email & Web Security Gateways]
     description: "Web application firewall engine."
     website: https://modsecurity.org
     identifiers:
       - cpe: "cpe:2.3:a:owasp:modsecurity"
       - cve-name: { vendor: "owasp-modsecurity", product: "ModSecurity" }
       - github-repo: owasp-modsecurity/ModSecurity
+      - cpe: "cpe:2.3:a:trustwave:modsecurity"
+      - cpe: "cpe:2.3:a:breach:modsecurity"
 
   - name: "Suricata"
     slug: suricata
@@ -737,6 +818,7 @@ products:
       - cpe: "cpe:2.3:a:suricata-ids:suricata"
       - cve-name: { vendor: "OISF", product: "suricata" }
       - github-repo: OISF/suricata
+      - cpe: "cpe:2.3:a:openinfosecfoundation:suricata"
 
   - name: "Snort"
     slug: snort
@@ -747,6 +829,8 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:snort:snort"
       - github-repo: snort3/snort3
+      - cpe: "cpe:2.3:a:cisco:snort"
+      - cpe: "cpe:2.3:a:sourcefire:snort"
 
   - name: "Zeek"
     slug: zeek
@@ -769,6 +853,7 @@ products:
       - cpe: "cpe:2.3:a:misp:misp"
       - cve-name: { vendor: "MISP", product: "MISP" }
       - github-repo: MISP/MISP
+      - cpe: "cpe:2.3:a:misp-project:misp"
 
   - name: "OpenCTI"
     slug: opencti
@@ -780,14 +865,2657 @@ products:
       - cpe: "cpe:2.3:a:opencti-platform:opencti"
       - cve-name: { vendor: "OpenCTI-Platform", product: "opencti" }
       - github-repo: OpenCTI-Platform/opencti
+      - cpe: "cpe:2.3:a:citeum:opencti"
 
   - name: "SonarQube"
     slug: sonarqube
     vendor: sonarsource
-    categories: ["Security Monitoring & Testing"]
+    categories: ["Security Monitoring & Testing", Editors & Developer Tools]
     description: "Static code analysis platform."
     website: https://www.sonarsource.com/products/sonarqube/
     identifiers:
       - cpe: "cpe:2.3:a:sonarsource:sonarqube"
       - cve-name: { vendor: "sonarsource", product: "sonarqube" }
       - github-repo: SonarSource/sonarqube
+      - endoflife-date: sonarqube-server
+
+  - name: "ESET home and business security"
+    slug: eset-security
+    vendor: eset
+    categories: [Endpoint Security]
+    description: "ESET's antivirus and security apps for home users, servers and mail, including NOD32."
+    website: https://www.eset.com
+    identifiers:
+      - cpe: "cpe:2.3:a:eset:nod32_antivirus"
+      - cpe: "cpe:2.3:a:eset:smart_security"
+      - cpe: "cpe:2.3:a:eset:internet_security"
+      - cpe: "cpe:2.3:a:eset:mail_security"
+      - cpe: "cpe:2.3:a:eset:server_security"
+      - cpe: "cpe:2.3:a:eset:security"
+      - cpe: "cpe:2.3:a:eset:file_security"
+      - cpe: "cpe:2.3:a:eset:nod32"
+      - cpe: "cpe:2.3:a:eset:cyber_security"
+      - cpe: "cpe:2.3:a:eset:smart_security_premium"
+      - cpe: "cpe:2.3:a:eset:management_agent"
+      - cpe: "cpe:2.3:a:eset:mobile_security"
+      - cpe: "cpe:2.3:a:eset:smart_tv_security"
+      - cpe: "cpe:2.3:a:eset:antivirus_and_antispyware"
+      - cpe: "cpe:2.3:a:eset:compusec"
+      - cpe: "cpe:2.3:a:eset:deslock\\+_pro"
+      - cpe: "cpe:2.3:a:eset:endpoint_encryption"
+      - cpe: "cpe:2.3:a:eset:full_disk_encryption"
+      - cpe: "cpe:2.3:a:eset:personal_firewall_ndis_filter"
+      - cpe: "cpe:2.3:a:eset:remote_administrator"
+      - cpe: "cpe:2.3:a:eset_software:nod32_antivirus"
+      - cpe: "cpe:2.3:a:eset_software:system_analyzer_tool"
+
+  - name: "Kaspersky security products"
+    slug: kaspersky-security
+    vendor: kaspersky
+    categories: [Endpoint Security]
+    description: "Kaspersky's antivirus and security apps for homes and businesses."
+    website: https://www.kaspersky.com
+    identifiers:
+      - cpe: "cpe:2.3:a:kaspersky:security"
+      - cpe: "cpe:2.3:a:kaspersky:kaspersky_anti-virus"
+      - cpe: "cpe:2.3:a:kaspersky:internet_security"
+      - cpe: "cpe:2.3:a:kaspersky:total_security"
+      - cpe: "cpe:2.3:a:kaspersky:anti-virus"
+      - cpe: "cpe:2.3:a:kaspersky:security_cloud"
+      - cpe: "cpe:2.3:a:kaspersky:small_office_security"
+      - cpe: "cpe:2.3:a:kaspersky:kaspersky_internet_security"
+      - cpe: "cpe:2.3:a:kaspersky:anti-virus_for_linux_server"
+      - cpe: "cpe:2.3:a:kaspersky:endpoint_security"
+      - cpe: "cpe:2.3:a:kaspersky:secure_mail_gateway"
+      - cpe: "cpe:2.3:a:kaspersky:password_manager"
+      - cpe: "cpe:2.3:a:kaspersky:tinycheck"
+      - cpe: "cpe:2.3:a:kaspersky:vpn_secure_connection"
+      - cpe: "cpe:2.3:a:kaspersky:anti-ransomware_tool"
+      - cpe: "cpe:2.3:a:kaspersky:antivirus_engine"
+      - cpe: "cpe:2.3:a:kaspersky:embedded_systems_security"
+      - cpe: "cpe:2.3:a:kaspersky:free_anti-virus"
+      - cpe: "cpe:2.3:a:kaspersky:kaspersky_anti-virus_scanner"
+      - cpe: "cpe:2.3:a:kaspersky:kaspersky_internet_security_2010"
+      - cpe: "cpe:2.3:a:kaspersky:kaspersky_online_scanner"
+      - cpe: "cpe:2.3:a:kaspersky:protection"
+      - cpe: "cpe:2.3:a:kaspersky:rescue_disk"
+      - cpe: "cpe:2.3:a:kaspersky:safe_browser"
+      - cpe: "cpe:2.3:a:kaspersky:secure_connection"
+      - cpe: "cpe:2.3:a:kaspersky:security_center"
+      - cpe: "cpe:2.3:a:kaspersky:security_center_web_console"
+      - cpe: "cpe:2.3:a:kaspersky:total_security_2015"
+      - cpe: "cpe:2.3:a:kaspersky:virus_removal_tool"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_anti-virus"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_internet_security"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_anti-virus_personal"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_anti-hacker"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_anti-spam"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_anti-virus_personal_pro"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_antivirus_engine"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_anti-virus_2009"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_anti-virus_2010"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_anti-virus_5.5_for_check_point_firewall-"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_internet_security_2009"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_internet_security_2010"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_internet_security_suite"
+      - cpe: "cpe:2.3:a:kaspersky_lab:kaspersky_personal_security_suite"
+      - cpe: "cpe:2.3:a:kaspersky_lab:online_scanner"
+
+  - name: "Avast Antivirus"
+    slug: avast-antivirus
+    vendor: gen-digital
+    categories: [Endpoint Security]
+    description: "A free and paid antivirus program for home users."
+    website: https://www.avast.com
+    identifiers:
+      - cpe: "cpe:2.3:a:avast:antivirus"
+      - cpe: "cpe:2.3:a:avast:free_antivirus"
+      - cpe: "cpe:2.3:a:avast:cleanup_premium"
+      - cpe: "cpe:2.3:a:avast:premium_security"
+      - cpe: "cpe:2.3:a:avast:avg_antivirus"
+      - cpe: "cpe:2.3:a:avast:avast_antivirus_home"
+      - cpe: "cpe:2.3:a:avast:avast_antivirus_professional"
+      - cpe: "cpe:2.3:a:avast:avast_antivirus"
+      - cpe: "cpe:2.3:a:avast:avast"
+      - cpe: "cpe:2.3:a:avast:internet_security"
+      - cpe: "cpe:2.3:a:avast:premier"
+      - cpe: "cpe:2.3:a:avast:pro_antivirus"
+      - cpe: "cpe:2.3:a:avast:secure_browser"
+      - cpe: "cpe:2.3:a:avast:antitrack"
+      - cpe: "cpe:2.3:a:avast:antivirus_for_linux"
+      - cpe: "cpe:2.3:a:avast:antivirus_pro"
+      - cpe: "cpe:2.3:a:avast:antivirus_pro_plus"
+      - cpe: "cpe:2.3:a:avast:avast\\!_mobile_security"
+      - cpe: "cpe:2.3:a:avast:avast_antivirus_free"
+      - cpe: "cpe:2.3:a:avast:avast_free_antivirus"
+      - cpe: "cpe:2.3:a:avast:avast_internet_security"
+      - cpe: "cpe:2.3:a:avast:avast_premier"
+      - cpe: "cpe:2.3:a:avast:avast_pro_antivirus"
+      - cpe: "cpe:2.3:a:avast:avg_antitrack"
+      - cpe: "cpe:2.3:a:avast:business_security"
+      - cpe: "cpe:2.3:a:avast:email_server_security"
+      - cpe: "cpe:2.3:a:avast:endpoint_protection"
+      - cpe: "cpe:2.3:a:avast:endpoint_protection_plus"
+      - cpe: "cpe:2.3:a:avast:endpoint_protection_suite"
+      - cpe: "cpe:2.3:a:avast:endpoint_protection_suite_plus"
+      - cpe: "cpe:2.3:a:avast:file_server_security"
+      - cpe: "cpe:2.3:a:avast:retdec"
+      - cpe: "cpe:2.3:a:avast:script_shield"
+      - cpe: "cpe:2.3:a:avast:secureline_vpn"
+      - cpe: "cpe:2.3:a:alwil:avast_antivirus"
+
+  - name: "AVG Antivirus"
+    slug: avg-antivirus
+    vendor: gen-digital
+    categories: [Endpoint Security]
+    description: "An antivirus program for home users, now made by the same company as Avast."
+    website: https://www.avg.com
+    identifiers:
+      - cpe: "cpe:2.3:a:avg:antivirus"
+      - cpe: "cpe:2.3:a:avg:anti-virus"
+      - cpe: "cpe:2.3:a:avg:internet_security"
+      - cpe: "cpe:2.3:a:avg:avg_anti-virus"
+      - cpe: "cpe:2.3:a:avg:antivirus_plus_firewall"
+      - cpe: "cpe:2.3:a:avg:avg_antivirus"
+      - cpe: "cpe:2.3:a:avg:ewido_security_suite"
+      - cpe: "cpe:2.3:a:avg:protection"
+      - cpe: "cpe:2.3:a:avg:safeguard"
+      - cpe: "cpe:2.3:a:avg:secure_browser"
+      - cpe: "cpe:2.3:a:avg:secure_search_toolbar"
+      - cpe: "cpe:2.3:a:avg:ultimate"
+      - cpe: "cpe:2.3:a:grisoft:avg_antivirus"
+
+  - name: "Avira Antivirus"
+    slug: avira-antivirus
+    vendor: gen-digital
+    categories: [Endpoint Security]
+    description: "An antivirus program and engine first made in Germany."
+    website: https://www.avira.com
+    identifiers:
+      - cpe: "cpe:2.3:a:avira:internet_security"
+      - cpe: "cpe:2.3:a:avira:avira_security"
+      - cpe: "cpe:2.3:a:avira:antivirus"
+      - cpe: "cpe:2.3:a:avira:avira_prime"
+      - cpe: "cpe:2.3:a:avira:phantom_vpn"
+      - cpe: "cpe:2.3:a:avira:antivir"
+      - cpe: "cpe:2.3:a:avira:antivir_personal"
+      - cpe: "cpe:2.3:a:avira:av_pack"
+      - cpe: "cpe:2.3:a:avira:free_antivirus"
+      - cpe: "cpe:2.3:a:avira:software_updater"
+      - cpe: "cpe:2.3:a:avira:antivir_security_suite"
+      - cpe: "cpe:2.3:a:avira:antivirus_server"
+      - cpe: "cpe:2.3:a:avira:free_security_suite"
+      - cpe: "cpe:2.3:a:avira:anti-malware_sdk"
+      - cpe: "cpe:2.3:a:avira:antivir_mailgate"
+      - cpe: "cpe:2.3:a:avira:antivir_mailgate_suite"
+      - cpe: "cpe:2.3:a:avira:antivir_professional"
+      - cpe: "cpe:2.3:a:avira:antivir_sharepoint"
+      - cpe: "cpe:2.3:a:avira:antivir_webgate"
+      - cpe: "cpe:2.3:a:avira:antivir_webgate_suite"
+      - cpe: "cpe:2.3:a:avira:avira_antivirus_for_endpoint"
+      - cpe: "cpe:2.3:a:avira:avira_antivirus_for_small_business"
+      - cpe: "cpe:2.3:a:avira:avira_exchange_security"
+      - cpe: "cpe:2.3:a:avira:avira_free_security_suite"
+      - cpe: "cpe:2.3:a:avira:avira_internet_security_suite"
+      - cpe: "cpe:2.3:a:avira:avira_mobile_security"
+      - cpe: "cpe:2.3:a:avira:avira_secure_backup"
+      - cpe: "cpe:2.3:a:avira:desktop"
+      - cpe: "cpe:2.3:a:avira:exchange_security"
+      - cpe: "cpe:2.3:a:avira:internet_security_suite"
+      - cpe: "cpe:2.3:a:avira:management_console"
+      - cpe: "cpe:2.3:a:avira:optimization_suite"
+      - cpe: "cpe:2.3:a:avira:password_manager"
+      - cpe: "cpe:2.3:a:avira:premium_security_suite"
+      - cpe: "cpe:2.3:a:avira:professional_security"
+      - cpe: "cpe:2.3:a:avira:savapi"
+      - cpe: "cpe:2.3:a:avira:total_security_suite"
+
+  - name: "Norton security products"
+    slug: norton-security
+    vendor: gen-digital
+    categories: [Endpoint Security]
+    description: "Norton's antivirus and security apps for home users, once sold by Symantec."
+    website: https://us.norton.com
+    identifiers:
+      - cpe: "cpe:2.3:a:symantec:norton_antivirus"
+      - cpe: "cpe:2.3:a:symantec:norton_internet_security"
+      - cpe: "cpe:2.3:a:symantec:norton_system_works"
+      - cpe: "cpe:2.3:a:symantec:norton_personal_firewall"
+      - cpe: "cpe:2.3:a:symantec:norton_360"
+      - cpe: "cpe:2.3:a:symantec:norton_ghost"
+      - cpe: "cpe:2.3:a:symantec:norton_security"
+      - cpe: "cpe:2.3:a:symantec:norton_power_eraser"
+      - cpe: "cpe:2.3:a:symantec:norton_security_with_backup"
+      - cpe: "cpe:2.3:a:symantec:norton_bootable_removal_tool"
+      - cpe: "cpe:2.3:a:symantec:norton_antispam"
+      - cpe: "cpe:2.3:a:symantec:norton_app_lock"
+      - cpe: "cpe:2.3:a:symantec:norton_password_manager"
+      - cpe: "cpe:2.3:a:symantec:norton_family"
+      - cpe: "cpe:2.3:a:symantec:norton_mobile_security"
+      - cpe: "cpe:2.3:a:symantec:norton_save_and_recovery"
+      - cpe: "cpe:2.3:a:symantec:norton_utilities"
+      - cpe: "cpe:2.3:a:symantec:norton_antivirus_with_backup"
+      - cpe: "cpe:2.3:a:symantec:norton_download_manager"
+      - cpe: "cpe:2.3:a:symantec:norton_internet_security_2008"
+      - cpe: "cpe:2.3:a:symantec:norton_internet_security_2010"
+      - cpe: "cpe:2.3:a:norton:power_eraser"
+      - cpe: "cpe:2.3:a:norton:password_manager"
+      - cpe: "cpe:2.3:a:norton:install_norton_security"
+      - cpe: "cpe:2.3:a:norton:remove_\\&_reinstall"
+
+  - name: "Symantec Endpoint Protection"
+    slug: symantec-endpoint-protection
+    vendor: symantec
+    categories: [Endpoint Security]
+    description: "Endpoint security for businesses, now sold by Broadcom."
+    website: https://www.broadcom.com/products/cybersecurity/endpoint
+    identifiers:
+      - cpe: "cpe:2.3:a:symantec:endpoint_protection"
+      - cpe: "cpe:2.3:a:symantec:endpoint_protection_manager"
+      - cpe: "cpe:2.3:a:symantec:endpoint_protection_cloud"
+      - cpe: "cpe:2.3:a:symantec:endpoint_protection_cloud_agent"
+      - cpe: "cpe:2.3:a:symantec:endpoint_protection_for_small_business"
+      - cpe: "cpe:2.3:a:symantec:endpoint_protection_center"
+      - cpe: "cpe:2.3:a:symantec:antivirus"
+      - cpe: "cpe:2.3:a:symantec:client_security"
+      - cpe: "cpe:2.3:a:symantec:advanced_threat_protection"
+      - cpe: "cpe:2.3:a:broadcom:symantec_endpoint_protection"
+      - cpe: "cpe:2.3:a:symantec:antivirus_scan_engine"
+      - cpe: "cpe:2.3:a:symantec:antivirus_central_quarantine_server"
+      - cpe: "cpe:2.3:a:symantec:antivirus_engine"
+      - cpe: "cpe:2.3:a:symantec:antivirus_scan_engine_for_network_attached_storage"
+
+  - name: "Symantec Data Center Security"
+    slug: symantec-data-center-security
+    vendor: symantec
+    categories: [Endpoint Security]
+    description: "Software that protects and hardens servers, once called Critical System Protection."
+    website: https://www.broadcom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:symantec:data_center_security_server"
+      - cpe: "cpe:2.3:a:symantec:data_center_security"
+      - cpe: "cpe:2.3:a:broadcom:symantec_critical_system_protection"
+      - cpe: "cpe:2.3:a:broadcom:symantec_data_center_security_server"
+
+  - name: "Symantec Encryption and PGP"
+    slug: symantec-encryption
+    vendor: symantec
+    categories: [Endpoint Security]
+    description: "Disk, file and email encryption products based on PGP."
+    website: https://www.broadcom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:symantec:endpoint_encryption"
+      - cpe: "cpe:2.3:a:symantec:encryption_desktop"
+      - cpe: "cpe:2.3:a:symantec:encryption_management_server"
+      - cpe: "cpe:2.3:a:symantec:pgp_desktop"
+      - cpe: "cpe:2.3:a:symantec:pgp_universal_server"
+      - cpe: "cpe:2.3:a:pgp:pgp"
+      - cpe: "cpe:2.3:a:pgp:corporate_desktop"
+      - cpe: "cpe:2.3:a:pgp:desktop"
+      - cpe: "cpe:2.3:a:pgp:freeware"
+      - cpe: "cpe:2.3:a:pgp:personal_privacy"
+      - cpe: "cpe:2.3:a:pgp:personal_security"
+      - cpe: "cpe:2.3:a:pgp:keyserver"
+      - cpe: "cpe:2.3:a:pgp:certificate_server"
+      - cpe: "cpe:2.3:a:pgp:desktop_for_mac"
+      - cpe: "cpe:2.3:a:pgp:desktop_for_windows"
+      - cpe: "cpe:2.3:a:pgp:desktop_security"
+      - cpe: "cpe:2.3:a:pgp:e-business_server"
+      - cpe: "cpe:2.3:a:pgp:openpgp"
+
+  - name: "McAfee consumer security"
+    slug: mcafee-total-protection
+    vendor: mcafee
+    categories: [Endpoint Security]
+    description: "McAfee's antivirus and security apps for home users."
+    website: https://www.mcafee.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mcafee:total_protection"
+      - cpe: "cpe:2.3:a:mcafee:internet_security_suite"
+      - cpe: "cpe:2.3:a:mcafee:internet_security"
+      - cpe: "cpe:2.3:a:mcafee:security_scan_plus"
+      - cpe: "cpe:2.3:a:mcafee:true_key"
+      - cpe: "cpe:2.3:a:mcafee:livesafe"
+      - cpe: "cpe:2.3:a:mcafee:safe_connect"
+      - cpe: "cpe:2.3:a:mcafee:webadvisor"
+      - cpe: "cpe:2.3:a:mcafee:virusscan"
+
+  - name: "Trellix Endpoint Security"
+    slug: trellix-endpoint-security
+    vendor: trellix
+    categories: [Endpoint Security]
+    description: "Endpoint security for businesses, first sold as McAfee VirusScan Enterprise and Endpoint Security."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trellix:endpoint_security"
+      - cpe: "cpe:2.3:a:mcafee:endpoint_security"
+      - cpe: "cpe:2.3:a:mcafee:virusscan_enterprise"
+      - cpe: "cpe:2.3:a:mcafee:endpoint_security_for_linux_threat_prevention"
+      - cpe: "cpe:2.3:a:mcafee:endpoint_security_linux_threat_prevention"
+      - cpe: "cpe:2.3:a:mcafee:virusscan_commandline"
+      - cpe: "cpe:2.3:a:mcafee:virusscan_plus"
+      - cpe: "cpe:2.3:a:mcafee:virusscan_security_center"
+      - cpe: "cpe:2.3:a:mcafee:virusscan_usb"
+      - cpe: "cpe:2.3:a:trellix:endpoint_security_web_control"
+      - cpe: "cpe:2.3:a:trellix:endpoint_security_agent"
+      - cpe: "cpe:2.3:a:mcafee:active_response"
+      - cpe: "cpe:2.3:a:mcafee:mvision_endpoint"
+      - cpe: "cpe:2.3:a:mcafee:threat_intelligence_exchange_server"
+
+  - name: "Trellix Data Loss Prevention"
+    slug: trellix-dlp
+    vendor: trellix
+    categories: [Endpoint Security]
+    description: "Products that stop private data from leaving a company, first sold by McAfee."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trellix:data_loss_prevention"
+      - cpe: "cpe:2.3:a:mcafee:data_loss_prevention_endpoint"
+      - cpe: "cpe:2.3:a:mcafee:network_data_loss_prevention"
+      - cpe: "cpe:2.3:a:mcafee:data_loss_prevention"
+      - cpe: "cpe:2.3:a:mcafee:data_loss_prevention_discover"
+
+  - name: "Trellix Application and Change Control"
+    slug: trellix-application-control
+    vendor: trellix
+    categories: [Endpoint Security]
+    description: "A product that lets only approved programs run, first sold by McAfee."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trellix:application_and_change_control"
+      - cpe: "cpe:2.3:a:mcafee:application_control"
+      - cpe: "cpe:2.3:a:mcafee:application_and_change_control"
+      - cpe: "cpe:2.3:a:mcafee:change_control"
+
+  - name: "Trellix malware analysis and email security"
+    slug: trellix-malware-analysis
+    vendor: trellix
+    categories: [Endpoint Security]
+    description: "FireEye and McAfee products that open suspicious files and messages in a sandbox."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fireeye:central_management"
+      - cpe: "cpe:2.3:a:fireeye:hxtool"
+      - cpe: "cpe:2.3:a:fireeye:endpoint_security"
+      - cpe: "cpe:2.3:a:fireeye:malware_analysis"
+      - cpe: "cpe:2.3:a:fireeye:email_malware_protection_system"
+      - cpe: "cpe:2.3:o:fireeye:ex_3500_firmware"
+      - cpe: "cpe:2.3:o:fireeye:ex_5500_firmwarea"
+      - cpe: "cpe:2.3:o:fireeye:ex_8500_firmware"
+      - cpe: "cpe:2.3:a:mcafee:advanced_threat_defense"
+      - cpe: "cpe:2.3:a:trellix:intelligent_sandbox"
+      - cpe: "cpe:2.3:a:trellix:central_management_system"
+
+  - name: "F-Secure security products"
+    slug: f-secure-security
+    vendor: f-secure
+    categories: [Endpoint Security]
+    description: "F-Secure's security apps for home users and its older business products."
+    website: https://www.f-secure.com
+    identifiers:
+      - cpe: "cpe:2.3:a:f-secure:atlant"
+      - cpe: "cpe:2.3:a:f-secure:elements_endpoint_protection"
+      - cpe: "cpe:2.3:a:f-secure:linux_security_64"
+      - cpe: "cpe:2.3:a:f-secure:client_security"
+      - cpe: "cpe:2.3:a:f-secure:email_and_server_security"
+      - cpe: "cpe:2.3:a:f-secure:server_security"
+      - cpe: "cpe:2.3:a:f-secure:linux_protection"
+      - cpe: "cpe:2.3:a:f-secure:total"
+      - cpe: "cpe:2.3:a:f-secure:internet_gatekeeper"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus"
+      - cpe: "cpe:2.3:a:f-secure:linux_security"
+      - cpe: "cpe:2.3:a:f-secure:safe"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_internet_security"
+      - cpe: "cpe:2.3:a:f-secure:cloud_protection_for_salesforce"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_linux_client_security"
+      - cpe: "cpe:2.3:a:f-secure:elements_collaboration_protection"
+      - cpe: "cpe:2.3:a:f-secure:elements_endpoint_detection_and_response"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_client_security"
+      - cpe: "cpe:2.3:a:f-secure:anti-virus"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_linux_server_security"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_for_workstations"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_personal_express"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_for_linux"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_for_firewalls"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_protection_service_for_business"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_protection_service_for_consumers"
+      - cpe: "cpe:2.3:a:f-secure:policy_manager"
+      - cpe: "cpe:2.3:a:f-secure:elements_for_microsoft_365"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_protection_service"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_for_citrix_servers"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_for_microsoft_exchange"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_for_mimesweeper"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_anti-virus_for_windows_servers"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_client_security"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_service_platform_for_service_providers"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_ssh_server"
+      - cpe: "cpe:2.3:a:f-secure:home_server_security"
+      - cpe: "cpe:2.3:a:f-secure:internet_security"
+      - cpe: "cpe:2.3:a:f-secure:psb_workstation_security"
+      - cpe: "cpe:2.3:a:f-secure:radar"
+      - cpe: "cpe:2.3:a:f-secure:security_cloud"
+      - cpe: "cpe:2.3:a:f-secure:solutions_based_on_f-secure_personal_express"
+      - cpe: "cpe:2.3:a:f-secure:business_suite"
+      - cpe: "cpe:2.3:a:f-secure:cloud_protection"
+      - cpe: "cpe:2.3:a:f-secure:collaboration_protection"
+      - cpe: "cpe:2.3:a:f-secure:computer_protection"
+      - cpe: "cpe:2.3:a:f-secure:countercept"
+      - cpe: "cpe:2.3:a:f-secure:elements"
+      - cpe: "cpe:2.3:a:f-secure:endpoint_protection"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_content_scanner_server"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_home_server_security"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_internet_gatekeeper_for_linux"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_internet_gatekeeper_for_windows"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_internet_security_2010"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_linux_security"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_messaging_security_gateway"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_mobile_antivirus_for_s60"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_mobile_antivirus_for_windows_mobile"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_mobile_security_for_series_80"
+      - cpe: "cpe:2.3:a:f-secure:f-secure_online_scanner"
+      - cpe: "cpe:2.3:a:f-secure:safe_anywhere"
+      - cpe: "cpe:2.3:a:f-secure:secure_messaging_secure_gateway"
+      - cpe: "cpe:2.3:a:f-secure:software_updater"
+      - cpe: "cpe:2.3:a:f-secure:xfence"
+
+  - name: "WithSecure security products"
+    slug: withsecure-elements
+    vendor: withsecure
+    categories: [Endpoint Security]
+    description: "Business security software split off from F-Secure in 2022."
+    website: https://www.withsecure.com
+    identifiers:
+      - cpe: "cpe:2.3:a:withsecure:elements_endpoint_protection"
+      - cpe: "cpe:2.3:a:withsecure:client_security"
+      - cpe: "cpe:2.3:a:withsecure:email_and_server_security"
+      - cpe: "cpe:2.3:a:withsecure:server_security"
+      - cpe: "cpe:2.3:a:withsecure:atlant"
+      - cpe: "cpe:2.3:a:withsecure:linux_protection"
+      - cpe: "cpe:2.3:a:withsecure:linux_security_64"
+      - cpe: "cpe:2.3:a:withsecure:f-secure_policy_manager"
+      - cpe: "cpe:2.3:a:withsecure:policy_manager_proxy"
+      - cpe: "cpe:2.3:a:withsecure:business_suite"
+      - cpe: "cpe:2.3:a:withsecure:cloud_protection_for_salesforce"
+      - cpe: "cpe:2.3:a:withsecure:elements_collaboration_protection"
+
+  - name: "Comodo and Xcitium security"
+    slug: comodo-security
+    vendor: comodo
+    categories: [Endpoint Security]
+    description: "Comodo's antivirus, firewall and browser products."
+    website: https://www.comodo.com
+    identifiers:
+      - cpe: "cpe:2.3:a:comodo:dome_firewall"
+      - cpe: "cpe:2.3:a:comodo:internet_security"
+      - cpe: "cpe:2.3:a:comodo:dragon"
+      - cpe: "cpe:2.3:a:comodo:firewall"
+      - cpe: "cpe:2.3:a:comodo:comodo_internet_security"
+      - cpe: "cpe:2.3:a:comodo:comodo_antivirus"
+      - cpe: "cpe:2.3:a:comodo:comodo_personal_firewall"
+      - cpe: "cpe:2.3:a:comodo:antivirus"
+      - cpe: "cpe:2.3:a:comodo:comodo_firewall_pro"
+      - cpe: "cpe:2.3:a:comodo:backup"
+      - cpe: "cpe:2.3:a:comodo:geekbuddy"
+      - cpe: "cpe:2.3:a:comodo:unified_threat_management_firewall"
+
+  - name: "K7 security products"
+    slug: k7-security
+    vendor: k7-computing
+    categories: [Endpoint Security]
+    description: "Antivirus and security software from the Indian company K7 Computing."
+    website: https://www.k7computing.com
+    identifiers:
+      - cpe: "cpe:2.3:a:k7computing:k7_ultimate_security"
+      - cpe: "cpe:2.3:a:k7computing:antivirus"
+      - cpe: "cpe:2.3:a:k7computing:total_security"
+      - cpe: "cpe:2.3:a:k7computing:ultimate_security"
+      - cpe: "cpe:2.3:a:k7computing:antivrius"
+      - cpe: "cpe:2.3:a:k7computing:enterprise_security"
+      - cpe: "cpe:2.3:a:k7computing:endpoint"
+      - cpe: "cpe:2.3:a:k7computing:internet_security"
+      - cpe: "cpe:2.3:a:k7computing:k7av_sentry_device_driver"
+      - cpe: "cpe:2.3:a:k7computing:anti-virus_plus"
+      - cpe: "cpe:2.3:a:k7computing:k7_antivirus_premium"
+      - cpe: "cpe:2.3:a:k7computing:k7_total_security"
+      - cpe: "cpe:2.3:a:k7computing:k7firewall_packet_driver"
+      - cpe: "cpe:2.3:a:k7computing:k7sentry.sys"
+
+  - name: "G DATA security products"
+    slug: g-data-security
+    vendor: g-data
+    categories: [Endpoint Security]
+    description: "Antivirus software from the German company G DATA."
+    website: https://www.gdatasoftware.com
+    identifiers:
+      - cpe: "cpe:2.3:a:gdata-software:total_security"
+      - cpe: "cpe:2.3:a:gdata-software:g_data_antivirus"
+      - cpe: "cpe:2.3:a:gdata-software:totalprotection"
+      - cpe: "cpe:2.3:a:gdata:antivirus"
+      - cpe: "cpe:2.3:a:gdata:antivirus_2008"
+      - cpe: "cpe:2.3:a:gdata:internetsecurity_2007"
+      - cpe: "cpe:2.3:a:gdata:internetsecurity_2008"
+      - cpe: "cpe:2.3:a:gdata:totalcare_2008"
+      - cpe: "cpe:2.3:a:gdata:totalcare_2010"
+      - cpe: "cpe:2.3:a:gdatasoftware:g_data"
+
+  - name: "Webroot SecureAnywhere"
+    slug: webroot-secureanywhere
+    vendor: webroot
+    categories: [Endpoint Security]
+    description: "A cloud-based antivirus product now owned by OpenText."
+    website: https://www.webroot.com
+    identifiers:
+      - cpe: "cpe:2.3:a:webroot:secureanywhere"
+      - cpe: "cpe:2.3:a:webroot:secureanywhere_web_shield"
+      - cpe: "cpe:2.3:a:webroot:brightcloud"
+      - cpe: "cpe:2.3:a:webroot:endpoint_agents"
+      - cpe: "cpe:2.3:a:webroot:internet_security_essentials"
+      - cpe: "cpe:2.3:a:webroot:security_-_complete"
+      - cpe: "cpe:2.3:a:webroot:security_-_free"
+      - cpe: "cpe:2.3:a:webroot_software:spy_sweeper"
+      - cpe: "cpe:2.3:a:webroot_software:desktop_firewall"
+      - cpe: "cpe:2.3:a:webroot_software:my_firewall_plus"
+      - cpe: "cpe:2.3:a:webroot_software:spy_sweeper_enterprise"
+
+  - name: "Dr.Web"
+    slug: dr-web-antivirus
+    vendor: dr-web
+    categories: [Endpoint Security]
+    description: "Antivirus software from the Russian company Doctor Web."
+    website: https://www.drweb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:drweb:dr.web_antivirus"
+      - cpe: "cpe:2.3:a:drweb:security_space"
+      - cpe: "cpe:2.3:a:drweb:anti-virus"
+      - cpe: "cpe:2.3:a:drweb:web_security_space"
+      - cpe: "cpe:2.3:a:dr.web:dr.web_antivirus"
+      - cpe: "cpe:2.3:a:doctor_web_ltd:dr.web"
+
+  - name: "Quick Heal and Seqrite"
+    slug: quick-heal-antivirus
+    vendor: quick-heal
+    categories: [Endpoint Security]
+    description: "Antivirus and business security software from the Indian company Quick Heal."
+    website: https://www.quickheal.com
+    identifiers:
+      - cpe: "cpe:2.3:a:quickheal:total_security"
+      - cpe: "cpe:2.3:a:quickheal:antivirus_pro"
+      - cpe: "cpe:2.3:a:quickheal:internet_security"
+      - cpe: "cpe:2.3:a:quickheal:antivirus_for_server"
+      - cpe: "cpe:2.3:a:quickheal:antivirus_plus_2009"
+      - cpe: "cpe:2.3:a:quickheal:cat_quickheal"
+      - cpe: "cpe:2.3:a:quickheal:home_security"
+      - cpe: "cpe:2.3:a:quickheal:total_security_2009"
+      - cpe: "cpe:2.3:a:quickheal:total_security_multi-device"
+      - cpe: "cpe:2.3:a:cat:quick_heal"
+      - cpe: "cpe:2.3:a:seqrite:end_point_security"
+
+  - name: "Emsisoft Anti-Malware"
+    slug: emsisoft-anti-malware
+    vendor: emsisoft
+    categories: [Endpoint Security]
+    description: "An antivirus product from New Zealand."
+    website: https://www.emsisoft.com
+    identifiers:
+      - cpe: "cpe:2.3:a:emsisoft:anti-malware"
+
+  - name: "IObit Malware Fighter"
+    slug: iobit-malware-fighter
+    vendor: iobit
+    categories: [Endpoint Security]
+    description: "An antivirus program for Windows."
+    website: https://www.iobit.com
+    identifiers:
+      - cpe: "cpe:2.3:a:iobit:malware_fighter"
+
+  - name: "SUPERAntiSpyware"
+    slug: superantispyware
+    categories: [Endpoint Security]
+    description: "A program that removes spyware and other malware from Windows."
+    website: https://www.superantispyware.com
+    identifiers:
+      - cpe: "cpe:2.3:a:superantispyware:superantispyware"
+      - cpe: "cpe:2.3:a:superantispyware:professional_x"
+
+  - name: "Zemana AntiMalware"
+    slug: zemana-antimalware
+    categories: [Endpoint Security]
+    description: "An anti-malware program for Windows."
+    website: https://zemana.com
+    identifiers:
+      - cpe: "cpe:2.3:a:zemana:antilogger"
+      - cpe: "cpe:2.3:a:zemana:antimalware"
+
+  - name: "Rising Antivirus"
+    slug: rising-antivirus
+    categories: [Endpoint Security]
+    description: "An antivirus program from the Chinese company Rising."
+    website: https://www.rising.com.cn
+    identifiers:
+      - cpe: "cpe:2.3:a:rising-global:rising_antivirus"
+      - cpe: "cpe:2.3:a:rising:rising_antivirus"
+
+  - name: "IKARUS anti.virus"
+    slug: ikarus-antivirus
+    categories: [Endpoint Security]
+    description: "An antivirus program from the Austrian company IKARUS."
+    website: https://www.ikarussecurity.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ikarussecurity:anti.virus"
+      - cpe: "cpe:2.3:a:ikarussecurity:ikarus_antivirus"
+      - cpe: "cpe:2.3:a:ikarus:ikarus_virus_utilities_t3_command_line_scanner"
+      - cpe: "cpe:2.3:a:ikarus:ikarus_antivirus"
+
+  - name: "ZoneAlarm"
+    slug: zonealarm
+    vendor: checkpoint
+    categories: [Endpoint Security]
+    description: "A firewall and antivirus program for home users."
+    website: https://www.zonealarm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:checkpoint:zonealarm_extreme_security_nextgen"
+      - cpe: "cpe:2.3:a:checkpoint:zonealarm"
+      - cpe: "cpe:2.3:a:checkpoint:zonealarm_extreme_security"
+      - cpe: "cpe:2.3:a:checkpoint:zonealarm_anti-ransomware"
+      - cpe: "cpe:2.3:a:checkpoint:zonealarm_pro"
+      - cpe: "cpe:2.3:a:checkpoint:zonealarm_security_suite"
+      - cpe: "cpe:2.3:a:zonelabs:zonealarm"
+      - cpe: "cpe:2.3:a:zonelabs:zonealarm_security_suite"
+      - cpe: "cpe:2.3:a:zonelabs:zonealarm_antivirus"
+      - cpe: "cpe:2.3:a:zonelabs:imsecure"
+      - cpe: "cpe:2.3:a:zonelabs:integrity"
+      - cpe: "cpe:2.3:a:zonelabs:zonealarm_anti-spyware"
+      - cpe: "cpe:2.3:a:zonelabs:zonealarm_wireless_security"
+
+  - name: "Panda Security products"
+    slug: panda-security
+    vendor: watchguard
+    categories: [Endpoint Security]
+    description: "Antivirus software from the Spanish company Panda, now owned by WatchGuard."
+    website: https://www.pandasecurity.com
+    identifiers:
+      - cpe: "cpe:2.3:a:pandasecurity:panda_dome"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_antivirus"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_global_protection"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_av_pro_2014"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_global_protection_2014"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_gold_protection"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_internet_security"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_internet_security_2014"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_adaptive_defense_360"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_antivirus_pro"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_devices_agent"
+      - cpe: "cpe:2.3:a:pandasecurity:panda_internet_security_2010"
+      - cpe: "cpe:2.3:a:panda:panda_activescan"
+      - cpe: "cpe:2.3:a:panda:panda_antivirus"
+      - cpe: "cpe:2.3:a:panda:activescan"
+      - cpe: "cpe:2.3:a:panda:panda_platinum_internet_security"
+      - cpe: "cpe:2.3:a:panda:panda_security"
+      - cpe: "cpe:2.3:a:panda:panda_antivirus_and_firewall"
+      - cpe: "cpe:2.3:a:panda:panda_antivirus_platinum"
+      - cpe: "cpe:2.3:a:panda:panda_platinum_2006_internet_security"
+      - cpe: "cpe:2.3:a:panda:panda_titanium_2005_antivirus"
+      - cpe: "cpe:2.3:a:panda:panda_titanium_2006_antivirus_\\+_antispyware"
+      - cpe: "cpe:2.3:a:panda:adminsecure"
+      - cpe: "cpe:2.3:a:panda:panda_businessecure_antivirus"
+      - cpe: "cpe:2.3:a:panda:panda_clientshield_with_truprevent_technologies"
+      - cpe: "cpe:2.3:a:panda:panda_enterprisecure_with_truprevent_technologies"
+      - cpe: "cpe:2.3:a:panda:panda_exchangesecure"
+      - cpe: "cpe:2.3:a:panda:panda_filesecure"
+      - cpe: "cpe:2.3:a:panda:panda_filesecure_with_truprevent_technologies"
+      - cpe: "cpe:2.3:a:panda:panda_gatedefender"
+      - cpe: "cpe:2.3:a:panda:panda_internet_security"
+      - cpe: "cpe:2.3:a:panda:panda_isa_secure"
+      - cpe: "cpe:2.3:a:panda:panda_panda_enterprisecure_antivirus"
+      - cpe: "cpe:2.3:a:panda:panda_platinum_2007_internet_security"
+      - cpe: "cpe:2.3:a:panda:panda_titanium"
+      - cpe: "cpe:2.3:a:panda:panda_truprevent_personal"
+      - cpe: "cpe:2.3:a:panda:panda_webadmin"
+      - cpe: "cpe:2.3:a:panda:titanium_2005"
+      - cpe: "cpe:2.3:a:watchguard:panda_dome"
+      - cpe: "cpe:2.3:a:watchguard:panda_security_vpn"
+      - cpe: "cpe:2.3:a:watchguard:panda_antivirus"
+      - cpe: "cpe:2.3:a:watchguard:panda_endpoint_administration_agent"
+      - cpe: "cpe:2.3:a:watchguard:panda_mobile_security"
+      - cpe: "cpe:2.3:a:watchguard:panda_url_filtering"
+
+  - name: "WatchGuard EPDR"
+    slug: watchguard-epdr
+    vendor: watchguard
+    categories: [Endpoint Security]
+    description: "WatchGuard's endpoint protection and response products."
+    website: https://www.watchguard.com
+    identifiers:
+      - cpe: "cpe:2.3:o:watchguard:epdr_firmware"
+      - cpe: "cpe:2.3:o:watchguard:epp_firmware"
+      - cpe: "cpe:2.3:a:watchguard:endpoint_security"
+      - cpe: "cpe:2.3:o:watchguard:edr_firmware"
+
+  - name: "Check Point Harmony Endpoint"
+    slug: check-point-harmony-endpoint
+    vendor: checkpoint
+    categories: [Endpoint Security]
+    description: "Check Point's endpoint security and remote access client."
+    website: https://www.checkpoint.com/harmony/
+    identifiers:
+      - cpe: "cpe:2.3:a:checkpoint:harmony_endpoint"
+      - cpe: "cpe:2.3:a:checkpoint:endpoint_security"
+      - cpe: "cpe:2.3:a:checkpoint:endpoint_security_clients"
+      - cpe: "cpe:2.3:a:checkpoint:endpoint_security_mi_server_r73"
+      - cpe: "cpe:2.3:a:checkpoint:endpoint_security_server_package"
+      - cpe: "cpe:2.3:a:checkpoint:endpoint_security_vpn"
+      - cpe: "cpe:2.3:a:checkpoint:harmony_sase"
+      - cpe: "cpe:2.3:a:checkpoint:harmony_browse"
+      - cpe: "cpe:2.3:a:checkpoint:remote_access_vpn"
+      - cpe: "cpe:2.3:a:checkpoint:remote_access_clients"
+      - cpe: "cpe:2.3:a:checkpoint:ssl_network_extender"
+      - cpe: "cpe:2.3:a:checkpoint:identity_agent"
+      - cpe: "cpe:2.3:a:checkpoint:capsule_docs_standalone_client"
+      - cpe: "cpe:2.3:a:checkpoint:capsule_docs"
+      - cpe: "cpe:2.3:a:checkpoint:capsule_workspace"
+
+  - name: "CylancePROTECT"
+    slug: cylance-protect
+    categories: [Endpoint Security]
+    description: "An endpoint security product now owned by Arctic Wolf."
+    website: https://arcticwolf.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cylance:cylanceprotect"
+      - cpe: "cpe:2.3:a:blackberry:protect"
+
+  - name: "Carbon Black"
+    slug: carbon-black
+    vendor: broadcom
+    categories: [Endpoint Security]
+    description: "Endpoint protection and response products now sold by Broadcom."
+    website: https://www.broadcom.com/products/carbon-black
+    identifiers:
+      - cpe: "cpe:2.3:a:carbonblack:carbon_black"
+      - cpe: "cpe:2.3:a:carbonblack:carbon_black_cb"
+      - cpe: "cpe:2.3:a:vmware:carbon_black_app_control"
+      - cpe: "cpe:2.3:a:vmware:carbon_black_cloud"
+      - cpe: "cpe:2.3:a:vmware:carbon_black_cloud_workload"
+
+  - name: "Cybereason"
+    slug: cybereason-edr
+    vendor: cybereason
+    categories: [Endpoint Security]
+    description: "An endpoint detection and response platform."
+    website: https://www.cybereason.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cybereason:endpoint_detection_and_response"
+
+  - name: "Cortex XDR"
+    slug: cortex-xdr
+    vendor: palo-alto-networks
+    categories: [Endpoint Security]
+    description: "Palo Alto Networks' endpoint protection and response product, once called Traps."
+    website: https://www.paloaltonetworks.com/cortex/cortex-xdr
+    identifiers:
+      - cpe: "cpe:2.3:a:paloaltonetworks:cortex_xdr_agent"
+      - cpe: "cpe:2.3:a:paloaltonetworks:cortex_xdr_broker_vm"
+      - cpe: "cpe:2.3:a:paloaltonetworks:traps"
+      - endoflife-date: cortex-xdr
+
+  - name: "Fortinet FortiEDR"
+    slug: fortiedr
+    vendor: fortinet
+    categories: [Endpoint Security]
+    description: "Fortinet's endpoint detection and response product."
+    website: https://www.fortinet.com/products/endpoint-security/fortiedr
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortiedr"
+      - cpe: "cpe:2.3:a:fortinet:fortiedrmanager"
+
+  - name: "Heimdal security suite"
+    slug: heimdal-security
+    categories: [Endpoint Security]
+    description: "Endpoint and DNS security products from the Danish company Heimdal."
+    website: https://heimdalsecurity.com
+    identifiers:
+      - cpe: "cpe:2.3:a:heimdalsecurity:thor"
+      - cpe: "cpe:2.3:a:heimdalsecurity:heimdal"
+      - cpe: "cpe:2.3:a:heimdalsecurity:heimdal_premium_security"
+
+  - name: "Adaware Antivirus"
+    slug: adaware-antivirus
+    categories: [Endpoint Security]
+    description: "An antivirus program first sold as Ad-Aware by Lavasoft."
+    website: https://www.adaware.com
+    identifiers:
+      - cpe: "cpe:2.3:a:adaware:protect"
+      - cpe: "cpe:2.3:a:lavasoft:lavasoft_personal_firewall"
+
+  - name: "Trend Micro consumer security"
+    slug: trend-micro-security
+    vendor: trend-micro
+    categories: [Endpoint Security]
+    description: "Trend Micro's antivirus and security apps for home users."
+    website: https://www.trendmicro.com/en_us/forHome.html
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:internet_security"
+      - cpe: "cpe:2.3:a:trendmicro:internet_security_2021"
+      - cpe: "cpe:2.3:a:trendmicro:internet_security_2022"
+      - cpe: "cpe:2.3:a:trendmicro:internet_security_2023"
+      - cpe: "cpe:2.3:a:trendmicro:internet_security_2020"
+      - cpe: "cpe:2.3:a:trendmicro:internet_security_2019"
+      - cpe: "cpe:2.3:a:trendmicro:internet_security_2010"
+      - cpe: "cpe:2.3:a:trendmicro:maximum_security_2022"
+      - cpe: "cpe:2.3:a:trendmicro:maximum_security_2023"
+      - cpe: "cpe:2.3:a:trendmicro:maximum_security"
+      - cpe: "cpe:2.3:a:trendmicro:maximum_security_2021"
+      - cpe: "cpe:2.3:a:trendmicro:maximum_security_2020"
+      - cpe: "cpe:2.3:a:trendmicro:maximum_security_2019"
+      - cpe: "cpe:2.3:a:trendmicro:premium_security"
+      - cpe: "cpe:2.3:a:trendmicro:premium_security_2021"
+      - cpe: "cpe:2.3:a:trendmicro:premium_security_2022"
+      - cpe: "cpe:2.3:a:trendmicro:premium_security_2023"
+      - cpe: "cpe:2.3:a:trendmicro:premium_security_2020"
+      - cpe: "cpe:2.3:a:trendmicro:premium_security_2019"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_one"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_\\+_security"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus\\+_security_2021"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus\\+_security_2022"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus\\+_security_2023"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus\\+"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus\\+_security_2020"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_\\+_security_2019"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_for_mac_2017"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_for_mac_2018"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_for_mac_2019"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus\\+_2020"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus\\+_2019"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_\\+_security_2020"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus\\+_security"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_for_mac"
+      - cpe: "cpe:2.3:a:trendmicro:antivirus_toolkit"
+      - cpe: "cpe:2.3:a:trendmicro:housecall_for_home_networks"
+      - cpe: "cpe:2.3:a:trendmicro:housecall"
+      - cpe: "cpe:2.3:a:trendmicro:security"
+      - cpe: "cpe:2.3:a:trendmicro:trend_micro_antivirus"
+      - cpe: "cpe:2.3:a:trendmicro:home_network_security"
+      - cpe: "cpe:2.3:a:trendmicro:password_manager"
+      - cpe: "cpe:2.3:a:trendmicro:vpn_proxy_one"
+      - cpe: "cpe:2.3:a:trendmicro:vpn_proxy_one_pro"
+      - cpe: "cpe:2.3:a:trendmicro:security_for_best_buy"
+
+  - name: "Trend Micro ServerProtect"
+    slug: trend-micro-serverprotect
+    vendor: trend-micro
+    categories: [Endpoint Security]
+    description: "Antivirus software for servers."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:serverprotect"
+      - cpe: "cpe:2.3:a:trendmicro:serverprotect_for_storage"
+      - cpe: "cpe:2.3:a:trendmicro:serverprotect_for_network_appliance_filer"
+      - cpe: "cpe:2.3:a:trendmicro:serverprotect_for_network_appliance_filers"
+      - cpe: "cpe:2.3:a:trend_micro:serverprotect"
+      - cpe: "cpe:2.3:a:trend_micro:serverprotect_earthagent"
+
+  - name: "Trend Vision One"
+    slug: trend-vision-one
+    vendor: trend-micro
+    categories: [Endpoint Security]
+    description: "Trend Micro's platform for detecting and responding to threats."
+    website: https://www.trendmicro.com/en_us/business/products/one-platform.html
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:trend_vision_one"
+      - cpe: "cpe:2.3:a:trendmicro:vision_one_service_gateway"
+      - cpe: "cpe:2.3:a:trendmicro:smart_protection_server"
+      - cpe: "cpe:2.3:a:trendmicro:vulnerability_protection"
+
+  - name: "Trend Micro Endpoint Encryption"
+    slug: trend-micro-endpoint-encryption
+    vendor: trend-micro
+    categories: [Endpoint Security]
+    description: "A disk and file encryption product for businesses."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:trend_micro_endpoint_encryption"
+
+  - name: "Sophos Anti-Virus"
+    slug: sophos-anti-virus
+    vendor: sophos
+    categories: [Endpoint Security]
+    description: "Sophos's older antivirus software and scanning engine."
+    website: https://www.sophos.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sophos:sophos_anti-virus"
+      - cpe: "cpe:2.3:a:sophos:anti-virus"
+      - cpe: "cpe:2.3:a:sophos:anti-virus7.6.3"
+      - cpe: "cpe:2.3:a:sophos:anti-virus_for_sophos_central"
+      - cpe: "cpe:2.3:a:sophos:anti-virus_for_sophos_home"
+      - cpe: "cpe:2.3:a:sophos:scanning_engine"
+      - cpe: "cpe:2.3:a:sophos:small_business_suite"
+      - cpe: "cpe:2.3:a:sophos:sophos_small_business_suite"
+      - cpe: "cpe:2.3:a:sophos:endpoint_protection"
+      - cpe: "cpe:2.3:a:sophos:endpoint_security"
+      - cpe: "cpe:2.3:a:sophos:home"
+
+  - name: "Sophos SafeGuard"
+    slug: sophos-safeguard
+    vendor: sophos
+    categories: [Endpoint Security]
+    description: "A discontinued disk and file encryption product."
+    website: https://www.sophos.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sophos:safeguard_easy_device_encryption_client"
+      - cpe: "cpe:2.3:a:sophos:safeguard_enterprise_client"
+      - cpe: "cpe:2.3:a:sophos:safeguard_lan_crypt_client"
+      - cpe: "cpe:2.3:a:sophos:safeguard_enterprise"
+      - cpe: "cpe:2.3:a:sophos:safeguard_enterprise_device_encryption"
+      - cpe: "cpe:2.3:a:sophos:safeguard_privatecrypto"
+
+  - name: "HitmanPro"
+    slug: hitmanpro
+    vendor: sophos
+    categories: [Endpoint Security]
+    description: "A second-opinion malware scanner owned by Sophos."
+    website: https://www.hitmanpro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sophos:hitmanpro"
+      - cpe: "cpe:2.3:a:sophos:hitmanpro.alert"
+
+  - name: "SonicWall Capture Client"
+    slug: sonicwall-capture-client
+    vendor: sonicwall
+    categories: [Endpoint Security]
+    description: "SonicWall's endpoint security client."
+    website: https://www.sonicwall.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sonicwall:capture_client"
+
+  - name: "Absolute Secure Access"
+    slug: absolute-secure-access
+    vendor: absolute-security
+    categories: [Endpoint Security, Firewalls & VPN Gateways]
+    description: "A remote access product once called NetMotion Mobility."
+    website: https://www.absolute.com
+    identifiers:
+      - cpe: "cpe:2.3:a:absolute:secure_access"
+      - cpe: "cpe:2.3:a:absolute:computrace_agent"
+      - cpe: "cpe:2.3:a:absolute:ctes_windows_agent"
+      - cpe: "cpe:2.3:a:netmotionsoftware:netmotion_mobility"
+      - cpe: "cpe:2.3:a:netmotionsoftware:mobility"
+
+  - name: "Stormshield Network Security"
+    slug: stormshield-network-security
+    vendor: stormshield
+    categories: [Firewalls & VPN Gateways]
+    description: "The operating system of Stormshield firewalls, made in France."
+    website: https://www.stormshield.com
+    identifiers:
+      - cpe: "cpe:2.3:a:stormshield:stormshield_network_security"
+      - cpe: "cpe:2.3:a:stormshield:network_security"
+      - endoflife-date: sns-firmware
+
+  - name: "Stormshield Management Center"
+    slug: stormshield-management-center
+    vendor: stormshield
+    categories: [Firewalls & VPN Gateways]
+    description: "The management server for Stormshield firewalls."
+    website: https://www.stormshield.com
+    identifiers:
+      - cpe: "cpe:2.3:a:stormshield:stormshield_management_center"
+      - endoflife-date: sns-smc
+
+  - name: "Stormshield Endpoint Security"
+    slug: stormshield-endpoint-security
+    vendor: stormshield
+    categories: [Firewalls & VPN Gateways, Endpoint Security]
+    description: "Stormshield's endpoint protection product."
+    website: https://www.stormshield.com
+    identifiers:
+      - cpe: "cpe:2.3:a:stormshield:endpoint_security"
+      - cpe: "cpe:2.3:a:stormshield:ssl_vpn_client"
+      - cpe: "cpe:2.3:a:stormshield:sslvpn"
+
+  - name: "Cyberoam firewalls"
+    slug: cyberoam
+    vendor: sophos
+    categories: [Firewalls & VPN Gateways]
+    description: "A discontinued firewall line that Sophos bought."
+    website: https://www.sophos.com
+    identifiers:
+      - cpe: "cpe:2.3:o:sophos:cyberoamos"
+      - cpe: "cpe:2.3:o:sophos:cyberoam_cr100ing_utm_firmware"
+      - cpe: "cpe:2.3:o:sophos:cyberoam_cr25ing_utm_firmware"
+      - cpe: "cpe:2.3:o:sophos:cyberoam_cr35ing_utm_firmware"
+      - cpe: "cpe:2.3:o:sophos:cyberoam_firmware"
+      - cpe: "cpe:2.3:a:cyberoam:cyberoam_central_console"
+      - cpe: "cpe:2.3:o:cyberoam:cyberoam_os"
+      - cpe: "cpe:2.3:o:cyberoam:cyberoamos"
+
+  - name: "Zscaler Client Connector"
+    slug: zscaler-client-connector
+    vendor: zscaler
+    categories: [Firewalls & VPN Gateways]
+    description: "The app that sends a device's traffic to Zscaler's cloud security service."
+    website: https://www.zscaler.com
+    identifiers:
+      - cpe: "cpe:2.3:a:zscaler:client_connector"
+      - cpe: "cpe:2.3:a:zscaler:zscaler_internet_access_admin_portal"
+      - cpe: "cpe:2.3:a:zscaler:secure_internet_and_saas_access"
+      - cpe: "cpe:2.3:a:zscaler:zscaler_proxy"
+
+  - name: "Netskope Client"
+    slug: netskope-client
+    vendor: netskope
+    categories: [Firewalls & VPN Gateways]
+    description: "The app that sends a device's traffic to Netskope's cloud security service."
+    website: https://www.netskope.com
+    identifiers:
+      - cpe: "cpe:2.3:a:netskope:netskope"
+
+  - name: "Cloudflare WARP"
+    slug: cloudflare-warp
+    vendor: cloudflare
+    categories: [Firewalls & VPN Gateways]
+    description: "Cloudflare's client for secure DNS and private network access."
+    website: https://developers.cloudflare.com/warp-client/
+    identifiers:
+      - cpe: "cpe:2.3:a:cloudflare:warp"
+      - cpe: "cpe:2.3:a:cloudflare:warp_mobile_client"
+
+  - name: "Fortinet FortiSASE"
+    slug: fortisase
+    vendor: fortinet
+    categories: [Firewalls & VPN Gateways]
+    description: "Fortinet's cloud service for secure remote access."
+    website: https://www.fortinet.com/products/sase
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortisase"
+      - cpe: "cpe:2.3:a:fortinet:fortisra"
+
+  - name: "SonicWall Global VPN Client"
+    slug: sonicwall-global-vpn-client
+    vendor: sonicwall
+    categories: [Firewalls & VPN Gateways]
+    description: "SonicWall's IPsec VPN client for Windows."
+    website: https://www.sonicwall.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sonicwall:global_vpn_client"
+
+  - name: "Forescout platform"
+    slug: forescout-platform
+    vendor: forescout
+    categories: [Firewalls & VPN Gateways, Security Monitoring & Testing]
+    description: "A product that finds devices on a network and controls their access."
+    website: https://www.forescout.com
+    identifiers:
+      - cpe: "cpe:2.3:a:forescout:secureconnector"
+      - cpe: "cpe:2.3:a:forescout:counteract"
+
+  - name: "Prisma Browser"
+    slug: prisma-browser
+    vendor: palo-alto-networks
+    categories: [Firewalls & VPN Gateways]
+    description: "A secure browser for companies made by Palo Alto Networks."
+    website: https://www.paloaltonetworks.com/sase/prisma-browser
+    identifiers:
+      - cpe: "cpe:2.3:a:paloaltonetworks:prisma_browser"
+
+  - name: "Prisma SD-WAN"
+    slug: prisma-sd-wan
+    vendor: palo-alto-networks
+    categories: [Firewalls & VPN Gateways, "Routing & Software-Defined Networking"]
+    description: "Palo Alto Networks' software-defined wide area network, once called CloudGenix."
+    website: https://www.paloaltonetworks.com/sase/sd-wan
+    identifiers:
+      - cpe: "cpe:2.3:a:paloaltonetworks:prisma_sd-wan"
+
+  - name: "Fortinet FortiDDoS"
+    slug: fortiddos
+    vendor: fortinet
+    categories: [Firewalls & VPN Gateways]
+    description: "Appliances that defend against denial-of-service attacks."
+    website: https://www.fortinet.com/products/ddos/fortiddos
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortiddos"
+      - cpe: "cpe:2.3:a:fortinet:fortiddos-f"
+      - cpe: "cpe:2.3:a:fortinet:fortiddos-cm"
+
+  - name: "Fortinet FortiWAN"
+    slug: fortiwan
+    vendor: fortinet
+    categories: [Firewalls & VPN Gateways, "Routing & Software-Defined Networking"]
+    description: "A discontinued product that balanced traffic across several internet links."
+    website: https://www.fortinet.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortiwan"
+
+  - name: "Apache SpamAssassin"
+    slug: spamassassin
+    vendor: apache
+    categories: [Email & Web Security Gateways]
+    description: "An open source filter that scores email to find spam."
+    website: https://spamassassin.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:spamassassin"
+      - cpe: "cpe:2.3:a:spamassassin:spamassassin"
+      - github-repo: apache/spamassassin
+
+  - name: "Rspamd"
+    slug: rspamd
+    categories: [Email & Web Security Gateways]
+    description: "A fast open source spam filter."
+    website: https://rspamd.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rspamd_project:rspamd"
+      - github-repo: rspamd/rspamd
+
+  - name: "Amavis"
+    slug: amavis
+    categories: [Email & Web Security Gateways]
+    description: "A program that links mail servers to virus and spam scanners."
+    website: https://gitlab.com/amavis/amavis
+    identifiers:
+      - cpe: "cpe:2.3:a:amavis:virus_scanner"
+      - cpe: "cpe:2.3:a:amavis:amavis"
+
+  - name: "MailScanner"
+    slug: mailscanner
+    categories: [Email & Web Security Gateways]
+    description: "An open source email security system for Linux mail servers."
+    website: https://www.mailscanner.info
+    identifiers:
+      - cpe: "cpe:2.3:a:mailscanner:mailscanner"
+      - github-repo: MailScanner/v5
+
+  - name: "MailCleaner"
+    slug: mailcleaner
+    categories: [Email & Web Security Gateways]
+    description: "An email filter appliance for spam and malware."
+    website: https://www.mailcleaner.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mailcleaner:mailcleaner"
+      - github-repo: MailCleaner/MailCleaner
+
+  - name: "SpamTitan and WebTitan"
+    slug: spamtitan
+    categories: [Email & Web Security Gateways]
+    description: "Email and web filters made by TitanHQ."
+    website: https://www.titanhq.com
+    identifiers:
+      - cpe: "cpe:2.3:a:titanhq:spamtitan"
+      - cpe: "cpe:2.3:a:titanhq:webtitan"
+      - cpe: "cpe:2.3:a:titanhq:webtitan_gateway"
+      - cpe: "cpe:2.3:a:spamtitan:spamtitan"
+      - cpe: "cpe:2.3:a:spamtitan:webtitan"
+
+  - name: "GFI MailEssentials"
+    slug: gfi-mailessentials
+    vendor: gfi-software
+    categories: [Email & Web Security Gateways]
+    description: "An email security and anti-spam product."
+    website: https://gfi.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:gfi:mailessentials"
+      - cpe: "cpe:2.3:a:gfi:mailsecurity"
+
+  - name: "GFI KerioControl"
+    slug: kerio-control
+    vendor: gfi-software
+    categories: [Email & Web Security Gateways, Firewalls & VPN Gateways]
+    description: "A firewall and web filter for small businesses."
+    website: https://gfi.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:gfi:kerio_control"
+      - cpe: "cpe:2.3:a:kerio:control"
+      - cpe: "cpe:2.3:a:kerio:winroute_firewall"
+      - cpe: "cpe:2.3:a:kerio:personal_firewall"
+
+  - name: "E2guardian"
+    slug: e2guardian
+    categories: [Email & Web Security Gateways]
+    description: "An open source web content filter that continues DansGuardian."
+    website: https://github.com/e2guardian/e2guardian
+    identifiers:
+      - github-repo: e2guardian/e2guardian
+
+  - name: "Symantec Messaging Gateway"
+    slug: symantec-messaging-gateway
+    vendor: symantec
+    categories: [Email & Web Security Gateways]
+    description: "An email security gateway once called Brightmail."
+    website: https://www.broadcom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:symantec:messaging_gateway"
+      - cpe: "cpe:2.3:a:symantec:message_gateway"
+      - cpe: "cpe:2.3:a:broadcom:symantec_messaging_gateway"
+      - cpe: "cpe:2.3:a:symantec:brightmail_antispam"
+      - cpe: "cpe:2.3:a:symantec:brightmail_gateway"
+      - cpe: "cpe:2.3:a:symantec:brightmail"
+      - cpe: "cpe:2.3:a:symantec:brightmail_and_messaging_gateway"
+      - cpe: "cpe:2.3:a:symantec:brightmail_appliance"
+      - cpe: "cpe:2.3:a:symantec:message_gateway_for_service_providers"
+      - cpe: "cpe:2.3:a:symantec:messaging_gateway_for_service_providers"
+
+  - name: "Symantec Mail Security"
+    slug: symantec-mail-security
+    vendor: symantec
+    categories: [Email & Web Security Gateways]
+    description: "Antivirus and spam filters for mail servers."
+    website: https://www.broadcom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:symantec:mail_security"
+      - cpe: "cpe:2.3:a:symantec:mail_security_for_domino"
+      - cpe: "cpe:2.3:a:symantec:mail_security_for_microsoft_exchange"
+      - cpe: "cpe:2.3:a:symantec:mail_security_appliance"
+      - cpe: "cpe:2.3:a:symantec:protection_engine"
+      - cpe: "cpe:2.3:a:symantec:protection_for_sharepoint_servers"
+
+  - name: "Symantec Web Gateway"
+    slug: symantec-web-gateway
+    vendor: symantec
+    categories: [Email & Web Security Gateways]
+    description: "A discontinued web security appliance."
+    website: https://www.broadcom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:symantec:web_gateway"
+      - cpe: "cpe:2.3:a:symantec:web_security"
+
+  - name: "Blue Coat ProxySG"
+    slug: blue-coat-proxysg
+    vendor: broadcom
+    categories: [Email & Web Security Gateways]
+    description: "A secure web gateway now sold by Broadcom as Symantec Edge SWG."
+    website: https://www.broadcom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:bluecoat:reporter"
+      - cpe: "cpe:2.3:a:bluecoat:advanced_secure_gateway"
+      - cpe: "cpe:2.3:a:bluecoat:proxysg"
+      - cpe: "cpe:2.3:a:bluecoat:content_analysis_system_software"
+      - cpe: "cpe:2.3:a:bluecoat:unified_agent"
+      - cpe: "cpe:2.3:a:bluecoat:webproxy"
+      - cpe: "cpe:2.3:a:bluecoat:winproxy"
+      - cpe: "cpe:2.3:a:bluecoat:cacheflow"
+      - cpe: "cpe:2.3:a:bluecoat:director"
+      - cpe: "cpe:2.3:a:bluecoat:k9_web_protection"
+      - cpe: "cpe:2.3:a:bluecoat:proxyclient"
+      - cpe: "cpe:2.3:a:bluecoat:proxyone"
+      - cpe: "cpe:2.3:a:bluecoat:proxysg_va-10"
+      - cpe: "cpe:2.3:a:bluecoat:proxysg_va-15"
+      - cpe: "cpe:2.3:a:bluecoat:proxysg_va-20"
+      - cpe: "cpe:2.3:a:bluecoat:proxysg_va-5"
+      - cpe: "cpe:2.3:a:bluecoat:proxysgos"
+      - cpe: "cpe:2.3:o:bluecoat:sgos"
+      - cpe: "cpe:2.3:o:bluecoat:cacheos_ca_sa"
+      - cpe: "cpe:2.3:o:bluecoat:proxysgos"
+      - cpe: "cpe:2.3:o:bluecoat:avos"
+      - cpe: "cpe:2.3:o:bluecoat:cacheos"
+      - cpe: "cpe:2.3:o:bluecoat:proxysg"
+      - cpe: "cpe:2.3:o:bluecoat:security_gateway_os"
+      - cpe: "cpe:2.3:o:bluecoat:ssl_visibility_appliance_sv1800_firmware"
+      - cpe: "cpe:2.3:o:bluecoat:ssl_visibility_appliance_sv2800_firmware"
+      - cpe: "cpe:2.3:o:bluecoat:ssl_visibility_appliance_sv3800_firmware"
+      - cpe: "cpe:2.3:o:bluecoat:ssl_visibility_appliance_sv800_firmware"
+      - cpe: "cpe:2.3:a:blue_coat:malware_analysis_appliance"
+      - cpe: "cpe:2.3:a:blue_coat:packetshaper_s-series"
+      - cpe: "cpe:2.3:o:blue_coat:ssl_visibility_appliance_sv1800_firmware"
+      - cpe: "cpe:2.3:o:blue_coat:ssl_visibility_appliance_sv2800_firmware"
+      - cpe: "cpe:2.3:o:blue_coat:ssl_visibility_appliance_sv3800_firmware"
+      - cpe: "cpe:2.3:o:blue_coat:ssl_visibility_appliance_sv800_firmware"
+      - cpe: "cpe:2.3:a:broadcom:symantec_proxysg"
+      - cpe: "cpe:2.3:a:broadcom:advanced_secure_gateway"
+      - cpe: "cpe:2.3:a:blue_coat_systems:k9_web_protection"
+      - cpe: "cpe:2.3:a:blue_coat_systems:filter"
+
+  - name: "Skyhigh Secure Web Gateway"
+    slug: skyhigh-secure-web-gateway
+    vendor: skyhigh-security
+    categories: [Email & Web Security Gateways]
+    description: "A web security gateway once called McAfee Web Gateway."
+    website: https://www.skyhighsecurity.com
+    identifiers:
+      - cpe: "cpe:2.3:a:skyhighsecurity:secure_web_gateway"
+      - cpe: "cpe:2.3:a:mcafee:web_gateway"
+      - cpe: "cpe:2.3:a:trellix:skyhigh_secure_web_gateway"
+      - cpe: "cpe:2.3:a:mcafee:gateway"
+      - cpe: "cpe:2.3:a:mcafee:web_gateway_cloud_service"
+
+  - name: "McAfee Email Gateway"
+    slug: mcafee-email-gateway
+    vendor: trellix
+    categories: [Email & Web Security Gateways]
+    description: "A discontinued email security appliance."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mcafee:email_gateway"
+      - cpe: "cpe:2.3:a:mcafee:email_and_web_security"
+      - cpe: "cpe:2.3:a:mcafee:email_and_web_security_appliance"
+
+  - name: "Trend Micro InterScan Web Security"
+    slug: trend-micro-iwsva
+    vendor: trend-micro
+    categories: [Email & Web Security Gateways]
+    description: "A web security gateway sold as a virtual appliance."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:interscan_web_security_virtual_appliance"
+      - cpe: "cpe:2.3:a:trendmicro:interscan_web_security_suite"
+      - cpe: "cpe:2.3:a:trend_micro:interscan_webmanager"
+      - cpe: "cpe:2.3:a:trend_micro:interscan_web_security_suite"
+      - cpe: "cpe:2.3:a:trend_micro:interscan_webprotect"
+
+  - name: "Trend Micro InterScan Messaging Security"
+    slug: trend-micro-imsva
+    vendor: trend-micro
+    categories: [Email & Web Security Gateways]
+    description: "An email security gateway sold as a virtual appliance."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:interscan_messaging_security_virtual_appliance"
+      - cpe: "cpe:2.3:a:trendmicro:interscan_messaging_security_suite"
+      - cpe: "cpe:2.3:a:trendmicro:email_encryption_gateway"
+      - cpe: "cpe:2.3:a:trend_micro:interscan_messaging_security_suite"
+      - cpe: "cpe:2.3:a:trend_micro:interscan_viruswall"
+      - cpe: "cpe:2.3:a:trend_micro:interscan_viruswall_for_windows_nt"
+      - cpe: "cpe:2.3:a:trend_micro:interscan_viruswall_scan_engine"
+
+  - name: "Trend Micro ScanMail"
+    slug: trend-micro-scanmail
+    vendor: trend-micro
+    categories: [Email & Web Security Gateways]
+    description: "Antivirus and spam filtering for Exchange and Domino mail servers."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:scanmail"
+      - cpe: "cpe:2.3:a:trendmicro:scanmail_for_ibm_domino"
+      - cpe: "cpe:2.3:a:trend_micro:scanmail"
+      - cpe: "cpe:2.3:a:trend_micro:scanmail_emanager"
+      - cpe: "cpe:2.3:a:trend_micro:scanmail_domino"
+      - cpe: "cpe:2.3:a:trend_micro:scanmail_exchange"
+
+  - name: "Trend Micro Deep Discovery"
+    slug: trend-micro-deep-discovery
+    vendor: trend-micro
+    categories: [Email & Web Security Gateways, Security Monitoring & Testing]
+    description: "Network appliances that look for targeted attacks."
+    website: https://www.trendmicro.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trendmicro:deep_discovery_inspector"
+      - cpe: "cpe:2.3:a:trendmicro:deep_discovery_director"
+      - cpe: "cpe:2.3:a:trendmicro:deep_discovery_email_inspector"
+      - cpe: "cpe:2.3:a:trendmicro:deep_discovery_analyzer"
+      - cpe: "cpe:2.3:a:trendmicro:threat_discovery_appliance"
+
+  - name: "Sophos PureMessage"
+    slug: sophos-puremessage
+    vendor: sophos
+    categories: [Email & Web Security Gateways]
+    description: "A discontinued email filter for mail servers."
+    website: https://www.sophos.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sophos:puremessage_for_microsoft_exchange"
+      - cpe: "cpe:2.3:a:sophos:puremessage"
+      - cpe: "cpe:2.3:a:sophos:sophos_puremessage_anti-virus"
+
+  - name: "Proofpoint email security"
+    slug: proofpoint-email-security
+    vendor: proofpoint
+    categories: [Email & Web Security Gateways]
+    description: "Email security and threat protection products."
+    website: https://www.proofpoint.com
+    identifiers:
+      - cpe: "cpe:2.3:a:proofpoint:enterprise_protection"
+      - cpe: "cpe:2.3:a:proofpoint:insider_threat_management"
+      - cpe: "cpe:2.3:a:proofpoint:insider_threat_management_server"
+      - cpe: "cpe:2.3:a:proofpoint:threat_response_auto_pull"
+      - cpe: "cpe:2.3:a:proofpoint:messaging_security_gateway"
+      - cpe: "cpe:2.3:a:proofpoint:protection_server"
+      - cpe: "cpe:2.3:a:proofpoint:email_protection"
+      - cpe: "cpe:2.3:a:proofpoint:proofpoint_protection_server"
+      - cpe: "cpe:2.3:a:proofpoint:spam_engine"
+
+  - name: "Mimecast Email Security"
+    slug: mimecast-email-security
+    vendor: mimecast
+    categories: [Email & Web Security Gateways]
+    description: "A cloud email security service."
+    website: https://www.mimecast.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mimecast:email_security"
+
+  - name: "Forcepoint security products"
+    slug: forcepoint-web-security
+    vendor: forcepoint
+    categories: [Email & Web Security Gateways]
+    description: "Web, email and data protection products once sold as Websense."
+    website: https://www.forcepoint.com
+    identifiers:
+      - cpe: "cpe:2.3:a:forcepoint:web_security"
+      - cpe: "cpe:2.3:a:forcepoint:cloud_security_gateway"
+      - cpe: "cpe:2.3:a:forcepoint:email_security"
+      - cpe: "cpe:2.3:a:forcepoint:next_generation_firewall"
+      - cpe: "cpe:2.3:a:forcepoint:vpn_client"
+      - cpe: "cpe:2.3:a:forcepoint:one_data_loss_prevention"
+      - cpe: "cpe:2.3:a:forcepoint:one_smartedge_agent"
+      - cpe: "cpe:2.3:a:forcepoint:one_endpoint"
+      - cpe: "cpe:2.3:a:forcepoint:data_loss_prevention"
+      - cpe: "cpe:2.3:a:forcepoint:web_security_content_gateway"
+      - cpe: "cpe:2.3:a:forcepoint:next_generation_firewall_security_management_center"
+      - cpe: "cpe:2.3:a:forcepoint:one_endpoint_with_policy_engine"
+      - cpe: "cpe:2.3:a:forcepoint:security_manager"
+      - cpe: "cpe:2.3:a:forcepoint:stonegate"
+      - cpe: "cpe:2.3:a:forcepoint:user_id"
+      - cpe: "cpe:2.3:a:websense:v-series_appliances"
+      - cpe: "cpe:2.3:a:websense:websense_web_security"
+      - cpe: "cpe:2.3:a:websense:triton_ap_email"
+      - cpe: "cpe:2.3:a:websense:websense_web_filter"
+      - cpe: "cpe:2.3:a:websense:triton_ap_web"
+      - cpe: "cpe:2.3:a:websense:websense_email_security"
+      - cpe: "cpe:2.3:a:websense:enterpise"
+      - cpe: "cpe:2.3:a:websense:triton_ap_data"
+      - cpe: "cpe:2.3:a:websense:personal_email_manager"
+      - cpe: "cpe:2.3:a:websense:triton"
+      - cpe: "cpe:2.3:a:websense:triton_web_filter"
+      - cpe: "cpe:2.3:a:websense:triton_web_security"
+      - cpe: "cpe:2.3:a:websense:triton_web_security_gateway"
+      - cpe: "cpe:2.3:a:websense:triton_web_security_gateway_anywhere"
+      - cpe: "cpe:2.3:a:websense:websense"
+      - cpe: "cpe:2.3:a:websense:content_gateway"
+      - cpe: "cpe:2.3:a:websense:email_security"
+      - cpe: "cpe:2.3:a:websense:enterprise"
+      - cpe: "cpe:2.3:a:websense:reporting_tools"
+      - cpe: "cpe:2.3:a:websense:triton_unified_security_center"
+      - cpe: "cpe:2.3:a:websense:web_security_suite"
+      - cpe: "cpe:2.3:a:websense:websense_content_content_gateway"
+      - cpe: "cpe:2.3:a:websense:websense_web_security_gateway"
+      - cpe: "cpe:2.3:a:websense:websense_web_security_gateway_anywhere"
+
+  - name: "Clearswift gateways"
+    slug: clearswift-gateways
+    vendor: fortra
+    categories: [Email & Web Security Gateways]
+    description: "Email and web security gateways now owned by Fortra."
+    website: https://www.fortra.com/product-lines/clearswift
+    identifiers:
+      - cpe: "cpe:2.3:a:clearswift:mailsweeper"
+      - cpe: "cpe:2.3:a:clearswift:mailsweeper_for_smtp"
+      - cpe: "cpe:2.3:a:clearswift:mimesweeper_for_web"
+      - cpe: "cpe:2.3:a:clearswift:mailsweeper_for_exchange"
+      - cpe: "cpe:2.3:a:clearswift:mailsweeper_business_suite_i"
+      - cpe: "cpe:2.3:a:clearswift:mailsweeper_business_suite_ii"
+
+  - name: "Trustwave MailMarshal"
+    slug: trustwave-mailmarshal
+    vendor: trustwave
+    categories: [Email & Web Security Gateways]
+    description: "An email security gateway and related web filters."
+    website: https://www.trustwave.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trustwave:mailmarshal"
+      - cpe: "cpe:2.3:a:trustwave:secure_web_gateway"
+      - cpe: "cpe:2.3:a:marshal:mailmarshal_smtp"
+
+  - name: "Barracuda Web Security Gateway"
+    slug: barracuda-web-security-gateway
+    vendor: barracuda
+    categories: [Email & Web Security Gateways]
+    description: "A web filter appliance from Barracuda Networks."
+    website: https://www.barracuda.com
+    identifiers:
+      - cpe: "cpe:2.3:o:barracuda:web_security_gateway_firmware"
+      - cpe: "cpe:2.3:a:barracuda:web_filter"
+
+  - name: "Barracuda Web Application Firewall"
+    slug: barracuda-waf
+    vendor: barracuda
+    categories: [Email & Web Security Gateways]
+    description: "A firewall for web applications with load balancing."
+    website: https://www.barracuda.com/products/application-protection/web-application-firewall
+    identifiers:
+      - cpe: "cpe:2.3:a:barracuda:web_application_firewall"
+      - cpe: "cpe:2.3:o:barracuda:load_balancer_adc_firmware"
+      - cpe: "cpe:2.3:a:barracuda:load_balancer"
+
+  - name: "Barracuda Message Archiver"
+    slug: barracuda-message-archiver
+    vendor: barracuda
+    categories: [Email & Web Security Gateways]
+    description: "An appliance that stores email for legal and search needs."
+    website: https://www.barracuda.com
+    identifiers:
+      - cpe: "cpe:2.3:o:barracuda:message_archiver_firmware"
+      - cpe: "cpe:2.3:a:barracuda:message_archiver"
+
+  - name: "Fortinet FortiIsolator"
+    slug: fortiisolator
+    vendor: fortinet
+    categories: [Email & Web Security Gateways]
+    description: "A product that opens web pages in a remote browser to protect users."
+    website: https://www.fortinet.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortiisolator"
+
+  - name: "Imperva SecureSphere"
+    slug: imperva-securesphere
+    vendor: imperva
+    categories: [Email & Web Security Gateways]
+    description: "Web application and database firewall products."
+    website: https://www.imperva.com
+    identifiers:
+      - cpe: "cpe:2.3:a:imperva:securesphere"
+      - cpe: "cpe:2.3:a:imperva:securesphere_web_application_firewall"
+      - cpe: "cpe:2.3:a:imperva:securesphere_database_firewall"
+      - cpe: "cpe:2.3:a:imperva:securesphere_mx_management_server"
+      - cpe: "cpe:2.3:a:imperva:web_application_firewall"
+
+  - name: "Akamai Kona and enterprise products"
+    slug: akamai-edge-security
+    vendor: akamai
+    categories: [Email & Web Security Gateways]
+    description: "Akamai's edge security, segmentation and access products."
+    website: https://www.akamai.com
+    identifiers:
+      - cpe: "cpe:2.3:a:akamai:akamaighost"
+      - cpe: "cpe:2.3:a:akamai:secure_internet_access_enterprise_threatavert"
+      - cpe: "cpe:2.3:a:akamai:enterprise_application_access"
+      - cpe: "cpe:2.3:a:akamai:cloudtest"
+      - cpe: "cpe:2.3:a:akamai:download_manager"
+      - cpe: "cpe:2.3:a:akamai:netsession"
+      - cpe: "cpe:2.3:a:akamai_technologies:download_manager"
+      - cpe: "cpe:2.3:a:akamai_technologies:client"
+
+  - name: "F5 NGINX App Protect"
+    slug: nginx-app-protect
+    vendor: f5
+    categories: [Email & Web Security Gateways]
+    description: "A web application firewall that runs inside NGINX."
+    website: https://www.f5.com/products/nginx/nginx-app-protect
+    identifiers:
+      - cpe: "cpe:2.3:a:f5:nginx_app_protect"
+
+  - name: "OWASP CRS"
+    slug: owasp-crs
+    vendor: owasp
+    categories: [Email & Web Security Gateways]
+    description: "A free set of attack detection rules for web application firewalls."
+    website: https://coreruleset.org
+    identifiers:
+      - cpe: "cpe:2.3:a:owasp:owasp_modsecurity_core_rule_set"
+      - cpe: "cpe:2.3:a:modsecurity:owasp_modsecurity_core_rule_set"
+      - cpe: "cpe:2.3:a:owasp:coreruleset"
+      - github-repo: coreruleset/coreruleset
+
+  - name: "Coraza"
+    slug: coraza
+    vendor: owasp
+    categories: [Email & Web Security Gateways]
+    description: "An open source web application firewall written in Go."
+    website: https://coraza.io
+    identifiers:
+      - cpe: "cpe:2.3:a:coraza:coraza"
+      - github-repo: corazawaf/coraza
+      - package: { ecosystem: Go, name: "github.com/corazawaf/coraza/v3" }
+      - package: { ecosystem: Go, name: "github.com/corazawaf/coraza/v2" }
+
+  - name: "NAXSI"
+    slug: naxsi
+    categories: [Email & Web Security Gateways]
+    description: "An open source web application firewall module for NGINX."
+    website: https://github.com/wargio/naxsi
+    identifiers:
+      - cpe: "cpe:2.3:a:wargio:naxsi"
+      - github-repo: wargio/naxsi
+
+  - name: "BunkerWeb"
+    slug: bunkerweb
+    categories: [Email & Web Security Gateways]
+    description: "An open source web application firewall based on NGINX."
+    website: https://www.bunkerweb.io
+    identifiers:
+      - github-repo: bunkerity/bunkerweb
+
+  - name: "SafeLine"
+    slug: safeline-waf
+    categories: [Email & Web Security Gateways]
+    description: "A self-hosted web application firewall made by Chaitin."
+    website: https://github.com/chaitin/SafeLine
+    identifiers:
+      - github-repo: chaitin/SafeLine
+
+  - name: "Falco"
+    slug: falco
+    vendor: linux-foundation
+    categories: [Security Monitoring & Testing]
+    description: "A tool that spots suspicious behaviour in containers and Linux hosts."
+    website: https://falco.org
+    identifiers:
+      - cpe: "cpe:2.3:a:falco:falco"
+      - github-repo: falcosecurity/falco
+
+  - name: "osquery"
+    slug: osquery
+    vendor: linux-foundation
+    categories: [Security Monitoring & Testing]
+    description: "A tool that lets users query computers as if they were a database."
+    website: https://osquery.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:osquery"
+      - github-repo: osquery/osquery
+
+  - name: "OSSEC"
+    slug: ossec
+    categories: [Security Monitoring & Testing]
+    description: "An open source system that checks hosts for signs of attack."
+    website: https://www.ossec.net
+    identifiers:
+      - cpe: "cpe:2.3:a:ossec:ossec"
+      - cpe: "cpe:2.3:a:ossec:web_ui"
+      - github-repo: ossec/ossec-hids
+
+  - name: "Fail2ban"
+    slug: fail2ban
+    categories: [Security Monitoring & Testing]
+    description: "A tool that blocks addresses after repeated failed logins."
+    website: https://github.com/fail2ban/fail2ban
+    identifiers:
+      - cpe: "cpe:2.3:a:fail2ban:fail2ban"
+      - github-repo: fail2ban/fail2ban
+
+  - name: "CrowdSec"
+    slug: crowdsec
+    categories: [Security Monitoring & Testing]
+    description: "An open source tool that detects attacks and shares lists of attacking addresses."
+    website: https://www.crowdsec.net
+    identifiers:
+      - github-repo: crowdsecurity/crowdsec
+      - package: { ecosystem: Go, name: "github.com/crowdsecurity/crowdsec" }
+
+  - name: "Rootkit Hunter"
+    slug: rkhunter
+    categories: [Security Monitoring & Testing]
+    description: "A tool that checks Unix systems for rootkits."
+    website: https://rkhunter.sourceforge.net
+    identifiers:
+      - cpe: "cpe:2.3:a:john_horne:rkhunter"
+      - cpe: "cpe:2.3:a:rootkit_hunter_project:rootkit_hunter"
+
+  - name: "Lynis"
+    slug: lynis
+    categories: [Security Monitoring & Testing]
+    description: "A security audit tool for Unix systems made by CISOfy."
+    website: https://cisofy.com/lynis/
+    identifiers:
+      - cpe: "cpe:2.3:a:cisofy:lynis"
+      - github-repo: CISOfy/lynis
+
+  - name: "Security Onion"
+    slug: security-onion
+    categories: [Security Monitoring & Testing]
+    description: "A Linux platform for threat hunting and network monitoring."
+    website: https://securityonionsolutions.com
+    identifiers:
+      - cpe: "cpe:2.3:a:securityonion:squert"
+      - cpe: "cpe:2.3:a:securityonionsolutions:security_onion"
+      - github-repo: Security-Onion-Solutions/securityonion
+
+  - name: "AlienVault OSSIM and USM"
+    slug: alienvault-usm
+    vendor: levelblue
+    categories: [Security Monitoring & Testing]
+    description: "Security monitoring platforms first made by AlienVault."
+    website: https://levelblue.com
+    identifiers:
+      - cpe: "cpe:2.3:a:alienvault:open_source_security_information_management"
+      - cpe: "cpe:2.3:a:alienvault:unified_security_management"
+      - cpe: "cpe:2.3:a:alienvault:ossim"
+      - cpe: "cpe:2.3:a:alienvault:open_source_security_information_and_event_management"
+      - cpe: "cpe:2.3:a:att:alienvault_ossim"
+
+  - name: "Arkime"
+    slug: arkime
+    categories: [Security Monitoring & Testing]
+    description: "An open source system that captures and searches network packets, once called Moloch."
+    website: https://arkime.com
+    identifiers:
+      - github-repo: arkime/arkime
+
+  - name: "Logpoint SIEM"
+    slug: logpoint-siem
+    vendor: logpoint
+    categories: [Security Monitoring & Testing]
+    description: "A security monitoring platform from Denmark."
+    website: https://www.logpoint.com
+    identifiers:
+      - cpe: "cpe:2.3:a:logpoint:siem"
+      - cpe: "cpe:2.3:a:logpoint:saml_authentication"
+      - cpe: "cpe:2.3:a:logpoint:soar"
+      - cpe: "cpe:2.3:a:logpoint:universal_normalizer"
+
+  - name: "LogRhythm SIEM"
+    slug: logrhythm-siem
+    vendor: exabeam
+    categories: [Security Monitoring & Testing]
+    description: "A security monitoring platform now owned by Exabeam."
+    website: https://www.exabeam.com
+    identifiers:
+      - cpe: "cpe:2.3:a:logrhythm:platform_manager"
+      - cpe: "cpe:2.3:a:logrhythm:logrhythm"
+
+  - name: "Securonix"
+    slug: securonix-siem
+    vendor: securonix
+    categories: [Security Monitoring & Testing]
+    description: "A cloud security monitoring platform."
+    website: https://www.securonix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:securonix:snypr"
+
+  - name: "TheHive"
+    slug: thehive
+    vendor: strangebee
+    categories: [Security Monitoring & Testing]
+    description: "A platform for handling security incidents."
+    website: https://strangebee.com/thehive/
+    identifiers:
+      - cpe: "cpe:2.3:a:strangebee:thehive"
+      - cpe: "cpe:2.3:a:strangebee:cortex"
+      - cpe: "cpe:2.3:a:thehive-project:cortex"
+      - cpe: "cpe:2.3:a:thehive-project:cortex-analyzers"
+
+  - name: "IBM QRadar"
+    slug: ibm-qradar
+    vendor: ibm
+    categories: [Security Monitoring & Testing]
+    description: "IBM's security monitoring platform and its apps."
+    website: https://www.ibm.com/products/qradar
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:qradar_security_information_and_event_manager"
+      - cpe: "cpe:2.3:a:ibm:qradar_suite"
+      - cpe: "cpe:2.3:a:ibm:qradar_wincollect"
+      - cpe: "cpe:2.3:a:ibm:qradar_incident_forensics"
+      - cpe: "cpe:2.3:a:ibm:qradar_edr"
+      - cpe: "cpe:2.3:a:ibm:qradar_advisor"
+      - cpe: "cpe:2.3:a:ibm:qradar_network_packet_capture"
+      - cpe: "cpe:2.3:a:ibm:qradar_data_synchronization"
+      - cpe: "cpe:2.3:a:ibm:qradar_network_threat_analytics"
+      - cpe: "cpe:2.3:a:ibm:qradar_network_security"
+      - cpe: "cpe:2.3:a:ibm:qradar_risk_manager"
+      - cpe: "cpe:2.3:a:ibm:qradar_vulnerability_manager"
+      - cpe: "cpe:2.3:a:ibm:qradar_user_behavior_analytics"
+      - cpe: "cpe:2.3:a:ibm:qradar_advisor_with_watson"
+      - cpe: "cpe:2.3:a:ibm:qradar_network_insights"
+      - cpe: "cpe:2.3:a:ibm:qradar_advisory"
+      - cpe: "cpe:2.3:a:ibm:qradar_pulse"
+      - cpe: "cpe:2.3:a:ibm:security_qradar_edr"
+      - cpe: "cpe:2.3:a:ibm:security_qradar_incident_forensics"
+      - cpe: "cpe:2.3:a:ibm:security_qradar_analyst_workflow"
+
+  - name: "ArcSight"
+    slug: arcsight
+    vendor: opentext
+    categories: [Security Monitoring & Testing]
+    description: "A security monitoring platform first sold by HP."
+    website: https://www.opentext.com/products/arcsight-enterprise-security-manager
+    identifiers:
+      - cpe: "cpe:2.3:a:hp:arcsight_logger"
+      - cpe: "cpe:2.3:a:hp:arcsight_enterprise_security_manager"
+      - cpe: "cpe:2.3:a:hp:arcsight_enterprise_security_manager_express"
+      - cpe: "cpe:2.3:a:hp:arcsight_management_center"
+      - cpe: "cpe:2.3:a:hp:arcsight_smartconnectors"
+      - cpe: "cpe:2.3:a:hp:arcsight_command_center"
+      - cpe: "cpe:2.3:a:hp:arcsight_connector_appliance"
+      - cpe: "cpe:2.3:a:hp:arcsight_connectors"
+      - cpe: "cpe:2.3:a:hp:arcsight_express"
+      - cpe: "cpe:2.3:a:hp:arcsight_winc_connector"
+      - cpe: "cpe:2.3:a:microfocus:arcsight_management_center"
+      - cpe: "cpe:2.3:a:microfocus:arcsight_logger"
+      - cpe: "cpe:2.3:a:microfocus:arcsight_platform"
+      - cpe: "cpe:2.3:a:microfocus:arcsight_enterprise_security_manager"
+      - cpe: "cpe:2.3:a:microfocus:arcsight_enterprise_security_manager_express"
+      - cpe: "cpe:2.3:a:opentext:arcsight_intelligence"
+
+  - name: "NetWitness Platform"
+    slug: netwitness-platform
+    vendor: netwitness
+    categories: [Security Monitoring & Testing]
+    description: "A threat detection platform once owned by RSA."
+    website: https://www.netwitness.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rsa:netwitness"
+      - cpe: "cpe:2.3:a:rsa:netwitness_platform"
+      - cpe: "cpe:2.3:a:rsa:security_analytics"
+      - cpe: "cpe:2.3:a:rsa:envision"
+      - cpe: "cpe:2.3:a:emc:rsa_security_analytics"
+      - cpe: "cpe:2.3:a:emc:rsa_netwitness"
+      - cpe: "cpe:2.3:a:emc:rsa_netwitness_informer"
+      - cpe: "cpe:2.3:a:emc:rsa_netwitness_nextgen"
+
+  - name: "Trellix Enterprise Security Manager"
+    slug: trellix-esm
+    vendor: trellix
+    categories: [Security Monitoring & Testing]
+    description: "A security monitoring product first sold by McAfee."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trellix:enterprise_security_manager"
+      - cpe: "cpe:2.3:a:mcafee:enterprise_security_manager"
+      - cpe: "cpe:2.3:a:mcafee:enterprise_security_manager\\/log_manager"
+      - cpe: "cpe:2.3:a:mcafee:enterprise_security_manager\\/receiver"
+
+  - name: "Trellix Intrusion Prevention System"
+    slug: trellix-ips
+    vendor: trellix
+    categories: [Security Monitoring & Testing]
+    description: "A network intrusion prevention product first sold as McAfee Network Security Platform."
+    website: https://www.trellix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trellix:intrusion_prevention_system_manager"
+      - cpe: "cpe:2.3:a:mcafee:network_security_manager"
+      - cpe: "cpe:2.3:a:mcafee:intrushield_network_security_manager"
+      - cpe: "cpe:2.3:a:mcafee:network_security_management"
+
+  - name: "NetIQ Sentinel"
+    slug: netiq-sentinel
+    vendor: opentext
+    categories: [Security Monitoring & Testing]
+    description: "A security event monitoring product first made by Novell."
+    website: https://www.opentext.com
+    identifiers:
+      - cpe: "cpe:2.3:a:netiq:sentinel"
+      - cpe: "cpe:2.3:a:novell:sentinel_log_manager"
+      - cpe: "cpe:2.3:a:microfocus:sentinel"
+      - cpe: "cpe:2.3:a:microfocus:sentinel_agent_manager"
+
+  - name: "RSA Archer"
+    slug: rsa-archer
+    vendor: archer
+    categories: [Security Monitoring & Testing]
+    description: "A platform for managing risk and compliance."
+    website: https://www.archerirm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rsa:archer"
+      - cpe: "cpe:2.3:a:rsa:archer_grc_platform"
+      - cpe: "cpe:2.3:a:emc:rsa_archer_egrc"
+      - cpe: "cpe:2.3:a:emc:rsa_archer_smartsuite"
+      - cpe: "cpe:2.3:a:emc:rsa_archer_grc"
+      - cpe: "cpe:2.3:a:emc:rsa_archer_security_operations_management"
+      - cpe: "cpe:2.3:a:archerirm:archer"
+
+  - name: "Cortex XSOAR"
+    slug: cortex-xsoar
+    vendor: palo-alto-networks
+    categories: [Security Monitoring & Testing]
+    description: "A platform for automating security work, once called Demisto."
+    website: https://www.paloaltonetworks.com/cortex/cortex-xsoar
+    identifiers:
+      - cpe: "cpe:2.3:a:paloaltonetworks:cortex_xsoar"
+      - cpe: "cpe:2.3:a:paloaltonetworks:demisto"
+      - github-repo: demisto/content
+
+  - name: "Prisma Cloud"
+    slug: prisma-cloud
+    vendor: palo-alto-networks
+    categories: [Security Monitoring & Testing, Containers & Orchestration]
+    description: "Palo Alto Networks' cloud security platform, including the former Twistlock."
+    website: https://www.paloaltonetworks.com/prisma/cloud
+    identifiers:
+      - cpe: "cpe:2.3:a:paloaltonetworks:prisma_cloud"
+      - cpe: "cpe:2.3:a:paloaltonetworks:twistlock"
+      - cpe: "cpe:2.3:a:twistlock:authz_broker"
+
+  - name: "Checkov"
+    slug: checkov
+    vendor: palo-alto-networks
+    categories: [Security Monitoring & Testing]
+    description: "An open source scanner for infrastructure code."
+    website: https://www.checkov.io
+    identifiers:
+      - cpe: "cpe:2.3:a:paloaltonetworks:bridgecrew_checkov"
+      - github-repo: bridgecrewio/checkov
+      - package: { ecosystem: PyPI, name: "checkov" }
+
+  - name: "FortiSOAR"
+    slug: fortisoar
+    vendor: fortinet
+    categories: [Security Monitoring & Testing]
+    description: "Fortinet's platform for automating security work."
+    website: https://www.fortinet.com/products/fortisoar
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortisoar"
+      - cpe: "cpe:2.3:a:fortinet:fortisoar_agent_communication_bridge"
+      - cpe: "cpe:2.3:a:fortinet:fortisoar_imap_connector"
+
+  - name: "FortiNDR"
+    slug: fortindr
+    vendor: fortinet
+    categories: [Security Monitoring & Testing]
+    description: "Fortinet's network detection and response product."
+    website: https://www.fortinet.com/products/network-detection-and-response
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortindr"
+      - cpe: "cpe:2.3:a:fortinet:fortiaiops"
+      - cpe: "cpe:2.3:a:fortinet:fortiai"
+
+  - name: "FortiDeceptor"
+    slug: fortideceptor
+    vendor: fortinet
+    categories: [Security Monitoring & Testing]
+    description: "A product that sets decoys to catch attackers on a network."
+    website: https://www.fortinet.com/products/fortideceptor
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortideceptor"
+
+  - name: "FortiTester"
+    slug: fortitester
+    vendor: fortinet
+    categories: [Security Monitoring & Testing]
+    description: "A tool that tests network performance and security."
+    website: https://www.fortinet.com/products/fortitester
+    identifiers:
+      - cpe: "cpe:2.3:a:fortinet:fortitester"
+
+  - name: "Progress Flowmon"
+    slug: progress-flowmon
+    vendor: progress
+    categories: [Security Monitoring & Testing]
+    description: "A network monitoring and anomaly detection product."
+    website: https://www.progress.com/flowmon
+    identifiers:
+      - cpe: "cpe:2.3:a:progress:flowmon_anomaly_detection_system"
+      - cpe: "cpe:2.3:a:progress:flowmon"
+      - cpe: "cpe:2.3:a:progress:flowmon_packet_investigator"
+      - cpe: "cpe:2.3:o:progress:flowmon"
+      - cpe: "cpe:2.3:o:progress:flowmon_os"
+
+  - name: "Dradis"
+    slug: dradis
+    categories: [Security Monitoring & Testing]
+    description: "A tool for collaboration and reports in security testing."
+    website: https://dradis.com
+    identifiers:
+      - cpe: "cpe:2.3:a:dradisframework:dradis"
+      - github-repo: dradis/dradis-ce
+
+  - name: "Faraday"
+    slug: faraday-security
+    categories: [Security Monitoring & Testing, Vulnerability & Patch Management]
+    description: "A platform for managing vulnerabilities found by security tools."
+    website: https://faradaysec.com
+    identifiers:
+      - github-repo: infobyte/faraday
+
+  - name: "Rapid7 AppSpider and InsightAppSec"
+    slug: rapid7-appspider
+    vendor: rapid7
+    categories: [Security Monitoring & Testing]
+    description: "Scanners that test web applications for security holes."
+    website: https://www.rapid7.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rapid7:appspider_pro"
+      - cpe: "cpe:2.3:a:rapid7:appspider"
+      - cpe: "cpe:2.3:a:rapid7:insightappsec"
+
+  - name: "Rapid7 InsightCloudSec"
+    slug: rapid7-insightcloudsec
+    vendor: rapid7
+    categories: [Security Monitoring & Testing]
+    description: "A cloud security product once called DivvyCloud."
+    website: https://www.rapid7.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rapid7:insightcloudsec"
+
+  - name: "Rapid7 InsightConnect"
+    slug: rapid7-insightconnect
+    vendor: rapid7
+    categories: [Security Monitoring & Testing]
+    description: "A tool that automates security tasks."
+    website: https://www.rapid7.com
+    identifiers:
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_awk"
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_compression"
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_finger"
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_ping"
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_rpm"
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_sqlmap"
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_tcpdump"
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_traceroute"
+      - cpe: "cpe:2.3:a:rapid7:insightconnect_translate"
+
+  - name: "Snyk"
+    slug: snyk
+    vendor: snyk
+    categories: [Security Monitoring & Testing]
+    description: "A platform that finds security holes in code, packages and containers."
+    website: https://snyk.io
+    identifiers:
+      - cpe: "cpe:2.3:a:snyk:snyk_cli"
+      - cpe: "cpe:2.3:a:snyk:advisor"
+      - cpe: "cpe:2.3:a:snyk:kubernetes_monitor"
+      - cpe: "cpe:2.3:a:snyk:broker"
+      - cpe: "cpe:2.3:a:snyk:cli"
+      - cpe: "cpe:2.3:a:snyk:golang_cli"
+      - cpe: "cpe:2.3:a:snyk:service_broker"
+      - cpe: "cpe:2.3:a:snyk:snyk_cocoapods_cli"
+      - cpe: "cpe:2.3:a:snyk:snyk_docker_cli"
+      - cpe: "cpe:2.3:a:snyk:snyk_gradle_cli"
+      - cpe: "cpe:2.3:a:snyk:snyk_hex_cli"
+      - cpe: "cpe:2.3:a:snyk:snyk_language_server"
+      - cpe: "cpe:2.3:a:snyk:snyk_maven_cli"
+      - cpe: "cpe:2.3:a:snyk:snyk_python_cli"
+      - cpe: "cpe:2.3:a:snyk:snyk_sbt_cli"
+      - cpe: "cpe:2.3:a:snyk:snyk_security"
+      - github-repo: snyk/cli
+      - package: { ecosystem: npm, name: "snyk" }
+
+  - name: "Semgrep"
+    slug: semgrep
+    categories: [Security Monitoring & Testing]
+    description: "A code scanner that finds bugs and security holes with pattern rules."
+    website: https://semgrep.dev
+    identifiers:
+      - github-repo: semgrep/semgrep
+
+  - name: "Checkmarx"
+    slug: checkmarx-sast
+    vendor: checkmarx
+    categories: [Security Monitoring & Testing]
+    description: "A platform that scans source code for security holes."
+    website: https://checkmarx.com
+    identifiers:
+      - cpe: "cpe:2.3:a:checkmarx:cxsast"
+      - github-repo: Checkmarx/kics
+
+  - name: "Veracode"
+    slug: veracode
+    vendor: veracode
+    categories: [Security Monitoring & Testing]
+    description: "A cloud service that scans applications for security holes."
+    website: https://www.veracode.com
+    identifiers:
+      - cpe: "cpe:2.3:a:veracode:veracode"
+
+  - name: "Coverity and Black Duck"
+    slug: black-duck-coverity
+    vendor: black-duck
+    categories: [Security Monitoring & Testing]
+    description: "Tools that scan code and open source parts for problems, once sold by Synopsys."
+    website: https://www.blackduck.com
+    identifiers:
+      - cpe: "cpe:2.3:a:synopsys:coverity"
+      - cpe: "cpe:2.3:a:synopsys:black_duck_hub"
+      - cpe: "cpe:2.3:a:synopsys:hub-rest-api-python"
+
+  - name: "Fortify"
+    slug: fortify
+    vendor: opentext
+    categories: [Security Monitoring & Testing]
+    description: "Tools that scan source code and running applications for security holes."
+    website: https://www.opentext.com/products/application-security
+    identifiers:
+      - cpe: "cpe:2.3:a:hp:fortify_software_security_center"
+      - cpe: "cpe:2.3:a:microfocus:fortify_scancentral_dast"
+      - cpe: "cpe:2.3:a:microfocus:fortify_software_security_center"
+      - cpe: "cpe:2.3:a:microfocus:fortify_audit_workbench"
+      - cpe: "cpe:2.3:a:hp:webinspect"
+
+  - name: "AppScan"
+    slug: appscan
+    vendor: hcl-software
+    categories: [Security Monitoring & Testing]
+    description: "An application security scanner first sold by IBM."
+    website: https://www.hcl-software.com/appscan
+    identifiers:
+      - cpe: "cpe:2.3:a:hcltech:appscan"
+      - cpe: "cpe:2.3:a:hcltech:appscan_source"
+      - cpe: "cpe:2.3:a:hcltech:appscan_presence"
+      - cpe: "cpe:2.3:a:ibm:security_appscan"
+      - cpe: "cpe:2.3:a:ibm:security_appscan_source"
+      - cpe: "cpe:2.3:a:ibm:rational_appscan"
+      - cpe: "cpe:2.3:a:ibm:rational_appscan_source"
+      - cpe: "cpe:2.3:a:ibm:appscan_source"
+
+  - name: "Acunetix"
+    slug: acunetix
+    vendor: invicti
+    categories: [Security Monitoring & Testing]
+    description: "A web vulnerability scanner now owned by Invicti."
+    website: https://www.acunetix.com
+    identifiers:
+      - cpe: "cpe:2.3:a:acunetix:web_vulnerability_scanner"
+      - cpe: "cpe:2.3:a:invicti:acunetix"
+
+  - name: "Nikto"
+    slug: nikto
+    categories: [Security Monitoring & Testing]
+    description: "An open source web server scanner."
+    website: https://github.com/sullo/nikto
+    identifiers:
+      - cpe: "cpe:2.3:a:nikto:nikto"
+      - cpe: "cpe:2.3:a:cirt.net:nikto"
+      - github-repo: sullo/nikto
+
+  - name: "sqlmap"
+    slug: sqlmap
+    categories: [Security Monitoring & Testing]
+    description: "An open source tool that finds and exploits SQL injection holes."
+    website: https://sqlmap.org
+    identifiers:
+      - github-repo: sqlmapproject/sqlmap
+      - package: { ecosystem: PyPI, name: "sqlmap" }
+
+  - name: "Nmap"
+    slug: nmap
+    vendor: nmap-project
+    categories: [Security Monitoring & Testing]
+    description: "An open source network scanner."
+    website: https://nmap.org
+    identifiers:
+      - cpe: "cpe:2.3:a:nmap:nmap"
+      - cpe: "cpe:2.3:a:nmap:npcap"
+      - github-repo: nmap/nmap
+
+  - name: "masscan"
+    slug: masscan
+    categories: [Security Monitoring & Testing]
+    description: "A very fast internet port scanner."
+    website: https://github.com/robertdavidgraham/masscan
+    identifiers:
+      - github-repo: robertdavidgraham/masscan
+
+  - name: "ZMap"
+    slug: zmap
+    categories: [Security Monitoring & Testing]
+    description: "A network scanner made for surveys of the whole internet."
+    website: https://zmap.io
+    identifiers:
+      - github-repo: zmap/zmap
+
+  - name: "tcpdump and libpcap"
+    slug: tcpdump
+    vendor: tcpdump-group
+    categories: [Security Monitoring & Testing]
+    description: "A command-line packet capture tool and the library behind it."
+    website: https://www.tcpdump.org
+    identifiers:
+      - cpe: "cpe:2.3:a:tcpdump:tcpdump"
+      - cpe: "cpe:2.3:a:tcpdump:libpcap"
+      - cpe: "cpe:2.3:a:tcpdump:tcpslice"
+      - cpe: "cpe:2.3:a:lbl:tcpdump"
+      - cpe: "cpe:2.3:a:redhat:tcpdump"
+      - github-repo: the-tcpdump-group/tcpdump
+      - github-repo: the-tcpdump-group/libpcap
+
+  - name: "Tcpreplay"
+    slug: tcpreplay
+    vendor: broadcom
+    categories: [Security Monitoring & Testing]
+    description: "Tools that edit and replay captured network traffic."
+    website: https://tcpreplay.appneta.com
+    identifiers:
+      - cpe: "cpe:2.3:a:broadcom:tcpreplay"
+      - github-repo: appneta/tcpreplay
+
+  - name: "Ettercap"
+    slug: ettercap
+    categories: [Security Monitoring & Testing]
+    description: "A tool for intercepting traffic on local networks."
+    website: https://www.ettercap-project.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ettercap-project:ettercap"
+      - cpe: "cpe:2.3:a:ettercap:ettercap"
+      - cpe: "cpe:2.3:a:ettercap_project:ettercap"
+      - github-repo: Ettercap/ettercap
+
+  - name: "bettercap"
+    slug: bettercap
+    categories: [Security Monitoring & Testing]
+    description: "A tool for testing Wi-Fi, Bluetooth and wired networks."
+    website: https://www.bettercap.org
+    identifiers:
+      - github-repo: bettercap/bettercap
+
+  - name: "Kismet"
+    slug: kismet
+    categories: [Security Monitoring & Testing]
+    description: "A wireless network detector and sniffer."
+    website: https://www.kismetwireless.net
+    identifiers:
+      - cpe: "cpe:2.3:a:kismet:kismet"
+      - github-repo: kismetwireless/kismet
+
+  - name: "Aircrack-ng"
+    slug: aircrack-ng
+    categories: [Security Monitoring & Testing]
+    description: "A set of tools for testing Wi-Fi security."
+    website: https://www.aircrack-ng.org
+    identifiers:
+      - cpe: "cpe:2.3:a:aircrack-ng:aircrack-ng"
+      - cpe: "cpe:2.3:a:aircrack-ng:airodump-ng"
+      - github-repo: aircrack-ng/aircrack-ng
+
+  - name: "Hashcat"
+    slug: hashcat
+    categories: [Security Monitoring & Testing]
+    description: "A password recovery tool that uses graphics processors."
+    website: https://hashcat.net/hashcat/
+    identifiers:
+      - cpe: "cpe:2.3:a:hashcat:hashcat"
+      - github-repo: hashcat/hashcat
+
+  - name: "John the Ripper"
+    slug: john-the-ripper
+    categories: [Security Monitoring & Testing]
+    description: "An open source password cracking tool."
+    website: https://www.openwall.com/john/
+    identifiers:
+      - github-repo: openwall/john
+
+  - name: "THC Hydra"
+    slug: thc-hydra
+    categories: [Security Monitoring & Testing]
+    description: "A tool that tests network logins with many passwords."
+    website: https://github.com/vanhauser-thc/thc-hydra
+    identifiers:
+      - github-repo: vanhauser-thc/thc-hydra
+
+  - name: "Netcat"
+    slug: netcat
+    categories: [Security Monitoring & Testing]
+    description: "A small tool that reads and writes data across network connections."
+    website: https://nc110.sourceforge.io
+    identifiers:
+      - cpe: "cpe:2.3:a:netcat:netcat"
+
+  - name: "iPerf3"
+    slug: iperf3
+    categories: [Security Monitoring & Testing, Monitoring & Observability]
+    description: "A tool that measures network speed."
+    website: https://software.es.net/iperf/
+    identifiers:
+      - cpe: "cpe:2.3:a:es:iperf3"
+      - github-repo: esnet/iperf
+
+  - name: "Cobalt Strike"
+    slug: cobalt-strike
+    vendor: fortra
+    categories: [Security Monitoring & Testing]
+    description: "A commercial tool that imitates attackers in security tests and is often misused by criminals."
+    website: https://www.cobaltstrike.com
+    identifiers:
+      - cpe: "cpe:2.3:a:helpsystems:cobalt_strike"
+
+  - name: "Sliver"
+    slug: sliver-c2
+    categories: [Security Monitoring & Testing]
+    description: "An open source command framework for security tests made by Bishop Fox."
+    website: https://sliver.sh
+    identifiers:
+      - cpe: "cpe:2.3:a:bishopfox:sliver"
+      - github-repo: BishopFox/sliver
+      - package: { ecosystem: Go, name: "github.com/bishopfox/sliver" }
+
+  - name: "Mythic"
+    slug: mythic-c2
+    categories: [Security Monitoring & Testing]
+    description: "An open source command framework for security tests."
+    website: https://docs.mythic-c2.net
+    identifiers:
+      - cpe: "cpe:2.3:a:its-a-feature:mythic"
+      - github-repo: its-a-feature/Mythic
+
+  - name: "Gophish"
+    slug: gophish
+    categories: [Security Monitoring & Testing]
+    description: "An open source tool for phishing awareness tests."
+    website: https://getgophish.com
+    identifiers:
+      - cpe: "cpe:2.3:a:getgophish:gophish"
+      - github-repo: gophish/gophish
+      - package: { ecosystem: Go, name: "github.com/gophish/gophish" }
+
+  - name: "Sigma rules"
+    slug: sigma-rules
+    categories: [Security Monitoring & Testing]
+    description: "A shared format and rule set for finding attacks in logs."
+    website: https://sigmahq.io
+    identifiers:
+      - github-repo: SigmaHQ/sigma
+
+  - name: "Atomic Red Team"
+    slug: atomic-red-team
+    categories: [Security Monitoring & Testing]
+    description: "A set of small tests that imitate attacker techniques."
+    website: https://www.atomicredteam.io
+    identifiers:
+      - github-repo: redcanaryco/atomic-red-team
+
+  - name: "MITRE Caldera"
+    slug: mitre-caldera
+    categories: [Security Monitoring & Testing]
+    description: "A platform that imitates attackers automatically."
+    website: https://caldera.mitre.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mitre:caldera"
+      - github-repo: mitre/caldera
+      - github-repo: apache/caldera
+
+  - name: "BloodHound"
+    slug: bloodhound
+    categories: [Security Monitoring & Testing]
+    description: "A tool that maps attack paths in Active Directory and Entra ID."
+    website: https://bloodhound.specterops.io
+    identifiers:
+      - github-repo: SpecterOps/BloodHound
+      - github-repo: BloodHoundAD/BloodHound
+      - github-repo: SpecterOps/BloodHound-Legacy
+
+  - name: "Tanium"
+    slug: tanium-platform
+    vendor: tanium
+    categories: [Vulnerability & Patch Management, Endpoint Security]
+    description: "A platform for managing and securing large numbers of computers."
+    website: https://www.tanium.com
+    identifiers:
+      - cpe: "cpe:2.3:a:tanium:server"
+      - cpe: "cpe:2.3:a:tanium:comply"
+      - cpe: "cpe:2.3:a:tanium:threat_response"
+      - cpe: "cpe:2.3:a:tanium:enforce"
+      - cpe: "cpe:2.3:a:tanium:discover"
+      - cpe: "cpe:2.3:a:tanium:connect"
+      - cpe: "cpe:2.3:a:tanium:interact"
+      - cpe: "cpe:2.3:a:tanium:core_content"
+      - cpe: "cpe:2.3:a:tanium:asset"
+      - cpe: "cpe:2.3:a:tanium:deploy"
+      - cpe: "cpe:2.3:a:tanium:emerging_issues_content"
+      - cpe: "cpe:2.3:a:tanium:engage"
+      - cpe: "cpe:2.3:a:tanium:module_server"
+      - cpe: "cpe:2.3:a:tanium:patch"
+      - cpe: "cpe:2.3:a:tanium:patch_endpoint_tools"
+      - cpe: "cpe:2.3:a:tanium:tanium"
+      - cpe: "cpe:2.3:a:tanium:zone_server"
+      - cpe: "cpe:2.3:a:tanium:benchmark"
+      - cpe: "cpe:2.3:a:tanium:cloud_workloads"
+      - cpe: "cpe:2.3:a:tanium:core_content_-_mssql"
+      - cpe: "cpe:2.3:a:tanium:end-user-cx"
+      - cpe: "cpe:2.3:a:tanium:end-user_notifications"
+      - cpe: "cpe:2.3:a:tanium:endpoint_configuration_toolset_solution"
+      - cpe: "cpe:2.3:a:tanium:enforce_recovery_key_portal"
+      - cpe: "cpe:2.3:a:tanium:euss"
+      - cpe: "cpe:2.3:a:tanium:partner_integration"
+      - cpe: "cpe:2.3:a:tanium:performance"
+      - cpe: "cpe:2.3:a:tanium:reputation"
+      - cpe: "cpe:2.3:a:tanium:trends"
+      - cpe: "cpe:2.3:o:tanium:tanos"
+
+  - name: "Qualys agents and tools"
+    slug: qualys-platform
+    vendor: qualys
+    categories: [Vulnerability & Patch Management]
+    description: "Qualys's scanners, cloud agents and plugins."
+    website: https://www.qualys.com
+    identifiers:
+      - cpe: "cpe:2.3:a:qualys:cloud_agent"
+      - cpe: "cpe:2.3:a:qualys:policy_compliance"
+      - cpe: "cpe:2.3:a:qualys:container_scanning_connector"
+      - cpe: "cpe:2.3:a:qualys:private_cloud_platform"
+      - cpe: "cpe:2.3:a:qualys:web_application_screening"
+      - cpe: "cpe:2.3:a:qualys:cloud_agent_for_linux"
+
+  - name: "Greenbone OS and GSA"
+    slug: greenbone-os
+    vendor: greenbone
+    categories: [Vulnerability & Patch Management]
+    description: "The appliance system and web interface of Greenbone's vulnerability scanner."
+    website: https://www.greenbone.net
+    identifiers:
+      - cpe: "cpe:2.3:o:greenbone:greenbone_os"
+      - cpe: "cpe:2.3:a:greenbone:greenbone_security_assistant"
+
+  - name: "OWASP Dependency-Track"
+    slug: dependency-track
+    vendor: owasp
+    categories: [Vulnerability & Patch Management]
+    description: "A platform that tracks risk in the open source parts of software."
+    website: https://dependencytrack.org
+    identifiers:
+      - cpe: "cpe:2.3:a:owasp:dependency-track"
+      - cpe: "cpe:2.3:a:owasp:dependency-track_frontend"
+      - endoflife-date: dependency-track
+      - github-repo: DependencyTrack/dependency-track
+
+  - name: "Quest KACE Systems Management Appliance"
+    slug: kace-sma
+    vendor: quest
+    categories: [Vulnerability & Patch Management]
+    description: "An appliance for managing, patching and supporting computers."
+    website: https://www.quest.com/kace/
+    identifiers:
+      - cpe: "cpe:2.3:a:quest:kace_systems_management_appliance"
+      - cpe: "cpe:2.3:a:quest:kace_system_management_appliance"
+      - cpe: "cpe:2.3:o:quest:kace_systems_management_appliance_firmware"
+      - cpe: "cpe:2.3:a:quest:kace_desktop_authority"
+      - cpe: "cpe:2.3:a:quest:kace_systems_deployment_appliance"
+      - cpe: "cpe:2.3:a:quest:kace_asset_management_appliance"
+      - cpe: "cpe:2.3:a:quest:kace_systems_management"
+      - cpe: "cpe:2.3:a:dell:kace_k1000_systems_management_appliance_software"
+      - cpe: "cpe:2.3:a:dell:kace_k1000_systems_management_virtual_appliance"
+      - cpe: "cpe:2.3:a:quest:k1000_as_a_service"
+
+  - name: "HCL BigFix"
+    slug: bigfix
+    vendor: hcl-software
+    categories: [Vulnerability & Patch Management]
+    description: "A platform for managing and patching computers, once owned by IBM."
+    website: https://www.hcl-software.com/bigfix
+    identifiers:
+      - cpe: "cpe:2.3:a:hcltech:bigfix_platform"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_service_management"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_compliance"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_mobile"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_modern_client_management"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_insights_for_vulnerability_remediation"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_saas"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_osd_bare_metal_server"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_insights"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_api"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_application_administration"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_cmep"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_common"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_content_app"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_custom"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_data_sync"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_extensions"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_framework"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_ivr"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_mdm"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_patch"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_patch_policies"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_permissions_and_preferences"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_profile_management"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_query"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_reports"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_scm"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_software_distribution"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_webui_take_action"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_patch_management"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_servicenow_data_flow"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_inventory"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_insights"
+      - cpe: "cpe:2.3:a:hcltech:bigfix_server_automation"
+      - cpe: "cpe:2.3:a:ibm:bigfix_platform"
+      - cpe: "cpe:2.3:a:ibm:bigfix_remote_control"
+      - cpe: "cpe:2.3:a:ibm:bigfix_inventory"
+      - cpe: "cpe:2.3:a:ibm:bigfix_security_compliance_analytics"
+      - cpe: "cpe:2.3:a:ibm:bigfix_compliance"
+      - cpe: "cpe:2.3:a:ibm:bigfix_webreports"
+      - cpe: "cpe:2.3:a:ibm:bigfix_webui_profile_management"
+      - cpe: "cpe:2.3:a:ibm:bigfix_webui_software_distribution"
+      - cpe: "cpe:2.3:a:ibm:tivoli_endpoint_manager"
+      - cpe: "cpe:2.3:a:ibm:tivoli_endpoint_manager_mobile_device_management"
+      - cpe: "cpe:2.3:a:hcltechsw:bigfix_bare_osd_metal_server_webui"
+      - cpe: "cpe:2.3:a:hcltechsw:bigfix_insights_for_vulnerability_remediation"
+
+  - name: "Action1"
+    slug: action1
+    categories: [Vulnerability & Patch Management]
+    description: "A cloud service for patching computers."
+    website: https://www.action1.com
+    identifiers:
+      - cpe: "cpe:2.3:a:action1:agent"
+
+  - name: "Automox"
+    slug: automox
+    categories: [Vulnerability & Patch Management]
+    description: "A cloud service for patching and managing computers."
+    website: https://www.automox.com
+    identifiers:
+      - cpe: "cpe:2.3:a:automox:automox"
+
+  - name: "Flexera tools"
+    slug: flexera-tools
+    vendor: flexera
+    categories: [Vulnerability & Patch Management]
+    description: "Software installers, licensing and vulnerability tools, including FlexNet and InstallShield."
+    website: https://www.flexera.com
+    identifiers:
+      - cpe: "cpe:2.3:a:flexera:flexnet_publisher"
+      - cpe: "cpe:2.3:a:flexera:installshield"
+      - cpe: "cpe:2.3:a:flexera:flexnet_manager"
+      - cpe: "cpe:2.3:a:flexera:flexnet_manager_suite_2015"
+      - cpe: "cpe:2.3:a:flexera:revenera_installshield"
+      - cpe: "cpe:2.3:a:flexera:flexnet_code_insight"
+      - cpe: "cpe:2.3:a:flexera:flexnet_inventory_agent_and_beacon"
+      - cpe: "cpe:2.3:a:flexerasoftware:flexnet_publisher"
+      - cpe: "cpe:2.3:a:flexerasoftware:flexnet_manager_suite"
+      - cpe: "cpe:2.3:a:flexerasoftware:installanywhere"
+      - cpe: "cpe:2.3:a:flexerasoftware:installshield"
+
+  - name: "Fleet device management"
+    slug: fleet-osquery
+    vendor: fleet-device-management
+    categories: [Vulnerability & Patch Management, Server Management]
+    description: "An open source device management platform built on osquery."
+    website: https://fleetdm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fleetdm:fleet"
+      - github-repo: fleetdm/fleet
+      - package: { ecosystem: Go, name: "github.com/fleetdm/fleet/v4" }
+
+  - name: "Jamf Pro"
+    slug: jamf-pro
+    vendor: jamf
+    categories: [Vulnerability & Patch Management, Server Management]
+    description: "Software for managing Apple devices in organisations."
+    website: https://www.jamf.com
+    identifiers:
+      - cpe: "cpe:2.3:a:jamf:jamf"
+      - cpe: "cpe:2.3:a:jamf:casper_suite"
+      - cpe: "cpe:2.3:a:jamf:private_access"
+      - cpe: "cpe:2.3:a:jamf:self_service"
+
+  - name: "MunkiReport"
+    slug: munkireport
+    categories: [Vulnerability & Patch Management]
+    description: "A reporting tool for Macs managed with Munki."
+    website: https://github.com/munkireport/munkireport-php
+    identifiers:
+      - cpe: "cpe:2.3:a:munkireport_project:munkireport"
+      - cpe: "cpe:2.3:a:munkireport_project:comment"
+      - github-repo: munkireport/munkireport-php
+
+  - name: "Ivanti Security Controls and Patch"
+    slug: ivanti-security-controls
+    vendor: ivanti
+    categories: [Vulnerability & Patch Management]
+    description: "Ivanti's products for patching and application control."
+    website: https://www.ivanti.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ivanti:security_controls"
+      - cpe: "cpe:2.3:a:ivanti:patch_for_configuration_manager"
+      - cpe: "cpe:2.3:a:ivanti:patch_software_development_kit"
+      - cpe: "cpe:2.3:a:ivanti:application_control"
+      - cpe: "cpe:2.3:a:ivanti:workspace_control"
+
+  - name: "Ivanti Neurons"
+    slug: ivanti-neurons
+    vendor: ivanti
+    categories: [Vulnerability & Patch Management, Help Desk & IT Service Management]
+    description: "Ivanti's cloud and on-premises platform for IT service, access and device management."
+    website: https://www.ivanti.com/ivanti-neurons
+    identifiers:
+      - cpe: "cpe:2.3:a:ivanti:neurons_for_secure_access"
+      - cpe: "cpe:2.3:a:ivanti:neurons_for_itsm"
+      - cpe: "cpe:2.3:a:ivanti:neurons_for_zero-trust_access"
+      - cpe: "cpe:2.3:a:ivanti:neurons_for_patch_management"
+      - cpe: "cpe:2.3:a:ivanti:zero_trust_access_gateway"
+      - cpe: "cpe:2.3:a:ivanti:service_manager"
+      - cpe: "cpe:2.3:a:ivanti:service_manager_heat_remote_control"
+      - cpe: "cpe:2.3:a:ivanti:xtraction"
+      - cpe: "cpe:2.3:a:ivanti:neurons_agent_platform"
+
+  - name: "SolarWinds Patch and Virtualization Manager"
+    slug: solarwinds-virtualization-manager
+    vendor: solarwinds
+    categories: [Vulnerability & Patch Management]
+    description: "SolarWinds tools for patching computers and watching virtual machines."
+    website: https://www.solarwinds.com
+    identifiers:
+      - cpe: "cpe:2.3:a:solarwinds:virtualization_manager"
+      - cpe: "cpe:2.3:a:solarwinds:patch_manager"
+      - cpe: "cpe:2.3:a:solarwinds:storage_manager"
+      - cpe: "cpe:2.3:a:solarwinds:storage_resource_monitor"
+
+  - name: "Altiris and Symantec IT management"
+    slug: altiris
+    vendor: symantec
+    categories: [Vulnerability & Patch Management]
+    description: "Tools for deploying and managing computers, once made by Altiris."
+    website: https://www.broadcom.com
+    identifiers:
+      - cpe: "cpe:2.3:a:symantec:altiris_deployment_solution"
+      - cpe: "cpe:2.3:a:symantec:altiris_notification_server"
+      - cpe: "cpe:2.3:a:symantec:altiris_client_management_suite_pcanywhere_solution"
+      - cpe: "cpe:2.3:a:symantec:altiris_deployment_solution_remote_pcanywhere_solution"
+      - cpe: "cpe:2.3:a:symantec:altiris_it_management_suite_pcanywhere_solution"
+      - cpe: "cpe:2.3:a:symantec:altiris_management_platform"
+      - cpe: "cpe:2.3:a:symantec:altiris_climentent_manage_suite_pcanywhere_solution"
+      - cpe: "cpe:2.3:a:symantec:altiris_it_management_suite"
+      - cpe: "cpe:2.3:a:symantec:altiris_wise_package_studio"
+      - cpe: "cpe:2.3:a:altiris:deployment_solution"
+      - cpe: "cpe:2.3:a:altiris:carbon_copy"
+      - cpe: "cpe:2.3:a:altiris:client_service"
+      - cpe: "cpe:2.3:a:altiris:deployment_server_extension_for_ibm_director"
+      - cpe: "cpe:2.3:a:symantec:ghost_solutions_suite"
+      - cpe: "cpe:2.3:a:symantec:it_management_suite"
+
+  - name: "ZENworks"
+    slug: zenworks
+    vendor: opentext
+    categories: [Vulnerability & Patch Management]
+    description: "A product for managing and patching computers, first made by Novell."
+    website: https://www.opentext.com/products/zenworks-suite
+    identifiers:
+      - cpe: "cpe:2.3:a:novell:zenworks_configuration_management"
+      - cpe: "cpe:2.3:a:novell:zenworks"
+      - cpe: "cpe:2.3:a:novell:zenworks_handheld_management"
+      - cpe: "cpe:2.3:a:novell:zenworks_asset_management"
+      - cpe: "cpe:2.3:a:novell:zenworks_desktops"
+      - cpe: "cpe:2.3:a:novell:zenworks_desktop_management"
+      - cpe: "cpe:2.3:a:novell:zenworks_mobile_management"
+      - cpe: "cpe:2.3:a:novell:zenworks_patch_management_server"
+      - cpe: "cpe:2.3:a:novell:zenworks_servers"
+      - cpe: "cpe:2.3:a:novell:zenworks_configuration_manager"
+      - cpe: "cpe:2.3:a:novell:zenworks_endpoint_security_management"
+      - cpe: "cpe:2.3:a:novell:zenworks_patch_management_update_agent"
+      - cpe: "cpe:2.3:a:novell:zenworks_remote_management"
+      - cpe: "cpe:2.3:a:novell:zenworks_server_management"
+      - cpe: "cpe:2.3:a:microfocus:zenworks"
+      - cpe: "cpe:2.3:a:microfocus:zenworks_configuration_management"
+      - cpe: "cpe:2.3:a:microfocus:zenworks_endpoint_security_management"
+      - cpe: "cpe:2.3:a:opentext:zenworks_service_desk"
+
+  - name: "Windows Admin Center"
+    slug: windows-admin-center
+    vendor: microsoft
+    categories: [Vulnerability & Patch Management, Server Management]
+    description: "A web console for managing Windows servers and clusters."
+    website: https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/overview
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:windows_admin_center"
