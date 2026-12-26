@@ -1,5 +1,5 @@
 import type { AdvisoryFilter } from "@sti/core";
-import { and, eq, exists, gte, inArray, isNotNull, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, exists, gte, inArray, isNotNull, type SQL, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
@@ -103,23 +103,18 @@ export function advisoryFilterCondition(db: Database, filter: AdvisoryFilter): S
   return and(...clauses) ?? sql`true`;
 }
 
-/** The Admin labelled it zero-day, under its display ID or any Alias. */
+/**
+ * The Admin labelled it zero-day, under its display ID or any Alias. Starts from the
+ * few labels: asking each Advisory for its labels read every Advisory and took over 10 seconds.
+ */
 export function isZeroDay(db: Database): SQL {
-  return exists(
-    db
-      .select({ one: sql`1` })
-      .from(zeroDayLabels)
-      .where(
-        or(
-          eq(zeroDayLabels.advisoryDisplayId, advisories.displayId),
-          inArray(
-            zeroDayLabels.advisoryDisplayId,
-            db
-              .select({ alias: aliases.alias })
-              .from(aliases)
-              .where(eq(aliases.advisoryId, advisories.id)),
-          ),
-        ),
-      ),
-  );
+  const byDisplayId = db
+    .select({ id: advisories.id })
+    .from(zeroDayLabels)
+    .innerJoin(advisories, eq(advisories.displayId, zeroDayLabels.advisoryDisplayId));
+  const byAlias = db
+    .select({ id: aliases.advisoryId })
+    .from(zeroDayLabels)
+    .innerJoin(aliases, eq(aliases.alias, zeroDayLabels.advisoryDisplayId));
+  return sql`${advisories.id} IN (${byDisplayId} UNION ALL ${byAlias})`;
 }

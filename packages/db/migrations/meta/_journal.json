@@ -239,6 +239,13 @@
       "when": 1798242755458,
       "tag": "0033_admin_sign_in_and_audit_paging",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798306428994,
+      "tag": "0034_lively_manta",
+      "breakpoints": true
     }
   ]
 }

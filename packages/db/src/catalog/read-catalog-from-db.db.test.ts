@@ -44,11 +44,13 @@ describe("exporting the Catalog from the database", () => {
     expect(byName(fromDb.products)).toEqual(byName(starter.products));
     // Every starter Category has Products, so the import made each active.
     expect(byName(fromDb.categories)).toEqual(
-      // The file's "keep the parents" mark is not stored.
-      byName(starter.categories).map(({ keepsDatabaseParents: _, ...c }) => ({
-        ...c,
-        active: true,
-      })),
+      // The file's "keep the parents" and "keep the related" marks are not stored.
+      byName(starter.categories).map(
+        ({ keepsDatabaseParents: _, keepsDatabaseRelated: __, ...c }) => ({
+          ...c,
+          active: true,
+        }),
+      ),
     );
 
     const exported = parseCatalogYaml(formatCatalogYaml(fromDb));
@@ -105,10 +107,12 @@ categories:
       [...list].sort((a, b) => a.name.localeCompare(b.name));
     // Standards is left inactive; the other two have content, so are made active.
     expect(byName(fromDb.categories)).toEqual(
-      byName(catalog.categories).map(({ keepsDatabaseParents: _, ...c }) => ({
-        ...c,
-        active: c.active ?? true,
-      })),
+      byName(catalog.categories).map(
+        ({ keepsDatabaseParents: _, keepsDatabaseRelated: __, ...c }) => ({
+          ...c,
+          active: c.active ?? true,
+        }),
+      ),
     );
     expect(await exportAndReload()).toEqual(fromDb);
   });

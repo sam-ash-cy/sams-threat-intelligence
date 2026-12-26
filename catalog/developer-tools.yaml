@@ -1,0 +1,1465 @@
+# Compilers, build tools, package managers, editors, version control and CI/CD. Load after taxonomy.yaml and vendors.yaml.
+products:
+  - name: "GCC"
+    slug: gcc
+    vendor: gnu
+    categories: [Compilers & Build Tools, Languages & runtimes]
+    description: "The GNU compilers for C, C++, Fortran, Ada and more."
+    website: https://gcc.gnu.org
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:gcc"
+      - cpe: "cpe:2.3:a:gcc:gcc"
+      - github-repo: gcc-mirror/gcc
+
+  - name: "LLVM and Clang"
+    slug: llvm-clang
+    vendor: llvm-foundation
+    categories: [Compilers & Build Tools, Languages & runtimes]
+    description: "A compiler framework with the Clang compiler for C, C++ and Objective-C."
+    website: https://llvm.org
+    identifiers:
+      - cpe: "cpe:2.3:a:llvm:llvm"
+      - cpe: "cpe:2.3:a:llvm:clang"
+      - github-repo: llvm/llvm-project
+    feeds:
+      - https://blog.llvm.org/index.xml
+
+  - name: "Arm Compiler for Embedded"
+    slug: arm-compiler
+    categories: [Compilers & Build Tools]
+    description: "Arm's C and C++ compiler for embedded devices."
+    website: https://developer.arm.com/Tools%20and%20Software/Arm%20Compiler%20for%20Embedded
+    identifiers:
+      - cpe: "cpe:2.3:a:arm:clang"
+      - cpe: "cpe:2.3:a:arm:arm_compiler"
+
+  - name: "Tiny C Compiler"
+    slug: tinycc
+    categories: [Compilers & Build Tools]
+    description: "A very small and fast C compiler."
+    website: https://bellard.org/tcc/
+    identifiers:
+      - cpe: "cpe:2.3:a:tinycc:tinycc"
+
+  - name: "NASM"
+    slug: nasm
+    categories: [Compilers & Build Tools]
+    description: "An assembler for x86 processors."
+    website: https://www.nasm.us
+    identifiers:
+      - cpe: "cpe:2.3:a:nasm:netwide_assembler"
+      - github-repo: netwide-assembler/nasm
+
+  - name: "Yasm"
+    slug: yasm
+    categories: [Compilers & Build Tools]
+    description: "A rewrite of the NASM assembler."
+    website: https://yasm.tortall.net
+    identifiers:
+      - cpe: "cpe:2.3:a:yasm_project:yasm"
+      - cpe: "cpe:2.3:a:tortall:yasm"
+      - github-repo: yasm/yasm
+
+  - name: "CMake"
+    slug: cmake
+    vendor: kitware
+    categories: [Compilers & Build Tools]
+    description: "A cross-platform build system generator."
+    website: https://cmake.org
+    identifiers:
+      - cpe: "cpe:2.3:a:cmake_project:cmake"
+      - github-repo: Kitware/CMake
+
+  - name: "GNU Make"
+    slug: gnu-make
+    vendor: gnu
+    categories: [Compilers & Build Tools]
+    description: "The GNU build automation tool."
+    website: https://www.gnu.org/software/make/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:make"
+      - cve-name: { vendor: "GNU", product: "make" }
+
+  - name: "Ninja"
+    slug: ninja-build
+    categories: [Compilers & Build Tools]
+    description: "A small build system focused on speed."
+    website: https://ninja-build.org
+    identifiers:
+      - github-repo: ninja-build/ninja
+
+  - name: "Meson"
+    slug: meson
+    categories: [Compilers & Build Tools]
+    description: "A build system for C, C++, Rust and other languages."
+    website: https://mesonbuild.com
+    identifiers:
+      - github-repo: mesonbuild/meson
+
+  - name: "Bazel"
+    slug: bazel
+    vendor: google
+    categories: [Compilers & Build Tools]
+    description: "Google's build and test tool for large codebases."
+    website: https://bazel.build
+    identifiers:
+      - cpe: "cpe:2.3:a:google:bazel"
+      - github-repo: bazelbuild/bazel
+      - endoflife-date: bazel
+
+  - name: "Gradle"
+    slug: gradle
+    vendor: gradle-inc
+    categories: [Compilers & Build Tools]
+    description: "A build tool for Java, Android and Kotlin projects."
+    website: https://gradle.org
+    identifiers:
+      - cpe: "cpe:2.3:a:gradle:gradle"
+      - github-repo: gradle/gradle
+      - endoflife-date: gradle
+      - package: { ecosystem: Maven, name: "org.gradle:gradle-core" }
+
+  - name: "Develocity"
+    slug: gradle-develocity
+    vendor: gradle-inc
+    categories: [Compilers & Build Tools]
+    description: "Gradle's build analytics and caching server, formerly Gradle Enterprise."
+    website: https://gradle.com/develocity/
+    identifiers:
+      - cpe: "cpe:2.3:a:gradle:enterprise"
+      - cpe: "cpe:2.3:a:gradle:gradle_enterprise"
+      - cpe: "cpe:2.3:a:gradle:build_cache_node"
+      - cpe: "cpe:2.3:a:gradle:enterprise_cache_node"
+      - cpe: "cpe:2.3:a:gradle:enterprise_test_distribution_agent"
+      - cpe: "cpe:2.3:a:gradle:test_distribution"
+
+  - name: "Apache Maven"
+    slug: apache-maven
+    vendor: apache
+    categories: [Compilers & Build Tools]
+    description: "A build and dependency tool for Java projects."
+    website: https://maven.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:maven"
+      - github-repo: apache/maven
+      - endoflife-date: apache-maven
+
+  - name: "Apache Ant"
+    slug: apache-ant
+    vendor: apache
+    categories: [Compilers & Build Tools]
+    description: "A Java build tool driven by XML files."
+    website: https://ant.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:ant"
+      - github-repo: apache/ant
+      - endoflife-date: ant
+
+  - name: "sbt"
+    slug: sbt
+    vendor: scala
+    categories: [Compilers & Build Tools]
+    description: "The standard build tool for Scala."
+    website: https://www.scala-sbt.org
+    identifiers:
+      - cpe: "cpe:2.3:a:scala-sbt:sbt"
+      - cpe: "cpe:2.3:a:scala.epfl:sbt"
+      - github-repo: sbt/sbt
+
+  - name: "SCons"
+    slug: scons
+    categories: [Compilers & Build Tools]
+    description: "A software construction tool written in Python."
+    website: https://scons.org
+    identifiers:
+      - github-repo: SCons/scons
+
+  - name: "Buck2"
+    slug: buck2
+    vendor: meta
+    categories: [Compilers & Build Tools]
+    description: "Meta's build system for large codebases."
+    website: https://buck2.build
+    identifiers:
+      - github-repo: facebook/buck2
+      - github-repo: meta/buck2
+
+  - name: "webpack"
+    slug: webpack-bundler
+    vendor: openjs-foundation
+    categories: [Compilers & Build Tools]
+    description: "A module bundler for JavaScript applications."
+    website: https://webpack.js.org
+    identifiers:
+      - cpe: "cpe:2.3:a:webpack.js:webpack"
+      - github-repo: webpack/webpack
+
+  - name: "Vite"
+    slug: vite
+    categories: [Compilers & Build Tools]
+    description: "A build tool and development server for web projects."
+    website: https://vite.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:vitejs:vite"
+    feeds:
+      - https://vite.dev/blog.rss
+
+  - name: "Rollup"
+    slug: rollup-bundler
+    categories: [Compilers & Build Tools]
+    description: "A module bundler for JavaScript libraries."
+    website: https://rollupjs.org
+    identifiers:
+      - cpe: "cpe:2.3:a:rollupjs:rollup"
+      - github-repo: rollup/rollup
+
+  - name: "Parcel"
+    slug: parcel-bundler
+    categories: [Compilers & Build Tools]
+    description: "A web build tool that needs no configuration."
+    website: https://parceljs.org
+    identifiers:
+      - cpe: "cpe:2.3:a:parceljs:parcel"
+      - github-repo: parcel-bundler/parcel
+
+  - name: "Babel"
+    slug: babel-compiler
+    categories: [Compilers & Build Tools]
+    description: "A compiler that turns new JavaScript into older syntax."
+    website: https://babeljs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:babeljs:babel"
+      - github-repo: babel/babel
+
+  - name: "Turborepo"
+    slug: turborepo
+    vendor: vercel
+    categories: [Compilers & Build Tools]
+    description: "A build system for JavaScript monorepos."
+    website: https://turborepo.com
+    identifiers:
+      - github-repo: vercel/turborepo
+      - package: { ecosystem: npm, name: "turbo" }
+
+  - name: "Nx"
+    slug: nx-build
+    categories: [Compilers & Build Tools]
+    description: "A build system for monorepos."
+    website: https://nx.dev
+    identifiers:
+      - github-repo: nrwl/nx
+      - package: { ecosystem: npm, name: "nx" }
+
+  - name: "Yocto Project"
+    slug: yocto-project
+    vendor: linux-foundation
+    categories: [Compilers & Build Tools]
+    description: "Tools that build custom Linux systems for embedded devices."
+    website: https://www.yoctoproject.org
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:yocto"
+      - endoflife-date: yocto
+      - github-repo: yoctoproject/poky
+
+  - name: "Buildroot"
+    slug: buildroot
+    categories: [Compilers & Build Tools]
+    description: "A tool that builds embedded Linux systems by cross-compiling."
+    website: https://buildroot.org
+    identifiers:
+      - cpe: "cpe:2.3:a:buildroot:buildroot"
+      - github-repo: buildroot/buildroot
+
+  - name: "Ghidra"
+    slug: ghidra
+    categories: [Forensics & Reverse Engineering Tools]
+    description: "The NSA's reverse-engineering suite."
+    website: https://github.com/NationalSecurityAgency/ghidra
+    identifiers:
+      - cpe: "cpe:2.3:a:nsa:ghidra"
+      - github-repo: NationalSecurityAgency/ghidra
+
+  - name: "npm CLI"
+    slug: npm-cli
+    vendor: npm-inc
+    categories: [Package Managers]
+    description: "The command-line client for the npm registry."
+    website: https://docs.npmjs.com/cli/
+    identifiers:
+      - cpe: "cpe:2.3:a:npmjs:npm"
+      - github-repo: npm/cli
+
+  - name: "Yarn"
+    slug: yarn-package-manager
+    vendor: yarnpkg
+    categories: [Package Managers]
+    description: "A package manager for JavaScript projects."
+    website: https://yarnpkg.com
+    identifiers:
+      - cpe: "cpe:2.3:a:yarnpkg:yarn"
+      - github-repo: yarnpkg/berry
+      - endoflife-date: yarn
+
+  - name: "pnpm"
+    slug: pnpm
+    vendor: pnpm-org
+    categories: [Package Managers]
+    description: "A disk-efficient package manager for JavaScript."
+    website: https://pnpm.io
+    identifiers:
+      - cpe: "cpe:2.3:a:pnpm:pnpm"
+      - endoflife-date: pnpm
+
+  - name: "pip"
+    slug: pip
+    vendor: pypa
+    categories: [Package Managers]
+    description: "The standard installer for Python packages."
+    website: https://pip.pypa.io
+    identifiers:
+      - cpe: "cpe:2.3:a:pypa:pip"
+
+  - name: "uv"
+    slug: uv-python
+    categories: [Package Managers]
+    description: "Astral's fast Python package and project manager."
+    website: https://docs.astral.sh/uv/
+    identifiers:
+      - cpe: "cpe:2.3:a:astral:uv"
+      - package: { ecosystem: "crates.io", name: "uv" }
+
+  - name: "Poetry"
+    slug: python-poetry
+    vendor: python-poetry-org
+    categories: [Package Managers]
+    description: "A dependency manager for Python projects."
+    website: https://python-poetry.org
+    identifiers:
+      - cpe: "cpe:2.3:a:python-poetry:poetry"
+      - github-repo: python-poetry/poetry
+
+  - name: "Pipenv"
+    slug: pipenv
+    vendor: pypa
+    categories: [Package Managers]
+    description: "A tool that manages Python dependencies and virtual environments."
+    website: https://pipenv.pypa.io
+    identifiers:
+      - cpe: "cpe:2.3:a:pypa:pipenv"
+      - github-repo: pypa/pipenv
+      - package: { ecosystem: PyPI, name: "pipenv" }
+
+  - name: "Conda"
+    slug: conda
+    vendor: anaconda
+    categories: [Package Managers]
+    description: "A package and environment manager for data science."
+    website: https://conda.org
+    identifiers:
+      - cpe: "cpe:2.3:a:conda:miniconda3"
+      - cpe: "cpe:2.3:a:anaconda:anaconda3"
+      - github-repo: conda/conda
+
+  - name: "Composer"
+    slug: composer
+    vendor: composer-project
+    categories: [Package Managers]
+    description: "The dependency manager for PHP."
+    website: https://getcomposer.org
+    identifiers:
+      - cpe: "cpe:2.3:a:getcomposer:composer"
+      - endoflife-date: composer
+
+  - name: "RubyGems"
+    slug: rubygems
+    vendor: ruby-community
+    categories: [Package Managers]
+    description: "The package manager and registry for Ruby."
+    website: https://rubygems.org
+    identifiers:
+      - cpe: "cpe:2.3:a:rubygems:rubygems"
+      - cpe: "cpe:2.3:a:rubygems:rubygems.org"
+      - github-repo: rubygems/rubygems
+      - github-repo: ruby/rubygems
+
+  - name: "Bundler"
+    slug: ruby-bundler
+    vendor: ruby-community
+    categories: [Package Managers]
+    description: "A tool that pins and installs a Ruby project's gems."
+    website: https://bundler.io
+    identifiers:
+      - cpe: "cpe:2.3:a:bundler:bundler"
+
+  - name: "Cargo"
+    slug: rust-cargo
+    vendor: rust-project
+    categories: [Package Managers]
+    description: "Rust's package manager and build tool."
+    website: https://doc.rust-lang.org/cargo/
+    identifiers:
+      - cpe: "cpe:2.3:a:rust-lang:cargo"
+      - github-repo: rust-lang/cargo
+
+  - name: "NuGet"
+    slug: nuget
+    vendor: microsoft
+    categories: [Package Managers]
+    description: "The package manager for .NET."
+    website: https://www.nuget.org
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:nuget"
+      - github-repo: NuGet/NuGet.Client
+      - package: { ecosystem: NuGet, name: "NuGet.Commands" }
+      - package: { ecosystem: NuGet, name: "NuGet.Packaging" }
+
+  - name: "Homebrew"
+    slug: homebrew
+    categories: [Package Managers]
+    description: "A package manager for macOS and Linux."
+    website: https://brew.sh
+    identifiers:
+      - github-repo: Homebrew/brew
+
+  - name: "Chocolatey"
+    slug: chocolatey
+    categories: [Package Managers]
+    description: "A package manager for Windows."
+    website: https://chocolatey.org
+    identifiers:
+      - github-repo: chocolatey/choco
+
+  - name: "Windows Package Manager"
+    slug: winget
+    vendor: microsoft
+    categories: [Package Managers]
+    description: "Microsoft's winget command-line package manager."
+    website: https://learn.microsoft.com/windows/package-manager/
+    identifiers:
+      - github-repo: microsoft/winget-cli
+
+  - name: "vcpkg"
+    slug: vcpkg
+    vendor: microsoft
+    categories: [Package Managers]
+    description: "Microsoft's package manager for C and C++."
+    website: https://vcpkg.io
+    identifiers:
+      - github-repo: microsoft/vcpkg
+
+  - name: "Conan"
+    slug: conan-cpp
+    vendor: conan-io
+    categories: [Package Managers]
+    description: "A package manager for C and C++."
+    website: https://conan.io
+    identifiers:
+      - github-repo: conan-io/conan
+      - package: { ecosystem: PyPI, name: "conan" }
+
+  - name: "CocoaPods"
+    slug: cocoapods
+    categories: [Package Managers]
+    description: "A dependency manager for Swift and Objective-C projects."
+    website: https://cocoapods.org
+    identifiers:
+      - github-repo: CocoaPods/CocoaPods
+
+  - name: "opam"
+    slug: opam
+    vendor: ocaml-org
+    categories: [Package Managers]
+    description: "The package manager for OCaml."
+    website: https://opam.ocaml.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ocaml:opam"
+      - github-repo: ocaml/opam
+
+  - name: "Nix"
+    slug: nix
+    vendor: nixos-foundation
+    categories: [Package Managers]
+    description: "A package manager built on reproducible builds."
+    website: https://nixos.org
+    identifiers:
+      - cpe: "cpe:2.3:a:nixos:nix"
+      - github-repo: NixOS/nix
+      - endoflife-date: nix
+
+  - name: "Guix"
+    slug: gnu-guix
+    vendor: gnu
+    categories: [Package Managers]
+    description: "The GNU project's functional package manager."
+    website: https://guix.gnu.org
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:guix"
+
+  - name: "RPM"
+    slug: rpm-package-manager
+    categories: [Package Managers]
+    description: "The package format and tool of Red Hat-family Linux."
+    website: https://rpm.org
+    identifiers:
+      - cpe: "cpe:2.3:a:rpm:rpm"
+      - github-repo: rpm-software-management/rpm
+
+  - name: "DNF"
+    slug: dnf
+    categories: [Package Managers]
+    description: "The package manager of Fedora and Red Hat Enterprise Linux."
+    website: https://github.com/rpm-software-management/dnf
+    identifiers:
+      - github-repo: rpm-software-management/dnf5
+
+  - name: "APT"
+    slug: apt-package-manager
+    vendor: debian
+    categories: [Package Managers]
+    description: "The package manager of Debian and Ubuntu."
+    website: https://wiki.debian.org/Apt
+    identifiers:
+      - cpe: "cpe:2.3:a:debian:apt"
+      - cpe: "cpe:2.3:a:debian:advanced_package_tool"
+      - github-repo: Debian/apt
+
+  - name: "dpkg"
+    slug: dpkg
+    vendor: debian
+    categories: [Package Managers]
+    description: "The tool that installs Debian packages."
+    website: https://wiki.debian.org/dpkg
+    identifiers:
+      - cpe: "cpe:2.3:a:debian:dpkg"
+
+  - name: "pacman"
+    slug: pacman
+    vendor: arch-linux
+    categories: [Package Managers]
+    description: "The package manager of Arch Linux."
+    website: https://wiki.archlinux.org/title/Pacman
+    identifiers:
+      - cpe: "cpe:2.3:a:pacman_project:pacman"
+
+  - name: "Flatpak"
+    slug: flatpak
+    categories: [Package Managers]
+    description: "A system for sandboxed Linux desktop applications."
+    website: https://flatpak.org
+    identifiers:
+      - cpe: "cpe:2.3:a:flatpak:flatpak"
+      - cpe: "cpe:2.3:a:flatpak:flatpak-builder"
+      - cpe: "cpe:2.3:a:projectatomic:bubblewrap"
+      - github-repo: flatpak/flatpak
+
+  - name: "snapd"
+    slug: snapd
+    vendor: canonical
+    categories: [Package Managers]
+    description: "The service that installs and confines snap packages."
+    website: https://snapcraft.io
+    identifiers:
+      - cpe: "cpe:2.3:a:canonical:snapd"
+      - github-repo: canonical/snapd
+      - package: { ecosystem: Go, name: "github.com/snapcore/snapd" }
+
+  - name: "Verdaccio"
+    slug: verdaccio
+    categories: [Package Managers]
+    description: "A private npm registry you host yourself."
+    website: https://verdaccio.io
+    identifiers:
+      - cpe: "cpe:2.3:a:verdaccio:verdaccio"
+      - github-repo: verdaccio/verdaccio
+      - package: { ecosystem: npm, name: "verdaccio" }
+
+  - name: "Vim"
+    slug: vim
+    categories: [Editors & Developer Tools]
+    description: "A modal text editor for the terminal."
+    website: https://www.vim.org
+    identifiers:
+      - cpe: "cpe:2.3:a:vim:vim"
+      - github-repo: vim/vim
+      - cve-name: { vendor: "Vim", product: "Vim" }
+
+  - name: "Neovim"
+    slug: neovim
+    categories: [Editors & Developer Tools]
+    description: "A modernised version of Vim."
+    website: https://neovim.io
+    identifiers:
+      - cpe: "cpe:2.3:a:neovim:neovim"
+      - github-repo: neovim/neovim
+
+  - name: "GNU Emacs"
+    slug: gnu-emacs
+    vendor: gnu
+    categories: [Editors & Developer Tools]
+    description: "An extensible text editor written in Lisp."
+    website: https://www.gnu.org/software/emacs/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:emacs"
+      - cpe: "cpe:2.3:a:gnu:xemacs"
+      - github-repo: emacs-mirror/emacs
+
+  - name: "Sublime Text"
+    slug: sublime-text
+    categories: [Editors & Developer Tools]
+    description: "A commercial text and code editor."
+    website: https://www.sublimetext.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sublimetext:sublime_text_3"
+
+  - name: "Atom"
+    slug: atom-editor
+    vendor: github-inc
+    categories: [Editors & Developer Tools]
+    description: "GitHub's discontinued code editor."
+    website: https://github.com/atom/atom
+    identifiers:
+      - github-repo: atom/atom
+
+  - name: "Cursor"
+    slug: cursor-editor
+    categories: [Editors & Developer Tools]
+    description: "An AI code editor based on Visual Studio Code."
+    website: https://cursor.com
+    identifiers:
+      - cpe: "cpe:2.3:a:anysphere:cursor"
+      - github-repo: cursor/cursor
+      - cve-name: { vendor: "cursor", product: "cursor" }
+
+  - name: "Zed"
+    slug: zed-editor
+    categories: [Editors & Developer Tools]
+    description: "A fast multiplayer code editor."
+    website: https://zed.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:zed:zed"
+      - github-repo: zed-industries/zed
+      - cve-name: { vendor: "zed-industries", product: "zed" }
+
+  - name: "Android Studio"
+    slug: android-studio
+    vendor: google
+    categories: [Editors & Developer Tools]
+    description: "Google's development environment for Android."
+    website: https://developer.android.com/studio
+    identifiers:
+      - cve-name: { vendor: "Google", product: "Android Studio" }
+
+  - name: "WebStorm"
+    slug: webstorm
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "A JavaScript and TypeScript development environment."
+    website: https://www.jetbrains.com/webstorm/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:webstorm"
+
+  - name: "PhpStorm"
+    slug: phpstorm
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "A PHP development environment."
+    website: https://www.jetbrains.com/phpstorm/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:phpstorm"
+
+  - name: "GoLand"
+    slug: goland
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "A Go development environment."
+    website: https://www.jetbrains.com/go/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:goland"
+
+  - name: "Rider"
+    slug: rider
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "A .NET and game development environment."
+    website: https://www.jetbrains.com/rider/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:rider"
+
+  - name: "CLion"
+    slug: clion
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "A C and C++ development environment."
+    website: https://www.jetbrains.com/clion/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:clion"
+
+  - name: "RubyMine"
+    slug: rubymine
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "A Ruby development environment."
+    website: https://www.jetbrains.com/ruby/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:rubymine"
+
+  - name: "DataGrip"
+    slug: datagrip
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "A database client and SQL editor."
+    website: https://www.jetbrains.com/datagrip/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:datagrip"
+
+  - name: "JetBrains Toolbox"
+    slug: jetbrains-toolbox
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "The app that installs and updates JetBrains tools."
+    website: https://www.jetbrains.com/toolbox-app/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:toolbox"
+
+  - name: "JetBrains Hub"
+    slug: jetbrains-hub
+    vendor: jetbrains
+    categories: [Editors & Developer Tools]
+    description: "The user and access service for JetBrains server tools."
+    website: https://www.jetbrains.com/hub/
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:hub"
+
+  - name: "Ktor"
+    slug: ktor
+    vendor: jetbrains
+    categories: [Editors & Developer Tools, Web & application frameworks]
+    description: "A Kotlin framework for servers and clients."
+    website: https://ktor.io
+    identifiers:
+      - cpe: "cpe:2.3:a:jetbrains:ktor"
+      - github-repo: ktorio/ktor
+
+  - name: "Apache NetBeans"
+    slug: apache-netbeans
+    vendor: apache
+    categories: [Editors & Developer Tools]
+    description: "An open-source development environment, mainly for Java."
+    website: https://netbeans.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:netbeans"
+      - github-repo: apache/netbeans
+
+  - name: "Eclipse Theia"
+    slug: eclipse-theia
+    vendor: eclipse-foundation
+    categories: [Editors & Developer Tools]
+    description: "A framework for cloud and desktop development environments."
+    website: https://theia-ide.org
+    identifiers:
+      - cpe: "cpe:2.3:a:eclipse:theia"
+      - github-repo: eclipse-theia/theia
+
+  - name: "Eclipse Che"
+    slug: eclipse-che
+    vendor: eclipse-foundation
+    categories: [Editors & Developer Tools]
+    description: "A Kubernetes-based development environment."
+    website: https://eclipse.dev/che/
+    identifiers:
+      - cpe: "cpe:2.3:a:eclipse:che"
+      - github-repo: eclipse-che/che
+
+  - name: "Coder"
+    slug: coder
+    categories: [Editors & Developer Tools]
+    description: "A self-hosted platform for cloud development environments."
+    website: https://coder.com
+    identifiers:
+      - cpe: "cpe:2.3:a:coder:coder"
+      - github-repo: coder/coder
+      - package: { ecosystem: Go, name: "github.com/coder/coder/v2" }
+      - package: { ecosystem: Go, name: "github.com/coder/coder" }
+      - endoflife-date: coder
+
+  - name: "code-server"
+    slug: code-server
+    categories: [Editors & Developer Tools]
+    description: "Visual Studio Code running in a browser."
+    website: https://github.com/coder/code-server
+    identifiers:
+      - cpe: "cpe:2.3:a:coder:code-server"
+      - github-repo: coder/code-server
+      - package: { ecosystem: npm, name: "code-server" }
+
+  - name: "RStudio"
+    slug: rstudio
+    categories: [Editors & Developer Tools]
+    description: "Posit's development environment for R and Python."
+    website: https://posit.co/products/open-source/rstudio/
+    identifiers:
+      - github-repo: rstudio/rstudio
+
+  - name: "Sourcegraph"
+    slug: sourcegraph
+    categories: [Editors & Developer Tools]
+    description: "A code search and navigation platform."
+    website: https://sourcegraph.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sourcegraph:sourcegraph"
+      - endoflife-date: sourcegraph
+
+  - name: "GitHub CLI"
+    slug: github-cli
+    vendor: github-inc
+    categories: [Editors & Developer Tools]
+    description: "GitHub on the command line."
+    website: https://cli.github.com
+    identifiers:
+      - cpe: "cpe:2.3:a:github:cli"
+      - package: { ecosystem: Go, name: "github.com/cli/cli" }
+      - package: { ecosystem: Go, name: "github.com/cli/cli/v2" }
+      - github-repo: cli/cli
+
+  - name: "GitHub Desktop"
+    slug: github-desktop
+    vendor: github-inc
+    categories: [Editors & Developer Tools]
+    description: "GitHub's graphical Git client."
+    website: https://desktop.github.com
+    identifiers:
+      - github-repo: desktop/desktop
+
+  - name: "Git LFS"
+    slug: git-lfs
+    vendor: github-inc
+    categories: [Editors & Developer Tools]
+    description: "A Git extension for large files."
+    website: https://git-lfs.com
+    identifiers:
+      - cpe: "cpe:2.3:a:git_large_file_storage_project:git_large_file_storage"
+      - package: { ecosystem: Go, name: "github.com/git-lfs/git-lfs" }
+      - package: { ecosystem: Go, name: "github.com/git-lfs/git-lfs/v3" }
+      - github-repo: git-lfs/git-lfs
+
+  - name: "Git for Windows"
+    slug: git-for-windows
+    vendor: git-project
+    categories: [Editors & Developer Tools]
+    description: "The Windows build of Git with Bash and a graphical client."
+    website: https://gitforwindows.org
+    identifiers:
+      - cpe: "cpe:2.3:a:git_for_windows_project:git_for_windows"
+      - cpe: "cpe:2.3:a:gitforwindows:git"
+      - github-repo: git-for-windows/git
+
+  - name: "Sourcetree"
+    slug: sourcetree
+    vendor: atlassian
+    categories: [Editors & Developer Tools]
+    description: "A graphical Git client for Windows and macOS."
+    website: https://www.sourcetreeapp.com
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:sourcetree"
+
+  - name: "GitKraken"
+    slug: gitkraken
+    categories: [Editors & Developer Tools]
+    description: "A graphical Git client."
+    website: https://www.gitkraken.com
+    identifiers:
+      - github-repo: gitkraken/vscode-gitlens
+
+  - name: "TortoiseGit"
+    slug: tortoisegit
+    categories: [Editors & Developer Tools]
+    description: "A Windows Explorer extension for Git."
+    website: https://tortoisegit.org
+    identifiers:
+      - cpe: "cpe:2.3:a:tortoisegit:tortoisegit"
+      - github-repo: TortoiseGit/TortoiseGit
+
+  - name: "TortoiseSVN"
+    slug: tortoisesvn
+    categories: [Editors & Developer Tools]
+    description: "A Windows Explorer extension for Subversion."
+    website: https://tortoisesvn.net
+    identifiers:
+      - cpe: "cpe:2.3:a:tortoisesvn:tortoisesvn"
+      - cpe: "cpe:2.3:a:tigris:tortoisesvn"
+
+  - name: "libgit2"
+    slug: libgit2
+    categories: [Editors & Developer Tools, Widely used libraries]
+    description: "A C library that implements Git."
+    website: https://libgit2.org
+    identifiers:
+      - cpe: "cpe:2.3:a:libgit2_project:libgit2"
+      - cpe: "cpe:2.3:a:libgit2:libgit2"
+      - github-repo: libgit2/libgit2
+
+  - name: "JGit"
+    slug: eclipse-jgit
+    vendor: eclipse-foundation
+    categories: [Editors & Developer Tools]
+    description: "A Java library that implements Git."
+    website: https://eclipse.dev/jgit/
+    identifiers:
+      - cpe: "cpe:2.3:a:eclipse:jgit"
+      - github-repo: eclipse-jgit/jgit
+
+  - name: "GitPython"
+    slug: gitpython
+    categories: [Editors & Developer Tools, Widely used libraries]
+    description: "A Python library for working with Git repositories."
+    website: https://gitpython.readthedocs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:gitpython_project:gitpython"
+
+  - name: "Apache Subversion"
+    slug: apache-subversion
+    vendor: apache
+    categories: [Editors & Developer Tools]
+    description: "A centralised version control system."
+    website: https://subversion.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:subversion"
+      - endoflife-date: apache-subversion
+      - github-repo: apache/subversion
+
+  - name: "Mercurial"
+    slug: mercurial
+    categories: [Editors & Developer Tools]
+    description: "A distributed version control system."
+    website: https://www.mercurial-scm.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mercurial:mercurial"
+      - package: { ecosystem: PyPI, name: "mercurial" }
+
+  - name: "CVS"
+    slug: cvs
+    categories: [Editors & Developer Tools]
+    description: "The Concurrent Versions System."
+    website: https://www.nongnu.org/cvs/
+    identifiers:
+      - cpe: "cpe:2.3:a:cvs:cvs"
+      - cpe: "cpe:2.3:a:nongnu:cvs"
+
+  - name: "Fossil"
+    slug: fossil-scm
+    categories: [Editors & Developer Tools]
+    description: "A version control system with a built-in wiki and bug tracker."
+    website: https://fossil-scm.org
+    identifiers:
+      - cpe: "cpe:2.3:a:fossil-scm:fossil"
+
+  - name: "Crucible"
+    slug: atlassian-crucible
+    vendor: atlassian
+    categories: [Editors & Developer Tools]
+    description: "A code review tool for Atlassian Fisheye."
+    website: https://www.atlassian.com/software/crucible
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:crucible"
+
+  - name: "Fisheye"
+    slug: atlassian-fisheye
+    vendor: atlassian
+    categories: [Editors & Developer Tools]
+    description: "A browser for source code repositories."
+    website: https://www.atlassian.com/software/fisheye
+    identifiers:
+      - cpe: "cpe:2.3:a:atlassian:fisheye"
+
+  - name: "Review Board"
+    slug: review-board
+    categories: [Editors & Developer Tools]
+    description: "A web-based code review tool."
+    website: https://www.reviewboard.org
+    identifiers:
+      - cpe: "cpe:2.3:a:reviewboard:review_board"
+      - cpe: "cpe:2.3:a:reviewboard:reviewboard"
+      - cpe: "cpe:2.3:a:reviewboard:djblets"
+      - github-repo: reviewboard/reviewboard
+
+  - name: "GDB"
+    slug: gdb
+    vendor: gnu
+    categories: [Editors & Developer Tools]
+    description: "The GNU debugger."
+    website: https://sourceware.org/gdb/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:gdb"
+
+  - name: "Valgrind"
+    slug: valgrind
+    categories: [Editors & Developer Tools]
+    description: "Tools that find memory and threading errors."
+    website: https://valgrind.org
+    identifiers:
+      - cpe: "cpe:2.3:a:valgrind:valgrind"
+
+  - name: "Doxygen"
+    slug: doxygen
+    categories: [Editors & Developer Tools]
+    description: "A documentation generator for source code."
+    website: https://www.doxygen.nl
+    identifiers:
+      - cpe: "cpe:2.3:a:doxygen:doxygen"
+      - github-repo: doxygen/doxygen
+
+  - name: "Graphviz"
+    slug: graphviz
+    categories: [Editors & Developer Tools]
+    description: "Tools that draw graphs from text descriptions."
+    website: https://graphviz.org
+    identifiers:
+      - cpe: "cpe:2.3:a:graphviz:graphviz"
+      - cve-name: { vendor: "Graphviz", product: "Graphviz" }
+
+  - name: "Universal Ctags"
+    slug: ctags
+    categories: [Editors & Developer Tools]
+    description: "A tool that indexes names in source files."
+    website: https://ctags.io
+    identifiers:
+      - cpe: "cpe:2.3:a:exuberant_ctags_project:exuberant_ctags"
+      - github-repo: universal-ctags/ctags
+
+  - name: "Postman"
+    slug: postman
+    categories: [Editors & Developer Tools]
+    description: "A client for building and testing APIs."
+    website: https://www.postman.com
+    identifiers:
+      - cpe: "cpe:2.3:a:postman:postman"
+      - cve-name: { vendor: "Postman", product: "Postman" }
+
+  - name: "Insomnia"
+    slug: insomnia
+    vendor: kong-inc
+    categories: [Editors & Developer Tools]
+    description: "A desktop client for testing APIs."
+    website: https://insomnia.rest
+    identifiers:
+      - cpe: "cpe:2.3:a:konghq:insomnia"
+      - github-repo: Kong/insomnia
+      - cve-name: { vendor: "Kong", product: "Insomnia" }
+
+  - name: "SoapUI"
+    slug: soapui
+    vendor: smartbear
+    categories: [Editors & Developer Tools]
+    description: "A testing tool for SOAP and REST APIs."
+    website: https://www.soapui.org
+    identifiers:
+      - cpe: "cpe:2.3:a:smartbear:soapui"
+      - github-repo: SmartBear/soapui
+
+  - name: "Apache JMeter"
+    slug: apache-jmeter
+    vendor: apache
+    categories: [Editors & Developer Tools]
+    description: "A load-testing tool."
+    website: https://jmeter.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:jmeter"
+      - github-repo: apache/jmeter
+
+  - name: "Selenium Grid"
+    slug: selenium
+    categories: [Editors & Developer Tools]
+    description: "Browser automation for testing."
+    website: https://www.selenium.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:selenium:selenium"
+      - cpe: "cpe:2.3:a:selenium:selenium_grid"
+      - github-repo: SeleniumHQ/selenium
+
+  - name: "Playwright"
+    slug: playwright
+    vendor: microsoft
+    categories: [Editors & Developer Tools]
+    description: "Microsoft's browser automation library."
+    website: https://playwright.dev
+    identifiers:
+      - github-repo: microsoft/playwright
+      - cpe: "cpe:2.3:a:microsoft:playwright"
+
+  - name: "Puppeteer"
+    slug: puppeteer
+    vendor: google
+    categories: [Editors & Developer Tools]
+    description: "A library that controls Chrome and Firefox."
+    website: https://pptr.dev
+    identifiers:
+      - github-repo: puppeteer/puppeteer
+
+  - name: "nvm"
+    slug: nvm
+    vendor: openjs-foundation
+    categories: [Editors & Developer Tools]
+    description: "A version manager for Node.js."
+    website: https://github.com/nvm-sh/nvm
+    identifiers:
+      - cve-name: { vendor: "nvm-sh", product: "nvm" }
+      - github-repo: nvm-sh/nvm
+      - endoflife-date: nvm
+
+  - name: "XAMPP"
+    slug: xampp
+    categories: [Editors & Developer Tools]
+    description: "A bundle of Apache, MariaDB, PHP and Perl for development."
+    website: https://www.apachefriends.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apachefriends:xampp"
+      - cpe: "cpe:2.3:a:apache_friends:xampp"
+
+  - name: "WampServer"
+    slug: wampserver
+    categories: [Editors & Developer Tools]
+    description: "A Windows bundle of Apache, PHP and MySQL."
+    website: https://wampserver.aviatechno.net
+    identifiers:
+      - cpe: "cpe:2.3:a:wampserver:wampserver"
+
+  - name: "Mailpit"
+    slug: mailpit
+    categories: [Editors & Developer Tools]
+    description: "An email testing tool for developers."
+    website: https://mailpit.axllent.org
+    identifiers:
+      - cpe: "cpe:2.3:a:axllent:mailpit"
+      - package: { ecosystem: Go, name: "github.com/axllent/mailpit" }
+      - github-repo: axllent/mailpit
+
+  - name: "Mailhog"
+    slug: mailhog
+    categories: [Editors & Developer Tools]
+    description: "An older email testing tool for developers."
+    website: https://github.com/mailhog/MailHog
+    identifiers:
+      - github-repo: mailhog/MailHog
+
+  - name: "GitLab Runner"
+    slug: gitlab-runner
+    vendor: gitlab-inc
+    categories: ["CI/CD & Automation"]
+    description: "The agent that runs GitLab CI/CD jobs."
+    website: https://docs.gitlab.com/runner/
+    identifiers:
+      - cpe: "cpe:2.3:a:gitlab:runner"
+      - cpe: "cpe:2.3:a:gitlab:gitlab_runner"
+      - endoflife-date: gitlab-runner
+
+  - name: "GitHub Actions Runner"
+    slug: github-actions-runner
+    vendor: github-inc
+    categories: ["CI/CD & Automation"]
+    description: "The agent that runs GitHub Actions jobs."
+    website: https://github.com/actions/runner
+    identifiers:
+      - github-repo: actions/runner
+      - cpe: "cpe:2.3:a:github:runner"
+
+  - name: "CircleCI"
+    slug: circleci
+    categories: ["CI/CD & Automation"]
+    description: "A hosted build and test service."
+    website: https://circleci.com
+    identifiers:
+      - package: { ecosystem: npm, name: "@circleci/mcp-server-circleci" }
+      - github-repo: CircleCI-Public/circleci-cli
+
+  - name: "Buildkite Agent"
+    slug: buildkite-agent
+    categories: ["CI/CD & Automation"]
+    description: "The agent that runs Buildkite pipelines."
+    website: https://buildkite.com
+    identifiers:
+      - github-repo: buildkite/agent
+      - cpe: "cpe:2.3:a:buildkite:elastic_ci_stack"
+
+  - name: "Drone"
+    slug: drone-ci
+    categories: ["CI/CD & Automation"]
+    description: "A container-based build platform."
+    website: https://www.drone.io
+    identifiers:
+      - github-repo: harness/harness
+
+  - name: "Woodpecker CI"
+    slug: woodpecker-ci
+    categories: ["CI/CD & Automation"]
+    description: "A community build server that grew out of Drone."
+    website: https://woodpecker-ci.org
+    identifiers:
+      - github-repo: woodpecker-ci/woodpecker
+      - cpe: "cpe:2.3:a:woodpecker-ci:woodpecker"
+      - package: { ecosystem: Go, name: "go.woodpecker-ci.org/woodpecker/v2" }
+      - package: { ecosystem: Go, name: "go.woodpecker-ci.org/woodpecker" }
+      - package: { ecosystem: Go, name: "github.com/woodpecker-ci/woodpecker" }
+
+  - name: "Concourse"
+    slug: concourse-ci
+    categories: ["CI/CD & Automation"]
+    description: "A pipeline-based build system."
+    website: https://concourse-ci.org
+    identifiers:
+      - cpe: "cpe:2.3:a:pivotal_software:concourse"
+      - github-repo: concourse/concourse
+      - package: { ecosystem: Go, name: "github.com/concourse/concourse" }
+
+  - name: "GoCD"
+    slug: gocd
+    categories: ["CI/CD & Automation"]
+    description: "An open-source build and release server."
+    website: https://www.gocd.org
+    identifiers:
+      - cpe: "cpe:2.3:a:thoughtworks:gocd"
+      - github-repo: gocd/gocd
+
+  - name: "Tekton Pipelines"
+    slug: tekton-pipelines
+    vendor: linux-foundation
+    categories: ["CI/CD & Automation"]
+    description: "Build pipelines that run on Kubernetes."
+    website: https://tekton.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:tekton_pipelines"
+      - package: { ecosystem: Go, name: "github.com/tektoncd/pipeline" }
+      - github-repo: tektoncd/pipeline
+
+  - name: "Spinnaker"
+    slug: spinnaker
+    vendor: linux-foundation
+    categories: ["CI/CD & Automation"]
+    description: "A continuous delivery platform for several clouds."
+    website: https://spinnaker.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:spinnaker"
+      - github-repo: spinnaker/spinnaker
+
+  - name: "Buildbot"
+    slug: buildbot
+    categories: ["CI/CD & Automation"]
+    description: "A build automation framework in Python."
+    website: https://buildbot.net
+    identifiers:
+      - cpe: "cpe:2.3:a:buildbot:buildbot"
+      - github-repo: buildbot/buildbot
+      - package: { ecosystem: PyPI, name: "buildbot" }
+
+  - name: "OneDev"
+    slug: onedev
+    categories: ["CI/CD & Automation"]
+    description: "A self-hosted Git server with build pipelines."
+    website: https://onedev.io
+    identifiers:
+      - cpe: "cpe:2.3:a:onedev_project:onedev"
+      - github-repo: theonedev/onedev
+
+  - name: "Apache Continuum"
+    slug: apache-continuum
+    vendor: apache
+    categories: ["CI/CD & Automation"]
+    description: "Apache's retired build server."
+    website: https://continuum.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:continuum"
+
+  - name: "Apache Archiva"
+    slug: apache-archiva
+    vendor: apache
+    categories: ["CI/CD & Automation"]
+    description: "A repository manager for Java artifacts."
+    website: https://archiva.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:archiva"
+      - package: { ecosystem: Maven, name: "org.apache.archiva:archiva" }
+      - github-repo: apache/archiva
+
+  - name: "Harness"
+    slug: harness
+    categories: ["CI/CD & Automation"]
+    description: "A software delivery platform."
+    website: https://www.harness.io
+    identifiers:
+      - cve-name: { vendor: "harness", product: "harness" }
+
+  - name: "Renovate"
+    slug: renovate
+    categories: ["CI/CD & Automation"]
+    description: "Mend's bot that keeps dependencies up to date."
+    website: https://docs.renovatebot.com
+    identifiers:
+      - package: { ecosystem: npm, name: "renovate" }
+      - github-repo: renovatebot/renovate
+      - endoflife-date: renovate
+
+  - name: "OpenTofu"
+    slug: opentofu
+    vendor: linux-foundation
+    categories: ["CI/CD & Automation"]
+    description: "An open-source continuation of Terraform."
+    website: https://opentofu.org
+    identifiers:
+      - package: { ecosystem: Go, name: "github.com/opentofu/opentofu" }
+      - github-repo: opentofu/opentofu
+      - endoflife-date: opentofu
+
+  - name: "Pulumi"
+    slug: pulumi
+    categories: ["CI/CD & Automation"]
+    description: "Infrastructure as code in general-purpose languages."
+    website: https://www.pulumi.com
+    identifiers:
+      - github-repo: pulumi/pulumi
+
+  - name: "Atlantis"
+    slug: atlantis
+    categories: ["CI/CD & Automation"]
+    description: "A server that runs Terraform from pull requests."
+    website: https://www.runatlantis.io
+    identifiers:
+      - cpe: "cpe:2.3:a:runatlantis:atlantis"
+      - package: { ecosystem: Go, name: "github.com/runatlantis/atlantis" }
+      - github-repo: runatlantis/atlantis
+
+  - name: "Packer"
+    slug: packer
+    vendor: hashicorp
+    categories: ["CI/CD & Automation"]
+    description: "A tool that builds machine images."
+    website: https://www.packer.io
+    identifiers:
+      - cpe: "cpe:2.3:a:hashicorp:packer"
+      - github-repo: hashicorp/packer
+      - endoflife-date: hashicorp-packer
+
+  - name: "Ansible Automation Platform"
+    slug: ansible-automation-platform
+    vendor: red-hat
+    categories: ["CI/CD & Automation"]
+    description: "Red Hat's supported platform for Ansible automation."
+    website: https://www.redhat.com/en/technologies/management/ansible
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:ansible_automation_platform"
+      - cpe: "cpe:2.3:a:redhat:ansible_automation_controller"
+      - cpe: "cpe:2.3:a:redhat:ansible_developer"
+      - cpe: "cpe:2.3:a:redhat:ansible_inside"
+      - endoflife-date: red-hat-ansible-automation-platform
+
+  - name: "Semaphore UI"
+    slug: semaphore-ui
+    categories: ["CI/CD & Automation"]
+    description: "A web interface for Ansible and Terraform."
+    website: https://semaphoreui.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ansible-semaphore:ansible_semaphore"
+      - github-repo: semaphoreui/semaphore
+      - package: { ecosystem: Go, name: "github.com/ansible-semaphore/semaphore" }
+
+  - name: "CFEngine"
+    slug: cfengine
+    categories: ["CI/CD & Automation"]
+    description: "A configuration management system."
+    website: https://cfengine.com
+    identifiers:
+      - cpe: "cpe:2.3:a:northern.tech:cfengine"
+      - cpe: "cpe:2.3:a:gnu:cfengine"
+      - endoflife-date: cfengine
+      - github-repo: cfengine/core
+
+  - name: "Foreman"
+    slug: foreman
+    categories: ["CI/CD & Automation"]
+    description: "A tool that provisions and manages servers."
+    website: https://theforeman.org
+    identifiers:
+      - cpe: "cpe:2.3:a:theforeman:foreman"
+      - cpe: "cpe:2.3:a:theforeman:katello"
+      - cpe: "cpe:2.3:a:theforeman:hammer_cli"
+      - github-repo: theforeman/foreman
+      - endoflife-date: foreman
+
+  - name: "Red Hat Satellite"
+    slug: red-hat-satellite
+    vendor: red-hat
+    categories: ["CI/CD & Automation"]
+    description: "Red Hat's server and content management platform."
+    website: https://www.redhat.com/en/technologies/management/satellite
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:satellite"
+      - cpe: "cpe:2.3:a:redhat:satellite_capsule"
+      - cpe: "cpe:2.3:a:redhat:network_satellite"
+      - cpe: "cpe:2.3:a:redhat:satellite_5_managed_db"
+      - endoflife-date: redhat-satellite
+
+  - name: "Temporal"
+    slug: temporal
+    categories: ["CI/CD & Automation"]
+    description: "A platform for durable workflows."
+    website: https://temporal.io
+    identifiers:
+      - package: { ecosystem: Go, name: "go.temporal.io/server" }
+      - cpe: "cpe:2.3:a:temporal:temporal"
+      - github-repo: temporalio/temporal
+      - cve-name: { vendor: "Temporal Technologies, Inc.", product: "Temporal Server" }
+      - cve-name: { vendor: "Temporal Technologies, Inc.", product: "Temporal UI Server" }
+
+  - name: "Prefect"
+    slug: prefect
+    categories: ["CI/CD & Automation"]
+    description: "A workflow engine for data pipelines."
+    website: https://www.prefect.io
+    identifiers:
+      - package: { ecosystem: PyPI, name: "prefect" }
+      - cpe: "cpe:2.3:a:prefect:prefect"
+      - github-repo: PrefectHQ/prefect
+
+  - name: "Apache DolphinScheduler"
+    slug: apache-dolphinscheduler
+    vendor: apache
+    categories: ["CI/CD & Automation"]
+    description: "A scheduler for data workflows."
+    website: https://dolphinscheduler.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:dolphinscheduler"
+      - package: { ecosystem: Maven, name: "org.apache.dolphinscheduler:dolphinscheduler" }
+      - package: { ecosystem: Maven, name: "org.apache.dolphinscheduler:dolphinscheduler-api" }
+      - github-repo: apache/dolphinscheduler
+
+  - name: "Apache StreamPark"
+    slug: apache-streampark
+    vendor: apache
+    categories: ["CI/CD & Automation"]
+    description: "A development and operations platform for stream jobs."
+    website: https://streampark.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:streampark"
+      - package: { ecosystem: Maven, name: "org.apache.streampark:streampark" }
+      - github-repo: apache/streampark
+
+  - name: "Control-M"
+    slug: control-m
+    categories: ["CI/CD & Automation"]
+    description: "BMC's workload automation platform."
+    website: https://www.bmc.com/it-solutions/control-m.html
+    identifiers:
+      - cpe: "cpe:2.3:a:bmc:control-m"
+      - cpe: "cpe:2.3:a:bmc:control-m\\/agent"
+      - cpe: "cpe:2.3:a:bmc:control-m\\/server"
+      - endoflife-date: controlm
+
+  - name: "XXL-JOB"
+    slug: xxl-job
+    categories: ["CI/CD & Automation"]
+    description: "A distributed task scheduler for Java."
+    website: https://www.xuxueli.com/xxl-job/
+    identifiers:
+      - cpe: "cpe:2.3:a:xuxueli:xxl-job"
+      - package: { ecosystem: Maven, name: "com.xuxueli:xxl-job" }
+      - package: { ecosystem: Maven, name: "com.xuxueli:xxl-job-admin" }
+      - package: { ecosystem: Maven, name: "com.xuxueli:xxl-job-core" }
+      - github-repo: xuxueli/xxl-job

@@ -15,7 +15,7 @@ test("translates every page into drafts and returns the newest modified date as 
   });
   const generator = exampleSource.sync({
     cursor: { since },
-    identifiers: [],
+    readIdentifiers: async () => [],
     hasKey: false,
     now: new Date("2026-12-19T00:00:00Z"),
     request: {

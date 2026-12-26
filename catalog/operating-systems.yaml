@@ -1,10 +1,4 @@
 # Operating systems and Linux distributions. Load after taxonomy.yaml and vendors.yaml.
-categories:
-  - name: Operating Systems
-    parents: [{ name: Software Intelligence & Applications, position: 5 }]
-  - name: Linux Distributions
-    parents: [{ name: Software Intelligence & Applications, position: 6 }]
-
 products:
   - name: "Windows 10"
     slug: windows-10
@@ -32,6 +26,9 @@ products:
       - cve-name: { vendor: "Microsoft", product: "Windows 10 Version 1809" }
       - cve-name: { vendor: "Microsoft", product: "Windows 10 Version 21H2" }
       - cve-name: { vendor: "Microsoft", product: "Windows 10 Version 22H2" }
+      - cpe: "cpe:2.3:o:microsoft:windows_10"
+      - cpe: "cpe:2.3:o:microsoft:windows_10_mobile"
+      - cpe: "cpe:2.3:a:microsoft:windows_10_update_assistant"
 
   - name: "Windows 11"
     slug: windows-11
@@ -52,6 +49,8 @@ products:
       - cve-name: { vendor: "Microsoft", product: "Windows 11 version 26H1" }
       - cve-name: { vendor: "Microsoft", product: "Windows 11 Version 26H2" }
       - cpe: "cpe:2.3:o:microsoft:windows_11_26h2"
+      - cpe: "cpe:2.3:o:microsoft:windows_11"
+      - endoflife-date: windows
 
   - name: "Windows Server"
     slug: windows-server
@@ -80,6 +79,14 @@ products:
       - cve-name: { vendor: "Microsoft", product: "Windows Server 2019" }
       - cve-name: { vendor: "Microsoft", product: "Windows Server 2022" }
       - cve-name: { vendor: "Microsoft", product: "Windows Server 2025" }
+      - cpe: "cpe:2.3:o:microsoft:windows_server"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2004"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_1803"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_1903"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_1709"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_1909"
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2000"
+      - endoflife-date: windows-server
 
   - name: "macOS"
     slug: macos
@@ -91,6 +98,13 @@ products:
       - cpe: "cpe:2.3:o:apple:macos"
       - cpe: "cpe:2.3:o:apple:mac_os_x"
       - cve-name: { vendor: "Apple", product: "macOS" }
+      - cpe: "cpe:2.3:o:apple:mac_os_x_server"
+      - cpe: "cpe:2.3:o:apple:mac_os"
+      - cpe: "cpe:2.3:o:apple:mac_os_server"
+      - cpe: "cpe:2.3:o:apple:mac_os_x_preview.app"
+      - cpe: "cpe:2.3:a:apple:mac_os_runtime_for_java"
+      - cpe: "cpe:2.3:o:apple:os_x_server"
+      - endoflife-date: macos
 
   - name: "iOS and iPadOS"
     slug: ios
@@ -103,6 +117,8 @@ products:
       - cpe: "cpe:2.3:o:apple:ipados"
       - cve-name: { vendor: "Apple", product: "iOS and iPadOS" }
       - cve-name: { vendor: "Apple", product: "iPadOS" }
+      - cpe: "cpe:2.3:o:apple:ipad_os"
+      - endoflife-date: ios
 
   - name: "watchOS"
     slug: watchos
@@ -113,6 +129,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:apple:watchos"
       - cve-name: { vendor: "Apple", product: "watchOS" }
+      - endoflife-date: watchos
 
   - name: "tvOS"
     slug: tvos
@@ -123,6 +140,10 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:apple:tvos"
       - cve-name: { vendor: "Apple", product: "tvOS" }
+      - cpe: "cpe:2.3:o:apple:tv_os"
+      - cpe: "cpe:2.3:a:apple:apple_tv"
+      - cpe: "cpe:2.3:o:apple:apple_tv"
+      - endoflife-date: tvos
 
   - name: "visionOS"
     slug: visionos
@@ -133,6 +154,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:apple:visionos"
       - cve-name: { vendor: "Apple", product: "visionOS" }
+      - endoflife-date: visionos
 
   - name: "Android"
     slug: android
@@ -143,6 +165,8 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:google:android"
       - cve-name: { vendor: "Google", product: "Android" }
+      - cpe: "cpe:2.3:o:google:android_xr"
+      - endoflife-date: android
 
   - name: "ChromeOS"
     slug: chromeos
@@ -164,6 +188,9 @@ products:
       - cpe: "cpe:2.3:o:linux:linux_kernel"
       - cve-name: { vendor: "Linux", product: "Linux" }
       - cve-name: { vendor: "linux", product: "linux_kernel" }
+      - endoflife-date: linux
+    feeds:
+      - https://www.kernel.org/feeds/kdist.xml
 
   - name: "Ubuntu"
     slug: ubuntu
@@ -174,6 +201,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:canonical:ubuntu_linux"
       - cve-name: { vendor: "Canonical", product: "Ubuntu Linux" }
+      - endoflife-date: ubuntu
+    feeds:
+      - https://ubuntu.com/security/notices/rss.xml
 
   - name: "Debian"
     slug: debian
@@ -183,6 +213,10 @@ products:
     website: https://www.debian.org
     identifiers:
       - cpe: "cpe:2.3:o:debian:debian_linux"
+      - endoflife-date: debian
+    feeds:
+      - https://www.debian.org/security/dsa-long
+      - https://www.debian.org/News/news
 
   - name: "Red Hat Enterprise Linux"
     slug: red-hat-enterprise-linux
@@ -195,6 +229,92 @@ products:
       - cve-name: { vendor: "Red Hat", product: "Red Hat Enterprise Linux 8" }
       - cve-name: { vendor: "Red Hat", product: "Red Hat Enterprise Linux 9" }
       - cve-name: { vendor: "Red Hat", product: "Red Hat Enterprise Linux 10" }
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_power_little_endian"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_aus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_power_little_endian_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_arm_64"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_update_services_for_sap_solutions"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_tus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_for_power_little_endian_update_services_for_sap_solutions"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_arm_64_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_tus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_aus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_update_services_for_sap_solutions"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_desktop"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_real_time"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_real_time_for_nfv"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_workstation"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_power_big_endian"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_scientific_computing"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_els"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_els"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems_els"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_power_little_endian_els"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_ai"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems_eus_s390x"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems_s390x"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_update_services_for_sap_solutions"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_power_big_endian_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_high_availability"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_workstation"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_high_availability_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_advanced_virtualization"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_arm64_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_arm_64_els"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_x86_64"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_x86_64_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_for_ibm_z_systems"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_for_power_little_endian"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_for_power_little_endian_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_hpc_node"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_workstation_supplementary"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_desktop_supplementary"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_supplementary"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_supplementary_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_hpc_node_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_real_time_for_nfv_tus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_real_time_tus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_from_rhui"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_hpc_node_supplementary"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_compute_node_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_resilient_storage"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_supplementary_aus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_eus_compute_node"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_openstack_platform"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_virtualization"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems_\\(structure_a\\)"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_long_life"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_advanced_virtualization_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_eus_from_rhui"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_from_rhui_6"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_computer_node"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_dekstop"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_desktop_workstation"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_ibm_z_systems_8_s390x"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_real_time_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_for_real_time_for_nfv_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_resilient_storage_eus"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_els"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_els_for_ibm_power_big_endian"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_els_for_ibm_power_little_endian"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_els_for_ibm_z_systems"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_server_long_life"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_supplementary"
+      - cpe: "cpe:2.3:o:redhat:enterprise_linux_worksation"
+      - cpe: "cpe:2.3:o:redhat:linux"
+      - cpe: "cpe:2.3:o:redhat:linux_advanced_workstation"
+      - cpe: "cpe:2.3:o:redhat:linux_desktop"
+      - cpe: "cpe:2.3:o:redhat:linux_server"
+      - cpe: "cpe:2.3:o:redhat:linux_workstation"
+      - endoflife-date: rhel
+    feeds:
+      - https://security.access.redhat.com/data/meta/v1/rhsa.rss
 
   - name: "Fedora Linux"
     slug: fedora
@@ -206,6 +326,14 @@ products:
       - cpe: "cpe:2.3:o:fedoraproject:fedora"
       - cve-name: { vendor: "fedoraproject", product: "fedora" }
       - cve-name: { vendor: "Fedora", product: "Fedora" }
+      - cpe: "cpe:2.3:o:fedoraproject:fedora_core"
+      - cpe: "cpe:2.3:a:fedoraproject:extra_packages_for_enterprise_linux"
+      - cpe: "cpe:2.3:o:redhat:fedora"
+      - cpe: "cpe:2.3:o:redhat:fedora_8"
+      - cpe: "cpe:2.3:o:redhat:fedora_core"
+      - endoflife-date: fedora
+    feeds:
+      - https://fedoramagazine.org/feed/
 
   - name: "SUSE Linux Enterprise"
     slug: suse-linux-enterprise
@@ -217,6 +345,60 @@ products:
       - cpe: "cpe:2.3:o:suse:linux_enterprise_server"
       - cpe: "cpe:2.3:o:suse:linux_enterprise_desktop"
       - cpe: "cpe:2.3:o:suse:linux_enterprise"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_high_performance_computing"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_server_for_sap"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_real_time"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_workstation_extension"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_high_availability_extension"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_live_patching"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_software_development_kit"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_real_time_extension"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_sdk"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_point_of_sale"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_java"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_server_for_raspberry_pi"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_high_availability"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_module_for_web_scripting"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_for_sap"
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_module_for_containers"
+      - cpe: "cpe:2.3:o:suse:suse_linux_enterprise_desktop"
+      - cpe: "cpe:2.3:o:suse:suse_linux_enterprise_server"
+      - cpe: "cpe:2.3:o:suse:suse_linux_enterprise_high_availability_extension"
+      - cpe: "cpe:2.3:o:suse:suse_linux_enterprise_software_development_kit"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_module_for_sap_applications"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_debuginfo"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_module_for_public_cloud"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_module_for_legacy"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_point_of_sale"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_high_performance_computing"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_point_of_service"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_real_time_extension"
+      - cpe: "cpe:2.3:a:suse:linux_enterprise_storage"
+      - cpe: "cpe:2.3:a:suse:suse_linux_enterprise_software_development_kit"
+      - cpe: "cpe:2.3:a:suse:suse_linux_enterprise_live_patching"
+      - cpe: "cpe:2.3:a:suse:suse_linux_enterprise_module_for_public_cloud"
+      - cpe: "cpe:2.3:a:suse:suse_linux_enterprise_real_time_extension"
+      - cpe: "cpe:2.3:a:suse:suse_linux_enterprise_workstation_extension"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_server"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_desktop"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_real_time_extension"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_debuginfo"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_workstation_extension"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_live_patching"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_module_for_public_cloud"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_module_for_web_scripting"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_software_development_kit"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_module_for_legacy_software"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_point_of_sale"
+      - cpe: "cpe:2.3:o:novell:suse_linux_enterprise_server_for_sap"
+      - cpe: "cpe:2.3:a:novell:suse_linux_enterprise_software_development_kit"
+      - cpe: "cpe:2.3:a:novell:suse_linux_enterprise_for_sap_applications"
+      - cpe: "cpe:2.3:a:novell:suse_linux_enterprise_live_patching"
+      - cpe: "cpe:2.3:a:novell:suse_linux_enterprise_module_for_public_cloud"
+      - cpe: "cpe:2.3:a:novell:suse_linux_enterprise_workstation_extension"
+      - cpe: "cpe:2.3:o:novell:suse_linux"
+      - cpe: "cpe:2.3:o:suse:suse_linux"
+      - endoflife-date: sles
 
   - name: "openSUSE Leap"
     slug: opensuse-leap
@@ -226,6 +408,12 @@ products:
     website: https://www.opensuse.org
     identifiers:
       - cpe: "cpe:2.3:o:opensuse:leap"
+      - cpe: "cpe:2.3:o:opensuse:opensuse"
+      - cpe: "cpe:2.3:o:opensuse:evergreen"
+      - cpe: "cpe:2.3:o:novell:leap"
+      - endoflife-date: opensuse
+    feeds:
+      - https://news.opensuse.org/feed.xml
 
   - name: "Alpine Linux"
     slug: alpine-linux
@@ -235,6 +423,9 @@ products:
     website: https://alpinelinux.org
     identifiers:
       - cpe: "cpe:2.3:o:alpinelinux:alpine_linux"
+      - endoflife-date: alpine-linux
+    feeds:
+      - https://alpinelinux.org/atom.xml
 
   - name: "Arch Linux"
     slug: arch-linux
@@ -244,6 +435,9 @@ products:
     website: https://archlinux.org
     identifiers:
       - cpe: "cpe:2.3:o:archlinux:arch_linux"
+    feeds:
+      - https://security.archlinux.org/advisory/feed.atom
+      - https://archlinux.org/feeds/news/
 
   - name: "Gentoo Linux"
     slug: gentoo-linux
@@ -253,6 +447,8 @@ products:
     website: https://www.gentoo.org
     identifiers:
       - cpe: "cpe:2.3:o:gentoo:linux"
+    feeds:
+      - https://security.gentoo.org/glsa/feed.rss
 
   - name: "Oracle Linux"
     slug: oracle-linux
@@ -263,6 +459,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:oracle:linux"
       - cve-name: { vendor: "Oracle Corporation", product: "Oracle Linux" }
+      - endoflife-date: oracle-linux
 
   - name: "Amazon Linux"
     slug: amazon-linux
@@ -273,6 +470,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:amazon:linux_2"
       - cpe: "cpe:2.3:o:amazon:amazon_linux"
+      - endoflife-date: amazon-linux
 
   - name: "FreeBSD"
     slug: freebsd
@@ -283,6 +481,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:freebsd:freebsd"
       - cve-name: { vendor: "FreeBSD", product: "FreeBSD" }
+      - endoflife-date: freebsd
+    feeds:
+      - https://www.freebsd.org/news/feed.xml
 
   - name: "OpenBSD"
     slug: openbsd
@@ -293,6 +494,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:openbsd:openbsd"
       - cve-name: { vendor: "OpenBSD", product: "OpenBSD" }
+      - endoflife-date: openbsd
+    feeds:
+      - https://undeadly.org/cgi?action=rss
 
   - name: "NetBSD"
     slug: netbsd
@@ -303,6 +507,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:netbsd:netbsd"
       - cve-name: { vendor: "The NetBSD Foundation", product: "NetBSD" }
+      - endoflife-date: netbsd
 
   - name: "illumos"
     slug: illumos
@@ -324,6 +529,8 @@ products:
       - cpe: "cpe:2.3:o:oracle:solaris"
       - cve-name: { vendor: "Oracle Corporation", product: "Solaris Operating System" }
       - cve-name: { vendor: "Oracle Corporation", product: "Oracle Solaris" }
+      - cpe: "cpe:2.3:o:sun:solaris"
+      - endoflife-date: oracle-solaris
 
   - name: "IBM AIX"
     slug: ibm-aix
@@ -334,6 +541,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:ibm:aix"
       - cve-name: { vendor: "IBM", product: "AIX" }
+      - endoflife-date: ibm-aix
 
   - name: "IBM z/OS"
     slug: ibm-z-os
@@ -353,3 +561,782 @@ products:
     identifiers:
       - cpe: "cpe:2.3:o:ibm:i"
       - cve-name: { vendor: "IBM", product: "i" }
+      - endoflife-date: ibm-i
+
+  - name: "AlmaLinux"
+    slug: almalinux
+    vendor: almalinux-foundation
+    categories: [Operating Systems, Linux Distributions]
+    description: "A free Linux distribution that stays binary compatible with Red Hat Enterprise Linux."
+    website: https://almalinux.org
+    identifiers:
+      - cpe: "cpe:2.3:o:almalinux:almalinux"
+      - endoflife-date: almalinux
+    feeds:
+      - https://errata.almalinux.org/9/errata.rss
+
+  - name: "Rocky Linux"
+    slug: rocky-linux
+    vendor: resf
+    categories: [Operating Systems, Linux Distributions]
+    description: "A community Linux distribution rebuilt to match Red Hat Enterprise Linux."
+    website: https://rockylinux.org
+    identifiers:
+      - cpe: "cpe:2.3:o:resf:rocky_linux"
+      - endoflife-date: rocky-linux
+
+  - name: "CentOS"
+    slug: centos
+    vendor: red-hat
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Linux distribution that rebuilt Red Hat Enterprise Linux until support for the last release ended in 2024."
+    website: https://www.centos.org
+    identifiers:
+      - cpe: "cpe:2.3:o:centos:centos"
+      - endoflife-date: centos
+
+  - name: "CentOS Stream"
+    slug: centos-stream
+    vendor: red-hat
+    categories: [Operating Systems, Linux Distributions]
+    description: "A rolling preview of the next Red Hat Enterprise Linux minor release."
+    website: https://www.centos.org/centos-stream/
+    identifiers:
+      - cpe: "cpe:2.3:o:centos:stream"
+      - endoflife-date: centos-stream
+
+  - name: "Kali Linux"
+    slug: kali-linux
+    vendor: offsec
+    categories: [Operating Systems, Linux Distributions, Security Monitoring & Testing]
+    description: "A Debian-based distribution packed with penetration testing and forensics tools."
+    website: https://www.kali.org
+    identifiers:
+      - github-repo: offensive-security/kali-linux-recipes
+
+  - name: "Parrot OS"
+    slug: parrot-os
+    categories: [Operating Systems, Linux Distributions, Security Monitoring & Testing]
+    description: "A Debian-based distribution for security testing, development and privacy."
+    website: https://parrotsec.org
+    identifiers:
+      - github-repo: ParrotSec/parrot-core
+
+  - name: "NixOS"
+    slug: nixos
+    vendor: nixos-foundation
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Linux distribution whose whole system is built from a declarative configuration by the Nix package manager."
+    website: https://nixos.org
+    identifiers:
+      - cpe: "cpe:2.3:o:nixos:nixos"
+      - cpe: "cpe:2.3:o:nixos_project:nixos"
+      - endoflife-date: nixos
+      - github-repo: NixOS/nixpkgs
+    feeds:
+      - https://nixos.org/blog/announcements-rss.xml
+
+  - name: "Manjaro"
+    slug: manjaro
+    categories: [Operating Systems, Linux Distributions]
+    description: "A user-friendly distribution based on Arch Linux."
+    website: https://manjaro.org
+    identifiers:
+      - cpe: "cpe:2.3:o:manjaro:manjaro_linux"
+
+  - name: "Linux Mint"
+    slug: linux-mint
+    categories: [Operating Systems, Linux Distributions]
+    description: "A desktop distribution based on Ubuntu and Debian, best known for the Cinnamon desktop."
+    website: https://linuxmint.com
+    identifiers:
+      - cpe: "cpe:2.3:o:linuxmint:linuxmint"
+      - cpe: "cpe:2.3:o:linuxmint:linux_mint"
+      - cpe: "cpe:2.3:a:linuxmint:xreader"
+      - cpe: "cpe:2.3:a:linuxmint:warpinator"
+      - cpe: "cpe:2.3:a:linuxmint:cinnamon"
+      - cpe: "cpe:2.3:a:linuxmint:mintinstall"
+      - cpe: "cpe:2.3:a:linuxmint:pix"
+      - endoflife-date: linuxmint
+
+  - name: "Slackware"
+    slug: slackware-linux
+    vendor: slackware
+    categories: [Operating Systems, Linux Distributions]
+    description: "One of the oldest Linux distributions still maintained, first released in 1993."
+    website: https://www.slackware.com
+    identifiers:
+      - cpe: "cpe:2.3:o:slackware:slackware_linux"
+      - cpe: "cpe:2.3:a:slackware:slackware"
+      - endoflife-date: slackware
+
+  - name: "Mageia"
+    slug: mageia
+    categories: [Operating Systems, Linux Distributions]
+    description: "A community distribution that began as a fork of Mandriva Linux."
+    website: https://www.mageia.org
+    identifiers:
+      - cpe: "cpe:2.3:o:mageia:mageia"
+      - cpe: "cpe:2.3:o:mageia_project:mageia"
+      - cpe: "cpe:2.3:a:mageia_project:mageia"
+
+  - name: "Mandriva Linux"
+    slug: mandriva-linux
+    categories: [Operating Systems, Linux Distributions]
+    description: "A discontinued desktop and server distribution, called Mandrake Linux until 2005."
+    website: https://www.openmandriva.org
+    identifiers:
+      - cpe: "cpe:2.3:o:mandrakesoft:mandrake_linux"
+      - cpe: "cpe:2.3:o:mandrakesoft:mandrake_linux_corporate_server"
+      - cpe: "cpe:2.3:o:mandriva:linux"
+      - cpe: "cpe:2.3:o:mandriva:enterprise_server"
+      - cpe: "cpe:2.3:o:mandriva:business_server"
+      - cpe: "cpe:2.3:o:mandriva:corporate_server"
+      - cpe: "cpe:2.3:o:mandriva:linux_corporate_server"
+      - cpe: "cpe:2.3:a:mandrakesoft:mandrake_multi_network_firewall"
+      - cpe: "cpe:2.3:a:mandrakesoft:mandrake_single_network_firewall"
+      - cpe: "cpe:2.3:a:mandrakesoft:mandrake_lam-runtime"
+
+  - name: "Pop!_OS"
+    slug: pop-os
+    categories: [Operating Systems, Linux Distributions]
+    description: "An Ubuntu-based desktop distribution made by the computer maker System76."
+    website: https://system76.com/pop
+    identifiers:
+      - endoflife-date: pop-os
+      - github-repo: pop-os/pop
+
+  - name: "MX Linux"
+    slug: mx-linux
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Debian-based desktop distribution made with components from antiX."
+    website: https://mxlinux.org
+    identifiers:
+      - endoflife-date: mxlinux
+
+  - name: "antiX"
+    slug: antix
+    categories: [Operating Systems, Linux Distributions]
+    description: "A lightweight Debian-based distribution for old computers that runs without systemd."
+    website: https://antixlinux.com
+    identifiers:
+      - endoflife-date: antix
+
+  - name: "Devuan"
+    slug: devuan
+    categories: [Operating Systems, Linux Distributions]
+    description: "A fork of Debian that lets users choose an init system other than systemd."
+    website: https://www.devuan.org
+    identifiers:
+      - endoflife-date: devuan
+
+  - name: "EuroLinux"
+    slug: eurolinux
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Polish enterprise distribution built to be compatible with Red Hat Enterprise Linux."
+    website: https://en.euro-linux.com
+    identifiers:
+      - endoflife-date: eurolinux
+
+  - name: "Clear Linux"
+    slug: clear-linux
+    vendor: intel
+    categories: [Operating Systems, Linux Distributions]
+    description: "A performance-tuned distribution that Intel stopped maintaining in 2025."
+    website: https://github.com/clearlinux
+    identifiers:
+      - endoflife-date: clear-linux
+      - github-repo: clearlinux/distribution
+
+  - name: "openSUSE Tumbleweed"
+    slug: opensuse-tumbleweed
+    vendor: suse
+    categories: [Operating Systems, Linux Distributions]
+    description: "The rolling release edition of openSUSE."
+    website: https://get.opensuse.org/tumbleweed/
+    identifiers:
+      - cpe: "cpe:2.3:o:opensuse:tumbleweed"
+
+  - name: "openSUSE Backports"
+    slug: opensuse-backports
+    vendor: suse
+    categories: [Operating Systems, Linux Distributions]
+    description: "Community packages that extend SUSE Linux Enterprise with software from openSUSE."
+    website: https://en.opensuse.org/Portal:Backports
+    identifiers:
+      - cpe: "cpe:2.3:a:opensuse:backports_sle"
+      - cpe: "cpe:2.3:o:opensuse:backports"
+      - cpe: "cpe:2.3:a:suse:package_hub"
+
+  - name: "openSUSE Leap Micro"
+    slug: opensuse-leap-micro
+    vendor: suse
+    categories: [Operating Systems, Linux Distributions]
+    description: "A small immutable openSUSE system for containers and edge devices."
+    website: https://get.opensuse.org/leapmicro/
+    identifiers:
+      - cpe: "cpe:2.3:o:opensuse:leap_micro"
+
+  - name: "SUSE Linux Enterprise Micro"
+    slug: suse-linux-micro
+    vendor: suse
+    categories: [Operating Systems, Linux Distributions]
+    description: "An immutable enterprise operating system for container hosts and edge devices, also sold as SUSE Linux Micro."
+    website: https://www.suse.com/products/micro/
+    identifiers:
+      - cpe: "cpe:2.3:o:suse:linux_enterprise_micro"
+      - endoflife-date: suse-linux-micro
+
+  - name: "Kali NetHunter"
+    slug: kali-nethunter
+    vendor: offsec
+    categories: [Operating Systems, Linux Distributions, Security Monitoring & Testing]
+    description: "A mobile penetration testing platform for Android devices built on Kali Linux."
+    website: https://www.kali.org/docs/nethunter/
+    identifiers:
+      - github-repo: offensive-security/kali-nethunter
+
+  - name: "openEuler"
+    slug: openeuler
+    vendor: openharmony
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Linux distribution started by Huawei and now hosted by the OpenAtom Foundation."
+    website: https://www.openeuler.org
+    identifiers:
+      - cpe: "cpe:2.3:o:openatom:openeuler"
+      - cpe: "cpe:2.3:o:openatom:openeuler_kernel"
+      - cpe: "cpe:2.3:a:openeuler:isula"
+      - cpe: "cpe:2.3:a:openeuler:byacc"
+      - cpe: "cpe:2.3:a:openeuler:icr"
+      - cpe: "cpe:2.3:a:openeuler:isula-build"
+
+  - name: "Anolis OS"
+    slug: anolis-os
+    vendor: alibaba
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Linux distribution of the OpenAnolis community backed by Alibaba Cloud."
+    website: https://openanolis.cn
+    identifiers:
+      - cpe: "cpe:2.3:a:anolis:sysak"
+
+  - name: "Kylin OS"
+    slug: kylin-os
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Chinese operating system based on Linux and used widely in government."
+    website: https://www.kylinos.cn
+    identifiers:
+      - cpe: "cpe:2.3:o:kylinos:kylin_os"
+      - cpe: "cpe:2.3:a:kylinos:kylin-software-properties"
+      - cpe: "cpe:2.3:a:kylinos:hedron-domain-hook"
+      - cpe: "cpe:2.3:a:kylinos:kylin-system-updater"
+      - cpe: "cpe:2.3:a:kylinos:youker-assistant"
+
+  - name: "Deepin"
+    slug: deepin
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Chinese desktop distribution with its own desktop environment."
+    website: https://www.deepin.org
+    identifiers:
+      - cpe: "cpe:2.3:a:deepin:deepin-compressor"
+      - cpe: "cpe:2.3:a:deepin:deepin_reader"
+      - cpe: "cpe:2.3:a:deepin:deepin-clone"
+      - cpe: "cpe:2.3:a:deepin:deepin_clone"
+      - cpe: "cpe:2.3:a:deepin:deepin_desktop_environment"
+
+  - name: "ALT Linux"
+    slug: alt-linux
+    categories: [Operating Systems, Linux Distributions]
+    description: "A Russian family of Linux distributions built on the Sisyphus package repository."
+    website: https://en.altlinux.org
+    identifiers:
+      - cpe: "cpe:2.3:o:altlinux:alt_linux"
+
+  - name: "Tails"
+    slug: tails
+    vendor: tor-project
+    categories: [Operating Systems, Linux Distributions]
+    description: "A portable operating system that sends all traffic through Tor and leaves no trace on the computer."
+    website: https://tails.net
+    identifiers:
+      - cpe: "cpe:2.3:o:tails_project:tails"
+      - endoflife-date: tails
+
+  - name: "Qubes OS"
+    slug: qubes-os
+    categories: [Operating Systems, Linux Distributions]
+    description: "A desktop operating system that isolates tasks in separate Xen virtual machines."
+    website: https://www.qubes-os.org
+    identifiers:
+      - github-repo: QubesOS/qubes-issues
+
+  - name: "Whonix"
+    slug: whonix
+    categories: [Operating Systems, Linux Distributions]
+    description: "A privacy-focused operating system that runs in two virtual machines and routes traffic through Tor."
+    website: https://www.whonix.org
+    identifiers:
+      - github-repo: Whonix/derivative-maker
+
+  - name: "Talos Linux"
+    slug: talos-linux
+    vendor: sidero-labs
+    categories: [Operating Systems, Linux Distributions, Containers & Orchestration]
+    description: "A minimal, immutable operating system managed through an API and built only to run Kubernetes."
+    website: https://www.talos.dev
+    identifiers:
+      - cpe: "cpe:2.3:o:siderolabs:talos_linux"
+      - github-repo: siderolabs/talos
+
+  - name: "Flatcar Container Linux"
+    slug: flatcar-container-linux
+    categories: [Operating Systems, Linux Distributions, Containers & Orchestration]
+    description: "An immutable operating system for containers that continues the original CoreOS Container Linux."
+    website: https://www.flatcar.org
+    identifiers:
+      - github-repo: flatcar/Flatcar
+
+  - name: "Bottlerocket"
+    slug: bottlerocket
+    vendor: amazon
+    categories: [Operating Systems, Linux Distributions, Containers & Orchestration]
+    description: "An open source operating system from AWS made for running containers."
+    website: https://bottlerocket.dev
+    identifiers:
+      - github-repo: bottlerocket-os/bottlerocket
+
+  - name: "Fedora CoreOS"
+    slug: fedora-coreos
+    vendor: fedora-project
+    categories: [Operating Systems, Linux Distributions, Containers & Orchestration]
+    description: "An automatically updating Fedora edition made for container hosts."
+    website: https://fedoraproject.org/coreos/
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:coreos-installer"
+      - cpe: "cpe:2.3:a:redhat:fedora_coreos"
+
+  - name: "Container-Optimized OS"
+    slug: container-optimized-os
+    vendor: google
+    categories: [Operating Systems, Linux Distributions, Containers & Orchestration]
+    description: "A Google-maintained operating system image for running containers on Compute Engine."
+    website: https://cloud.google.com/container-optimized-os/docs
+    identifiers:
+      - endoflife-date: cos
+
+  - name: "Photon OS"
+    slug: photon-os
+    vendor: broadcom
+    categories: [Operating Systems, Linux Distributions, Containers & Orchestration]
+    description: "A lightweight Linux distribution from VMware tuned for its virtualisation products."
+    website: https://vmware.github.io/photon/
+    identifiers:
+      - cpe: "cpe:2.3:o:vmware:photon_os"
+      - endoflife-date: photon
+      - github-repo: vmware/photon
+
+  - name: "Azure Linux"
+    slug: azure-linux
+    vendor: microsoft
+    categories: [Operating Systems, Linux Distributions, Containers & Orchestration]
+    description: "Microsoft's own Linux distribution for cloud and edge services, first called CBL-Mariner."
+    website: https://github.com/microsoft/azurelinux
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:cbl_mariner"
+      - github-repo: microsoft/azurelinux
+
+  - name: "Ubuntu Core"
+    slug: ubuntu-core
+    vendor: canonical
+    categories: [Operating Systems, Linux Distributions, "Embedded & Real-Time Operating Systems"]
+    description: "A version of Ubuntu for embedded devices made entirely of snap packages."
+    website: https://ubuntu.com/core
+    identifiers:
+      - cpe: "cpe:2.3:o:canonical:ubuntu_core"
+
+  - name: "SteamOS"
+    slug: steamos
+    categories: [Operating Systems, Linux Distributions, Games & Game Engines]
+    description: "Valve's Arch-based operating system for the Steam Deck and other gaming devices."
+    website: https://store.steampowered.com/steamos
+    identifiers:
+      - endoflife-date: steamos
+
+  - name: "Conectiva Linux"
+    slug: conectiva-linux
+    categories: [Operating Systems, Linux Distributions]
+    description: "A discontinued Brazilian distribution that merged with Mandrake in 2005."
+    website: https://www.openmandriva.org
+    identifiers:
+      - cpe: "cpe:2.3:o:conectiva:linux"
+
+  - name: "Trustix Secure Linux"
+    slug: trustix-secure-linux
+    categories: [Operating Systems, Linux Distributions]
+    description: "A discontinued Norwegian server distribution that focused on security."
+    website: https://www.comodo.com
+    identifiers:
+      - cpe: "cpe:2.3:o:trustix:secure_linux"
+
+  - name: "Caldera OpenLinux"
+    slug: caldera-openlinux
+    categories: [Operating Systems, Linux Distributions]
+    description: "A discontinued commercial Linux distribution from Caldera Systems."
+    website: https://www.xinuos.com
+    identifiers:
+      - cpe: "cpe:2.3:o:caldera:openlinux"
+      - cpe: "cpe:2.3:o:caldera:openunix"
+      - cpe: "cpe:2.3:o:caldera:openlinux_eserver"
+      - cpe: "cpe:2.3:o:caldera:openlinux_edesktop"
+      - cpe: "cpe:2.3:o:caldera:openlinux_lite"
+
+  - name: "Windows 7"
+    slug: windows-7
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "A desktop version of Windows whose extended support ended in January 2020."
+    website: https://learn.microsoft.com/en-us/lifecycle/products/windows-7
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_7"
+
+  - name: "Windows 8.1"
+    slug: windows-8-1
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "A desktop version of Windows, together with Windows 8 and Windows RT, whose support ended in January 2023."
+    website: https://learn.microsoft.com/en-us/lifecycle/products/windows-81
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_8.1"
+      - cpe: "cpe:2.3:o:microsoft:windows_8"
+      - cpe: "cpe:2.3:o:microsoft:windows_rt"
+      - cpe: "cpe:2.3:o:microsoft:windows_rt_8.1"
+
+  - name: "Windows Vista"
+    slug: windows-vista
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "A desktop version of Windows whose extended support ended in April 2017."
+    website: https://learn.microsoft.com/en-us/lifecycle/products/windows-vista
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_vista"
+
+  - name: "Windows XP"
+    slug: windows-xp
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "A desktop version of Windows whose extended support ended in April 2014."
+    website: https://learn.microsoft.com/en-us/lifecycle/products/windows-xp
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_xp"
+
+  - name: "Windows 2000"
+    slug: windows-2000
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "A business version of Windows whose extended support ended in July 2010."
+    website: https://en.wikipedia.org/wiki/Windows_2000
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_2000"
+
+  - name: "Windows NT"
+    slug: windows-nt
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "The first family of Windows built on the NT kernel, last sold as Windows NT 4.0."
+    website: https://learn.microsoft.com/en-us/windows/
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_nt"
+
+  - name: "Windows 95, 98 and Me"
+    slug: windows-9x
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "The consumer versions of Windows that were still built on MS-DOS."
+    website: https://learn.microsoft.com/en-us/windows/
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_95"
+      - cpe: "cpe:2.3:o:microsoft:windows_98"
+      - cpe: "cpe:2.3:o:microsoft:windows_98se"
+      - cpe: "cpe:2.3:o:microsoft:windows_me"
+
+  - name: "Windows Server 2003"
+    slug: windows-server-2003
+    vendor: microsoft
+    categories: [Operating Systems]
+    description: "A server version of Windows whose extended support ended in July 2015."
+    website: https://learn.microsoft.com/en-us/lifecycle/products/windows-server-2003-
+    identifiers:
+      - cpe: "cpe:2.3:o:microsoft:windows_server_2003"
+      - cpe: "cpe:2.3:o:microsoft:windows_2003_server"
+
+  - name: "Windows Embedded"
+    slug: windows-embedded
+    vendor: microsoft
+    categories: [Operating Systems, "Embedded & Real-Time Operating Systems"]
+    description: "A family of Windows editions for tills, kiosks and industrial devices, now replaced by Windows IoT."
+    website: https://learn.microsoft.com/en-us/windows/iot/
+    identifiers:
+      - endoflife-date: windows-embedded
+
+  - name: "Azure Sphere"
+    slug: azure-sphere
+    vendor: microsoft
+    categories: [Operating Systems, "Embedded & Real-Time Operating Systems"]
+    description: "A secured operating system, chip platform and cloud service for connected devices."
+    website: https://azure.microsoft.com/en-us/products/azure-sphere
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_sphere"
+
+  - name: "HP-UX"
+    slug: hp-ux
+    vendor: hpe
+    categories: [Operating Systems]
+    description: "Hewlett Packard Enterprise's Unix system for PA-RISC and Itanium servers."
+    website: https://www.hpe.com/us/en/servers/hp-ux.html
+    identifiers:
+      - cpe: "cpe:2.3:o:hp:hp-ux"
+      - cpe: "cpe:2.3:o:hp:hp-ux_series_700"
+      - cpe: "cpe:2.3:o:hp:hp-ux_series_800"
+
+  - name: "Tru64 UNIX"
+    slug: tru64-unix
+    vendor: hpe
+    categories: [Operating Systems]
+    description: "A discontinued Unix system for Alpha computers from Digital, Compaq and later HP."
+    website: https://www.hpe.com
+    identifiers:
+      - cpe: "cpe:2.3:o:hp:tru64"
+      - cpe: "cpe:2.3:o:compaq:tru64"
+      - cpe: "cpe:2.3:o:hp:tru64_unix"
+
+  - name: "OpenVMS"
+    slug: openvms
+    vendor: hpe
+    categories: [Operating Systems]
+    description: "An operating system for high-availability servers, now developed by VMS Software."
+    website: https://vmssoftware.com
+    identifiers:
+      - cpe: "cpe:2.3:o:hp:openvms"
+      - cpe: "cpe:2.3:a:hp:openvms"
+      - cpe: "cpe:2.3:a:hp:tcp_ip_services_openvms"
+      - cpe: "cpe:2.3:a:dec:dec_openvms"
+      - cpe: "cpe:2.3:a:dec:dec_openvms_alpha"
+      - cpe: "cpe:2.3:o:hp:openvms_vax"
+
+  - name: "IRIX"
+    slug: irix
+    vendor: silicon-graphics
+    categories: [Operating Systems]
+    description: "A discontinued Unix system for Silicon Graphics workstations and servers."
+    website: https://www.hpe.com
+    identifiers:
+      - cpe: "cpe:2.3:o:sgi:irix"
+
+  - name: "SunOS"
+    slug: sunos
+    vendor: sun-microsystems
+    categories: [Operating Systems]
+    description: "The Unix system from Sun Microsystems that became Solaris."
+    website: https://www.oracle.com/solaris/
+    identifiers:
+      - cpe: "cpe:2.3:o:sun:sunos"
+
+  - name: "OpenSolaris"
+    slug: opensolaris
+    vendor: sun-microsystems
+    categories: [Operating Systems]
+    description: "The discontinued open source edition of Solaris that illumos grew from."
+    website: https://www.illumos.org
+    identifiers:
+      - cpe: "cpe:2.3:o:sun:opensolaris"
+
+  - name: "SCO OpenServer"
+    slug: sco-openserver
+    vendor: xinuos
+    categories: [Operating Systems]
+    description: "A Unix system for x86 servers first sold by the Santa Cruz Operation."
+    website: https://www.xinuos.com
+    identifiers:
+      - cpe: "cpe:2.3:o:sco:openserver"
+      - cpe: "cpe:2.3:o:sco:openserver_enterprise_system"
+      - cpe: "cpe:2.3:o:xinuos:openserver"
+      - cpe: "cpe:2.3:a:xinuos:openserver"
+      - cpe: "cpe:2.3:a:caldera:openserver"
+      - cpe: "cpe:2.3:o:sco:open_desktop"
+      - cpe: "cpe:2.3:o:sco:internet_faststart"
+
+  - name: "UnixWare"
+    slug: unixware
+    vendor: xinuos
+    categories: [Operating Systems]
+    description: "A Unix System V operating system for x86 servers."
+    website: https://www.xinuos.com
+    identifiers:
+      - cpe: "cpe:2.3:o:sco:unixware"
+      - cpe: "cpe:2.3:a:caldera:unixware"
+      - cpe: "cpe:2.3:o:xinuos:unixware"
+      - cpe: "cpe:2.3:o:novell:unixware"
+      - cpe: "cpe:2.3:o:sco:open_unix"
+
+  - name: "Novell NetWare"
+    slug: novell-netware
+    vendor: novell
+    categories: [Operating Systems]
+    description: "A discontinued network operating system for file and print services."
+    website: https://www.opentext.com
+    identifiers:
+      - cpe: "cpe:2.3:o:novell:netware"
+      - cpe: "cpe:2.3:a:novell:netware"
+      - cpe: "cpe:2.3:a:novell:netware_ftp_server"
+      - cpe: "cpe:2.3:a:novell:netware_client"
+
+  - name: "Open Enterprise Server"
+    slug: open-enterprise-server
+    vendor: novell
+    categories: [Operating Systems]
+    description: "A file, print and directory platform on SUSE Linux that replaced NetWare."
+    website: https://www.opentext.com/products/open-enterprise-server
+    identifiers:
+      - cpe: "cpe:2.3:o:novell:open_enterprise_server"
+      - cpe: "cpe:2.3:a:novell:open_enterprise_server"
+
+  - name: "DragonFly BSD"
+    slug: dragonfly-bsd
+    categories: [Operating Systems]
+    description: "A BSD operating system that split from FreeBSD in 2003 and created the HAMMER file system."
+    website: https://www.dragonflybsd.org
+    identifiers:
+      - cpe: "cpe:2.3:o:dragonflybsd:dragonflybsd"
+      - github-repo: DragonFlyBSD/DragonFlyBSD
+
+  - name: "MidnightBSD"
+    slug: midnightbsd
+    categories: [Operating Systems]
+    description: "A desktop-focused BSD operating system that split from FreeBSD."
+    website: https://www.midnightbsd.org
+    identifiers:
+      - cpe: "cpe:2.3:o:midnightbsd:midnightbsd"
+      - cpe: "cpe:2.3:a:midnightbsd:midnightbsd"
+      - github-repo: MidnightBSD/src
+
+  - name: "HardenedBSD"
+    slug: hardenedbsd
+    categories: [Operating Systems]
+    description: "A security-hardened fork of FreeBSD."
+    website: https://hardenedbsd.org
+    identifiers:
+      - github-repo: HardenedBSD/hardenedBSD
+
+  - name: "GhostBSD"
+    slug: ghostbsd
+    categories: [Operating Systems]
+    description: "A desktop operating system based on FreeBSD."
+    website: https://ghostbsd.org
+    identifiers:
+      - github-repo: ghostbsd/ghostbsd
+      - github-repo: ghostbsd/ghostbsd-src
+
+  - name: "OmniOS"
+    slug: omnios
+    vendor: illumos
+    categories: [Operating Systems]
+    description: "A server operating system based on illumos."
+    website: https://omnios.org
+    identifiers:
+      - cpe: "cpe:2.3:o:omniosce:omnios"
+      - github-repo: omniosorg/omnios-build
+
+  - name: "SmartOS"
+    slug: smartos
+    vendor: illumos
+    categories: [Operating Systems, Virtualisation & Hypervisors]
+    description: "An illumos-based hypervisor that runs containers and virtual machines, first made by Joyent."
+    website: https://www.tritondatacenter.com/smartos
+    identifiers:
+      - cpe: "cpe:2.3:o:joyent:smartos"
+      - cpe: "cpe:2.3:o:tritondatacenter:smartos"
+      - github-repo: TritonDataCenter/smartos-live
+
+  - name: "OpenIndiana"
+    slug: openindiana
+    vendor: illumos
+    categories: [Operating Systems]
+    description: "A community operating system based on illumos that continues OpenSolaris."
+    website: https://www.openindiana.org
+    identifiers:
+      - cpe: "cpe:2.3:o:openindiana:openindiana"
+      - github-repo: OpenIndiana/oi-userland
+
+  - name: "ReactOS"
+    slug: reactos
+    categories: [Operating Systems]
+    description: "An open source operating system that aims to run Windows programs and drivers."
+    website: https://reactos.org
+    identifiers:
+      - cpe: "cpe:2.3:o:reactos:reactos"
+      - github-repo: reactos/reactos
+
+  - name: "Haiku"
+    slug: haiku-os
+    categories: [Operating Systems]
+    description: "An open source operating system inspired by BeOS."
+    website: https://www.haiku-os.org
+    identifiers:
+      - github-repo: haiku/haiku
+
+  - name: "Plan 9 from Bell Labs"
+    slug: plan-9
+    categories: [Operating Systems]
+    description: "A research operating system designed at Bell Labs as a successor to Unix."
+    website: https://9p.io/plan9/
+    identifiers:
+      - cpe: "cpe:2.3:o:bell_labs:plan_9"
+      - cpe: "cpe:2.3:a:9front:lib9p"
+
+  - name: "MINIX 3"
+    slug: minix
+    categories: [Operating Systems]
+    description: "A small microkernel operating system made for teaching and reliability research."
+    website: https://www.minix3.org
+    identifiers:
+      - github-repo: Stichting-MINIX-Research-Foundation/minix
+
+  - name: "NeXTSTEP"
+    slug: nextstep
+    categories: [Operating Systems]
+    description: "The Unix-based operating system of NeXT computers, an ancestor of macOS."
+    website: https://www.apple.com/macos/
+    identifiers:
+      - cpe: "cpe:2.3:o:next:nextstep"
+
+  - name: "LineageOS"
+    slug: lineageos
+    categories: [Mobile Operating Systems & Devices, Operating Systems]
+    description: "A community Android distribution that continues CyanogenMod."
+    website: https://lineageos.org
+    identifiers:
+      - endoflife-date: lineageos
+      - github-repo: LineageOS/android
+
+  - name: "GrapheneOS"
+    slug: grapheneos
+    categories: [Mobile Operating Systems & Devices, Operating Systems]
+    description: "A privacy and security focused operating system based on Android."
+    website: https://grapheneos.org
+    identifiers:
+      - github-repo: GrapheneOS/os-issue-tracker
+
+  - name: "postmarketOS"
+    slug: postmarketos
+    categories: [Mobile Operating Systems & Devices, Operating Systems]
+    description: "An Alpine-based Linux distribution that keeps old phones and tablets usable."
+    website: https://postmarketos.org
+    identifiers:
+      - endoflife-date: postmarketos
+
+  - name: "Ubuntu Touch"
+    slug: ubuntu-touch
+    categories: [Mobile Operating Systems & Devices, Operating Systems]
+    description: "A mobile version of Ubuntu maintained by the UBports community."
+    website: https://ubuntu-touch.io
+    identifiers:
+      - cpe: "cpe:2.3:o:canonical:ubuntu_touch"

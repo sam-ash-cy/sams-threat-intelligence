@@ -35,7 +35,7 @@ const ANY_CASE_ADMIN_PATH = /^\/(api\/)?admin(\/|$)/i;
  *   GET /api/catalog  each Category with its Products, as JSON
  *   GET /api/...      the public read API, in api/create-api-routes.ts
  *   GET /health       "ok" when the server and database respond
- *   GET /health/sync  503 when a Source has failed for a day or the data is stale
+ *   GET /health/sync  503 when a Source other than a news feed has failed for a day, or the data is stale
  *   GET /feeds/...    Atom feeds of the Exploited list, a Product and a Vendor, in feeds/create-feed-routes.ts
  *   GET /robots.txt, /sitemap.xml, /sitemaps/...  for search engines
  *   GET anything else the built website, from `websiteDir`

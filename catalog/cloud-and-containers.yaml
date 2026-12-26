@@ -1,10 +1,4 @@
 # Cloud services, containers, DevOps and virtualisation. Load after taxonomy.yaml and vendors.yaml.
-categories:
-  - name: "Containers & Orchestration"
-    parents: [{ name: "Cloud Security & Infrastructure", position: 1 }]
-  - name: "Cloud Infrastructure & DevOps"
-    parents: [{ name: "Cloud Security & Infrastructure", position: 2 }]
-
 products:
   - name: "Kubernetes"
     slug: kubernetes
@@ -21,7 +15,10 @@ products:
       - cve-name: { vendor: "Kubernetes", product: "kubelet" }
       - package: { ecosystem: Go, name: "k8s.io/kubernetes" }
       - github-repo: kubernetes/kubernetes
+      - endoflife-date: kubernetes
+      - package: { ecosystem: Go, name: "github.com/kubernetes/kubernetes" }
     feeds:
+      - https://kubernetes.io/feed.xml
       - https://kubernetes.io/docs/reference/issues-security/official-cve-feed/feed.xml
 
   - name: "ingress-nginx"
@@ -66,6 +63,9 @@ products:
       - package: { ecosystem: Go, name: "github.com/moby/moby" }
       - package: { ecosystem: Go, name: "github.com/moby/moby/v2" }
       - github-repo: moby/moby
+      - endoflife-date: docker-engine
+    feeds:
+      - https://www.docker.com/feed/
 
   - name: "Docker Desktop"
     slug: docker-desktop
@@ -105,6 +105,7 @@ products:
       - package: { ecosystem: Go, name: "github.com/containerd/containerd" }
       - package: { ecosystem: Go, name: "github.com/containerd/containerd/v2" }
       - github-repo: containerd/containerd
+      - endoflife-date: containerd
 
   - name: "runc"
     slug: runc
@@ -142,6 +143,11 @@ products:
       - package: { ecosystem: Go, name: "github.com/containers/podman/v5" }
       - package: { ecosystem: Go, name: "github.com/containers/podman/v4" }
       - github-repo: podman-container-tools/podman
+      - endoflife-date: podman
+      - package: { ecosystem: Go, name: "github.com/containers/podman" }
+      - package: { ecosystem: Go, name: "github.com/containers/podman/v2" }
+      - package: { ecosystem: Go, name: "github.com/containers/podman/v3" }
+      - package: { ecosystem: Go, name: "github.com/containers/libpod" }
 
   - name: "Helm"
     slug: helm
@@ -155,6 +161,9 @@ products:
       - package: { ecosystem: Go, name: "helm.sh/helm/v3" }
       - package: { ecosystem: Go, name: "helm.sh/helm/v4" }
       - github-repo: helm/helm
+      - package: { ecosystem: Go, name: "helm.sh/helm" }
+    feeds:
+      - https://helm.sh/blog/index.xml
 
   - name: "Argo CD"
     slug: argo-cd
@@ -170,6 +179,8 @@ products:
       - package: { ecosystem: Go, name: "github.com/argoproj/argo-cd/v2" }
       - package: { ecosystem: Go, name: "github.com/argoproj/argo-cd/v3" }
       - github-repo: argoproj/argo-cd
+      - endoflife-date: argo-cd
+      - package: { ecosystem: Go, name: "github.com/argoproj/argo-cd" }
 
   - name: "Argo Workflows"
     slug: argo-workflows
@@ -184,6 +195,9 @@ products:
       - package: { ecosystem: Go, name: "github.com/argoproj/argo-workflows/v3" }
       - package: { ecosystem: Go, name: "github.com/argoproj/argo-workflows/v4" }
       - github-repo: argoproj/argo-workflows
+      - endoflife-date: argo-workflows
+      - package: { ecosystem: Go, name: "github.com/argoproj/argo-workflows" }
+      - package: { ecosystem: Go, name: "github.com/argoproj/argo-workflows/v2" }
 
   - name: "Flux"
     slug: flux
@@ -196,11 +210,19 @@ products:
       - cve-name: { vendor: "fluxcd", product: "flux2" }
       - package: { ecosystem: Go, name: "github.com/fluxcd/flux2/v2" }
       - github-repo: fluxcd/flux2
+      - cpe: "cpe:2.3:a:fluxcd:kustomize-controller"
+      - cpe: "cpe:2.3:a:fluxcd:helm-controller"
+      - cpe: "cpe:2.3:a:fluxcd:image-automation-controller"
+      - cpe: "cpe:2.3:a:fluxcd:image-reflector-controller"
+      - cpe: "cpe:2.3:a:fluxcd:notification-controller"
+      - cpe: "cpe:2.3:a:fluxcd:source-controller"
+      - endoflife-date: flux
+      - package: { ecosystem: Go, name: "github.com/fluxcd/flux2" }
 
   - name: "Istio"
     slug: istio
     vendor: istio
-    categories: ["Containers & Orchestration"]
+    categories: ["Containers & Orchestration", "Routing & Software-Defined Networking"]
     description: "A service mesh."
     website: https://istio.io
     identifiers:
@@ -208,11 +230,14 @@ products:
       - cve-name: { vendor: "istio", product: "istio" }
       - package: { ecosystem: Go, name: "istio.io/istio" }
       - github-repo: istio/istio
+      - endoflife-date: istio
+    feeds:
+      - https://istio.io/latest/blog/feed.xml
 
   - name: "Cilium"
     slug: cilium
     vendor: cilium
-    categories: ["Containers & Orchestration"]
+    categories: ["Containers & Orchestration", "Routing & Software-Defined Networking"]
     description: "eBPF-based networking and security for Kubernetes."
     website: https://cilium.io
     identifiers:
@@ -220,6 +245,7 @@ products:
       - cve-name: { vendor: "cilium", product: "cilium" }
       - package: { ecosystem: Go, name: "github.com/cilium/cilium" }
       - github-repo: cilium/cilium
+      - endoflife-date: cilium
 
   - name: "Harbor"
     slug: harbor
@@ -233,6 +259,8 @@ products:
       - cve-name: { vendor: "goharbor", product: "harbor" }
       - package: { ecosystem: Go, name: "github.com/goharbor/harbor" }
       - github-repo: goharbor/harbor
+      - cpe: "cpe:2.3:a:pivotal:vmware_harbor_registry"
+      - endoflife-date: harbor
 
   - name: "Rancher"
     slug: rancher
@@ -246,6 +274,9 @@ products:
       - cve-name: { vendor: "SUSE", product: "Rancher" }
       - package: { ecosystem: Go, name: "github.com/rancher/rancher" }
       - github-repo: rancher/rancher
+      - cpe: "cpe:2.3:a:suse:rancher_backup_and_restore_operator"
+      - cpe: "cpe:2.3:a:suse:rancher_desktop"
+      - endoflife-date: rancher
 
   - name: "NeuVector"
     slug: neuvector
@@ -284,6 +315,8 @@ products:
       - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 4.22" }
       - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 5" }
       - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift Container Platform 5.0" }
+      - cpe: "cpe:2.3:a:redhat:openshift"
+      - endoflife-date: red-hat-openshift
 
   - name: "Portainer"
     slug: portainer
@@ -302,7 +335,7 @@ products:
   - name: "Trivy"
     slug: trivy
     vendor: aqua-security
-    categories: ["Containers & Orchestration"]
+    categories: ["Containers & Orchestration", Vulnerability & Patch Management]
     description: "A scanner for container images and code."
     website: https://trivy.dev
     identifiers:
@@ -327,7 +360,7 @@ products:
   - name: "HashiCorp Vault"
     slug: vault
     vendor: hashicorp
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Identity & Access Management]
     description: "Secrets management."
     website: https://developer.hashicorp.com/vault
     identifiers:
@@ -338,6 +371,7 @@ products:
       - cve-name: { vendor: "HashiCorp", product: "Vault Enterprise" }
       - package: { ecosystem: Go, name: "github.com/hashicorp/vault" }
       - github-repo: hashicorp/vault
+      - endoflife-date: hashicorp-vault
     feeds:
       - https://discuss.hashicorp.com/c/security/52.rss
 
@@ -353,6 +387,7 @@ products:
       - cve-name: { vendor: "HashiCorp", product: "Consul Enterprise" }
       - package: { ecosystem: Go, name: "github.com/hashicorp/consul" }
       - github-repo: hashicorp/consul
+      - endoflife-date: consul
 
   - name: "HashiCorp Nomad"
     slug: nomad
@@ -366,6 +401,7 @@ products:
       - cve-name: { vendor: "HashiCorp", product: "Nomad Enterprise" }
       - package: { ecosystem: Go, name: "github.com/hashicorp/nomad" }
       - github-repo: hashicorp/nomad
+      - endoflife-date: nomad
 
   - name: "Terraform"
     slug: terraform
@@ -379,6 +415,9 @@ products:
       - cve-name: { vendor: "HashiCorp", product: "Terraform Enterprise" }
       - package: { ecosystem: Go, name: "github.com/hashicorp/terraform" }
       - github-repo: hashicorp/terraform
+      - endoflife-date: terraform
+    feeds:
+      - https://www.hashicorp.com/blog/feed.xml
 
   - name: "HashiCorp Boundary"
     slug: boundary
@@ -393,22 +432,25 @@ products:
       - cve-name: { vendor: "HashiCorp", product: "Boundary Enterprise" }
       - package: { ecosystem: Go, name: "github.com/hashicorp/boundary" }
       - github-repo: hashicorp/boundary
+      - endoflife-date: boundary
 
   - name: "Vagrant"
     slug: vagrant
     vendor: hashicorp
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Virtualisation & Hypervisors]
     description: "Builds development virtual machines."
     website: https://developer.hashicorp.com/vagrant
     identifiers:
       - cpe: "cpe:2.3:a:hashicorp:vagrant"
       - cve-name: { vendor: "HashiCorp", product: "Vagrant" }
       - github-repo: hashicorp/vagrant
+      - cpe: "cpe:2.3:a:hashicorp:vagrant_vmware_utility"
+      - cpe: "cpe:2.3:a:hashicorp:vagrant_vmware_fusion"
 
   - name: "OpenStack Keystone"
     slug: openstack-keystone
     vendor: openstack
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Identity & Access Management]
     description: "The OpenStack identity service."
     website: https://docs.openstack.org/keystone/
     identifiers:
@@ -416,6 +458,9 @@ products:
       - cve-name: { vendor: "OpenStack", product: "Keystone" }
       - package: { ecosystem: PyPI, name: "keystone" }
       - github-repo: openstack/keystone
+      - cpe: "cpe:2.3:a:openstack:python-keystoneclient"
+      - cpe: "cpe:2.3:a:openstack:keystonemiddleware"
+      - cpe: "cpe:2.3:a:openstack:keystone_essex"
 
   - name: "OpenStack Nova"
     slug: openstack-nova
@@ -428,6 +473,7 @@ products:
       - cve-name: { vendor: "OpenStack", product: "Nova" }
       - package: { ecosystem: PyPI, name: "nova" }
       - github-repo: openstack/nova
+      - cpe: "cpe:2.3:a:openstack:compute"
 
   - name: "OpenStack Neutron"
     slug: openstack-neutron
@@ -464,6 +510,7 @@ products:
       - cve-name: { vendor: "OpenStack", product: "Glance" }
       - package: { ecosystem: PyPI, name: "glance" }
       - github-repo: openstack/glance
+      - cpe: "cpe:2.3:a:openstack:image_registry_and_delivery_service_\\(glance\\)"
 
   - name: "OpenStack Swift"
     slug: openstack-swift
@@ -492,7 +539,7 @@ products:
   - name: "MinIO"
     slug: minio
     vendor: minio
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Enterprise Storage]
     description: "An S3-compatible object store."
     website: https://www.min.io
     identifiers:
@@ -504,7 +551,7 @@ products:
   - name: "Ceph"
     slug: ceph
     vendor: ceph
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Enterprise Storage]
     description: "A distributed storage system."
     website: https://ceph.io
     identifiers:
@@ -513,11 +560,16 @@ products:
       - cpe: "cpe:2.3:a:redhat:ceph"
       - cve-name: { vendor: "ceph", product: "ceph" }
       - github-repo: ceph/ceph
+      - cpe: "cpe:2.3:a:redhat:ceph_storage"
+      - cpe: "cpe:2.3:a:redhat:ceph_storage_osd"
+      - cpe: "cpe:2.3:a:redhat:ceph_storage_mon"
+      - cpe: "cpe:2.3:a:ceph:ceph-deploy"
+      - endoflife-date: ceph
 
   - name: "Proxmox Virtual Environment"
     slug: proxmox-ve
     vendor: proxmox
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Virtualisation & Hypervisors]
     description: "A virtualisation platform for virtual machines and containers."
     website: https://www.proxmox.com/en/proxmox-virtual-environment
     identifiers:
@@ -525,6 +577,10 @@ products:
       - cve-name:
           { vendor: "Proxmox Server Solutions GmbH", product: "Proxmox Virtual Environment (VE)" }
       - cve-name: { vendor: "proxmox", product: "virtual_environment" }
+      - cpe: "cpe:2.3:a:proxmox:pve_http_server"
+      - cpe: "cpe:2.3:a:proxmox:libpve-storage-perl"
+      - cpe: "cpe:2.3:a:proxmox:proxmox-widget-toolkit"
+      - endoflife-date: proxmox-ve
 
   - name: "AWS CLI"
     slug: aws-cli
@@ -552,6 +608,7 @@ products:
       - package: { ecosystem: npm, name: "aws-cdk" }
       - package: { ecosystem: npm, name: "aws-cdk-lib" }
       - github-repo: aws/aws-cdk
+      - endoflife-date: amazon-cdk
 
   - name: "AWS SAM CLI"
     slug: aws-sam-cli
@@ -573,6 +630,7 @@ products:
       - cpe: "cpe:2.3:a:aws:amazon_opensearch_service"
       - cve-name: { vendor: "AWS", product: "Amazon OpenSearch Service" }
       - cve-name: { vendor: "Amazon", product: "Amazon OpenSearch Service" }
+      - endoflife-date: amazon-opensearch
 
   - name: "Azure Kubernetes Service"
     slug: azure-kubernetes-service
@@ -584,6 +642,7 @@ products:
       - cpe: "cpe:2.3:a:microsoft:azure_kubernetes_service"
       - cve-name: { vendor: "Microsoft", product: "Azure Kubernetes Service" }
       - cve-name: { vendor: "Microsoft", product: "Microsoft Azure Kubernetes Service" }
+      - endoflife-date: azure-kubernetes-service
 
   - name: "Azure CLI"
     slug: azure-cli
@@ -618,6 +677,10 @@ products:
       - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2022" }
       - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2022.0.1" }
       - cve-name: { vendor: "Microsoft", product: "Azure DevOps Server 2025" }
+      - cpe: "cpe:2.3:a:microsoft:team_foundation_server"
+      - cpe: "cpe:2.3:a:microsoft:visual_studio_team_foundation_server"
+      - cpe: "cpe:2.3:a:microsoft:azure_devops"
+      - endoflife-date: azure-devops-server
 
   - name: "Azure API Management"
     slug: azure-api-management
@@ -637,11 +700,12 @@ products:
     website: https://cloud.google.com/kubernetes-engine
     identifiers:
       - cpe: "cpe:2.3:a:google:kubernetes_engine"
+      - endoflife-date: google-kubernetes-engine
 
   - name: "VMware ESXi"
     slug: vmware-esxi
     vendor: broadcom
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Virtualisation & Hypervisors]
     description: "A bare-metal hypervisor."
     website: https://www.vmware.com/products/cloud-infrastructure/vsphere
     identifiers:
@@ -650,11 +714,15 @@ products:
       - cve-name: { vendor: "VMware", product: "ESXi" }
       - cve-name: { vendor: "VMware", product: "VMware ESX" }
       - cve-name: { vendor: "VMware", product: "VMware ESXi" }
+      - cpe: "cpe:2.3:o:vmware:esx"
+      - cpe: "cpe:2.3:a:vmware:esx"
+      - cpe: "cpe:2.3:a:vmware:esx_server"
+      - endoflife-date: esxi
 
   - name: "VMware vCenter Server"
     slug: vmware-vcenter
     vendor: broadcom
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Virtualisation & Hypervisors]
     description: "Central management for vSphere."
     website: https://www.vmware.com/products/cloud-infrastructure/vsphere
     identifiers:
@@ -664,11 +732,14 @@ products:
       - cve-name: { vendor: "VMware", product: "VMware vCenter Server" }
       - cve-name: { vendor: "VMware", product: "vCenter" }
       - cve-name: { vendor: "VMware", product: "vCenter Server" }
+      - cpe: "cpe:2.3:a:vmware:vcenter_server_appliance"
+      - cpe: "cpe:2.3:a:vmware:virtualcenter"
+      - endoflife-date: vcenter
 
   - name: "VMware Cloud Foundation"
     slug: vmware-cloud-foundation
     vendor: broadcom
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Virtualisation & Hypervisors]
     description: "VMware's private cloud platform."
     website: https://www.vmware.com/products/cloud-infrastructure/vmware-cloud-foundation
     identifiers:
@@ -676,11 +747,13 @@ products:
       - cpe: "cpe:2.3:a:vmware:cloud_foundation"
       - cve-name: { vendor: "VMware", product: "Cloud Foundation" }
       - cve-name: { vendor: "VMware", product: "VMware Cloud Foundation" }
+      - cpe: "cpe:2.3:a:vmware:cloud_foundation_operations"
+      - endoflife-date: vmware-cloud-foundation
 
   - name: "VMware Workstation"
     slug: vmware-workstation
     vendor: broadcom
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Virtualisation & Hypervisors]
     description: "Desktop virtualisation for Windows and Linux."
     website: https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion
     identifiers:
@@ -689,11 +762,14 @@ products:
       - cpe: "cpe:2.3:a:vmware:workstation_pro"
       - cve-name: { vendor: "VMware", product: "VMware Workstation" }
       - cve-name: { vendor: "VMware", product: "Workstation" }
+      - cpe: "cpe:2.3:a:vmware:player"
+      - cpe: "cpe:2.3:a:vmware:workstation_player"
+      - cpe: "cpe:2.3:a:vmware:vmware_player"
 
   - name: "VMware Fusion"
     slug: vmware-fusion
     vendor: broadcom
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Virtualisation & Hypervisors]
     description: "Desktop virtualisation for macOS."
     website: https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion
     identifiers:
@@ -704,7 +780,7 @@ products:
   - name: "VMware Tools"
     slug: vmware-tools
     vendor: broadcom
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Virtualisation & Hypervisors]
     description: "Guest utilities for VMware virtual machines."
     website: https://www.vmware.com/products/cloud-infrastructure/vsphere
     identifiers:
@@ -715,7 +791,7 @@ products:
   - name: "VMware NSX"
     slug: vmware-nsx
     vendor: broadcom
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", "Routing & Software-Defined Networking"]
     description: "Network virtualisation and security."
     website: https://www.vmware.com/products/cloud-infrastructure/nsx
     identifiers:
@@ -729,13 +805,14 @@ products:
   - name: "VMware Aria Operations"
     slug: vmware-aria-operations
     vendor: broadcom
-    categories: ["Cloud Infrastructure & DevOps"]
+    categories: ["Cloud Infrastructure & DevOps", Monitoring & Observability]
     description: "Operations monitoring for VMware estates."
     website: https://www.vmware.com/products/cloud-infrastructure/vcf-operations
     identifiers:
       - cpe: "cpe:2.3:a:vmware:aria_operations"
       - cpe: "cpe:2.3:a:vmware:vrealize_operations"
       - cve-name: { vendor: "VMware", product: "VMware Aria Operations" }
+      - cpe: "cpe:2.3:a:vmware:vrealize_operations_manager"
 
   - name: "VMware Avi Load Balancer"
     slug: vmware-avi-load-balancer
@@ -746,3 +823,1345 @@ products:
     identifiers:
       - cve-name: { vendor: "VMware", product: "Avi Load Balancer" }
       - cve-name: { vendor: "VMware", product: "VMware Avi Load Balancer" }
+      - cpe: "cpe:2.3:a:broadcom:vmware_avi_load_balancer"
+
+  - name: "Buildah"
+    slug: buildah
+    vendor: red-hat
+    categories: [Containers & Orchestration]
+    description: "A tool that builds container images without a running service."
+    website: https://buildah.io
+    identifiers:
+      - cpe: "cpe:2.3:a:buildah_project:buildah"
+      - github-repo: containers/buildah
+      - github-repo: podman-container-tools/buildah
+      - package: { ecosystem: Go, name: "github.com/containers/buildah" }
+
+  - name: "Skopeo"
+    slug: skopeo
+    vendor: red-hat
+    categories: [Containers & Orchestration]
+    description: "A tool that inspects and copies container images between registries."
+    website: https://github.com/containers/skopeo
+    identifiers:
+      - cpe: "cpe:2.3:a:skopeo_project:skopeo"
+      - github-repo: containers/skopeo
+      - github-repo: podman-container-tools/skopeo
+
+  - name: "Podman Desktop"
+    slug: podman-desktop
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A desktop app for working with containers and Kubernetes."
+    website: https://podman-desktop.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:podman_desktop"
+      - github-repo: podman-desktop/podman-desktop
+
+  - name: "Kaniko"
+    slug: kaniko
+    categories: [Containers & Orchestration]
+    description: "A tool that builds container images inside a container or Kubernetes."
+    website: https://github.com/chainguard-dev/kaniko
+    identifiers:
+      - cpe: "cpe:2.3:a:chainguard:kaniko"
+      - github-repo: chainguard-dev/kaniko
+      - github-repo: chainguard-forks/kaniko
+
+  - name: "crun"
+    slug: crun
+    vendor: red-hat
+    categories: [Containers & Orchestration]
+    description: "A fast container runtime written in C."
+    website: https://github.com/containers/crun
+    identifiers:
+      - cpe: "cpe:2.3:a:crun_project:crun"
+      - github-repo: containers/crun
+
+  - name: "Youki"
+    slug: youki
+    categories: [Containers & Orchestration]
+    description: "A container runtime written in Rust."
+    website: https://youki-dev.github.io/youki/
+    identifiers:
+      - cpe: "cpe:2.3:a:youki-dev:youki"
+      - github-repo: youki-dev/youki
+
+  - name: "BuildKit"
+    slug: buildkit
+    vendor: docker
+    categories: [Containers & Orchestration]
+    description: "The engine that builds images for Docker."
+    website: https://github.com/moby/buildkit
+    identifiers:
+      - cpe: "cpe:2.3:a:mobyproject:buildkit"
+      - github-repo: moby/buildkit
+
+  - name: "Kyverno"
+    slug: kyverno
+    vendor: nirmata
+    categories: [Containers & Orchestration]
+    description: "A policy engine for Kubernetes."
+    website: https://kyverno.io
+    identifiers:
+      - cpe: "cpe:2.3:a:kyverno:kyverno"
+      - cpe: "cpe:2.3:a:kyverno:policy-reporter-ui"
+      - cpe: "cpe:2.3:a:nirmata:kyverno"
+      - endoflife-date: kyverno
+      - github-repo: kyverno/kyverno
+      - package: { ecosystem: Go, name: "github.com/kyverno/kyverno" }
+
+  - name: "OPA Gatekeeper"
+    slug: opa-gatekeeper
+    vendor: open-policy-agent
+    categories: [Containers & Orchestration]
+    description: "A tool that enforces Open Policy Agent rules in Kubernetes."
+    website: https://open-policy-agent.github.io/gatekeeper/
+    identifiers:
+      - endoflife-date: gatekeeper
+      - github-repo: open-policy-agent/gatekeeper
+      - cpe: "cpe:2.3:a:openpolicyagent:gatekeeper"
+
+  - name: "Kubewarden"
+    slug: kubewarden
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes policy engine whose rules run as WebAssembly."
+    website: https://www.kubewarden.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:kubewarden"
+      - cpe: "cpe:2.3:a:linuxfoundation:kubewarden-controller"
+      - github-repo: kubewarden/kubewarden-controller
+      - github-repo: kubewarden/adm-controller
+
+  - name: "OpenFGA"
+    slug: openfga
+    vendor: openfga
+    categories: [Containers & Orchestration, Identity & Access Management]
+    description: "An authorisation engine based on Google's Zanzibar design."
+    website: https://openfga.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:openfga:openfga"
+      - cpe: "cpe:2.3:a:openfga:helm_charts"
+      - github-repo: openfga/openfga
+      - package: { ecosystem: Go, name: "github.com/openfga/openfga" }
+
+  - name: "SpiceDB"
+    slug: spicedb
+    vendor: authzed
+    categories: [Containers & Orchestration, Identity & Access Management]
+    description: "A database for access permissions based on Google's Zanzibar design."
+    website: https://authzed.com/spicedb
+    identifiers:
+      - cpe: "cpe:2.3:a:authzed:spicedb"
+      - github-repo: authzed/spicedb
+      - package: { ecosystem: Go, name: "github.com/authzed/spicedb" }
+
+  - name: "SPIRE"
+    slug: spire-spiffe
+    vendor: linux-foundation
+    categories: [Containers & Orchestration, Identity & Access Management]
+    description: "A system that gives services a verified identity, based on the SPIFFE standard."
+    website: https://spiffe.io
+    identifiers:
+      - cpe: "cpe:2.3:a:cncf:spire"
+      - github-repo: spiffe/spire
+      - package: { ecosystem: Go, name: "github.com/spiffe/spire" }
+
+  - name: "Longhorn"
+    slug: longhorn
+    vendor: suse
+    categories: [Containers & Orchestration, Enterprise Storage]
+    description: "A block storage system for Kubernetes."
+    website: https://longhorn.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:longhorn"
+      - endoflife-date: longhorn
+      - github-repo: longhorn/longhorn
+
+  - name: "Rook"
+    slug: rook
+    vendor: linux-foundation
+    categories: [Containers & Orchestration, Enterprise Storage]
+    description: "A Kubernetes operator that runs Ceph storage."
+    website: https://rook.io
+    identifiers:
+      - github-repo: rook/rook
+      - package: { ecosystem: Go, name: "github.com/rook/rook" }
+
+  - name: "OpenEBS"
+    slug: openebs
+    vendor: linux-foundation
+    categories: [Containers & Orchestration, Enterprise Storage]
+    description: "Container storage that uses the disks inside a Kubernetes cluster."
+    website: https://openebs.io
+    identifiers:
+      - github-repo: openebs/openebs
+
+  - name: "Dapr"
+    slug: dapr
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A runtime that gives microservices shared building blocks such as state and messaging."
+    website: https://dapr.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:dapr"
+      - cpe: "cpe:2.3:a:linuxfoundation:dapr_dashboard"
+      - endoflife-date: dapr
+      - github-repo: dapr/dapr
+      - package: { ecosystem: Go, name: "github.com/dapr/dapr" }
+
+  - name: "Knative"
+    slug: knative
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes platform for serverless and event-driven applications."
+    website: https://knative.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:knative_func"
+      - cpe: "cpe:2.3:a:knative:serving"
+      - endoflife-date: knative
+      - github-repo: knative/serving
+      - package: { ecosystem: Go, name: "knative.dev/serving" }
+
+  - name: "KEDA"
+    slug: keda
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes add-on that scales applications in response to events."
+    website: https://keda.sh
+    identifiers:
+      - endoflife-date: keda
+      - github-repo: kedacore/keda
+      - package: { ecosystem: Go, name: "github.com/kedacore/keda/v2" }
+
+  - name: "Karpenter"
+    slug: karpenter
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A tool that adds and removes Kubernetes nodes to match demand."
+    website: https://karpenter.sh
+    identifiers:
+      - endoflife-date: karpenter
+      - github-repo: kubernetes-sigs/karpenter
+
+  - name: "Volcano"
+    slug: volcano
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes scheduler for batch and machine learning work."
+    website: https://volcano.sh
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:volcano"
+      - github-repo: volcano-sh/volcano
+
+  - name: "Karmada"
+    slug: karmada
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A system that runs applications across several Kubernetes clusters."
+    website: https://karmada.io
+    identifiers:
+      - github-repo: karmada-io/karmada
+      - package: { ecosystem: Go, name: "github.com/karmada-io/karmada" }
+
+  - name: "Open Cluster Management"
+    slug: open-cluster-management
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A project for managing several Kubernetes clusters."
+    website: https://open-cluster-management.io
+    identifiers:
+      - github-repo: open-cluster-management-io/ocm
+      - package: { ecosystem: Go, name: "open-cluster-management.io/ocm" }
+
+  - name: "Submariner"
+    slug: submariner
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A tool that joins the networks of several Kubernetes clusters."
+    website: https://submariner.io
+    identifiers:
+      - github-repo: submariner-io/submariner
+      - package: { ecosystem: Go, name: "github.com/submariner-io/submariner-operator" }
+
+  - name: "KubeEdge"
+    slug: kubeedge
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A system that extends Kubernetes to edge devices."
+    website: https://kubeedge.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:kubeedge"
+      - github-repo: kubeedge/kubeedge
+      - package: { ecosystem: Go, name: "github.com/kubeedge/kubeedge" }
+
+  - name: "Crossplane"
+    slug: crossplane
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes tool that creates and manages cloud resources."
+    website: https://www.crossplane.io
+    identifiers:
+      - cpe: "cpe:2.3:a:cncf:crossplane"
+      - cpe: "cpe:2.3:a:crossplane:crossplane"
+      - cpe: "cpe:2.3:a:crossplane:crossplane-runtime"
+      - github-repo: crossplane/crossplane
+      - package: { ecosystem: Go, name: "github.com/crossplane/crossplane" }
+
+  - name: "Dragonfly file distribution"
+    slug: dragonfly-p2p
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A system that shares images and files between machines to speed up downloads."
+    website: https://d7y.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:dragonfly"
+      - github-repo: dragonflyoss/dragonfly
+      - package: { ecosystem: Go, name: "d7y.io/dragonfly/v2" }
+
+  - name: "ORAS"
+    slug: oras
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A tool that stores any kind of file in container registries."
+    website: https://oras.land
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:oras"
+      - cpe: "cpe:2.3:a:deislabs:oras"
+      - github-repo: oras-project/oras
+      - package: { ecosystem: Go, name: "github.com/oras-project/oras-go/v2" }
+
+  - name: "Notation"
+    slug: notary-notation
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A tool from the Notary Project that signs and checks container images."
+    website: https://notaryproject.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:notaryproject:notation-go"
+      - github-repo: notaryproject/notation
+      - package: { ecosystem: Go, name: "github.com/notaryproject/notation-go" }
+
+  - name: "Zot registry"
+    slug: zot-registry
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A container image registry built only on open standards."
+    website: https://zotregistry.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:zotregistry:zot"
+      - github-repo: project-zot/zot
+      - package: { ecosystem: Go, name: "zotregistry.dev/zot" }
+
+  - name: "CNCF Distribution registry"
+    slug: distribution-registry
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "The open source container registry behind Docker Hub."
+    website: https://distribution.github.io/distribution/
+    identifiers:
+      - github-repo: distribution/distribution
+      - cpe: "cpe:2.3:a:docker:registry"
+
+  - name: "Quay"
+    slug: quay
+    vendor: red-hat
+    categories: [Containers & Orchestration]
+    description: "A container image registry made by Red Hat."
+    website: https://quay.io
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:quay"
+      - github-repo: quay/quay
+
+  - name: "in-toto"
+    slug: in-toto
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A framework that records and checks each step of a software build."
+    website: https://in-toto.io
+    identifiers:
+      - cpe: "cpe:2.3:a:in-toto:in-toto-golang"
+      - cpe: "cpe:2.3:a:in-toto_project:in-toto"
+      - github-repo: in-toto/in-toto
+      - package: { ecosystem: PyPI, name: "in-toto" }
+
+  - name: "Inspektor Gadget"
+    slug: inspektor-gadget
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "Tools that inspect Kubernetes clusters and Linux hosts with eBPF."
+    website: https://www.inspektor-gadget.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:inspektor_gadget"
+      - github-repo: inspektor-gadget/inspektor-gadget
+      - package: { ecosystem: Go, name: "github.com/inspektor-gadget/inspektor-gadget" }
+
+  - name: "Kubescape"
+    slug: kubescape
+    vendor: linux-foundation
+    categories: [Containers & Orchestration, Security Monitoring & Testing]
+    description: "A security scanner for Kubernetes."
+    website: https://kubescape.io
+    identifiers:
+      - github-repo: kubescape/kubescape
+      - package: { ecosystem: Go, name: "github.com/kubescape/kubescape/v3" }
+
+  - name: "StackRox"
+    slug: stackrox
+    vendor: red-hat
+    categories: [Containers & Orchestration, Security Monitoring & Testing]
+    description: "A Kubernetes security platform sold as Red Hat Advanced Cluster Security."
+    website: https://www.stackrox.io
+    identifiers:
+      - cpe: "cpe:2.3:a:stackrox:stackrox"
+      - cpe: "cpe:2.3:a:redhat:advanced_cluster_security"
+      - github-repo: stackrox/stackrox
+
+  - name: "Linkerd"
+    slug: linkerd
+    vendor: buoyant
+    categories: [Containers & Orchestration, "Routing & Software-Defined Networking"]
+    description: "A light service mesh for Kubernetes."
+    website: https://linkerd.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linkerd:linkerd"
+      - cpe: "cpe:2.3:a:linkerd:buoyant"
+      - github-repo: linkerd/linkerd2
+      - package: { ecosystem: Go, name: "github.com/linkerd/linkerd2" }
+
+  - name: "Contour"
+    slug: contour
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes ingress controller based on Envoy."
+    website: https://projectcontour.io
+    identifiers:
+      - cpe: "cpe:2.3:a:projectcontour:contour"
+      - endoflife-date: contour
+      - github-repo: projectcontour/contour
+      - package: { ecosystem: Go, name: "github.com/projectcontour/contour" }
+
+  - name: "Emissary-ingress"
+    slug: emissary-ingress
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes API gateway based on Envoy, once called Ambassador."
+    website: https://emissary-ingress.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:getambassador:emissary-ingress"
+      - github-repo: emissary-ingress/emissary
+
+  - name: "Envoy Gateway"
+    slug: envoy-gateway
+    vendor: envoy-proxy
+    categories: [Containers & Orchestration]
+    description: "A tool that manages Envoy as a Kubernetes gateway."
+    website: https://gateway.envoyproxy.io
+    identifiers:
+      - cpe: "cpe:2.3:a:envoyproxy:gateway"
+      - github-repo: envoyproxy/gateway
+      - package: { ecosystem: Go, name: "github.com/envoyproxy/gateway" }
+
+  - name: "kgateway and Gloo"
+    slug: kgateway
+    vendor: linux-foundation
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes gateway based on Envoy that began as Gloo."
+    website: https://kgateway.dev
+    identifiers:
+      - github-repo: kgateway-dev/kgateway
+      - github-repo: solo-io/gloo
+
+  - name: "Higress"
+    slug: higress
+    vendor: alibaba
+    categories: [Containers & Orchestration]
+    description: "A cloud gateway based on Istio and Envoy."
+    website: https://higress.ai
+    identifiers:
+      - github-repo: alibaba/higress
+      - github-repo: higress-group/higress
+
+  - name: "NGINX Ingress Controller by F5"
+    slug: f5-nginx-ingress-controller
+    vendor: f5
+    categories: [Containers & Orchestration]
+    description: "F5's own ingress controller for NGINX on Kubernetes."
+    website: https://docs.nginx.com/nginx-ingress-controller/
+    identifiers:
+      - cpe: "cpe:2.3:a:f5:nginx_ingress_controller"
+      - cpe: "cpe:2.3:a:f5:nginx_gateway_fabric"
+      - github-repo: nginx/kubernetes-ingress
+
+  - name: "HAProxy Kubernetes Ingress"
+    slug: haproxy-ingress
+    vendor: haproxy
+    categories: [Containers & Orchestration]
+    description: "Ingress controllers that use HAProxy to route traffic into Kubernetes."
+    website: https://haproxy-ingress.github.io
+    identifiers:
+      - endoflife-date: haproxy-ingress
+      - github-repo: jcmoraisjr/haproxy-ingress
+      - github-repo: n42-gateway/n42-gateway
+
+  - name: "K3s"
+    slug: k3s
+    vendor: suse
+    categories: [Containers & Orchestration]
+    description: "A small Kubernetes distribution for edge devices and labs."
+    website: https://k3s.io
+    identifiers:
+      - cpe: "cpe:2.3:a:k3s:k3s"
+      - cpe: "cpe:2.3:a:suse:rancher_k3s"
+      - github-repo: k3s-io/k3s
+      - package: { ecosystem: Go, name: "github.com/k3s-io/k3s" }
+
+  - name: "RKE2"
+    slug: rke2
+    vendor: suse
+    categories: [Containers & Orchestration]
+    description: "A security-focused Kubernetes distribution from Rancher."
+    website: https://docs.rke2.io
+    identifiers:
+      - cpe: "cpe:2.3:a:suse:rancher_rke2"
+      - github-repo: rancher/rke2
+      - package: { ecosystem: Go, name: "github.com/rancher/rke2" }
+
+  - name: "Rancher Fleet"
+    slug: rancher-fleet
+    vendor: suse
+    categories: [Containers & Orchestration]
+    description: "A tool that deploys applications from Git to many clusters."
+    website: https://fleet.rancher.io
+    identifiers:
+      - cpe: "cpe:2.3:a:suse:rancher_fleet"
+      - github-repo: rancher/fleet
+      - package: { ecosystem: Go, name: "github.com/rancher/fleet" }
+
+  - name: "k0s"
+    slug: k0s
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes distribution shipped as a single program."
+    website: https://k0sproject.io
+    identifiers:
+      - github-repo: k0sproject/k0s
+
+  - name: "MicroK8s"
+    slug: microk8s
+    vendor: canonical
+    categories: [Containers & Orchestration]
+    description: "Canonical's small Kubernetes distribution."
+    website: https://microk8s.io
+    identifiers:
+      - cpe: "cpe:2.3:a:canonical:microk8s"
+      - github-repo: canonical/microk8s
+
+  - name: "kind"
+    slug: kubernetes-kind
+    vendor: kubernetes
+    categories: [Containers & Orchestration]
+    description: "A tool that runs Kubernetes clusters inside Docker containers."
+    website: https://kind.sigs.k8s.io
+    identifiers:
+      - github-repo: kubernetes-sigs/kind
+
+  - name: "kOps"
+    slug: kops
+    vendor: kubernetes
+    categories: [Containers & Orchestration]
+    description: "A tool that creates and manages Kubernetes clusters in the cloud."
+    website: https://kops.sigs.k8s.io
+    identifiers:
+      - cpe: "cpe:2.3:a:kubernetes:operations"
+      - github-repo: kubernetes/kops
+      - package: { ecosystem: Go, name: "k8s.io/kops" }
+
+  - name: "Kustomize"
+    slug: kustomize
+    vendor: kubernetes
+    categories: [Containers & Orchestration]
+    description: "A tool that changes Kubernetes settings files without templates."
+    website: https://kustomize.io
+    identifiers:
+      - github-repo: kubernetes-sigs/kustomize
+
+  - name: "Kubernetes Dashboard"
+    slug: kubernetes-dashboard
+    vendor: kubernetes
+    categories: [Containers & Orchestration]
+    description: "A web interface for Kubernetes clusters."
+    website: https://github.com/kubernetes/dashboard
+    identifiers:
+      - cpe: "cpe:2.3:a:kubernetes:dashboard"
+      - github-repo: kubernetes/dashboard
+      - github-repo: kubernetes-retired/dashboard
+      - package: { ecosystem: Go, name: "github.com/kubernetes/dashboard" }
+
+  - name: "Headlamp"
+    slug: headlamp
+    vendor: kubernetes
+    categories: [Containers & Orchestration]
+    description: "A web and desktop interface for Kubernetes."
+    website: https://headlamp.dev
+    identifiers:
+      - github-repo: kubernetes-sigs/headlamp
+
+  - name: "Lens"
+    slug: lens-ide
+    categories: [Containers & Orchestration]
+    description: "A desktop app for working with Kubernetes clusters."
+    website: https://k8slens.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:mirantis:lens"
+      - github-repo: lensapp/lens
+
+  - name: "Mirantis container products"
+    slug: mirantis-kubernetes-engine
+    categories: [Containers & Orchestration]
+    description: "Mirantis's container and Kubernetes products, once sold by Docker."
+    website: https://www.mirantis.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mirantis:bored-agent"
+      - cpe: "cpe:2.3:a:mirantis:container_cloud_lens_extension"
+      - cpe: "cpe:2.3:a:mirantis:mirantis_container_runtime"
+
+  - name: "Velero"
+    slug: velero
+    vendor: broadcom
+    categories: [Containers & Orchestration, Backup & Recovery]
+    description: "A tool that backs up and moves Kubernetes clusters."
+    website: https://velero.io
+    identifiers:
+      - cpe: "cpe:2.3:a:vmware:velero"
+      - github-repo: vmware-tanzu/velero
+      - github-repo: velero-io/velero
+      - package: { ecosystem: Go, name: "github.com/vmware-tanzu/velero" }
+
+  - name: "Cluster API"
+    slug: cluster-api
+    vendor: kubernetes
+    categories: [Containers & Orchestration]
+    description: "A Kubernetes project that creates and manages clusters."
+    website: https://cluster-api.sigs.k8s.io
+    identifiers:
+      - github-repo: kubernetes-sigs/cluster-api
+      - package: { ecosystem: Go, name: "sigs.k8s.io/cluster-api" }
+
+  - name: "Kubernetes CSI drivers"
+    slug: kubernetes-csi
+    vendor: kubernetes
+    categories: [Containers & Orchestration]
+    description: "Plugins that connect Kubernetes to storage and secret systems."
+    website: https://kubernetes-csi.github.io/docs/
+    identifiers:
+      - cpe: "cpe:2.3:a:kubernetes:secrets-store-csi-driver"
+      - cpe: "cpe:2.3:a:kubernetes:csi_proxy"
+      - cpe: "cpe:2.3:a:kubernetes:secrets_store_csi_driver"
+      - github-repo: kubernetes-csi/external-snapshotter
+      - github-repo: kubernetes-sigs/secrets-store-csi-driver
+
+  - name: "KubeSphere"
+    slug: kubesphere
+    categories: [Containers & Orchestration]
+    description: "A web platform for running Kubernetes made by QingCloud."
+    website: https://kubesphere.io
+    identifiers:
+      - github-repo: kubesphere/kubesphere
+
+  - name: "Capsule"
+    slug: capsule-k8s
+    categories: [Containers & Orchestration]
+    description: "A tool that shares one Kubernetes cluster between several teams."
+    website: https://projectcapsule.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:clastix:capsule"
+      - cpe: "cpe:2.3:a:clastix:capsule-proxy"
+      - cpe: "cpe:2.3:a:clastix:kamaji"
+      - github-repo: projectcapsule/capsule
+      - package: { ecosystem: Go, name: "github.com/projectcapsule/capsule" }
+
+  - name: "vCluster"
+    slug: vcluster
+    categories: [Containers & Orchestration]
+    description: "A tool that runs virtual Kubernetes clusters inside a real one."
+    website: https://www.vcluster.com
+    identifiers:
+      - github-repo: loft-sh/vcluster
+
+  - name: "Red Hat OpenShift add-ons"
+    slug: openshift-addons
+    vendor: red-hat
+    categories: [Containers & Orchestration]
+    description: "Operators and tools that extend OpenShift, such as logging, virtualisation and serverless."
+    website: https://www.redhat.com/en/technologies/cloud-computing/openshift
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:openshift_container_platform_for_power"
+      - cpe: "cpe:2.3:a:redhat:openshift_ai"
+      - cpe: "cpe:2.3:a:redhat:openshift_container_platform_for_linuxone"
+      - cpe: "cpe:2.3:a:redhat:openshift_virtualization"
+      - cpe: "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_z"
+      - cpe: "cpe:2.3:a:redhat:openshift_update_service"
+      - cpe: "cpe:2.3:a:redhat:openshift_container_platform_for_arm64"
+      - cpe: "cpe:2.3:a:redhat:openshift_service_mesh"
+      - cpe: "cpe:2.3:a:redhat:openshift_container_platform_ibm_z_systems"
+      - cpe: "cpe:2.3:a:redhat:openshift_container_platform_for_ibm_linuxone"
+      - cpe: "cpe:2.3:a:redhat:openshift_data_science"
+      - cpe: "cpe:2.3:a:redhat:openshift_dev_spaces"
+      - cpe: "cpe:2.3:a:redhat:openshift_developer_tools_and_services"
+      - cpe: "cpe:2.3:a:redhat:openshift_lightspeed"
+      - cpe: "cpe:2.3:a:redhat:openshift_pipelines"
+      - cpe: "cpe:2.3:a:redhat:openshift_data_foundation"
+      - cpe: "cpe:2.3:a:redhat:openshift_gitops"
+      - cpe: "cpe:2.3:a:redhat:openshift_serverless"
+      - cpe: "cpe:2.3:a:redhat:openshift_api_for_data_protection"
+      - cpe: "cpe:2.3:a:redhat:openshift_distributed_tracing"
+      - cpe: "cpe:2.3:a:redhat:openshift_logging"
+      - cpe: "cpe:2.3:a:redhat:openshift_router"
+      - cpe: "cpe:2.3:a:redhat:openshift_application_runtimes"
+      - cpe: "cpe:2.3:a:redhat:openshift_assisted_installer"
+      - cpe: "cpe:2.3:a:redhat:openshift_cluster_observability_operator"
+      - cpe: "cpe:2.3:a:redhat:openshift_container_platform_assisted_installer"
+      - cpe: "cpe:2.3:a:redhat:openshift_sandboxed_containers"
+      - cpe: "cpe:2.3:a:redhat:openshift_secondary_scheduler_operator"
+      - cpe: "cpe:2.3:a:redhat:openshift_origin"
+      - cpe: "cpe:2.3:a:redhat:openshift_container_storage"
+      - cpe: "cpe:2.3:a:redhat:openshift_api_management"
+      - cpe: "cpe:2.3:a:redhat:openshift_application_runtimes_text-only_advisories"
+      - cpe: "cpe:2.3:a:redhat:openshift_builder"
+      - cpe: "cpe:2.3:a:redhat:openshift_installer"
+      - cpe: "cpe:2.3:a:redhat:openshift_machine-config-operator"
+      - cpe: "cpe:2.3:a:redhat:openshift_osin"
+      - cpe: "cpe:2.3:a:redhat:advanced_cluster_management_for_kubernetes"
+
+  - name: "Dockge"
+    slug: dockge
+    categories: [Containers & Orchestration, "Home Automation & Self-Hosted Apps"]
+    description: "A self-hosted web interface for Docker Compose files."
+    website: https://dockge.kuma.pet
+    identifiers:
+      - cpe: "cpe:2.3:a:dockge.kuma:dockge"
+      - github-repo: louislam/dockge
+
+  - name: "Yacht"
+    slug: yacht-docker
+    categories: [Containers & Orchestration]
+    description: "A web interface for managing Docker containers."
+    website: https://github.com/SelfhostedPro/Yacht
+    identifiers:
+      - github-repo: SelfhostedPro/Yacht
+
+  - name: "Dozzle"
+    slug: dozzle
+    categories: [Containers & Orchestration]
+    description: "A web page that shows live Docker container logs."
+    website: https://dozzle.dev
+    identifiers:
+      - github-repo: amir20/dozzle
+      - package: { ecosystem: Go, name: "github.com/amir20/dozzle" }
+
+  - name: "Watchtower"
+    slug: watchtower
+    categories: [Containers & Orchestration]
+    description: "A tool that updates running Docker containers automatically."
+    website: https://containrrr.dev/watchtower/
+    identifiers:
+      - github-repo: containrrr/watchtower
+
+  - name: "Distroless images"
+    slug: distroless
+    vendor: google
+    categories: [Containers & Orchestration]
+    description: "Small container images that hold only an application and what it needs."
+    website: https://github.com/GoogleContainerTools/distroless
+    identifiers:
+      - github-repo: GoogleContainerTools/distroless
+
+  - name: "Skaffold"
+    slug: skaffold
+    vendor: google
+    categories: [Containers & Orchestration]
+    description: "A command-line tool for developing applications on Kubernetes."
+    website: https://skaffold.dev
+    identifiers:
+      - github-repo: GoogleContainerTools/skaffold
+
+  - name: "Clair"
+    slug: clair
+    vendor: red-hat
+    categories: [Containers & Orchestration, Vulnerability & Patch Management]
+    description: "A scanner that looks for known security holes in container images."
+    website: https://github.com/quay/clair
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:clair"
+      - github-repo: quay/clair
+      - package: { ecosystem: Go, name: "github.com/quay/clair/v4" }
+
+  - name: "Grype and Syft"
+    slug: grype-syft
+    categories: [Containers & Orchestration, Vulnerability & Patch Management]
+    description: "Anchore's tools that list the parts of a container image and find known security holes."
+    website: https://anchore.com/opensource/
+    identifiers:
+      - cpe: "cpe:2.3:a:anchore:quill"
+      - cpe: "cpe:2.3:a:anchore:syft"
+      - cpe: "cpe:2.3:a:anchore:stereoscope"
+      - cpe: "cpe:2.3:a:anchore:anchore"
+      - cpe: "cpe:2.3:a:anchore:anchorectl"
+      - cpe: "cpe:2.3:a:anchore:container_image_scanner"
+      - cpe: "cpe:2.3:a:anchore:engine"
+      - github-repo: anchore/grype
+      - github-repo: anchore/syft
+      - package: { ecosystem: Go, name: "github.com/anchore/syft" }
+      - package: { ecosystem: Go, name: "github.com/anchore/grype" }
+
+  - name: "OpenBao"
+    slug: openbao
+    vendor: linux-foundation
+    categories: [Cloud Infrastructure & DevOps, Identity & Access Management]
+    description: "An open source secrets manager that began as a fork of HashiCorp Vault."
+    website: https://openbao.org
+    identifiers:
+      - cpe: "cpe:2.3:a:openbao:openbao"
+      - endoflife-date: openbao
+      - github-repo: openbao/openbao
+      - package: { ecosystem: Go, name: "github.com/openbao/openbao" }
+
+  - name: "Infisical"
+    slug: infisical
+    categories: [Cloud Infrastructure & DevOps, Identity & Access Management]
+    description: "An open source platform for storing and sharing secrets."
+    website: https://infisical.com
+    identifiers:
+      - cpe: "cpe:2.3:a:infisical:infisical"
+      - github-repo: Infisical/infisical
+
+  - name: "Coolify"
+    slug: coolify
+    vendor: coollabs
+    categories: [Cloud Infrastructure & DevOps, "Home Automation & Self-Hosted Apps"]
+    description: "A self-hosted platform for deploying applications and databases."
+    website: https://coolify.io
+    identifiers:
+      - cpe: "cpe:2.3:a:coollabs:coolify"
+      - github-repo: coollabsio/coolify
+
+  - name: "Dokploy"
+    slug: dokploy
+    categories: [Cloud Infrastructure & DevOps, "Home Automation & Self-Hosted Apps"]
+    description: "A self-hosted platform for deploying applications with Docker."
+    website: https://dokploy.com
+    identifiers:
+      - cpe: "cpe:2.3:a:dokploy:dokploy"
+      - github-repo: Dokploy/dokploy
+
+  - name: "CapRover"
+    slug: caprover
+    categories: [Cloud Infrastructure & DevOps, "Home Automation & Self-Hosted Apps"]
+    description: "A self-hosted platform for deploying applications with Docker."
+    website: https://caprover.com
+    identifiers:
+      - github-repo: caprover/caprover
+
+  - name: "Dokku"
+    slug: dokku
+    categories: [Cloud Infrastructure & DevOps, "Home Automation & Self-Hosted Apps"]
+    description: "A small self-hosted platform that deploys applications from Git."
+    website: https://dokku.com
+    identifiers:
+      - github-repo: dokku/dokku
+      - cpe: "cpe:2.3:a:dokku:dokku"
+
+  - name: "Cloud Foundry"
+    slug: cloud-foundry
+    vendor: cloud-foundry-foundation
+    categories: [Cloud Infrastructure & DevOps]
+    description: "An open source platform for running applications in the cloud."
+    website: https://www.cloudfoundry.org
+    identifiers:
+      - cpe: "cpe:2.3:a:cloudfoundry:cf-deployment"
+      - cpe: "cpe:2.3:a:cloudfoundry:bosh_cli"
+      - cpe: "cpe:2.3:a:cloudfoundry:routing_release"
+      - cpe: "cpe:2.3:a:cloudfoundry:capi-release"
+      - cpe: "cpe:2.3:a:cloudfoundry:user_account_and_authentication"
+      - cpe: "cpe:2.3:a:cloudfoundry:routing-release"
+      - cpe: "cpe:2.3:a:cloudfoundry:uaa_release"
+      - cpe: "cpe:2.3:a:cloudfoundry:uaa-release"
+      - cpe: "cpe:2.3:a:cloudfoundry:diego"
+      - cpe: "cpe:2.3:a:cloudfoundry:loggregator-agent"
+      - cpe: "cpe:2.3:a:cloudfoundry:cf-release"
+      - cpe: "cpe:2.3:a:cloudfoundry:cloud_foundry_uaa_bosh"
+      - cpe: "cpe:2.3:a:cloudfoundry:container_runtime"
+      - cpe: "cpe:2.3:a:cloudfoundry:credhub"
+      - cpe: "cpe:2.3:a:cloudfoundry:garden-runc"
+      - cpe: "cpe:2.3:a:cloudfoundry:loggregator"
+      - cpe: "cpe:2.3:a:cloudfoundry:stratos"
+      - cpe: "cpe:2.3:a:cloudfoundry:archiver"
+      - cpe: "cpe:2.3:a:cloudfoundry:bosh_azure_cpi"
+      - cpe: "cpe:2.3:a:cloudfoundry:bosh_backup_and_restore"
+      - cpe: "cpe:2.3:a:cloudfoundry:cf-mysql-release"
+      - cpe: "cpe:2.3:a:cloudfoundry:command_line_interface"
+      - cpe: "cpe:2.3:a:cloudfoundry:credhub_cli"
+      - cpe: "cpe:2.3:a:cloudfoundry:garden"
+      - cpe: "cpe:2.3:a:cloudfoundry:garden-runc-release"
+      - cpe: "cpe:2.3:a:cloudfoundry:garden_linux"
+      - cpe: "cpe:2.3:a:cloudfoundry:gorouter"
+      - cpe: "cpe:2.3:a:cloudfoundry:java_buildpack"
+      - cpe: "cpe:2.3:a:cloudfoundry:nfs_volume_release"
+      - cpe: "cpe:2.3:a:cloudfoundry:php-buildpack"
+      - cpe: "cpe:2.3:a:cloudfoundry:silk-release"
+      - cpe: "cpe:2.3:a:cloudfoundry:staticfile_buildpack"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_uaa"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_elastic_runtime"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_uaa-release"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_ops_manager"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_cf"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_cf-deployment"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_cf-release"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_cf_mysql"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_diego"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_log_cache"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_nfs_volume"
+      - cpe: "cpe:2.3:a:pivotal_software:cloud_foundry_smb_volume"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_deployment"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_notifications"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_routing_release"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_nfs_volume"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_smb_volume"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_elastic_runtime"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_autoscaling_release"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_command_line_interface"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_command_line_interface_release"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_container_runtime"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_deployment_concourse_tasks"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_event_alerts"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_healthwatch"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_log_cache_release"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_networking_release"
+      - cpe: "cpe:2.3:a:pivotal:cloud_foundry_smoke_test"
+      - github-repo: cloudfoundry/uaa
+
+  - name: "OpenStack Cinder"
+    slug: openstack-cinder
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps, Enterprise Storage]
+    description: "The block storage service of OpenStack."
+    website: https://docs.openstack.org/cinder/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:cinder"
+      - github-repo: openstack/cinder
+      - package: { ecosystem: PyPI, name: "cinder" }
+
+  - name: "OpenStack Heat"
+    slug: openstack-heat
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The service that builds OpenStack resources from templates."
+    website: https://docs.openstack.org/heat/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:heat"
+      - github-repo: openstack/heat
+
+  - name: "OpenStack Barbican"
+    slug: openstack-barbican
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The service that stores secrets and keys for OpenStack."
+    website: https://docs.openstack.org/barbican/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:barbican"
+      - github-repo: openstack/barbican
+
+  - name: "OpenStack Octavia"
+    slug: openstack-octavia
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The load balancing service of OpenStack."
+    website: https://docs.openstack.org/octavia/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:octavia"
+      - github-repo: openstack/octavia
+
+  - name: "OpenStack Trove"
+    slug: openstack-trove
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The database service of OpenStack."
+    website: https://docs.openstack.org/trove/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:trove"
+      - github-repo: openstack/trove
+
+  - name: "OpenStack Manila"
+    slug: openstack-manila
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The shared file system service of OpenStack."
+    website: https://docs.openstack.org/manila/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:manila"
+      - github-repo: openstack/manila
+
+  - name: "OpenStack Magnum"
+    slug: openstack-magnum
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The container cluster service of OpenStack."
+    website: https://docs.openstack.org/magnum/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:magnum"
+      - github-repo: openstack/magnum
+
+  - name: "OpenStack Murano"
+    slug: openstack-murano
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The retired application catalogue service of OpenStack."
+    website: https://docs.openstack.org/murano/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:murano"
+      - cpe: "cpe:2.3:a:openstack:murano-dashboard"
+      - github-repo: openstack/murano
+      - github-repo: openstack-archive/murano
+
+  - name: "OpenStack Designate"
+    slug: openstack-designate
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps, "DNS, Time & Core Internet Services"]
+    description: "The DNS service of OpenStack."
+    website: https://docs.openstack.org/designate/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:designate"
+      - github-repo: openstack/designate
+
+  - name: "OpenStack Mistral"
+    slug: openstack-mistral
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The workflow service of OpenStack."
+    website: https://docs.openstack.org/mistral/latest/
+    identifiers:
+      - github-repo: openstack/mistral
+
+  - name: "OpenStack Ceilometer"
+    slug: openstack-ceilometer
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps, Monitoring & Observability]
+    description: "The service that measures how OpenStack resources are used."
+    website: https://docs.openstack.org/ceilometer/latest/
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:ceilometer"
+      - cpe: "cpe:2.3:a:openstack:telemetry_\\(ceilometer\\)"
+      - github-repo: openstack/ceilometer
+
+  - name: "OpenStack Watcher"
+    slug: openstack-watcher
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The service that improves how OpenStack resources are placed."
+    website: https://docs.openstack.org/watcher/latest/
+    identifiers:
+      - github-repo: openstack/watcher
+
+  - name: "OpenStack deployment tools"
+    slug: openstack-deployment-tools
+    vendor: openstack
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Tools that install OpenStack, such as TripleO, Kolla and Puppet modules."
+    website: https://docs.openstack.org
+    identifiers:
+      - cpe: "cpe:2.3:a:openstack:tripleo_ansible"
+      - cpe: "cpe:2.3:a:openstack:tripleo_heat_templates"
+      - cpe: "cpe:2.3:a:openstack:tripleo-common"
+      - cpe: "cpe:2.3:a:openstack:kolla"
+      - cpe: "cpe:2.3:a:openstack:puppet-gerrit"
+      - cpe: "cpe:2.3:a:openstack:puppet-swift"
+      - cpe: "cpe:2.3:a:openstack:puppet-tripleo"
+      - cpe: "cpe:2.3:a:openstack:instack-undercloud"
+      - github-repo: openstack/kolla-ansible
+
+  - name: "Red Hat OpenStack Platform"
+    slug: red-hat-openstack-platform
+    vendor: red-hat
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Red Hat's supported version of OpenStack."
+    website: https://www.redhat.com/en/technologies/linux-platforms/openstack-platform
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:openstack"
+      - cpe: "cpe:2.3:a:redhat:openstack_platform"
+      - cpe: "cpe:2.3:a:redhat:openstack_for_ibm_power"
+      - cpe: "cpe:2.3:a:redhat:openstack_essex"
+      - cpe: "cpe:2.3:a:redhat:openstack_folsom"
+      - cpe: "cpe:2.3:a:redhat:openstack_foreman"
+      - cpe: "cpe:2.3:a:redhat:openstack-mistral"
+      - cpe: "cpe:2.3:a:redhat:openstack-cinder"
+      - cpe: "cpe:2.3:a:redhat:openstack-selinux"
+
+  - name: "Juju"
+    slug: juju
+    vendor: canonical
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Canonical's tool for deploying and running applications."
+    website: https://juju.is
+    identifiers:
+      - cpe: "cpe:2.3:a:canonical:juju"
+      - cpe: "cpe:2.3:a:canonical:juju\\/utils"
+      - github-repo: juju/juju
+      - package: { ecosystem: Go, name: "github.com/juju/juju" }
+
+  - name: "MAAS"
+    slug: maas
+    vendor: canonical
+    categories: [Cloud Infrastructure & DevOps, Server Management]
+    description: "Canonical's tool that manages physical servers like a cloud."
+    website: https://maas.io
+    identifiers:
+      - cpe: "cpe:2.3:a:canonical:metal_as_a_service"
+      - cpe: "cpe:2.3:a:canonical:maas"
+      - github-repo: canonical/maas
+
+  - name: "Landscape"
+    slug: canonical-landscape
+    vendor: canonical
+    categories: [Cloud Infrastructure & DevOps, Server Management]
+    description: "Canonical's tool for managing Ubuntu computers."
+    website: https://ubuntu.com/landscape
+    identifiers:
+      - cpe: "cpe:2.3:a:canonical:landscape"
+
+  - name: "Azure Site Recovery"
+    slug: azure-site-recovery
+    vendor: microsoft
+    categories: [Cloud Infrastructure & DevOps, Backup & Recovery]
+    description: "Microsoft's service that copies and recovers servers after a disaster."
+    website: https://azure.microsoft.com/en-us/products/site-recovery
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_site_recovery"
+      - cpe: "cpe:2.3:a:microsoft:azure_site_recovery_vmware_to_azure"
+
+  - name: "Azure CycleCloud"
+    slug: azure-cyclecloud
+    vendor: microsoft
+    categories: [Cloud Infrastructure & DevOps]
+    description: "A Microsoft tool for running high-performance computing clusters in Azure."
+    website: https://learn.microsoft.com/en-us/azure/cyclecloud/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_cyclecloud"
+
+  - name: "Azure Connected Machine Agent and Arc"
+    slug: azure-arc
+    vendor: microsoft
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Software that lets Azure manage servers and clusters kept elsewhere."
+    website: https://azure.microsoft.com/en-us/products/azure-arc
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_connected_machine_agent"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc-enabled_servers"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc__sql_server_extension"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc_extension_microsoft.azstackhci.operator"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc_extension_microsoft.azure.hybridnetwork"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc_extension_microsoft.azurekeyvaultsecretsprovider"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc_extension_microsoft.iotoperations.mq"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc_extension_microsoft.networkfabricserviceextension"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc_extension_microsoft.openservicemesh"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc_extension_microsoft.videoindexer"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc_jumpstart"
+      - cpe: "cpe:2.3:a:microsoft:azure_arc-enabled_kubernetes"
+      - cpe: "cpe:2.3:a:microsoft:arc_enabled_servers_azure_connected_machine_agent"
+
+  - name: "Azure Monitor Agent"
+    slug: azure-monitor-agent
+    vendor: microsoft
+    categories: [Cloud Infrastructure & DevOps, Monitoring & Observability]
+    description: "The program that sends data from machines to Azure Monitor."
+    website: https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-overview
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_monitor_agent"
+      - cpe: "cpe:2.3:a:microsoft:azure_monitor"
+      - cpe: "cpe:2.3:a:microsoft:azure_monitor_action_group_notification_system"
+
+  - name: "Azure File Sync and Storage tools"
+    slug: azure-storage-tools
+    vendor: microsoft
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Microsoft tools for moving and syncing files with Azure Storage."
+    website: https://learn.microsoft.com/en-us/azure/storage/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_file_sync"
+      - cpe: "cpe:2.3:a:microsoft:azure_storage_explorer"
+      - cpe: "cpe:2.3:a:microsoft:azure_storage_data_movement_library"
+      - cpe: "cpe:2.3:a:microsoft:azure_storage_mover"
+      - cpe: "cpe:2.3:a:microsoft:azure_storage_resource_provider"
+      - cpe: "cpe:2.3:a:microsoft:azure_storage_blobs"
+      - cpe: "cpe:2.3:a:microsoft:azure_storage_queue"
+
+  - name: "Azure Service Fabric"
+    slug: azure-service-fabric
+    vendor: microsoft
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Microsoft's platform for running microservices."
+    website: https://learn.microsoft.com/en-us/azure/service-fabric/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_service_fabric"
+      - github-repo: microsoft/service-fabric
+
+  - name: "Azure Stack Hub and Azure Local"
+    slug: azure-stack-hub
+    vendor: microsoft
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Microsoft products that run Azure services in a company's own data centre."
+    website: https://azure.microsoft.com/en-us/products/local
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_stack_hub"
+      - cpe: "cpe:2.3:a:microsoft:azure_stack_hci"
+      - cpe: "cpe:2.3:a:microsoft:azure_stack_edge"
+      - cpe: "cpe:2.3:a:microsoft:azure_stack"
+      - cpe: "cpe:2.3:o:microsoft:azure_stack_hci_22h2"
+      - cpe: "cpe:2.3:o:microsoft:azure_stack_hci_23h2"
+      - cpe: "cpe:2.3:a:microsoft:azure_local"
+      - cpe: "cpe:2.3:a:microsoft:azure_local_cluster"
+
+  - name: "Azure SDKs"
+    slug: azure-sdk
+    vendor: microsoft
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Libraries for using Azure services from code."
+    website: https://azure.github.io/azure-sdk/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_identity_sdk"
+      - cpe: "cpe:2.3:a:microsoft:azure_sdk_for_java"
+      - cpe: "cpe:2.3:a:microsoft:azure_sdk_for_.net"
+      - cpe: "cpe:2.3:a:microsoft:azure_identity"
+      - github-repo: Azure/azure-sdk-for-python
+      - package: { ecosystem: PyPI, name: "azure-core" }
+      - package: { ecosystem: PyPI, name: "azure-identity" }
+
+  - name: "AWS Systems Manager Agent"
+    slug: aws-ssm-agent
+    vendor: amazon
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The program that lets AWS Systems Manager control a server."
+    website: https://github.com/aws/amazon-ssm-agent
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:amazon_ssm_agent"
+      - github-repo: aws/amazon-ssm-agent
+
+  - name: "AWS Client VPN"
+    slug: aws-client-vpn
+    vendor: amazon
+    categories: [Cloud Infrastructure & DevOps, Firewalls & VPN Gateways]
+    description: "The desktop app that connects to AWS Client VPN."
+    website: https://aws.amazon.com/vpn/client-vpn-download/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:aws_client_vpn"
+
+  - name: "Amazon CloudWatch Agent"
+    slug: amazon-cloudwatch-agent
+    vendor: amazon
+    categories: [Cloud Infrastructure & DevOps, Monitoring & Observability]
+    description: "The program that sends metrics and logs to Amazon CloudWatch."
+    website: https://github.com/aws/amazon-cloudwatch-agent
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:cloudwatch_agent"
+      - github-repo: aws/amazon-cloudwatch-agent
+
+  - name: "AWS SDKs"
+    slug: aws-sdk
+    vendor: amazon
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Libraries for using AWS services from code."
+    website: https://aws.amazon.com/developer/tools/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:aws_software_development_kit"
+      - cpe: "cpe:2.3:a:amazon:aws-sdk-java"
+      - cpe: "cpe:2.3:a:amazon:aws_sdk_for_javascipt"
+      - github-repo: aws/aws-sdk-js
+      - package: { ecosystem: npm, name: "aws-sdk" }
+
+  - name: "Amazon WorkSpaces"
+    slug: amazon-workspaces-client
+    vendor: amazon
+    categories: [Cloud Infrastructure & DevOps]
+    description: "The client for Amazon's cloud desktops."
+    website: https://aws.amazon.com/workspaces-family/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:workspaces"
+
+  - name: "Research and Engineering Studio on AWS"
+    slug: aws-res
+    vendor: amazon
+    categories: [Cloud Infrastructure & DevOps]
+    description: "A web portal from AWS for running engineering desktops in the cloud."
+    website: https://github.com/aws/res
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:research_and_engineering_studio"
+      - github-repo: aws/res
+
+  - name: "Amazon EKS"
+    slug: amazon-eks
+    vendor: amazon
+    categories: [Cloud Infrastructure & DevOps, Containers & Orchestration]
+    description: "Amazon's managed Kubernetes service."
+    website: https://aws.amazon.com/eks/
+    identifiers:
+      - endoflife-date: amazon-eks
+      - github-repo: awslabs/amazon-eks-ami
+
+  - name: "Amazon Redshift drivers"
+    slug: amazon-redshift
+    vendor: amazon
+    categories: [Cloud Infrastructure & DevOps, Database Software]
+    description: "Drivers that connect programs to Amazon's Redshift data warehouse."
+    website: https://aws.amazon.com/redshift/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:redshift_connector"
+      - cpe: "cpe:2.3:a:amazon:redshift_odbc_driver"
+      - github-repo: aws/amazon-redshift-jdbc-driver
+      - package: { ecosystem: PyPI, name: "redshift-connector" }
+
+  - name: "Google guest environment"
+    slug: google-guest-oslogin
+    vendor: google
+    categories: [Cloud Infrastructure & DevOps]
+    description: "Programs that Google puts in its cloud virtual machines, including OS Login."
+    website: https://github.com/GoogleCloudPlatform/guest-oslogin
+    identifiers:
+      - cpe: "cpe:2.3:a:google:guest-oslogin"
+      - github-repo: GoogleCloudPlatform/guest-oslogin
+
+  - name: "CloudPanel"
+    slug: cloudpanel
+    categories: [Cloud Infrastructure & DevOps, Web applications]
+    description: "A free control panel for running websites on cloud servers."
+    website: https://www.cloudpanel.io
+    identifiers:
+      - cpe: "cpe:2.3:a:mgt-commerce:cloudpanel"
+
+  - name: "JFrog Xray"
+    slug: jfrog-xray
+    categories: [Cloud Infrastructure & DevOps, Vulnerability & Patch Management]
+    description: "A tool that scans packages kept in JFrog Artifactory."
+    website: https://jfrog.com/xray/
+    identifiers:
+      - endoflife-date: jfrog-xray
+
+  - name: "Terragrunt"
+    slug: terragrunt
+    categories: [Cloud Infrastructure & DevOps]
+    description: "A tool made by Gruntwork that helps to organise Terraform and OpenTofu code."
+    website: https://terragrunt.gruntwork.io
+    identifiers:
+      - github-repo: gruntwork-io/terragrunt
+
+  - name: "Consul Template"
+    slug: consul-template
+    vendor: hashicorp
+    categories: [Cloud Infrastructure & DevOps]
+    description: "A tool that fills settings files with data from Consul and Vault."
+    website: https://github.com/hashicorp/consul-template
+    identifiers:
+      - cpe: "cpe:2.3:a:hashicorp:consul_template"
+      - github-repo: hashicorp/consul-template
+      - package: { ecosystem: Go, name: "github.com/hashicorp/consul-template" }

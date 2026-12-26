@@ -29,7 +29,10 @@ export const sourceTermsSchema = z.object({
  */
 export const sourceListResponseSchema = z.object({
   freshness: z.enum(FRESHNESS_STATES),
-  /** How many Sources are failing or overdue. */
+  /**
+   * How many Sources are failing or overdue. This, `freshness` and `healthy` leave news feeds
+   * out: a third-party feed that dies must not mark the whole site late.
+   */
   sourcesBehind: z.number().int().nonnegative(),
   /** The rule `/health/sync` alerts on: not stale, and none failing for over a day. */
   healthy: z.boolean(),
@@ -53,7 +56,7 @@ export const sourceListResponseSchema = z.object({
       lastError: z.string().nullable(),
       /** How often the schedule runs it; null if it does not, or it is no longer registered. */
       syncIntervalMinutes: z.number().int().positive().nullable(),
-      /** Failing or overdue by the server's rule; what `sourcesBehind` counts. */
+      /** Failing or overdue by the server's rule; `sourcesBehind` counts these, news feeds left out. */
       behind: z.boolean(),
       /** A Sync is running now. */
       syncing: z.boolean(),

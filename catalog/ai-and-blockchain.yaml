@@ -1,0 +1,4627 @@
+# AI frameworks, model servers, agents, assistants, robotics software, blockchain nodes and wallets. Load after taxonomy.yaml and vendors.yaml.
+products:
+  - name: "NVIDIA Triton Inference Server"
+    slug: nvidia-triton-inference-server
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Server that runs AI models from many frameworks behind one API."
+    website: https://developer.nvidia.com/triton-inference-server
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:triton_inference_server"
+      - github-repo: triton-inference-server/server
+
+  - name: "NVIDIA NeMo"
+    slug: nvidia-nemo
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework for training and customising large language and speech models."
+    website: https://www.nvidia.com/en-us/ai-data-science/products/nemo/
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:nemo"
+      - cpe: "cpe:2.3:a:nvidia:nemo_speech"
+      - cpe: "cpe:2.3:a:nvidia:nemo_curator"
+      - github-repo: NVIDIA-NeMo/NeMo
+      - github-repo: NVIDIA-NeMo/Speech
+      - github-repo: NVIDIA/NeMo
+      - package: { ecosystem: PyPI, name: "nemo-toolkit" }
+      - cve-name: { vendor: "NVIDIA", product: "NeMo Framework" }
+      - cve-name: { vendor: "NVIDIA", product: "NeMo Labs" }
+
+  - name: "NVIDIA NeMo Megatron Bridge"
+    slug: nvidia-megatron-bridge
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Library that converts and trains models between Hugging Face and Megatron formats."
+    website: https://github.com/NVIDIA-NeMo/Megatron-Bridge
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:nemo_megatron_bridge"
+      - github-repo: NVIDIA-NeMo/Megatron-Bridge
+
+  - name: "NVIDIA Megatron-LM"
+    slug: nvidia-megatron-lm
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for training very large transformer models on many GPUs."
+    website: https://github.com/NVIDIA/Megatron-LM
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:megatron-lm"
+      - github-repo: NVIDIA/Megatron-LM
+
+  - name: "NVIDIA TensorRT"
+    slug: nvidia-tensorrt
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Toolkit that speeds up trained models on NVIDIA graphics processors."
+    website: https://developer.nvidia.com/tensorrt
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:tensorrt"
+      - github-repo: NVIDIA/TensorRT
+
+  - name: "NVIDIA TensorRT-LLM"
+    slug: nvidia-tensorrt-llm
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Library that speeds up large language models on NVIDIA graphics processors."
+    website: https://github.com/NVIDIA/TensorRT-LLM
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:tensorrt_llm"
+      - cpe: "cpe:2.3:a:nvidia:tensorrt-llm"
+      - github-repo: NVIDIA/TensorRT-LLM
+
+  - name: "NVIDIA Dynamo"
+    slug: nvidia-dynamo
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework that spreads model inference across many servers."
+    website: https://github.com/ai-dynamo/dynamo
+    identifiers:
+      - cve-name: { vendor: "NVIDIA", product: "Dynamo" }
+      - github-repo: ai-dynamo/dynamo
+
+  - name: "NVIDIA BioNeMo Framework"
+    slug: nvidia-bionemo
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Tools for training AI models on biology and chemistry data."
+    website: https://github.com/NVIDIA/bionemo-framework
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:bionemo_framework"
+      - github-repo: NVIDIA/bionemo-framework
+      - github-repo: NVIDIA-BioNeMo/bionemo-recipes
+
+  - name: "NVIDIA DALI"
+    slug: nvidia-dali
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Library that loads and prepares training data on the GPU."
+    website: https://developer.nvidia.com/dali
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:data_loading_library"
+      - github-repo: NVIDIA/DALI
+
+  - name: "NVIDIA Riva"
+    slug: nvidia-riva
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Speech recognition and speech synthesis services."
+    website: https://www.nvidia.com/en-us/ai-data-science/products/riva/
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:riva"
+
+  - name: "NVIDIA CV-CUDA"
+    slug: nvidia-cv-cuda
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "GPU library for image processing in AI pipelines."
+    website: https://github.com/CVCUDA/CV-CUDA
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:cv-cuda"
+      - github-repo: CVCUDA/CV-CUDA
+
+  - name: "NVIDIA Data Center GPU Manager"
+    slug: nvidia-dcgm
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Tools that monitor and manage GPUs in clusters."
+    website: https://developer.nvidia.com/dcgm
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:data_center_gpu_manager"
+      - github-repo: NVIDIA/DCGM
+
+  - name: "NVIDIA FLARE"
+    slug: nvidia-flare
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Toolkit for training models across sites without sharing their data."
+    website: https://github.com/NVIDIA/NVFlare
+    identifiers:
+      - github-repo: NVIDIA/NVFlare
+      - package: { ecosystem: PyPI, name: "nvflare" }
+      - cpe: "cpe:2.3:a:nvidia:nvflare"
+
+  - name: "NVIDIA Merlin"
+    slug: nvidia-merlin
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "Libraries for building recommendation systems."
+    website: https://developer.nvidia.com/merlin
+    identifiers:
+      - github-repo: NVIDIA-Merlin/Merlin
+      - github-repo: NVIDIA-Merlin/Transformers4Rec
+
+  - name: "NVIDIA Cosmos"
+    slug: nvidia-cosmos
+    vendor: nvidia
+    categories: [AI Frameworks & Model Serving]
+    description: "World models that generate training data for robots and vehicles."
+    website: https://www.nvidia.com/en-us/ai/cosmos/
+    identifiers:
+      - cve-name: { vendor: "NVIDIA", product: "Cosmos Framework" }
+      - github-repo: nvidia-cosmos/cosmos-predict2
+
+  - name: "ONNX"
+    slug: onnx
+    vendor: linux-foundation
+    categories: [AI Frameworks & Model Serving]
+    description: "Open format for exchanging machine learning models."
+    website: https://onnx.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:onnx"
+      - cpe: "cpe:2.3:a:onnx:onnx"
+      - github-repo: onnx/onnx
+
+  - name: "ONNX Runtime"
+    slug: onnx-runtime
+    vendor: microsoft
+    categories: [AI Frameworks & Model Serving]
+    description: "Engine that runs ONNX models on many kinds of hardware."
+    website: https://onnxruntime.ai
+    identifiers:
+      - github-repo: microsoft/onnxruntime
+
+  - name: "JAX"
+    slug: jax
+    vendor: google
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for fast numerical computing and machine learning in Python."
+    website: https://docs.jax.dev
+    identifiers:
+      - github-repo: jax-ml/jax
+      - github-repo: google/jax
+
+  - name: "TensorFlow Serving"
+    slug: tensorflow-serving
+    vendor: google
+    categories: [AI Frameworks & Model Serving]
+    description: "Server that runs TensorFlow models in production."
+    website: https://github.com/tensorflow/serving
+    identifiers:
+      - cpe: "cpe:2.3:a:google:tensorflow_serving"
+      - github-repo: tensorflow/serving
+
+  - name: "TorchServe"
+    slug: torchserve
+    vendor: linux-foundation
+    categories: [AI Frameworks & Model Serving]
+    description: "Server that runs PyTorch models in production."
+    website: https://github.com/pytorch/serve
+    identifiers:
+      - cpe: "cpe:2.3:a:pytorch:torchserve"
+      - github-repo: pytorch/serve
+      - package: { ecosystem: PyPI, name: "torchserve" }
+
+  - name: "ExecuTorch"
+    slug: executorch
+    vendor: linux-foundation
+    categories: [AI Frameworks & Model Serving]
+    description: "Runtime that runs PyTorch models on phones and small devices."
+    website: https://github.com/pytorch/executorch
+    identifiers:
+      - github-repo: pytorch/executorch
+      - package: { ecosystem: PyPI, name: "executorch" }
+      - package: { ecosystem: Maven, name: "org.pytorch:executorch-android" }
+
+  - name: "PyTorch Lightning"
+    slug: pytorch-lightning
+    vendor: lightning-ai
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework that organises PyTorch training code."
+    website: https://lightning.ai/docs/pytorch/stable/
+    identifiers:
+      - cpe: "cpe:2.3:a:lightningai:pytorch_lightning"
+      - github-repo: Lightning-AI/pytorch-lightning
+      - package: { ecosystem: PyPI, name: "pytorch-lightning" }
+      - package: { ecosystem: PyPI, name: "lightning" }
+
+  - name: "llama.cpp"
+    slug: llama-cpp
+    vendor: ggml-org
+    categories: [AI Frameworks & Model Serving]
+    description: "Engine that runs language models on ordinary computers."
+    website: https://github.com/ggml-org/llama.cpp
+    identifiers:
+      - cpe: "cpe:2.3:a:ggml:llama.cpp"
+      - github-repo: ggml-org/llama.cpp
+      - github-repo: ggerganov/llama.cpp
+
+  - name: "whisper.cpp"
+    slug: whisper-cpp
+    vendor: ggml-org
+    categories: [AI Frameworks & Model Serving]
+    description: "Engine that runs the Whisper speech recognition model locally."
+    website: https://github.com/ggml-org/whisper.cpp
+    identifiers:
+      - cpe: "cpe:2.3:a:ggml-org:whisper.cpp"
+      - github-repo: ggml-org/whisper.cpp
+
+  - name: "llama-cpp-python"
+    slug: llama-cpp-python
+    categories: [AI Frameworks & Model Serving]
+    description: "Python bindings and an API server for llama.cpp."
+    website: https://github.com/abetlen/llama-cpp-python
+    identifiers:
+      - github-repo: abetlen/llama-cpp-python
+      - package: { ecosystem: PyPI, name: "llama-cpp-python" }
+
+  - name: "llamafile"
+    slug: llamafile
+    vendor: mozilla
+    categories: [AI Frameworks & Model Serving]
+    description: "Tool that packs a language model and its engine into one file."
+    website: https://github.com/mozilla-ai/llamafile
+    identifiers:
+      - github-repo: Mozilla-Ocho/llamafile
+      - github-repo: mozilla-ai/llamafile
+
+  - name: "BentoML"
+    slug: bentoml
+    vendor: bentoml-inc
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework for packaging models and serving them as APIs."
+    website: https://github.com/bentoml/BentoML
+    identifiers:
+      - cpe: "cpe:2.3:a:bentoml:bentoml"
+      - github-repo: bentoml/BentoML
+      - package: { ecosystem: PyPI, name: "bentoml" }
+
+  - name: "OpenLLM"
+    slug: openllm
+    vendor: bentoml-inc
+    categories: [AI Frameworks & Model Serving]
+    description: "Tool that serves open language models as an API."
+    website: https://github.com/bentoml/OpenLLM
+    identifiers:
+      - cpe: "cpe:2.3:a:bentoml:openllm"
+      - github-repo: bentoml/OpenLLM
+      - package: { ecosystem: PyPI, name: "openllm" }
+
+  - name: "SGLang"
+    slug: sglang
+    vendor: lmsys-org
+    categories: [AI Frameworks & Model Serving]
+    description: "Fast server for language and vision models."
+    website: https://docs.sglang.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:lmsys:sglang"
+      - github-repo: sgl-project/sglang
+      - package: { ecosystem: PyPI, name: "sglang" }
+
+  - name: "FastChat"
+    slug: fastchat
+    vendor: lmsys-org
+    categories: [AI Frameworks & Model Serving]
+    description: "Platform for training, serving and comparing chat models."
+    website: https://github.com/lm-sys/FastChat
+    identifiers:
+      - cpe: "cpe:2.3:a:lm-sys:fastchat"
+      - github-repo: lm-sys/FastChat
+      - package: { ecosystem: PyPI, name: "fschat" }
+
+  - name: "Text Generation Inference"
+    slug: text-generation-inference
+    vendor: hugging-face
+    categories: [AI Frameworks & Model Serving]
+    description: "Server that runs large language models in production."
+    website: https://huggingface.co/docs/text-generation-inference
+    identifiers:
+      - github-repo: huggingface/text-generation-inference
+
+  - name: "Text Embeddings Inference"
+    slug: text-embeddings-inference
+    vendor: hugging-face
+    categories: [AI Frameworks & Model Serving]
+    description: "Server that turns text into embeddings with open models."
+    website: https://huggingface.co/docs/text-embeddings-inference
+    identifiers:
+      - github-repo: huggingface/text-embeddings-inference
+
+  - name: "Diffusers"
+    slug: diffusers
+    vendor: hugging-face
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for image, video and audio generation models."
+    website: https://huggingface.co/docs/diffusers
+    identifiers:
+      - cpe: "cpe:2.3:a:huggingface:diffusers"
+      - github-repo: huggingface/diffusers
+      - package: { ecosystem: PyPI, name: "diffusers" }
+
+  - name: "Hugging Face Datasets"
+    slug: huggingface-datasets
+    vendor: hugging-face
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for loading and sharing machine learning datasets."
+    website: https://huggingface.co/docs/datasets
+    identifiers:
+      - cpe: "cpe:2.3:a:huggingface:datasets"
+      - github-repo: huggingface/datasets
+      - package: { ecosystem: PyPI, name: "datasets" }
+
+  - name: "Hugging Face Accelerate"
+    slug: huggingface-accelerate
+    vendor: hugging-face
+    categories: [AI Frameworks & Model Serving]
+    description: "Library that runs PyTorch training on any number of devices."
+    website: https://huggingface.co/docs/accelerate
+    identifiers:
+      - github-repo: huggingface/accelerate
+
+  - name: "PEFT"
+    slug: huggingface-peft
+    vendor: hugging-face
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for tuning large models with small adapters."
+    website: https://huggingface.co/docs/peft
+    identifiers:
+      - github-repo: huggingface/peft
+
+  - name: "Safetensors"
+    slug: safetensors
+    vendor: hugging-face
+    categories: [AI Frameworks & Model Serving]
+    description: "Safe file format for storing model weights."
+    website: https://huggingface.co/docs/safetensors
+    identifiers:
+      - github-repo: huggingface/safetensors
+      - github-repo: safetensors/safetensors
+
+  - name: "LMDeploy"
+    slug: lmdeploy
+    categories: [AI Frameworks & Model Serving]
+    description: "Toolkit for compressing and serving large language models."
+    website: https://github.com/InternLM/lmdeploy
+    identifiers:
+      - cpe: "cpe:2.3:a:internlm:lmdeploy"
+      - github-repo: InternLM/lmdeploy
+      - package: { ecosystem: PyPI, name: "lmdeploy" }
+
+  - name: "PaddlePaddle"
+    slug: paddlepaddle
+    vendor: paddlepaddle-team
+    categories: [AI Frameworks & Model Serving]
+    description: "Deep learning framework from Baidu."
+    website: https://www.paddlepaddle.org.cn
+    identifiers:
+      - cpe: "cpe:2.3:a:paddlepaddle:paddlepaddle"
+      - cpe: "cpe:2.3:a:paddlepaddle:paddle"
+      - github-repo: PaddlePaddle/Paddle
+      - package: { ecosystem: PyPI, name: "paddlepaddle" }
+
+  - name: "DeepSpeed"
+    slug: deepspeed
+    vendor: microsoft
+    categories: [AI Frameworks & Model Serving]
+    description: "Library that speeds up the training of very large models."
+    website: https://www.deepspeed.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:deepspeed"
+      - github-repo: deepspeedai/DeepSpeed
+      - github-repo: microsoft/DeepSpeed
+      - package: { ecosystem: PyPI, name: "deepspeed" }
+
+  - name: "LiteLLM"
+    slug: litellm
+    vendor: berriai
+    categories: [AI Frameworks & Model Serving]
+    description: "Gateway that puts many model providers behind one API."
+    website: https://www.litellm.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:litellm:litellm"
+      - github-repo: BerriAI/litellm
+      - package: { ecosystem: PyPI, name: "litellm" }
+
+  - name: "H2O-3"
+    slug: h2o
+    vendor: h2o-ai
+    categories: [AI Frameworks & Model Serving]
+    description: "Open-source platform for distributed machine learning."
+    website: https://h2o.ai/platform/ai-cloud/make/h2o/
+    identifiers:
+      - github-repo: h2oai/h2o-3
+      - package: { ecosystem: PyPI, name: "h2o" }
+      - package: { ecosystem: Maven, name: "ai.h2o:h2o-core" }
+
+  - name: "ZenML"
+    slug: zenml
+    vendor: zenml-io
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework for building machine learning pipelines."
+    website: https://www.zenml.io
+    identifiers:
+      - cpe: "cpe:2.3:a:zenml:zenml"
+      - github-repo: zenml-io/zenml
+      - package: { ecosystem: PyPI, name: "zenml" }
+
+  - name: "Aim"
+    slug: aim
+    categories: [AI Frameworks & Model Serving]
+    description: "Tool for tracking and comparing machine learning experiments."
+    website: https://aimstack.io
+    identifiers:
+      - cpe: "cpe:2.3:a:aimstack:aim"
+      - github-repo: aimhubio/aim
+      - package: { ecosystem: PyPI, name: "aim" }
+
+  - name: "Kubeflow"
+    slug: kubeflow
+    vendor: kubeflow-team
+    categories: [AI Frameworks & Model Serving]
+    description: "Machine learning toolkit for Kubernetes."
+    website: https://www.kubeflow.org
+    identifiers:
+      - cpe: "cpe:2.3:a:kubeflow:kubeflow"
+      - github-repo: kubeflow/kubeflow
+
+  - name: "Kubeflow Pipelines"
+    slug: kubeflow-pipelines
+    vendor: kubeflow-team
+    categories: [AI Frameworks & Model Serving]
+    description: "Engine that runs machine learning workflows on Kubernetes."
+    website: https://www.kubeflow.org/docs/components/pipelines/
+    identifiers:
+      - cpe: "cpe:2.3:a:kubeflow:pipelines"
+      - github-repo: kubeflow/pipelines
+      - package: { ecosystem: Go, name: "github.com/kubeflow/pipelines" }
+
+  - name: "KServe"
+    slug: kserve
+    categories: [AI Frameworks & Model Serving]
+    description: "Platform that serves models on Kubernetes."
+    website: https://kserve.github.io/website/
+    identifiers:
+      - github-repo: kserve/kserve
+
+  - name: "Seldon Core"
+    slug: seldon-core
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework that deploys models on Kubernetes."
+    website: https://docs.seldon.ai/seldon-core-2
+    identifiers:
+      - github-repo: SeldonIO/seldon-core
+
+  - name: "Feast"
+    slug: feast
+    categories: [AI Frameworks & Model Serving]
+    description: "Feature store for machine learning data."
+    website: https://feast.dev
+    identifiers:
+      - github-repo: feast-dev/feast
+      - package: { ecosystem: PyPI, name: "feast" }
+
+  - name: "ClearML"
+    slug: clearml
+    categories: [AI Frameworks & Model Serving]
+    description: "Platform for tracking, running and deploying machine learning work."
+    website: https://clear.ml
+    identifiers:
+      - package: { ecosystem: PyPI, name: "clearml" }
+      - github-repo: clearml/clearml
+      - github-repo: clearml/clearml-server
+      - cpe: "cpe:2.3:a:clear:clearml"
+      - cpe: "cpe:2.3:a:clear:clearml_enterprise_server"
+      - cpe: "cpe:2.3:a:clear:clearml_server"
+
+  - name: "Weights & Biases"
+    slug: weights-and-biases
+    categories: [AI Frameworks & Model Serving]
+    description: "Tool for tracking experiments, models and datasets."
+    website: https://wandb.ai
+    identifiers:
+      - github-repo: wandb/wandb
+      - package: { ecosystem: PyPI, name: "wandb" }
+
+  - name: "xgrammar"
+    slug: xgrammar
+    categories: [AI Frameworks & Model Serving]
+    description: "Engine that makes model output follow a grammar."
+    website: https://xgrammar.mlc.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:mlc-ai:xgrammar"
+      - github-repo: mlc-ai/xgrammar
+      - package: { ecosystem: PyPI, name: "xgrammar" }
+
+  - name: "MLX"
+    slug: mlx
+    vendor: apple
+    categories: [AI Frameworks & Model Serving]
+    description: "Array framework for machine learning on Apple chips."
+    website: https://ml-explore.github.io/mlx/
+    identifiers:
+      - cpe: "cpe:2.3:a:ml-explore:mlx"
+      - github-repo: ml-explore/mlx
+      - package: { ecosystem: PyPI, name: "mlx" }
+
+  - name: "MONAI"
+    slug: monai
+    vendor: project-monai
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework for AI in medical imaging."
+    website: https://project-monai.github.io
+    identifiers:
+      - cpe: "cpe:2.3:a:monai:medical_open_network_for_ai"
+      - github-repo: Project-MONAI/MONAI
+      - package: { ecosystem: PyPI, name: "monai" }
+
+  - name: "MONAI Label"
+    slug: monai-label
+    vendor: project-monai
+    categories: [AI Frameworks & Model Serving]
+    description: "Tool for labelling medical images with AI help."
+    website: https://github.com/Project-MONAI/MONAILabel
+    identifiers:
+      - cpe: "cpe:2.3:a:monai:monai_label"
+      - github-repo: Project-MONAI/MONAILabel
+      - package: { ecosystem: PyPI, name: "monailabel" }
+
+  - name: "Horovod"
+    slug: horovod
+    vendor: linux-foundation
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework for training deep learning models on many machines."
+    website: https://horovod.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:horovod:horovod"
+      - github-repo: horovod/horovod
+      - package: { ecosystem: PyPI, name: "horovod" }
+
+  - name: "LLaMA-Factory"
+    slug: llama-factory
+    categories: [AI Frameworks & Model Serving]
+    description: "Tool for tuning open language models."
+    website: https://github.com/hiyouga/LLaMA-Factory
+    identifiers:
+      - cpe: "cpe:2.3:a:hiyouga:llama-factory"
+      - github-repo: hiyouga/LLaMA-Factory
+      - github-repo: hiyouga/LlamaFactory
+      - package: { ecosystem: PyPI, name: "llamafactory" }
+
+  - name: "ms-swift"
+    slug: ms-swift
+    vendor: modelscope
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework for tuning and deploying large models."
+    website: https://github.com/modelscope/ms-swift
+    identifiers:
+      - github-repo: modelscope/ms-swift
+      - package: { ecosystem: PyPI, name: "ms-swift" }
+
+  - name: "Xinference"
+    slug: xinference
+    vendor: xorbits
+    categories: [AI Frameworks & Model Serving]
+    description: "Server that runs language, speech and image models."
+    website: https://inference.readthedocs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:xinference:xinference"
+      - github-repo: xorbitsai/inference
+      - package: { ecosystem: PyPI, name: "xinference" }
+
+  - name: "LocalAI"
+    slug: localai
+    vendor: mudler-localai
+    categories: [AI Frameworks & Model Serving]
+    description: "Self-hosted server with an OpenAI-compatible API."
+    website: https://localai.io
+    identifiers:
+      - cpe: "cpe:2.3:a:mudler:localai"
+      - github-repo: mudler/LocalAI
+      - package: { ecosystem: Go, name: "github.com/mudler/LocalAI" }
+
+  - name: "KTransformers"
+    slug: ktransformers
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework that runs large models on mixed CPU and GPU machines."
+    website: https://github.com/kvcache-ai/ktransformers
+    identifiers:
+      - cpe: "cpe:2.3:a:kvcache-ai:ktransformers"
+      - github-repo: kvcache-ai/ktransformers
+
+  - name: "LMCache"
+    slug: lmcache
+    categories: [AI Frameworks & Model Serving]
+    description: "Cache that speeds up language model serving."
+    website: https://lmcache.ai
+    identifiers:
+      - github-repo: LMCache/LMCache
+      - package: { ecosystem: PyPI, name: "lmcache" }
+
+  - name: "GPUStack"
+    slug: gpustack
+    categories: [AI Frameworks & Model Serving]
+    description: "Manager for clusters that run AI models."
+    website: https://gpustack.ai
+    identifiers:
+      - github-repo: gpustack/gpustack
+      - package: { ecosystem: PyPI, name: "gpustack" }
+
+  - name: "mistral.rs"
+    slug: mistral-rs
+    categories: [AI Frameworks & Model Serving]
+    description: "Rust engine that runs language models."
+    website: https://github.com/EricLBuehler/mistral.rs
+    identifiers:
+      - github-repo: EricLBuehler/mistral.rs
+      - package: { ecosystem: "crates.io", name: "mistralrs-server-core" }
+
+  - name: "Tract"
+    slug: tract
+    vendor: sonos
+    categories: [AI Frameworks & Model Serving]
+    description: "Rust engine that runs neural networks on small devices."
+    website: https://github.com/sonos/tract
+    identifiers:
+      - github-repo: sonos/tract
+
+  - name: "InstructLab"
+    slug: instructlab
+    vendor: red-hat
+    categories: [AI Frameworks & Model Serving]
+    description: "Tool for adding knowledge and skills to language models."
+    website: https://github.com/instructlab/instructlab
+    identifiers:
+      - github-repo: instructlab/instructlab
+      - package: { ecosystem: PyPI, name: "instructlab" }
+
+  - name: "Red Hat OpenShift AI"
+    slug: red-hat-openshift-ai
+    vendor: red-hat
+    categories: [AI Frameworks & Model Serving]
+    description: "Platform for building and serving AI models on OpenShift."
+    website: https://www.redhat.com/en/products/ai/openshift-ai
+    identifiers:
+      - cve-name: { vendor: "Red Hat", product: "Red Hat OpenShift AI (RHOAI)" }
+
+  - name: "Red Hat AI Inference Server"
+    slug: red-hat-ai-inference-server
+    vendor: red-hat
+    categories: [AI Frameworks & Model Serving]
+    description: "Supported server for running language models."
+    website: https://www.redhat.com/en/products/ai/inference-server
+    identifiers:
+      - cpe: "cpe:2.3:a:redhat:ai_inference_server"
+      - cve-name: { vendor: "Red Hat", product: "Red Hat AI Inference Server" }
+
+  - name: "OpenVINO"
+    slug: openvino
+    vendor: intel
+    categories: [AI Frameworks & Model Serving]
+    description: "Toolkit that optimises and runs models on Intel hardware."
+    website: https://github.com/openvinotoolkit/openvino
+    identifiers:
+      - github-repo: openvinotoolkit/openvino
+
+  - name: "Intel Neural Compressor"
+    slug: intel-neural-compressor
+    vendor: intel
+    categories: [AI Frameworks & Model Serving]
+    description: "Library that makes neural networks smaller and faster."
+    website: https://github.com/intel/neural-compressor
+    identifiers:
+      - cpe: "cpe:2.3:a:intel:neural_compressor"
+      - github-repo: intel/neural-compressor
+      - package: { ecosystem: PyPI, name: "neural-compressor" }
+
+  - name: "Intel AI Framework Extensions"
+    slug: intel-ai-extensions
+    vendor: intel
+    categories: [AI Frameworks & Model Serving]
+    description: "Add-ons that speed up PyTorch and TensorFlow on Intel hardware."
+    website: https://www.intel.com/content/www/us/en/developer/topic-technology/artificial-intelligence/overview.html
+    identifiers:
+      - cpe: "cpe:2.3:a:intel:optimization_for_tensorflow"
+      - cpe: "cpe:2.3:a:intel:extension_for_pytorch"
+      - cpe: "cpe:2.3:a:intel:extension_for_tensorflow"
+      - cpe: "cpe:2.3:a:intel:ai_reference_models"
+      - cpe: "cpe:2.3:a:intel:llm-scaler-vllm"
+
+  - name: "oneDNN"
+    slug: onednn
+    vendor: intel
+    categories: [AI Frameworks & Model Serving]
+    description: "Library of fast building blocks for deep learning."
+    website: https://github.com/uxlfoundation/oneDNN
+    identifiers:
+      - github-repo: uxlfoundation/oneDNN
+      - github-repo: oneapi-src/oneDNN
+
+  - name: "AMD Ryzen AI Software"
+    slug: amd-ryzen-ai-software
+    vendor: amd
+    categories: [AI Frameworks & Model Serving]
+    description: "Tools that run AI models on Ryzen AI processors."
+    website: https://www.amd.com/en/developer/resources/ryzen-ai-software.html
+    identifiers:
+      - cpe: "cpe:2.3:a:amd:ryzen_ai_software"
+      - cve-name: { vendor: "AMD", product: "Ryzen™ AI Software" }
+
+  - name: "AMD ROCm"
+    slug: amd-rocm
+    vendor: amd
+    categories: [AI Frameworks & Model Serving]
+    description: "Software stack for computing on AMD graphics processors."
+    website: https://www.amd.com/en/products/software/rocm.html
+    identifiers:
+      - github-repo: ROCm/ROCm
+      - github-repo: ROCm/legacy-rocm-build
+      - cpe: "cpe:2.3:a:amd:rocm"
+
+  - name: "Azure Machine Learning"
+    slug: azure-machine-learning
+    vendor: microsoft
+    categories: [AI Frameworks & Model Serving]
+    description: "Cloud service for training and deploying models."
+    website: https://azure.microsoft.com/en-us/products/machine-learning
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_machine_learning"
+      - cve-name: { vendor: "Microsoft", product: "Azure Machine Learning" }
+
+  - name: "Microsoft Foundry"
+    slug: microsoft-foundry
+    vendor: microsoft
+    categories: [AI Frameworks & Model Serving]
+    description: "Cloud platform for building AI apps and agents."
+    website: https://azure.microsoft.com/en-us/products/ai-foundry
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_ai_foundry"
+      - cve-name: { vendor: "Microsoft", product: "Azure AI Foundry" }
+
+  - name: "Azure OpenAI"
+    slug: azure-openai
+    vendor: microsoft
+    categories: [AI Frameworks & Model Serving]
+    description: "OpenAI models hosted in Azure."
+    website: https://azure.microsoft.com/en-us/products/ai-foundry/models/openai
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_openai"
+      - cve-name: { vendor: "Microsoft", product: "Azure OpenAI" }
+
+  - name: "Azure AI Search"
+    slug: azure-ai-search
+    vendor: microsoft
+    categories: [AI Frameworks & Model Serving]
+    description: "Cloud search service for apps and AI retrieval."
+    website: https://azure.microsoft.com/en-us/products/ai-services/ai-search
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_ai_search"
+      - cve-name: { vendor: "Microsoft", product: "Azure AI Search" }
+
+  - name: "Azure AI Bot Service"
+    slug: azure-ai-bot-service
+    vendor: microsoft
+    categories: [AI Frameworks & Model Serving]
+    description: "Cloud service for building and running chat bots."
+    website: https://azure.microsoft.com/en-us/products/ai-services/ai-bot-service
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_ai_bot_service"
+      - cve-name: { vendor: "Microsoft", product: "Azure AI Bot Service" }
+
+  - name: "Amazon SageMaker Python SDK"
+    slug: sagemaker-python-sdk
+    vendor: amazon
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for training and deploying models on Amazon SageMaker."
+    website: https://sagemaker.readthedocs.io
+    identifiers:
+      - github-repo: aws/sagemaker-python-sdk
+      - package: { ecosystem: PyPI, name: "sagemaker" }
+
+  - name: "Vertex AI SDK for Python"
+    slug: vertex-ai-sdk
+    vendor: google
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for using Google Cloud's AI services."
+    website: https://github.com/googleapis/python-aiplatform
+    identifiers:
+      - github-repo: googleapis/python-aiplatform
+      - package: { ecosystem: PyPI, name: "google-cloud-aiplatform" }
+
+  - name: "IBM watsonx"
+    slug: ibm-watsonx
+    vendor: ibm
+    categories: [AI Frameworks & Model Serving]
+    description: "Platform for building AI models and managing their data."
+    website: https://www.ibm.com/products/watsonx
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:watsonx.data"
+      - cpe: "cpe:2.3:a:ibm:watsonx.ai"
+      - cpe: "cpe:2.3:a:ibm:watson_studio"
+      - cpe: "cpe:2.3:a:ibm:watsonx.data_intelligence"
+      - cpe: "cpe:2.3:a:ibm:watsonx.ai_on_cloud_pak_for_data"
+      - cpe: "cpe:2.3:a:ibm:watsonx_orchestrate_cartridge_for_ibm_cloud_pak_for_data"
+
+  - name: "Ultralytics YOLO"
+    slug: ultralytics-yolo
+    vendor: ultralytics-inc
+    categories: [AI Frameworks & Model Serving]
+    description: "Models that find objects in pictures and video."
+    website: https://www.ultralytics.com/yolo
+    identifiers:
+      - cpe: "cpe:2.3:a:ultralytics:yolov5"
+      - cpe: "cpe:2.3:a:ultralytics:yolov3"
+      - github-repo: ultralytics/ultralytics
+      - github-repo: ultralytics/yolov5
+      - package: { ecosystem: PyPI, name: "ultralytics" }
+
+  - name: "TorchGeo"
+    slug: torchgeo
+    vendor: microsoft
+    categories: [AI Frameworks & Model Serving]
+    description: "PyTorch library for satellite and map data."
+    website: https://torchgeo.readthedocs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:torchgeo"
+      - github-repo: microsoft/torchgeo
+      - github-repo: torchgeo/torchgeo
+      - package: { ecosystem: PyPI, name: "torchgeo" }
+
+  - name: "OpenCV"
+    slug: opencv
+    vendor: opencv-org
+    categories: [AI Frameworks & Model Serving, Widely used libraries]
+    description: "Library for image processing and computer vision."
+    website: https://opencv.org
+    identifiers:
+      - cpe: "cpe:2.3:a:opencv:opencv"
+      - github-repo: opencv/opencv
+      - package: { ecosystem: PyPI, name: "opencv-python" }
+      - package: { ecosystem: PyPI, name: "opencv-contrib-python" }
+      - package: { ecosystem: PyPI, name: "opencv-python-headless" }
+      - package: { ecosystem: PyPI, name: "opencv-contrib-python-headless" }
+
+  - name: "Stanza"
+    slug: stanza
+    categories: [AI Frameworks & Model Serving]
+    description: "Language analysis toolkit from Stanford."
+    website: https://stanfordnlp.github.io/stanza/
+    identifiers:
+      - github-repo: stanfordnlp/stanza
+      - package: { ecosystem: PyPI, name: "stanza" }
+
+  - name: "Stanford CoreNLP"
+    slug: stanford-corenlp
+    categories: [AI Frameworks & Model Serving]
+    description: "Java toolkit for analysing text."
+    website: https://stanfordnlp.github.io/CoreNLP/
+    identifiers:
+      - github-repo: stanfordnlp/CoreNLP
+      - cpe: "cpe:2.3:a:stanford:corenlp"
+      - package: { ecosystem: Maven, name: "edu.stanford.nlp:stanford-corenlp" }
+
+  - name: "Apache OpenNLP"
+    slug: apache-opennlp
+    vendor: apache
+    categories: [AI Frameworks & Model Serving]
+    description: "Java toolkit for processing natural language text."
+    website: https://opennlp.apache.org
+    identifiers:
+      - github-repo: apache/opennlp
+      - package: { ecosystem: Maven, name: "org.apache.opennlp:opennlp-tools" }
+      - cpe: "cpe:2.3:a:apache:opennlp"
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache OpenNLP" }
+
+  - name: "spaCy"
+    slug: spacy
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for processing natural language text."
+    website: https://spacy.io
+    identifiers:
+      - github-repo: explosion/spaCy
+      - package: { ecosystem: PyPI, name: "spacy" }
+
+  - name: "Ludwig"
+    slug: ludwig
+    vendor: linux-foundation
+    categories: [AI Frameworks & Model Serving]
+    description: "Tool that builds deep learning models from a settings file."
+    website: https://ludwig.ai
+    identifiers:
+      - github-repo: ludwig-ai/ludwig
+      - package: { ecosystem: PyPI, name: "ludwig" }
+
+  - name: "Snorkel"
+    slug: snorkel
+    categories: [AI Frameworks & Model Serving]
+    description: "Library that labels training data with rules."
+    website: https://github.com/snorkel-team/snorkel
+    identifiers:
+      - github-repo: snorkel-team/snorkel
+      - package: { ecosystem: PyPI, name: "snorkel" }
+
+  - name: "skops"
+    slug: skops
+    categories: [AI Frameworks & Model Serving]
+    description: "Tools for sharing scikit-learn models safely."
+    website: https://skops.readthedocs.io
+    identifiers:
+      - github-repo: skops-dev/skops
+      - package: { ecosystem: PyPI, name: "skops" }
+
+  - name: "Hydra"
+    slug: hydra-config
+    vendor: meta
+    categories: [AI Frameworks & Model Serving]
+    description: "Framework for configuring Python apps and experiments."
+    website: https://hydra.cc
+    identifiers:
+      - github-repo: facebookresearch/hydra
+      - github-repo: hydra-ecosystem/hydra
+      - package: { ecosystem: PyPI, name: "hydra-core" }
+
+  - name: "Netron"
+    slug: netron
+    categories: [AI Frameworks & Model Serving]
+    description: "Viewer for neural network model files."
+    website: https://netron.app
+    identifiers:
+      - github-repo: lutzroeder/netron
+      - package: { ecosystem: PyPI, name: "netron" }
+
+  - name: "Backend.AI"
+    slug: backend-ai
+    categories: [AI Frameworks & Model Serving]
+    description: "Platform that shares GPUs between AI workloads."
+    website: https://www.backend.ai
+    identifiers:
+      - github-repo: lablup/backend.ai
+      - package: { ecosystem: PyPI, name: "backend.ai" }
+
+  - name: "Colossal-AI"
+    slug: colossal-ai
+    categories: [AI Frameworks & Model Serving]
+    description: "Library for training large models on many GPUs."
+    website: https://colossalai.org
+    identifiers:
+      - github-repo: hpcaitech/ColossalAI
+
+  - name: "OpenAI Whisper"
+    slug: openai-whisper
+    vendor: openai
+    categories: [AI Frameworks & Model Serving]
+    description: "Speech recognition model and its Python tool."
+    website: https://github.com/openai/whisper
+    identifiers:
+      - github-repo: openai/whisper
+
+  - name: "MMDetection"
+    slug: mmdetection
+    categories: [AI Frameworks & Model Serving]
+    description: "Toolbox for training object detection models."
+    website: https://github.com/open-mmlab/mmdetection
+    identifiers:
+      - github-repo: open-mmlab/mmdetection
+
+  - name: "OpenClaw"
+    slug: openclaw
+    vendor: openclaw-project
+    categories: [AI Agents & Assistants]
+    description: "Personal AI assistant that runs on your own devices and chat apps."
+    website: https://openclaw.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:openclaw:openclaw"
+      - github-repo: openclaw/openclaw
+      - package: { ecosystem: npm, name: "openclaw" }
+      - package: { ecosystem: npm, name: "clawdbot" }
+      - package: { ecosystem: npm, name: "@openclaw/feishu" }
+
+  - name: "Claude Code"
+    slug: claude-code
+    vendor: anthropic
+    categories: [AI Agents & Assistants]
+    description: "Coding agent that works in the terminal and in editors."
+    website: https://claude.com/product/claude-code
+    identifiers:
+      - cpe: "cpe:2.3:a:anthropic:claude_code"
+      - github-repo: anthropics/claude-code
+      - package: { ecosystem: npm, name: "@anthropic-ai/claude-code" }
+      - cve-name: { vendor: "Anthropic", product: "Claude Code" }
+
+  - name: "Claude"
+    slug: claude
+    vendor: anthropic
+    categories: [AI Agents & Assistants]
+    description: "AI assistant for the web, desktop and phones."
+    website: https://claude.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:anthropic:claude"
+      - cpe: "cpe:2.3:a:anthropic:claude_desktop"
+      - cve-name: { vendor: "Anthropic", product: "Claude Desktop" }
+
+  - name: "Claude SDK for Python"
+    slug: claude-sdk-python
+    vendor: anthropic
+    categories: [AI Agents & Assistants]
+    description: "Python library for the Claude API."
+    website: https://github.com/anthropics/anthropic-sdk-python
+    identifiers:
+      - cpe: "cpe:2.3:a:anthropic:claude_sdk_for_python"
+      - github-repo: anthropics/anthropic-sdk-python
+      - package: { ecosystem: PyPI, name: "anthropic" }
+
+  - name: "Claude SDK for TypeScript"
+    slug: claude-sdk-typescript
+    vendor: anthropic
+    categories: [AI Agents & Assistants]
+    description: "TypeScript library for the Claude API."
+    website: https://github.com/anthropics/anthropic-sdk-typescript
+    identifiers:
+      - cpe: "cpe:2.3:a:anthropic:claude_sdk_for_typescript"
+      - github-repo: anthropics/anthropic-sdk-typescript
+      - package: { ecosystem: npm, name: "@anthropic-ai/sdk" }
+
+  - name: "ChatGPT"
+    slug: chatgpt
+    vendor: openai
+    categories: [AI Agents & Assistants]
+    description: "AI assistant for the web, desktop and phones."
+    website: https://chatgpt.com
+    identifiers:
+      - cpe: "cpe:2.3:a:openai:chatgpt"
+      - cpe: "cpe:2.3:a:openai:operator"
+      - cve-name: { vendor: "OpenAI", product: "ChatGPT" }
+
+  - name: "Codex CLI"
+    slug: codex-cli
+    vendor: openai
+    categories: [AI Agents & Assistants]
+    description: "Coding agent that works in the terminal."
+    website: https://github.com/openai/codex
+    identifiers:
+      - github-repo: openai/codex
+      - package: { ecosystem: npm, name: "@openai/codex" }
+
+  - name: "Gemini CLI"
+    slug: gemini-cli
+    vendor: google
+    categories: [AI Agents & Assistants]
+    description: "Agent that brings the Gemini models to the terminal."
+    website: https://github.com/google-gemini/gemini-cli
+    identifiers:
+      - cpe: "cpe:2.3:a:google:gemini-cli"
+      - cpe: "cpe:2.3:a:google:run-gemini-cli"
+      - github-repo: google-gemini/gemini-cli
+      - github-repo: google-github-actions/run-gemini-cli
+      - package: { ecosystem: npm, name: "@google/gemini-cli" }
+
+  - name: "Agent Development Kit"
+    slug: google-adk
+    vendor: google
+    categories: [AI Agents & Assistants]
+    description: "Toolkit for building and running AI agents."
+    website: https://google.github.io/adk-docs/
+    identifiers:
+      - cpe: "cpe:2.3:a:google:agent_development_kit"
+      - github-repo: google/adk-python
+      - package: { ecosystem: PyPI, name: "google-adk" }
+
+  - name: "MCP Toolbox for Databases"
+    slug: mcp-toolbox-for-databases
+    vendor: google
+    categories: [AI Agents & Assistants]
+    description: "Server that gives AI agents controlled access to databases."
+    website: https://github.com/googleapis/genai-toolbox
+    identifiers:
+      - cpe: "cpe:2.3:a:google:mcp_toolbox_for_databases"
+      - github-repo: googleapis/mcp-toolbox
+      - github-repo: googleapis/genai-toolbox
+      - package: { ecosystem: Go, name: "github.com/googleapis/mcp-toolbox" }
+
+  - name: "Chrome DevTools MCP"
+    slug: chrome-devtools-mcp
+    vendor: google
+    categories: [AI Agents & Assistants]
+    description: "Server that lets coding agents control and inspect Chrome."
+    website: https://github.com/ChromeDevTools/chrome-devtools-mcp
+    identifiers:
+      - cpe: "cpe:2.3:a:google:chrome-devtools-mcp"
+      - github-repo: ChromeDevTools/chrome-devtools-mcp
+      - package: { ecosystem: npm, name: "chrome-devtools-mcp" }
+
+  - name: "Microsoft 365 Copilot"
+    slug: microsoft-365-copilot
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "AI assistant inside the Microsoft 365 apps."
+    website: https://www.microsoft.com/en-us/microsoft-365-copilot
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:365_copilot"
+      - cpe: "cpe:2.3:a:microsoft:365_copilot_chat"
+      - cpe: "cpe:2.3:a:microsoft:365_word_copilot"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft 365 Copilot" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft 365 Copilot's Business Chat" }
+      - cve-name: { vendor: "Microsoft", product: "Microsoft 365 Copilot for iOS" }
+      - cve-name: { vendor: "Microsoft", product: "M365 Copilot for Desktop" }
+
+  - name: "Microsoft Copilot"
+    slug: microsoft-copilot
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "AI assistant for Windows, the web and phones."
+    website: https://copilot.microsoft.com
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:copilot"
+      - cpe: "cpe:2.3:a:microsoft:copilot_chat"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Copilot" }
+
+  - name: "Microsoft Copilot Studio"
+    slug: microsoft-copilot-studio
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "Tool for building custom AI agents without much code."
+    website: https://www.microsoft.com/en-us/microsoft-365-copilot/microsoft-copilot-studio
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:copilot_studio"
+      - cve-name: { vendor: "Microsoft", product: "Microsoft Copilot Studio" }
+
+  - name: "GitHub Copilot"
+    slug: github-copilot
+    vendor: github-inc
+    categories: [AI Agents & Assistants]
+    description: "AI coding assistant for editors, the terminal and GitHub."
+    website: https://github.com/features/copilot
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:github_copilot"
+      - cpe: "cpe:2.3:a:microsoft:github_copilot_chat"
+      - cpe: "cpe:2.3:a:github:copilot_command_line_interface"
+      - cpe: "cpe:2.3:a:github:copilot-cli"
+      - github-repo: github/copilot-cli
+      - package: { ecosystem: npm, name: "@github/copilot" }
+      - cve-name: { vendor: "Microsoft", product: "GitHub Copilot Plugin for JetBrains IDEs" }
+
+  - name: "GitHub MCP Server"
+    slug: github-mcp-server
+    vendor: github-inc
+    categories: [AI Agents & Assistants]
+    description: "Server that connects AI tools to GitHub."
+    website: https://github.com/github/github-mcp-server
+    identifiers:
+      - cpe: "cpe:2.3:a:github:mcp_server"
+      - github-repo: github/github-mcp-server
+      - package: { ecosystem: Go, name: "github.com/github/github-mcp-server" }
+
+  - name: "Semantic Kernel"
+    slug: semantic-kernel
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "Toolkit for adding AI models and agents to apps."
+    website: https://learn.microsoft.com/en-us/semantic-kernel/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:semantic_kernel"
+      - github-repo: microsoft/semantic-kernel
+      - package: { ecosystem: PyPI, name: "semantic-kernel" }
+
+  - name: "Microsoft AutoGen"
+    slug: microsoft-autogen
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "Framework for apps where several AI agents work together."
+    website: https://microsoft.github.io/autogen/
+    identifiers:
+      - github-repo: microsoft/autogen
+      - package: { ecosystem: PyPI, name: "autogen-agentchat" }
+
+  - name: "AG2"
+    slug: ag2
+    categories: [AI Agents & Assistants]
+    description: "Community framework for groups of cooperating AI agents."
+    website: https://ag2.ai
+    identifiers:
+      - github-repo: ag2ai/ag2
+      - package: { ecosystem: PyPI, name: "ag2" }
+
+  - name: "Azure MCP Server"
+    slug: azure-mcp-server
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "Server that connects AI agents to Azure services."
+    website: https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:azure_mcp_server"
+      - github-repo: Azure/azure-mcp
+
+  - name: "Microsoft MCP Gateway"
+    slug: microsoft-mcp-gateway
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "Gateway that routes and manages MCP servers on Kubernetes."
+    website: https://github.com/microsoft/mcp-gateway
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:mcp_gateway"
+      - github-repo: microsoft/mcp-gateway
+
+  - name: "Playwright MCP"
+    slug: playwright-mcp
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "Server that lets AI agents drive a web browser."
+    website: https://github.com/microsoft/playwright-mcp
+    identifiers:
+      - github-repo: microsoft/playwright-mcp
+      - package: { ecosystem: npm, name: "@playwright/mcp" }
+
+  - name: "Prompty"
+    slug: prompty
+    vendor: microsoft
+    categories: [AI Agents & Assistants]
+    description: "File format and tools for managing prompts."
+    website: https://prompty.ai
+    identifiers:
+      - github-repo: microsoft/prompty
+      - package: { ecosystem: npm, name: "@prompty/core" }
+
+  - name: "Kiro"
+    slug: amazon-kiro
+    vendor: amazon
+    categories: [AI Agents & Assistants]
+    description: "AI coding editor and command-line agent from AWS."
+    website: https://kiro.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:kiro_ide"
+      - cpe: "cpe:2.3:a:amazon:kiro_cli"
+      - cve-name: { vendor: "AWS", product: "Kiro IDE" }
+      - cve-name: { vendor: "Amazon", product: "Kiro IDE" }
+
+  - name: "Amazon Q Developer"
+    slug: amazon-q-developer
+    vendor: amazon
+    categories: [AI Agents & Assistants]
+    description: "AI coding assistant for editors and the terminal."
+    website: https://aws.amazon.com/q/developer/
+    identifiers:
+      - github-repo: aws/aws-toolkit-vscode
+      - github-repo: aws/language-servers
+      - github-repo: Amazon-Q-Developer/language-servers
+      - github-repo: aws/amazon-q-developer-cli
+
+  - name: "AWS MCP Servers"
+    slug: aws-mcp-servers
+    vendor: amazon
+    categories: [AI Agents & Assistants]
+    description: "Servers that connect AI agents to AWS services."
+    website: https://awslabs.github.io/mcp/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:aws_api_mcp_server"
+      - cpe: "cpe:2.3:a:amazon:documentdb_mcp_server"
+      - github-repo: awslabs/mcp
+      - package: { ecosystem: PyPI, name: "awslabs.aws-api-mcp-server" }
+
+  - name: "Amazon Bedrock AgentCore"
+    slug: amazon-bedrock-agentcore
+    vendor: amazon
+    categories: [AI Agents & Assistants]
+    description: "Tools for running AI agents on AWS."
+    website: https://aws.amazon.com/bedrock/agentcore/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:bedrock_agentcore_starter_toolkit"
+      - github-repo: aws/bedrock-agentcore-sdk-python
+      - github-repo: aws/bedrock-agentcore-starter-toolkit
+      - package: { ecosystem: PyPI, name: "bedrock-agentcore" }
+
+  - name: "Strands Agents"
+    slug: strands-agents
+    vendor: amazon
+    categories: [AI Agents & Assistants]
+    description: "Toolkit for building AI agents in a few lines of code."
+    website: https://strandsagents.com
+    identifiers:
+      - github-repo: strands-agents/sdk-python
+      - github-repo: strands-agents/harness-sdk
+      - package: { ecosystem: PyPI, name: "strands-agents" }
+
+  - name: "AutoGPT"
+    slug: autogpt
+    vendor: significant-gravitas
+    categories: [AI Agents & Assistants]
+    description: "Platform for building and running autonomous AI agents."
+    website: https://agpt.co
+    identifiers:
+      - cpe: "cpe:2.3:a:agpt:autogpt_platform"
+      - cpe: "cpe:2.3:a:agpt:autogpt_classic"
+      - github-repo: Significant-Gravitas/AutoGPT
+
+  - name: "CrewAI"
+    slug: crewai
+    vendor: crewai-inc
+    categories: [AI Agents & Assistants]
+    description: "Framework for teams of cooperating AI agents."
+    website: https://www.crewai.com
+    identifiers:
+      - cpe: "cpe:2.3:a:crewai:crewai"
+      - github-repo: crewAIInc/crewAI
+      - package: { ecosystem: PyPI, name: "crewai" }
+      - package: { ecosystem: PyPI, name: "crewai-tools" }
+
+  - name: "PraisonAI"
+    slug: praisonai
+    vendor: praisonai-team
+    categories: [AI Agents & Assistants]
+    description: "Framework for building teams of AI agents."
+    website: https://docs.praison.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:praison:praisonai"
+      - cpe: "cpe:2.3:a:praison:praisonaiagents"
+      - github-repo: MervinPraison/PraisonAI
+      - package: { ecosystem: PyPI, name: "praisonai" }
+      - package: { ecosystem: PyPI, name: "praisonaiagents" }
+      - package: { ecosystem: PyPI, name: "praisonai-platform" }
+      - package: { ecosystem: npm, name: "praisonai" }
+
+  - name: "Pydantic AI"
+    slug: pydantic-ai
+    vendor: pydantic-inc
+    categories: [AI Agents & Assistants]
+    description: "Framework for building AI agents with typed Python."
+    website: https://ai.pydantic.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:pydantic:pydantic_ai"
+      - github-repo: pydantic/pydantic-ai
+      - package: { ecosystem: PyPI, name: "pydantic-ai" }
+      - package: { ecosystem: PyPI, name: "pydantic-ai-slim" }
+
+  - name: "MetaGPT"
+    slug: metagpt
+    categories: [AI Agents & Assistants]
+    description: "Framework where AI agents act as a software company."
+    website: https://github.com/FoundationAgents/MetaGPT
+    identifiers:
+      - cpe: "cpe:2.3:a:deepwisdom:metagpt"
+      - github-repo: FoundationAgents/MetaGPT
+      - github-repo: geekan/MetaGPT
+      - package: { ecosystem: PyPI, name: "metagpt" }
+
+  - name: "AgentScope"
+    slug: agentscope
+    vendor: modelscope
+    categories: [AI Agents & Assistants]
+    description: "Framework for apps with several AI agents."
+    website: https://github.com/agentscope-ai/agentscope
+    identifiers:
+      - cpe: "cpe:2.3:a:modelscope:agentscope"
+      - github-repo: modelscope/agentscope
+      - github-repo: agentscope-ai/agentscope
+      - package: { ecosystem: PyPI, name: "agentscope" }
+
+  - name: "SuperAGI"
+    slug: superagi
+    categories: [AI Agents & Assistants]
+    description: "Framework for building and running autonomous AI agents."
+    website: https://superagi.com
+    identifiers:
+      - cpe: "cpe:2.3:a:superagi:superagi"
+      - github-repo: TransformerOptimus/SuperAGI
+
+  - name: "XAgent"
+    slug: xagent
+    categories: [AI Agents & Assistants]
+    description: "Autonomous agent for solving complex tasks."
+    website: https://github.com/OpenBMB/XAgent
+    identifiers:
+      - cpe: "cpe:2.3:a:openbmb:xagent"
+      - github-repo: OpenBMB/XAgent
+
+  - name: "Agent Zero"
+    slug: agent-zero
+    categories: [AI Agents & Assistants]
+    description: "Personal AI agent that uses the computer as its tool."
+    website: https://www.agent-zero.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:agent-zero:agent-zero"
+      - github-repo: agent0ai/agent-zero
+      - github-repo: frdel/agent-zero
+
+  - name: "Hermes Agent"
+    slug: hermes-agent
+    vendor: nous-research
+    categories: [AI Agents & Assistants]
+    description: "Personal AI agent that remembers and learns skills."
+    website: https://hermes-agent.nousresearch.com
+    identifiers:
+      - cpe: "cpe:2.3:a:nousresearch:hermes_agent"
+      - cpe: "cpe:2.3:a:nousresearch:hermes-agent"
+      - github-repo: NousResearch/hermes-agent
+      - package: { ecosystem: PyPI, name: "hermes-agent" }
+
+  - name: "OpenHands"
+    slug: openhands
+    vendor: all-hands-ai
+    categories: [AI Agents & Assistants]
+    description: "Agent that writes code, runs commands and browses the web."
+    website: https://openhands.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:openhands:openhands"
+      - github-repo: OpenHands/OpenHands
+      - github-repo: All-Hands-AI/OpenHands
+      - package: { ecosystem: PyPI, name: "openhands-ai" }
+
+  - name: "Cline"
+    slug: cline
+    vendor: cline-bot
+    categories: [AI Agents & Assistants]
+    description: "Coding agent for Visual Studio Code and the terminal."
+    website: https://cline.bot
+    identifiers:
+      - cpe: "cpe:2.3:a:cline:cline"
+      - github-repo: cline/cline
+      - package: { ecosystem: npm, name: "cline" }
+
+  - name: "Continue"
+    slug: continue
+    vendor: continue-dev
+    categories: [AI Agents & Assistants]
+    description: "AI coding assistant for editors."
+    website: https://www.continue.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:continue:continue"
+      - github-repo: continuedev/continue
+
+  - name: "Roo Code"
+    slug: roo-code
+    vendor: roo-code-inc
+    categories: [AI Agents & Assistants]
+    description: "AI coding agent for Visual Studio Code."
+    website: https://roocode.com
+    identifiers:
+      - cpe: "cpe:2.3:a:roocode:roo_code"
+      - github-repo: RooCodeInc/Roo-Code
+
+  - name: "Windsurf"
+    slug: windsurf
+    categories: [AI Agents & Assistants]
+    description: "AI code editor and plugins, formerly Codeium."
+    website: https://windsurf.com
+    identifiers:
+      - cpe: "cpe:2.3:a:codeium:codeium"
+      - github-repo: Exafunction/codeium.nvim
+      - github-repo: Exafunction/windsurf.nvim
+
+  - name: "Aider"
+    slug: aider
+    categories: [AI Agents & Assistants]
+    description: "AI pair programmer for the terminal."
+    website: https://aider.chat
+    identifiers:
+      - github-repo: Aider-AI/aider
+      - package: { ecosystem: PyPI, name: "aider-chat" }
+
+  - name: "Goose"
+    slug: goose
+    vendor: block
+    categories: [AI Agents & Assistants]
+    description: "Open-source AI agent for the desktop and the terminal."
+    website: https://block.github.io/goose/
+    identifiers:
+      - github-repo: block/goose
+      - github-repo: aaif-goose/goose
+
+  - name: "opencode"
+    slug: opencode
+    categories: [AI Agents & Assistants]
+    description: "Open-source AI coding agent for the terminal."
+    website: https://opencode.ai
+    identifiers:
+      - github-repo: anomalyco/opencode
+      - github-repo: sst/opencode
+      - package: { ecosystem: npm, name: "opencode-ai" }
+
+  - name: "Pi Coding Agent"
+    slug: pi-coding-agent
+    categories: [AI Agents & Assistants]
+    description: "Small coding agent for the terminal."
+    website: https://github.com/earendil-works/pi
+    identifiers:
+      - github-repo: earendil-works/pi
+      - github-repo: badlogic/pi-mono
+      - package: { ecosystem: npm, name: "@earendil-works/pi-coding-agent" }
+      - package: { ecosystem: npm, name: "@mariozechner/pi-coding-agent" }
+
+  - name: "OpenClaude"
+    slug: openclaude
+    categories: [AI Agents & Assistants]
+    description: "Coding agent for the terminal that works with many model providers."
+    website: https://github.com/Gitlawb/openclaude
+    identifiers:
+      - cpe: "cpe:2.3:a:gitlawb:openclaude"
+      - github-repo: Gitlawb/openclaude
+      - github-repo: Twigpine/openclaude
+      - package: { ecosystem: npm, name: "@gitlawb/openclaude" }
+
+  - name: "Claude HUD"
+    slug: claude-hud
+    categories: [AI Agents & Assistants]
+    description: "Status display plugin for Claude Code."
+    website: https://github.com/jarrodwatts/claude-hud
+    identifiers:
+      - cpe: "cpe:2.3:a:jarrodwatts:claude_hud"
+      - github-repo: jarrodwatts/claude-hud
+
+  - name: "Claude Code UI"
+    slug: claude-code-ui
+    categories: [AI Agents & Assistants]
+    description: "Web interface for coding agents such as Claude Code."
+    website: https://github.com/siteboon/claudecodeui
+    identifiers:
+      - github-repo: siteboon/claudecodeui
+      - package: { ecosystem: npm, name: "@siteboon/claude-code-ui" }
+
+  - name: "CodexBar"
+    slug: codexbar
+    categories: [AI Agents & Assistants]
+    description: "Mac menu bar app that shows AI usage limits."
+    website: https://github.com/steipete/CodexBar
+    identifiers:
+      - github-repo: steipete/CodexBar
+      - cve-name: { vendor: "steipete", product: "CodexBar" }
+
+  - name: "CodeWhale"
+    slug: codewhale
+    categories: [AI Agents & Assistants]
+    description: "Coding agent for the terminal, formerly DeepSeek TUI."
+    website: https://github.com/Hmbown/CodeWhale
+    identifiers:
+      - github-repo: Hmbown/CodeWhale
+      - github-repo: codewhale-hq/Codewhale
+      - github-repo: Hmbown/DeepSeek-TUI
+      - package: { ecosystem: npm, name: "codewhale" }
+      - package: { ecosystem: npm, name: "deepseek-tui" }
+      - package: { ecosystem: "crates.io", name: "codewhale-tui" }
+      - package: { ecosystem: "crates.io", name: "deepseek-tui" }
+
+  - name: "ZeptoClaw"
+    slug: zeptoclaw
+    categories: [AI Agents & Assistants]
+    description: "Small personal AI agent written in Rust."
+    website: https://github.com/qhkm/zeptoclaw
+    identifiers:
+      - github-repo: qhkm/zeptoclaw
+      - package: { ecosystem: "crates.io", name: "zeptoclaw" }
+
+  - name: "GoClaw"
+    slug: goclaw
+    categories: [AI Agents & Assistants]
+    description: "AI agent gateway written in Go."
+    website: https://github.com/nextlevelbuilder/goclaw
+    identifiers:
+      - github-repo: nextlevelbuilder/goclaw
+      - cve-name: { vendor: "nextlevelbuilder", product: "goclaw" }
+
+  - name: "PicoClaw"
+    slug: picoclaw
+    categories: [AI Agents & Assistants]
+    description: "Lightweight personal AI assistant written in Go."
+    website: https://github.com/sipeed/picoclaw
+    identifiers:
+      - github-repo: sipeed/picoclaw
+
+  - name: "NVIDIA NemoClaw"
+    slug: nvidia-nemoclaw
+    vendor: nvidia
+    categories: [AI Agents & Assistants]
+    description: "Tools for running OpenClaw agents in a secure sandbox."
+    website: https://github.com/NVIDIA/NemoClaw
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:nemoclaw"
+      - github-repo: NVIDIA/NemoClaw
+
+  - name: "Paperclip"
+    slug: paperclip-ai
+    categories: [AI Agents & Assistants]
+    description: "Tool for managing teams of AI agents."
+    website: https://github.com/paperclipai/paperclip
+    identifiers:
+      - github-repo: paperclipai/paperclip
+      - package: { ecosystem: npm, name: "@paperclipai/server" }
+      - package: { ecosystem: npm, name: "paperclipai" }
+
+  - name: "Letta"
+    slug: letta
+    vendor: letta-inc
+    categories: [AI Agents & Assistants]
+    description: "Framework for AI agents with long-term memory, formerly MemGPT."
+    website: https://www.letta.com
+    identifiers:
+      - cpe: "cpe:2.3:a:letta:letta"
+      - github-repo: letta-ai/letta
+      - package: { ecosystem: PyPI, name: "letta" }
+
+  - name: "Mem0"
+    slug: mem0
+    vendor: mem0-ai
+    categories: [AI Agents & Assistants]
+    description: "Memory layer for AI agents."
+    website: https://mem0.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:mem0:mem0"
+      - github-repo: mem0ai/mem0
+      - package: { ecosystem: PyPI, name: "mem0ai" }
+
+  - name: "Embedchain"
+    slug: embedchain
+    vendor: mem0-ai
+    categories: [AI Agents & Assistants]
+    description: "Framework for chatting with your own data."
+    website: https://github.com/mem0ai/mem0
+    identifiers:
+      - cpe: "cpe:2.3:a:embedchain:embedchain"
+      - package: { ecosystem: PyPI, name: "embedchain" }
+
+  - name: "Composio"
+    slug: composio
+    vendor: composio-inc
+    categories: [AI Agents & Assistants]
+    description: "Toolkit that connects AI agents to other apps."
+    website: https://composio.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:composio:composio"
+      - github-repo: ComposioHQ/composio
+      - package: { ecosystem: PyPI, name: "composio-core" }
+
+  - name: "Network-AI"
+    slug: network-ai
+    categories: [AI Agents & Assistants]
+    description: "Coordinator for groups of AI agents."
+    website: https://github.com/Jovancoding/Network-AI
+    identifiers:
+      - cpe: "cpe:2.3:a:network-ai:network-ai"
+      - github-repo: Jovancoding/Network-AI
+      - package: { ecosystem: npm, name: "network-ai" }
+
+  - name: "IBM Agentics"
+    slug: ibm-agentics
+    vendor: ibm
+    categories: [AI Agents & Assistants]
+    description: "Python framework for structured AI agent workflows."
+    website: https://github.com/IBM/Agentics
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:agentics"
+
+  - name: "ContextForge MCP Gateway"
+    slug: contextforge-mcp-gateway
+    vendor: ibm
+    categories: [AI Agents & Assistants]
+    description: "Gateway and registry for MCP servers and AI agents."
+    website: https://github.com/IBM/mcp-context-forge
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:contextforge_mcp_gateway"
+      - cve-name: { vendor: "IBM", product: "ContextForge MCP Gateway" }
+      - github-repo: IBM/mcp-context-forge
+      - package: { ecosystem: PyPI, name: "mcp-contextforge-gateway" }
+
+  - name: "Agno"
+    slug: agno
+    categories: [AI Agents & Assistants]
+    description: "Framework for building AI agents in Python."
+    website: https://www.agno.com
+    identifiers:
+      - github-repo: agno-agi/agno
+      - package: { ecosystem: PyPI, name: "agno" }
+      - cpe: "cpe:2.3:a:agno:agno"
+
+  - name: "Langroid"
+    slug: langroid
+    categories: [AI Agents & Assistants]
+    description: "Python framework for apps with several AI agents."
+    website: https://langroid.github.io/langroid/
+    identifiers:
+      - github-repo: langroid/langroid
+      - package: { ecosystem: PyPI, name: "langroid" }
+      - cpe: "cpe:2.3:a:langroid:langroid"
+
+  - name: "LangGraph"
+    slug: langgraph
+    vendor: langchain-inc
+    categories: [AI Agents & Assistants]
+    description: "Framework for AI agents that keep state across steps."
+    website: https://www.langchain.com/langgraph
+    identifiers:
+      - cpe: "cpe:2.3:a:langchain:langgraph"
+      - cpe: "cpe:2.3:a:langchain:langgraph-checkpoint"
+      - cpe: "cpe:2.3:a:langchain:langgraph-checkpoint-sqlite"
+      - cpe: "cpe:2.3:a:langchain:langgraph-sdk"
+      - github-repo: langchain-ai/langgraph
+      - github-repo: langchain-ai/langgraphjs
+      - package: { ecosystem: PyPI, name: "langgraph" }
+      - package: { ecosystem: PyPI, name: "langgraph-checkpoint-sqlite" }
+      - package: { ecosystem: PyPI, name: "langgraph-sdk" }
+      - package: { ecosystem: PyPI, name: "langgraph-checkpoint" }
+
+  - name: "LangSmith"
+    slug: langsmith
+    vendor: langchain-inc
+    categories: [AI Agents & Assistants]
+    description: "Platform for testing and monitoring AI apps."
+    website: https://www.langchain.com/langsmith
+    identifiers:
+      - cpe: "cpe:2.3:a:langchain:langsmith"
+      - github-repo: langchain-ai/langsmith-sdk
+      - package: { ecosystem: PyPI, name: "langsmith" }
+      - package: { ecosystem: npm, name: "langsmith" }
+
+  - name: "Pipecat"
+    slug: pipecat
+    categories: [AI Agents & Assistants]
+    description: "Framework for voice AI agents."
+    website: https://www.pipecat.ai
+    identifiers:
+      - github-repo: pipecat-ai/pipecat
+      - package: { ecosystem: PyPI, name: "pipecat-ai" }
+
+  - name: "Haystack"
+    slug: haystack
+    vendor: deepset-ai
+    categories: [AI Agents & Assistants]
+    description: "Framework for AI search and question answering."
+    website: https://haystack.deepset.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:deepset:haystack"
+      - github-repo: deepset-ai/haystack
+      - package: { ecosystem: PyPI, name: "haystack-ai" }
+
+  - name: "Vercel AI SDK"
+    slug: vercel-ai-sdk
+    vendor: vercel
+    categories: [AI Agents & Assistants]
+    description: "TypeScript toolkit for building AI apps."
+    website: https://ai-sdk.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:vercel:ai"
+      - github-repo: vercel/ai
+      - package: { ecosystem: npm, name: "ai" }
+
+  - name: "Cloudflare Agents"
+    slug: cloudflare-agents
+    vendor: cloudflare
+    categories: [AI Agents & Assistants]
+    description: "Toolkit for running AI agents on Cloudflare."
+    website: https://developers.cloudflare.com/agents/
+    identifiers:
+      - github-repo: cloudflare/agents
+      - package: { ecosystem: npm, name: "agents" }
+
+  - name: "Spring AI"
+    slug: spring-ai
+    vendor: broadcom
+    categories: [AI Agents & Assistants]
+    description: "Spring library for adding AI models to Java apps."
+    website: https://spring.io/projects/spring-ai
+    identifiers:
+      - cpe: "cpe:2.3:a:vmware:spring_ai"
+      - github-repo: spring-projects/spring-ai
+      - package: { ecosystem: Maven, name: "org.springframework.ai:spring-ai-core" }
+      - cve-name: { vendor: "Spring", product: "Spring AI" }
+      - cve-name: { vendor: "VMware", product: "Spring AI" }
+
+  - name: "Graphiti"
+    slug: graphiti
+    categories: [AI Agents & Assistants]
+    description: "Framework that builds knowledge graphs for AI agents."
+    website: https://github.com/getzep/graphiti
+    identifiers:
+      - cpe: "cpe:2.3:a:getzep:graphiti"
+      - github-repo: getzep/graphiti
+      - package: { ecosystem: PyPI, name: "graphiti-core" }
+
+  - name: "DeerFlow"
+    slug: deerflow
+    vendor: bytedance
+    categories: [AI Agents & Assistants]
+    description: "Agent framework for research and long tasks."
+    website: https://deerflow.tech
+    identifiers:
+      - cpe: "cpe:2.3:a:bytedance:deerflow"
+      - github-repo: bytedance/deer-flow
+
+  - name: "Coze Studio"
+    slug: coze-studio
+    vendor: bytedance
+    categories: [AI Agents & Assistants]
+    description: "Visual tool for building AI agents."
+    website: https://github.com/coze-dev/coze-studio
+    identifiers:
+      - cpe: "cpe:2.3:a:coze:coze_studio"
+      - github-repo: coze-dev/coze-studio
+
+  - name: "LangBot"
+    slug: langbot
+    categories: [AI Agents & Assistants]
+    description: "Platform for AI bots in messaging apps."
+    website: https://langbot.app
+    identifiers:
+      - cpe: "cpe:2.3:a:langbot:langbot"
+      - github-repo: langbot-app/LangBot
+
+  - name: "AstrBot"
+    slug: astrbot
+    categories: [AI Agents & Assistants]
+    description: "AI chat bot platform for messaging apps."
+    website: https://astrbot.app
+    identifiers:
+      - cpe: "cpe:2.3:a:astrbot:astrbot"
+      - github-repo: AstrBotDevs/AstrBot
+      - package: { ecosystem: PyPI, name: "astrbot" }
+
+  - name: "Upsonic"
+    slug: upsonic
+    categories: [AI Agents & Assistants]
+    description: "Python framework for AI agents."
+    website: https://upsonic.ai
+    identifiers:
+      - github-repo: Upsonic/Upsonic
+      - package: { ecosystem: PyPI, name: "upsonic" }
+      - cpe: "cpe:2.3:a:upsonic:upsonic"
+
+  - name: "Smolagents"
+    slug: smolagents
+    vendor: hugging-face
+    categories: [AI Agents & Assistants]
+    description: "Small library for agents that act by writing code."
+    website: https://huggingface.co/docs/smolagents
+    identifiers:
+      - cpe: "cpe:2.3:a:huggingface:smolagents"
+      - github-repo: huggingface/smolagents
+      - package: { ecosystem: PyPI, name: "smolagents" }
+
+  - name: "Browser Use"
+    slug: browser-use
+    categories: [AI Agents & Assistants]
+    description: "Library that lets AI agents use a web browser."
+    website: https://browser-use.com
+    identifiers:
+      - github-repo: browser-use/browser-use
+      - package: { ecosystem: PyPI, name: "browser-use" }
+
+  - name: "FastMCP"
+    slug: fastmcp
+    categories: [AI Agents & Assistants]
+    description: "Python framework for building MCP servers."
+    website: https://gofastmcp.com
+    identifiers:
+      - github-repo: PrefectHQ/fastmcp
+      - github-repo: jlowin/fastmcp
+      - package: { ecosystem: PyPI, name: "fastmcp" }
+      - cpe: "cpe:2.3:a:jlowin:fastmcp"
+
+  - name: "MCP Reference Servers"
+    slug: mcp-reference-servers
+    vendor: model-context-protocol
+    categories: [AI Agents & Assistants]
+    description: "Example MCP servers for files, Git, fetching and more."
+    website: https://github.com/modelcontextprotocol/servers
+    identifiers:
+      - cpe: "cpe:2.3:a:lfprojects:model_context_protocol_servers"
+      - github-repo: modelcontextprotocol/servers
+      - package: { ecosystem: npm, name: "@modelcontextprotocol/server-filesystem" }
+      - package: { ecosystem: PyPI, name: "mcp-server-git" }
+
+  - name: "MCP TypeScript SDK"
+    slug: mcp-typescript-sdk
+    vendor: model-context-protocol
+    categories: [AI Agents & Assistants]
+    description: "TypeScript library for MCP servers and clients."
+    website: https://github.com/modelcontextprotocol/typescript-sdk
+    identifiers:
+      - cpe: "cpe:2.3:a:lfprojects:mcp_typescript_sdk"
+      - github-repo: modelcontextprotocol/typescript-sdk
+      - package: { ecosystem: npm, name: "@modelcontextprotocol/sdk" }
+      - package: { ecosystem: npm, name: "@modelcontextprotocol/server" }
+      - package: { ecosystem: npm, name: "@modelcontextprotocol/client" }
+
+  - name: "MCP Go SDK"
+    slug: mcp-go-sdk
+    vendor: model-context-protocol
+    categories: [AI Agents & Assistants]
+    description: "Go library for MCP servers and clients."
+    website: https://github.com/modelcontextprotocol/go-sdk
+    identifiers:
+      - cpe: "cpe:2.3:a:lfprojects:mcp_go_sdk"
+      - github-repo: modelcontextprotocol/go-sdk
+      - package: { ecosystem: Go, name: "github.com/modelcontextprotocol/go-sdk" }
+
+  - name: "MCP Java SDK"
+    slug: mcp-java-sdk
+    vendor: model-context-protocol
+    categories: [AI Agents & Assistants]
+    description: "Java library for MCP servers and clients."
+    website: https://github.com/modelcontextprotocol/java-sdk
+    identifiers:
+      - cpe: "cpe:2.3:a:lfprojects:mcp_java_sdk"
+      - github-repo: modelcontextprotocol/java-sdk
+      - package: { ecosystem: Maven, name: "io.modelcontextprotocol.sdk:mcp-core" }
+
+  - name: "MCP Ruby SDK"
+    slug: mcp-ruby-sdk
+    vendor: model-context-protocol
+    categories: [AI Agents & Assistants]
+    description: "Ruby library for MCP servers and clients."
+    website: https://github.com/modelcontextprotocol/ruby-sdk
+    identifiers:
+      - cpe: "cpe:2.3:a:lfprojects:mcp_ruby_sdk"
+      - github-repo: modelcontextprotocol/ruby-sdk
+      - package: { ecosystem: RubyGems, name: "mcp" }
+
+  - name: "MCP Rust SDK"
+    slug: mcp-rust-sdk
+    vendor: model-context-protocol
+    categories: [AI Agents & Assistants]
+    description: "Rust library for MCP servers and clients."
+    website: https://github.com/modelcontextprotocol/rust-sdk
+    identifiers:
+      - github-repo: modelcontextprotocol/rust-sdk
+      - package: { ecosystem: "crates.io", name: "rmcp" }
+
+  - name: "MCP Registry"
+    slug: mcp-registry
+    vendor: model-context-protocol
+    categories: [AI Agents & Assistants]
+    description: "Directory service that lists MCP servers."
+    website: https://registry.modelcontextprotocol.io
+    identifiers:
+      - cpe: "cpe:2.3:a:lfprojects:mcp_registry"
+      - github-repo: modelcontextprotocol/registry
+      - package: { ecosystem: Go, name: "github.com/modelcontextprotocol/registry" }
+
+  - name: "MCP Inspector"
+    slug: mcp-inspector
+    vendor: model-context-protocol
+    categories: [AI Agents & Assistants]
+    description: "Developer tool for testing MCP servers."
+    website: https://github.com/modelcontextprotocol/inspector
+    identifiers:
+      - github-repo: modelcontextprotocol/inspector
+      - package: { ecosystem: npm, name: "@modelcontextprotocol/inspector" }
+
+  - name: "MCP Atlassian"
+    slug: mcp-atlassian
+    categories: [AI Agents & Assistants]
+    description: "MCP server for Jira and Confluence."
+    website: https://github.com/sooperset/mcp-atlassian
+    identifiers:
+      - cpe: "cpe:2.3:a:mcp-atlassian:mcp_atlassian"
+      - cpe: "cpe:2.3:a:sooperset:mcp_atlassian"
+      - cpe: "cpe:2.3:a:sooperset:mcp-atlassian"
+      - cve-name: { vendor: "sooperset", product: "mcp-atlassian" }
+      - github-repo: sooperset/mcp-atlassian
+      - package: { ecosystem: PyPI, name: "mcp-atlassian" }
+
+  - name: "MCP Memory Service"
+    slug: mcp-memory-service
+    categories: [AI Agents & Assistants]
+    description: "MCP server that stores memories for AI assistants."
+    website: https://github.com/doobidoo/mcp-memory-service
+    identifiers:
+      - cpe: "cpe:2.3:a:doobidoo:mcp-memory-service"
+      - cve-name: { vendor: "doobidoo", product: "mcp-memory-service" }
+      - github-repo: doobidoo/mcp-memory-service
+      - package: { ecosystem: PyPI, name: "mcp-memory-service" }
+
+  - name: "n8n-MCP"
+    slug: n8n-mcp
+    categories: [AI Agents & Assistants]
+    description: "MCP server that helps AI tools build n8n workflows."
+    website: https://github.com/czlonkowski/n8n-mcp
+    identifiers:
+      - cpe: "cpe:2.3:a:n8n-mcp:n8n-mcp"
+      - github-repo: czlonkowski/n8n-mcp
+      - package: { ecosystem: npm, name: "n8n-mcp" }
+
+  - name: "MCP Server Kubernetes"
+    slug: mcp-server-kubernetes
+    categories: [AI Agents & Assistants]
+    description: "MCP server that manages Kubernetes clusters."
+    website: https://github.com/Flux159/mcp-server-kubernetes
+    identifiers:
+      - cpe: "cpe:2.3:a:suyogs:mcp-server-kubernetes"
+      - github-repo: Flux159/mcp-server-kubernetes
+      - package: { ecosystem: npm, name: "mcp-server-kubernetes" }
+
+  - name: "mcp-remote"
+    slug: mcp-remote
+    categories: [AI Agents & Assistants]
+    description: "Tool that connects local AI clients to remote MCP servers."
+    website: https://github.com/geelen/mcp-remote
+    identifiers:
+      - github-repo: geelen/mcp-remote
+      - github-repo: punkpeye/mcp-remote
+      - package: { ecosystem: npm, name: "mcp-remote" }
+
+  - name: "dbt MCP Server"
+    slug: dbt-mcp-server
+    categories: [AI Agents & Assistants]
+    description: "MCP server for dbt data projects."
+    website: https://github.com/dbt-labs/dbt-mcp
+    identifiers:
+      - github-repo: dbt-labs/dbt-mcp
+      - package: { ecosystem: PyPI, name: "dbt-mcp" }
+
+  - name: "Apache Doris MCP Server"
+    slug: apache-doris-mcp-server
+    vendor: apache
+    categories: [AI Agents & Assistants]
+    description: "MCP server for the Doris database."
+    website: https://github.com/apache/doris-mcp-server
+    identifiers:
+      - github-repo: apache/doris-mcp-server
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache Doris MCP Server" }
+
+  - name: "Apache SkyWalking MCP"
+    slug: apache-skywalking-mcp
+    vendor: apache
+    categories: [AI Agents & Assistants]
+    description: "MCP server for SkyWalking monitoring data."
+    website: https://github.com/apache/skywalking-mcp
+    identifiers:
+      - github-repo: apache/skywalking-mcp
+      - cve-name: { vendor: "Apache Software Foundation", product: "Apache SkyWalking MCP" }
+
+  - name: "Home Assistant MCP Server"
+    slug: home-assistant-mcp-server
+    categories: [AI Agents & Assistants]
+    description: "Community MCP server that controls Home Assistant."
+    website: https://github.com/homeassistant-ai/ha-mcp
+    identifiers:
+      - cpe: "cpe:2.3:a:homeassistant-ai:home_assistant_mcp_server"
+      - github-repo: homeassistant-ai/ha-mcp
+      - package: { ecosystem: PyPI, name: "ha-mcp" }
+
+  - name: "Mobile MCP"
+    slug: mobile-mcp
+    categories: [AI Agents & Assistants]
+    description: "MCP server that controls phones and simulators."
+    website: https://github.com/mobile-next/mobile-mcp
+    identifiers:
+      - cpe: "cpe:2.3:a:mobilenexthq:mobile_mcp"
+      - github-repo: mobile-next/mobile-mcp
+      - package: { ecosystem: npm, name: "@mobilenext/mobile-mcp" }
+
+  - name: "Splunk MCP Server"
+    slug: splunk-mcp-server
+    vendor: splunk
+    categories: [AI Agents & Assistants]
+    description: "Server that connects AI tools to Splunk data."
+    website: https://splunkbase.splunk.com/app/7931
+    identifiers:
+      - cpe: "cpe:2.3:a:splunk:model_context_protocol_server"
+      - cve-name: { vendor: "Splunk", product: "Splunk MCP Server" }
+
+  - name: "MariaDB MCP Server"
+    slug: mariadb-mcp-server
+    vendor: mariadb
+    categories: [AI Agents & Assistants]
+    description: "MCP server for MariaDB databases."
+    website: https://github.com/MariaDB/mcp
+    identifiers:
+      - cpe: "cpe:2.3:a:mariadb:model_context_protocol"
+      - github-repo: MariaDB/mcp
+
+  - name: "CKAN MCP Server"
+    slug: ckan-mcp-server
+    categories: [AI Agents & Assistants]
+    description: "MCP server for CKAN open data portals."
+    website: https://github.com/ondata/ckan-mcp-server
+    identifiers:
+      - cpe: "cpe:2.3:a:ondata:ckan_mcp_server"
+      - github-repo: ondata/ckan-mcp-server
+      - package: { ecosystem: npm, name: "@aborruso/ckan-mcp-server" }
+
+  - name: "Markdownify MCP Server"
+    slug: markdownify-mcp-server
+    categories: [AI Agents & Assistants]
+    description: "MCP server that turns files and pages into Markdown."
+    website: https://github.com/zcaceres/markdownify-mcp
+    identifiers:
+      - cpe: "cpe:2.3:a:zcaceres:markdownify_mcp_server"
+      - github-repo: zcaceres/markdownify-mcp
+
+  - name: "CircleCI MCP Server"
+    slug: circleci-mcp-server
+    categories: [AI Agents & Assistants]
+    description: "MCP server for CircleCI builds."
+    website: https://github.com/CircleCI-Public/mcp-server-circleci
+    identifiers:
+      - github-repo: CircleCI-Public/mcp-server-circleci
+
+  - name: "GitLab MCP Server"
+    slug: zereight-gitlab-mcp
+    categories: [AI Agents & Assistants]
+    description: "Community MCP server for GitLab."
+    website: https://github.com/zereight/gitlab-mcp
+    identifiers:
+      - github-repo: zereight/gitlab-mcp
+      - package: { ecosystem: npm, name: "@zereight/mcp-gitlab" }
+
+  - name: "SearXNG MCP Server"
+    slug: mcp-searxng
+    categories: [AI Agents & Assistants]
+    description: "MCP server that searches the web through SearXNG."
+    website: https://github.com/ihor-sokoliuk/mcp-searxng
+    identifiers:
+      - github-repo: ihor-sokoliuk/mcp-searxng
+      - package: { ecosystem: npm, name: "mcp-searxng" }
+
+  - name: "MCPHub"
+    slug: mcphub
+    categories: [AI Agents & Assistants]
+    description: "Hub that groups many MCP servers behind one address."
+    website: https://github.com/samanhappy/mcphub
+    identifiers:
+      - github-repo: samanhappy/mcphub
+      - package: { ecosystem: npm, name: "@samanhappy/mcphub" }
+
+  - name: "DBHub"
+    slug: dbhub
+    categories: [AI Agents & Assistants]
+    description: "MCP server for common SQL databases."
+    website: https://github.com/bytebase/dbhub
+    identifiers:
+      - github-repo: bytebase/dbhub
+      - package: { ecosystem: npm, name: "@bytebase/dbhub" }
+
+  - name: "Desktop Commander MCP"
+    slug: desktop-commander-mcp
+    categories: [AI Agents & Assistants]
+    description: "MCP server that runs commands and edits files."
+    website: https://desktopcommander.app
+    identifiers:
+      - github-repo: wonderwhy-er/DesktopCommanderMCP
+      - package: { ecosystem: npm, name: "@wonderwhy-er/desktop-commander" }
+
+  - name: "Serena"
+    slug: serena
+    categories: [AI Agents & Assistants]
+    description: "MCP server that gives coding agents code search and editing."
+    website: https://github.com/oraios/serena
+    identifiers:
+      - cpe: "cpe:2.3:a:oraios-ai:serena"
+      - github-repo: oraios/serena
+      - package: { ecosystem: PyPI, name: "serena-agent" }
+
+  - name: "ToolHive"
+    slug: toolhive
+    categories: [AI Agents & Assistants]
+    description: "Tool that runs MCP servers in containers."
+    website: https://github.com/stacklok/toolhive
+    identifiers:
+      - github-repo: stacklok/toolhive
+      - package: { ecosystem: Go, name: "github.com/stacklok/toolhive" }
+
+  - name: "Obot"
+    slug: obot
+    categories: [AI Agents & Assistants]
+    description: "Platform for hosting and managing MCP servers."
+    website: https://obot.ai
+    identifiers:
+      - github-repo: obot-platform/obot
+      - package: { ecosystem: Go, name: "github.com/obot-platform/obot" }
+
+  - name: "FrontMCP"
+    slug: frontmcp
+    categories: [AI Agents & Assistants]
+    description: "TypeScript framework for MCP servers."
+    website: https://github.com/agentfront/frontmcp
+    identifiers:
+      - github-repo: agentfront/frontmcp
+      - package: { ecosystem: npm, name: "@frontmcp/sdk" }
+      - package: { ecosystem: npm, name: "@frontmcp/adapters" }
+
+  - name: "UTCP"
+    slug: utcp
+    categories: [AI Agents & Assistants]
+    description: "Protocol and library that let AI agents call tools directly."
+    website: https://www.utcp.io
+    identifiers:
+      - github-repo: universal-tool-calling-protocol/python-utcp
+      - package: { ecosystem: PyPI, name: "utcp-http" }
+      - package: { ecosystem: PyPI, name: "utcp" }
+
+  - name: "A2A Java SDK"
+    slug: a2a-java-sdk
+    vendor: linux-foundation
+    categories: [AI Agents & Assistants]
+    description: "Java library for the Agent2Agent protocol."
+    website: https://github.com/a2aproject/a2a-java
+    identifiers:
+      - github-repo: a2aproject/a2a-java
+
+  - name: "5ire"
+    slug: 5ire
+    categories: [AI Agents & Assistants]
+    description: "Desktop AI assistant that works with MCP servers."
+    website: https://5ire.app
+    identifiers:
+      - cpe: "cpe:2.3:a:5ire:5ire"
+      - github-repo: nanbingxyz/5ire
+
+  - name: "Cherry Studio"
+    slug: cherry-studio
+    categories: [AI Agents & Assistants]
+    description: "Desktop client for many AI model providers."
+    website: https://www.cherry-ai.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cherry-ai:cherry_studio"
+      - github-repo: CherryHQ/cherry-studio
+
+  - name: "AnythingLLM"
+    slug: anythingllm
+    vendor: mintplex-labs
+    categories: [AI Applications & Data Tools]
+    description: "App for chatting with documents and running AI agents."
+    website: https://anythingllm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mintplexlabs:anythingllm"
+      - cpe: "cpe:2.3:a:mintplexlabs:anythingllm_docker"
+      - cpe: "cpe:2.3:a:mintplexlabs:anythingllm_desktop"
+      - cpe: "cpe:2.3:a:mintplexlabs:anything-llm"
+      - github-repo: Mintplex-Labs/anything-llm
+
+  - name: "Vector Admin"
+    slug: vector-admin
+    vendor: mintplex-labs
+    categories: [AI Applications & Data Tools]
+    description: "Tool for managing vector databases."
+    website: https://github.com/Mintplex-Labs/vector-admin
+    identifiers:
+      - cpe: "cpe:2.3:a:mintplexlabs:vector_admin"
+      - github-repo: Mintplex-Labs/vector-admin
+
+  - name: "LibreChat"
+    slug: librechat
+    vendor: librechat-team
+    categories: [AI Applications & Data Tools]
+    description: "Self-hosted chat interface for many AI models."
+    website: https://www.librechat.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:librechat:librechat"
+      - github-repo: danny-avila/LibreChat
+      - github-repo: LibreChat-AI/LibreChat
+
+  - name: "LobeChat"
+    slug: lobechat
+    vendor: lobehub
+    categories: [AI Applications & Data Tools]
+    description: "Chat interface and workspace for AI agents."
+    website: https://lobehub.com
+    identifiers:
+      - cpe: "cpe:2.3:a:lobehub:lobe_chat"
+      - cpe: "cpe:2.3:a:lobehub:lobehub"
+      - cpe: "cpe:2.3:a:lobehub:lobechat"
+      - github-repo: lobehub/lobe-chat
+      - github-repo: lobehub/lobehub
+      - package: { ecosystem: npm, name: "@lobehub/chat" }
+      - package: { ecosystem: npm, name: "@lobehub/lobehub" }
+
+  - name: "LoLLMs"
+    slug: lollms
+    vendor: parisneo
+    categories: [AI Applications & Data Tools]
+    description: "Web interface for running many AI models."
+    website: https://github.com/ParisNeo/lollms
+    identifiers:
+      - cpe: "cpe:2.3:a:lollms:lollms_web_ui"
+      - cpe: "cpe:2.3:a:lollms:lollms"
+      - cpe: "cpe:2.3:a:lollms:lollms-webui"
+      - cpe: "cpe:2.3:a:lollms:lord_of_large_language_models"
+      - cpe: "cpe:2.3:a:parisneo:lollms_web_ui"
+      - github-repo: ParisNeo/lollms
+      - github-repo: ParisNeo/lollms-webui
+      - package: { ecosystem: PyPI, name: "lollms" }
+
+  - name: "Lunary"
+    slug: lunary
+    vendor: lunary-ai
+    categories: [AI Applications & Data Tools]
+    description: "Platform for monitoring and testing AI chatbots."
+    website: https://lunary.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:lunary:lunary"
+
+  - name: "Langfuse"
+    slug: langfuse
+    vendor: langfuse-gmbh
+    categories: [AI Applications & Data Tools]
+    description: "Platform for tracing and evaluating AI apps."
+    website: https://langfuse.com
+    identifiers:
+      - cpe: "cpe:2.3:a:langfuse:langfuse"
+      - github-repo: langfuse/langfuse
+      - package: { ecosystem: npm, name: "langfuse" }
+
+  - name: "Milvus"
+    slug: milvus
+    vendor: lf-ai-milvus
+    categories: [AI Applications & Data Tools, Database Software]
+    description: "Vector database for AI search."
+    website: https://milvus.io
+    identifiers:
+      - cpe: "cpe:2.3:a:milvus:milvus"
+      - github-repo: milvus-io/milvus
+      - package: { ecosystem: Go, name: "github.com/milvus-io/milvus" }
+
+  - name: "Qdrant"
+    slug: qdrant
+    vendor: qdrant-gmbh
+    categories: [AI Applications & Data Tools, Database Software]
+    description: "Vector database written in Rust."
+    website: https://qdrant.tech
+    identifiers:
+      - cpe: "cpe:2.3:a:qdrant:qdrant"
+      - github-repo: qdrant/qdrant
+      - package: { ecosystem: "crates.io", name: "qdrant" }
+
+  - name: "Weaviate"
+    slug: weaviate
+    vendor: weaviate-inc
+    categories: [AI Applications & Data Tools, Database Software]
+    description: "Vector database with built-in AI search."
+    website: https://weaviate.io
+    identifiers:
+      - cpe: "cpe:2.3:a:weaviate:weaviate"
+      - github-repo: weaviate/weaviate
+      - package: { ecosystem: Go, name: "github.com/weaviate/weaviate" }
+
+  - name: "Chroma"
+    slug: chroma
+    vendor: chroma-core
+    categories: [AI Applications & Data Tools, Database Software]
+    description: "Vector database for AI apps."
+    website: https://www.trychroma.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trychroma:chromadb"
+      - github-repo: chroma-core/chroma
+      - package: { ecosystem: PyPI, name: "chromadb" }
+
+  - name: "Pinecone Python Client"
+    slug: pinecone-client
+    categories: [AI Applications & Data Tools, Database Software]
+    description: "Python library for the Pinecone vector database."
+    website: https://github.com/pinecone-io/pinecone-python-client
+    identifiers:
+      - github-repo: pinecone-io/pinecone-python-client
+      - github-repo: pinecone-io/python-sdk
+
+  - name: "LanceDB"
+    slug: lancedb
+    categories: [AI Applications & Data Tools, Database Software]
+    description: "Embedded vector database for AI data."
+    website: https://lancedb.com
+    identifiers:
+      - github-repo: lancedb/lancedb
+
+  - name: "Faiss"
+    slug: faiss
+    vendor: meta
+    categories: [AI Applications & Data Tools]
+    description: "Library for fast similarity search over vectors."
+    website: https://faiss.ai
+    identifiers:
+      - github-repo: facebookresearch/faiss
+
+  - name: "Label Studio"
+    slug: label-studio
+    vendor: humansignal
+    categories: [AI Applications & Data Tools]
+    description: "Tool for labelling text, images, audio and video."
+    website: https://labelstud.io
+    identifiers:
+      - cpe: "cpe:2.3:a:humansignal:label_studio"
+      - cpe: "cpe:2.3:a:humansignal:label_studio_ml_backend"
+      - cpe: "cpe:2.3:a:heartex:label_studio"
+      - github-repo: HumanSignal/label-studio
+      - package: { ecosystem: PyPI, name: "label-studio" }
+
+  - name: "Argilla"
+    slug: argilla
+    vendor: hugging-face
+    categories: [AI Applications & Data Tools]
+    description: "Tool for building and reviewing training data."
+    website: https://argilla.io
+    identifiers:
+      - github-repo: argilla-io/argilla
+      - package: { ecosystem: PyPI, name: "argilla" }
+
+  - name: "CVAT"
+    slug: cvat
+    vendor: cvat-ai
+    categories: [AI Applications & Data Tools]
+    description: "Tool for labelling images and video for computer vision."
+    website: https://www.cvat.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:cvat:computer_vision_annotation_tool"
+      - cpe: "cpe:2.3:a:cvat-ai:cvat"
+      - cpe: "cpe:2.3:a:intel:computer_vision_annotation_tool"
+      - github-repo: cvat-ai/cvat
+
+  - name: "InvokeAI"
+    slug: invokeai
+    vendor: invoke
+    categories: [AI Applications & Data Tools]
+    description: "Studio for creating images with diffusion models."
+    website: https://invoke.ai
+    identifiers:
+      - github-repo: invoke-ai/InvokeAI
+      - package: { ecosystem: PyPI, name: "invokeai" }
+
+  - name: "Stable Diffusion web UI"
+    slug: stable-diffusion-webui
+    categories: [AI Applications & Data Tools]
+    description: "Browser interface for creating images with Stable Diffusion."
+    website: https://github.com/AUTOMATIC1111/stable-diffusion-webui
+    identifiers:
+      - cpe: "cpe:2.3:a:automatic1111:stable-diffusion-webui"
+      - github-repo: AUTOMATIC1111/stable-diffusion-webui
+
+  - name: "Stable Diffusion web UI Forge"
+    slug: stable-diffusion-webui-forge
+    categories: [AI Applications & Data Tools]
+    description: "Faster variant of the Stable Diffusion web interface."
+    website: https://github.com/lllyasviel/stable-diffusion-webui-forge
+    identifiers:
+      - github-repo: lllyasviel/stable-diffusion-webui-forge
+
+  - name: "Fooocus"
+    slug: fooocus
+    categories: [AI Applications & Data Tools]
+    description: "Simple image generator based on Stable Diffusion."
+    website: https://github.com/lllyasviel/Fooocus
+    identifiers:
+      - github-repo: lllyasviel/Fooocus
+
+  - name: "ComfyUI-Manager"
+    slug: comfyui-manager
+    vendor: comfy-org
+    categories: [AI Applications & Data Tools]
+    description: "Extension that installs and updates ComfyUI add-ons."
+    website: https://github.com/Comfy-Org/ComfyUI-Manager
+    identifiers:
+      - cpe: "cpe:2.3:a:comfy:comfyui-manager"
+      - github-repo: Comfy-Org/ComfyUI-Manager
+      - github-repo: ltdrdata/ComfyUI-Manager
+      - package: { ecosystem: PyPI, name: "comfyui-manager" }
+
+  - name: "MindsDB"
+    slug: mindsdb
+    vendor: mindsdb-inc
+    categories: [AI Applications & Data Tools]
+    description: "Platform that answers questions over many data sources."
+    website: https://mindsdb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mindsdb:mindsdb"
+      - github-repo: mindsdb/mindsdb
+      - github-repo: mindsdb/mindshub
+      - package: { ecosystem: PyPI, name: "mindsdb" }
+
+  - name: "picklescan"
+    slug: picklescan
+    categories: [AI Applications & Data Tools]
+    description: "Scanner that finds dangerous code in Python pickle files."
+    website: https://github.com/mmaitre314/picklescan
+    identifiers:
+      - cpe: "cpe:2.3:a:mmaitre314:picklescan"
+      - github-repo: mmaitre314/picklescan
+      - package: { ecosystem: PyPI, name: "picklescan" }
+
+  - name: "Fickling"
+    slug: fickling
+    vendor: trail-of-bits
+    categories: [AI Applications & Data Tools]
+    description: "Tool that analyses Python pickle files for unsafe content."
+    website: https://github.com/trailofbits/fickling
+    identifiers:
+      - cpe: "cpe:2.3:a:trailofbits:fickling"
+      - github-repo: trailofbits/fickling
+      - package: { ecosystem: PyPI, name: "fickling" }
+
+  - name: "ModelScan"
+    slug: modelscan
+    vendor: palo-alto-networks
+    categories: [AI Applications & Data Tools]
+    description: "Scanner that finds unsafe code in saved models."
+    website: https://github.com/protectai/modelscan
+    identifiers:
+      - github-repo: protectai/modelscan
+      - package: { ecosystem: PyPI, name: "modelscan" }
+
+  - name: "garak"
+    slug: garak
+    vendor: nvidia
+    categories: [AI Applications & Data Tools]
+    description: "Scanner that tests language models for weaknesses."
+    website: https://garak.ai
+    identifiers:
+      - github-repo: NVIDIA/garak
+
+  - name: "AI-Infra-Guard"
+    slug: ai-infra-guard
+    vendor: tencent
+    categories: [AI Applications & Data Tools]
+    description: "Scanner that finds security problems in AI systems."
+    website: https://github.com/Tencent/AI-Infra-Guard
+    identifiers:
+      - cpe: "cpe:2.3:a:tencent:ai-infra-guard"
+      - github-repo: Tencent/AI-Infra-Guard
+
+  - name: "Guardrails"
+    slug: guardrails
+    vendor: guardrails-ai
+    categories: [AI Applications & Data Tools]
+    description: "Library that checks the input and output of language models."
+    website: https://github.com/guardrails-ai/guardrails
+    identifiers:
+      - cpe: "cpe:2.3:a:guardrailsai:guardrails_ai"
+      - github-repo: guardrails-ai/guardrails
+      - package: { ecosystem: PyPI, name: "guardrails-ai" }
+
+  - name: "NeMo Guardrails"
+    slug: nemo-guardrails
+    vendor: nvidia
+    categories: [AI Applications & Data Tools]
+    description: "Toolkit that keeps chatbots within set limits."
+    website: https://github.com/NVIDIA-NeMo/Guardrails
+    identifiers:
+      - github-repo: NVIDIA/NeMo-Guardrails
+      - github-repo: NVIDIA-NeMo/Guardrails
+      - package: { ecosystem: PyPI, name: "nemoguardrails" }
+
+  - name: "Giskard"
+    slug: giskard
+    vendor: giskard-ai
+    categories: [AI Applications & Data Tools]
+    description: "Tool that tests AI models for errors and bias."
+    website: https://www.giskard.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:giskard:giskard"
+      - cpe: "cpe:2.3:a:giskard:giskard-agents"
+      - github-repo: Giskard-AI/giskard-oss
+      - github-repo: Giskard-AI/giskard
+      - package: { ecosystem: PyPI, name: "giskard" }
+
+  - name: "Ragas"
+    slug: ragas
+    categories: [AI Applications & Data Tools]
+    description: "Library that measures the quality of AI search answers."
+    website: https://docs.ragas.io
+    identifiers:
+      - github-repo: vibrantlabsai/ragas
+      - github-repo: explodinggradients/ragas
+      - package: { ecosystem: PyPI, name: "ragas" }
+
+  - name: "ChuanhuChatGPT"
+    slug: chuanhuchatgpt
+    categories: [AI Applications & Data Tools]
+    description: "Web interface for ChatGPT and other models."
+    website: https://github.com/GaiZhenbiao/ChuanhuChatGPT
+    identifiers:
+      - cpe: "cpe:2.3:a:gaizhenbiao:chuanhuchatgpt"
+      - github-repo: GaiZhenbiao/ChuanhuChatGPT
+      - package: { ecosystem: PyPI, name: "chuanhuchatgpt" }
+
+  - name: "GPT Academic"
+    slug: gpt-academic
+    categories: [AI Applications & Data Tools]
+    description: "AI interface for reading and polishing academic papers."
+    website: https://github.com/binary-husky/gpt_academic
+    identifiers:
+      - cpe: "cpe:2.3:a:binary-husky:gpt_academic"
+      - github-repo: binary-husky/gpt_academic
+
+  - name: "DB-GPT"
+    slug: db-gpt
+    categories: [AI Applications & Data Tools]
+    description: "Framework for AI apps that work with databases."
+    website: https://github.com/eosphoros-ai/DB-GPT
+    identifiers:
+      - cpe: "cpe:2.3:a:dbgpt:db-gpt"
+      - cpe: "cpe:2.3:a:eosphoros-ai:db-gpt"
+      - cve-name: { vendor: "eosphoros-ai", product: "DB-GPT" }
+      - github-repo: eosphoros-ai/DB-GPT
+      - package: { ecosystem: PyPI, name: "dbgpt" }
+
+  - name: "Langchain-Chatchat"
+    slug: langchain-chatchat
+    categories: [AI Applications & Data Tools]
+    description: "App for asking questions about local documents."
+    website: https://github.com/chatchat-space/Langchain-Chatchat
+    identifiers:
+      - cpe: "cpe:2.3:a:chatchat-space:langchain-chatchat"
+      - github-repo: chatchat-space/Langchain-Chatchat
+      - package: { ecosystem: PyPI, name: "langchain-chatchat" }
+
+  - name: "RAGFlow"
+    slug: ragflow
+    vendor: infiniflow
+    categories: [AI Applications & Data Tools]
+    description: "Engine for AI answers based on your documents."
+    website: https://ragflow.io
+    identifiers:
+      - cpe: "cpe:2.3:a:infiniflow:ragflow"
+      - github-repo: infiniflow/ragflow
+
+  - name: "LightRAG"
+    slug: lightrag
+    categories: [AI Applications & Data Tools]
+    description: "Library for AI search over a knowledge graph."
+    website: https://github.com/HKUDS/LightRAG
+    identifiers:
+      - github-repo: HKUDS/LightRAG
+      - package: { ecosystem: PyPI, name: "lightrag-hku" }
+      - cpe: "cpe:2.3:a:hkuds:lightrag"
+
+  - name: "FastGPT"
+    slug: fastgpt
+    vendor: labring
+    categories: [AI Applications & Data Tools]
+    description: "Platform for building AI question-answering apps."
+    website: https://fastgpt.io
+    identifiers:
+      - cpe: "cpe:2.3:a:fastgpt:fastgpt"
+      - github-repo: labring/FastGPT
+
+  - name: "MaxKB"
+    slug: maxkb
+    vendor: fit2cloud
+    categories: [AI Applications & Data Tools]
+    description: "Platform for building AI agents and knowledge bases."
+    website: https://github.com/1Panel-dev/MaxKB
+    identifiers:
+      - cpe: "cpe:2.3:a:maxkb:maxkb"
+      - github-repo: 1Panel-dev/MaxKB
+
+  - name: "SQLBot"
+    slug: sqlbot
+    vendor: fit2cloud
+    categories: [AI Applications & Data Tools]
+    description: "Tool that answers questions about data with SQL."
+    website: https://github.com/dataease/SQLBot
+    identifiers:
+      - cpe: "cpe:2.3:a:fit2cloud:sqlbot"
+      - github-repo: dataease/SQLBot
+
+  - name: "WeKnora"
+    slug: weknora
+    vendor: tencent
+    categories: [AI Applications & Data Tools]
+    description: "Framework for AI search over documents."
+    website: https://github.com/Tencent/WeKnora
+    identifiers:
+      - github-repo: Tencent/WeKnora
+      - package: { ecosystem: Go, name: "github.com/Tencent/WeKnora" }
+      - cpe: "cpe:2.3:a:tencent:weknora"
+
+  - name: "Onyx"
+    slug: onyx
+    categories: [AI Applications & Data Tools]
+    description: "AI chat and search over company documents."
+    website: https://onyx.app
+    identifiers:
+      - cpe: "cpe:2.3:a:onyx:onyx"
+      - github-repo: onyx-dot-app/onyx
+
+  - name: "Quivr"
+    slug: quivr
+    categories: [AI Applications & Data Tools]
+    description: "Framework for AI answers based on your files."
+    website: https://github.com/QuivrHQ/quivr
+    identifiers:
+      - cpe: "cpe:2.3:a:quivr:quivr"
+      - github-repo: QuivrHQ/quivr
+      - github-repo: The-Vibe-Company/quivr
+
+  - name: "Khoj"
+    slug: khoj
+    categories: [AI Applications & Data Tools]
+    description: "Personal AI that searches your notes and the web."
+    website: https://khoj.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:khoj:khoj"
+      - github-repo: khoj-ai/khoj
+      - package: { ecosystem: PyPI, name: "khoj" }
+      - package: { ecosystem: PyPI, name: "khoj-assistant" }
+
+  - name: "NextChat"
+    slug: nextchat
+    categories: [AI Applications & Data Tools]
+    description: "Light chat interface for many AI models."
+    website: https://nextchat.club
+    identifiers:
+      - cpe: "cpe:2.3:a:nextchat:nextchat"
+      - github-repo: ChatGPTNextWeb/NextChat
+
+  - name: "SillyTavern"
+    slug: sillytavern
+    categories: [AI Applications & Data Tools]
+    description: "Chat interface for role play with AI models."
+    website: https://sillytavern.app
+    identifiers:
+      - cpe: "cpe:2.3:a:sillytavern:sillytavern"
+      - github-repo: SillyTavern/SillyTavern
+      - package: { ecosystem: npm, name: "sillytavern" }
+
+  - name: "Text Generation Web UI"
+    slug: text-generation-webui
+    categories: [AI Applications & Data Tools]
+    description: "Browser interface for running language models locally."
+    website: https://github.com/oobabooga/text-generation-webui
+    identifiers:
+      - cpe: "cpe:2.3:a:oobabooga:textgen"
+      - cpe: "cpe:2.3:a:oobabooga:text_generation_web_ui"
+      - github-repo: oobabooga/text-generation-webui
+      - github-repo: oobabooga/textgen
+
+  - name: "Retrieval-based Voice Conversion WebUI"
+    slug: rvc-webui
+    categories: [AI Applications & Data Tools]
+    description: "Tool that changes one voice into another."
+    website: https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI
+    identifiers:
+      - cpe: "cpe:2.3:a:rvc-project:retrieval-based-voice-conversion-webui"
+      - github-repo: RVC-Project/Retrieval-based-Voice-Conversion-WebUI
+
+  - name: "GPT-SoVITS"
+    slug: gpt-sovits
+    categories: [AI Applications & Data Tools]
+    description: "Tool that copies a voice from a short recording."
+    website: https://github.com/RVC-Boss/GPT-SoVITS
+    identifiers:
+      - cpe: "cpe:2.3:a:rvc-boss:gpt-sovits-webui"
+      - github-repo: RVC-Boss/GPT-SoVITS
+
+  - name: "Vanna"
+    slug: vanna
+    categories: [AI Applications & Data Tools]
+    description: "Library that turns questions into SQL queries."
+    website: https://vanna.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:vanna-ai:vanna"
+      - github-repo: vanna-ai/vanna
+      - package: { ecosystem: PyPI, name: "vanna" }
+
+  - name: "PandasAI"
+    slug: pandasai
+    categories: [AI Applications & Data Tools]
+    description: "Library for asking questions about data tables."
+    website: https://pandas-ai.com
+    identifiers:
+      - github-repo: sinaptik-ai/pandas-ai
+      - github-repo: gventuri/pandas-ai
+      - package: { ecosystem: PyPI, name: "pandasai" }
+
+  - name: "Mage AI"
+    slug: mage-ai
+    vendor: mage-inc
+    categories: [AI Applications & Data Tools]
+    description: "Tool for building data pipelines."
+    website: https://www.mage.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:mage:mage-ai"
+      - github-repo: mage-ai/mage-ai
+      - package: { ecosystem: PyPI, name: "mage-ai" }
+
+  - name: "Docling"
+    slug: docling
+    vendor: linux-foundation
+    categories: [AI Applications & Data Tools]
+    description: "Tool that converts documents into data for AI apps."
+    website: https://www.docling.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:docling:docling"
+      - cpe: "cpe:2.3:a:docling:docling-core"
+      - github-repo: docling-project/docling
+      - github-repo: docling-project/docling-core
+      - package: { ecosystem: PyPI, name: "docling" }
+      - package: { ecosystem: PyPI, name: "docling-core" }
+      - package: { ecosystem: PyPI, name: "docling-slim" }
+
+  - name: "Unstructured"
+    slug: unstructured
+    categories: [AI Applications & Data Tools]
+    description: "Library that prepares documents for language models."
+    website: https://unstructured.io
+    identifiers:
+      - cpe: "cpe:2.3:a:unstructured:unstructured"
+      - github-repo: Unstructured-IO/unstructured
+      - package: { ecosystem: PyPI, name: "unstructured" }
+
+  - name: "MarkItDown"
+    slug: markitdown
+    vendor: microsoft
+    categories: [AI Applications & Data Tools]
+    description: "Tool that converts files to Markdown."
+    website: https://github.com/microsoft/markitdown
+    identifiers:
+      - github-repo: microsoft/markitdown
+
+  - name: "Crawl4AI"
+    slug: crawl4ai
+    categories: [AI Applications & Data Tools]
+    description: "Web crawler that prepares pages for language models."
+    website: https://docs.crawl4ai.com
+    identifiers:
+      - github-repo: unclecode/crawl4ai
+      - package: { ecosystem: PyPI, name: "crawl4ai" }
+      - cpe: "cpe:2.3:a:kidocode:crawl4ai"
+
+  - name: "Firecrawl"
+    slug: firecrawl
+    categories: [AI Applications & Data Tools]
+    description: "Service that turns websites into data for AI."
+    website: https://www.firecrawl.dev
+    identifiers:
+      - github-repo: firecrawl/firecrawl
+      - github-repo: mendableai/firecrawl
+      - package: { ecosystem: npm, name: "firecrawl" }
+
+  - name: "NiceGUI"
+    slug: nicegui
+    vendor: zauberzeug-gmbh
+    categories: [AI Applications & Data Tools]
+    description: "Python framework for browser-based interfaces."
+    website: https://nicegui.io
+    identifiers:
+      - cpe: "cpe:2.3:a:zauberzeug:nicegui"
+      - github-repo: zauberzeug/nicegui
+      - package: { ecosystem: PyPI, name: "nicegui" }
+
+  - name: "Chainlit"
+    slug: chainlit
+    categories: [AI Applications & Data Tools]
+    description: "Python framework for chat apps."
+    website: https://chainlit.io
+    identifiers:
+      - cpe: "cpe:2.3:a:chainlit:chainlit"
+      - github-repo: Chainlit/chainlit
+      - package: { ecosystem: PyPI, name: "chainlit" }
+
+  - name: "Dash"
+    slug: plotly-dash
+    vendor: plotly-inc
+    categories: [AI Applications & Data Tools]
+    description: "Python framework for data apps."
+    website: https://dash.plotly.com
+    identifiers:
+      - cpe: "cpe:2.3:a:plotly:dash"
+      - github-repo: plotly/dash
+      - package: { ecosystem: PyPI, name: "dash" }
+
+  - name: "Plotly.js"
+    slug: plotly-js
+    vendor: plotly-inc
+    categories: [AI Applications & Data Tools]
+    description: "JavaScript library for interactive charts."
+    website: https://plotly.com/javascript/
+    identifiers:
+      - cpe: "cpe:2.3:a:plotly:plotly.js"
+      - github-repo: plotly/plotly.js
+      - package: { ecosystem: npm, name: "plotly.js" }
+
+  - name: "Marimo"
+    slug: marimo
+    categories: [AI Applications & Data Tools]
+    description: "Reactive notebook for Python."
+    website: https://marimo.io
+    identifiers:
+      - github-repo: marimo-team/marimo
+      - package: { ecosystem: PyPI, name: "marimo" }
+      - cpe: "cpe:2.3:a:coreweave:marimo"
+
+  - name: "Mesop"
+    slug: mesop
+    vendor: google
+    categories: [AI Applications & Data Tools]
+    description: "Python framework for AI web apps."
+    website: https://github.com/mesop-dev/mesop
+    identifiers:
+      - github-repo: mesop-dev/mesop
+      - package: { ecosystem: PyPI, name: "mesop" }
+      - cpe: "cpe:2.3:a:mesop-dev:mesop"
+
+  - name: "Mercury"
+    slug: mljar-mercury
+    categories: [AI Applications & Data Tools]
+    description: "Tool that turns Python notebooks into web apps."
+    website: https://runmercury.com
+    identifiers:
+      - github-repo: mljar/mercury
+      - package: { ecosystem: PyPI, name: "mercury" }
+
+  - name: "JupyterHub"
+    slug: jupyterhub
+    vendor: jupyter
+    categories: [AI Applications & Data Tools]
+    description: "Server that gives many users their own notebooks."
+    website: https://jupyter.org/hub
+    identifiers:
+      - cpe: "cpe:2.3:a:jupyter:jupyterhub"
+      - cpe: "cpe:2.3:a:jupyter:oauthenticator"
+      - github-repo: jupyterhub/jupyterhub
+      - github-repo: jupyterhub/oauthenticator
+      - github-repo: jupyterhub/ltiauthenticator
+      - package: { ecosystem: PyPI, name: "jupyterhub" }
+      - package: { ecosystem: PyPI, name: "oauthenticator" }
+
+  - name: "Jupyter Enterprise Gateway"
+    slug: jupyter-enterprise-gateway
+    vendor: jupyter
+    categories: [AI Applications & Data Tools]
+    description: "Server that runs notebook kernels across a cluster."
+    website: https://github.com/jupyter-server/enterprise_gateway
+    identifiers:
+      - cpe: "cpe:2.3:a:jupyter:enterprise_gateway"
+      - github-repo: jupyter-server/enterprise_gateway
+      - package: { ecosystem: PyPI, name: "jupyter_enterprise_gateway" }
+
+  - name: "Jupyter Server Proxy"
+    slug: jupyter-server-proxy
+    vendor: jupyter
+    categories: [AI Applications & Data Tools]
+    description: "Extension that opens other web services through a notebook server."
+    website: https://github.com/jupyterhub/jupyter-server-proxy
+    identifiers:
+      - cpe: "cpe:2.3:a:jupyter:jupyter_server_proxy"
+      - github-repo: jupyterhub/jupyter-server-proxy
+      - package: { ecosystem: PyPI, name: "jupyter-server-proxy" }
+
+  - name: "JupyterLab Git"
+    slug: jupyterlab-git
+    vendor: jupyter
+    categories: [AI Applications & Data Tools]
+    description: "Extension that adds Git to JupyterLab."
+    website: https://github.com/jupyterlab/jupyterlab-git
+    identifiers:
+      - github-repo: jupyterlab/jupyterlab-git
+      - package: { ecosystem: PyPI, name: "jupyterlab-git" }
+      - cpe: "cpe:2.3:a:jupyter:nbdime"
+
+  - name: "JupyterLite"
+    slug: jupyterlite
+    vendor: jupyter
+    categories: [AI Applications & Data Tools]
+    description: "Notebook environment that runs entirely in the browser."
+    website: https://jupyterlite.readthedocs.io
+    identifiers:
+      - github-repo: jupyterlite/jupyterlite
+      - package: { ecosystem: PyPI, name: "jupyterlite-core" }
+
+  - name: "Jupyter MCP Server"
+    slug: jupyter-mcp-server
+    categories: [AI Applications & Data Tools]
+    description: "Server that lets AI tools edit and run notebooks."
+    website: https://github.com/datalayer/jupyter-mcp-server
+    identifiers:
+      - github-repo: datalayer/jupyter-mcp-server
+      - package: { ecosystem: PyPI, name: "jupyter-mcp-server" }
+
+  - name: "Jan"
+    slug: jan
+    categories: [AI Applications & Data Tools]
+    description: "Desktop app for running AI models offline."
+    website: https://www.jan.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:janhq:jan"
+      - github-repo: janhq/jan
+      - github-repo: menloresearch/jan
+
+  - name: "LM Studio"
+    slug: lm-studio
+    categories: [AI Applications & Data Tools]
+    description: "Desktop app for downloading and running AI models."
+    website: https://lmstudio.ai
+    identifiers:
+      - github-repo: lmstudio-ai/lms
+
+  - name: "Open Notebook"
+    slug: open-notebook
+    categories: [AI Applications & Data Tools]
+    description: "Private notebook for researching documents with AI."
+    website: https://www.open-notebook.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:lfnovo:open-notebook"
+      - github-repo: lfnovo/open-notebook
+
+  - name: "localGPT"
+    slug: localgpt
+    categories: [AI Applications & Data Tools]
+    description: "Tool for private chat with your documents."
+    website: https://github.com/PromtEngineer/localGPT
+    identifiers:
+      - cpe: "cpe:2.3:a:promtengineer:localgpt-vision"
+      - github-repo: PromtEngineer/localGPT
+      - github-repo: PromtEngineer/localGPT-Vision
+
+  - name: "PrivateGPT"
+    slug: privategpt
+    categories: [AI Applications & Data Tools]
+    description: "App for private questions about your documents."
+    website: https://privategpt.dev
+    identifiers:
+      - github-repo: zylon-ai/private-gpt
+      - cpe: "cpe:2.3:a:pribai:privategpt"
+
+  - name: "Portkey AI Gateway"
+    slug: portkey-ai-gateway
+    categories: [AI Applications & Data Tools]
+    description: "Gateway that routes requests to AI model providers."
+    website: https://portkey.ai
+    identifiers:
+      - cpe: "cpe:2.3:a:portkey:gateway"
+      - github-repo: Portkey-AI/gateway
+      - package: { ecosystem: npm, name: "@portkey-ai/gateway" }
+
+  - name: "New API"
+    slug: new-api
+    categories: [AI Applications & Data Tools]
+    description: "Gateway that manages keys and usage for AI models."
+    website: https://github.com/QuantumNous/new-api
+    identifiers:
+      - github-repo: QuantumNous/new-api
+      - package: { ecosystem: Go, name: "github.com/QuantumNous/new-api" }
+      - cpe: "cpe:2.3:a:newapi:new_api"
+
+  - name: "One API"
+    slug: one-api
+    categories: [AI Applications & Data Tools]
+    description: "Gateway that puts AI providers behind one interface."
+    website: https://github.com/songquanpeng/one-api
+    identifiers:
+      - github-repo: songquanpeng/one-api
+
+  - name: "9Router"
+    slug: 9router
+    categories: [AI Applications & Data Tools]
+    description: "Local proxy that routes coding agents to AI providers."
+    website: https://github.com/decolua/9router
+    identifiers:
+      - github-repo: decolua/9router
+      - package: { ecosystem: npm, name: "9router" }
+
+  - name: "Envoy AI Gateway"
+    slug: envoy-ai-gateway
+    vendor: envoy-proxy
+    categories: [AI Applications & Data Tools]
+    description: "Gateway that controls access to AI services."
+    website: https://aigateway.envoyproxy.io
+    identifiers:
+      - github-repo: envoyproxy/ai-gateway
+      - github-repo: theagentrouter/agent-router
+      - package: { ecosystem: Go, name: "github.com/envoyproxy/ai-gateway" }
+
+  - name: "Data Formulator"
+    slug: data-formulator
+    vendor: microsoft
+    categories: [AI Applications & Data Tools]
+    description: "Tool for creating charts with AI help."
+    website: https://github.com/microsoft/data-formulator
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:data_formulator"
+      - github-repo: microsoft/data-formulator
+
+  - name: "Splunk AI Toolkit"
+    slug: splunk-ai-toolkit
+    vendor: splunk
+    categories: [AI Applications & Data Tools]
+    description: "Splunk app for machine learning on event data."
+    website: https://splunkbase.splunk.com/app/2890
+    identifiers:
+      - cpe: "cpe:2.3:a:splunk:ai_toolkit"
+      - cve-name: { vendor: "Splunk", product: "Splunk AI Toolkit" }
+
+  - name: "Local Deep Research"
+    slug: local-deep-research
+    categories: [AI Applications & Data Tools]
+    description: "AI assistant that writes research reports."
+    website: https://github.com/LearningCircuit/local-deep-research
+    identifiers:
+      - github-repo: LearningCircuit/local-deep-research
+      - package: { ecosystem: PyPI, name: "local-deep-research" }
+
+  - name: "GPT Researcher"
+    slug: gpt-researcher
+    categories: [AI Applications & Data Tools]
+    description: "Agent that researches topics and writes reports."
+    website: https://gptr.dev
+    identifiers:
+      - github-repo: assafelovic/gpt-researcher
+      - package: { ecosystem: PyPI, name: "gpt-researcher" }
+
+  - name: "GPT4All"
+    slug: gpt4all
+    categories: [AI Applications & Data Tools]
+    description: "Desktop app that runs language models privately."
+    website: https://www.nomic.ai/gpt4all
+    identifiers:
+      - github-repo: nomic-ai/gpt4all
+
+  - name: "Chatbox"
+    slug: chatbox
+    categories: [AI Applications & Data Tools]
+    description: "Desktop client for AI chat models."
+    website: https://chatboxai.app
+    identifiers:
+      - github-repo: chatboxai/chatbox
+      - github-repo: Bin-Huang/chatbox
+
+  - name: "Lobe Vidol"
+    slug: vidol-chat
+    vendor: lobehub
+    categories: [AI Applications & Data Tools]
+    description: "App for talking with 3D characters driven by AI."
+    website: https://github.com/lobehub/lobe-vidol
+    identifiers:
+      - github-repo: lobehub/lobe-vidol
+
+  - name: "Perplexica"
+    slug: perplexica
+    categories: [AI Applications & Data Tools]
+    description: "Self-hosted AI search engine."
+    website: https://github.com/ItzCrazyKns/Perplexica
+    identifiers:
+      - github-repo: ItzCrazyKns/Perplexica
+      - github-repo: ItzCrazyKns/Vane
+
+  - name: "Whoogle Search"
+    slug: whoogle-search
+    categories: [AI Applications & Data Tools]
+    description: "Self-hosted search page without ads or tracking."
+    website: https://github.com/benbusby/whoogle-search
+    identifiers:
+      - github-repo: benbusby/whoogle-search
+      - package: { ecosystem: PyPI, name: "whoogle-search" }
+      - cpe: "cpe:2.3:a:benbusby:whoogle_search"
+
+  - name: "Datasette"
+    slug: datasette
+    categories: [AI Applications & Data Tools, Scientific & Data Analysis]
+    description: "Tool for exploring and publishing SQLite data."
+    website: https://datasette.io
+    identifiers:
+      - github-repo: simonw/datasette
+      - package: { ecosystem: PyPI, name: "datasette" }
+      - cpe: "cpe:2.3:a:datasette:datasette"
+
+  - name: "YData Profiling"
+    slug: ydata-profiling
+    categories: [AI Applications & Data Tools, Scientific & Data Analysis]
+    description: "Library that writes reports about data tables."
+    website: https://docs.profiling.ydata.ai
+    identifiers:
+      - github-repo: ydataai/ydata-profiling
+      - github-repo: Data-Centric-AI-Community/fg-data-profiling
+      - package: { ecosystem: PyPI, name: "ydata-profiling" }
+
+  - name: "D-Tale"
+    slug: dtale
+    categories: [AI Applications & Data Tools, Scientific & Data Analysis]
+    description: "Browser tool for exploring Pandas data."
+    website: https://github.com/man-group/dtale
+    identifiers:
+      - github-repo: man-group/dtale
+      - package: { ecosystem: PyPI, name: "dtale" }
+      - cpe: "cpe:2.3:a:man:d-tale"
+
+  - name: "rembg"
+    slug: rembg
+    categories: [AI Applications & Data Tools]
+    description: "Tool that removes image backgrounds."
+    website: https://github.com/danielgatis/rembg
+    identifiers:
+      - github-repo: danielgatis/rembg
+      - package: { ecosystem: PyPI, name: "rembg" }
+      - cpe: "cpe:2.3:a:danielgatis:rembg"
+
+  - name: "Robot Operating System"
+    slug: robot-operating-system
+    vendor: open-robotics
+    categories: [Robotics & Drones]
+    description: "Open-source libraries and tools for building robot software."
+    website: https://www.ros.org
+    identifiers:
+      - cpe: "cpe:2.3:a:openrobotics:robot_operating_system"
+      - cpe: "cpe:2.3:o:openrobotics:robot_operating_system"
+      - cpe: "cpe:2.3:a:ros:ros-comm"
+      - cpe: "cpe:2.3:a:ros:sros2"
+      - cve-name:
+          { vendor: "Open Source Robotics Foundation", product: "Robot Operating System (ROS)" }
+      - github-repo: ros/ros_comm
+      - github-repo: ros2/ros2
+
+  - name: "Gazebo"
+    slug: gazebo-simulator
+    vendor: open-robotics
+    categories: [Robotics & Drones]
+    description: "Simulator for testing robots in virtual worlds."
+    website: https://gazebosim.org
+    identifiers:
+      - github-repo: gazebosim/gz-sim
+
+  - name: "PX4 Autopilot"
+    slug: px4-autopilot
+    vendor: dronecode
+    categories: [Robotics & Drones]
+    description: "Open-source flight control software for drones."
+    website: https://px4.io
+    identifiers:
+      - cpe: "cpe:2.3:a:dronecode:px4_drone_autopilot"
+      - cpe: "cpe:2.3:a:px4:autopilot"
+      - github-repo: PX4/PX4-Autopilot
+      - cve-name: { vendor: "PX4", product: "PX4-Autopilot" }
+      - cve-name: { vendor: "PX4", product: "Autopilot" }
+
+  - name: "MAVLink"
+    slug: mavlink
+    vendor: dronecode
+    categories: [Robotics & Drones]
+    description: "Messaging protocol for talking to drones."
+    website: https://mavlink.io
+    identifiers:
+      - cpe: "cpe:2.3:a:dronecode:micro_air_vehicle_link"
+      - github-repo: mavlink/mavlink
+
+  - name: "QGroundControl"
+    slug: qgroundcontrol
+    vendor: dronecode
+    categories: [Robotics & Drones]
+    description: "Ground station app for planning and flying drones."
+    website: https://qgroundcontrol.com
+    identifiers:
+      - github-repo: mavlink/qgroundcontrol
+
+  - name: "ArduPilot"
+    slug: ardupilot
+    vendor: ardupilot
+    categories: [Robotics & Drones]
+    description: "Open-source autopilot for drones, planes, boats and rovers."
+    website: https://ardupilot.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ardupilot:arduplane"
+      - github-repo: ArduPilot/ardupilot
+      - cve-name: { vendor: "ArduPilot", product: "ArduPilot" }
+
+  - name: "Universal Robots PolyScope"
+    slug: universal-robots-polyscope
+    vendor: universal-robots
+    categories: [Robotics & Drones]
+    description: "Control software for Universal Robots arms."
+    website: https://www.universal-robots.com
+    identifiers:
+      - cpe: "cpe:2.3:a:universal-robots:ur_software"
+      - cpe: "cpe:2.3:o:universal-robots:cb3.1_firmware"
+
+  - name: "FANUC Roboguide"
+    slug: fanuc-roboguide
+    vendor: fanuc
+    categories: [Robotics & Drones]
+    description: "Simulator for programming FANUC robots offline."
+    website: https://www.fanucamerica.com/products/robots/robot-simulation-software-FANUC-ROBOGUIDE
+    identifiers:
+      - cpe: "cpe:2.3:a:fanuc:roboguide"
+      - cpe: "cpe:2.3:o:fanuc:roboguide_handlingpro_firmware"
+      - cpe: "cpe:2.3:a:fanucamerica:robotics_virtual_robot_controller"
+
+  - name: "FANUC robot controllers"
+    slug: fanuc-robot-controllers
+    vendor: fanuc
+    categories: [Robotics & Drones]
+    description: "Controllers that run FANUC industrial robots."
+    website: https://www.fanuc.com
+    identifiers:
+      - cpe: "cpe:2.3:o:fanuc:r-30ia_firmware"
+      - cpe: "cpe:2.3:o:fanuc:r-30ia_mate_firmware"
+      - cpe: "cpe:2.3:o:fanuc:r-30ib_compact_firmware"
+      - cpe: "cpe:2.3:o:fanuc:r-30ib_compact_plus_firmware"
+      - cpe: "cpe:2.3:o:fanuc:r-30ib_firmware"
+      - cpe: "cpe:2.3:o:fanuc:r-30ib_mate_firmware"
+      - cpe: "cpe:2.3:o:fanuc:r-30ib_mate_plus_firmware"
+      - cpe: "cpe:2.3:o:fanuc:r-30ib_mini_plus_firmware"
+      - cpe: "cpe:2.3:o:fanuc:r-30ib_plus_firmware"
+
+  - name: "KUKA robot controllers"
+    slug: kuka-robot-controllers
+    vendor: kuka
+    categories: [Robotics & Drones]
+    description: "Controllers and system software for KUKA industrial robots."
+    website: https://www.kuka.com
+    identifiers:
+      - cpe: "cpe:2.3:o:kuka:kr_c4_firmware"
+      - cpe: "cpe:2.3:o:kuka:kss"
+      - cpe: "cpe:2.3:a:kuka:systemsoftware_v\\/kss"
+
+  - name: "KUKA simulation software"
+    slug: kuka-simulation-software
+    vendor: kuka
+    categories: [Robotics & Drones]
+    description: "Tools for planning and simulating KUKA robot cells."
+    website: https://www.kuka.com
+    identifiers:
+      - cpe: "cpe:2.3:a:kuka:sim_pro"
+      - cpe: "cpe:2.3:a:kuka:visual_components_network_license_server"
+
+  - name: "DJI drones"
+    slug: dji-drones
+    vendor: dji
+    categories: [Robotics & Drones]
+    description: "Camera drones, their remote controls and cameras."
+    website: https://www.dji.com
+    identifiers:
+      - cpe: "cpe:2.3:o:dji:spark_firmware"
+      - cpe: "cpe:2.3:o:dji:mini_se_firmware"
+      - cpe: "cpe:2.3:o:dji:mavic_mini_firmware"
+      - cpe: "cpe:2.3:o:dji:air_2_firmware"
+      - cpe: "cpe:2.3:o:dji:air_2s_firmware"
+      - cpe: "cpe:2.3:o:dji:fhantom_4_pro_firmware"
+      - cpe: "cpe:2.3:o:dji:fpv_firmware"
+      - cpe: "cpe:2.3:o:dji:inspire_2_firmware"
+      - cpe: "cpe:2.3:o:dji:mavic_2_firmware"
+      - cpe: "cpe:2.3:o:dji:mavic_3_firmware"
+      - cpe: "cpe:2.3:o:dji:mini_2_firmware"
+      - cpe: "cpe:2.3:o:dji:rc_pro_firmware"
+      - cpe: "cpe:2.3:o:dji:zenmuse_x5s_firmware"
+      - cpe: "cpe:2.3:o:dji:zenmuse_x7_firmware"
+
+  - name: "Parrot drones"
+    slug: parrot-drones
+    vendor: parrot
+    categories: [Robotics & Drones]
+    description: "Professional camera drones."
+    website: https://www.parrot.com
+    identifiers:
+      - cpe: "cpe:2.3:o:parrot:anafi_firmware"
+      - cpe: "cpe:2.3:o:parrot:bebop_firmware"
+
+  - name: "Enabled Robotics mobile robots"
+    slug: enabled-robotics-er-robots
+    vendor: easy-robotics
+    categories: [Robotics & Drones]
+    description: "Mobile robots with a mounted robot arm."
+    website: https://www.enabled-robotics.com
+    identifiers:
+      - cpe: "cpe:2.3:o:easyrobotics:er-flex_firmware"
+      - cpe: "cpe:2.3:o:easyrobotics:er-lite_firmware"
+      - cpe: "cpe:2.3:o:easyrobotics:er-one_firmware"
+      - cpe: "cpe:2.3:o:easyrobotics:er200_firmware"
+
+  - name: "Unitree robots"
+    slug: unitree-robots
+    vendor: unitree
+    categories: [Robotics & Drones]
+    description: "Four-legged and humanoid robots."
+    website: https://www.unitree.com
+    identifiers:
+      - cpe: "cpe:2.3:o:unitree:go1_firmware"
+      - cpe: "cpe:2.3:o:unitree:go2_firmware"
+      - cpe: "cpe:2.3:o:unitree:a1_firmware"
+      - cpe: "cpe:2.3:o:unitree:b2_firmware"
+      - cpe: "cpe:2.3:o:unitree:g1_firmware"
+      - cpe: "cpe:2.3:o:unitree:go1_air_firmware"
+      - cpe: "cpe:2.3:o:unitree:go1_pro_firmware"
+      - cpe: "cpe:2.3:o:unitree:go2_air_firmware"
+      - cpe: "cpe:2.3:o:unitree:go2_edu_firmware"
+      - cpe: "cpe:2.3:o:unitree:go2_edu_plus_firmware"
+      - cpe: "cpe:2.3:o:unitree:go2_edu_standard_firmware"
+      - cpe: "cpe:2.3:o:unitree:go2_pro_firmware"
+      - cpe: "cpe:2.3:o:unitree:go2_x_firmware"
+      - cpe: "cpe:2.3:o:unitree:h1_firmware"
+      - cpe: "cpe:2.3:o:unitree:go_1_firmware"
+      - cve-name: { vendor: "Unitree", product: "Go2" }
+      - cve-name: { vendor: "Unitree", product: "G1" }
+
+  - name: "NVIDIA Isaac"
+    slug: nvidia-isaac
+    vendor: nvidia
+    categories: [Robotics & Drones]
+    description: "Tools for simulating, training and running robots."
+    website: https://developer.nvidia.com/isaac
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:isaac_launchable"
+      - cpe: "cpe:2.3:a:nvidia:isaac_lab"
+      - cpe: "cpe:2.3:a:nvidia:nvidia_isaac_sim"
+      - cve-name: { vendor: "NVIDIA", product: "Isaac-GR00T" }
+      - cve-name: { vendor: "NVIDIA", product: "Isaac Sim" }
+      - cve-name: { vendor: "NVIDIA", product: "Isaac Lab" }
+      - cve-name: { vendor: "NVIDIA", product: "Isaac Launchable" }
+      - github-repo: NVIDIA/Isaac-GR00T
+      - github-repo: isaac-sim/IsaacLab
+
+  - name: "LeRobot"
+    slug: lerobot
+    vendor: hugging-face
+    categories: [Robotics & Drones]
+    description: "Library of models and data for teaching robots."
+    website: https://huggingface.co/lerobot
+    identifiers:
+      - cpe: "cpe:2.3:a:huggingface:lerobot"
+      - github-repo: huggingface/lerobot
+      - package: { ecosystem: PyPI, name: "lerobot" }
+
+  - name: "MoveIt"
+    slug: moveit
+    categories: [Robotics & Drones]
+    description: "Motion planning framework for robot arms."
+    website: https://moveit.ai
+    identifiers:
+      - github-repo: moveit/moveit2
+      - github-repo: moveit/moveit
+      - github-repo: moveit/moveit1
+
+  - name: "Betaflight"
+    slug: betaflight
+    categories: [Robotics & Drones]
+    description: "Flight control software for racing drones."
+    website: https://betaflight.com
+    identifiers:
+      - github-repo: betaflight/betaflight
+
+  - name: "Autoware"
+    slug: autoware
+    categories: [Robotics & Drones]
+    description: "Open-source software for self-driving vehicles."
+    website: https://autoware.org
+    identifiers:
+      - github-repo: autowarefoundation/autoware
+
+  - name: "openpilot"
+    slug: openpilot
+    categories: [Robotics & Drones]
+    description: "Driver assistance system for supported cars."
+    website: https://comma.ai/openpilot
+    identifiers:
+      - github-repo: commaai/openpilot
+
+  - name: "Bitcoin Core"
+    slug: bitcoin-core
+    vendor: bitcoin-core-project
+    categories: [Blockchain & Cryptocurrency]
+    description: "Reference software for running a Bitcoin node."
+    website: https://bitcoincore.org
+    identifiers:
+      - cpe: "cpe:2.3:a:bitcoin:bitcoin_core"
+      - cpe: "cpe:2.3:a:bitcoin:bitcoin-qt"
+      - cpe: "cpe:2.3:a:bitcoin:bitcoind"
+      - cpe: "cpe:2.3:a:bitcoin:wxbitcoin"
+      - cpe: "cpe:2.3:a:bitcoin:bitcoin"
+      - cpe: "cpe:2.3:a:bitcoin:qitcoin-qt"
+      - github-repo: bitcoin/bitcoin
+      - cve-name: { vendor: "Bitcoin", product: "Bitcoin Core" }
+    feeds:
+      - https://bitcoincore.org/en/rss.xml
+
+  - name: "Bitcoin Knots"
+    slug: bitcoin-knots
+    categories: [Blockchain & Cryptocurrency]
+    description: "Variant of Bitcoin Core with extra options."
+    website: https://bitcoinknots.org
+    identifiers:
+      - cpe: "cpe:2.3:a:bitcoinknots:bitcoin_knots"
+      - github-repo: bitcoinknots/bitcoin
+
+  - name: "btcd"
+    slug: btcd
+    categories: [Blockchain & Cryptocurrency]
+    description: "Bitcoin node written in Go."
+    website: https://github.com/btcsuite/btcd
+    identifiers:
+      - github-repo: btcsuite/btcd
+      - package: { ecosystem: Go, name: "github.com/btcsuite/btcd" }
+
+  - name: "Dogecoin Core"
+    slug: dogecoin-core
+    vendor: dogecoin-project
+    categories: [Blockchain & Cryptocurrency]
+    description: "Software for running a Dogecoin node."
+    website: https://dogecoin.com
+    identifiers:
+      - cpe: "cpe:2.3:a:dogecoin:dogecoin"
+      - github-repo: dogecoin/dogecoin
+
+  - name: "Litecoin Core"
+    slug: litecoin-core
+    vendor: litecoin-project
+    categories: [Blockchain & Cryptocurrency]
+    description: "Software for running a Litecoin node."
+    website: https://litecoin.org
+    identifiers:
+      - cpe: "cpe:2.3:a:litecoin:litecoin"
+      - github-repo: litecoin-project/litecoin
+
+  - name: "Bitcoin Cash Node"
+    slug: bitcoin-cash-node
+    categories: [Blockchain & Cryptocurrency]
+    description: "Software for running a Bitcoin Cash node."
+    website: https://bitcoincashnode.org
+    identifiers:
+      - github-repo: bitcoin-cash-node/bitcoin-cash-node
+
+  - name: "Dash Core"
+    slug: dash-core
+    categories: [Blockchain & Cryptocurrency]
+    description: "Software for running a Dash node."
+    website: https://www.dash.org
+    identifiers:
+      - github-repo: dashpay/dash
+
+  - name: "Go Ethereum"
+    slug: go-ethereum
+    vendor: ethereum-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum node software written in Go, also called Geth."
+    website: https://geth.ethereum.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ethereum:go_ethereum"
+      - github-repo: ethereum/go-ethereum
+      - cve-name: { vendor: "ethereum", product: "go-ethereum" }
+
+  - name: "Ethereum C++ and Python tools"
+    slug: ethereum-legacy-clients
+    vendor: ethereum-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Older Ethereum clients and virtual machines."
+    website: https://ethereum.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ethereum:cpp-ethereum"
+      - cpe: "cpe:2.3:a:ethereum:aleth"
+      - cpe: "cpe:2.3:a:ethereum:py-evm"
+      - cpe: "cpe:2.3:a:ethereum:ethereumj"
+      - cpe: "cpe:2.3:a:ethereum:ethereum_virtual_machine"
+      - github-repo: ethereum/py-evm
+
+  - name: "eth-account"
+    slug: eth-account
+    vendor: ethereum-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Python library for signing Ethereum transactions."
+    website: https://eth-account.readthedocs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:ethereum:eth-account"
+      - github-repo: ethereum/eth-account
+      - github-repo: ApeWorX/eth-account
+      - package: { ecosystem: PyPI, name: "eth-account" }
+
+  - name: "Erigon"
+    slug: erigon
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum node software that saves disk space."
+    website: https://erigon.tech
+    identifiers:
+      - github-repo: erigontech/erigon
+      - github-repo: ledgerwatch/erigon
+
+  - name: "Nethermind"
+    slug: nethermind-client
+    vendor: nethermind
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum node software written in .NET."
+    website: https://www.nethermind.io/nethermind-client
+    identifiers:
+      - github-repo: NethermindEth/nethermind
+
+  - name: "Juno"
+    slug: juno-starknet
+    vendor: nethermind
+    categories: [Blockchain & Cryptocurrency]
+    description: "Starknet node software written in Go."
+    website: https://juno.nethermind.io
+    identifiers:
+      - cpe: "cpe:2.3:a:nethermind:juno"
+      - github-repo: NethermindEth/juno
+      - package: { ecosystem: Go, name: "github.com/NethermindEth/juno" }
+
+  - name: "Hyperledger Besu"
+    slug: hyperledger-besu
+    vendor: hyperledger
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum node software written in Java."
+    website: https://besu.hyperledger.org
+    identifiers:
+      - github-repo: hyperledger/besu
+      - github-repo: besu-eth/besu
+
+  - name: "Reth"
+    slug: reth
+    vendor: paradigm
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum node software written in Rust."
+    website: https://reth.rs
+    identifiers:
+      - github-repo: paradigmxyz/reth
+
+  - name: "Lighthouse"
+    slug: lighthouse-ethereum
+    vendor: sigma-prime
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum consensus client written in Rust."
+    website: https://lighthouse.sigmaprime.io
+    identifiers:
+      - github-repo: sigp/lighthouse
+
+  - name: "Prysm"
+    slug: prysm
+    vendor: offchain-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum consensus client written in Go."
+    website: https://www.offchainlabs.com/prysm/docs
+    identifiers:
+      - github-repo: OffchainLabs/prysm
+      - github-repo: prysmaticlabs/prysm
+
+  - name: "Arbitrum Nitro"
+    slug: arbitrum-nitro
+    vendor: offchain-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the Arbitrum networks."
+    website: https://arbitrum.io
+    identifiers:
+      - github-repo: OffchainLabs/nitro
+
+  - name: "Teku"
+    slug: teku
+    vendor: consensys
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum consensus client written in Java."
+    website: https://consensys.io/teku
+    identifiers:
+      - github-repo: Consensys/teku
+      - github-repo: Consensys-Incorporated/teku
+      - cpe: "cpe:2.3:a:consensys:discovery"
+      - github-repo: Consensys/discovery
+      - github-repo: Consensys-Incorporated/discovery
+
+  - name: "Nimbus"
+    slug: nimbus-ethereum
+    categories: [Blockchain & Cryptocurrency]
+    description: "Light Ethereum client for small computers."
+    website: https://nimbus.team
+    identifiers:
+      - github-repo: status-im/nimbus-eth2
+
+  - name: "Lodestar"
+    slug: lodestar
+    vendor: chainsafe
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum consensus client written in TypeScript."
+    website: https://lodestar.chainsafe.io
+    identifiers:
+      - github-repo: ChainSafe/lodestar
+
+  - name: "Optimism"
+    slug: optimism
+    categories: [Blockchain & Cryptocurrency]
+    description: "Software for the OP Stack Ethereum networks."
+    website: https://www.optimism.io
+    identifiers:
+      - github-repo: ethereum-optimism/optimism
+
+  - name: "Parity Ethereum"
+    slug: parity-ethereum
+    vendor: parity
+    categories: [Blockchain & Cryptocurrency]
+    description: "Older Ethereum client from Parity, also called OpenEthereum."
+    website: https://github.com/openethereum/parity-ethereum
+    identifiers:
+      - cpe: "cpe:2.3:a:parity:ethereum_client"
+      - cpe: "cpe:2.3:a:parity:browser"
+      - github-repo: openethereum/openethereum
+
+  - name: "Frontier"
+    slug: frontier-substrate
+    vendor: parity
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum compatibility layer for Substrate chains."
+    website: https://github.com/polkadot-evm/frontier
+    identifiers:
+      - cpe: "cpe:2.3:a:parity:frontier"
+      - github-repo: polkadot-evm/frontier
+      - github-repo: paritytech/frontier
+      - package: { ecosystem: "crates.io", name: "pallet-ethereum" }
+
+  - name: "Polkadot SDK"
+    slug: polkadot-sdk
+    vendor: parity
+    categories: [Blockchain & Cryptocurrency]
+    description: "Toolkit for building blockchains on Polkadot."
+    website: https://github.com/paritytech/polkadot-sdk
+    identifiers:
+      - github-repo: paritytech/polkadot-sdk
+      - github-repo: paritytech/substrate
+      - github-repo: paritytech/polkadot
+
+  - name: "ink!"
+    slug: ink-contracts
+    vendor: parity
+    categories: [Blockchain & Cryptocurrency]
+    description: "Rust language kit for smart contracts on Substrate chains."
+    website: https://use.ink
+    identifiers:
+      - cpe: "cpe:2.3:a:parity:ink\\!"
+      - github-repo: use-ink/ink
+      - github-repo: paritytech/ink
+
+  - name: "libsecp256k1 for Rust"
+    slug: libsecp256k1-rust
+    vendor: parity
+    categories: [Blockchain & Cryptocurrency, Cryptographic Libraries & Tools]
+    description: "Rust library for the signatures that Bitcoin and Ethereum use."
+    website: https://github.com/paritytech/libsecp256k1
+    identifiers:
+      - cpe: "cpe:2.3:a:parity:libsecp256k1"
+      - github-repo: paritytech/libsecp256k1
+      - package: { ecosystem: "crates.io", name: "libsecp256k1" }
+
+  - name: "OpenZeppelin Contracts"
+    slug: openzeppelin-contracts
+    vendor: openzeppelin
+    categories: [Blockchain & Cryptocurrency]
+    description: "Library of reusable smart contracts."
+    website: https://www.openzeppelin.com/solidity-contracts
+    identifiers:
+      - cpe: "cpe:2.3:a:openzeppelin:contracts"
+      - cpe: "cpe:2.3:a:openzeppelin:contracts_upgradeable"
+      - cpe: "cpe:2.3:a:openzeppelin:openzeppelin_contracts"
+      - cpe: "cpe:2.3:a:openzeppelin:openzeppelin_contracts-upgradable"
+      - cpe: "cpe:2.3:a:openzeppelin:openzeppelin"
+      - cpe: "cpe:2.3:a:openzeppelin:openzeppelin-eth"
+      - cpe: "cpe:2.3:a:openzeppelin:openzeppelin-solidity"
+      - github-repo: OpenZeppelin/openzeppelin-contracts
+      - github-repo: OpenZeppelin/openzeppelin-contracts-upgradeable
+      - github-repo: OpenZeppelin/cairo-contracts
+      - package: { ecosystem: npm, name: "@openzeppelin/contracts" }
+      - package: { ecosystem: npm, name: "@openzeppelin/contracts-upgradeable" }
+      - package: { ecosystem: npm, name: "openzeppelin-solidity" }
+
+  - name: "OpenZeppelin Contracts Wizard"
+    slug: openzeppelin-contracts-wizard
+    vendor: openzeppelin
+    categories: [Blockchain & Cryptocurrency]
+    description: "Tool that generates smart contracts from choices."
+    website: https://wizard.openzeppelin.com
+    identifiers:
+      - github-repo: OpenZeppelin/contracts-wizard
+
+  - name: "Foundry"
+    slug: foundry-ethereum
+    categories: [Blockchain & Cryptocurrency]
+    description: "Toolkit for writing and testing Ethereum contracts."
+    website: https://getfoundry.sh
+    identifiers:
+      - github-repo: foundry-rs/foundry
+
+  - name: "Hardhat"
+    slug: hardhat
+    vendor: nomic-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Development environment for Ethereum contracts."
+    website: https://hardhat.org
+    identifiers:
+      - github-repo: NomicFoundation/hardhat
+
+  - name: "Slither"
+    slug: slither
+    vendor: trail-of-bits
+    categories: [Blockchain & Cryptocurrency]
+    description: "Scanner that finds bugs in Solidity contracts."
+    website: https://github.com/crytic/slither
+    identifiers:
+      - github-repo: crytic/slither
+
+  - name: "Mythril"
+    slug: mythril
+    vendor: consensys
+    categories: [Blockchain & Cryptocurrency]
+    description: "Security analysis tool for Ethereum contracts."
+    website: https://github.com/ConsenSysDiligence/mythril
+    identifiers:
+      - github-repo: ConsenSysDiligence/mythril
+      - github-repo: Consensys/mythril
+
+  - name: "gnark"
+    slug: gnark
+    vendor: consensys
+    categories: [Blockchain & Cryptocurrency, Cryptographic Libraries & Tools]
+    description: "Go library for zero-knowledge proofs."
+    website: https://docs.gnark.consensys.io
+    identifiers:
+      - cpe: "cpe:2.3:a:consensys:gnark"
+      - cpe: "cpe:2.3:a:consensys:gnark-crypto"
+      - github-repo: Consensys/gnark
+      - github-repo: Consensys-Incorporated/gnark
+      - github-repo: Consensys/gnark-crypto
+      - github-repo: Consensys-Incorporated/gnark-crypto
+      - package: { ecosystem: Go, name: "github.com/consensys/gnark" }
+      - package: { ecosystem: Go, name: "github.com/consensys/gnark-crypto" }
+
+  - name: "MetaMask"
+    slug: metamask
+    vendor: consensys
+    categories: [Blockchain & Cryptocurrency]
+    description: "Wallet for Ethereum and other networks in the browser and on phones."
+    website: https://metamask.io
+    identifiers:
+      - cpe: "cpe:2.3:a:metamask:metamask"
+      - github-repo: MetaMask/metamask-extension
+
+  - name: "Cosmos SDK"
+    slug: cosmos-sdk
+    vendor: cosmos-network
+    categories: [Blockchain & Cryptocurrency]
+    description: "Framework for building blockchains in Go."
+    website: https://docs.cosmos.network
+    identifiers:
+      - github-repo: cosmos/cosmos-sdk
+      - package: { ecosystem: Go, name: "github.com/cosmos/cosmos-sdk" }
+
+  - name: "IBC-Go"
+    slug: ibc-go
+    vendor: cosmos-network
+    categories: [Blockchain & Cryptocurrency]
+    description: "Go library that links blockchains to each other."
+    website: https://ibc.cosmos.network
+    identifiers:
+      - github-repo: cosmos/ibc-go
+      - github-repo: lfdt-ibc/ibc-go
+      - package: { ecosystem: Go, name: "github.com/cosmos/ibc-go" }
+      - package: { ecosystem: Go, name: "github.com/cosmos/ibc-go/v2" }
+      - package: { ecosystem: Go, name: "github.com/cosmos/ibc-go/v3" }
+      - package: { ecosystem: Go, name: "github.com/cosmos/ibc-go/v4" }
+      - package: { ecosystem: Go, name: "github.com/cosmos/ibc-go/v5" }
+      - package: { ecosystem: Go, name: "github.com/cosmos/ibc-go/v6" }
+      - package: { ecosystem: Go, name: "github.com/cosmos/ibc-go/v7" }
+      - package: { ecosystem: Go, name: "github.com/cosmos/ibc-go/v8" }
+
+  - name: "Cosmos EVM"
+    slug: cosmos-evm
+    vendor: cosmos-network
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ethereum compatibility for Cosmos chains."
+    website: https://evm.cosmos.network
+    identifiers:
+      - github-repo: cosmos/evm
+      - package: { ecosystem: Go, name: "github.com/cosmos/evm" }
+      - package: { ecosystem: Go, name: "github.com/cosmos/ethermint" }
+
+  - name: "Tendermint Core"
+    slug: tendermint
+    categories: [Blockchain & Cryptocurrency]
+    description: "Consensus engine for blockchains, followed by CometBFT."
+    website: https://github.com/tendermint/tendermint
+    identifiers:
+      - cpe: "cpe:2.3:a:tendermint:tendermint"
+      - github-repo: tendermint/tendermint
+      - package: { ecosystem: Go, name: "github.com/tendermint/tendermint" }
+
+  - name: "Evmos"
+    slug: evmos
+    vendor: evmos-org
+    categories: [Blockchain & Cryptocurrency]
+    description: "Cosmos blockchain that runs Ethereum contracts."
+    website: https://github.com/evmos/evmos
+    identifiers:
+      - cpe: "cpe:2.3:a:evmos:evmos"
+      - cpe: "cpe:2.3:a:evmos:ethermint"
+      - github-repo: evmos/evmos
+      - github-repo: evmos/ethermint
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos" }
+      - package: { ecosystem: Go, name: "github.com/evmos/ethermint" }
+      - package: { ecosystem: Go, name: "github.com/tharsis/evmos" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v2" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v3" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v4" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v5" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v6" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v7" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v8" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v9" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v10" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v11" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v12" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v13" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v14" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v15" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v16" }
+      - package: { ecosystem: Go, name: "github.com/evmos/evmos/v17" }
+
+  - name: "CosmWasm"
+    slug: cosmwasm
+    vendor: cosmwasm-team
+    categories: [Blockchain & Cryptocurrency]
+    description: "Smart-contract platform for Cosmos chains."
+    website: https://cosmwasm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cosmwasm:cosmwasm"
+      - cpe: "cpe:2.3:a:cosmwasm:cosmwasm-std"
+      - cpe: "cpe:2.3:a:cosmwasm:serde-json-wasm"
+      - github-repo: CosmWasm/cosmwasm
+      - github-repo: CosmWasm/wasmd
+      - github-repo: CosmWasm/wasmvm
+      - package: { ecosystem: Go, name: "github.com/CosmWasm/wasmd" }
+      - package: { ecosystem: Go, name: "github.com/CosmWasm/wasmvm" }
+      - package: { ecosystem: Go, name: "github.com/CosmWasm/wasmvm/v2" }
+      - package: { ecosystem: "crates.io", name: "cosmwasm-vm" }
+      - package: { ecosystem: "crates.io", name: "cosmwasm-std" }
+      - package: { ecosystem: "crates.io", name: "serde-json-wasm" }
+
+  - name: "Babylon"
+    slug: babylon-chain
+    vendor: babylon-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Blockchain that lets Bitcoin holders secure other networks."
+    website: https://babylonlabs.io
+    identifiers:
+      - github-repo: babylonlabs-io/babylon
+      - package: { ecosystem: Go, name: "github.com/babylonlabs-io/babylon" }
+      - package: { ecosystem: Go, name: "github.com/babylonlabs-io/babylon/v2" }
+      - package: { ecosystem: Go, name: "github.com/babylonlabs-io/babylon/v3" }
+      - package: { ecosystem: Go, name: "github.com/babylonlabs-io/babylon/v4" }
+
+  - name: "cheqd Node"
+    slug: cheqd-node
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the cheqd identity network."
+    website: https://cheqd.io
+    identifiers:
+      - github-repo: cheqd/cheqd-node
+      - package: { ecosystem: Go, name: "github.com/cheqd/cheqd-node" }
+
+  - name: "Zebra"
+    slug: zebra-zcash
+    vendor: zcash-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Zcash node software written in Rust."
+    website: https://zebra.zfnd.org
+    identifiers:
+      - cpe: "cpe:2.3:a:zfnd:zebrad"
+      - cpe: "cpe:2.3:a:zfnd:zebra-chain"
+      - cpe: "cpe:2.3:a:zfnd:zebra"
+      - cpe: "cpe:2.3:a:zfnd:zebra-consensus"
+      - cpe: "cpe:2.3:a:zfnd:zebra-network"
+      - cpe: "cpe:2.3:a:zfnd:zebra-script"
+      - cpe: "cpe:2.3:a:zfnd:zebra-rpc"
+      - github-repo: ZcashFoundation/zebra
+      - package: { ecosystem: "crates.io", name: "zebrad" }
+      - package: { ecosystem: "crates.io", name: "zebra-chain" }
+      - package: { ecosystem: "crates.io", name: "zebra-consensus" }
+      - package: { ecosystem: "crates.io", name: "zebra-network" }
+      - package: { ecosystem: "crates.io", name: "zebra-rpc" }
+      - package: { ecosystem: "crates.io", name: "zebra-script" }
+
+  - name: "zcashd"
+    slug: zcashd
+    vendor: electric-coin-company
+    categories: [Blockchain & Cryptocurrency]
+    description: "Original software for running a Zcash node."
+    website: https://z.cash
+    identifiers:
+      - cpe: "cpe:2.3:a:electriccoin:zcashd"
+      - github-repo: zcash/zcash
+
+  - name: "Monero"
+    slug: monero
+    vendor: monero-project
+    categories: [Blockchain & Cryptocurrency]
+    description: "Software for running a Monero node and wallet."
+    website: https://www.getmonero.org
+    identifiers:
+      - cpe: "cpe:2.3:a:getmonero:monero"
+      - github-repo: monero-project/monero
+      - github-repo: monero-project/monero-gui
+
+  - name: "Grin"
+    slug: grin
+    categories: [Blockchain & Cryptocurrency]
+    description: "Privacy-focused cryptocurrency node."
+    website: https://grin.mw
+    identifiers:
+      - github-repo: mimblewimble/grin
+      - package: { ecosystem: "crates.io", name: "grin" }
+
+  - name: "Ledger Wallet"
+    slug: ledger-wallet
+    vendor: ledger
+    categories: [Blockchain & Cryptocurrency]
+    description: "App that manages Ledger hardware wallets, formerly Ledger Live."
+    website: https://www.ledger.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ledger:ledger_live"
+      - cpe: "cpe:2.3:a:ledger:monero"
+      - github-repo: LedgerHQ/ledger-live
+
+  - name: "Ledger Nano"
+    slug: ledger-nano
+    vendor: ledger
+    categories: [Blockchain & Cryptocurrency]
+    description: "Hardware wallets for cryptocurrency."
+    website: https://www.ledger.com
+    identifiers:
+      - cpe: "cpe:2.3:o:ledger:nano_s_firmware"
+      - cpe: "cpe:2.3:o:ledger:nano_x_firmware"
+
+  - name: "Trezor hardware wallets"
+    slug: trezor-hardware-wallets
+    vendor: trezor
+    categories: [Blockchain & Cryptocurrency]
+    description: "Hardware wallets and the software that connects them."
+    website: https://trezor.io
+    identifiers:
+      - cpe: "cpe:2.3:o:satoshilabs:trezor_model_t_firmware"
+      - cpe: "cpe:2.3:o:satoshilabs:trezor_one_firmware"
+      - cpe: "cpe:2.3:o:trezor:one_firmware"
+      - cpe: "cpe:2.3:a:trezor:bridge"
+      - github-repo: trezor/trezor-firmware
+      - github-repo: trezor/trezor-suite
+
+  - name: "KeepKey"
+    slug: keepkey-wallet
+    vendor: keepkey
+    categories: [Blockchain & Cryptocurrency]
+    description: "Hardware wallet for cryptocurrency."
+    website: https://www.keepkey.com
+    identifiers:
+      - cpe: "cpe:2.3:o:keepkey:keepkey_firmware"
+      - cpe: "cpe:2.3:o:shapeshift:keepkey_firmware"
+      - github-repo: keepkey/keepkey-firmware
+
+  - name: "Coldcard"
+    slug: coldcard
+    vendor: coinkite
+    categories: [Blockchain & Cryptocurrency]
+    description: "Hardware wallet for Bitcoin."
+    website: https://coldcard.com
+    identifiers:
+      - cpe: "cpe:2.3:o:coinkite:coldcard_mk1_firmware"
+      - cpe: "cpe:2.3:o:coinkite:coldcard_mk2_firmware"
+      - github-repo: Coldcard/firmware
+
+  - name: "BitBox02"
+    slug: bitbox02
+    vendor: bitbox
+    categories: [Blockchain & Cryptocurrency]
+    description: "Swiss hardware wallet for cryptocurrency."
+    website: https://bitbox.swiss
+    identifiers:
+      - cpe: "cpe:2.3:h:shiftcrypto:bitbox02"
+      - github-repo: BitBoxSwiss/bitbox02-firmware
+
+  - name: "Trust Wallet"
+    slug: trust-wallet
+    vendor: trust-wallet
+    categories: [Blockchain & Cryptocurrency]
+    description: "Cryptocurrency wallet for phones and browsers."
+    website: https://trustwallet.com
+    identifiers:
+      - cpe: "cpe:2.3:a:trustwallet:trust_wallet_core"
+      - cpe: "cpe:2.3:a:trustwallet:trust_wallet_browser_extension"
+      - github-repo: trustwallet/wallet-core
+
+  - name: "Samourai Wallet"
+    slug: samourai-wallet
+    categories: [Blockchain & Cryptocurrency]
+    description: "Discontinued privacy-focused Bitcoin wallet for Android."
+    website: https://github.com/Samourai-Wallet/samourai-wallet-android
+    identifiers:
+      - cpe: "cpe:2.3:a:samourai-wallet-android_project:samourai-wallet-android"
+
+  - name: "Samsung Blockchain Keystore"
+    slug: samsung-blockchain-keystore
+    vendor: samsung
+    categories: [Blockchain & Cryptocurrency]
+    description: "Secure storage for cryptocurrency keys on Galaxy phones."
+    website: https://developer.samsung.com/blockchain/keystore/overview.html
+    identifiers:
+      - cve-name: { vendor: "Samsung Mobile", product: "Blockchain Keystore" }
+      - cve-name: { vendor: "Samsung Mobile", product: "Samsung Blockchain Keystore" }
+
+  - name: "LND"
+    slug: lnd
+    vendor: lightning-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Lightning Network node written in Go."
+    website: https://github.com/lightningnetwork/lnd
+    identifiers:
+      - cpe: "cpe:2.3:a:lightning:network_daemon"
+      - github-repo: lightningnetwork/lnd
+      - package: { ecosystem: Go, name: "github.com/lightningnetwork/lnd" }
+
+  - name: "Core Lightning"
+    slug: core-lightning
+    vendor: blockstream
+    categories: [Blockchain & Cryptocurrency]
+    description: "Lightning Network node written in C."
+    website: https://corelightning.org
+    identifiers:
+      - cpe: "cpe:2.3:a:elementsproject:c-lightning"
+      - github-repo: ElementsProject/lightning
+
+  - name: "Eclair"
+    slug: eclair-lightning
+    categories: [Blockchain & Cryptocurrency]
+    description: "Lightning Network node written in Scala."
+    website: https://github.com/ACINQ/eclair
+    identifiers:
+      - github-repo: ACINQ/eclair
+
+  - name: "LDK"
+    slug: lightning-dev-kit
+    vendor: block
+    categories: [Blockchain & Cryptocurrency]
+    description: "Library for adding Lightning payments to apps."
+    website: https://lightningdevkit.org
+    identifiers:
+      - github-repo: lightningdevkit/rust-lightning
+
+  - name: "LNbits"
+    slug: lnbits
+    categories: [Blockchain & Cryptocurrency]
+    description: "Accounts and extensions on top of a Lightning node."
+    website: https://lnbits.com
+    identifiers:
+      - cpe: "cpe:2.3:a:lnbits:lnbits"
+      - github-repo: lnbits/lnbits
+      - package: { ecosystem: PyPI, name: "lnbits" }
+
+  - name: "Libbitcoin Explorer"
+    slug: libbitcoin-explorer
+    categories: [Blockchain & Cryptocurrency]
+    description: "Command-line toolkit for Bitcoin keys and transactions."
+    website: https://github.com/libbitcoin/libbitcoin-explorer
+    identifiers:
+      - cpe: "cpe:2.3:a:libbitcoin:libbitcoin_explorer"
+      - github-repo: libbitcoin/libbitcoin-explorer
+
+  - name: "rust-miniscript"
+    slug: rust-miniscript
+    categories: [Blockchain & Cryptocurrency]
+    description: "Rust library for writing Bitcoin spending rules."
+    website: https://github.com/rust-bitcoin/rust-miniscript
+    identifiers:
+      - cpe: "cpe:2.3:a:rust-bitcoin:miniscript"
+      - github-repo: rust-bitcoin/rust-miniscript
+
+  - name: "Hyperledger Fabric"
+    slug: hyperledger-fabric
+    vendor: hyperledger
+    categories: [Blockchain & Cryptocurrency]
+    description: "Blockchain platform for groups of organisations."
+    website: https://www.lfdecentralizedtrust.org/projects/fabric
+    identifiers:
+      - cpe: "cpe:2.3:a:hyperledger:fabric"
+      - github-repo: hyperledger/fabric
+      - package: { ecosystem: Go, name: "github.com/hyperledger/fabric" }
+
+  - name: "Hyperledger Iroha"
+    slug: hyperledger-iroha
+    vendor: hyperledger
+    categories: [Blockchain & Cryptocurrency]
+    description: "Blockchain platform for managing digital assets."
+    website: https://www.lfdecentralizedtrust.org/projects/iroha
+    identifiers:
+      - cpe: "cpe:2.3:a:hyperledger:iroha"
+      - github-repo: hyperledger-iroha/iroha
+
+  - name: "Hyperledger Aries Cloud Agent"
+    slug: aries-cloud-agent
+    vendor: hyperledger
+    categories: [Blockchain & Cryptocurrency]
+    description: "Server for issuing and checking digital credentials."
+    website: https://github.com/openwallet-foundation/acapy
+    identifiers:
+      - cpe: "cpe:2.3:a:hyperledger:aries_cloud_agent"
+      - github-repo: openwallet-foundation/acapy
+      - github-repo: digital-credential-frameworks/acapy
+      - github-repo: hyperledger/aries-cloudagent-python
+      - package: { ecosystem: PyPI, name: "aries-cloudagent" }
+      - package: { ecosystem: PyPI, name: "acapy-agent" }
+
+  - name: "Hyperledger Indy"
+    slug: hyperledger-indy
+    vendor: hyperledger
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ledger for decentralised digital identity."
+    website: https://www.lfdecentralizedtrust.org/projects/hyperledger-indy
+    identifiers:
+      - github-repo: hyperledger/indy-node
+      - github-repo: hyperledger-indy/indy-node
+      - package: { ecosystem: PyPI, name: "indy-node" }
+
+  - name: "Hyperledger Ursa"
+    slug: hyperledger-ursa
+    vendor: hyperledger
+    categories: [Blockchain & Cryptocurrency, Cryptographic Libraries & Tools]
+    description: "Retired cryptography library for blockchain projects."
+    website: https://github.com/hyperledger-archives/ursa
+    identifiers:
+      - cpe: "cpe:2.3:a:hyperledger:ursa"
+      - package: { ecosystem: "crates.io", name: "ursa" }
+
+  - name: "Chia Blockchain"
+    slug: chia-blockchain
+    vendor: chia-network
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node, wallet and farming software for Chia."
+    website: https://www.chia.net
+    identifiers:
+      - cpe: "cpe:2.3:a:chia:blockchain"
+      - cpe: "cpe:2.3:a:chia:network_cat1_standard"
+      - github-repo: Chia-Network/chia-blockchain
+      - package: { ecosystem: PyPI, name: "chia-blockchain" }
+
+  - name: "IPFS Kubo"
+    slug: ipfs-kubo
+    vendor: protocol-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Main node software for the IPFS file network."
+    website: https://ipfs.tech
+    identifiers:
+      - cpe: "cpe:2.3:a:protocol:go-ipfs"
+      - cpe: "cpe:2.3:a:protocol:ipfs"
+      - cpe: "cpe:2.3:a:protocol:boxo"
+      - github-repo: ipfs/kubo
+      - github-repo: ipfs/boxo
+      - package: { ecosystem: Go, name: "github.com/ipfs/go-ipfs" }
+      - package: { ecosystem: Go, name: "github.com/ipfs/kubo" }
+      - package: { ecosystem: Go, name: "github.com/ipfs/boxo" }
+
+  - name: "libp2p"
+    slug: libp2p
+    vendor: protocol-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Networking library for peer-to-peer apps."
+    website: https://libp2p.io
+    identifiers:
+      - cpe: "cpe:2.3:a:protocol:libp2p"
+      - cpe: "cpe:2.3:a:protocol:yamux"
+      - cpe: "cpe:2.3:a:protocol:libp2p-gossipsub"
+      - cpe: "cpe:2.3:a:protocol:gossipsub"
+      - cpe: "cpe:2.3:a:protocol:multihash"
+      - github-repo: libp2p/rust-libp2p
+      - github-repo: libp2p/go-libp2p
+      - github-repo: libp2p/js-libp2p
+      - package: { ecosystem: "crates.io", name: "libp2p-gossipsub" }
+      - package: { ecosystem: npm, name: "libp2p" }
+
+  - name: "Lotus"
+    slug: filecoin-lotus
+    vendor: protocol-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Main node software for the Filecoin storage network."
+    website: https://lotus.filecoin.io
+    identifiers:
+      - cpe: "cpe:2.3:a:filecoin:lotus"
+      - cpe: "cpe:2.3:a:filecoin:go-f3"
+      - github-repo: filecoin-project/lotus
+      - github-repo: filecoin-project/go-f3
+      - package: { ecosystem: Go, name: "github.com/filecoin-project/lotus" }
+      - package: { ecosystem: Go, name: "github.com/filecoin-project/go-f3" }
+
+  - name: "Cardano Node"
+    slug: cardano-node
+    vendor: input-output
+    categories: [Blockchain & Cryptocurrency]
+    description: "Software for running a Cardano node."
+    website: https://cardano.org
+    identifiers:
+      - github-repo: IntersectMBO/cardano-node
+
+  - name: "Hydra Head"
+    slug: cardano-hydra
+    vendor: input-output
+    categories: [Blockchain & Cryptocurrency]
+    description: "Protocol that speeds up Cardano payments."
+    website: https://hydra.family/head-protocol/
+    identifiers:
+      - cpe: "cpe:2.3:a:iohk:hydra"
+      - github-repo: cardano-scaling/hydra
+
+  - name: "XRP Ledger Server"
+    slug: rippled
+    vendor: ripple
+    categories: [Blockchain & Cryptocurrency]
+    description: "Server software for the XRP Ledger."
+    website: https://xrpl.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ripple:rippled"
+      - github-repo: XRPLF/rippled
+      - github-repo: XRPLF/xrpld
+
+  - name: "Agave"
+    slug: solana-agave
+    vendor: anza
+    categories: [Blockchain & Cryptocurrency]
+    description: "Validator software for the Solana network."
+    website: https://www.anza.xyz
+    identifiers:
+      - github-repo: anza-xyz/agave
+      - github-repo: solana-labs/solana
+      - cpe: "cpe:2.3:a:solana:rbpf"
+      - package: { ecosystem: "crates.io", name: "solana_rbpf" }
+
+  - name: "Anchor"
+    slug: solana-anchor
+    categories: [Blockchain & Cryptocurrency]
+    description: "Framework for writing Solana programs."
+    website: https://www.anchor-lang.com
+    identifiers:
+      - github-repo: solana-foundation/anchor
+      - github-repo: otter-sec/anchor
+      - github-repo: coral-xyz/anchor
+      - package: { ecosystem: "crates.io", name: "anchor-lang" }
+
+  - name: "Kora"
+    slug: solana-kora
+    categories: [Blockchain & Cryptocurrency]
+    description: "Relay that lets apps pay Solana fees for users."
+    website: https://github.com/solana-foundation/kora
+    identifiers:
+      - github-repo: solana-foundation/kora
+      - package: { ecosystem: "crates.io", name: "kora-lib" }
+
+  - name: "Stellar SDKs"
+    slug: stellar-sdks
+    vendor: stellar-development-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Libraries and wallet for the Stellar network."
+    website: https://stellar.org
+    identifiers:
+      - cpe: "cpe:2.3:a:stellar:rs-soroban-sdk"
+      - cpe: "cpe:2.3:a:stellar:freighter"
+      - cpe: "cpe:2.3:a:stellar:rs-stellar-strkey"
+      - cpe: "cpe:2.3:a:stellar:stellar-xdr"
+      - cpe: "cpe:2.3:a:stellar:js-stellar-sdk"
+      - github-repo: stellar/js-stellar-sdk
+      - github-repo: stellar/rs-soroban-sdk
+      - github-repo: stellar/freighter
+      - package: { ecosystem: "crates.io", name: "soroban-sdk" }
+      - package: { ecosystem: "crates.io", name: "soroban-sdk-macros" }
+      - package: { ecosystem: "crates.io", name: "stellar-xdr" }
+      - package: { ecosystem: "crates.io", name: "stellar-strkey" }
+
+  - name: "Sui"
+    slug: sui-blockchain
+    vendor: mysten-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the Sui blockchain."
+    website: https://sui.io
+    identifiers:
+      - cpe: "cpe:2.3:a:mystenlabs:sui"
+      - github-repo: MystenLabs/sui
+
+  - name: "Aptos Core"
+    slug: aptos-core
+    vendor: aptos-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the Aptos blockchain."
+    website: https://aptosnetwork.com
+    identifiers:
+      - github-repo: aptos-labs/aptos-core
+
+  - name: "NEAR Core"
+    slug: near-core
+    vendor: near-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the NEAR blockchain."
+    website: https://www.near.org
+    identifiers:
+      - github-repo: near/nearcore
+
+  - name: "AvalancheGo"
+    slug: avalanchego
+    vendor: ava-labs
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the Avalanche network."
+    website: https://www.avax.network
+    identifiers:
+      - github-repo: ava-labs/avalanchego
+
+  - name: "Algorand Node"
+    slug: algorand-node
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the Algorand blockchain."
+    website: https://algorand.co
+    identifiers:
+      - github-repo: algorand/go-algorand
+
+  - name: "MultiversX Node"
+    slug: multiversx-node
+    vendor: multiversx
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the MultiversX blockchain."
+    website: https://multiversx.com
+    identifiers:
+      - cpe: "cpe:2.3:a:multiversx:mx-chain-go"
+      - github-repo: multiversx/mx-chain-go
+      - package: { ecosystem: Go, name: "github.com/multiversx/mx-chain-go" }
+
+  - name: "Klever Blockchain"
+    slug: klever-blockchain
+    vendor: klever
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the Klever blockchain."
+    website: https://klever.org
+    identifiers:
+      - github-repo: klever-io/klever-go
+      - package: { ecosystem: Go, name: "github.com/klever-io/klever-go" }
+
+  - name: "Nimiq Core"
+    slug: nimiq-core
+    vendor: nimiq-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the Nimiq blockchain."
+    website: https://www.nimiq.com
+    identifiers:
+      - github-repo: nimiq/core-rs-albatross
+      - package: { ecosystem: "crates.io", name: "nimiq-blockchain" }
+      - package: { ecosystem: "crates.io", name: "nimiq-block" }
+      - package: { ecosystem: "crates.io", name: "nimiq-consensus" }
+      - package: { ecosystem: "crates.io", name: "nimiq-network-libp2p" }
+      - package: { ecosystem: "crates.io", name: "nimiq-primitives" }
+      - package: { ecosystem: "crates.io", name: "nimiq-transaction" }
+      - package: { ecosystem: "crates.io", name: "nimiq-keys" }
+      - package: { ecosystem: "crates.io", name: "nimiq-account" }
+
+  - name: "Hedera Guardian"
+    slug: hedera-guardian
+    vendor: hedera
+    categories: [Blockchain & Cryptocurrency]
+    description: "Tool for running and auditing sustainability records on Hedera."
+    website: https://guardianservice.io
+    identifiers:
+      - cpe: "cpe:2.3:a:hedera:guardian"
+      - github-repo: hashgraph/guardian
+
+  - name: "CKB"
+    slug: nervos-ckb
+    vendor: nervos
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the Nervos blockchain."
+    website: https://www.nervos.org
+    identifiers:
+      - github-repo: nervosnetwork/ckb
+      - package: { ecosystem: "crates.io", name: "ckb" }
+
+  - name: "BNB Smart Chain"
+    slug: bnb-smart-chain
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the BNB Smart Chain."
+    website: https://www.bnbchain.org
+    identifiers:
+      - github-repo: bnb-chain/bsc
+      - package: { ecosystem: Go, name: "github.com/bnb-chain/tss-lib" }
+      - package: { ecosystem: Go, name: "github.com/binance-chain/tss-lib" }
+
+  - name: "go-ibax"
+    slug: go-ibax
+    categories: [Blockchain & Cryptocurrency]
+    description: "Node software for the IBAX network."
+    website: https://github.com/IBAX-io/go-ibax
+    identifiers:
+      - github-repo: IBAX-io/go-ibax
+      - package: { ecosystem: Go, name: "github.com/IBAX-io/go-ibax" }
+
+  - name: "Uniswap Web3 React"
+    slug: uniswap-web3-react
+    categories: [Blockchain & Cryptocurrency]
+    description: "React library that connects web apps to wallets."
+    website: https://github.com/Uniswap/web3-react
+    identifiers:
+      - cpe: "cpe:2.3:a:uniswap:web3-react_coinbase-wallet"
+      - cpe: "cpe:2.3:a:uniswap:web3-react_eip1193"
+      - cpe: "cpe:2.3:a:uniswap:web3-react_metamask"
+      - cpe: "cpe:2.3:a:uniswap:web3-react_walletconnect"
+      - cpe: "cpe:2.3:o:uniswap:universal_router_firmware"
+      - github-repo: Uniswap/web3-react
+      - package: { ecosystem: npm, name: "@web3-react/coinbase-wallet" }
+      - package: { ecosystem: npm, name: "@web3-react/eip1193" }
+      - package: { ecosystem: npm, name: "@web3-react/metamask" }
+      - package: { ecosystem: npm, name: "@web3-react/walletconnect" }
+
+  - name: "Ethereum Name Service"
+    slug: ethereum-name-service
+    categories: [Blockchain & Cryptocurrency]
+    description: "Naming system for Ethereum addresses."
+    website: https://ens.domains
+    identifiers:
+      - cpe: "cpe:2.3:a:ens.domains:ethereum_name_service"
+      - github-repo: ensdomains/ens-contracts
+      - github-repo: ensdomains/ens
+      - package: { ecosystem: npm, name: "@ensdomains/ens" }
+      - package: { ecosystem: npm, name: "@ensdomains/ens-contracts" }
+
+  - name: "BSV Wallet Toolkit for Ruby"
+    slug: bsv-ruby-sdk
+    categories: [Blockchain & Cryptocurrency]
+    description: "Ruby libraries for Bitcoin SV wallets."
+    website: https://github.com/sgbett/bsv-ruby-sdk
+    identifiers:
+      - cpe: "cpe:2.3:a:sgbett:bsv_ruby_sdk"
+      - cpe: "cpe:2.3:a:sgbett:bsv-wallet"
+      - github-repo: sgbett/bsv-ruby-sdk
+      - package: { ecosystem: RubyGems, name: "bsv-sdk" }
+      - package: { ecosystem: RubyGems, name: "bsv-wallet" }
+
+  - name: "General Bytes Crypto Application Server"
+    slug: general-bytes-cas
+    categories: [Blockchain & Cryptocurrency]
+    description: "Server that manages Bitcoin cash machines."
+    website: https://www.generalbytes.com
+    identifiers:
+      - cpe: "cpe:2.3:a:generalbytes:crypto_application_server"
+
+  - name: "RISC Zero"
+    slug: risc-zero
+    categories: [Blockchain & Cryptocurrency]
+    description: "Virtual machine that proves programs ran correctly."
+    website: https://risczero.com
+    identifiers:
+      - github-repo: risc0/risc0
+      - package: { ecosystem: "crates.io", name: "risc0-zkvm" }
+      - package: { ecosystem: "crates.io", name: "risc0-zkvm-platform" }
+      - package: { ecosystem: "crates.io", name: "risc0-circuit-rv32im" }
+
+  - name: "Triton VM"
+    slug: triton-vm
+    categories: [Blockchain & Cryptocurrency]
+    description: "Virtual machine for zero-knowledge proofs."
+    website: https://triton-vm.org
+    identifiers:
+      - github-repo: TritonVM/triton-vm
+      - package: { ecosystem: "crates.io", name: "triton-vm" }
+
+  - name: "Plonky3"
+    slug: plonky3
+    categories: [Blockchain & Cryptocurrency]
+    description: "Toolkit for building zero-knowledge proof systems."
+    website: https://github.com/Plonky3/Plonky3
+    identifiers:
+      - github-repo: Plonky3/Plonky3
+      - package: { ecosystem: "crates.io", name: "p3-fri" }
+      - package: { ecosystem: "crates.io", name: "p3-symmetric" }
+      - package: { ecosystem: "crates.io", name: "p3-challenger" }
+
+  - name: "snark-verifier"
+    slug: snark-verifier
+    categories: [Blockchain & Cryptocurrency]
+    description: "Library that checks zero-knowledge proofs."
+    website: https://github.com/axiom-crypto/snark-verifier
+    identifiers:
+      - github-repo: axiom-crypto/snark-verifier
+      - package: { ecosystem: "crates.io", name: "snark-verifier" }
+
+  - name: "XMRig"
+    slug: xmrig
+    categories: [Blockchain & Cryptocurrency]
+    description: "Mining software for Monero and similar coins."
+    website: https://xmrig.com
+    identifiers:
+      - github-repo: xmrig/xmrig
+
+  - name: "Solana Web3.js"
+    slug: solana-web3-js
+    categories: [Blockchain & Cryptocurrency]
+    description: "JavaScript library for the Solana network."
+    website: https://github.com/solana-foundation/solana-web3.js
+    identifiers:
+      - github-repo: solana-foundation/solana-web3.js
+      - package: { ecosystem: npm, name: "@solana/web3.js" }
+
+  - name: "web3.py"
+    slug: web3-py
+    vendor: ethereum-foundation
+    categories: [Blockchain & Cryptocurrency]
+    description: "Python library for working with Ethereum."
+    website: https://web3py.readthedocs.io
+    identifiers:
+      - github-repo: ethereum/web3.py
+      - github-repo: ApeWorX/web3.py
+      - package: { ecosystem: PyPI, name: "web3" }

@@ -1,8 +1,4 @@
 # Databases, data stores and data platforms. Load after taxonomy.yaml and vendors.yaml.
-categories:
-  - name: Database Software
-    parents: [{ name: Software Intelligence & Applications, position: 7 }]
-
 products:
   - name: "PostgreSQL"
     slug: postgresql
@@ -14,6 +10,10 @@ products:
       - cpe: "cpe:2.3:a:postgresql:postgresql"
       - github-repo: postgres/postgres
       - cve-name: { vendor: "PostgreSQL", product: "postgresql" }
+      - endoflife-date: postgresql
+    feeds:
+      - https://www.postgresql.org/news.rss
+      - https://www.postgresql.org/versions.rss
 
   - name: "MySQL"
     slug: mysql
@@ -27,6 +27,7 @@ products:
       - cpe: "cpe:2.3:a:mysql:mysql"
       - cve-name: { vendor: "Oracle Corporation", product: "MySQL Server" }
       - github-repo: mysql/mysql-server
+      - endoflife-date: mysql
 
   - name: "MariaDB Server"
     slug: mariadb
@@ -39,6 +40,9 @@ products:
       - cve-name: { vendor: "MariaDB", product: "server" }
       - github-repo: MariaDB/server
       - cve-name: { vendor: "MariaDB", product: "MariaDB" }
+      - endoflife-date: mariadb
+    feeds:
+      - https://mariadb.org/feed/
 
   - name: "Microsoft SQL Server"
     slug: sql-server
@@ -53,6 +57,7 @@ products:
       - cpe: "cpe:2.3:a:microsoft:sql_server_2019"
       - cpe: "cpe:2.3:a:microsoft:sql_server_2022"
       - cpe: "cpe:2.3:a:microsoft:sql_server_2025"
+      - endoflife-date: mssqlserver
 
   - name: "Oracle Database"
     slug: oracle-database
@@ -64,6 +69,7 @@ products:
       - cpe: "cpe:2.3:a:oracle:database_server"
       - cpe: "cpe:2.3:a:oracle:database"
       - cve-name: { vendor: "Oracle Corporation", product: "Oracle Database Server" }
+      - endoflife-date: oracle-database
 
   - name: "IBM Db2"
     slug: ibm-db2
@@ -75,6 +81,11 @@ products:
       - cpe: "cpe:2.3:a:ibm:db2"
       - cve-name: { vendor: "IBM", product: "Db2" }
       - cve-name: { vendor: "IBM", product: "Db2 for Linux, UNIX and Windows" }
+      - cpe: "cpe:2.3:a:ibm:db2_universal_database"
+      - cpe: "cpe:2.3:a:ibm:db2_connect"
+      - cpe: "cpe:2.3:a:ibm:db2_on_cloud_pak_for_data"
+      - cpe: "cpe:2.3:a:ibm:db2_purescale_feature_9.8"
+      - endoflife-date: ibm-db2
 
   - name: "SQLite"
     slug: sqlite
@@ -86,6 +97,7 @@ products:
       - cpe: "cpe:2.3:a:sqlite:sqlite"
       - github-repo: sqlite/sqlite
       - cve-name: { vendor: "SQLite", product: "SQLite" }
+      - endoflife-date: sqlite
 
   - name: "MongoDB Server"
     slug: mongodb
@@ -98,6 +110,9 @@ products:
       - cve-name: { vendor: "MongoDB", product: "MongoDB Server" }
       - github-repo: mongodb/mongo
       - cve-name: { vendor: "MongoDB Inc", product: "MongoDB Server" }
+      - endoflife-date: mongodb
+    feeds:
+      - https://www.mongodb.com/alerts/rss
 
   - name: "Redis"
     slug: redis
@@ -110,6 +125,9 @@ products:
       - cpe: "cpe:2.3:a:redislabs:redis"
       - github-repo: redis/redis
       - cve-name: { vendor: "redis", product: "redis" }
+      - endoflife-date: redis
+    feeds:
+      - https://redis.io/blog/feed/
 
   - name: "Valkey"
     slug: valkey
@@ -122,6 +140,7 @@ products:
       - github-repo: valkey-io/valkey
       - cve-name: { vendor: "Valkey", product: "Valkey" }
       - cve-name: { vendor: "valkey-io", product: "valkey" }
+      - endoflife-date: valkey
 
   - name: "Memcached"
     slug: memcached
@@ -133,6 +152,7 @@ products:
       - cpe: "cpe:2.3:a:memcached:memcached"
       - github-repo: memcached/memcached
       - cve-name: { vendor: "memcached", product: "memcached" }
+      - endoflife-date: memcached
 
   - name: "Elasticsearch"
     slug: elasticsearch
@@ -145,17 +165,23 @@ products:
       - cve-name: { vendor: "Elastic", product: "Elasticsearch" }
       - package: { ecosystem: Maven, name: "org.elasticsearch:elasticsearch" }
       - github-repo: elastic/elasticsearch
+      - endoflife-date: elasticsearch
+    feeds:
+      - https://discuss.elastic.co/c/announcements/security-announcements/31.rss
+      - https://www.elastic.co/blog/feed
 
   - name: "Kibana"
     slug: kibana
     vendor: elastic
-    categories: [Database Software]
+    categories: [Database Software, Monitoring & Observability]
     description: "The web interface for Elasticsearch data."
     website: https://www.elastic.co/kibana
     identifiers:
       - cpe: "cpe:2.3:a:elastic:kibana"
       - cve-name: { vendor: "Elastic", product: "Kibana" }
       - github-repo: elastic/kibana
+      - cpe: "cpe:2.3:a:elasticsearch:kibana"
+      - endoflife-date: kibana
 
   - name: "OpenSearch"
     slug: opensearch
@@ -167,6 +193,8 @@ products:
       - cpe: "cpe:2.3:a:amazon:opensearch"
       - package: { ecosystem: Maven, name: "org.opensearch:opensearch" }
       - github-repo: opensearch-project/OpenSearch
+      - endoflife-date: opensearch
+      - package: { ecosystem: Maven, name: "org.opensearch.plugin:opensearch-security" }
 
   - name: "Apache Cassandra"
     slug: apache-cassandra
@@ -179,6 +207,7 @@ products:
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Cassandra" }
       - package: { ecosystem: Maven, name: "org.apache.cassandra:cassandra-all" }
       - github-repo: apache/cassandra
+      - endoflife-date: apache-cassandra
 
   - name: "Apache CouchDB"
     slug: apache-couchdb
@@ -190,6 +219,7 @@ products:
       - cpe: "cpe:2.3:a:apache:couchdb"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache CouchDB" }
       - github-repo: apache/couchdb
+      - endoflife-date: apache-couchdb
 
   - name: "Apache HBase"
     slug: apache-hbase
@@ -201,6 +231,7 @@ products:
       - cpe: "cpe:2.3:a:apache:hbase"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache HBase" }
       - github-repo: apache/hbase
+      - endoflife-date: hbase
 
   - name: "Apache Hadoop"
     slug: apache-hadoop
@@ -212,6 +243,10 @@ products:
       - cpe: "cpe:2.3:a:apache:hadoop"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Hadoop" }
       - github-repo: apache/hadoop
+      - endoflife-date: apache-hadoop
+      - package: { ecosystem: Maven, name: "org.apache.hadoop:hadoop-main" }
+      - package: { ecosystem: Maven, name: "org.apache.hadoop:hadoop-common" }
+      - package: { ecosystem: Maven, name: "org.apache.hadoop:hadoop-client" }
 
   - name: "Apache Hive"
     slug: apache-hive
@@ -224,11 +259,14 @@ products:
       - cpe: "cpe:2.3:a:apache:hive"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Hive" }
       - github-repo: apache/hive
+      - package: { ecosystem: Maven, name: "org.apache.hive:hive" }
+      - package: { ecosystem: Maven, name: "org.apache.hive:hive-exec" }
+      - package: { ecosystem: Maven, name: "org.apache.hive:hive-service" }
 
   - name: "Apache Kafka"
     slug: apache-kafka
     vendor: apache
-    categories: [Database Software]
+    categories: [Database Software, Message Queues & Streaming]
     description: "A distributed event streaming platform."
     website: https://kafka.apache.org
     identifiers:
@@ -236,11 +274,14 @@ products:
       - cpe: "cpe:2.3:a:apache:kafka"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Kafka" }
       - github-repo: apache/kafka
+      - endoflife-date: apache-kafka
+      - package: { ecosystem: Maven, name: "org.apache.kafka:kafka_2.12" }
+      - package: { ecosystem: Maven, name: "org.apache.kafka:kafka_2.13" }
 
   - name: "Apache ActiveMQ"
     slug: apache-activemq
     vendor: apache
-    categories: [Database Software]
+    categories: [Database Software, Message Queues & Streaming]
     description: "A message broker."
     website: https://activemq.apache.org
     identifiers:
@@ -248,6 +289,12 @@ products:
       - cpe: "cpe:2.3:a:apache:activemq"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache ActiveMQ" }
       - github-repo: apache/activemq
+      - endoflife-date: apache-activemq
+      - package: { ecosystem: Maven, name: "org.apache.activemq:apache-activemq" }
+      - package: { ecosystem: Maven, name: "org.apache.activemq:activemq-all" }
+      - package: { ecosystem: Maven, name: "org.apache.activemq:activemq-broker" }
+      - package: { ecosystem: Maven, name: "org.apache.activemq:activemq-parent" }
+      - package: { ecosystem: Maven, name: "org.apache.activemq:activemq-web-console" }
 
   - name: "Apache Solr"
     slug: apache-solr
@@ -261,17 +308,25 @@ products:
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Solr" }
       - github-repo: apache/solr
       - cve-name: { vendor: "apache", product: "solr" }
+      - endoflife-date: solr
+      - package: { ecosystem: Maven, name: "org.apache.solr:solr-core" }
+      - package: { ecosystem: Maven, name: "org.apache.solr:solr-parent" }
 
   - name: "Apache Spark"
     slug: apache-spark
     vendor: apache
-    categories: [Database Software]
+    categories: [Database Software, Scientific & Data Analysis]
     description: "An engine for large-scale data processing."
     website: https://spark.apache.org
     identifiers:
       - cpe: "cpe:2.3:a:apache:spark"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Spark" }
       - github-repo: apache/spark
+      - endoflife-date: apache-spark
+      - package: { ecosystem: Maven, name: "org.apache.spark:spark-core_2.10" }
+      - package: { ecosystem: Maven, name: "org.apache.spark:spark-core_2.11" }
+      - package: { ecosystem: Maven, name: "org.apache.spark:spark-core_2.12" }
+      - package: { ecosystem: Maven, name: "org.apache.spark:spark-core_2.13" }
 
   - name: "Apache Druid"
     slug: apache-druid
@@ -283,6 +338,7 @@ products:
       - cpe: "cpe:2.3:a:apache:druid"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Druid" }
       - github-repo: apache/druid
+      - package: { ecosystem: Maven, name: "org.apache.druid:druid" }
 
   - name: "Apache ZooKeeper"
     slug: apache-zookeeper
@@ -294,11 +350,13 @@ products:
       - cpe: "cpe:2.3:a:apache:zookeeper"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache ZooKeeper" }
       - github-repo: apache/zookeeper
+      - endoflife-date: zookeeper
+      - package: { ecosystem: Maven, name: "org.apache.zookeeper:zookeeper" }
 
   - name: "Apache Superset"
     slug: apache-superset
     vendor: apache
-    categories: [Database Software]
+    categories: [Database Software, Scientific & Data Analysis]
     description: "A data exploration and dashboard platform."
     website: https://superset.apache.org
     identifiers:
@@ -310,7 +368,7 @@ products:
   - name: "Apache Airflow"
     slug: apache-airflow
     vendor: apache
-    categories: [Database Software]
+    categories: [Database Software, "CI/CD & Automation"]
     description: "A platform for scheduling data workflows."
     website: https://airflow.apache.org
     identifiers:
@@ -319,6 +377,8 @@ products:
       - package: { ecosystem: PyPI, name: "apache-airflow" }
       - github-repo: apache/airflow
       - cve-name: { vendor: "apache", product: "airflow" }
+      - endoflife-date: apache-airflow
+      - package: { ecosystem: PyPI, name: "apache-airflow-core" }
 
   - name: "Neo4j"
     slug: neo4j
@@ -329,16 +389,18 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:neo4j:neo4j"
       - github-repo: neo4j/neo4j
+      - endoflife-date: neo4j
 
   - name: "InfluxDB"
     slug: influxdb
     vendor: influxdata
-    categories: [Database Software]
+    categories: [Database Software, Monitoring & Observability]
     description: "A time series database."
     website: https://www.influxdata.com
     identifiers:
       - cpe: "cpe:2.3:a:influxdata:influxdb"
       - github-repo: influxdata/influxdb
+      - endoflife-date: influxdb
 
   - name: "ClickHouse"
     slug: clickhouse
@@ -350,6 +412,9 @@ products:
       - cpe: "cpe:2.3:a:clickhouse:clickhouse"
       - cve-name: { vendor: "ClickHouse", product: "ClickHouse" }
       - github-repo: ClickHouse/ClickHouse
+      - endoflife-date: clickhouse
+    feeds:
+      - https://clickhouse.com/rss.xml
 
   - name: "CockroachDB"
     slug: cockroachdb
@@ -360,6 +425,7 @@ products:
     identifiers:
       - package: { ecosystem: Go, name: "github.com/cockroachdb/cockroach" }
       - github-repo: cockroachdb/cockroach
+      - endoflife-date: cockroachdb
 
   - name: "TiDB"
     slug: tidb
@@ -382,6 +448,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:couchbase:couchbase_server"
       - cve-name: { vendor: "couchbase", product: "couchbase_server" }
+      - cpe: "cpe:2.3:a:couchbase:sync_gateway"
+      - cpe: "cpe:2.3:a:couchbase:cloud_native_operator"
+      - endoflife-date: couchbase-server
 
   - name: "TimescaleDB"
     slug: timescaledb
@@ -425,6 +494,7 @@ products:
       - cpe: "cpe:2.3:a:duckdb:duckdb"
       - package: { ecosystem: PyPI, name: "duckdb" }
       - github-repo: duckdb/duckdb
+      - endoflife-date: duckdb
 
   - name: "etcd"
     slug: etcd
@@ -438,6 +508,8 @@ products:
       - package: { ecosystem: Go, name: "go.etcd.io/etcd/v3" }
       - github-repo: etcd-io/etcd
       - cve-name: { vendor: "etcd-io", product: "etcd" }
+      - endoflife-date: etcd
+      - package: { ecosystem: Go, name: "go.etcd.io/etcd" }
 
   - name: "phpMyAdmin"
     slug: phpmyadmin
@@ -449,6 +521,9 @@ products:
       - package: { ecosystem: Packagist, name: "phpmyadmin/phpmyadmin" }
       - github-repo: phpmyadmin/phpmyadmin
       - cve-name: { vendor: "phpMyAdmin", product: "phpMyAdmin" }
+      - endoflife-date: phpmyadmin
+    feeds:
+      - https://www.phpmyadmin.net/security/feed/
 
   - name: "pgAdmin 4"
     slug: pgadmin
@@ -462,3 +537,1602 @@ products:
       - package: { ecosystem: PyPI, name: "pgadmin4" }
       - github-repo: pgadmin-org/pgadmin4
       - cve-name: { vendor: "postgresql", product: "pgadmin_4" }
+      - endoflife-date: pgadmin
+
+  - name: "Tarantool"
+    slug: tarantool
+    categories: [Database Software]
+    description: "An in-memory database and application server that runs Lua code."
+    website: https://www.tarantool.io
+    identifiers:
+      - cpe: "cpe:2.3:a:tarantool:msgpuck"
+      - cpe: "cpe:2.3:a:tarantool:tarantool"
+      - endoflife-date: tarantool
+      - github-repo: tarantool/tarantool
+
+  - name: "ArangoDB"
+    slug: arangodb
+    vendor: arangodb-gmbh
+    categories: [Database Software]
+    description: "A database that stores documents, graphs and key-value data together."
+    website: https://arangodb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:arangodb:arangodb"
+      - endoflife-date: arangodb
+      - github-repo: arangodb/arangodb
+
+  - name: "SurrealDB"
+    slug: surrealdb
+    vendor: surrealdb-ltd
+    categories: [Database Software]
+    description: "A database that combines tables, documents and graphs, written in Rust."
+    website: https://surrealdb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:surrealdb:surrealdb"
+      - github-repo: surrealdb/surrealdb
+
+  - name: "Dgraph"
+    slug: dgraph
+    vendor: dgraph-labs
+    categories: [Database Software]
+    description: "An open source graph database with GraphQL support."
+    website: https://dgraph.io
+    identifiers:
+      - cpe: "cpe:2.3:a:dgraph:dgraph"
+      - github-repo: dgraph-io/dgraph
+
+  - name: "OpenLink Virtuoso"
+    slug: openlink-virtuoso
+    vendor: openlink-software
+    categories: [Database Software]
+    description: "A database server for tables and linked data."
+    website: https://virtuoso.openlinksw.com
+    identifiers:
+      - cpe: "cpe:2.3:a:openlinksw:virtuoso"
+      - github-repo: openlink/virtuoso-opensource
+
+  - name: "Firebird"
+    slug: firebird-database
+    vendor: firebird-foundation
+    categories: [Database Software]
+    description: "An open source SQL database that began as InterBase."
+    website: https://firebirdsql.org
+    identifiers:
+      - cpe: "cpe:2.3:a:firebirdsql:firebird"
+      - cpe: "cpe:2.3:a:firebird:firebird"
+      - github-repo: FirebirdSQL/firebird
+
+  - name: "InterBase"
+    slug: interbase
+    categories: [Database Software]
+    description: "A commercial SQL database once made by Borland and now by Embarcadero."
+    website: https://www.embarcadero.com/products/interbase
+    identifiers:
+      - cpe: "cpe:2.3:a:borland_software:interbase"
+      - cpe: "cpe:2.3:a:borland_software:interbase_superserver"
+      - cpe: "cpe:2.3:a:borland:interbase"
+      - cpe: "cpe:2.3:a:embarcadero:interbase_smp_2009"
+
+  - name: "H2 Database"
+    slug: h2-database
+    categories: [Database Software]
+    description: "A small SQL database written in Java."
+    website: https://www.h2database.com
+    identifiers:
+      - cpe: "cpe:2.3:a:h2database:h2"
+      - github-repo: h2database/h2database
+
+  - name: "HyperSQL"
+    slug: hypersql
+    categories: [Database Software]
+    description: "A small SQL database written in Java, also called HSQLDB."
+    website: https://sourceforge.net/projects/hsqldb/
+    identifiers:
+      - cpe: "cpe:2.3:a:hsqldb:hypersql_database"
+
+  - name: "Apache Derby"
+    slug: apache-derby
+    vendor: apache
+    categories: [Database Software]
+    description: "A small SQL database written in Java."
+    website: https://db.apache.org/derby/
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:derby"
+      - package: { ecosystem: Maven, name: "org.apache.derby:derby" }
+
+  - name: "Greenplum"
+    slug: greenplum
+    vendor: broadcom
+    categories: [Database Software]
+    description: "A data warehouse based on PostgreSQL."
+    website: https://www.vmware.com/products/app-platform/tanzu-greenplum
+    identifiers:
+      - cpe: "cpe:2.3:a:greenplum:greenplum"
+      - cpe: "cpe:2.3:a:vmware:greenplum_database"
+      - cpe: "cpe:2.3:a:pivotal_software:greenplum"
+      - cpe: "cpe:2.3:a:pivotal_software:greenplum_command_center"
+
+  - name: "YugabyteDB"
+    slug: yugabytedb
+    vendor: yugabyte
+    categories: [Database Software]
+    description: "A distributed SQL database that works like PostgreSQL."
+    website: https://www.yugabyte.com
+    identifiers:
+      - cpe: "cpe:2.3:a:yugabyte:yugabytedb"
+      - cpe: "cpe:2.3:a:yugabyte:yugabytedb_managed"
+      - cpe: "cpe:2.3:a:yugabyte:db_enterprise"
+      - github-repo: yugabyte/yugabyte-db
+
+  - name: "ScyllaDB"
+    slug: scylladb
+    vendor: scylladb
+    categories: [Database Software]
+    description: "A fast database that works like Apache Cassandra."
+    website: https://www.scylladb.com
+    identifiers:
+      - github-repo: scylladb/scylladb
+      - cpe: "cpe:2.3:a:scylladb:scylladb"
+      - cpe: "cpe:2.3:a:scylladb:scylla"
+
+  - name: "OrientDB"
+    slug: orientdb
+    vendor: sap
+    categories: [Database Software]
+    description: "A database that stores graphs and documents."
+    website: https://orientdb.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:orientdb:orientdb"
+      - cpe: "cpe:2.3:a:sap:orientdb"
+      - github-repo: orientechnologies/orientdb
+
+  - name: "MonetDB"
+    slug: monetdb
+    categories: [Database Software]
+    description: "A column-based SQL database for analysis, from the Netherlands."
+    website: https://www.monetdb.org
+    identifiers:
+      - cpe: "cpe:2.3:a:monetdb:monetdb"
+      - github-repo: MonetDB/MonetDB
+
+  - name: "TDengine"
+    slug: tdengine
+    vendor: taos-data
+    categories: [Database Software]
+    description: "A time-series database for sensor and industrial data."
+    website: https://tdengine.com
+    identifiers:
+      - cpe: "cpe:2.3:a:tdengine:tdengine"
+      - cpe: "cpe:2.3:a:tdengine:grafana"
+      - github-repo: taosdata/TDengine
+
+  - name: "QuestDB"
+    slug: questdb
+    categories: [Database Software]
+    description: "A fast time-series database that uses SQL."
+    website: https://questdb.com
+    identifiers:
+      - github-repo: questdb/questdb
+
+  - name: "Apache IoTDB"
+    slug: apache-iotdb
+    vendor: apache
+    categories: [Database Software]
+    description: "A time-series database for devices and sensors."
+    website: https://iotdb.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:iotdb"
+      - cpe: "cpe:2.3:a:apache:iotdb_web_workbench"
+      - cpe: "cpe:2.3:a:apache:iotdb_workbench"
+      - github-repo: apache/iotdb
+
+  - name: "OpenTSDB"
+    slug: opentsdb
+    categories: [Database Software]
+    description: "A time-series database that runs on Apache HBase."
+    website: https://github.com/OpenTSDB/opentsdb
+    identifiers:
+      - cpe: "cpe:2.3:a:opentsdb:opentsdb"
+      - github-repo: OpenTSDB/opentsdb
+
+  - name: "Trino"
+    slug: trino
+    categories: [Database Software]
+    description: "A SQL engine that queries data in many systems, which began as a fork of Presto."
+    website: https://trino.io
+    identifiers:
+      - github-repo: trinodb/trino
+      - cpe: "cpe:2.3:a:trino:trino"
+      - cpe: "cpe:2.3:a:prestosql:presto"
+
+  - name: "Presto"
+    slug: prestodb
+    vendor: linux-foundation
+    categories: [Database Software]
+    description: "A SQL engine that queries data in many systems, first made at Facebook."
+    website: https://prestodb.io
+    identifiers:
+      - github-repo: prestodb/presto
+
+  - name: "Dremio"
+    slug: dremio
+    vendor: dremio
+    categories: [Database Software]
+    description: "A platform that runs SQL queries on data lakes."
+    website: https://www.dremio.com
+    identifiers:
+      - cpe: "cpe:2.3:a:dremio:dremio"
+      - github-repo: dremio/dremio-oss
+
+  - name: "Dolt"
+    slug: dolt
+    vendor: dolthub
+    categories: [Database Software]
+    description: "A SQL database that keeps versions like Git."
+    website: https://www.dolthub.com
+    identifiers:
+      - cpe: "cpe:2.3:a:dolthub:dolt"
+      - github-repo: dolthub/dolt
+
+  - name: "CrateDB"
+    slug: cratedb
+    categories: [Database Software]
+    description: "A distributed SQL database for machine data."
+    website: https://cratedb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cratedb:cratedb"
+      - github-repo: crate/crate
+
+  - name: "Aerospike"
+    slug: aerospike
+    vendor: aerospike
+    categories: [Database Software]
+    description: "A fast key-value database for large workloads."
+    website: https://aerospike.com
+    identifiers:
+      - cpe: "cpe:2.3:a:aerospike:aerospike_java_client"
+      - cpe: "cpe:2.3:a:aerospike:database_server"
+      - cpe: "cpe:2.3:a:aerospike:aerospike"
+      - cpe: "cpe:2.3:a:aerospike:aerospike_server"
+      - github-repo: aerospike/aerospike-server
+
+  - name: "Riak KV"
+    slug: riak-kv
+    categories: [Database Software]
+    description: "A distributed key-value database."
+    website: https://riak.com
+    identifiers:
+      - cpe: "cpe:2.3:a:openriak:riak_kv"
+      - cpe: "cpe:2.3:a:openriak:riak_core"
+      - cpe: "cpe:2.3:a:basho:riak_core"
+      - github-repo: basho/riak
+
+  - name: "FoundationDB"
+    slug: foundationdb
+    vendor: apple
+    categories: [Database Software]
+    description: "A distributed key-value database owned by Apple."
+    website: https://www.foundationdb.org
+    identifiers:
+      - endoflife-date: foundationdb
+      - github-repo: apple/foundationdb
+
+  - name: "RavenDB"
+    slug: ravendb
+    categories: [Database Software]
+    description: "A document database made for .NET applications."
+    website: https://ravendb.net
+    identifiers:
+      - github-repo: ravendb/ravendb
+
+  - name: "RethinkDB"
+    slug: rethinkdb
+    categories: [Database Software]
+    description: "A document database that pushes changes to applications."
+    website: https://rethinkdb.com
+    identifiers:
+      - github-repo: rethinkdb/rethinkdb
+
+  - name: "JanusGraph"
+    slug: janusgraph
+    vendor: linux-foundation
+    categories: [Database Software]
+    description: "A distributed graph database."
+    website: https://janusgraph.org
+    identifiers:
+      - github-repo: JanusGraph/janusgraph
+
+  - name: "rqlite"
+    slug: rqlite
+    categories: [Database Software]
+    description: "A small distributed database built on SQLite."
+    website: https://rqlite.io
+    identifiers:
+      - github-repo: rqlite/rqlite
+
+  - name: "libSQL"
+    slug: libsql
+    categories: [Database Software]
+    description: "A fork of SQLite made by Turso."
+    website: https://github.com/tursodatabase/libsql
+    identifiers:
+      - github-repo: tursodatabase/libsql
+      - package: { ecosystem: "crates.io", name: "libsql" }
+
+  - name: "KeyDB"
+    slug: keydb
+    categories: [Database Software]
+    description: "A fork of Redis that uses several processor threads."
+    website: https://docs.keydb.dev
+    identifiers:
+      - github-repo: Snapchat/KeyDB
+
+  - name: "Dragonfly in-memory store"
+    slug: dragonflydb
+    categories: [Database Software]
+    description: "A fast in-memory data store that works like Redis."
+    website: https://www.dragonflydb.io
+    identifiers:
+      - cpe: "cpe:2.3:a:dragonflydb:dragonfly"
+      - github-repo: dragonflydb/dragonfly
+
+  - name: "Garnet"
+    slug: microsoft-garnet
+    vendor: microsoft
+    categories: [Database Software]
+    description: "A cache server from Microsoft Research that works like Redis."
+    website: https://microsoft.github.io/garnet/
+    identifiers:
+      - github-repo: microsoft/garnet
+
+  - name: "Hazelcast"
+    slug: hazelcast
+    vendor: hazelcast
+    categories: [Database Software]
+    description: "An in-memory data platform for distributed applications."
+    website: https://hazelcast.com
+    identifiers:
+      - cpe: "cpe:2.3:a:hazelcast:hazelcast"
+      - cpe: "cpe:2.3:a:hazelcast:imdg"
+      - cpe: "cpe:2.3:a:hazelcast:management_center"
+      - cpe: "cpe:2.3:a:hazelcast:hazelcast-jet"
+      - cpe: "cpe:2.3:a:hazelcast:jet"
+      - github-repo: hazelcast/hazelcast
+
+  - name: "Infinispan"
+    slug: infinispan
+    vendor: red-hat
+    categories: [Database Software]
+    description: "An in-memory data store written in Java and sold as Red Hat Data Grid."
+    website: https://infinispan.org
+    identifiers:
+      - cpe: "cpe:2.3:a:infinispan:infinispan"
+      - cpe: "cpe:2.3:a:infinispan:hot_rod"
+      - cpe: "cpe:2.3:a:infinispan:infinispan-server-rest"
+      - cpe: "cpe:2.3:a:infinispan:infinispan-server-runtime"
+      - cpe: "cpe:2.3:a:redhat:data_grid"
+      - cpe: "cpe:2.3:a:redhat:jboss_data_grid"
+      - github-repo: infinispan/infinispan
+
+  - name: "Apache Ignite"
+    slug: apache-ignite
+    vendor: apache
+    categories: [Database Software]
+    description: "A distributed in-memory database."
+    website: https://ignite.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:ignite"
+      - github-repo: apache/ignite
+
+  - name: "Apache Geode"
+    slug: apache-geode
+    vendor: apache
+    categories: [Database Software]
+    description: "An in-memory data platform that began as Pivotal GemFire."
+    website: https://geode.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:geode"
+      - cpe: "cpe:2.3:a:vmware:gemfire"
+      - cpe: "cpe:2.3:a:pivotal_software:gemfire_for_pivotal_cloud_foundry"
+      - cpe: "cpe:2.3:a:pivotal_software:gemfire"
+      - github-repo: apache/geode
+      - package: { ecosystem: Maven, name: "org.apache.geode:geode-core" }
+
+  - name: "InterSystems IRIS and Caché"
+    slug: intersystems-iris
+    vendor: intersystems
+    categories: [Database Software, Healthcare Software]
+    description: "A data platform and database often used in healthcare."
+    website: https://www.intersystems.com
+    identifiers:
+      - cpe: "cpe:2.3:a:intersystems:cache_database"
+      - cpe: "cpe:2.3:a:intersystems:cache"
+
+  - name: "YottaDB and GT.M"
+    slug: yottadb
+    categories: [Database Software]
+    description: "Key-value databases used in banking and healthcare."
+    website: https://yottadb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:yottadb:yottadb"
+      - cpe: "cpe:2.3:a:yottadb:gt.m"
+      - cpe: "cpe:2.3:a:fisglobal:gt.m"
+
+  - name: "Supabase"
+    slug: supabase
+    vendor: supabase
+    categories: [Database Software]
+    description: "An open source platform that gives applications a PostgreSQL database, sign-in and storage."
+    website: https://supabase.com
+    identifiers:
+      - cpe: "cpe:2.3:a:supabase:auth"
+      - cpe: "cpe:2.3:a:supabase:postgres"
+      - github-repo: supabase/supabase
+      - github-repo: supabase/auth
+
+  - name: "PocketBase"
+    slug: pocketbase
+    categories: [Database Software]
+    description: "A small backend with a database and sign-in in one program."
+    website: https://pocketbase.io
+    identifiers:
+      - github-repo: pocketbase/pocketbase
+      - package: { ecosystem: Go, name: "github.com/pocketbase/pocketbase" }
+
+  - name: "Appwrite"
+    slug: appwrite
+    categories: [Database Software]
+    description: "An open source backend platform for web and mobile applications."
+    website: https://appwrite.io
+    identifiers:
+      - cpe: "cpe:2.3:a:appwrite:appwrite"
+      - cpe: "cpe:2.3:a:appwrite:command_line_interface"
+      - github-repo: appwrite/appwrite
+
+  - name: "PgBouncer"
+    slug: pgbouncer
+    categories: [Database Software]
+    description: "A light connection pooler for PostgreSQL."
+    website: https://www.pgbouncer.org
+    identifiers:
+      - cpe: "cpe:2.3:a:pgbouncer:pgbouncer"
+      - cpe: "cpe:2.3:a:pgbouncer_project:pgbouncer"
+      - github-repo: pgbouncer/pgbouncer
+
+  - name: "Pgpool-II"
+    slug: pgpool-ii
+    categories: [Database Software]
+    description: "Middleware that pools connections and balances load for PostgreSQL."
+    website: https://www.pgpool.net
+    identifiers:
+      - cpe: "cpe:2.3:a:pgpool:pgpool-ii"
+      - cpe: "cpe:2.3:a:pgpool:pgpooladmin"
+      - github-repo: pgpool/pgpool2
+
+  - name: "PostGIS"
+    slug: postgis
+    categories: [Database Software, Maps & Geospatial Software]
+    description: "An add-on that stores and queries map data in PostgreSQL."
+    website: https://postgis.net
+    identifiers:
+      - cpe: "cpe:2.3:a:postgis:postgis"
+      - github-repo: postgis/postgis
+
+  - name: "pgvector"
+    slug: pgvector
+    categories: [Database Software, AI Applications & Data Tools]
+    description: "A PostgreSQL add-on for searching vectors."
+    website: https://github.com/pgvector/pgvector
+    identifiers:
+      - cpe: "cpe:2.3:a:pgvector_project:pgvector"
+      - github-repo: pgvector/pgvector
+
+  - name: "Citus"
+    slug: citus
+    vendor: microsoft
+    categories: [Database Software]
+    description: "An add-on that spreads PostgreSQL over several servers."
+    website: https://www.citusdata.com
+    identifiers:
+      - github-repo: citusdata/citus
+
+  - name: "Patroni"
+    slug: patroni
+    categories: [Database Software]
+    description: "A tool that keeps PostgreSQL running when a server fails."
+    website: https://github.com/patroni/patroni
+    identifiers:
+      - github-repo: patroni/patroni
+
+  - name: "CloudNativePG"
+    slug: cloudnativepg
+    vendor: linux-foundation
+    categories: [Database Software, Containers & Orchestration]
+    description: "An operator that runs PostgreSQL on Kubernetes."
+    website: https://cloudnative-pg.io
+    identifiers:
+      - github-repo: cloudnative-pg/cloudnative-pg
+
+  - name: "pgjdbc"
+    slug: postgresql-jdbc
+    vendor: postgresql
+    categories: [Database Software, Widely used libraries]
+    description: "The Java driver for PostgreSQL."
+    website: https://jdbc.postgresql.org
+    identifiers:
+      - cpe: "cpe:2.3:a:postgresql:postgresql_jdbc_driver"
+      - github-repo: pgjdbc/pgjdbc
+
+  - name: "psqlODBC"
+    slug: psqlodbc
+    vendor: postgresql
+    categories: [Database Software, Widely used libraries]
+    description: "The ODBC driver for PostgreSQL."
+    website: https://odbc.postgresql.org
+    identifiers:
+      - github-repo: postgresql-interfaces/psqlodbc
+
+  - name: "ProxySQL"
+    slug: proxysql
+    categories: [Database Software]
+    description: "A proxy that manages connections to MySQL and PostgreSQL."
+    website: https://proxysql.com
+    identifiers:
+      - cpe: "cpe:2.3:a:proxysql:proxysql"
+      - github-repo: sysown/proxysql
+
+  - name: "Vitess"
+    slug: vitess
+    vendor: linux-foundation
+    categories: [Database Software]
+    description: "A system that spreads MySQL databases over many servers."
+    website: https://vitess.io
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:vitess"
+      - endoflife-date: vitess
+      - github-repo: vitessio/vitess
+      - package: { ecosystem: Go, name: "vitess.io/vitess" }
+
+  - name: "MariaDB MaxScale"
+    slug: mariadb-maxscale
+    vendor: mariadb
+    categories: [Database Software]
+    description: "A database proxy for MariaDB."
+    website: https://mariadb.com/products/maxscale/
+    identifiers:
+      - cpe: "cpe:2.3:a:mariadb:maxscale"
+      - github-repo: mariadb-corporation/MaxScale
+
+  - name: "MySQL NDB Cluster"
+    slug: mysql-cluster
+    vendor: oracle
+    categories: [Database Software]
+    description: "A version of MySQL that spreads data over many servers."
+    website: https://www.mysql.com/products/cluster/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:mysql_cluster"
+
+  - name: "MySQL Workbench"
+    slug: mysql-workbench
+    vendor: oracle
+    categories: [Database Software]
+    description: "A desktop tool for designing and managing MySQL databases."
+    website: https://www.mysql.com/products/workbench/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:mysql_workbench"
+
+  - name: "MySQL Enterprise tools"
+    slug: mysql-enterprise-tools
+    vendor: oracle
+    categories: [Database Software]
+    description: "Oracle's paid monitoring and backup tools for MySQL."
+    website: https://www.mysql.com/products/enterprise/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:mysql_enterprise_monitor"
+      - cpe: "cpe:2.3:a:oracle:mysql_enterprise_firewall"
+      - cpe: "cpe:2.3:a:oracle:mysql_enterprise_backup"
+      - cpe: "cpe:2.3:a:oracle:mysql_shell"
+
+  - name: "MySQL Connectors"
+    slug: mysql-connectors
+    vendor: oracle
+    categories: [Database Software, Widely used libraries]
+    description: "Drivers that connect programs to MySQL."
+    website: https://www.mysql.com/products/connector/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:mysql_connector\\/j"
+      - cpe: "cpe:2.3:a:oracle:mysql_connector\\/odbc"
+      - cpe: "cpe:2.3:a:oracle:mysql_connector\\/net"
+      - cpe: "cpe:2.3:a:oracle:mysql_connector\\/python"
+      - cpe: "cpe:2.3:a:oracle:mysql_connector\\/c\\+\\+"
+      - cpe: "cpe:2.3:a:oracle:mysql_connectors"
+      - cpe: "cpe:2.3:a:oracle:mysql_connector\\/c"
+      - package: { ecosystem: PyPI, name: "mysql-connector-python" }
+
+  - name: "Percona XtraDB Cluster"
+    slug: percona-xtradb-cluster
+    vendor: percona
+    categories: [Database Software]
+    description: "A MySQL cluster made by Percona."
+    website: https://www.percona.com/mysql/software/percona-xtradb-cluster
+    identifiers:
+      - cpe: "cpe:2.3:a:percona:xtradb_cluster"
+      - github-repo: percona/percona-xtradb-cluster
+
+  - name: "Percona tools"
+    slug: percona-tools
+    vendor: percona
+    categories: [Database Software]
+    description: "Backup, monitoring and maintenance tools for databases."
+    website: https://www.percona.com
+    identifiers:
+      - cpe: "cpe:2.3:a:percona:xtrabackup"
+      - cpe: "cpe:2.3:a:percona:toolkit"
+      - cpe: "cpe:2.3:a:percona:monitoring_and_management"
+      - github-repo: percona/percona-xtrabackup
+      - github-repo: percona/pmm
+
+  - name: "Adminer"
+    slug: adminer
+    categories: [Database Software]
+    description: "A database management page in one PHP file."
+    website: https://www.adminer.org
+    identifiers:
+      - cpe: "cpe:2.3:a:adminer:adminer"
+      - cpe: "cpe:2.3:a:adminerevo:adminerevo"
+      - github-repo: vrana/adminer
+
+  - name: "DBeaver"
+    slug: dbeaver
+    categories: [Database Software]
+    description: "A desktop tool for working with many kinds of databases."
+    website: https://dbeaver.io
+    identifiers:
+      - cpe: "cpe:2.3:a:dbeaver:dbeaver"
+      - github-repo: dbeaver/dbeaver
+      - github-repo: dbeaver/cloudbeaver
+
+  - name: "DbGate"
+    slug: dbgate
+    categories: [Database Software]
+    description: "A tool for managing databases on the desktop or in a browser."
+    website: https://dbgate.org
+    identifiers:
+      - github-repo: dbgate/dbgate
+
+  - name: "SQLPad"
+    slug: sqlpad
+    categories: [Database Software]
+    description: "A web page for writing and running SQL queries."
+    website: https://github.com/sqlpad/sqlpad
+    identifiers:
+      - cpe: "cpe:2.3:a:sqlpad:sqlpad"
+      - github-repo: sqlpad/sqlpad
+
+  - name: "HeidiSQL"
+    slug: heidisql
+    categories: [Database Software]
+    description: "A Windows tool for managing MySQL and other databases."
+    website: https://www.heidisql.com
+    identifiers:
+      - cpe: "cpe:2.3:a:heidisql:heidisql"
+      - github-repo: HeidiSQL/HeidiSQL
+
+  - name: "Toad"
+    slug: toad
+    vendor: quest
+    categories: [Database Software]
+    description: "A set of database tools made by Quest."
+    website: https://www.quest.com/toad/
+    identifiers:
+      - cpe: "cpe:2.3:a:quest:toad_for_data_analysts"
+
+  - name: "MongoDB drivers"
+    slug: mongodb-drivers
+    vendor: mongodb
+    categories: [Database Software, Widely used libraries]
+    description: "Libraries that connect programs to MongoDB."
+    website: https://www.mongodb.com/docs/drivers/
+    identifiers:
+      - cpe: "cpe:2.3:a:mongodb:c_driver"
+      - cpe: "cpe:2.3:a:mongodb:c\\#_driver"
+      - cpe: "cpe:2.3:a:mongodb:php_driver"
+      - cpe: "cpe:2.3:a:mongodb:python_driver"
+      - cpe: "cpe:2.3:a:mongodb:mongoid"
+      - cpe: "cpe:2.3:a:mongodb:java_driver"
+      - cpe: "cpe:2.3:a:mongodb:rust_driver"
+      - cpe: "cpe:2.3:a:mongodb:go_driver"
+      - cpe: "cpe:2.3:a:mongodb:libmongocrypt"
+      - cpe: "cpe:2.3:a:mongodb:bi_connector_odbc_driver"
+      - cpe: "cpe:2.3:a:mongodb:c\\+\\+_driver"
+      - cpe: "cpe:2.3:a:mongodb:node.js_driver"
+      - cpe: "cpe:2.3:a:mongodb:jdbc_driver"
+      - cpe: "cpe:2.3:a:mongodb:odbc_driver"
+      - cpe: "cpe:2.3:a:mongodb:ruby_driver"
+      - cpe: "cpe:2.3:a:mongodb:swift_driver"
+      - package: { ecosystem: npm, name: "mongodb" }
+
+  - name: "MongoDB tools"
+    slug: mongodb-tools
+    vendor: mongodb
+    categories: [Database Software]
+    description: "MongoDB's shell, desktop app, backup and management tools."
+    website: https://www.mongodb.com/products/tools
+    identifiers:
+      - cpe: "cpe:2.3:a:mongodb:compass"
+      - cpe: "cpe:2.3:a:mongodb:mongosh"
+      - cpe: "cpe:2.3:a:mongodb:ops_manager"
+      - cpe: "cpe:2.3:a:mongodb:ops_manager_server"
+      - cpe: "cpe:2.3:a:mongodb:bi_connector"
+      - cpe: "cpe:2.3:a:mongodb:database_tools"
+      - cpe: "cpe:2.3:a:mongodb:entity_framework_core_provider"
+      - cpe: "cpe:2.3:a:mongodb:laravel_mongodb"
+      - cpe: "cpe:2.3:a:mongodb:mongosql_transition_readiness_tool"
+      - cpe: "cpe:2.3:a:mongodb:libbson"
+      - cpe: "cpe:2.3:a:mongodb:php_library"
+      - cpe: "cpe:2.3:a:mongodb:sql_schema_builder_cli"
+      - cpe: "cpe:2.3:a:mongodb:atlas_kubernetes_operator"
+      - cpe: "cpe:2.3:a:mongodb:c\\+\\+"
+      - cpe: "cpe:2.3:a:mongodb:mongo_crypt_v1.so"
+      - cpe: "cpe:2.3:a:mongodb:mongocryptd"
+      - cpe: "cpe:2.3:a:mongodb:mongodb.libmongocrypt"
+      - cpe: "cpe:2.3:a:mongodb:node.js"
+      - cpe: "cpe:2.3:a:mongodb:pymongo"
+      - cpe: "cpe:2.3:a:mongodb:bson"
+      - cpe: "cpe:2.3:a:mongodb:js-bson"
+      - cpe: "cpe:2.3:a:mongodb:mongodb_client_encryption"
+      - cpe: "cpe:2.3:a:mongodb:mongodb_enterprise_kubernetes_operator"
+      - cpe: "cpe:2.3:a:mongodb:mongomirror"
+      - github-repo: mongodb-js/compass
+
+  - name: "Mongo Express"
+    slug: mongo-express
+    categories: [Database Software]
+    description: "A web page for managing MongoDB."
+    website: https://github.com/mongo-express/mongo-express
+    identifiers:
+      - cpe: "cpe:2.3:a:mongo-express_project:mongo-express"
+      - github-repo: mongo-express/mongo-express
+      - package: { ecosystem: npm, name: "mongo-express" }
+
+  - name: "Redis Insight and tools"
+    slug: redis-tools
+    vendor: redis
+    categories: [Database Software]
+    description: "Desktop tools and client libraries for Redis."
+    website: https://redis.io/insight/
+    identifiers:
+      - github-repo: redis/RedisInsight
+      - cpe: "cpe:2.3:a:redis:hiredis"
+      - cpe: "cpe:2.3:a:redis:redis-py"
+      - cpe: "cpe:2.3:a:redislabs:redisgraph"
+      - cpe: "cpe:2.3:a:redislabs:hiredis"
+
+  - name: "IBM Informix"
+    slug: ibm-informix
+    vendor: ibm
+    categories: [Database Software]
+    description: "A database made by IBM."
+    website: https://www.ibm.com/products/informix
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:informix_dynamic_server"
+      - cpe: "cpe:2.3:a:ibm:informix_dynamic_server_on_cloud_pak_for_data"
+      - cpe: "cpe:2.3:a:ibm:informix_jdbc"
+      - cpe: "cpe:2.3:a:ibm:informix_jdbc_driver"
+      - cpe: "cpe:2.3:a:ibm:informix_dynamic_database_server"
+      - cpe: "cpe:2.3:a:ibm:informix_client_sdk"
+      - cpe: "cpe:2.3:a:ibm:informix_extended_parallel_server"
+      - cpe: "cpe:2.3:a:ibm:informix_web_datablade"
+      - cpe: "cpe:2.3:a:ibm:informix_i-connect"
+      - cpe: "cpe:2.3:a:ibm:informix_open_admin_tool"
+      - cpe: "cpe:2.3:a:ibm:informix"
+      - cpe: "cpe:2.3:a:ibm:informix_connect_runtime"
+      - cpe: "cpe:2.3:a:ibm:informix_storage_manager"
+
+  - name: "IBM Netezza and Db2 Warehouse"
+    slug: ibm-netezza
+    vendor: ibm
+    categories: [Database Software]
+    description: "Data warehouse products made by IBM."
+    website: https://www.ibm.com/products/netezza
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:netezza_appliance_callhome"
+      - cpe: "cpe:2.3:a:ibm:netezza_appliance_cyclops"
+      - cpe: "cpe:2.3:a:ibm:netezza_appliance_nps"
+      - cpe: "cpe:2.3:a:ibm:netezza_appliance_platform"
+      - cpe: "cpe:2.3:a:ibm:netezza_performance_server"
+      - cpe: "cpe:2.3:a:ibm:netezza_performance_server_replication_services"
+      - cpe: "cpe:2.3:a:ibm:netezza_performance_portal"
+      - cpe: "cpe:2.3:a:ibm:db2_warehouse"
+      - cpe: "cpe:2.3:a:ibm:db2_warehouse_on_cloud_pak_for_data"
+      - cpe: "cpe:2.3:a:ibm:puredata_system_for_analytics"
+
+  - name: "IBM Data Virtualization and Data Server Manager"
+    slug: ibm-data-tools
+    vendor: ibm
+    categories: [Database Software]
+    description: "IBM tools for managing, moving and querying databases."
+    website: https://www.ibm.com/data-management
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:data_server_client"
+      - cpe: "cpe:2.3:a:ibm:data_server_driver_for_odbc_and_cli"
+      - cpe: "cpe:2.3:a:ibm:data_server_driver_package"
+      - cpe: "cpe:2.3:a:ibm:data_server_runtime_client"
+      - cpe: "cpe:2.3:a:ibm:data_studio"
+      - cpe: "cpe:2.3:a:ibm:data_studio_web_console"
+      - cpe: "cpe:2.3:a:ibm:data_virtualization_on_cloud_pak_for_data"
+      - cpe: "cpe:2.3:a:ibm:data_virtualization_manager_for_z\\/os"
+      - cpe: "cpe:2.3:a:ibm:optim_performance_manager"
+      - cpe: "cpe:2.3:a:ibm:optim_workload_replay"
+      - cpe: "cpe:2.3:a:ibm:infosphere_optim_test_data_fabrication"
+      - cpe: "cpe:2.3:a:ibm:infosphere_optim_data_growth_for_oracle_e-business_suite"
+      - cpe: "cpe:2.3:a:ibm:infosphere_optim_configuration_manager"
+      - cpe: "cpe:2.3:a:ibm:infosphere_optim_data_growth_solution_for_siebel_crm"
+      - cpe: "cpe:2.3:a:ibm:infosphere_optim_performance_manager"
+      - cpe: "cpe:2.3:a:ibm:infosphere_data_replication"
+      - cpe: "cpe:2.3:a:ibm:infosphere_data_replication_vsam_for_z\\/os_remote_source"
+      - cpe: "cpe:2.3:a:ibm:infosphere_data_replication_dashboard"
+      - cpe: "cpe:2.3:a:ibm:infosphere_data_architect"
+
+  - name: "IBM IMS"
+    slug: ibm-ims
+    vendor: ibm
+    categories: [Database Software]
+    description: "A database and transaction system for IBM mainframes."
+    website: https://www.ibm.com/products/ims
+    identifiers:
+      - cpe: "cpe:2.3:a:ibm:ims_enterprise_suite"
+
+  - name: "SAP ASE"
+    slug: sap-ase
+    vendor: sap
+    categories: [Database Software]
+    description: "A database once called Sybase Adaptive Server Enterprise."
+    website: https://www.sap.com/products/technology-platform/sybase-ase.html
+    identifiers:
+      - cpe: "cpe:2.3:a:sybase:adaptive_server_enterprise"
+      - cpe: "cpe:2.3:a:sap:adaptive_server_enterprise"
+      - cpe: "cpe:2.3:a:sap:adaptive_server_enterprise_backup_server"
+      - cpe: "cpe:2.3:a:sap:adaptive_server_enterprise_cockpit"
+      - cpe: "cpe:2.3:a:sybase:adaptive_server"
+      - cpe: "cpe:2.3:a:sybase:adaptive_server_anywhere"
+
+  - name: "SAP SQL Anywhere and Sybase tools"
+    slug: sap-sql-anywhere
+    vendor: sap
+    categories: [Database Software]
+    description: "A small database and related tools first made by Sybase."
+    website: https://www.sap.com/products/technology-platform/sql-anywhere.html
+    identifiers:
+      - cpe: "cpe:2.3:a:sybase:easerver"
+      - cpe: "cpe:2.3:a:sybase:appeon_for_powerbuilder"
+      - cpe: "cpe:2.3:a:sybase:replication_server"
+      - cpe: "cpe:2.3:a:sybase:sybase_workspace"
+      - cpe: "cpe:2.3:a:sybase:financial_fusion_consumer_banking_solution"
+      - cpe: "cpe:2.3:a:sybase:m-business_anywhere"
+      - cpe: "cpe:2.3:a:sybase:mobilink"
+      - cpe: "cpe:2.3:a:sybase:onebridge_mobile_data_suite"
+      - cpe: "cpe:2.3:a:sybase:powerdynamo"
+      - cpe: "cpe:2.3:a:sybase:pylon_anywhere"
+      - cpe: "cpe:2.3:a:sybase:sql_anywhere"
+      - cpe: "cpe:2.3:a:sap:sql_anywhere"
+
+  - name: "SAP MaxDB"
+    slug: sap-maxdb
+    vendor: sap
+    categories: [Database Software]
+    description: "A database made by SAP for its business software."
+    website: https://maxdb.sap.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sap:maxdb"
+      - cpe: "cpe:2.3:a:sap:sap_db"
+      - cpe: "cpe:2.3:a:mysql:maxdb"
+
+  - name: "Teradata Vantage"
+    slug: teradata
+    vendor: teradata
+    categories: [Database Software]
+    description: "A data warehouse platform and its tools."
+    website: https://www.teradata.com
+    identifiers:
+      - cpe: "cpe:2.3:a:teradata:virtual_machine"
+      - cpe: "cpe:2.3:a:teradata:studio_express"
+      - cpe: "cpe:2.3:a:teradata:teradata_express"
+      - cpe: "cpe:2.3:a:teradata:teradata_gateway"
+      - cpe: "cpe:2.3:a:teradata:viewpoint"
+
+  - name: "Actian databases"
+    slug: actian-databases
+    vendor: actian
+    categories: [Database Software]
+    description: "Databases made by Actian, including Zen (once Pervasive PSQL) and Ingres."
+    website: https://www.actian.com
+    identifiers:
+      - cpe: "cpe:2.3:a:actian:zen"
+      - cpe: "cpe:2.3:a:actian:ingres"
+      - cpe: "cpe:2.3:a:actian:matrix"
+      - cpe: "cpe:2.3:a:actian:pervasive_psql"
+      - cpe: "cpe:2.3:a:actian:psql"
+      - cpe: "cpe:2.3:a:ingres:database_server"
+      - cpe: "cpe:2.3:a:ingres:ingres"
+
+  - name: "Vertica"
+    slug: vertica
+    vendor: opentext
+    categories: [Database Software]
+    description: "A column-based database for analysis."
+    website: https://www.vertica.com
+    identifiers:
+      - cpe: "cpe:2.3:a:opentext:vertica"
+      - cpe: "cpe:2.3:a:microfocus:vertica"
+      - github-repo: vertica/vertica-python
+
+  - name: "Oracle Berkeley DB"
+    slug: oracle-berkeley-db
+    vendor: oracle
+    categories: [Database Software]
+    description: "An embedded database library."
+    website: https://www.oracle.com/database/technologies/related/berkeleydb.html
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:berkeley_db"
+
+  - name: "Oracle TimesTen"
+    slug: oracle-timesten
+    vendor: oracle
+    categories: [Database Software]
+    description: "An in-memory database made by Oracle."
+    website: https://www.oracle.com/database/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:timesten_in-memory_database"
+      - cpe: "cpe:2.3:a:oracle:timesten_grid"
+
+  - name: "Oracle NoSQL Database"
+    slug: oracle-nosql
+    vendor: oracle
+    categories: [Database Software]
+    description: "A key-value and document database made by Oracle."
+    website: https://www.oracle.com/database/nosql/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:nosql_database"
+
+  - name: "Oracle GoldenGate"
+    slug: oracle-goldengate
+    vendor: oracle
+    categories: [Database Software]
+    description: "A product that copies changes between databases as they happen."
+    website: https://www.oracle.com/integration/goldengate/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:goldengate"
+      - cpe: "cpe:2.3:a:oracle:goldengate_stream_analytics"
+      - cpe: "cpe:2.3:a:oracle:goldengate_application_adapters"
+      - cpe: "cpe:2.3:a:oracle:goldengate_for_big_data"
+      - cpe: "cpe:2.3:a:oracle:goldengate_big_data_and_application_adapters"
+      - cpe: "cpe:2.3:a:oracle:goldengate_management_pack"
+
+  - name: "Oracle Coherence"
+    slug: oracle-coherence
+    vendor: oracle
+    categories: [Database Software]
+    description: "An in-memory data grid for Java applications."
+    website: https://www.oracle.com/java/coherence/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:coherence"
+      - github-repo: oracle/coherence
+
+  - name: "Oracle APEX and REST Data Services"
+    slug: oracle-apex
+    vendor: oracle
+    categories: [Database Software, "Low-Code & Automation Platforms"]
+    description: "A low-code tool for Oracle Database and the service that puts it on the web."
+    website: https://apex.oracle.com
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:application_express"
+      - cpe: "cpe:2.3:a:oracle:application_express_listener"
+      - cpe: "cpe:2.3:a:oracle:application_express_opportunity_tracker"
+      - cpe: "cpe:2.3:a:oracle:application_express_survey_builder"
+      - cpe: "cpe:2.3:a:oracle:rest_data_services"
+      - cpe: "cpe:2.3:a:oracle:apex"
+      - endoflife-date: oracle-apex
+
+  - name: "Oracle database tools"
+    slug: oracle-database-tools
+    vendor: oracle
+    categories: [Database Software]
+    description: "Oracle tools for developing, protecting and auditing databases."
+    website: https://www.oracle.com/database/
+    identifiers:
+      - cpe: "cpe:2.3:a:oracle:sql_developer"
+      - cpe: "cpe:2.3:a:oracle:audit_vault_and_database_firewall"
+      - cpe: "cpe:2.3:a:oracle:audit_vault"
+      - cpe: "cpe:2.3:a:oracle:database_vault"
+      - cpe: "cpe:2.3:a:oracle:secure_backup"
+      - cpe: "cpe:2.3:a:oracle:big_data_discovery"
+      - cpe: "cpe:2.3:a:oracle:big_data_spatial_and_graph"
+      - cpe: "cpe:2.3:a:oracle:spatial_studio"
+      - cpe: "cpe:2.3:a:oracle:spatial_and_graph"
+      - cpe: "cpe:2.3:a:oracle:spatial_and_graph_mapviewer"
+      - cpe: "cpe:2.3:a:oracle:spatial_component"
+      - cpe: "cpe:2.3:a:oracle:graph_server_and_client"
+      - cpe: "cpe:2.3:a:oracle:autonomous_health_framework"
+
+  - name: "Amazon DocumentDB"
+    slug: amazon-documentdb
+    vendor: amazon
+    categories: [Database Software]
+    description: "An Amazon database service that works like MongoDB."
+    website: https://aws.amazon.com/documentdb/
+    identifiers:
+      - endoflife-date: amazon-documentdb
+
+  - name: "Amazon Neptune"
+    slug: amazon-neptune
+    vendor: amazon
+    categories: [Database Software]
+    description: "A graph database service from Amazon."
+    website: https://aws.amazon.com/neptune/
+    identifiers:
+      - endoflife-date: amazon-neptune
+
+  - name: "LevelDB"
+    slug: leveldb
+    vendor: google
+    categories: [Database Software, Widely used libraries]
+    description: "A small key-value storage library made by Google."
+    website: https://github.com/google/leveldb
+    identifiers:
+      - github-repo: google/leveldb
+
+  - name: "RocksDB"
+    slug: rocksdb
+    vendor: meta
+    categories: [Database Software, Widely used libraries]
+    description: "A key-value storage library made by Facebook."
+    website: https://rocksdb.org
+    identifiers:
+      - github-repo: facebook/rocksdb
+      - github-repo: meta/rocksdb
+      - package: { ecosystem: Maven, name: "org.rocksdb:rocksdbjni" }
+
+  - name: "LMDB"
+    slug: lmdb
+    categories: [Database Software, Widely used libraries]
+    description: "A small memory-mapped key-value database from the OpenLDAP project."
+    website: https://www.symas.com/lmdb
+    identifiers:
+      - github-repo: LMDB/lmdb
+
+  - name: "unixODBC"
+    slug: unixodbc
+    categories: [Database Software, Widely used libraries]
+    description: "A library that lets Unix programs use ODBC database drivers."
+    website: https://www.unixodbc.org
+    identifiers:
+      - cpe: "cpe:2.3:a:unixodbc:unixodbc"
+      - github-repo: lurcher/unixODBC
+
+  - name: "FreeTDS"
+    slug: freetds
+    categories: [Database Software, Widely used libraries]
+    description: "A library that lets Unix programs talk to SQL Server and Sybase."
+    website: https://www.freetds.org
+    identifiers:
+      - cpe: "cpe:2.3:a:freetds:freetds"
+      - github-repo: FreeTDS/freetds
+
+  - name: "Meilisearch"
+    slug: meilisearch
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A fast open source search engine."
+    website: https://www.meilisearch.com
+    identifiers:
+      - endoflife-date: meilisearch
+      - github-repo: meilisearch/meilisearch
+
+  - name: "Typesense"
+    slug: typesense
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "An open source search engine that forgives typing mistakes."
+    website: https://typesense.org
+    identifiers:
+      - github-repo: typesense/typesense
+
+  - name: "Manticore Search"
+    slug: manticore-search
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "An open source search database that began as a fork of Sphinx."
+    website: https://manticoresearch.com
+    identifiers:
+      - github-repo: manticoresoftware/manticoresearch
+
+  - name: "Sphinx Search"
+    slug: sphinx-search
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A full-text search engine."
+    website: https://sphinxsearch.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sphinxsearch:sphinx"
+
+  - name: "Vespa"
+    slug: vespa-engine
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "An open source search and recommendation engine."
+    website: https://vespa.ai
+    identifiers:
+      - github-repo: vespa-engine/vespa
+
+  - name: "Quickwit"
+    slug: quickwit
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A search engine for logs and traces kept in cloud storage."
+    website: https://quickwit.io
+    identifiers:
+      - github-repo: quickwit-oss/quickwit
+
+  - name: "Zinc"
+    slug: zincsearch
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A light full-text search engine written in Go."
+    website: https://zincsearch-docs.zinc.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:zinclabs:zinc"
+      - github-repo: zincsearch/zincsearch
+
+  - name: "Apache Lucene"
+    slug: apache-lucene
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A Java search library used by Solr and Elasticsearch."
+    website: https://lucene.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:lucene.net"
+      - cpe: "cpe:2.3:a:apache:lucene_replicator"
+      - github-repo: apache/lucene
+
+  - name: "Elastic Cloud and Enterprise Search"
+    slug: elastic-enterprise-products
+    vendor: elastic
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "Elastic's products for running Elasticsearch and adding search to applications."
+    website: https://www.elastic.co
+    identifiers:
+      - cpe: "cpe:2.3:a:elastic:elastic_cloud_enterprise"
+      - cpe: "cpe:2.3:a:elastic:elastic_cloud_on_kubernetes"
+      - cpe: "cpe:2.3:a:elastic:enterprise_search"
+      - cpe: "cpe:2.3:a:elastic:elastic_app_search"
+      - cpe: "cpe:2.3:a:elastic:x-pack"
+      - cpe: "cpe:2.3:a:elasticsearch:x-pack"
+      - github-repo: elastic/cloud-on-k8s
+
+  - name: "OpenSearch Data Prepper"
+    slug: opensearch-data-prepper
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A tool that prepares and sends data to OpenSearch."
+    website: https://docs.opensearch.org/latest/data-prepper/
+    identifiers:
+      - cpe: "cpe:2.3:a:amazon:opensearch_data_prepper"
+      - github-repo: opensearch-project/data-prepper
+
+  - name: "Apache Doris"
+    slug: apache-doris
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A fast analysis database that uses SQL."
+    website: https://doris.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:doris"
+      - cpe: "cpe:2.3:a:apache:doris_mcp_server"
+      - github-repo: apache/doris
+
+  - name: "StarRocks"
+    slug: starrocks
+    vendor: linux-foundation
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A fast analysis database that uses SQL."
+    website: https://www.starrocks.io
+    identifiers:
+      - github-repo: StarRocks/starrocks
+
+  - name: "Databend"
+    slug: databend
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "An open source data warehouse written in Rust."
+    website: https://www.databend.com
+    identifiers:
+      - github-repo: databendlabs/databend
+
+  - name: "Apache Pinot"
+    slug: apache-pinot
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A database for fast analysis of live data."
+    website: https://pinot.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:pinot"
+      - github-repo: apache/pinot
+
+  - name: "Apache Impala"
+    slug: apache-impala
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A SQL engine for data kept in Hadoop."
+    website: https://impala.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:impala"
+      - github-repo: apache/impala
+
+  - name: "Apache Kudu"
+    slug: apache-kudu
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A column-based storage engine for Hadoop."
+    website: https://kudu.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:kudu"
+      - github-repo: apache/kudu
+
+  - name: "Apache Phoenix"
+    slug: apache-phoenix
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A SQL layer on top of Apache HBase."
+    website: https://phoenix.apache.org
+    identifiers:
+      - github-repo: apache/phoenix
+
+  - name: "Apache Drill"
+    slug: apache-drill
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A SQL engine for files and NoSQL data."
+    website: https://drill.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:drill"
+      - github-repo: apache/drill
+
+  - name: "Apache Calcite"
+    slug: apache-calcite
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A library for building SQL engines and drivers."
+    website: https://calcite.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:calcite"
+      - github-repo: apache/calcite
+      - package: { ecosystem: Maven, name: "org.apache.calcite:calcite-core" }
+
+  - name: "Apache Ranger"
+    slug: apache-ranger
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A tool that controls access to data in Hadoop."
+    website: https://ranger.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:ranger"
+      - github-repo: apache/ranger
+
+  - name: "Apache Atlas"
+    slug: apache-atlas
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A catalogue that tracks data in Hadoop."
+    website: https://atlas.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:atlas"
+      - github-repo: apache/atlas
+
+  - name: "Apache Knox"
+    slug: apache-knox
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A gateway that controls access to Hadoop services."
+    website: https://knox.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:knox"
+      - github-repo: apache/knox
+
+  - name: "Apache Sentry"
+    slug: apache-sentry
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A retired tool that controlled access to data in Hadoop."
+    website: https://sentry.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:sentry"
+      - github-repo: apache/sentry
+
+  - name: "Apache Ozone"
+    slug: apache-ozone
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis, Enterprise Storage]
+    description: "A distributed object store for Hadoop."
+    website: https://ozone.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:ozone"
+      - github-repo: apache/ozone
+
+  - name: "Apache Oozie"
+    slug: apache-oozie
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A retired workflow scheduler for Hadoop."
+    website: https://oozie.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:oozie"
+      - github-repo: apache/oozie
+
+  - name: "Apache Livy"
+    slug: apache-livy
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A service that lets programs run Apache Spark jobs over REST."
+    website: https://livy.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:livy"
+      - github-repo: apache/incubator-livy
+      - github-repo: apache/livy
+
+  - name: "Apache Kyuubi"
+    slug: apache-kyuubi
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A gateway that serves SQL queries on Apache Spark."
+    website: https://kyuubi.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:kyuubi"
+      - github-repo: apache/kyuubi
+
+  - name: "Apache Linkis"
+    slug: apache-linkis
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "Middleware that connects applications to data engines."
+    website: https://linkis.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:linkis"
+      - github-repo: apache/linkis
+
+  - name: "Apache Tez"
+    slug: apache-tez
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A framework that runs data processing jobs on Hadoop."
+    website: https://tez.apache.org
+    identifiers:
+      - github-repo: apache/tez
+
+  - name: "Apache Iceberg"
+    slug: apache-iceberg
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A table format for very large data sets."
+    website: https://iceberg.apache.org
+    identifiers:
+      - github-repo: apache/iceberg
+
+  - name: "Apache Hudi"
+    slug: apache-hudi
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A platform for updating data kept in data lakes."
+    website: https://hudi.apache.org
+    identifiers:
+      - github-repo: apache/hudi
+
+  - name: "Delta Lake"
+    slug: delta-lake
+    vendor: linux-foundation
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A storage layer that adds reliable transactions to data lakes."
+    website: https://delta.io
+    identifiers:
+      - github-repo: delta-io/delta
+
+  - name: "Apache ORC"
+    slug: apache-orc
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis, Widely used libraries]
+    description: "A column-based file format made for Hadoop."
+    website: https://orc.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:orc"
+      - github-repo: apache/orc
+
+  - name: "Apache Jena"
+    slug: apache-jena
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A Java framework for linked data, with a database server called Fuseki."
+    website: https://jena.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:jena"
+      - cpe: "cpe:2.3:a:apache:jena_fuseki"
+      - cpe: "cpe:2.3:a:apache:jena_sdb"
+      - github-repo: apache/jena
+      - package: { ecosystem: Maven, name: "org.apache.jena:jena-core" }
+
+  - name: "Eclipse RDF4J"
+    slug: eclipse-rdf4j
+    vendor: eclipse-foundation
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A Java framework for storing and querying linked data."
+    website: https://rdf4j.org
+    identifiers:
+      - cpe: "cpe:2.3:a:eclipse:rdf4j"
+      - github-repo: eclipse-rdf4j/rdf4j
+
+  - name: "Apache Jackrabbit"
+    slug: apache-jackrabbit
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A content repository for Java applications."
+    website: https://jackrabbit.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:jackrabbit"
+      - cpe: "cpe:2.3:a:apache:jackrabbit_oak"
+      - github-repo: apache/jackrabbit
+      - package: { ecosystem: Maven, name: "org.apache.jackrabbit:jackrabbit-webdav" }
+
+  - name: "Apache Accumulo"
+    slug: apache-accumulo
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A key-value store with access rules for each cell."
+    website: https://accumulo.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:accumulo"
+      - github-repo: apache/accumulo
+
+  - name: "Apache Gravitino"
+    slug: apache-gravitino
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A catalogue that manages data information from many systems."
+    website: https://gravitino.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:gravitino"
+      - github-repo: apache/gravitino
+
+  - name: "Apache Polaris"
+    slug: apache-polaris
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "An open source catalogue for Apache Iceberg tables."
+    website: https://polaris.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:polaris"
+      - github-repo: apache/polaris
+
+  - name: "Apache SeaTunnel"
+    slug: apache-seatunnel
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A tool that moves large amounts of data between systems."
+    website: https://seatunnel.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:seatunnel"
+      - github-repo: apache/seatunnel
+
+  - name: "Apache Submarine"
+    slug: apache-submarine
+    vendor: apache
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A retired platform for machine learning on Hadoop and Kubernetes."
+    website: https://submarine.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:submarine"
+      - github-repo: apache/submarine
+
+  - name: "DataHub"
+    slug: datahub
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "An open source catalogue of an organisation's data."
+    website: https://datahub.com
+    identifiers:
+      - cpe: "cpe:2.3:a:datahub:datahub"
+      - cpe: "cpe:2.3:a:datahub:datahub-helm"
+      - cpe: "cpe:2.3:a:datahub_project:datahub"
+      - github-repo: datahub-project/datahub
+
+  - name: "OpenMetadata"
+    slug: openmetadata
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "An open source platform for finding and managing data."
+    website: https://open-metadata.org
+    identifiers:
+      - cpe: "cpe:2.3:a:open-metadata:openmetadata"
+      - github-repo: open-metadata/OpenMetadata
+
+  - name: "dbt"
+    slug: dbt
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A tool that turns raw data into tables with SQL."
+    website: https://www.getdbt.com
+    identifiers:
+      - cpe: "cpe:2.3:a:getdbt:dbt_mcp_server"
+      - cpe: "cpe:2.3:a:getdbt:dbt-common"
+      - cpe: "cpe:2.3:a:getdbt:dbt-core"
+      - github-repo: dbt-labs/dbt-core
+      - github-repo: dbt-labs/dbt
+      - package: { ecosystem: PyPI, name: "dbt-core" }
+
+  - name: "Dagster"
+    slug: dagster
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A tool that schedules and watches data pipelines."
+    website: https://dagster.io
+    identifiers:
+      - cpe: "cpe:2.3:a:dagsterlabs:dagster"
+      - github-repo: dagster-io/dagster
+      - package: { ecosystem: PyPI, name: "dagster" }
+
+  - name: "Airbyte"
+    slug: airbyte
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "An open source tool that copies data between systems."
+    website: https://airbyte.com
+    identifiers:
+      - github-repo: airbytehq/airbyte
+
+  - name: "Debezium"
+    slug: debezium
+    vendor: red-hat
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A tool that streams changes out of databases."
+    website: https://debezium.io
+    identifiers:
+      - github-repo: debezium/debezium
+
+  - name: "lakeFS"
+    slug: lakefs
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "A tool that gives data lakes Git-like versions."
+    website: https://lakefs.io
+    identifiers:
+      - cpe: "cpe:2.3:a:lakefs:lakefs"
+      - github-repo: treeverse/lakeFS
+
+  - name: "Cloudera platform"
+    slug: cloudera-platform
+    vendor: cloudera
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "Cloudera's data platform, including Cloudera Manager and Hue."
+    website: https://www.cloudera.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cloudera:hue"
+      - cpe: "cpe:2.3:a:cloudera:cloudera_manager"
+      - cpe: "cpe:2.3:a:cloudera:cdh"
+      - cpe: "cpe:2.3:a:cloudera:data_science_workbench"
+      - cpe: "cpe:2.3:a:cloudera:manager"
+      - cpe: "cpe:2.3:a:cloudera:data_engineering"
+      - cpe: "cpe:2.3:a:cloudera:cloudera_cdh"
+      - cpe: "cpe:2.3:a:cloudera:cloudera_service_and_configuration_manager"
+      - cpe: "cpe:2.3:a:cloudera:hadoop"
+      - cpe: "cpe:2.3:a:cloudera:key_trustee_server"
+      - cpe: "cpe:2.3:a:cloudera:navigator"
+      - cpe: "cpe:2.3:a:cloudera:navigator_key_trustee_kms"
+      - github-repo: cloudera/hue
+
+  - name: "Databricks tools"
+    slug: databricks-tools
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "Drivers and tools for the Databricks data platform."
+    website: https://www.databricks.com
+    identifiers:
+      - github-repo: databricks/cli
+      - package: { ecosystem: PyPI, name: "databricks-sql-connector" }
+
+  - name: "Snowflake connectors"
+    slug: snowflake-connectors
+    categories: [Database Software, Scientific & Data Analysis]
+    description: "Drivers and tools for the Snowflake data platform."
+    website: https://www.snowflake.com
+    identifiers:
+      - cpe: "cpe:2.3:a:snowflake:snowflake_connector"
+      - cpe: "cpe:2.3:a:snowflake:snowflake_cli"
+      - cpe: "cpe:2.3:a:snowflake:snowflake_jdbc"
+      - cpe: "cpe:2.3:a:snowflake:connector_for_c\\/c\\+\\+"
+      - cpe: "cpe:2.3:a:snowflake:gosnowflake"
+      - cpe: "cpe:2.3:a:snowflake:snowflake_hive_metastore_connector"
+      - github-repo: snowflakedb/snowflake-connector-python
+      - package: { ecosystem: PyPI, name: "snowflake-connector-python" }
+      - package: { ecosystem: npm, name: "snowflake-sdk" }

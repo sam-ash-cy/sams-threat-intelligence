@@ -201,7 +201,6 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     };
 
     const state = await readSyncState(db, source.id);
-    const identifiers = await readCatalogIdentifiers(db);
     const watchAll = await readCatalogWatchAll(db);
     const session = createConditionalFetch({
       allowedHosts: source.allowedHosts,
@@ -276,7 +275,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     const seen = source.builds === "threat-profiles" ? new Set<string>() : undefined;
     const generator = source.sync({
       cursor: state.cursor,
-      identifiers,
+      readIdentifiers: () => readCatalogIdentifiers(db),
       watchAll,
       request,
       hasKey: key !== null,

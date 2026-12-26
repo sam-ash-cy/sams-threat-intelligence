@@ -1172,6 +1172,8 @@ describe("GET /api/sources", () => {
   test("lists each Source's attribution and health", async () => {
     await registerSource(db, { id: "retired-source", route: "aggregator" });
     await recordSyncNeedsKey(db, "nvd", NOW);
+    await acquireSyncLease(db, PHP_FEED, "t", NOW, 60_000);
+    await recordSyncFailure(db, { sourceId: PHP_FEED, token: "t", error: "HTTP 404", now: NOW });
     const { status, body } = await get("/api/sources");
     const items = (body as { items: { id: string }[] }).items;
     expect(status).toBe(200);
@@ -1185,7 +1187,10 @@ describe("GET /api/sources", () => {
       "retired-source",
     ]);
     // A feed posts Bulletins, never Advisories.
-    expect(items.find((s) => s.id === PHP_FEED)).toMatchObject({ reportsAdvisories: false });
+    expect(items.find((s) => s.id === PHP_FEED)).toMatchObject({
+      reportsAdvisories: false,
+      behind: true,
+    });
     expect(items.find((s) => s.id === "nvd")).toEqual({
       id: "nvd",
       route: "keyed",
@@ -1208,7 +1213,7 @@ describe("GET /api/sources", () => {
       behind: false,
       syncing: false,
     } as never);
-    // Earlier tests left one Source failing; NVD without a key does not count.
+    // Earlier tests left one Source failing; NVD without a key and the dead feed do not count.
     expect(body).toMatchObject({ freshness: "partial", sourcesBehind: 1 });
     // The same rule as /health/sync: the failing Source has failed since NOW, over a day ago.
     expect(body).toMatchObject({ healthy: false });

@@ -109,11 +109,13 @@ export function catalogToFile(catalog: Catalog): Record<string, unknown> {
       slug: c.slug,
       ...(c.watchAll.length > 0 ? { "watch-all": [...c.watchAll] } : {}),
       ...(c.kind !== "products" ? { kind: c.kind } : {}),
-      // `parents: []` is written, not left out: left out, an import would keep other parents.
+      // `parents: []` and `related: []` are written, not left out: left out, an import would keep others.
       ...(c.parents.length > 0 || (!c.section && c.keepsDatabaseParents !== true)
         ? { parents: c.parents.map((p) => ({ name: nameOf(p.slug), position: p.position })) }
         : {}),
-      ...(c.related.length > 0 ? { related: c.related.map(nameOf) } : {}),
+      ...(c.related.length > 0 || c.keepsDatabaseRelated !== true
+        ? { related: c.related.map(nameOf) }
+        : {}),
       ...(c.description !== null ? { description: c.description } : {}),
       ...(c.icon !== null ? { icon: c.icon } : {}),
       ...(c.seoTitle !== null ? { "seo-title": c.seoTitle } : {}),

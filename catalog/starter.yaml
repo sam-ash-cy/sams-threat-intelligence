@@ -80,5 +80,7 @@ products:
       - cve-name: { vendor: "Drupal", product: "Drupal core" }
       - cpe: "cpe:2.3:a:drupal:drupal"
       - endoflife-date: drupal
+      - package: { ecosystem: Packagist, name: "drupal/drupal" }
+      - package: { ecosystem: Packagist, name: "drupal/core-recommended" }
     feeds:
       - https://classic.drupal.org/security/rss.xml

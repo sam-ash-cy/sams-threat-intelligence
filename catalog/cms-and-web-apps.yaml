@@ -1,19 +1,11 @@
 # Content management systems, web applications, and WordPress plugins and themes
 # (WordPress, Drupal and Elementor are in starter.yaml).
 # Load after taxonomy.yaml and vendors.yaml.
-categories:
-  - name: "Web applications"
-    parents: [{ name: "Software Intelligence & Applications", position: 30 }]
-  - name: "E-commerce platforms"
-    parents: [{ name: "Software Intelligence & Applications", position: 31 }]
-  - name: "WordPress themes"
-    parents: [{ name: "Software Intelligence & Applications", position: 32 }]
-
 products:
   - name: "Microsoft SharePoint Server"
     slug: sharepoint-server
     vendor: microsoft
-    categories: [Web applications]
+    categories: [Web applications, File Sharing & Collaboration]
     description: "Microsoft's on-premises collaboration platform."
     website: https://www.microsoft.com/microsoft-365/sharepoint/collaboration
     identifiers:
@@ -41,11 +33,23 @@ products:
           { vendor: "Microsoft", product: "Microsoft SharePoint Server 2010 Service Pack 2" }
       - cve-name:
           { vendor: "Microsoft", product: "Microsoft SharePoint Server 2013 Service Pack 1" }
+      - cpe: "cpe:2.3:a:microsoft:office_sharepoint_server"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_enterprise_server_2016"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_enterprise_server_2013"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_server_client_components_sdk"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_server_2010"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_online"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_portal_server"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_services"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_team_services"
+      - endoflife-date: sharepoint
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_designer"
+      - cpe: "cpe:2.3:a:microsoft:sharepoint_workspace"
 
   - name: "Microsoft Exchange Server"
     slug: exchange-server
     vendor: microsoft
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "Microsoft's on-premises mail and calendar server."
     website: https://www.microsoft.com/microsoft-365/exchange/email
     identifiers:
@@ -139,6 +143,11 @@ products:
           { vendor: "Microsoft", product: "Microsoft Exchange Server 2019 Cumulative Update 9" }
       - cve-name:
           { vendor: "Microsoft", product: "Microsoft Exchange Server Subscription Edition CU1" }
+      - cpe: "cpe:2.3:a:microsoft:exchange_server_subscription_edition"
+      - cpe: "cpe:2.3:a:microsoft:exchange_online"
+      - cpe: "cpe:2.3:a:microsoft:outlook_web"
+      - cpe: "cpe:2.3:a:microsoft:outlook_web_access"
+      - endoflife-date: msexchange
 
   - name: "Joomla"
     slug: joomla
@@ -151,6 +160,10 @@ products:
       - cpe: "cpe:2.3:a:joomla:joomla\\!"
       - cve-name: { vendor: "Joomla! Project", product: "Joomla! CMS" }
       - cve-name: { vendor: "Joomla!", product: "Joomla!" }
+      - endoflife-date: joomla
+      - package: { ecosystem: Packagist, name: "joomla/joomla-cms" }
+      - package: { ecosystem: Packagist, name: "joomla/joomla-platform" }
+      - package: { ecosystem: Packagist, name: "joomla/framework" }
     feeds:
       - https://developer.joomla.org/security-centre.feed?type=rss
 
@@ -167,6 +180,16 @@ products:
       - cpe: "cpe:2.3:a:typo3:typo3"
       - cve-name: { vendor: "TYPO3", product: "TYPO3 CMS" }
       - cve-name: { vendor: "TYPO3", product: "typo3" }
+      - endoflife-date: typo3
+      - package: { ecosystem: Packagist, name: "typo3/cms" }
+      - package: { ecosystem: Packagist, name: "typo3/cms-form" }
+      - package: { ecosystem: Packagist, name: "typo3/cms-install" }
+      - package: { ecosystem: Packagist, name: "typo3/cms-frontend" }
+      - package: { ecosystem: Packagist, name: "typo3/cms-indexed-search" }
+      - package: { ecosystem: Packagist, name: "typo3/cms-workspaces" }
+      - package: { ecosystem: Packagist, name: "typo3/cms-recycler" }
+    feeds:
+      - https://news.typo3.com/rss
 
   - name: "Craft CMS"
     slug: craft-cms
@@ -180,6 +203,7 @@ products:
       - cpe: "cpe:2.3:a:craftcms:craft_cms"
       - cve-name: { vendor: "craftcms", product: "cms" }
       - cve-name: { vendor: "craftcms", product: "craft_cms" }
+      - endoflife-date: craft-cms
 
   - name: "Concrete CMS"
     slug: concrete-cms
@@ -195,6 +219,7 @@ products:
       - cpe: "cpe:2.3:a:concrete5:concrete5"
       - cve-name: { vendor: "concretecms", product: "concrete_cms" }
       - cve-name: { vendor: "Concrete CMS", product: "Concrete CMS" }
+      - endoflife-date: concrete-cms
 
   - name: "Silverstripe CMS"
     slug: silverstripe
@@ -208,6 +233,7 @@ products:
       - github-repo: silverstripe/silverstripe-framework
       - cpe: "cpe:2.3:a:silverstripe:silverstripe"
       - cve-name: { vendor: "silverstripe", product: "silverstripe-cms" }
+      - endoflife-date: silverstripe
 
   - name: "October CMS"
     slug: october-cms
@@ -221,6 +247,7 @@ products:
       - cpe: "cpe:2.3:a:octobercms:october"
       - cve-name: { vendor: "octobercms", product: "October CMS" }
       - cve-name: { vendor: "octobercms", product: "october" }
+      - package: { ecosystem: Packagist, name: "october/october" }
 
   - name: "Winter CMS"
     slug: winter-cms
@@ -232,6 +259,7 @@ products:
       - github-repo: wintercms/winter
       - cpe: "cpe:2.3:a:wintercms:winter"
       - cve-name: { vendor: "wintercms", product: "winter" }
+      - package: { ecosystem: Packagist, name: "wintercms/winter" }
 
   - name: "Statamic"
     slug: statamic
@@ -243,6 +271,7 @@ products:
       - github-repo: statamic/cms
       - cpe: "cpe:2.3:a:statamic:statamic"
       - cve-name: { vendor: "statamic", product: "statamic" }
+      - endoflife-date: statamic
 
   - name: "Grav"
     slug: grav
@@ -268,6 +297,7 @@ products:
       - github-repo: getkirby/kirby
       - cpe: "cpe:2.3:a:getkirby:kirby"
       - cve-name: { vendor: "getkirby", product: "kirby" }
+      - endoflife-date: kirby
 
   - name: "Ghost"
     slug: ghost
@@ -334,6 +364,10 @@ products:
       - cpe: "cpe:2.3:a:contao:contao"
       - cpe: "cpe:2.3:a:contao:contao_cms"
       - cve-name: { vendor: "contao", product: "contao" }
+      - endoflife-date: contao
+      - package: { ecosystem: Packagist, name: "contao/contao" }
+      - package: { ecosystem: Packagist, name: "contao/core" }
+      - package: { ecosystem: Packagist, name: "contao/comments-bundle" }
 
   - name: "Pimcore"
     slug: pimcore
@@ -367,6 +401,7 @@ products:
       - github-repo: processwire/processwire
       - cpe: "cpe:2.3:a:processwire:processwire"
       - cve-name: { vendor: "processwire", product: "processwire" }
+      - package: { ecosystem: Packagist, name: "processwire/processwire" }
 
   - name: "Textpattern"
     slug: textpattern
@@ -387,6 +422,8 @@ products:
       - cpe: "cpe:2.3:a:backdropcms:backdrop_cms"
       - cpe: "cpe:2.3:a:backdropcms:backdrop"
       - cve-name: { vendor: "backdropcms", product: "backdrop" }
+      - endoflife-date: backdrop
+      - package: { ecosystem: Packagist, name: "backdrop/backdrop" }
 
   - name: "XWiki Platform"
     slug: xwiki
@@ -399,11 +436,27 @@ products:
       - cpe: "cpe:2.3:a:xwiki:xwiki"
       - cve-name: { vendor: "xwiki", product: "xwiki-platform" }
       - cve-name: { vendor: "xwiki", product: "xwiki" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-oldcore" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-web-templates" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-web" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-rest-server" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-administration-ui" }
+      - package:
+          { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-flamingo-skin-resources" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-legacy-oldcore" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-livetable-ui" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-appwithinminutes-ui" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-distribution-war" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-search-ui" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-scheduler-ui" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-wiki-ui-mainwiki" }
+      - package: { ecosystem: Maven, name: "org.xwiki.platform:xwiki-platform-skin-skinx" }
+      - package: { ecosystem: Maven, name: "org.xwiki.commons:xwiki-commons-xml" }
 
   - name: "MediaWiki"
     slug: mediawiki
     vendor: wikimedia
-    categories: [Web applications]
+    categories: [Web applications, File Sharing & Collaboration]
     description: "The wiki software behind Wikipedia."
     website: https://www.mediawiki.org
     identifiers:
@@ -411,6 +464,8 @@ products:
       - cpe: "cpe:2.3:a:mediawiki:mediawiki"
       - cve-name: { vendor: "mediawiki", product: "mediawiki" }
       - cve-name: { vendor: "Wikimedia Foundation", product: "MediaWiki" }
+      - endoflife-date: mediawiki
+      - package: { ecosystem: Packagist, name: "mediawiki/core" }
     feeds:
       - https://lists.wikimedia.org/hyperkitty/list/mediawiki-announce@lists.wikimedia.org/feed/
 
@@ -444,11 +499,12 @@ products:
       - github-repo: BookStackApp/BookStack
       - cpe: "cpe:2.3:a:bookstackapp:bookstack"
       - cve-name: { vendor: "BookStackApp", product: "BookStack" }
+      - package: { ecosystem: Packagist, name: "ssddanbrown/bookstack" }
 
   - name: "Moodle"
     slug: moodle
     vendor: moodle-hq
-    categories: [Web applications]
+    categories: [Web applications, Education & Learning Platforms]
     description: "A learning management system."
     website: https://moodle.org
     identifiers:
@@ -456,6 +512,7 @@ products:
       - github-repo: moodle/moodle
       - cpe: "cpe:2.3:a:moodle:moodle"
       - cve-name: { vendor: "Moodle", product: "Moodle" }
+      - endoflife-date: moodle
 
   - name: "Discourse"
     slug: discourse
@@ -467,6 +524,7 @@ products:
       - github-repo: discourse/discourse
       - cpe: "cpe:2.3:a:discourse:discourse"
       - cve-name: { vendor: "discourse", product: "discourse" }
+      - endoflife-date: discourse
 
   - name: "phpBB"
     slug: phpbb
@@ -479,6 +537,8 @@ products:
       - github-repo: phpbb/phpbb
       - cpe: "cpe:2.3:a:phpbb:phpbb"
       - cve-name: { vendor: "phpBB", product: "phpBB" }
+      - endoflife-date: phpbb
+      - cpe: "cpe:2.3:a:phpbb_group:phpbb"
 
   - name: "Flarum"
     slug: flarum
@@ -501,6 +561,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:vbulletin:vbulletin"
       - cve-name: { vendor: "vBulletin", product: "vBulletin" }
+      - cpe: "cpe:2.3:a:jelsoft:vbulletin"
 
   - name: "MyBB"
     slug: mybb
@@ -511,6 +572,7 @@ products:
       - github-repo: mybb/mybb
       - cpe: "cpe:2.3:a:mybb:mybb"
       - cve-name: { vendor: "mybb", product: "mybb" }
+      - cpe: "cpe:2.3:a:mybulletinboard:mybulletinboard"
 
   - name: "NodeBB"
     slug: nodebb
@@ -525,7 +587,7 @@ products:
   - name: "Magento and Adobe Commerce"
     slug: magento
     vendor: adobe
-    categories: [E-commerce platforms]
+    categories: [E-commerce platforms, Business & ERP Software]
     description: "Adobe's e-commerce platform and its open-source edition."
     website: https://business.adobe.com/products/magento/magento-commerce.html
     identifiers:
@@ -539,6 +601,15 @@ products:
       - cve-name: { vendor: "Magento", product: "Magento" }
       - cve-name: { vendor: "Adobe", product: "Magento" }
       - cve-name: { vendor: "adobe", product: "commerce" }
+      - endoflife-date: magento
+      - cpe: "cpe:2.3:a:adobe:commerce_b2b"
+      - cpe: "cpe:2.3:a:adobe:magento_open_source"
+      - cpe: "cpe:2.3:a:adobe:magento_commerce"
+      - cpe: "cpe:2.3:a:adobe:adobe_commerce"
+      - cpe: "cpe:2.3:a:adobe:commerce_webhooks"
+      - package: { ecosystem: Packagist, name: "magento/project-community-edition" }
+      - package: { ecosystem: Packagist, name: "magento/core" }
+      - package: { ecosystem: Packagist, name: "magento/product-community-edition" }
 
   - name: "PrestaShop"
     slug: prestashop
@@ -551,6 +622,8 @@ products:
       - github-repo: PrestaShop/PrestaShop
       - cpe: "cpe:2.3:a:prestashop:prestashop"
       - cve-name: { vendor: "PrestaShop", product: "PrestaShop" }
+      - package: { ecosystem: Packagist, name: "prestashop/ps_checkout" }
+      - package: { ecosystem: Packagist, name: "prestashop/productcomments" }
 
   - name: "OpenCart"
     slug: opencart
@@ -566,7 +639,7 @@ products:
   - name: "Shopware"
     slug: shopware
     vendor: shopware-ag
-    categories: [E-commerce platforms]
+    categories: [E-commerce platforms, Business & ERP Software]
     description: "An e-commerce platform in PHP."
     website: https://www.shopware.com
     identifiers:
@@ -576,10 +649,11 @@ products:
       - github-repo: shopware/shopware
       - cpe: "cpe:2.3:a:shopware:shopware"
       - cve-name: { vendor: "shopware", product: "shopware" }
+      - endoflife-date: shopware
 
   - name: "Sylius"
     slug: sylius
-    categories: [E-commerce platforms]
+    categories: [E-commerce platforms, Business & ERP Software]
     description: "An e-commerce framework on Symfony."
     website: https://sylius.com
     identifiers:
@@ -587,6 +661,7 @@ products:
       - github-repo: Sylius/Sylius
       - cpe: "cpe:2.3:a:sylius:sylius"
       - cve-name: { vendor: "Sylius", product: "Sylius" }
+      - endoflife-date: sylius
 
   - name: "osCommerce"
     slug: oscommerce
@@ -652,6 +727,13 @@ products:
       - cpe: "cpe:2.3:a:sap:commerce_cloud"
       - cve-name: { vendor: "SAP SE", product: "SAP Commerce Cloud" }
       - cve-name: { vendor: "sap", product: "commerce_cloud" }
+      - cpe: "cpe:2.3:a:sap:commerce_backoffice"
+      - cpe: "cpe:2.3:a:sap:commerce_hycom"
+      - cpe: "cpe:2.3:a:sap:commerce"
+      - cpe: "cpe:2.3:a:sap:commerce_cloud_\\(accelerator_payment_mock\\)"
+      - cpe: "cpe:2.3:a:sap:commerce_data_hub"
+      - cpe: "cpe:2.3:a:sap:commerce_webservices_2.0"
+      - cpe: "cpe:2.3:a:sap:hybris"
 
   - name: "nopCommerce"
     slug: nopcommerce
@@ -668,7 +750,7 @@ products:
   - name: "Atlassian Confluence"
     slug: confluence
     vendor: atlassian
-    categories: [Web applications]
+    categories: [Web applications, File Sharing & Collaboration]
     description: "A team wiki, Server and Data Center editions."
     website: https://www.atlassian.com/software/confluence
     identifiers:
@@ -678,11 +760,12 @@ products:
       - cve-name: { vendor: "Atlassian", product: "Confluence Data Center" }
       - cve-name: { vendor: "Atlassian", product: "Confluence Server" }
       - cve-name: { vendor: "Atlassian", product: "Confluence" }
+      - endoflife-date: confluence
 
   - name: "Atlassian Jira"
     slug: jira
     vendor: atlassian
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "Issue and project tracking."
     website: https://www.atlassian.com/software/jira
     identifiers:
@@ -696,11 +779,13 @@ products:
       - cve-name: { vendor: "Atlassian", product: "Jira Software Server" }
       - cve-name: { vendor: "Atlassian", product: "Atlassian Jira" }
       - cve-name: { vendor: "Atlassian", product: "Jira" }
+      - endoflife-date: jira-software
+      - cpe: "cpe:2.3:a:atlassian:data_center"
 
   - name: "Atlassian Jira Service Management"
     slug: jira-service-management
     vendor: atlassian
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "IT service management on Jira."
     website: https://www.atlassian.com/software/jira/service-management
     identifiers:
@@ -710,6 +795,7 @@ products:
       - cve-name: { vendor: "Atlassian", product: "Jira Service Management Server" }
       - cve-name: { vendor: "atlassian", product: "jira_service_management" }
       - cve-name: { vendor: "atlassian", product: "jira_service_desk" }
+      - endoflife-date: jira-service-management
 
   - name: "Atlassian Bitbucket"
     slug: bitbucket
@@ -724,6 +810,7 @@ products:
       - cve-name: { vendor: "Atlassian", product: "Bitbucket Data Center" }
       - cve-name: { vendor: "Atlassian", product: "Bitbucket Server" }
       - cve-name: { vendor: "atlassian", product: "bitbucket" }
+      - endoflife-date: bitbucket
 
   - name: "Atlassian Bamboo"
     slug: bamboo
@@ -737,6 +824,7 @@ products:
       - cve-name: { vendor: "Atlassian", product: "Bamboo Server" }
       - cve-name: { vendor: "Atlassian", product: "Atlassian Bamboo" }
       - cve-name: { vendor: "Atlassian", product: "Bamboo" }
+      - endoflife-date: bamboo
 
   - name: "Atlassian Crowd"
     slug: crowd
@@ -759,6 +847,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:gitlab:gitlab"
       - cve-name: { vendor: "GitLab", product: "GitLab" }
+      - endoflife-date: gitlab
     feeds:
       - https://docs.gitlab.com/releases/patch-releases.xml
 
@@ -773,6 +862,8 @@ products:
       - github-repo: go-gitea/gitea
       - cpe: "cpe:2.3:a:gitea:gitea"
       - cve-name: { vendor: "Gitea", product: "Gitea" }
+      - package: { ecosystem: Go, name: "gitea.dev" }
+      - package: { ecosystem: Go, name: "github.com/go-gitea/gitea" }
 
   - name: "Gogs"
     slug: gogs
@@ -784,6 +875,7 @@ products:
       - github-repo: gogs/gogs
       - cpe: "cpe:2.3:a:gogs:gogs"
       - cve-name: { vendor: "gogs", product: "gogs" }
+      - package: { ecosystem: Go, name: "github.com/gogs/gogs" }
 
   - name: "Forgejo"
     slug: forgejo
@@ -794,6 +886,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:forgejo:forgejo"
       - cve-name: { vendor: "Forgejo", product: "Forgejo" }
+      - endoflife-date: forgejo
 
   - name: "GitHub Enterprise Server"
     slug: github-enterprise-server
@@ -817,6 +910,8 @@ products:
       - cpe: "cpe:2.3:a:jenkins:jenkins"
       - cve-name: { vendor: "Jenkins Project", product: "Jenkins" }
       - cve-name: { vendor: "jenkins", product: "jenkins" }
+      - endoflife-date: jenkins
+      - package: { ecosystem: Maven, name: "org.jenkins-ci.main:jenkins-core" }
     feeds:
       - https://www.jenkins.io/security/advisories/rss.xml
 
@@ -839,6 +934,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:jetbrains:youtrack"
       - cve-name: { vendor: "JetBrains", product: "YouTrack" }
+      - endoflife-date: youtrack
 
   - name: "Octopus Deploy"
     slug: octopus-deploy
@@ -864,6 +960,7 @@ products:
       - cpe: "cpe:2.3:a:sonatype:nexus_repository_manager"
       - cve-name: { vendor: "Sonatype", product: "Nexus Repository" }
       - cve-name: { vendor: "Sonatype", product: "Nexus Repository Manager" }
+      - endoflife-date: nexus
 
   - name: "JFrog Artifactory"
     slug: artifactory
@@ -875,6 +972,7 @@ products:
       - cpe: "cpe:2.3:a:jfrog:artifactory"
       - cve-name: { vendor: "JFrog", product: "Artifactory" }
       - cve-name: { vendor: "JFrog", product: "JFrog Artifactory" }
+      - endoflife-date: artifactory
 
   - name: "Redmine"
     slug: redmine
@@ -885,6 +983,7 @@ products:
       - github-repo: redmine/redmine
       - cpe: "cpe:2.3:a:redmine:redmine"
       - cve-name: { vendor: "Redmine", product: "Redmine" }
+      - endoflife-date: redmine
 
   - name: "OpenProject"
     slug: openproject
@@ -913,6 +1012,7 @@ products:
     website: https://www.gerritcodereview.com
     identifiers:
       - cpe: "cpe:2.3:a:google:gerrit"
+      - endoflife-date: gerrit
 
   - name: "Backstage"
     slug: backstage
@@ -929,7 +1029,7 @@ products:
   - name: "Grafana"
     slug: grafana
     vendor: grafana-labs
-    categories: [Web applications]
+    categories: [Web applications, Monitoring & Observability]
     description: "Dashboards for metrics and logs."
     website: https://grafana.com
     identifiers:
@@ -937,11 +1037,16 @@ products:
       - github-repo: grafana/grafana
       - cpe: "cpe:2.3:a:grafana:grafana"
       - cve-name: { vendor: "Grafana", product: "Grafana" }
+      - cpe: "cpe:2.3:a:grafana:grafana-image-renderer"
+      - cpe: "cpe:2.3:a:grafana:synthetic_monitoring_agent"
+      - endoflife-date: grafana
+    feeds:
+      - https://grafana.com/blog/index.xml
 
   - name: "Prometheus"
     slug: prometheus
     vendor: linux-foundation
-    categories: [Web applications]
+    categories: [Web applications, Monitoring & Observability]
     description: "A monitoring system and time series database."
     website: https://prometheus.io
     identifiers:
@@ -950,6 +1055,9 @@ products:
       - cpe: "cpe:2.3:a:prometheus:prometheus"
       - package: { ecosystem: Go, name: "github.com/prometheus/prometheus/v2" }
       - cve-name: { vendor: "prometheus", product: "prometheus" }
+      - endoflife-date: prometheus
+    feeds:
+      - https://prometheus.io/blog/feed.xml
 
   - name: "Rundeck"
     slug: rundeck
@@ -960,6 +1068,7 @@ products:
     identifiers:
       - github-repo: rundeck/rundeck
       - cpe: "cpe:2.3:a:pagerduty:rundeck"
+      - package: { ecosystem: Maven, name: "org.rundeck:rundeck" }
 
   - name: "AWX"
     slug: awx
@@ -985,6 +1094,7 @@ products:
       - cpe: "cpe:2.3:a:redhat:ansible"
       - cpe: "cpe:2.3:a:redhat:ansible_engine"
       - cve-name: { vendor: "Red Hat", product: "Ansible" }
+      - endoflife-date: ansible
 
   - name: "Puppet"
     slug: puppet
@@ -997,6 +1107,7 @@ products:
       - github-repo: puppetlabs/puppet
       - cpe: "cpe:2.3:a:puppet:puppet"
       - cve-name: { vendor: "Puppet", product: "Puppet" }
+      - endoflife-date: puppet
 
   - name: "Chef Infra"
     slug: chef
@@ -1008,6 +1119,7 @@ products:
       - package: { ecosystem: RubyGems, name: "chef" }
       - github-repo: chef/chef
       - cpe: "cpe:2.3:a:chef:chef"
+      - endoflife-date: chef-infra-server
 
   - name: "Salt"
     slug: salt
@@ -1021,11 +1133,12 @@ products:
       - cpe: "cpe:2.3:a:saltstack:salt"
       - cve-name: { vendor: "SaltStack", product: "Salt" }
       - cve-name: { vendor: "VMware", product: "SALT" }
+      - endoflife-date: salt
 
   - name: "Nextcloud Server"
     slug: nextcloud
     vendor: nextcloud-gmbh
-    categories: [Web applications]
+    categories: [Web applications, File Sharing & Collaboration]
     description: "Self-hosted file sync and collaboration."
     website: https://nextcloud.com
     identifiers:
@@ -1034,11 +1147,16 @@ products:
       - cpe: "cpe:2.3:a:nextcloud:server"
       - cve-name: { vendor: "Nextcloud", product: "Nextcloud Server" }
       - cve-name: { vendor: "nextcloud", product: "server" }
+      - endoflife-date: nextcloud
+      - cpe: "cpe:2.3:a:nextcloud:nextcloud"
+      - cpe: "cpe:2.3:a:nextcloud:desktop"
+      - cpe: "cpe:2.3:a:nextcloud:talk"
+      - cpe: "cpe:2.3:a:nextcloud:deck"
 
   - name: "ownCloud"
     slug: owncloud
     vendor: kiteworks
-    categories: [Web applications]
+    categories: [Web applications, File Sharing & Collaboration]
     description: "Self-hosted file sync and sharing."
     website: https://owncloud.com
     identifiers:
@@ -1052,7 +1170,7 @@ products:
   - name: "Seafile"
     slug: seafile
     vendor: seafile-ltd
-    categories: [Web applications]
+    categories: [Web applications, File Sharing & Collaboration]
     description: "Self-hosted file sync."
     website: https://www.seafile.com
     identifiers:
@@ -1073,7 +1191,7 @@ products:
   - name: "Roundcube Webmail"
     slug: roundcube
     vendor: roundcube-team
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "Webmail software."
     website: https://roundcube.net
     identifiers:
@@ -1081,11 +1199,13 @@ products:
       - cpe: "cpe:2.3:a:roundcube:webmail"
       - cve-name: { vendor: "Roundcube", product: "Webmail" }
       - cve-name: { vendor: "roundcube", product: "roundcube_webmail" }
+      - endoflife-date: roundcube
+      - package: { ecosystem: Packagist, name: "roundcube/roundcubemail" }
 
   - name: "Zimbra Collaboration"
     slug: zimbra
     vendor: synacor
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "A mail and collaboration suite."
     website: https://www.zimbra.com
     identifiers:
@@ -1097,7 +1217,7 @@ products:
 
   - name: "SquirrelMail"
     slug: squirrelmail
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "Webmail software."
     website: https://squirrelmail.org
     identifiers:
@@ -1107,18 +1227,51 @@ products:
   - name: "Horde Groupware"
     slug: horde
     vendor: horde-project
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "A groupware and webmail suite."
     website: https://www.horde.org
     identifiers:
       - cpe: "cpe:2.3:a:horde:groupware"
       - cpe: "cpe:2.3:a:horde:horde_groupware"
       - cve-name: { vendor: "Horde", product: "Groupware" }
+      - cpe: "cpe:2.3:a:horde:imp"
+      - cpe: "cpe:2.3:a:horde:horde"
+      - cpe: "cpe:2.3:a:horde:groupware_webmail_edition"
+      - cpe: "cpe:2.3:a:horde:horde_application_framework"
+      - cpe: "cpe:2.3:a:horde:application_framework"
+      - cpe: "cpe:2.3:a:horde:kronolith"
+      - cpe: "cpe:2.3:a:horde:kronolith_h3"
+      - cpe: "cpe:2.3:a:horde:kronolith_h4"
+      - cpe: "cpe:2.3:a:horde:turba_h3"
+      - cpe: "cpe:2.3:a:horde:dynamic_imp"
+      - cpe: "cpe:2.3:a:horde:gollem"
+      - cpe: "cpe:2.3:a:horde:horde_image_api"
+      - cpe: "cpe:2.3:a:horde:horde_imp"
+      - cpe: "cpe:2.3:a:horde:internet_mail_program"
+      - cpe: "cpe:2.3:a:horde:mnemo_h3"
+      - cpe: "cpe:2.3:a:horde:nag_h3"
+      - cpe: "cpe:2.3:a:horde:passwd"
+      - cpe: "cpe:2.3:a:horde:accounts"
+      - cpe: "cpe:2.3:a:horde:chora"
+      - cpe: "cpe:2.3:a:horde:forwards"
+      - cpe: "cpe:2.3:a:horde:framework"
+      - cpe: "cpe:2.3:a:horde:horde_form"
+      - cpe: "cpe:2.3:a:horde:horde_image"
+      - cpe: "cpe:2.3:a:horde:horde_ldap"
+      - cpe: "cpe:2.3:a:horde:horde_mime_viewer"
+      - cpe: "cpe:2.3:a:horde:ingo_h3"
+      - cpe: "cpe:2.3:a:horde:mnemo"
+      - cpe: "cpe:2.3:a:horde:nag"
+      - cpe: "cpe:2.3:a:horde:nag_task_list_manager_h3"
+      - cpe: "cpe:2.3:a:horde:turba"
+      - cpe: "cpe:2.3:a:horde:turba_contact_manager"
+      - cpe: "cpe:2.3:a:horde:turba_contact_manager_h3"
+      - cpe: "cpe:2.3:a:horde:vaction"
 
   - name: "SOGo"
     slug: sogo
     vendor: alinto
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "Groupware and webmail."
     website: https://www.sogo.nu
     identifiers:
@@ -1129,7 +1282,7 @@ products:
   - name: "MDaemon"
     slug: mdaemon
     vendor: mdaemon-tech
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "A Windows mail server."
     website: https://mdaemon.com
     identifiers:
@@ -1139,7 +1292,7 @@ products:
   - name: "SmarterMail"
     slug: smartermail
     vendor: smartertools
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "A Windows mail server."
     website: https://www.smartertools.com
     identifiers:
@@ -1149,7 +1302,7 @@ products:
   - name: "IceWarp"
     slug: icewarp
     vendor: icewarp-inc
-    categories: [Web applications]
+    categories: [Web applications, Mail Servers & Groupware]
     description: "A mail and collaboration server."
     website: https://www.icewarp.com
     identifiers:
@@ -1160,18 +1313,19 @@ products:
   - name: "Rocket.Chat"
     slug: rocket-chat
     vendor: rocketchat
-    categories: [Web applications]
+    categories: [Web applications, Messaging & Conferencing]
     description: "Team chat software."
     website: https://www.rocket.chat
     identifiers:
       - github-repo: RocketChat/Rocket.Chat
       - cpe: "cpe:2.3:a:rocket.chat:rocket.chat"
       - cve-name: { vendor: "Rocket.Chat", product: "Rocket.Chat" }
+      - endoflife-date: rocket-chat
 
   - name: "Mattermost Server"
     slug: mattermost
     vendor: mattermost-inc
-    categories: [Web applications]
+    categories: [Web applications, Messaging & Conferencing]
     description: "Team chat software."
     website: https://mattermost.com
     identifiers:
@@ -1184,11 +1338,16 @@ products:
       - package: { ecosystem: Go, name: "github.com/mattermost/mattermost-server/v5" }
       - package: { ecosystem: Go, name: "github.com/mattermost/mattermost-server/v6" }
       - cve-name: { vendor: "mattermost", product: "mattermost_server" }
+      - endoflife-date: mattermost
+      - cpe: "cpe:2.3:a:mattermost:mattermost_boards"
+      - cpe: "cpe:2.3:a:mattermost:mattermost_packages"
+      - cpe: "cpe:2.3:a:mattermost:mattermost_plugins"
+      - package: { ecosystem: Go, name: "github.com/mattermost/mattermost" }
 
   - name: "Synapse"
     slug: synapse
     vendor: element
-    categories: [Web applications]
+    categories: [Web applications, Messaging & Conferencing]
     description: "A Matrix homeserver."
     website: https://element.io
     identifiers:
@@ -1199,7 +1358,7 @@ products:
   - name: "Openfire"
     slug: openfire
     vendor: ignite-realtime
-    categories: [Web applications]
+    categories: [Web applications, Messaging & Conferencing]
     description: "An XMPP chat server."
     website: https://www.igniterealtime.org/projects/openfire/
     identifiers:
@@ -1208,11 +1367,12 @@ products:
       - cpe: "cpe:2.3:a:igniterealtime:openfire"
       - cve-name: { vendor: "igniterealtime", product: "Openfire" }
       - cve-name: { vendor: "ignite_realtime", product: "openfire" }
+      - package: { ecosystem: Maven, name: "org.igniterealtime.openfire:parent" }
 
   - name: "Jitsi Meet"
     slug: jitsi-meet
     vendor: eight-x-eight
-    categories: [Web applications]
+    categories: [Web applications, Messaging & Conferencing]
     description: "Video conferencing."
     website: https://jitsi.org
     identifiers:
@@ -1224,18 +1384,23 @@ products:
   - name: "3CX Phone System"
     slug: 3cx
     vendor: 3cx-ltd
-    categories: [Web applications]
+    categories: [Web applications, VoIP & Telephony]
     description: "A business phone system."
     website: https://www.3cx.com
     identifiers:
       - cpe: "cpe:2.3:a:3cx:3cx"
       - cpe: "cpe:2.3:a:3cx:phone_system"
       - cve-name: { vendor: "3CX", product: "3CX" }
+      - cpe: "cpe:2.3:a:3cx:live_chat"
+      - cpe: "cpe:2.3:a:3cx:3cx_web_server"
+      - cpe: "cpe:2.3:a:3cx:call_flow_designer"
+      - cpe: "cpe:2.3:a:3cx:crm_template_generator"
+      - cpe: "cpe:2.3:o:3cx:phone_system_firmware"
 
   - name: "FreePBX"
     slug: freepbx
     vendor: sangoma
-    categories: [Web applications]
+    categories: [Web applications, VoIP & Telephony]
     description: "A web interface for Asterisk."
     website: https://www.freepbx.org
     identifiers:
@@ -1244,11 +1409,18 @@ products:
       - cve-name: { vendor: "FreePBX", product: "security-reporting" }
       - cve-name: { vendor: "Sangoma", product: "FreePBX" }
       - cve-name: { vendor: "FreePBX", product: "FreePBX" }
+      - cpe: "cpe:2.3:a:sangoma:freepbx_linux_7"
+      - cpe: "cpe:2.3:a:sangoma:restapps"
+      - cpe: "cpe:2.3:a:sangoma:filestore"
+      - cpe: "cpe:2.3:a:freepbx:api"
+      - cpe: "cpe:2.3:a:freepbx:contactmanager"
+      - cpe: "cpe:2.3:a:freepbx:disa"
+      - cpe: "cpe:2.3:a:freepbx:manager"
 
   - name: "Asterisk"
     slug: asterisk
     vendor: sangoma
-    categories: [Web applications]
+    categories: [Web applications, VoIP & Telephony]
     description: "A telephony server."
     website: https://www.asterisk.org
     identifiers:
@@ -1258,20 +1430,41 @@ products:
       - cpe: "cpe:2.3:a:sangoma:asterisk"
       - cve-name: { vendor: "asterisk", product: "asterisk" }
       - cve-name: { vendor: "sangoma", product: "asterisk" }
+      - cpe: "cpe:2.3:a:sangoma:certified_asterisk"
+      - cpe: "cpe:2.3:a:digium:certified_asterisk"
+      - cpe: "cpe:2.3:a:digium:asterisknow"
+      - cpe: "cpe:2.3:a:digium:asterisk_digiumphones"
+      - cpe: "cpe:2.3:a:digium:asteriske"
+      - cpe: "cpe:2.3:a:digium:asterisk_appliance_developer_kit"
+      - cpe: "cpe:2.3:a:digium:asterisk_business_edition"
+      - cpe: "cpe:2.3:a:digium:asterisk_gui"
+      - cpe: "cpe:2.3:a:asterisk:asterisk"
+      - cpe: "cpe:2.3:a:asterisk:certified_asterisk"
+      - cpe: "cpe:2.3:a:asterisk:asterisk_appliance_developer_kit"
+      - cpe: "cpe:2.3:a:asterisk:asterisknow"
+      - cpe: "cpe:2.3:a:asterisk:asterisk_business_edition"
+      - cpe: "cpe:2.3:a:asterisk:s800i"
+      - cpe: "cpe:2.3:a:asterisk:digiumphones"
+      - cpe: "cpe:2.3:a:asterisk:zaptel"
+      - cpe: "cpe:2.3:a:asterisk:asterisk-addons"
+      - cpe: "cpe:2.3:a:asterisk:business_edition"
+      - cpe: "cpe:2.3:a:asterisk:opensource"
+      - cpe: "cpe:2.3:a:asterisk:p_b_x"
 
   - name: "VICIdial"
     slug: vicidial
-    categories: [Web applications]
+    categories: [Web applications, VoIP & Telephony]
     description: "Call centre software."
     website: https://www.vicidial.org
     identifiers:
       - cpe: "cpe:2.3:a:vicidial:vicidial"
       - cve-name: { vendor: "VICIdial", product: "VICIdial" }
+      - cpe: "cpe:2.3:a:vicidial:call_center_suite"
 
   - name: "GLPI"
     slug: glpi
     vendor: teclib
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "IT asset and helpdesk software."
     website: https://glpi-project.org
     identifiers:
@@ -1282,7 +1475,7 @@ products:
   - name: "Snipe-IT"
     slug: snipe-it
     vendor: grokability
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "IT asset management."
     website: https://snipeitapp.com
     identifiers:
@@ -1295,7 +1488,7 @@ products:
   - name: "osTicket"
     slug: osticket
     vendor: enhancesoft
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "A support ticket system."
     website: https://osticket.com
     identifiers:
@@ -1308,7 +1501,7 @@ products:
   - name: "Zammad"
     slug: zammad
     vendor: zammad-gmbh
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "A helpdesk system."
     website: https://zammad.org
     identifiers:
@@ -1319,7 +1512,7 @@ products:
   - name: "OTRS"
     slug: otrs
     vendor: otrs-ag
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "A service desk system."
     website: https://otrs.com
     identifiers:
@@ -1329,7 +1522,7 @@ products:
   - name: "ServiceNow Platform"
     slug: servicenow
     vendor: servicenow-inc
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "A cloud platform for service management."
     website: https://www.servicenow.com
     identifiers:
@@ -1340,7 +1533,7 @@ products:
   - name: "SysAid"
     slug: sysaid
     vendor: sysaid-inc
-    categories: [Web applications]
+    categories: [Web applications, Help Desk & IT Service Management]
     description: "IT service management software."
     website: https://www.sysaid.com
     identifiers:
@@ -1352,7 +1545,7 @@ products:
   - name: "Kaseya VSA"
     slug: kaseya-vsa
     vendor: kaseya
-    categories: [Web applications]
+    categories: [Web applications, Server Management]
     description: "Remote monitoring and management."
     website: https://www.kaseya.com
     identifiers:
@@ -1362,7 +1555,7 @@ products:
   - name: "N-able N-central"
     slug: n-central
     vendor: n-able
-    categories: [Web applications]
+    categories: [Web applications, Server Management]
     description: "Remote monitoring and management."
     website: https://www.n-able.com
     identifiers:
@@ -1372,7 +1565,7 @@ products:
   - name: "Tableau Server"
     slug: tableau-server
     vendor: salesforce
-    categories: [Web applications]
+    categories: [Web applications, Scientific & Data Analysis]
     description: "A business intelligence server."
     website: https://www.tableau.com/products/server
     identifiers:
@@ -1382,7 +1575,7 @@ products:
   - name: "Odoo"
     slug: odoo
     vendor: odoo-sa
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "Business management software."
     website: https://www.odoo.com
     identifiers:
@@ -1393,7 +1586,7 @@ products:
   - name: "ERPNext"
     slug: erpnext
     vendor: frappe-technologies
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "Open-source ERP software."
     website: https://erpnext.com
     identifiers:
@@ -1417,7 +1610,7 @@ products:
   - name: "Dolibarr"
     slug: dolibarr
     vendor: dolibarr-association
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "ERP and CRM software."
     website: https://www.dolibarr.org
     identifiers:
@@ -1431,7 +1624,7 @@ products:
   - name: "SuiteCRM"
     slug: suitecrm
     vendor: salesagility
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "Open-source CRM software."
     website: https://suitecrm.com
     identifiers:
@@ -1442,7 +1635,7 @@ products:
   - name: "SugarCRM"
     slug: sugarcrm
     vendor: sugarcrm-inc
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "CRM software."
     website: https://www.sugarcrm.com
     identifiers:
@@ -1452,7 +1645,7 @@ products:
   - name: "EspoCRM"
     slug: espocrm
     vendor: espocrm-team
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "Open-source CRM software."
     website: https://www.espocrm.com
     identifiers:
@@ -1463,7 +1656,7 @@ products:
   - name: "Vtiger CRM"
     slug: vtiger
     vendor: vtiger-inc
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "CRM software."
     website: https://www.vtiger.com
     identifiers:
@@ -1473,7 +1666,7 @@ products:
   - name: "Oracle E-Business Suite"
     slug: oracle-ebs
     vendor: oracle
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "Oracle's business application suite."
     website: https://www.oracle.com/applications/ebusiness/
     identifiers:
@@ -1481,22 +1674,108 @@ products:
       - cpe: "cpe:2.3:a:oracle:concurrent_processing"
       - cve-name: { vendor: "Oracle Corporation", product: "Oracle Concurrent Processing" }
       - cve-name: { vendor: "Oracle Corporation", product: "Concurrent Processing" }
+      - cpe: "cpe:2.3:a:oracle:marketing"
+      - cpe: "cpe:2.3:a:oracle:advanced_outbound_telephony"
+      - cpe: "cpe:2.3:a:oracle:human_resources_management_system"
+      - cpe: "cpe:2.3:a:oracle:istore"
+      - cpe: "cpe:2.3:a:oracle:application_object_library"
+      - cpe: "cpe:2.3:a:oracle:one-to-one_fulfillment"
 
   - name: "Oracle PeopleSoft"
     slug: oracle-peoplesoft
     vendor: oracle
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "Oracle's HR and finance applications."
     website: https://www.oracle.com/applications/peoplesoft/
     identifiers:
       - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_peopletools"
       - cve-name: { vendor: "Oracle Corporation", product: "PeopleSoft Enterprise PT PeopleTools" }
       - cve-name: { vendor: "Oracle Corporation", product: "PeopleSoft Enterprise PeopleTools" }
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_common_objects"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_campus_software_campus_community"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_pt_peopletools"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_cc_common_application_objects"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_hcm_human_resources"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_purchasing"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_cash_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_strategic_sourcing"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_cs_financial_aid"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_hcm_global_payroll_switzerland"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_esettlements"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_maintenance_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_manufacturing"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_order_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_cost_center_common_application_objects"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_cs_student_records"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_payables"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_project_costing"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_hcm_shared_components"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_cs_student_financials"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_common_objects_brazil"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_expenses"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_general_ledger"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_hcm_talent_acquisition_manager"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_inventory"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_prtl_interaction_hub"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_human_capital_management_human_resources"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_eprocurement"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_cs_academic_advisement"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_staffing_front_office"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_human_capital_management_absence_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_supply_chain_management_purchasing"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_crm_common_objects"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_billing_argentina"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_contracts"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_engineering_argentina"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_engineering_brazil"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_grants"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_it_asset_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_manufacturing_argentina"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_manufacturing_brazil"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_pay\\/bill_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_product_configurator_brazil"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_program_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_staffing_front_office_brazil"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_hcm_benefits_administration"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_hcm_global_payroll_core"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_hcm_global_payroll_mexico"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_mobile_inventory_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_supplier_contract_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_in-memory_project_discovery"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_lease_administration"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_products"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_and_jdedwards_product_suite"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_hrms"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_and_jdedwards_suite_scm"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_peopletools_component"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_human_capital_management_candidate_gateway"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_and_jdedwards_suite_hcm"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_cs_sa_integration_pack"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_customer_relationship_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_human_capital_management_eperformance"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_peopletools"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin_install"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_human_capital_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_human_capital_management_talent_acquisition_manager"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_learning_management"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_portal"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_scm_esupplier_connection"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_staffing_front_office"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_supply_chain_management_eprocurement"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_and_jdedwards_suite_campus_solutions"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_and_jdedwards_suite_crm"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_ebill_payment"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise__hrms"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_common_components"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_els"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_esettlements"
+      - cpe: "cpe:2.3:a:oracle:peoplesoft_enterprise_fin"
 
   - name: "SAP NetWeaver"
     slug: sap-netweaver
     vendor: sap
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "The application platform under SAP systems."
     website: https://www.sap.com
     identifiers:
@@ -1510,11 +1789,66 @@ products:
       - cve-name: { vendor: "sap", product: "netweaver" }
       - cve-name: { vendor: "sap", product: "netweaver_application_server_abap" }
       - cve-name: { vendor: "sap", product: "netweaver_application_server_java" }
+      - cpe: "cpe:2.3:a:sap:netweaver_application_server_for_java"
+      - cpe: "cpe:2.3:a:sap:netweaver_enterprise_portal"
+      - cpe: "cpe:2.3:a:sap:netweaver_process_integration"
+      - cpe: "cpe:2.3:a:sap:netweaver_as_abap_business_server_pages"
+      - cpe: "cpe:2.3:a:sap:netweaver_as_abap_krnl64uc"
+      - cpe: "cpe:2.3:a:sap:netweaver_as_abap_kernel"
+      - cpe: "cpe:2.3:a:sap:netweaver_as_abap_krnl64nuc"
+      - cpe: "cpe:2.3:a:sap:netweaver_as_abap"
+      - cpe: "cpe:2.3:a:sap:netweaver_business_client_for_html"
+      - cpe: "cpe:2.3:a:sap:netweaver_knowledge_management_and_collaboration_\\(kmc-cm\\)"
+      - cpe: "cpe:2.3:a:sap:netweaver_application_server_abap_kernel"
+      - cpe: "cpe:2.3:a:sap:netweaver_application_server_abap_krnl64nuc"
+      - cpe: "cpe:2.3:a:sap:netweaver_application_server_abap_krnl64uc"
+      - cpe: "cpe:2.3:a:sap:netweaver_as_java_for_deploy_service"
+      - cpe: "cpe:2.3:a:sap:netweaver_bi_content"
+      - cpe: "cpe:2.3:a:sap:netweaver_java"
+      - cpe: "cpe:2.3:a:sap:netweaver_as_internet_graphics_server"
+      - cpe: "cpe:2.3:a:sap:netweaver_knowledge_management"
+      - cpe: "cpe:2.3:a:sap:netweaver_java_application_server"
+      - cpe: "cpe:2.3:a:sap:netweaver_abap_application_server"
+      - cpe: "cpe:2.3:a:sap:netweaver_development_infrastructure"
+      - cpe: "cpe:2.3:a:sap:netweaver_portal"
+      - cpe: "cpe:2.3:a:sap:netweaver_rfc_sdk"
+      - cpe: "cpe:2.3:a:sap:netweaver_business_client"
+      - cpe: "cpe:2.3:a:sap:netweaver_business_warehouse"
+      - cpe: "cpe:2.3:a:sap:netweaver_guided_procedures"
+      - cpe: "cpe:2.3:a:sap:netweaver_master_data_management"
+      - cpe: "cpe:2.3:a:sap:netweaver_application_server"
+      - cpe: "cpe:2.3:a:sap:netweaver_compare_systems"
+      - cpe: "cpe:2.3:a:sap:netweaver_composite_application_framework"
+      - cpe: "cpe:2.3:a:sap:netweaver_design_time_repository"
+      - cpe: "cpe:2.3:a:sap:netweaver_developer_studio"
+      - cpe: "cpe:2.3:a:sap:netweaver_exchange_infrastructure_\\(bc-xi\\)"
+      - cpe: "cpe:2.3:a:sap:netweaver_internet_communication_manager_\\(kernel\\)"
+      - cpe: "cpe:2.3:a:sap:netweaver_internet_communication_manager_\\(krnl32nuc\\)"
+      - cpe: "cpe:2.3:a:sap:netweaver_internet_communication_manager_\\(krnl32uc\\)"
+      - cpe: "cpe:2.3:a:sap:netweaver_internet_communication_manager_\\(krnl64nuc\\)"
+      - cpe: "cpe:2.3:a:sap:netweaver_internet_communication_manager_\\(krnl64uc\\)"
+      - cpe: "cpe:2.3:a:sap:netweaver_internet_transaction_server"
+      - cpe: "cpe:2.3:a:sap:netweaver_j2ee_engine"
+      - cpe: "cpe:2.3:a:sap:netweaver_java_web_application"
+      - cpe: "cpe:2.3:a:sap:netweaver_java_web_container_and_http_service_engine"
+      - cpe: "cpe:2.3:a:sap:netweaver_knowledge_management_and_collaboration_\\(kmc-wpc\\)"
+      - cpe: "cpe:2.3:a:sap:netweaver_knowledge_management_configuration_service"
+      - cpe: "cpe:2.3:a:sap:netweaver_knowledge_management_xml_forms"
+      - cpe: "cpe:2.3:a:sap:netweaver_logviewer"
+      - cpe: "cpe:2.3:a:sap:netweaver_master_data_management_server"
+      - cpe: "cpe:2.3:a:sap:netweaver_nw04"
+      - cpe: "cpe:2.3:a:sap:netweaver_nw04s"
+      - cpe: "cpe:2.3:a:sap:netweaver_software_lifecycle_manager"
+      - cpe: "cpe:2.3:a:sap:netweaver_solution_manager"
+      - cpe: "cpe:2.3:a:sap:netweaver_system_landscape_directory"
+      - cpe: "cpe:2.3:a:sap:web_dispatcher"
+      - cpe: "cpe:2.3:a:sap:host_agent"
+      - cpe: "cpe:2.3:a:sap:basis"
 
   - name: "SAP S/4HANA"
     slug: sap-s4hana
     vendor: sap
-    categories: [Web applications]
+    categories: [Web applications, Business & ERP Software]
     description: "SAP's ERP suite."
     website: https://www.sap.com/products/erp/s4hana.html
     identifiers:
@@ -1523,6 +1857,17 @@ products:
       - cve-name: { vendor: "SAP SE", product: "SAP S/4HANA" }
       - cve-name: { vendor: "sap", product: "s\\/4hana" }
       - cve-name: { vendor: "sap", product: "s4hana" }
+      - cpe: "cpe:2.3:a:sap:s4core"
+      - cpe: "cpe:2.3:a:sap:s\\/4hana"
+      - cpe: "cpe:2.3:a:sap:s\\/4hana_defense_\\&_security"
+      - cpe: "cpe:2.3:a:sap:s\\/4hana_finance"
+      - cpe: "cpe:2.3:a:sap:s\\/4hana_uiapfi70"
+      - cpe: "cpe:2.3:a:sap:s\\/4hana_uis4h"
+      - cpe: "cpe:2.3:a:sap:s\\/4hana_financial_products_subledger"
+      - cpe: "cpe:2.3:a:sap:s\\/4hana_for_financial_products_subledger"
+      - cpe: "cpe:2.3:a:sap:s4fnd"
+      - cpe: "cpe:2.3:a:sap:s4coreop"
+      - cpe: "cpe:2.3:a:sap:s4hana_sales"
 
   - name: "Oracle Identity Manager"
     slug: oracle-identity-manager
@@ -1557,6 +1902,10 @@ products:
       - cpe: "cpe:2.3:a:adobe:experience_manager"
       - cve-name: { vendor: "Adobe", product: "Adobe Experience Manager" }
       - cve-name: { vendor: "Adobe", product: "Experience Manager" }
+      - cpe: "cpe:2.3:a:adobe:experience_manager_cloud_service"
+      - cpe: "cpe:2.3:a:adobe:experience_manager_screens"
+      - cpe: "cpe:2.3:a:adobe:experience_manager_forms"
+      - cpe: "cpe:2.3:a:adobe:experience_manager_forms_add-on"
 
   - name: "Liferay Portal and DXP"
     slug: liferay
@@ -1573,6 +1922,14 @@ products:
       - cve-name: { vendor: "Liferay", product: "DXP" }
       - cve-name: { vendor: "liferay", product: "liferay_portal" }
       - cve-name: { vendor: "liferay", product: "digital_experience_platform" }
+      - package: { ecosystem: Maven, name: "com.liferay.portal:release.dxp.bom" }
+      - package: { ecosystem: Maven, name: "com.liferay.portal:com.liferay.portal.impl" }
+      - package: { ecosystem: Maven, name: "com.liferay.portal:com.liferay.portal.kernel" }
+      - package: { ecosystem: Maven, name: "com.liferay:com.liferay.frontend.taglib.clay" }
+      - package: { ecosystem: Maven, name: "com.liferay:com.liferay.portal.search.web" }
+      - package: { ecosystem: Maven, name: "com.liferay:com.liferay.portal.vulcan.impl" }
+      - package:
+          { ecosystem: Maven, name: "com.liferay:com.liferay.dynamic.data.mapping.form.field.type" }
 
   - name: "Kentico Xperience"
     slug: kentico
@@ -1620,6 +1977,8 @@ products:
       - package: { ecosystem: Packagist, name: "matomo/matomo" }
       - github-repo: matomo-org/matomo
       - cpe: "cpe:2.3:a:matomo:matomo"
+      - endoflife-date: matomo
+      - package: { ecosystem: Packagist, name: "piwik/piwik" }
 
   - name: "LimeSurvey"
     slug: limesurvey
@@ -1631,10 +1990,11 @@ products:
       - github-repo: LimeSurvey/LimeSurvey
       - cpe: "cpe:2.3:a:limesurvey:limesurvey"
       - cve-name: { vendor: "limesurvey", product: "limesurvey" }
+      - package: { ecosystem: Packagist, name: "limesurvey/limesurvey" }
 
   - name: "ZoneMinder"
     slug: zoneminder
-    categories: [Web applications]
+    categories: [Web applications, Building Automation & Physical Access]
     description: "Video surveillance software."
     website: https://zoneminder.com
     identifiers:
@@ -1645,7 +2005,7 @@ products:
   - name: "Cacti"
     slug: cacti
     vendor: cacti-group
-    categories: [Web applications]
+    categories: [Web applications, Monitoring & Observability]
     description: "Network graphing software."
     website: https://www.cacti.net
     identifiers:
@@ -1656,7 +2016,7 @@ products:
 
   - name: "LibreNMS"
     slug: librenms
-    categories: [Web applications]
+    categories: [Web applications, Monitoring & Observability]
     description: "Network monitoring."
     website: https://www.librenms.org
     identifiers:
@@ -1668,17 +2028,18 @@ products:
   - name: "Icinga"
     slug: icinga
     vendor: icinga-gmbh
-    categories: [Web applications]
+    categories: [Web applications, Monitoring & Observability]
     description: "Infrastructure monitoring."
     website: https://icinga.com
     identifiers:
       - github-repo: Icinga/icinga2
       - cpe: "cpe:2.3:a:icinga:icinga"
+      - endoflife-date: icinga
 
   - name: "Centreon"
     slug: centreon
     vendor: centreon-sa
-    categories: [Web applications]
+    categories: [Web applications, Monitoring & Observability]
     description: "IT monitoring software."
     website: https://www.centreon.com
     identifiers:
@@ -1687,10 +2048,12 @@ products:
       - cpe: "cpe:2.3:a:centreon:centreon_web"
       - cve-name: { vendor: "Centreon", product: "Centreon" }
       - cve-name: { vendor: "Centreon", product: "Centreon web" }
+      - endoflife-date: centreon
+      - package: { ecosystem: Packagist, name: "centreon/centreon" }
 
   - name: "Webmin"
     slug: webmin
-    categories: [Web applications]
+    categories: [Web applications, Server Management]
     description: "Web-based Unix administration."
     website: https://webmin.com
     identifiers:
@@ -1701,7 +2064,7 @@ products:
   - name: "cPanel & WHM"
     slug: cpanel
     vendor: cpanel-llc
-    categories: [Web applications]
+    categories: [Web applications, Server Management]
     description: "A web hosting control panel."
     website: https://cpanel.net
     identifiers:
@@ -1713,7 +2076,7 @@ products:
   - name: "Plesk"
     slug: plesk
     vendor: webpros
-    categories: [Web applications]
+    categories: [Web applications, Server Management]
     description: "A web hosting control panel."
     website: https://www.plesk.com
     identifiers:
@@ -1722,6 +2085,10 @@ products:
       - cve-name: { vendor: "plesk", product: "plesk" }
       - cve-name: { vendor: "WebPros", product: "Plesk" }
       - cve-name: { vendor: "Plesk", product: "Obsidian" }
+      - cpe: "cpe:2.3:a:parallels:parallels_plesk_panel"
+      - cpe: "cpe:2.3:a:parallels:parallels_small_business_panel"
+      - cpe: "cpe:2.3:a:parallels:plesk"
+      - endoflife-date: plesk
 
   - name: "Control Web Panel"
     slug: control-web-panel
@@ -1765,18 +2132,23 @@ products:
   - name: "Home Assistant"
     slug: home-assistant
     vendor: open-home-foundation
-    categories: [Web applications]
+    categories: [Web applications, "Home Automation & Self-Hosted Apps"]
     description: "Home automation software."
     website: https://www.home-assistant.io
     identifiers:
       - package: { ecosystem: PyPI, name: "homeassistant" }
       - github-repo: home-assistant/core
       - cpe: "cpe:2.3:a:home-assistant:home-assistant"
+      - cpe: "cpe:2.3:a:home-assistant:home_assistant_companion"
+      - cpe: "cpe:2.3:a:home-assistant:supervisor"
+    feeds:
+      - https://www.home-assistant.io/atom.xml
 
   - name: "Node-RED"
     slug: node-red
     vendor: openjs-foundation
-    categories: [Web applications]
+    categories:
+      [Web applications, "Low-Code & Automation Platforms", "Home Automation & Self-Hosted Apps"]
     description: "Flow-based automation."
     website: https://nodered.org
     identifiers:
@@ -1787,7 +2159,7 @@ products:
   - name: "n8n"
     slug: n8n
     vendor: n8n-gmbh
-    categories: [Web applications]
+    categories: [Web applications, "Low-Code & Automation Platforms"]
     description: "Workflow automation software."
     website: https://n8n.io
     identifiers:
@@ -1800,7 +2172,7 @@ products:
   - name: "Langflow"
     slug: langflow
     vendor: ibm
-    categories: [Web applications]
+    categories: [Web applications, AI Agents & Assistants]
     description: "A visual builder for language model flows."
     website: https://www.langflow.org
     identifiers:
@@ -1808,11 +2180,12 @@ products:
       - github-repo: langflow-ai/langflow
       - cpe: "cpe:2.3:a:langflow:langflow"
       - cve-name: { vendor: "langflow", product: "langflow" }
+      - package: { ecosystem: PyPI, name: "langflow-base" }
 
   - name: "Flowise"
     slug: flowise
     vendor: workday
-    categories: [Web applications]
+    categories: [Web applications, AI Agents & Assistants]
     description: "A visual builder for language model flows."
     website: https://flowiseai.com
     identifiers:
@@ -1820,11 +2193,12 @@ products:
       - github-repo: FlowiseAI/Flowise
       - cpe: "cpe:2.3:a:flowiseai:flowise"
       - cve-name: { vendor: "FlowiseAI", product: "Flowise" }
+      - package: { ecosystem: npm, name: "flowise-components" }
 
   - name: "Open WebUI"
     slug: open-webui
     vendor: open-webui-team
-    categories: [Web applications]
+    categories: [Web applications, AI Agents & Assistants]
     description: "A web interface for language models."
     website: https://openwebui.com
     identifiers:
@@ -1833,11 +2207,12 @@ products:
       - cpe: "cpe:2.3:a:openwebui:open_webui"
       - cve-name: { vendor: "openwebui", product: "open_webui" }
       - cve-name: { vendor: "open-webui", product: "open-webui" }
+      - package: { ecosystem: npm, name: "open-webui" }
 
   - name: "ComfyUI"
     slug: comfyui
     vendor: comfy-org
-    categories: [Web applications]
+    categories: [Web applications, AI Applications & Data Tools]
     description: "A node-based image generation interface."
     website: https://www.comfy.org
     identifiers:
@@ -1848,7 +2223,7 @@ products:
   - name: "Dify"
     slug: dify
     vendor: langgenius
-    categories: [Web applications]
+    categories: [Web applications, AI Agents & Assistants]
     description: "A platform for language model applications."
     website: https://dify.ai
     identifiers:
@@ -1859,17 +2234,18 @@ products:
   - name: "Metabase"
     slug: metabase
     vendor: metabase-inc
-    categories: [Web applications]
+    categories: [Web applications, Scientific & Data Analysis]
     description: "A business intelligence application."
     website: https://www.metabase.com
     identifiers:
       - github-repo: metabase/metabase
       - cpe: "cpe:2.3:a:metabase:metabase"
       - cve-name: { vendor: "metabase", product: "metabase" }
+      - endoflife-date: metabase
 
   - name: "Redash"
     slug: redash
-    categories: [Web applications]
+    categories: [Web applications, Scientific & Data Analysis]
     description: "Query and dashboard software."
     website: https://redash.io
     identifiers:
@@ -1906,7 +2282,7 @@ products:
   - name: "Apache NiFi"
     slug: apache-nifi
     vendor: apache
-    categories: [Web applications]
+    categories: [Web applications, "Low-Code & Automation Platforms"]
     description: "Data flow automation."
     website: https://nifi.apache.org
     identifiers:
@@ -1915,6 +2291,8 @@ products:
       - cpe: "cpe:2.3:a:apache:nifi"
       - cve-name: { vendor: "apache", product: "nifi" }
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache NiFi" }
+      - endoflife-date: apache-nifi
+      - package: { ecosystem: Maven, name: "org.apache.nifi:nifi" }
 
   - name: "Apache Ambari"
     slug: apache-ambari
@@ -1926,11 +2304,12 @@ products:
       - cpe: "cpe:2.3:a:apache:ambari"
       - cve-name: { vendor: "apache", product: "ambari" }
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Ambari" }
+      - package: { ecosystem: Maven, name: "org.apache.ambari:ambari" }
 
   - name: "Apache Guacamole"
     slug: apache-guacamole
     vendor: apache
-    categories: [Web applications]
+    categories: [Web applications, Managed File Transfer & Remote Access]
     description: "A clientless remote desktop gateway."
     website: https://guacamole.apache.org
     identifiers:
@@ -1951,6 +2330,7 @@ products:
       - cpe: "cpe:2.3:a:apache:zeppelin"
       - cve-name: { vendor: "apache", product: "zeppelin" }
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Zeppelin" }
+      - package: { ecosystem: Maven, name: "org.apache.zeppelin:zeppelin" }
 
   - name: "Apache Roller"
     slug: apache-roller
@@ -1976,11 +2356,13 @@ products:
       - cve-name: { vendor: "Apache", product: "Apache Kylin" }
       - cve-name: { vendor: "Apache", product: "Kylin" }
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache Kylin" }
+      - package: { ecosystem: Maven, name: "org.apache.kylin:kylin" }
+      - package: { ecosystem: Maven, name: "org.apache.kylin:kylin-core-common" }
 
   - name: "GeoServer"
     slug: geoserver
     vendor: osgeo
-    categories: [Web applications]
+    categories: [Web applications, Maps & Geospatial Software]
     description: "A geospatial data server."
     website: https://geoserver.org
     identifiers:
@@ -1988,6 +2370,12 @@ products:
       - cpe: "cpe:2.3:a:geoserver:geoserver"
       - cpe: "cpe:2.3:a:osgeo:geoserver"
       - cve-name: { vendor: "geoserver", product: "geoserver" }
+      - endoflife-date: geoserver
+      - package: { ecosystem: Maven, name: "org.geoserver.web:gs-web-app" }
+      - package: { ecosystem: Maven, name: "org.geoserver:gs-wms" }
+      - package: { ecosystem: Maven, name: "org.geoserver:gs-main" }
+      - package: { ecosystem: Maven, name: "org.geoserver:gs-wfs" }
+      - package: { ecosystem: Maven, name: "org.geoserver:gs-restconfig" }
 
   - name: "CrafterCMS"
     slug: craftercms
@@ -1999,6 +2387,8 @@ products:
       - cpe: "cpe:2.3:a:craftercms:crafter_cms"
       - cpe: "cpe:2.3:a:craftercms:craftercms"
       - cve-name: { vendor: "CrafterCMS", product: "CrafterCMS" }
+      - package: { ecosystem: Maven, name: "org.craftercms:crafter-studio" }
+      - package: { ecosystem: Maven, name: "org.craftercms:craftercms" }
 
   - name: "Hugo"
     slug: hugo
@@ -2066,6 +2456,7 @@ products:
       - cpe: "cpe:2.3:a:konghq:kong_gateway"
       - cpe: "cpe:2.3:a:konghq:kong"
       - cve-name: { vendor: "Kong", product: "Kong Gateway" }
+      - endoflife-date: kong-gateway
 
   - name: "Apache APISIX"
     slug: apisix
@@ -2077,6 +2468,7 @@ products:
       - github-repo: apache/apisix
       - cpe: "cpe:2.3:a:apache:apisix"
       - cve-name: { vendor: "Apache Software Foundation", product: "Apache APISIX" }
+      - endoflife-date: apache-apisix
 
   - name: "Tyk Gateway"
     slug: tyk
@@ -2133,6 +2525,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:gravityforms:gravity_forms"
       - cpe: "cpe:2.3:a:rocketgenius:gravityforms"
+      - package: { ecosystem: Packagist, name: "wp-premium/gravityforms" }
 
   - name: "Divi"
     slug: wp-divi-theme
@@ -2208,6 +2601,7 @@ products:
     website: https://wordpress.org/plugins/woocommerce/
     identifiers:
       - wordpress-plugin: woocommerce
+      - package: { ecosystem: Packagist, name: "woocommerce/woocommerce" }
 
   - name: "Site Kit by Google"
     slug: google-site-kit
@@ -3120,6 +3514,7 @@ products:
     website: https://wordpress.org/plugins/wp-crontrol/
     identifiers:
       - wordpress-plugin: wp-crontrol
+      - package: { ecosystem: Packagist, name: "johnbillion/wp-crontrol" }
 
   - name: "WP Activity Log"
     slug: wp-security-audit-log
@@ -3536,3 +3931,1711 @@ products:
     website: https://wordpress.org/themes/twentysixteen/
     identifiers:
       - wordpress-theme: twentysixteen
+
+  - name: "CMS Made Simple"
+    slug: cms-made-simple
+    categories: [CMS]
+    description: "An open-source content management system."
+    website: https://www.cmsmadesimple.org
+    identifiers:
+      - cpe: "cpe:2.3:a:cmsmadesimple:cms_made_simple"
+      - cpe: "cpe:2.3:a:cmsmadesimple:file_manager"
+      - cpe: "cpe:2.3:a:cmsmadesimple:form_builder"
+      - cpe: "cpe:2.3:a:cmsmadesimple:bable\\"
+      - cpe: "cpe:2.3:a:cmsmadesimple:cmsmadesimple"
+
+  - name: "Plone"
+    slug: plone
+    categories: [CMS]
+    description: "A Python-based enterprise content management system."
+    website: https://plone.org
+    identifiers:
+      - cpe: "cpe:2.3:a:plone:plone"
+      - cpe: "cpe:2.3:a:plone:plone_docker_official_image"
+      - cpe: "cpe:2.3:a:plone:isurlinportal"
+      - cpe: "cpe:2.3:a:plone:namedfile"
+      - cpe: "cpe:2.3:a:plone:rest"
+      - cpe: "cpe:2.3:a:plone:plone_cms"
+      - cpe: "cpe:2.3:a:plone:cmfeditions"
+      - cpe: "cpe:2.3:a:plone:plone_hotfix_20110720"
+      - cpe: "cpe:2.3:a:plone:plonepas"
+      - cpe: "cpe:2.3:a:plone:volto"
+      - endoflife-date: plone
+      - github-repo: plone/Products.CMFPlone
+      - package: { ecosystem: PyPI, name: "plone" }
+
+  - name: "Wagtail"
+    slug: wagtail
+    categories: [CMS]
+    description: "A Django-based content management system."
+    website: https://wagtail.org
+    identifiers:
+      - cpe: "cpe:2.3:a:torchbox:wagtail"
+      - endoflife-date: wagtail
+      - github-repo: wagtail/wagtail
+      - package: { ecosystem: PyPI, name: "wagtail" }
+
+  - name: "Microweber"
+    slug: microweber
+    categories: [CMS]
+    description: "A drag-and-drop website builder and CMS."
+    website: https://microweber.com
+    identifiers:
+      - cpe: "cpe:2.3:a:microweber:microweber"
+      - github-repo: microweber/microweber
+
+  - name: "Piwigo"
+    slug: piwigo
+    categories: [CMS, Media Servers & Streaming]
+    description: "Open-source photo gallery software."
+    website: https://piwigo.org
+    identifiers:
+      - cpe: "cpe:2.3:a:piwigo:piwigo"
+      - cpe: "cpe:2.3:a:piwigo:guestbook"
+      - cpe: "cpe:2.3:a:piwigo:lexiglot"
+      - cpe: "cpe:2.3:a:piwigo:localfiles_editor"
+      - github-repo: Piwigo/Piwigo
+
+  - name: "SPIP"
+    slug: spip
+    categories: [CMS]
+    description: "A French publishing system for websites."
+    website: https://www.spip.net
+    identifiers:
+      - cpe: "cpe:2.3:a:spip:spip"
+      - cpe: "cpe:2.3:a:spip:interface_traduction_objets"
+      - cpe: "cpe:2.3:a:spip:jeux"
+      - cpe: "cpe:2.3:a:spip:referer_spam"
+      - cpe: "cpe:2.3:a:spip:saisies"
+      - cpe: "cpe:2.3:a:spip:tickets"
+
+  - name: "Tiki Wiki CMS Groupware"
+    slug: tiki-wiki
+    categories: [CMS, File Sharing & Collaboration]
+    description: "An all-in-one wiki, CMS and groupware."
+    website: https://tiki.org
+    identifiers:
+      - cpe: "cpe:2.3:a:tiki:tikiwiki_cms\\/groupware"
+      - cpe: "cpe:2.3:a:tiki:tiki"
+
+  - name: "Movable Type"
+    slug: movable-type
+    vendor: six-apart
+    categories: [CMS]
+    description: "A web publishing platform."
+    website: https://www.movabletype.org
+    identifiers:
+      - cpe: "cpe:2.3:a:sixapart:movable_type"
+      - cpe: "cpe:2.3:a:sixapart:movabletype"
+      - cpe: "cpe:2.3:a:sixapart:movable_type_open_source"
+      - cpe: "cpe:2.3:a:six_apart:movable_type"
+      - cpe: "cpe:2.3:a:movabletype:movable_type_advanced"
+      - cpe: "cpe:2.3:a:movabletype:movable_type_enterprise"
+      - cpe: "cpe:2.3:a:movabletype:movable_type_open_source"
+      - cpe: "cpe:2.3:a:movabletype:movable_type_pro"
+      - cpe: "cpe:2.3:a:movabletype:movable_type"
+      - cpe: "cpe:2.3:a:movabletype:movable_type_premium"
+      - cpe: "cpe:2.3:a:movabletype:movable_type_premium_advanced"
+      - cpe: "cpe:2.3:a:movabletype:six_apart_movable_type"
+      - cve-name: { vendor: "Six Apart Ltd.", product: "Movable Type" }
+
+  - name: "baserCMS"
+    slug: basercms
+    categories: [CMS]
+    description: "A Japanese open-source CMS."
+    website: https://basercms.net
+    identifiers:
+      - cpe: "cpe:2.3:a:basercms:basercms"
+      - cpe: "cpe:2.3:a:basercms:mail"
+      - github-repo: baserproject/basercms
+      - package: { ecosystem: Packagist, name: "baserproject/basercms" }
+
+  - name: "DedeCMS"
+    slug: dedecms
+    categories: [CMS]
+    description: "A Chinese content management system."
+    website: https://www.dedecms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:dedecms:dedecms"
+      - cpe: "cpe:2.3:a:dedebiz:dedebiz"
+      - cpe: "cpe:2.3:a:dedebiz:dedecmsv6"
+      - cve-name: { vendor: "DedeCMS", product: "DedeCMS" }
+
+  - name: "a-blog cms"
+    slug: a-blog-cms
+    vendor: appleple
+    categories: [CMS]
+    description: "A Japanese content management system."
+    website: https://www.a-blogcms.jp
+    identifiers:
+      - cpe: "cpe:2.3:a:appleple:a-blog_cms"
+      - cpe: "cpe:2.3:a:appleple:a-blogcms"
+      - cpe: "cpe:2.3:a:appleple:a-news"
+
+  - name: "WBCE CMS"
+    slug: wbce-cms
+    categories: [CMS]
+    description: "A lightweight open-source CMS derived from WebsiteBaker."
+    website: https://wbce.org
+    identifiers:
+      - cpe: "cpe:2.3:a:wbce:wbce_cms"
+      - github-repo: WBCE/WBCE_CMS
+
+  - name: "WebsiteBaker"
+    slug: websitebaker
+    categories: [CMS]
+    description: "A PHP content management system."
+    website: https://websitebaker.org
+    identifiers:
+      - cpe: "cpe:2.3:a:websitebaker:websitebaker"
+
+  - name: "OpenCms"
+    slug: opencms
+    categories: [CMS]
+    description: "A Java-based content management system by Alkacon."
+    website: https://www.opencms.org
+    identifiers:
+      - cpe: "cpe:2.3:a:alkacon:opencms"
+      - github-repo: alkacon/opencms-core
+      - package: { ecosystem: Maven, name: "org.opencms:opencms-core" }
+
+  - name: "FlatPress"
+    slug: flatpress
+    categories: [CMS]
+    description: "A blogging engine that needs no database."
+    website: https://www.flatpress.org
+    identifiers:
+      - cpe: "cpe:2.3:a:flatpress:flatpress"
+      - github-repo: flatpressblog/flatpress
+
+  - name: "Pluck CMS"
+    slug: pluck-cms
+    categories: [CMS]
+    description: "A small PHP content management system."
+    website: https://github.com/pluck-cms/pluck
+    identifiers:
+      - cpe: "cpe:2.3:a:pluck-cms:pluck"
+      - cpe: "cpe:2.3:a:pluck-cms:pluckcms"
+      - github-repo: pluck-cms/pluck
+
+  - name: "WonderCMS"
+    slug: wondercms
+    categories: [CMS]
+    description: "A very small flat-file CMS."
+    website: https://www.wondercms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wondercms:wondercms"
+      - github-repo: WonderCMS/wondercms
+
+  - name: "Bludit"
+    slug: bludit
+    categories: [CMS]
+    description: "A flat-file content management system."
+    website: https://www.bludit.com
+    identifiers:
+      - cpe: "cpe:2.3:a:bludit:bludit"
+      - github-repo: bludit/bludit
+      - cve-name: { vendor: "Bludit", product: "Bludit" }
+
+  - name: "GetSimple CMS"
+    slug: getsimple-cms
+    categories: [CMS]
+    description: "A flat-file content management system."
+    website: https://github.com/GetSimpleCMS/GetSimpleCMS
+    identifiers:
+      - cpe: "cpe:2.3:a:get-simple:getsimplecms"
+      - cpe: "cpe:2.3:a:get-simple:getsimple_cms"
+      - cpe: "cpe:2.3:a:getsimple-ce:getsimple_cms"
+      - github-repo: GetSimpleCMS/GetSimpleCMS
+
+  - name: "Halo"
+    slug: halo
+    categories: [CMS]
+    description: "An open-source website builder from China."
+    website: https://www.halo.run
+    identifiers:
+      - cpe: "cpe:2.3:a:halo:halo"
+      - cpe: "cpe:2.3:a:fit2cloud:halo"
+      - github-repo: halo-dev/halo
+      - cve-name: { vendor: "halo-dev", product: "halo" }
+
+  - name: "Dotclear"
+    slug: dotclear
+    categories: [CMS]
+    description: "An open-source blog engine."
+    website: https://dotclear.org
+    identifiers:
+      - cpe: "cpe:2.3:a:dotclear:dotclear"
+
+  - name: "Serendipity"
+    slug: serendipity
+    categories: [CMS]
+    description: "A PHP blog engine."
+    website: https://docs.s9y.org
+    identifiers:
+      - cpe: "cpe:2.3:a:s9y:serendipity"
+      - cpe: "cpe:2.3:a:s9y:serendipity_event_freetag"
+      - github-repo: s9y/Serendipity
+
+  - name: "Typecho"
+    slug: typecho
+    categories: [CMS]
+    description: "A lightweight PHP blog platform."
+    website: https://typecho.org
+    identifiers:
+      - cpe: "cpe:2.3:a:typecho:typecho"
+      - github-repo: typecho/typecho
+
+  - name: "Emlog"
+    slug: emlog
+    categories: [CMS]
+    description: "A lightweight blog and CMS from China."
+    website: https://www.emlog.net
+    identifiers:
+      - cpe: "cpe:2.3:a:emlog:emlog"
+      - github-repo: emlog/emlog
+
+  - name: "Z-BlogPHP"
+    slug: z-blogphp
+    categories: [CMS]
+    description: "A Chinese blogging platform."
+    website: https://github.com/zblogcn/zblogphp
+    identifiers:
+      - cpe: "cpe:2.3:a:zblogcn:z-blogphp"
+      - cpe: "cpe:2.3:a:zblogcn:zblogphp"
+      - github-repo: zblogcn/zblogphp
+
+  - name: "REDAXO"
+    slug: redaxo
+    categories: [CMS]
+    description: "A German open-source CMS."
+    website: https://www.redaxo.org
+    identifiers:
+      - cpe: "cpe:2.3:a:redaxo:redaxo"
+      - github-repo: redaxo/redaxo
+      - github-repo: redaxo/core
+      - package: { ecosystem: Packagist, name: "redaxo/source" }
+
+  - name: "Geeklog"
+    slug: geeklog
+    categories: [CMS]
+    description: "A PHP and MySQL publishing application."
+    website: https://www.geeklog.net
+    identifiers:
+      - cpe: "cpe:2.3:a:geeklog:geeklog"
+      - cpe: "cpe:2.3:a:geeklog:media_gallery"
+      - github-repo: Geeklog-Core/geeklog
+
+  - name: "Bitweaver"
+    slug: bitweaver
+    categories: [CMS]
+    description: "A PHP content management framework."
+    website: https://www.bitweaver.org
+    identifiers:
+      - cpe: "cpe:2.3:a:bitweaver:bitweaver"
+      - cpe: "cpe:2.3:a:bitweaver:r2_cms"
+
+  - name: "b2evolution"
+    slug: b2evolution
+    categories: [CMS]
+    description: "A blog and community CMS."
+    website: https://b2evolution.net
+    identifiers:
+      - cpe: "cpe:2.3:a:b2evolution:b2evolution_cms"
+      - cpe: "cpe:2.3:a:b2evolution:b2evolution"
+      - cpe: "cpe:2.3:a:b2evolution:starrating_plugin"
+      - github-repo: b2evolution/b2evolution
+
+  - name: "XOOPS"
+    slug: xoops
+    categories: [CMS]
+    description: "A modular PHP content management system."
+    website: https://xoops.org
+    identifiers:
+      - cpe: "cpe:2.3:a:xoops:xoops"
+      - github-repo: XOOPS/XoopsCore25
+      - github-repo: XOOPS/xoops
+
+  - name: "ImpressCMS"
+    slug: impresscms
+    categories: [CMS]
+    description: "A PHP content management system derived from XOOPS."
+    website: https://www.impresscms.org
+    identifiers:
+      - cpe: "cpe:2.3:a:impresscms:impresscms"
+      - github-repo: ImpressCMS/impresscms
+      - package: { ecosystem: Packagist, name: "impresscms/impresscms" }
+
+  - name: "e107"
+    slug: e107
+    categories: [CMS]
+    description: "A PHP content management system."
+    website: https://e107.org
+    identifiers:
+      - cpe: "cpe:2.3:a:e107:e107"
+      - cpe: "cpe:2.3:a:e107:e107_cms"
+      - github-repo: e107inc/e107
+      - cve-name: { vendor: "e107inc", product: "e107" }
+
+  - name: "PHP-Fusion"
+    slug: php-fusion
+    categories: [CMS]
+    description: "A lightweight PHP content management system."
+    website: https://github.com/PHPFusion/PHPFusion
+    identifiers:
+      - cpe: "cpe:2.3:a:php-fusion:phpfusion"
+      - cpe: "cpe:2.3:a:php-fusion:php-fusion"
+      - cpe: "cpe:2.3:a:php-fusion:expanded_calendar_module"
+      - cpe: "cpe:2.3:a:php-fusion:forum_rank_system"
+      - cpe: "cpe:2.3:a:php-fusion:freshlinks_module"
+      - cpe: "cpe:2.3:a:php-fusion:members_cv_module"
+      - cpe: "cpe:2.3:a:php-fusion:recepies_module"
+      - cpe: "cpe:2.3:a:php-fusion:team_impact_ti_blog_system_module"
+      - cpe: "cpe:2.3:a:php-fusion:the_kroax_module"
+      - cpe: "cpe:2.3:a:php-fusion:world_of_warcraft_tracker_infusion_module"
+      - cpe: "cpe:2.3:a:php_fusion:php_fusion"
+      - cpe: "cpe:2.3:a:php_fusion:arcade_module"
+      - cpe: "cpe:2.3:a:php_fusion:expanded_calendar_module"
+
+  - name: "Exponent CMS"
+    slug: exponent-cms
+    categories: [CMS]
+    description: "A PHP content management system."
+    website: https://github.com/exponentcms/exponent-cms
+    identifiers:
+      - cpe: "cpe:2.3:a:exponentcms:exponent_cms"
+      - cpe: "cpe:2.3:a:exponentcms:exponentcms"
+      - github-repo: exponentcms/exponent-cms
+
+  - name: "Subrion CMS"
+    slug: subrion-cms
+    categories: [CMS]
+    description: "A PHP content management system by Intelliants."
+    website: https://github.com/intelliants/subrion
+    identifiers:
+      - cpe: "cpe:2.3:a:intelliants:subrion"
+      - cpe: "cpe:2.3:a:intelliants:subrion_cms"
+      - github-repo: intelliants/subrion
+
+  - name: "ExpressionEngine"
+    slug: expressionengine
+    categories: [CMS]
+    description: "A flexible PHP content management system."
+    website: https://expressionengine.com
+    identifiers:
+      - cpe: "cpe:2.3:a:expressionengine:expressionengine"
+      - cpe: "cpe:2.3:a:ellislab:expressionengine"
+      - github-repo: ExpressionEngine/ExpressionEngine
+
+  - name: "Bolt CMS"
+    slug: bolt-cms
+    categories: [CMS]
+    description: "A PHP content management system built on Symfony."
+    website: https://boltcms.io
+    identifiers:
+      - cpe: "cpe:2.3:a:bolt:bolt_cms"
+      - cpe: "cpe:2.3:a:boltcms:bolt"
+
+  - name: "Symphony CMS"
+    slug: symphony-cms
+    categories: [CMS]
+    description: "An XML and XSLT based content management system."
+    website: https://www.getsymphony.com
+    identifiers:
+      - cpe: "cpe:2.3:a:getsymphony:symphony"
+      - cpe: "cpe:2.3:a:symphony-cms:symphony_cms"
+      - github-repo: symphonycms/symphonycms
+
+  - name: "Fork CMS"
+    slug: fork-cms
+    categories: [CMS]
+    description: "An open-source CMS from Belgium."
+    website: https://www.fork-cms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fork-cms:fork_cms"
+      - github-repo: forkcms/forkcms
+      - package: { ecosystem: Packagist, name: "forkcms/forkcms" }
+
+  - name: "Neos"
+    slug: neos-cms
+    categories: [CMS]
+    description: "A content management system built on the Flow framework."
+    website: https://www.neos.io
+    identifiers:
+      - cpe: "cpe:2.3:a:neos:neos_cms"
+      - cpe: "cpe:2.3:a:neos:form"
+      - endoflife-date: neos
+      - github-repo: neos/neos-development-collection
+      - package: { ecosystem: Packagist, name: "neos/neos" }
+
+  - name: "Sulu"
+    slug: sulu
+    categories: [CMS]
+    description: "A Symfony-based content management platform."
+    website: https://sulu.io
+    identifiers:
+      - cpe: "cpe:2.3:a:sulu:sulu"
+      - github-repo: sulu/sulu
+      - package: { ecosystem: Packagist, name: "sulu/sulu" }
+
+  - name: "Ibexa DXP"
+    slug: ibexa-dxp
+    vendor: ibexa
+    categories: [CMS]
+    description: "A digital experience platform, formerly eZ Platform and eZ Publish."
+    website: https://www.ibexa.co
+    identifiers:
+      - cpe: "cpe:2.3:a:ibexa:ez_platform"
+      - cpe: "cpe:2.3:a:ibexa:digital_experience_platform"
+      - cpe: "cpe:2.3:a:ibexa:commerce"
+      - cpe: "cpe:2.3:a:ibexa:ezplatform-page-builder"
+      - cpe: "cpe:2.3:a:ibexa:ezpublish_legacy"
+      - cpe: "cpe:2.3:a:ibexa:ezpublish_platform"
+      - cpe: "cpe:2.3:a:ibexa:jmspaymentcorebundle"
+      - cpe: "cpe:2.3:a:ibexa:ez_platform_kernel"
+      - cpe: "cpe:2.3:a:ibexa:ezplatform-graphql"
+      - cpe: "cpe:2.3:a:ibexa:ezplatform-http-cache-fastly"
+      - cpe: "cpe:2.3:a:ibexa:fastly"
+      - cpe: "cpe:2.3:a:ez:ez_publish"
+      - cpe: "cpe:2.3:a:ez:ez_publish-kernel"
+      - cpe: "cpe:2.3:a:ez:ez_publish-legacy"
+      - package: { ecosystem: Packagist, name: "ibexa/core" }
+      - package: { ecosystem: Packagist, name: "ezsystems/ezpublish-kernel" }
+
+  - name: "Optimizely CMS"
+    slug: optimizely-cms
+    vendor: optimizely
+    categories: [CMS]
+    description: "An enterprise CMS formerly known as Episerver."
+    website: https://www.optimizely.com/products/content-management/
+    identifiers:
+      - cpe: "cpe:2.3:a:optimizely:configured_commerce"
+      - cpe: "cpe:2.3:a:optimizely:optimizely_cms"
+      - cpe: "cpe:2.3:a:optimizely:web_experimentation"
+      - cpe: "cpe:2.3:a:episerver:episerver"
+      - cpe: "cpe:2.3:a:episerver:episerver_cms"
+      - cpe: "cpe:2.3:a:episerver:ektron_cms"
+      - cpe: "cpe:2.3:a:episerver:find"
+
+  - name: "ApostropheCMS"
+    slug: apostrophecms
+    categories: [CMS]
+    description: "A Node.js content management system."
+    website: https://apostrophecms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:apostrophecms:apostrophecms"
+      - cpe: "cpe:2.3:a:apostrophecms:sanitize-html"
+      - cpe: "cpe:2.3:a:apostrophecms:import-export"
+      - github-repo: apostrophecms/apostrophe
+      - package: { ecosystem: npm, name: "apostrophe" }
+
+  - name: "Decap CMS"
+    slug: decap-cms
+    categories: [CMS]
+    description: "A Git-based CMS, formerly Netlify CMS."
+    website: https://decapcms.org
+    identifiers:
+      - github-repo: decaporg/decap-cms
+
+  - name: "TinaCMS"
+    slug: tinacms
+    categories: [CMS]
+    description: "A Git-backed content management system."
+    website: https://tina.io
+    identifiers:
+      - cpe: "cpe:2.3:a:ssw:tinacms\\/cli"
+      - cpe: "cpe:2.3:a:ssw:tinacms\\/graphql"
+      - cpe: "cpe:2.3:a:ssw:tinacms"
+      - github-repo: tinacms/tinacms
+      - package: { ecosystem: npm, name: "tinacms" }
+
+  - name: "dotCMS"
+    slug: dotcms
+    categories: [CMS]
+    description: "A Java-based content management system."
+    website: https://www.dotcms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:dotcms:dotcms"
+      - github-repo: dotCMS/core
+
+  - name: "PublicCMS"
+    slug: publiccms
+    categories: [CMS]
+    description: "A Java content management system from China."
+    website: https://www.publiccms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:publiccms:publiccms"
+      - github-repo: sanluan/PublicCMS
+
+  - name: "SeaCMS"
+    slug: seacms
+    categories: [CMS]
+    description: "A Chinese video website CMS."
+    website: https://www.seacms.net
+    identifiers:
+      - cpe: "cpe:2.3:a:seacms:seacms"
+
+  - name: "EyouCMS"
+    slug: eyoucms
+    categories: [CMS]
+    description: "A Chinese content management system."
+    website: https://www.eyoucms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:eyoucms:eyoucms"
+
+  - name: "MetInfo"
+    slug: metinfo
+    categories: [CMS]
+    description: "A Chinese website building system."
+    website: https://www.metinfo.cn
+    identifiers:
+      - cpe: "cpe:2.3:a:metinfo:metinfo"
+
+  - name: "PbootCMS"
+    slug: pbootcms
+    categories: [CMS]
+    description: "A Chinese content management system."
+    website: https://www.pbootcms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:pbootcms:pbootcms"
+
+  - name: "CmsEasy"
+    slug: cmseasy
+    categories: [CMS]
+    description: "A Chinese website building system."
+    website: https://www.cmseasy.cn
+    identifiers:
+      - cpe: "cpe:2.3:a:cmseasy:cmseasy"
+      - cve-name: { vendor: "Siping Jiuzhou Yitong Technology", product: "CmsEasy" }
+
+  - name: "CSZ CMS"
+    slug: csz-cms
+    categories: [CMS]
+    description: "An open-source CMS built on CodeIgniter."
+    website: https://www.cszcms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cszcms:csz_cms"
+      - cpe: "cpe:2.3:a:cszcms:cszcms"
+      - github-repo: cskaza/cszcms
+
+  - name: "Navigate CMS"
+    slug: navigate-cms
+    categories: [CMS]
+    description: "A PHP content management system."
+    website: https://www.navigatecms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:naviwebs:navigate_cms"
+      - cpe: "cpe:2.3:a:naviwebs:navigatecms"
+
+  - name: "NukeViet"
+    slug: nukeviet
+    categories: [CMS]
+    description: "A Vietnamese content management system."
+    website: https://nukeviet.vn
+    identifiers:
+      - cpe: "cpe:2.3:a:nukeviet:nukeviet"
+      - github-repo: nukeviet/nukeviet
+      - package: { ecosystem: Packagist, name: "nukeviet/nukeviet" }
+
+  - name: "BlogEngine.NET"
+    slug: blogengine-net
+    categories: [CMS]
+    description: "A blogging platform for ASP.NET."
+    website: https://blogengine.io
+    identifiers:
+      - cpe: "cpe:2.3:a:blogengine:blogengine.net"
+      - github-repo: BlogEngine/BlogEngine.NET
+
+  - name: "Composr"
+    slug: composr
+    categories: [CMS]
+    description: "A PHP website engine for community sites."
+    website: https://composr.app
+    identifiers:
+      - cpe: "cpe:2.3:a:ocportal:ocportal"
+      - cpe: "cpe:2.3:a:compo:composr_cms"
+
+  - name: "FUEL CMS"
+    slug: fuel-cms
+    categories: [CMS]
+    description: "A CodeIgniter-based content management system."
+    website: https://github.com/daylightstudio/FUEL-CMS
+    identifiers:
+      - cpe: "cpe:2.3:a:thedaylightstudio:fuel_cms"
+      - github-repo: daylightstudio/FUEL-CMS
+      - cve-name: { vendor: "Daylight Studio", product: "FUEL CMS" }
+
+  - name: "Alchemy CMS"
+    slug: alchemy-cms
+    categories: [CMS]
+    description: "A Rails content management system."
+    website: https://www.alchemy-cms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:alchemy-cms:alchemy_cms"
+      - github-repo: AlchemyCMS/alchemy_cms
+      - cve-name: { vendor: "AlchemyCMS", product: "alchemy_cms" }
+      - package: { ecosystem: RubyGems, name: "alchemy_cms" }
+
+  - name: "Refinery CMS"
+    slug: refinery-cms
+    categories: [CMS]
+    description: "A Rails content management system."
+    website: https://github.com/refinery/refinerycms
+    identifiers:
+      - github-repo: refinery/refinerycms
+
+  - name: "Camaleon CMS"
+    slug: camaleon-cms
+    categories: [CMS]
+    description: "A Rails content management system."
+    website: https://camaleon.website
+    identifiers:
+      - cpe: "cpe:2.3:a:tuzitio:camaleon_cms"
+      - github-repo: owen2345/camaleon-cms
+      - package: { ecosystem: RubyGems, name: "camaleon_cms" }
+
+  - name: "django CMS"
+    slug: django-cms
+    categories: [CMS]
+    description: "A Django-based content management system."
+    website: https://www.django-cms.org
+    identifiers:
+      - cpe: "cpe:2.3:a:django-cms:django_cms"
+      - github-repo: django-cms/django-cms
+      - package: { ecosystem: PyPI, name: "django-cms" }
+
+  - name: "Mezzanine"
+    slug: mezzanine
+    categories: [CMS]
+    description: "A Django content management platform."
+    website: https://github.com/stephenmcd/mezzanine
+    identifiers:
+      - cpe: "cpe:2.3:a:jupo:mezzanine"
+      - github-repo: stephenmcd/mezzanine
+      - package: { ecosystem: PyPI, name: "mezzanine" }
+
+  - name: "Omeka"
+    slug: omeka
+    categories: [CMS]
+    description: "Publishing software for museums, libraries and archives."
+    website: https://omeka.org
+    identifiers:
+      - cpe: "cpe:2.3:a:omeka:omeka_s"
+      - cpe: "cpe:2.3:a:omeka:omeka"
+      - github-repo: omeka/omeka-s
+
+  - name: "Access to Memory (AtoM)"
+    slug: access-to-memory
+    categories: [CMS]
+    description: "Web software for describing archival collections."
+    website: https://www.accesstomemory.org
+    identifiers:
+      - github-repo: artefactual/atom
+
+  - name: "Coppermine Photo Gallery"
+    slug: coppermine-photo-gallery
+    categories: [CMS, Media Servers & Streaming]
+    description: "A PHP photo gallery."
+    website: https://coppermine-gallery.com
+    identifiers:
+      - cpe: "cpe:2.3:a:coppermine:coppermine_photo_gallery"
+      - cpe: "cpe:2.3:a:coppermine-gallery:coppermine_photo_gallery"
+      - cpe: "cpe:2.3:a:coppermine-gallery:coppermine_gallery"
+      - github-repo: coppermine-gallery/cpg1.6.x
+
+  - name: "Zenphoto"
+    slug: zenphoto
+    categories: [CMS, Media Servers & Streaming]
+    description: "A gallery CMS for photos and media."
+    website: https://www.zenphoto.org
+    identifiers:
+      - cpe: "cpe:2.3:a:zenphoto:zenphoto"
+      - github-repo: zenphoto/zenphoto
+
+  - name: "Gallery"
+    slug: menalto-gallery
+    categories: [CMS, Media Servers & Streaming]
+    description: "A web-based photo album organiser."
+    website: https://github.com/gallery/gallery3
+    identifiers:
+      - cpe: "cpe:2.3:a:menalto:gallery"
+      - cpe: "cpe:2.3:a:menalto:gallery_publish_xp_module"
+      - cpe: "cpe:2.3:a:menalto:gallery_webcam_module"
+      - cpe: "cpe:2.3:a:gallery_project:gallery"
+      - cpe: "cpe:2.3:a:galleryproject:gallery"
+
+  - name: "Mastodon"
+    slug: mastodon
+    categories: [Web applications]
+    description: "A decentralised social network server."
+    website: https://joinmastodon.org
+    identifiers:
+      - cpe: "cpe:2.3:a:joinmastodon:mastodon"
+      - endoflife-date: mastodon
+      - github-repo: mastodon/mastodon
+
+  - name: "Misskey"
+    slug: misskey
+    categories: [Web applications]
+    description: "A decentralised social media platform."
+    website: https://misskey-hub.net
+    identifiers:
+      - cpe: "cpe:2.3:a:misskey:misskey"
+      - github-repo: misskey-dev/misskey
+
+  - name: "Lemmy"
+    slug: lemmy
+    categories: [Web applications]
+    description: "A decentralised link sharing and discussion platform."
+    website: https://join-lemmy.org
+    identifiers:
+      - cpe: "cpe:2.3:a:join-lemmy:lemmy"
+      - github-repo: LemmyNet/lemmy
+      - package: { ecosystem: "crates.io", name: "lemmy_server" }
+      - package: { ecosystem: "crates.io", name: "lemmy_api" }
+      - package: { ecosystem: "crates.io", name: "lemmy_api_common" }
+
+  - name: "Pixelfed"
+    slug: pixelfed
+    categories: [Web applications]
+    description: "A decentralised photo sharing platform."
+    website: https://pixelfed.org
+    identifiers:
+      - cpe: "cpe:2.3:a:pixelfed:pixelfed"
+      - github-repo: pixelfed/pixelfed
+      - package: { ecosystem: Packagist, name: "pixelfed/pixelfed" }
+
+  - name: "Friendica"
+    slug: friendica
+    categories: [Web applications]
+    description: "A decentralised social network server."
+    website: https://friendi.ca
+    identifiers:
+      - cpe: "cpe:2.3:a:friendica:friendica"
+      - github-repo: friendica/friendica
+
+  - name: "diaspora*"
+    slug: diaspora
+    categories: [Web applications]
+    description: "A decentralised social network."
+    website: https://github.com/diaspora/diaspora
+    identifiers:
+      - github-repo: diaspora/diaspora
+
+  - name: "Decidim"
+    slug: decidim
+    categories: [Web applications]
+    description: "A participatory democracy platform used by cities."
+    website: https://decidim.org
+    identifiers:
+      - cpe: "cpe:2.3:a:decidim:decidim"
+      - github-repo: decidim/decidim
+      - package: { ecosystem: RubyGems, name: "decidim" }
+
+  - name: "Loomio"
+    slug: loomio
+    categories: [Web applications]
+    description: "A group decision-making tool."
+    website: https://www.loomio.com
+    identifiers:
+      - cpe: "cpe:2.3:a:loomio:loomio"
+      - github-repo: loomio/loomio
+
+  - name: "MantisBT"
+    slug: mantisbt
+    categories: [Web applications]
+    description: "A web-based bug tracker."
+    website: https://www.mantisbt.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mantisbt:mantisbt"
+      - cpe: "cpe:2.3:a:mantisbt:linked_custom_fields"
+      - cpe: "cpe:2.3:a:mantisbt:source_integration"
+      - github-repo: mantisbt/mantisbt
+      - package: { ecosystem: Packagist, name: "mantisbt/mantisbt" }
+
+  - name: "Bugzilla"
+    slug: bugzilla
+    vendor: mozilla
+    categories: [Web applications]
+    description: "A web-based bug tracker."
+    website: https://www.bugzilla.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mozilla:bugzilla"
+      - github-repo: bugzilla/bugzilla
+
+  - name: "Roundup"
+    slug: roundup-tracker
+    categories: [Web applications]
+    description: "An issue tracking system written in Python."
+    website: https://www.roundup-tracker.org
+    identifiers:
+      - cpe: "cpe:2.3:a:roundup-tracker:roundup"
+      - package: { ecosystem: PyPI, name: "roundup" }
+
+  - name: "TestLink"
+    slug: testlink
+    categories: [Web applications]
+    description: "A web-based test management system."
+    website: https://testlink.org
+    identifiers:
+      - cpe: "cpe:2.3:a:testlink:testlink"
+      - github-repo: TestLinkOpenSourceTRMS/testlink-code
+
+  - name: "Kiwi TCMS"
+    slug: kiwi-tcms
+    categories: [Web applications]
+    description: "An open-source test management system."
+    website: https://kiwitcms.org
+    identifiers:
+      - cpe: "cpe:2.3:a:kiwitcms:kiwi_tcms"
+      - github-repo: kiwitcms/Kiwi
+      - github-repo: kiwitcms/kiwitcms
+      - cve-name: { vendor: "kiwitcms", product: "Kiwi" }
+      - package: { ecosystem: PyPI, name: "kiwitcms" }
+
+  - name: "Admidio"
+    slug: admidio
+    categories: [Web applications]
+    description: "Membership management software for clubs and associations."
+    website: https://www.admidio.org
+    identifiers:
+      - cpe: "cpe:2.3:a:admidio:admidio"
+      - github-repo: Admidio/admidio
+      - cve-name: { vendor: "Admidio", product: "admidio" }
+      - package: { ecosystem: Packagist, name: "admidio/admidio" }
+
+  - name: "Revive Adserver"
+    slug: revive-adserver
+    categories: [Web applications]
+    description: "An open-source ad serving system."
+    website: https://www.revive-adserver.com
+    identifiers:
+      - cpe: "cpe:2.3:a:revive-adserver:revive_adserver"
+      - cpe: "cpe:2.3:a:openx:openx"
+      - github-repo: revive-adserver/revive-adserver
+      - cve-name: { vendor: "Revive", product: "Adserver" }
+
+  - name: "AWStats"
+    slug: awstats
+    categories: [Web applications]
+    description: "A web server log analyser."
+    website: https://www.awstats.org
+    identifiers:
+      - cpe: "cpe:2.3:a:awstats:awstats"
+      - cpe: "cpe:2.3:a:laurent_destailleur:awstats"
+      - github-repo: eldy/AWStats
+
+  - name: "Umami"
+    slug: umami
+    categories: [Web applications]
+    description: "Privacy-focused web analytics."
+    website: https://umami.is
+    identifiers:
+      - cpe: "cpe:2.3:a:umami:umami_analytics"
+      - github-repo: umami-software/umami
+
+  - name: "Plausible Analytics"
+    slug: plausible
+    categories: [Web applications]
+    description: "Lightweight, privacy-focused web analytics."
+    website: https://plausible.io
+    identifiers:
+      - github-repo: plausible/analytics
+
+  - name: "PostHog"
+    slug: posthog
+    categories: [Web applications]
+    description: "An open-source product analytics platform."
+    website: https://posthog.com
+    identifiers:
+      - cpe: "cpe:2.3:a:posthog:posthog"
+      - cpe: "cpe:2.3:a:posthog:posthog-js"
+      - github-repo: PostHog/posthog
+
+  - name: "Open Web Analytics"
+    slug: open-web-analytics
+    categories: [Web applications]
+    description: "An open-source web analytics framework."
+    website: https://www.openwebanalytics.com
+    identifiers:
+      - cpe: "cpe:2.3:a:openwebanalytics:open_web_analytics"
+      - github-repo: Open-Web-Analytics/Open-Web-Analytics
+
+  - name: "BoonEx Dolphin"
+    slug: boonex-dolphin
+    categories: [Web applications]
+    description: "Community website software by BoonEx."
+    website: https://www.boonex.com
+    identifiers:
+      - cpe: "cpe:2.3:a:boonex:dolphin"
+      - cpe: "cpe:2.3:a:boonex:orca"
+      - cpe: "cpe:2.3:a:boonex:barracuda"
+      - cpe: "cpe:2.3:a:boonex:barracuda_directory"
+      - cpe: "cpe:2.3:a:boonex:ray"
+
+  - name: "Open Source Social Network"
+    slug: open-source-social-network
+    categories: [Web applications]
+    description: "A PHP platform for building social networks."
+    website: https://www.opensource-socialnetwork.org
+    identifiers:
+      - cpe: "cpe:2.3:a:opensource-socialnetwork:open_source_social_network"
+      - github-repo: opensource-socialnetwork/opensource-socialnetwork
+
+  - name: "Elgg"
+    slug: elgg
+    categories: [Web applications]
+    description: "An open-source social networking engine."
+    website: https://elgg.org
+    identifiers:
+      - cpe: "cpe:2.3:a:elgg:elgg"
+      - github-repo: Elgg/Elgg
+      - package: { ecosystem: Packagist, name: "elgg/elgg" }
+
+  - name: "Domainmod"
+    slug: domainmod
+    categories: [Web applications]
+    description: "An application for managing domains and other internet assets."
+    website: https://domainmod.org
+    identifiers:
+      - cpe: "cpe:2.3:a:domainmod:domainmod"
+      - github-repo: domainmod/domainmod
+
+  - name: "WeGIA"
+    slug: wegia
+    categories: [Web applications, Business & ERP Software]
+    description: "Brazilian open-source management software for charitable institutions."
+    website: https://www.wegia.org
+    identifiers:
+      - cpe: "cpe:2.3:a:wegia:wegia"
+      - github-repo: LabRedesCefetRJ/WeGIA
+
+  - name: "Postiz"
+    slug: postiz
+    categories: [Web applications]
+    description: "An open-source social media scheduling tool."
+    website: https://postiz.com
+    identifiers:
+      - github-repo: gitroomhq/postiz-app
+      - cve-name: { vendor: "GitroomHQ", product: "postiz-app" }
+
+  - name: "TastyIgniter"
+    slug: tastyigniter
+    categories: [Web applications, "E-commerce platforms"]
+    description: "An open-source online ordering platform for restaurants."
+    website: https://tastyigniter.com
+    identifiers:
+      - cpe: "cpe:2.3:a:tastyigniter:tastyigniter"
+      - github-repo: tastyigniter/TastyIgniter
+      - cve-name: { vendor: "tastyigniter", product: "core" }
+      - package: { ecosystem: Packagist, name: "tastyigniter/tastyigniter" }
+
+  - name: "QloApps"
+    slug: qloapps
+    vendor: webkul
+    categories: [Web applications, "E-commerce platforms"]
+    description: "Open-source hotel booking and reservation software."
+    website: https://qloapps.com
+    identifiers:
+      - cpe: "cpe:2.3:a:webkul:qloapps"
+      - github-repo: Qloapps/QloApps
+
+  - name: "XenForo"
+    slug: xenforo
+    vendor: xenforo
+    categories: [Web applications, CMS]
+    description: "Commercial forum software."
+    website: https://xenforo.com
+    identifiers:
+      - cpe: "cpe:2.3:a:xenforo:xenforo"
+
+  - name: "WoltLab Suite"
+    slug: woltlab-suite
+    vendor: woltlab
+    categories: [Web applications, CMS]
+    description: "Community and forum software, formerly Burning Board."
+    website: https://www.woltlab.com
+    identifiers:
+      - cpe: "cpe:2.3:a:woltlab:burning_board"
+      - cpe: "cpe:2.3:a:woltlab:burning_board_lite"
+      - cpe: "cpe:2.3:a:woltlab:burning_book"
+      - github-repo: WoltLab/WCF
+
+  - name: "Invision Community"
+    slug: invision-community
+    vendor: invision-community
+    categories: [Web applications, CMS]
+    description: "A commercial forum and community platform."
+    website: https://invisioncommunity.com
+    identifiers:
+      - cpe: "cpe:2.3:a:invisioncommunity:invisioncommunity"
+      - cpe: "cpe:2.3:a:invisioncommunity:invision_power_board"
+      - cpe: "cpe:2.3:a:invisioncommunity:ips_community_suite"
+      - cpe: "cpe:2.3:a:invisioncommunity:community"
+      - cpe: "cpe:2.3:a:invisioncommunity:gallery"
+      - cpe: "cpe:2.3:a:invisionpower:invision_power_board"
+      - cpe: "cpe:2.3:a:invisionpower:ibphotohost"
+      - cpe: "cpe:2.3:a:invisionpower:ip.nexus"
+      - cpe: "cpe:2.3:a:invision_power_services:invision_power_board"
+      - cpe: "cpe:2.3:a:invision_power_services:invision_board"
+      - cpe: "cpe:2.3:a:invision_power_services:invision_gallery"
+      - cpe: "cpe:2.3:a:invision_power_services:invision_community_blog"
+      - cpe: "cpe:2.3:a:invision_power_services:invision_power_top_site_list"
+
+  - name: "Vanilla Forums"
+    slug: vanilla-forums
+    categories: [Web applications, CMS]
+    description: "Community forum software."
+    website: https://vanillaforums.com
+    identifiers:
+      - cpe: "cpe:2.3:a:vanillaforums:vanilla"
+      - cpe: "cpe:2.3:a:vanillaforums:vanilla_forums"
+      - cpe: "cpe:2.3:a:vanillaforums:latestcomment"
+
+  - name: "Simple Machines Forum"
+    slug: simple-machines-forum
+    categories: [Web applications, CMS]
+    description: "Free forum software."
+    website: https://www.simplemachines.org
+    identifiers:
+      - cpe: "cpe:2.3:a:simplemachines:simple_machines_forum"
+      - cpe: "cpe:2.3:a:simplemachines:smf"
+      - cpe: "cpe:2.3:a:simplemachines:simple_machine_forum"
+      - cpe: "cpe:2.3:a:simple_machines:simple_machines_forum"
+      - cpe: "cpe:2.3:a:simple_machines:simple_machines_smf"
+      - cpe: "cpe:2.3:a:simple_machines:smf"
+      - cpe: "cpe:2.3:a:simple_machines:smf_shoutbox"
+      - github-repo: SimpleMachines/SMF
+
+  - name: "Phorum"
+    slug: phorum
+    categories: [Web applications, CMS]
+    description: "A PHP message board."
+    website: https://www.phorum.org
+    identifiers:
+      - cpe: "cpe:2.3:a:phorum:phorum"
+      - github-repo: Phorum/Core
+
+  - name: "FluxBB and PunBB"
+    slug: punbb
+    categories: [Web applications, CMS]
+    description: "Lightweight PHP forum packages."
+    website: https://punbb.informer.com
+    identifiers:
+      - cpe: "cpe:2.3:a:punbb:punbb"
+      - cpe: "cpe:2.3:a:punbb:private_messaging_system"
+      - cpe: "cpe:2.3:a:fluxbb:fluxbb"
+      - github-repo: punbb/punbb
+
+  - name: "Apache Answer"
+    slug: apache-answer
+    vendor: apache
+    categories: [Web applications, CMS]
+    description: "A question-and-answer platform for teams and communities."
+    website: https://answer.apache.org
+    identifiers:
+      - cpe: "cpe:2.3:a:answer:answer"
+      - cpe: "cpe:2.3:a:apache:answer"
+      - github-repo: apache/answer
+      - package: { ecosystem: Go, name: "github.com/apache/answer" }
+      - package: { ecosystem: Go, name: "github.com/answerdev/answer" }
+      - package: { ecosystem: Go, name: "github.com/apache/incubator-answer" }
+
+  - name: "Question2Answer"
+    slug: question2answer
+    categories: [Web applications, CMS]
+    description: "A question-and-answer site platform."
+    website: https://www.question2answer.org
+    identifiers:
+      - cpe: "cpe:2.3:a:question2answer:question2answer"
+      - github-repo: q2a/question2answer
+
+  - name: "Bagisto"
+    slug: bagisto
+    vendor: webkul
+    categories: ["E-commerce platforms"]
+    description: "An open-source shop platform built with Laravel."
+    website: https://bagisto.com
+    identifiers:
+      - cpe: "cpe:2.3:a:webkul:bagisto"
+      - github-repo: bagisto/bagisto
+      - cve-name: { vendor: "Webkul", product: "Bagisto" }
+      - package: { ecosystem: Packagist, name: "bagisto/bagisto" }
+
+  - name: "UnoPim"
+    slug: unopim
+    vendor: webkul
+    categories: ["E-commerce platforms"]
+    description: "An open-source product information management system."
+    website: https://unopim.com
+    identifiers:
+      - cpe: "cpe:2.3:a:webkul:unopim"
+      - github-repo: unopim/unopim
+      - cve-name: { vendor: "Webkul", product: "UnoPim" }
+      - package: { ecosystem: Packagist, name: "unopim/unopim" }
+
+  - name: "EC-CUBE"
+    slug: ec-cube
+    vendor: ec-cube
+    categories: ["E-commerce platforms"]
+    description: "An open-source shop system popular in Japan."
+    website: https://www.ec-cube.net
+    identifiers:
+      - cpe: "cpe:2.3:a:ec-cube:ec-cube"
+      - cpe: "cpe:2.3:a:ec-cube:business_form_output"
+      - cpe: "cpe:2.3:a:ec-cube:ec-cube_payment_module"
+      - cpe: "cpe:2.3:a:ec-cube:amazon_pay"
+      - cpe: "cpe:2.3:a:ec-cube:delivery_slip_number"
+      - cpe: "cpe:2.3:a:ec-cube:delivery_slip_number_csv_bulk_registration"
+      - cpe: "cpe:2.3:a:ec-cube:delivery_slip_number_mail"
+      - cpe: "cpe:2.3:a:ec-cube:discount_coupon"
+      - cpe: "cpe:2.3:a:ec-cube:e-mail_newsletter_management"
+      - cpe: "cpe:2.3:a:ec-cube:ec-cube_ver2"
+      - cpe: "cpe:2.3:a:ec-cube:email_newsletters_management"
+      - cpe: "cpe:2.3:a:ec-cube:product_image_bulk_upload"
+      - cpe: "cpe:2.3:a:lockon:ec-cube"
+      - github-repo: EC-CUBE/ec-cube
+      - cve-name: { vendor: "EC-CUBE CO.,LTD.", product: "EC-CUBE" }
+      - package: { ecosystem: Packagist, name: "ec-cube/ec-cube" }
+
+  - name: "CubeCart"
+    slug: cubecart
+    categories: ["E-commerce platforms"]
+    description: "A PHP shopping cart."
+    website: https://www.cubecart.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cubecart:cubecart"
+      - cpe: "cpe:2.3:a:devellion:cubecart"
+      - github-repo: cubecart/v6
+
+  - name: "Zen Cart"
+    slug: zen-cart
+    categories: ["E-commerce platforms"]
+    description: "A free PHP shopping cart."
+    website: https://www.zen-cart.com
+    identifiers:
+      - cpe: "cpe:2.3:a:zen-cart:zen_cart"
+      - cpe: "cpe:2.3:a:zen_cart:zen_cart"
+      - cpe: "cpe:2.3:a:zen_cart:web_shopping_cart"
+      - github-repo: zencart/zencart
+      - package: { ecosystem: Packagist, name: "zencart/zencart" }
+
+  - name: "CS-Cart"
+    slug: cs-cart
+    vendor: cs-cart
+    categories: ["E-commerce platforms"]
+    description: "Shop and multi-vendor marketplace software."
+    website: https://www.cs-cart.com
+    identifiers:
+      - cpe: "cpe:2.3:a:cs-cart:cs-cart_multivendor"
+      - cpe: "cpe:2.3:a:cs-cart:cs-cart"
+
+  - name: "X-Cart"
+    slug: x-cart
+    categories: ["E-commerce platforms"]
+    description: "A PHP shopping cart."
+    website: https://www.x-cart.com
+    identifiers:
+      - cpe: "cpe:2.3:a:qualiteam:x-cart"
+
+  - name: "OXID eShop"
+    slug: oxid-eshop
+    categories: ["E-commerce platforms"]
+    description: "A German e-commerce platform."
+    website: https://www.oxid-esales.com
+    identifiers:
+      - cpe: "cpe:2.3:a:oxid-esales:eshop"
+      - github-repo: OXID-eSales/oxideshop_ce
+
+  - name: "modified eCommerce Shopsoftware"
+    slug: modified-shop
+    categories: ["E-commerce platforms"]
+    description: "A German open-source shop system."
+    website: https://www.modified-shop.org
+    identifiers:
+      - cpe: "cpe:2.3:a:modified:ecommerce_shopsoftware"
+      - cpe: "cpe:2.3:a:modified-shop:modified_ecommerce_shopsoftware"
+      - cve-name: { vendor: "modified", product: "eCommerce Shopsoftware" }
+
+  - name: "Gambio"
+    slug: gambio
+    categories: ["E-commerce platforms"]
+    description: "A German shop system."
+    website: https://www.gambio.com
+    identifiers:
+      - cpe: "cpe:2.3:a:gambio:gambio"
+      - cpe: "cpe:2.3:a:gambio:gambio_gx"
+      - cpe: "cpe:2.3:a:gambio:xt\\"
+
+  - name: "EverShop"
+    slug: evershop
+    categories: ["E-commerce platforms"]
+    description: "A Node.js e-commerce platform."
+    website: https://evershop.io
+    identifiers:
+      - cpe: "cpe:2.3:a:evershop:evershop"
+      - github-repo: evershopcommerce/evershop
+      - package: { ecosystem: npm, name: "@evershop/evershop" }
+
+  - name: "OpenMage LTS"
+    slug: openmage-lts
+    categories: ["E-commerce platforms"]
+    description: "A community-maintained fork of Magento 1."
+    website: https://openmage.org
+    identifiers:
+      - cpe: "cpe:2.3:a:openmage:magento"
+      - cpe: "cpe:2.3:a:openmage:openmage"
+      - cpe: "cpe:2.3:a:openmage:openmage_long_term_support"
+      - github-repo: OpenMage/magento-lts
+      - package: { ecosystem: Packagist, name: "openmage/magento-lts" }
+
+  - name: "VirtueMart"
+    slug: virtuemart
+    categories: ["E-commerce platforms"]
+    description: "A shopping cart extension for Joomla."
+    website: https://virtuemart.net
+    identifiers:
+      - cpe: "cpe:2.3:a:virtuemart:virtuemart"
+      - cpe: "cpe:2.3:a:virtuemart:virtuemart_joomla_ecommerrce_edition_cms"
+
+  - name: "HikaShop"
+    slug: hikashop
+    categories: ["E-commerce platforms"]
+    description: "A shopping cart extension for Joomla."
+    website: https://www.hikashop.com
+    identifiers:
+      - cpe: "cpe:2.3:a:hikashop:hikashop"
+      - cve-name: { vendor: "hikashop.com", product: "HikaShop extension for Joomla" }
+
+  - name: "CRMEB"
+    slug: crmeb
+    categories: ["E-commerce platforms"]
+    description: "A Chinese open-source shop and membership system."
+    website: https://www.crmeb.com
+    identifiers:
+      - cpe: "cpe:2.3:a:crmeb:crmeb"
+      - cpe: "cpe:2.3:a:crmeb:crmeb_java"
+      - github-repo: crmeb/CRMEB
+
+  - name: "ECShop"
+    slug: ecshop
+    categories: ["E-commerce platforms"]
+    description: "A Chinese shop system."
+    website: https://www.ecshop.com
+    identifiers:
+      - cpe: "cpe:2.3:a:shopex:ecshop"
+      - cpe: "cpe:2.3:a:ecshop:ecshop"
+      - cpe: "cpe:2.3:a:ecshop:epshop"
+
+  - name: "LiteCart"
+    slug: litecart
+    categories: ["E-commerce platforms"]
+    description: "A lightweight PHP shopping cart."
+    website: https://www.litecart.net
+    identifiers:
+      - cpe: "cpe:2.3:a:litecart:litecart"
+      - github-repo: litecart/litecart
+
+  - name: "AbanteCart"
+    slug: abantecart
+    categories: ["E-commerce platforms"]
+    description: "A PHP shopping cart."
+    website: https://www.abantecart.com
+    identifiers:
+      - cpe: "cpe:2.3:a:abantecart:abantecart"
+      - github-repo: abantecart/abantecart-src
+
+  - name: "Thirty Bees"
+    slug: thirty-bees
+    categories: ["E-commerce platforms"]
+    description: "A PHP shop system forked from PrestaShop."
+    website: https://thirtybees.com
+    identifiers:
+      - cpe: "cpe:2.3:a:thirtybees:thirty_bees"
+      - cpe: "cpe:2.3:a:thirtybees:bees_blog"
+      - github-repo: thirtybees/thirtybees
+
+  - name: "SmartStore"
+    slug: smartstore
+    categories: ["E-commerce platforms"]
+    description: "An ASP.NET Core shop platform."
+    website: https://github.com/smartstore/Smartstore
+    identifiers:
+      - cpe: "cpe:2.3:a:smartstore:smartstorenet"
+      - cpe: "cpe:2.3:a:smartstore:smartstore"
+      - github-repo: smartstore/Smartstore
+
+  - name: "Bitcart"
+    slug: bitcart
+    categories: ["E-commerce platforms"]
+    description: "A self-hosted cryptocurrency payment platform."
+    website: https://bitcart.ai
+    identifiers:
+      - github-repo: bitcart/bitcart
+      - cve-name: { vendor: "bitcart", product: "bitcart" }
+
+  - name: "HCL Commerce"
+    slug: hcl-commerce
+    vendor: hcl-software
+    categories: ["E-commerce platforms"]
+    description: "An enterprise e-commerce platform."
+    website: https://www.hcl-software.com/commerce
+    identifiers:
+      - cpe: "cpe:2.3:a:hcltechsw:hcl_commerce"
+
+  - name: "Beaver Builder"
+    slug: beaver-builder
+    categories: [WordPress plugins]
+    description: "A page builder for WordPress."
+    website: https://www.wpbeaverbuilder.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fastlinemedia:beaver_builder"
+
+  - name: "Contest Gallery"
+    slug: contest-gallery
+    categories: [WordPress plugins]
+    description: "A photo contest plugin for WordPress."
+    website: https://wordpress.org/plugins/contest-gallery/
+    identifiers:
+      - cpe: "cpe:2.3:a:contest-gallery:contest_gallery"
+
+  - name: "WP All Import and Export"
+    slug: wp-all-import
+    categories: [WordPress plugins]
+    description: "Plugins that import and export WordPress content."
+    website: https://www.wpallimport.com
+    identifiers:
+      - cpe: "cpe:2.3:a:soflyy:wp_all_export"
+      - cpe: "cpe:2.3:a:soflyy:wp_all_import"
+      - cpe: "cpe:2.3:a:soflyy:export_any_wordpress_data_to_xml\\/csv"
+
+  - name: "Everest Forms"
+    slug: everest-forms
+    categories: [WordPress plugins]
+    description: "A form builder for WordPress."
+    website: https://everestforms.net
+    identifiers:
+      - cpe: "cpe:2.3:a:wpeverest:everest_forms"
+      - cpe: "cpe:2.3:a:wpeverest:everest_forms_frontend_listing"
+      - cve-name: { vendor: "Everest Forms", product: "Everest Forms" }
+
+  - name: "User Registration for WordPress"
+    slug: user-registration
+    categories: [WordPress plugins]
+    description: "A registration form and membership plugin."
+    website: https://wpuserregistration.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wpeverest:user_registration_\\&_membership"
+      - cpe: "cpe:2.3:a:wpeverest:user_registration"
+
+  - name: "Events Manager"
+    slug: events-manager
+    categories: [WordPress plugins]
+    description: "An event and booking plugin for WordPress."
+    website: https://wp-events-plugin.com
+    identifiers:
+      - cpe: "cpe:2.3:a:pixelite:events_manager"
+
+  - name: "Directorist"
+    slug: directorist
+    categories: [WordPress plugins]
+    description: "A business directory plugin for WordPress."
+    website: https://directorist.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wpwax:directorist"
+      - cve-name: { vendor: "wpWax", product: "Directorist" }
+
+  - name: "GeoDirectory"
+    slug: geodirectory
+    categories: [WordPress plugins]
+    description: "A location-based directory plugin for WordPress."
+    website: https://wpgeodirectory.com
+    identifiers:
+      - cpe: "cpe:2.3:a:ayecode:geodirectory"
+      - cve-name: { vendor: "AyeCode Ltd", product: "GeoDirectory" }
+
+  - name: "WP Go Maps"
+    slug: wp-go-maps
+    categories: [WordPress plugins]
+    description: "A map plugin for WordPress."
+    website: https://www.wpgmaps.com
+    identifiers:
+      - cpe: "cpe:2.3:a:codecabin:wp_go_maps"
+
+  - name: "AI Engine"
+    slug: ai-engine
+    categories: [WordPress plugins]
+    description: "An AI chatbot and content plugin for WordPress."
+    website: https://meowapps.com/ai-engine/
+    identifiers:
+      - cpe: "cpe:2.3:a:meowapps:ai_engine"
+
+  - name: "Popup Builder"
+    slug: popup-builder
+    categories: [WordPress plugins]
+    description: "A popup plugin for WordPress."
+    website: https://popup-builder.com
+    identifiers:
+      - cpe: "cpe:2.3:a:sygnoos:popup_builder"
+
+  - name: "JetEngine and Jet Plugins"
+    slug: jet-plugins
+    vendor: crocoblock
+    categories: [WordPress plugins]
+    description: "Plugins that add dynamic content features to Elementor."
+    website: https://crocoblock.com/plugins/
+    identifiers:
+      - cpe: "cpe:2.3:a:crocoblock:jetelements"
+      - cpe: "cpe:2.3:a:crocoblock:jetwidgets_for_elementor"
+      - cpe: "cpe:2.3:a:crocoblock:jetelements_for_elementor"
+      - cpe: "cpe:2.3:a:crocoblock:jetengine_for_elementor"
+      - cpe: "cpe:2.3:a:crocoblock:jetformbuilder"
+      - cpe: "cpe:2.3:a:crocoblock:jetengine"
+      - cve-name: { vendor: "Crocoblock", product: "JetEngine" }
+      - cve-name: { vendor: "Crocoblock", product: "JetFormBuilder" }
+
+  - name: "WP Recipe Maker"
+    slug: wp-recipe-maker
+    categories: [WordPress plugins]
+    description: "A recipe plugin for WordPress."
+    website: https://bootstrapped.ventures/wp-recipe-maker/
+    identifiers:
+      - cpe: "cpe:2.3:a:bootstrapped:wp_recipe_maker"
+
+  - name: "tagDiv Composer"
+    slug: tagdiv-composer
+    vendor: tagdiv
+    categories: [WordPress plugins]
+    description: "The page builder shipped with the Newspaper theme."
+    website: https://tagdiv.com
+    identifiers:
+      - cpe: "cpe:2.3:a:tagdiv:tagdiv_composer"
+      - cpe: "cpe:2.3:a:tagdiv:composer"
+      - cpe: "cpe:2.3:a:tagdiv:newspaper"
+      - cpe: "cpe:2.3:a:tagdiv:cloud_library"
+      - cpe: "cpe:2.3:a:tagdiv:newsmag"
+      - cve-name: { vendor: "tagDiv", product: "tagDiv Composer" }
+
+  - name: "LifterLMS"
+    slug: lifterlms
+    categories: [WordPress plugins, Education & Learning Platforms]
+    description: "A course plugin for WordPress."
+    website: https://lifterlms.com
+    identifiers:
+      - cpe: "cpe:2.3:a:lifterlms:lifterlms"
+      - cve-name: { vendor: "LifterLMS", product: "LifterLMS" }
+
+  - name: "GamiPress"
+    slug: gamipress
+    categories: [WordPress plugins]
+    description: "A gamification plugin for WordPress."
+    website: https://gamipress.com
+    identifiers:
+      - cpe: "cpe:2.3:a:gamipress:gamipress"
+      - cpe: "cpe:2.3:a:gamipress:gamipress_-_link"
+      - cpe: "cpe:2.3:a:gamipress:gamipress_-_reset_user"
+
+  - name: "BuddyBoss Platform"
+    slug: buddyboss-platform
+    categories: [WordPress plugins]
+    description: "A community plugin suite for WordPress."
+    website: https://www.buddyboss.com
+    identifiers:
+      - cpe: "cpe:2.3:a:buddyboss:buddyboss_platform"
+      - cpe: "cpe:2.3:a:buddyboss:buddyboss"
+      - cpe: "cpe:2.3:a:buddyboss:buddypress_global_search"
+      - cpe: "cpe:2.3:a:buddyboss:buddymoss_media"
+
+  - name: "Groundhogg"
+    slug: groundhogg
+    categories: [WordPress plugins]
+    description: "A CRM and marketing plugin for WordPress."
+    website: https://groundhogg.io
+    identifiers:
+      - cpe: "cpe:2.3:a:groundhogg:groundhogg"
+      - cve-name: { vendor: "Groundhogg", product: "Groundhogg" }
+
+  - name: "FluentCRM and Fluent Support"
+    slug: fluentcrm
+    categories: [WordPress plugins]
+    description: "CRM and support plugins by WPManageNinja."
+    website: https://fluentcrm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wpmanageninja:fluentcrm"
+      - cpe: "cpe:2.3:a:wpmanageninja:fluent_support"
+
+  - name: "EmbedPress"
+    slug: embedpress
+    vendor: wpdeveloper
+    categories: [WordPress plugins]
+    description: "A plugin that embeds media and documents in WordPress."
+    website: https://embedpress.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wpdeveloper:embedpress"
+      - cve-name: { vendor: "WPDeveloper", product: "EmbedPress" }
+
+  - name: "Essential Blocks"
+    slug: essential-blocks
+    vendor: wpdeveloper
+    categories: [WordPress plugins]
+    description: "A block library for the WordPress editor."
+    website: https://essential-blocks.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wpdeveloper:essential_blocks"
+      - cpe: "cpe:2.3:a:wpdeveloper:essential_blocks_pro"
+
+  - name: "ProfileGrid"
+    slug: profilegrid
+    vendor: metagauss
+    categories: [WordPress plugins]
+    description: "A user profile and community plugin for WordPress."
+    website: https://profilegrid.co
+    identifiers:
+      - cpe: "cpe:2.3:a:metagauss:profilegrid"
+
+  - name: "RegistrationMagic"
+    slug: registrationmagic
+    vendor: metagauss
+    categories: [WordPress plugins]
+    description: "A registration form plugin for WordPress."
+    website: https://registrationmagic.com
+    identifiers:
+      - cpe: "cpe:2.3:a:metagauss:registrationmagic"
+      - cve-name: { vendor: "Metagauss", product: "RegistrationMagic" }
+
+  - name: "EventPrime"
+    slug: eventprime
+    vendor: metagauss
+    categories: [WordPress plugins]
+    description: "An event calendar and booking plugin for WordPress."
+    website: https://theeventprime.com
+    identifiers:
+      - cpe: "cpe:2.3:a:metagauss:eventprime"
+      - cve-name: { vendor: "EventPrime", product: "EventPrime" }
+
+  - name: "Form Maker by 10Web"
+    slug: form-maker
+    vendor: tenweb
+    categories: [WordPress plugins]
+    description: "A form builder for WordPress."
+    website: https://10web.io/plugins/wordpress-form-maker/
+    identifiers:
+      - cpe: "cpe:2.3:a:10web:form_maker"
+      - cve-name: { vendor: "10Web", product: "Form Maker by 10Web" }
+
+  - name: "wpDiscuz"
+    slug: wpdiscuz
+    categories: [WordPress plugins]
+    description: "A comment plugin for WordPress."
+    website: https://wpdiscuz.com
+    identifiers:
+      - cpe: "cpe:2.3:a:gvectors:wpdiscuz"
+
+  - name: "wpForo Forum"
+    slug: wpforo-forum
+    categories: [WordPress plugins]
+    description: "A forum plugin for WordPress."
+    website: https://wpforo.com
+    identifiers:
+      - cpe: "cpe:2.3:a:gvectors:wpforo_forum"
+      - cpe: "cpe:2.3:a:gvectors:wpforo"
+      - cve-name: { vendor: "Tomdever", product: "wpForo Forum" }
+
+  - name: "Element Pack for Elementor"
+    slug: element-pack
+    categories: [WordPress plugins]
+    description: "A widget library for Elementor by BdThemes."
+    website: https://www.elementpack.pro
+    identifiers:
+      - cpe: "cpe:2.3:a:bdthemes:element_pack"
+
+  - name: "MasterStudy LMS"
+    slug: masterstudy-lms
+    categories: [WordPress plugins, Education & Learning Platforms]
+    description: "A course plugin for WordPress."
+    website: https://stylemixthemes.com/wordpress-lms-plugin/
+    identifiers:
+      - cpe: "cpe:2.3:a:stylemixthemes:masterstudy_lms"
+
+  - name: "LatePoint"
+    slug: latepoint
+    categories: [WordPress plugins]
+    description: "An appointment booking plugin for WordPress."
+    website: https://latepoint.com
+    identifiers:
+      - cpe: "cpe:2.3:a:latepoint:latepoint"
+      - cve-name: { vendor: "LatePoint", product: "LatePoint" }
+
+  - name: "Pods"
+    slug: pods-framework
+    categories: [WordPress plugins]
+    description: "A plugin for custom content types in WordPress."
+    website: https://pods.io
+    identifiers:
+      - cpe: "cpe:2.3:a:podsfoundation:pods"
+      - cve-name: { vendor: "Pods Framework", product: "Pods" }
+
+  - name: "PublishPress"
+    slug: publishpress
+    categories: [WordPress plugins]
+    description: "Editorial workflow plugins for WordPress."
+    website: https://publishpress.com
+    identifiers:
+      - cpe: "cpe:2.3:a:publishpress:capabilities"
+      - cpe: "cpe:2.3:a:publishpress:post_expirator"
+      - cve-name: { vendor: "PublishPress", product: "PublishPress Revisions" }
+
+  - name: "Podlove Podcast Publisher"
+    slug: podlove-podcast-publisher
+    categories: [WordPress plugins]
+    description: "A podcast publishing plugin for WordPress."
+    website: https://podlove.org/podlove-podcast-publisher/
+    identifiers:
+      - cpe: "cpe:2.3:a:podlove:podlove_podcast_publisher"
+      - cpe: "cpe:2.3:a:podlove:podlove_subscribe_button"
+      - cve-name: { vendor: "Podlove org", product: "Podlove Podcast Publisher" }
+
+  - name: "Seriously Simple Podcasting"
+    slug: seriously-simple-podcasting
+    categories: [WordPress plugins]
+    description: "A podcasting plugin for WordPress."
+    website: https://castos.com/seriously-simple-podcasting/
+    identifiers:
+      - cpe: "cpe:2.3:a:castos:seriously_simple_podcasting"
+
+  - name: "Simply Static"
+    slug: simply-static
+    categories: [WordPress plugins]
+    description: "A plugin that turns a WordPress site into static files."
+    website: https://simplystatic.com
+    identifiers:
+      - cve-name: { vendor: "Patrick Posner", product: "Simply Static" }
+
+  - name: "Booknetic"
+    slug: booknetic
+    categories: [WordPress plugins]
+    description: "An appointment booking plugin for WordPress."
+    website: https://www.booknetic.com
+    identifiers:
+      - cve-name: { vendor: "Booknetic", product: "Booknetic" }
+
+  - name: "Dokan"
+    slug: dokan
+    categories: [WordPress plugins, "E-commerce platforms"]
+    description: "A multi-vendor marketplace plugin for WooCommerce."
+    website: https://dokan.co
+    identifiers:
+      - cpe: "cpe:2.3:a:dokan:dokan"
+      - cve-name: { vendor: "weDevs", product: "Dokan" }
+
+  - name: "WP User Frontend and WP ERP"
+    slug: wedevs-plugins
+    categories: [WordPress plugins]
+    description: "WordPress plugins for front-end posting and business management by weDevs."
+    website: https://wedevs.com
+    identifiers:
+      - cpe: "cpe:2.3:a:wedevs:wp_user_frontend"
+      - cpe: "cpe:2.3:a:wedevs:wp_erp"
+      - cpe: "cpe:2.3:a:wedevs:wp_project_manager"
+      - cve-name: { vendor: "weDevs", product: "WP User Frontend" }
+      - cve-name: { vendor: "weDevs", product: "WP ERP" }

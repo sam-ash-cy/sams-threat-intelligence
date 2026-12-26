@@ -11,6 +11,10 @@ products:
       - cve-name: { vendor: "Python Software Foundation", product: "CPython" }
       - github-repo: python/cpython
       - cve-name: { vendor: "python", product: "cpython" }
+      - endoflife-date: python
+    feeds:
+      - https://blog.python.org/feeds/posts/default
+      - https://pyfound.blogspot.com/feeds/posts/default
 
   - name: "Node.js"
     slug: nodejs
@@ -22,6 +26,10 @@ products:
       - cpe: "cpe:2.3:a:nodejs:node.js"
       - cve-name: { vendor: "nodejs", product: "node" }
       - github-repo: nodejs/node
+      - endoflife-date: nodejs
+    feeds:
+      - https://nodejs.org/en/feed/vulnerability.xml
+      - https://nodejs.org/en/feed/blog.xml
 
   - name: "Oracle Java SE"
     slug: oracle-java-se
@@ -35,6 +43,12 @@ products:
       - cpe: "cpe:2.3:a:oracle:java_se"
       - cve-name: { vendor: "Oracle Corporation", product: "Java SE JDK and JRE" }
       - cve-name: { vendor: "Oracle Corporation", product: "Oracle Java SE" }
+      - cpe: "cpe:2.3:a:sun:jre"
+      - cpe: "cpe:2.3:a:sun:jdk"
+      - cpe: "cpe:2.3:a:sun:sdk"
+      - cpe: "cpe:2.3:a:sun:java_se"
+      - cpe: "cpe:2.3:a:oracle:jrockit"
+      - endoflife-date: oracle-jdk
 
   - name: "OpenJDK"
     slug: openjdk
@@ -44,6 +58,10 @@ products:
     website: https://openjdk.org
     identifiers:
       - cpe: "cpe:2.3:a:oracle:openjdk"
+      - cpe: "cpe:2.3:a:sun:openjdk"
+      - endoflife-date: openjdk-builds-from-oracle
+    feeds:
+      - https://inside.java/feed.xml
 
   - name: "Go"
     slug: go
@@ -57,6 +75,9 @@ products:
       - package: { ecosystem: Go, name: "toolchain" }
       - github-repo: golang/go
       - cve-name: { vendor: "golang", product: "go" }
+      - endoflife-date: go
+    feeds:
+      - https://go.dev/blog/feed.atom
 
   - name: "Rust"
     slug: rust
@@ -68,6 +89,9 @@ products:
       - cpe: "cpe:2.3:a:rust-lang:rust"
       - github-repo: rust-lang/rust
       - cve-name: { vendor: "rust-lang", product: "rust" }
+      - endoflife-date: rust
+    feeds:
+      - https://blog.rust-lang.org/feed.xml
 
   - name: ".NET"
     slug: dotnet
@@ -79,6 +103,23 @@ products:
       - cpe: "cpe:2.3:a:microsoft:.net"
       - cpe: "cpe:2.3:a:microsoft:.net_core"
       - github-repo: dotnet/runtime
+      - endoflife-date: dotnet
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.win-x64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.win-x86" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.win-arm64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.linux-x64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.linux-musl-arm64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.linux-arm" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.linux-arm64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.linux-musl-x64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.linux-musl-arm" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.osx-x64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.osx-arm64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.WindowsDesktop.App.Runtime.win-x64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.WindowsDesktop.App.Runtime.win-x86" }
+      - package: { ecosystem: NuGet, name: "Microsoft.WindowsDesktop.App.Runtime.win-arm64" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App.Runtime.win-arm" }
+      - package: { ecosystem: NuGet, name: "Microsoft.NETCore.App" }
 
   - name: ".NET Framework"
     slug: dotnet-framework
@@ -88,6 +129,7 @@ products:
     website: https://dotnet.microsoft.com
     identifiers:
       - cpe: "cpe:2.3:a:microsoft:.net_framework"
+      - endoflife-date: dotnetfx
 
   - name: "PowerShell"
     slug: powershell
@@ -98,6 +140,8 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:microsoft:powershell"
       - github-repo: PowerShell/PowerShell
+      - endoflife-date: powershell
+      - package: { ecosystem: NuGet, name: "System.Management.Automation" }
 
   - name: "Ruby"
     slug: ruby
@@ -109,6 +153,9 @@ products:
       - cpe: "cpe:2.3:a:ruby-lang:ruby"
       - github-repo: ruby/ruby
       - cve-name: { vendor: "ruby-lang", product: "Ruby" }
+      - endoflife-date: ruby
+    feeds:
+      - https://www.ruby-lang.org/en/feeds/news.rss
 
   - name: "Perl"
     slug: perl
@@ -120,6 +167,9 @@ products:
       - cpe: "cpe:2.3:a:perl:perl"
       - github-repo: Perl/perl5
       - cve-name: { vendor: "perl", product: "perl" }
+      - endoflife-date: perl
+    feeds:
+      - https://news.perlfoundation.org/rss.xml
 
   - name: "Swift"
     slug: swift
@@ -130,6 +180,8 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:apple:swift"
       - github-repo: swiftlang/swift
+    feeds:
+      - https://www.swift.org/atom.xml
 
   - name: "Kotlin"
     slug: kotlin
@@ -141,6 +193,9 @@ products:
       - cpe: "cpe:2.3:a:jetbrains:kotlin"
       - github-repo: JetBrains/kotlin
       - cve-name: { vendor: "JetBrains", product: "Kotlin" }
+      - endoflife-date: kotlin
+    feeds:
+      - https://blog.jetbrains.com/kotlin/feed/
 
   - name: "Erlang/OTP"
     slug: erlang-otp
@@ -152,6 +207,9 @@ products:
       - cpe: "cpe:2.3:a:erlang:erlang\\/otp"
       - cve-name: { vendor: "erlang", product: "otp" }
       - github-repo: erlang/otp
+      - endoflife-date: erlang
+    feeds:
+      - https://www.erlang.org/blog.xml
 
   - name: "Elixir"
     slug: elixir
@@ -163,6 +221,9 @@ products:
       - cpe: "cpe:2.3:a:elixir-lang:elixir"
       - github-repo: elixir-lang/elixir
       - cve-name: { vendor: "elixir-lang", product: "elixir" }
+      - endoflife-date: elixir
+    feeds:
+      - https://elixir-lang.org/atom.xml
 
   - name: "Lua"
     slug: lua
@@ -173,6 +234,7 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:lua:lua"
       - github-repo: lua/lua
+      - endoflife-date: lua
 
   - name: "R"
     slug: r-language
@@ -183,6 +245,8 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:r-project:r"
       - cve-name: { vendor: "r_project", product: "r" }
+    feeds:
+      - https://blog.r-project.org/index.xml
 
   - name: "Julia"
     slug: julia
@@ -193,6 +257,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:julialang:julia"
       - github-repo: JuliaLang/julia
+      - endoflife-date: julia
+    feeds:
+      - https://julialang.org/feed.xml
 
   - name: "GHC (Haskell)"
     slug: ghc
@@ -202,6 +269,9 @@ products:
     website: https://www.haskell.org/ghc/
     identifiers:
       - github-repo: ghc/ghc
+      - endoflife-date: ghc
+    feeds:
+      - https://blog.haskell.org/atom.xml
 
   - name: "Scala"
     slug: scala
@@ -212,6 +282,9 @@ products:
     identifiers:
       - cpe: "cpe:2.3:a:scala-lang:scala"
       - github-repo: scala/scala
+      - endoflife-date: scala
+    feeds:
+      - https://www.scala-lang.org/feed/index.xml
 
   - name: "Clojure"
     slug: clojure
@@ -223,6 +296,8 @@ products:
       - cpe: "cpe:2.3:a:clojure:clojure"
       - package: { ecosystem: Maven, name: "org.clojure:clojure" }
       - github-repo: clojure/clojure
+    feeds:
+      - https://clojure.org/feed.xml
 
   - name: "Dart"
     slug: dart
@@ -245,6 +320,10 @@ products:
       - cve-name: { vendor: "denoland", product: "deno" }
       - github-repo: denoland/deno
       - cve-name: { vendor: "deno", product: "deno" }
+      - endoflife-date: deno
+      - package: { ecosystem: "crates.io", name: "deno" }
+    feeds:
+      - https://deno.com/feed
 
   - name: "Bun"
     slug: bun
@@ -254,6 +333,9 @@ products:
     website: https://bun.sh
     identifiers:
       - github-repo: oven-sh/bun
+      - endoflife-date: bun
+    feeds:
+      - https://bun.com/rss.xml
 
   - name: "GraalVM"
     slug: graalvm
@@ -265,3 +347,853 @@ products:
       - cpe: "cpe:2.3:a:oracle:graalvm"
       - github-repo: oracle/graal
       - cve-name: { vendor: "Oracle Corporation", product: "GraalVM" }
+      - cpe: "cpe:2.3:a:oracle:graalvm_for_jdk"
+      - endoflife-date: graalvm-ce
+
+  - name: "TypeScript"
+    slug: typescript
+    vendor: microsoft
+    categories: [Languages & runtimes]
+    description: "JavaScript with static types, compiled to plain JavaScript."
+    website: https://www.typescriptlang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:typescript"
+
+  - name: "C#"
+    slug: csharp
+    vendor: microsoft
+    categories: [Languages & runtimes]
+    description: "Microsoft's main .NET language, with its Roslyn compiler."
+    website: https://dotnet.microsoft.com/languages/csharp
+    identifiers:
+      - github-repo: dotnet/roslyn
+      - github-repo: dotnet/csharplang
+
+  - name: "Visual Basic .NET"
+    slug: visual-basic-net
+    vendor: microsoft
+    categories: [Languages & runtimes]
+    description: "The .NET version of the Visual Basic language."
+    website: https://learn.microsoft.com/dotnet/visual-basic/
+    identifiers:
+      - cpe: "cpe:2.3:a:microsoft:visual_basic"
+      - github-repo: dotnet/vblang
+
+  - name: "F#"
+    slug: fsharp
+    vendor: microsoft
+    categories: [Languages & runtimes]
+    description: "A functional-first language for .NET."
+    website: https://fsharp.org
+    identifiers:
+      - github-repo: dotnet/fsharp
+
+  - name: "Mono"
+    slug: mono
+    vendor: mono-project
+    categories: [Languages & runtimes]
+    description: "An open-source runtime for .NET Framework programs on Linux, macOS and Windows."
+    website: https://www.mono-project.com
+    identifiers:
+      - cpe: "cpe:2.3:a:mono-project:mono"
+      - cpe: "cpe:2.3:a:mono-project:mono_framework"
+      - cpe: "cpe:2.3:a:mono-project:libgdiplus"
+      - cpe: "cpe:2.3:a:mono:mono"
+      - github-repo: mono/mono
+
+  - name: "Apache Groovy"
+    slug: apache-groovy
+    vendor: apache
+    categories: [Languages & runtimes]
+    description: "A dynamic language for the Java platform, used in Jenkins and Gradle scripts."
+    website: https://groovy-lang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:groovy"
+      - package: { ecosystem: Maven, name: "org.codehaus.groovy:groovy-all" }
+      - endoflife-date: apache-groovy
+      - github-repo: apache/groovy
+
+  - name: "Objective-C runtime"
+    slug: objective-c-runtime
+    vendor: apple
+    categories: [Languages & runtimes]
+    description: "Apple's runtime for the Objective-C language."
+    website: https://developer.apple.com/documentation/objectivec
+    identifiers:
+      - github-repo: apple-oss-distributions/objc4
+
+  - name: "Zig"
+    slug: zig
+    vendor: zig-foundation
+    categories: [Languages & runtimes]
+    description: "A general-purpose systems language and C toolchain."
+    website: https://ziglang.org
+    identifiers:
+      - github-repo: ziglang/zig
+    feeds:
+      - https://ziglang.org/news/index.xml
+
+  - name: "Nim"
+    slug: nim
+    vendor: nim-lang
+    categories: [Languages & runtimes]
+    description: "A compiled language with Python-like syntax."
+    website: https://nim-lang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:nim-lang:nim"
+      - github-repo: nim-lang/Nim
+    feeds:
+      - https://nim-lang.org/feed.xml
+
+  - name: "Crystal"
+    slug: crystal
+    vendor: crystal-lang
+    categories: [Languages & runtimes]
+    description: "A compiled language with Ruby-like syntax."
+    website: https://crystal-lang.org
+    identifiers:
+      - github-repo: crystal-lang/crystal
+    feeds:
+      - https://crystal-lang.org/feed.xml
+
+  - name: "OCaml"
+    slug: ocaml
+    vendor: ocaml-org
+    categories: [Languages & runtimes]
+    description: "A functional language with strong static typing."
+    website: https://ocaml.org
+    identifiers:
+      - cpe: "cpe:2.3:a:ocaml:ocaml"
+      - cpe: "cpe:2.3:a:inria:ocaml"
+      - github-repo: ocaml/ocaml
+
+  - name: "Racket"
+    slug: racket
+    vendor: racket-lang
+    categories: [Languages & runtimes]
+    description: "A Lisp-family language and platform for making languages."
+    website: https://racket-lang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:racket-lang:racket"
+      - github-repo: racket/racket
+
+  - name: "Steel Bank Common Lisp"
+    slug: sbcl
+    categories: [Languages & runtimes]
+    description: "A widely used Common Lisp compiler."
+    website: https://www.sbcl.org
+    identifiers:
+      - github-repo: sbcl/sbcl
+
+  - name: "GNU Guile"
+    slug: gnu-guile
+    vendor: gnu
+    categories: [Languages & runtimes]
+    description: "The GNU project's Scheme implementation and extension language."
+    website: https://www.gnu.org/software/guile/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:guile"
+
+  - name: "CHICKEN Scheme"
+    slug: chicken-scheme
+    categories: [Languages & runtimes]
+    description: "A Scheme compiler that produces portable C."
+    website: https://www.call-cc.org
+    identifiers:
+      - cpe: "cpe:2.3:a:call-cc:chicken"
+
+  - name: "SWI-Prolog"
+    slug: swi-prolog
+    categories: [Languages & runtimes]
+    description: "A Prolog environment for logic programming."
+    website: https://www.swi-prolog.org
+    identifiers:
+      - cpe: "cpe:2.3:a:swi-prolog:swi-prolog"
+      - github-repo: SWI-Prolog/swipl-devel
+
+  - name: "Tcl/Tk"
+    slug: tcl-tk
+    categories: [Languages & runtimes]
+    description: "The Tcl scripting language and its Tk interface toolkit."
+    website: https://www.tcl-lang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:tcl:tcl\\/tk"
+      - cpe: "cpe:2.3:a:tcl:tcl"
+      - cpe: "cpe:2.3:a:tcl_tk:tcl_tk"
+      - github-repo: tcltk/tcl
+
+  - name: "MATLAB"
+    slug: matlab
+    vendor: mathworks
+    categories: [Languages & runtimes]
+    description: "A language and environment for numerical computing."
+    website: https://www.mathworks.com/products/matlab.html
+    identifiers:
+      - cve-name: { vendor: "MathWorks", product: "MATLAB" }
+
+  - name: "GNU Octave"
+    slug: gnu-octave
+    vendor: gnu
+    categories: [Languages & runtimes]
+    description: "A numerical language largely compatible with MATLAB."
+    website: https://octave.org
+    identifiers:
+      - github-repo: gnu-octave/octave
+
+  - name: "Scilab"
+    slug: scilab
+    vendor: scilab-team
+    categories: [Languages & runtimes]
+    description: "An open-source environment for numerical computation."
+    website: https://www.scilab.org
+    identifiers:
+      - cpe: "cpe:2.3:a:scilab:scilab"
+      - cpe: "cpe:2.3:a:scilab:scilab-bin"
+
+  - name: "SAS Base"
+    slug: sas-base
+    vendor: sas-institute
+    categories: [Languages & runtimes]
+    description: "The core language and procedures of the SAS analytics platform."
+    website: https://www.sas.com/en_us/software/base-sas.html
+    identifiers:
+      - cpe: "cpe:2.3:a:sas:base_sas"
+      - cpe: "cpe:2.3:a:sas:sas_base"
+      - cpe: "cpe:2.3:a:sas:base"
+
+  - name: "Wolfram Mathematica"
+    slug: wolfram-mathematica
+    vendor: wolfram
+    categories: [Languages & runtimes]
+    description: "A technical computing system built on the Wolfram Language."
+    website: https://www.wolfram.com/mathematica/
+    identifiers:
+      - cpe: "cpe:2.3:a:wolfram_research:mathematica"
+      - cve-name: { vendor: "Wolfram", product: "Mathematica" }
+
+  - name: "Ballerina"
+    slug: ballerina
+    vendor: ballerina-io
+    categories: [Languages & runtimes]
+    description: "A language for network services and integration."
+    website: https://ballerina.io
+    identifiers:
+      - cpe: "cpe:2.3:a:ballerina:ballerina"
+      - cpe: "cpe:2.3:a:ballerina:swan_lake"
+      - github-repo: ballerina-platform/ballerina-lang
+
+  - name: "Solidity"
+    slug: solidity
+    vendor: soliditylang
+    categories: [Languages & runtimes]
+    description: "The main language for Ethereum smart contracts."
+    website: https://soliditylang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:soliditylang:solidity"
+      - github-repo: argotorg/solidity
+
+  - name: "Vyper"
+    slug: vyper
+    vendor: vyperlang
+    categories: [Languages & runtimes]
+    description: "A Python-like language for Ethereum smart contracts."
+    website: https://vyperlang.org
+    identifiers:
+      - cpe: "cpe:2.3:a:vyperlang:vyper"
+      - package: { ecosystem: PyPI, name: "vyper" }
+      - github-repo: vyperlang/vyper
+
+  - name: "Move"
+    slug: move-language
+    categories: [Languages & runtimes]
+    description: "A resource-oriented smart-contract language used by Aptos and Sui."
+    website: https://move-language.github.io/move/
+    identifiers:
+      - github-repo: move-language/move
+
+  - name: "Cairo"
+    slug: cairo-lang
+    categories: [Languages & runtimes]
+    description: "A language for provable programs on Starknet."
+    website: https://www.cairo-lang.org
+    identifiers:
+      - github-repo: starkware-libs/cairo
+
+  - name: "PyPy"
+    slug: pypy
+    categories: [Languages & runtimes]
+    description: "A Python interpreter with a just-in-time compiler."
+    website: https://pypy.org
+    identifiers:
+      - cpe: "cpe:2.3:a:pypy:pypy"
+      - github-repo: pypy/pypy
+
+  - name: "MicroPython"
+    slug: micropython
+    vendor: micropython
+    categories: [Languages & runtimes]
+    description: "Python for microcontrollers."
+    website: https://micropython.org
+    identifiers:
+      - cpe: "cpe:2.3:a:micropython:micropython"
+      - github-repo: micropython/micropython
+
+  - name: "CircuitPython"
+    slug: circuitpython
+    categories: [Languages & runtimes]
+    description: "Adafruit's beginner-friendly branch of MicroPython."
+    website: https://circuitpython.org
+    identifiers:
+      - github-repo: adafruit/circuitpython
+
+  - name: "Jython"
+    slug: jython
+    vendor: python-software-foundation
+    categories: [Languages & runtimes]
+    description: "Python for the Java platform."
+    website: https://www.jython.org
+    identifiers:
+      - cpe: "cpe:2.3:a:jython_project:jython"
+      - github-repo: jython/jython
+
+  - name: "JRuby"
+    slug: jruby
+    vendor: ruby-community
+    categories: [Languages & runtimes]
+    description: "Ruby for the Java platform."
+    website: https://www.jruby.org
+    identifiers:
+      - cpe: "cpe:2.3:a:jruby:jruby"
+      - package: { ecosystem: Maven, name: "org.jruby:jruby" }
+      - package: { ecosystem: Maven, name: "org.jruby:jruby-stdlib" }
+      - endoflife-date: jruby
+      - github-repo: jruby/jruby
+
+  - name: "mruby"
+    slug: mruby
+    vendor: mruby-org
+    categories: [Languages & runtimes]
+    description: "A lightweight Ruby for embedding in other programs."
+    website: https://mruby.org
+    identifiers:
+      - cpe: "cpe:2.3:a:mruby:mruby"
+      - github-repo: mruby/mruby
+
+  - name: "HHVM"
+    slug: hhvm
+    vendor: meta
+    categories: [Languages & runtimes]
+    description: "A virtual machine for the Hack language."
+    website: https://hhvm.com
+    identifiers:
+      - cpe: "cpe:2.3:a:facebook:hhvm"
+      - github-repo: facebook/hhvm
+      - github-repo: meta/hhvm
+      - cve-name: { vendor: "Facebook", product: "HHVM" }
+
+  - name: "Raku"
+    slug: raku
+    categories: [Languages & runtimes]
+    description: "A language from the Perl family, with its Rakudo compiler."
+    website: https://raku.org
+    identifiers:
+      - github-repo: rakudo/rakudo
+
+  - name: "D"
+    slug: d-language
+    categories: [Languages & runtimes]
+    description: "A systems language with C-like syntax and garbage collection."
+    website: https://dlang.org
+    identifiers:
+      - github-repo: dlang/dmd
+      - github-repo: dlang/phobos
+
+  - name: "V"
+    slug: v-language
+    categories: [Languages & runtimes]
+    description: "A simple compiled language with fast builds."
+    website: https://vlang.io
+    identifiers:
+      - github-repo: vlang/v
+
+  - name: "Gleam"
+    slug: gleam
+    vendor: gleam-lang
+    categories: [Languages & runtimes]
+    description: "A typed functional language for the Erlang virtual machine."
+    website: https://gleam.run
+    identifiers:
+      - github-repo: gleam-lang/gleam
+      - endoflife-date: gleam
+
+  - name: "Elm"
+    slug: elm
+    categories: [Languages & runtimes]
+    description: "A functional language for browser interfaces."
+    website: https://elm-lang.org
+    identifiers:
+      - github-repo: elm/compiler
+
+  - name: "PureScript"
+    slug: purescript
+    categories: [Languages & runtimes]
+    description: "A strongly typed functional language that compiles to JavaScript."
+    website: https://www.purescript.org
+    identifiers:
+      - github-repo: purescript/purescript
+
+  - name: "ReScript"
+    slug: rescript
+    categories: [Languages & runtimes]
+    description: "A typed language that compiles to readable JavaScript."
+    website: https://rescript-lang.org
+    identifiers:
+      - github-repo: rescript-lang/rescript
+
+  - name: "CoffeeScript"
+    slug: coffeescript
+    categories: [Languages & runtimes]
+    description: "A small language that compiles to JavaScript."
+    website: https://coffeescript.org
+    identifiers:
+      - github-repo: jashkenas/coffeescript
+
+  - name: "Haxe"
+    slug: haxe
+    categories: [Languages & runtimes]
+    description: "A cross-platform language that compiles to many targets."
+    website: https://haxe.org
+    identifiers:
+      - github-repo: HaxeFoundation/haxe
+
+  - name: "Pony"
+    slug: pony-language
+    categories: [Languages & runtimes]
+    description: "An actor-model language focused on safe concurrency."
+    website: https://www.ponylang.io
+    identifiers:
+      - github-repo: ponylang/ponyc
+
+  - name: "Odin"
+    slug: odin-language
+    categories: [Languages & runtimes]
+    description: "A data-oriented systems language."
+    website: https://odin-lang.org
+    identifiers:
+      - github-repo: odin-lang/Odin
+
+  - name: "Mojo"
+    slug: mojo-language
+    categories: [Languages & runtimes]
+    description: "Modular's Python-like language for high-performance and AI code."
+    website: https://www.modular.com/mojo
+    identifiers:
+      - github-repo: modular/modular
+
+  - name: "Carbon"
+    slug: carbon-language
+    vendor: google
+    categories: [Languages & runtimes]
+    description: "An experimental successor to C++."
+    website: https://docs.carbon-lang.dev
+    identifiers:
+      - github-repo: carbon-language/carbon-lang
+
+  - name: "Idris 2"
+    slug: idris-2
+    categories: [Languages & runtimes]
+    description: "A functional language with dependent types."
+    website: https://www.idris-lang.org
+    identifiers:
+      - github-repo: idris-lang/Idris2
+
+  - name: "Agda"
+    slug: agda
+    categories: [Languages & runtimes]
+    description: "A dependently typed language and proof assistant."
+    website: https://agda.readthedocs.io
+    identifiers:
+      - github-repo: agda/agda
+
+  - name: "Rocq Prover"
+    slug: rocq-prover
+    categories: [Languages & runtimes]
+    description: "The proof assistant formerly named Coq."
+    website: https://rocq-prover.org
+    identifiers:
+      - github-repo: rocq-prover/rocq
+
+  - name: "Lean"
+    slug: lean-prover
+    categories: [Languages & runtimes]
+    description: "A functional language and theorem prover."
+    website: https://lean-lang.org
+    identifiers:
+      - github-repo: leanprover/lean4
+
+  - name: "Standard ML of New Jersey"
+    slug: smlnj
+    categories: [Languages & runtimes]
+    description: "A compiler for the Standard ML language."
+    website: https://www.smlnj.org
+    identifiers:
+      - github-repo: smlnj/smlnj
+
+  - name: "Smalltalk (Pharo)"
+    slug: pharo
+    categories: [Languages & runtimes]
+    description: "A live Smalltalk environment."
+    website: https://pharo.org
+    identifiers:
+      - github-repo: pharo-project/pharo
+
+  - name: "Free Pascal"
+    slug: free-pascal
+    categories: [Languages & runtimes]
+    description: "An open-source Object Pascal compiler."
+    website: https://www.freepascal.org
+    identifiers:
+      - github-repo: fpc/FPCSource
+
+  - name: "Delphi"
+    slug: delphi
+    vendor: embarcadero
+    categories: [Languages & runtimes]
+    description: "An Object Pascal environment for native applications."
+    website: https://www.embarcadero.com/products/delphi
+    identifiers:
+      - cve-name: { vendor: "Embarcadero", product: "Delphi" }
+
+  - name: "GnuCOBOL"
+    slug: gnucobol
+    vendor: gnu
+    categories: [Languages & runtimes]
+    description: "An open-source COBOL compiler."
+    website: https://gnucobol.sourceforge.io
+    identifiers:
+      - cpe: "cpe:2.3:a:gnucobol_project:gnucobol"
+
+  - name: "Visual COBOL"
+    slug: visual-cobol
+    categories: [Languages & runtimes]
+    description: "Rocket Software's COBOL environment, formerly from Micro Focus."
+    website: https://www.rocketsoftware.com/en-us/products/cobol/visual-cobol
+    identifiers:
+      - cpe: "cpe:2.3:a:microfocus:visual_cobol"
+      - cpe: "cpe:2.3:a:microfocus:cobol_server"
+      - cpe: "cpe:2.3:a:microfocus:cobol"
+      - endoflife-date: visual-cobol
+
+  - name: "GNAT Ada"
+    slug: gnat-ada
+    vendor: adacore
+    categories: [Languages & runtimes]
+    description: "The Ada compiler and runtime maintained by AdaCore."
+    website: https://www.adacore.com
+    identifiers:
+      - cve-name: { vendor: "AdaCore", product: "GNAT" }
+      - github-repo: AdaCore/gnatstudio
+
+  - name: "Flang Fortran"
+    slug: flang
+    vendor: llvm-foundation
+    categories: [Languages & runtimes]
+    description: "LLVM's Fortran compiler."
+    website: https://flang.llvm.org
+    identifiers:
+      - github-repo: flang-compiler/flang
+
+  - name: "GNU Awk"
+    slug: gawk
+    vendor: gnu
+    categories: [Languages & runtimes]
+    description: "The GNU version of the AWK text-processing language."
+    website: https://www.gnu.org/software/gawk/
+    identifiers:
+      - cpe: "cpe:2.3:a:gnu:gawk"
+
+  - name: "Zsh"
+    slug: zsh
+    categories: [Languages & runtimes]
+    description: "A Unix shell and scripting language."
+    website: https://www.zsh.org
+    identifiers:
+      - cpe: "cpe:2.3:a:zsh:zsh"
+      - github-repo: zsh-users/zsh
+
+  - name: "fish shell"
+    slug: fish-shell
+    categories: [Languages & runtimes]
+    description: "A Unix shell with autosuggestions."
+    website: https://fishshell.com
+    identifiers:
+      - cpe: "cpe:2.3:a:fishshell:fish"
+      - github-repo: fish-shell/fish-shell
+
+  - name: "KornShell"
+    slug: ksh
+    categories: [Languages & runtimes]
+    description: "The Korn Unix shell."
+    website: https://github.com/ksh93/ksh
+    identifiers:
+      - github-repo: ksh93/ksh
+
+  - name: "Nushell"
+    slug: nushell
+    categories: [Languages & runtimes]
+    description: "A shell that works with structured data."
+    website: https://www.nushell.sh
+    identifiers:
+      - github-repo: nushell/nushell
+
+  - name: "Eclipse OpenJ9"
+    slug: eclipse-openj9
+    vendor: eclipse-foundation
+    categories: [Languages & runtimes]
+    description: "A Java virtual machine built for low memory use."
+    website: https://eclipse.dev/openj9/
+    identifiers:
+      - cpe: "cpe:2.3:a:eclipse:openj9"
+      - github-repo: eclipse-openj9/openj9
+
+  - name: "Eclipse Temurin"
+    slug: eclipse-temurin
+    vendor: eclipse-foundation
+    categories: [Languages & runtimes]
+    description: "The Adoptium project's builds of OpenJDK."
+    website: https://adoptium.net
+    identifiers:
+      - endoflife-date: eclipse-temurin
+      - github-repo: adoptium/temurin-build
+
+  - name: "Amazon Corretto"
+    slug: amazon-corretto
+    vendor: amazon
+    categories: [Languages & runtimes]
+    description: "Amazon's builds of OpenJDK."
+    website: https://aws.amazon.com/corretto/
+    identifiers:
+      - endoflife-date: amazon-corretto
+      - github-repo: corretto/corretto-17
+      - cpe: "cpe:2.3:a:amazon:corretto"
+
+  - name: "Azul Zulu"
+    slug: azul-zulu
+    vendor: azul
+    categories: [Languages & runtimes]
+    description: "Azul's builds of OpenJDK."
+    website: https://www.azul.com/downloads/
+    identifiers:
+      - endoflife-date: azul-zulu
+      - cpe: "cpe:2.3:a:azul:zulu"
+
+  - name: "BellSoft Liberica"
+    slug: bellsoft-liberica
+    vendor: bellsoft
+    categories: [Languages & runtimes]
+    description: "BellSoft's builds of OpenJDK."
+    website: https://bell-sw.com/libericajdk/
+    identifiers:
+      - endoflife-date: bellsoft-liberica
+      - github-repo: bell-sw/Liberica
+
+  - name: "SapMachine"
+    slug: sapmachine
+    vendor: sap
+    categories: [Languages & runtimes]
+    description: "SAP's build of OpenJDK."
+    website: https://sap.github.io/SapMachine/
+    identifiers:
+      - endoflife-date: sapmachine
+      - github-repo: SAP/SapMachine
+
+  - name: "IBM Semeru Runtime"
+    slug: ibm-semeru-runtime
+    vendor: ibm
+    categories: [Languages & runtimes]
+    description: "IBM's builds of OpenJDK with the OpenJ9 virtual machine."
+    website: https://developer.ibm.com/languages/java/semeru-runtimes/
+    identifiers:
+      - endoflife-date: ibm-semeru-runtime
+      - cpe: "cpe:2.3:a:ibm:semeru_runtime"
+      - cpe: "cpe:2.3:a:ibm:java"
+      - cpe: "cpe:2.3:a:ibm:java_sdk"
+      - cpe: "cpe:2.3:a:ibm:sdk"
+
+  - name: "Microsoft Build of OpenJDK"
+    slug: microsoft-build-of-openjdk
+    vendor: microsoft
+    categories: [Languages & runtimes]
+    description: "Microsoft's builds of OpenJDK."
+    website: https://www.microsoft.com/openjdk
+    identifiers:
+      - endoflife-date: microsoft-build-of-openjdk
+      - github-repo: microsoft/openjdk
+
+  - name: "Alibaba Dragonwell"
+    slug: alibaba-dragonwell
+    vendor: alibaba
+    categories: [Languages & runtimes]
+    description: "Alibaba's builds of OpenJDK."
+    website: https://dragonwell-jdk.io
+    identifiers:
+      - endoflife-date: alibaba-dragonwell
+      - github-repo: dragonwell-project/dragonwell17
+
+  - name: "Google V8"
+    slug: google-v8
+    vendor: google
+    categories: [Languages & runtimes]
+    description: "The JavaScript and WebAssembly engine in Chrome and Node.js."
+    website: https://v8.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:google:v8"
+      - github-repo: v8/v8
+
+  - name: "QuickJS"
+    slug: quickjs
+    categories: [Languages & runtimes]
+    description: "A small embeddable JavaScript engine by Fabrice Bellard."
+    website: https://bellard.org/quickjs/
+    identifiers:
+      - cpe: "cpe:2.3:a:quickjs_project:quickjs"
+      - cpe: "cpe:2.3:a:bellard:quickjs"
+      - github-repo: bellard/quickjs
+
+  - name: "QuickJS-ng"
+    slug: quickjs-ng
+    vendor: quickjs-ng
+    categories: [Languages & runtimes]
+    description: "A community continuation of QuickJS."
+    website: https://quickjs-ng.github.io/quickjs/
+    identifiers:
+      - cpe: "cpe:2.3:a:quickjs-ng:quickjs"
+      - github-repo: quickjs-ng/quickjs
+
+  - name: "JerryScript"
+    slug: jerryscript
+    vendor: jerryscript-project
+    categories: [Languages & runtimes]
+    description: "A JavaScript engine for devices with little memory."
+    website: https://jerryscript.net
+    identifiers:
+      - cpe: "cpe:2.3:a:jerryscript:jerryscript"
+      - github-repo: jerryscript-project/jerryscript
+
+  - name: "Duktape"
+    slug: duktape
+    categories: [Languages & runtimes]
+    description: "An embeddable JavaScript engine in C."
+    website: https://duktape.org
+    identifiers:
+      - cpe: "cpe:2.3:a:duktape_project:duktape"
+      - github-repo: svaarala/duktape
+
+  - name: "Hermes"
+    slug: hermes-engine
+    vendor: meta
+    categories: [Languages & runtimes]
+    description: "Meta's JavaScript engine for React Native."
+    website: https://hermesengine.dev
+    identifiers:
+      - cpe: "cpe:2.3:a:facebook:hermes"
+      - github-repo: facebook/hermes
+      - github-repo: meta/hermes
+
+  - name: "WebAssembly Binary Toolkit"
+    slug: wabt
+    vendor: webassembly-cg
+    categories: [Languages & runtimes]
+    description: "Tools that convert and inspect WebAssembly files."
+    website: https://github.com/WebAssembly/wabt
+    identifiers:
+      - cpe: "cpe:2.3:a:webassembly:wabt"
+      - cpe: "cpe:2.3:a:webassembly:webassembly_binary_toolkit"
+      - github-repo: WebAssembly/wabt
+
+  - name: "Binaryen"
+    slug: binaryen
+    vendor: webassembly-cg
+    categories: [Languages & runtimes]
+    description: "A WebAssembly compiler and optimiser library."
+    website: https://github.com/WebAssembly/binaryen
+    identifiers:
+      - cpe: "cpe:2.3:a:webassembly:binaryen"
+      - github-repo: WebAssembly/binaryen
+
+  - name: "Wasmer"
+    slug: wasmer
+    vendor: wasmer-inc
+    categories: [Languages & runtimes]
+    description: "A WebAssembly runtime for servers and the desktop."
+    website: https://wasmer.io
+    identifiers:
+      - cpe: "cpe:2.3:a:wasmer:wasmer"
+      - github-repo: wasmerio/wasmer
+
+  - name: "WasmEdge"
+    slug: wasmedge
+    vendor: linux-foundation
+    categories: [Languages & runtimes]
+    description: "A WebAssembly runtime for cloud and edge use."
+    website: https://wasmedge.org
+    identifiers:
+      - cpe: "cpe:2.3:a:linuxfoundation:wasmedge"
+      - github-repo: WasmEdge/WasmEdge
+
+  - name: "Wasm3"
+    slug: wasm3
+    categories: [Languages & runtimes]
+    description: "A small WebAssembly interpreter."
+    website: https://github.com/wasm3/wasm3
+    identifiers:
+      - cpe: "cpe:2.3:a:wasm3_project:wasm3"
+      - github-repo: wasm3/wasm3
+      - package: { ecosystem: "crates.io", name: "wasm3" }
+
+  - name: "Emscripten"
+    slug: emscripten
+    categories: [Languages & runtimes]
+    description: "A compiler that turns C and C++ into WebAssembly."
+    website: https://emscripten.org
+    identifiers:
+      - github-repo: emscripten-core/emscripten
+
+  - name: "NVIDIA CUDA Toolkit"
+    slug: nvidia-cuda-toolkit
+    vendor: nvidia
+    categories: [Languages & runtimes]
+    description: "The compiler, libraries and tools for programming NVIDIA GPUs."
+    website: https://developer.nvidia.com/cuda-toolkit
+    identifiers:
+      - cpe: "cpe:2.3:a:nvidia:cuda_toolkit"
+      - cve-name: { vendor: "NVIDIA", product: "CUDA Toolkit" }
+
+  - name: "ABAP Platform"
+    slug: sap-abap-platform
+    vendor: sap
+    categories: [Languages & runtimes]
+    description: "The runtime for SAP's ABAP language."
+    website: https://www.sap.com/products/technology-platform/abap.html
+    identifiers:
+      - cpe: "cpe:2.3:a:sap:abap_platform"
+      - cpe: "cpe:2.3:a:sap:sap_basis"
+      - cpe: "cpe:2.3:a:sap:netweaver_abap"
+
+  - name: "LuaJIT"
+    slug: luajit
+    categories: [Languages & runtimes]
+    description: "A just-in-time compiler for Lua."
+    website: https://luajit.org
+    identifiers:
+      - cpe: "cpe:2.3:a:luajit:luajit"
+      - github-repo: LuaJIT/LuaJIT
+
+  - name: "Apache Ivy"
+    slug: apache-ivy
+    vendor: apache
+    categories: [Languages & runtimes]
+    description: "A dependency manager for Java builds."
+    website: https://ant.apache.org/ivy/
+    identifiers:
+      - cpe: "cpe:2.3:a:apache:ivy"

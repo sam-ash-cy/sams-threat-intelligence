@@ -56,6 +56,7 @@ describe("parseCatalog: valid files", () => {
         parents: [],
         related: [],
         keepsDatabaseParents: true,
+        keepsDatabaseRelated: true,
       },
     ]);
     expect(catalog.products).toEqual([
@@ -353,6 +354,11 @@ describe("parseCatalog: the Category tree and kinds", () => {
       true,
       undefined,
     ]);
+  });
+
+  test("marks a Category that leaves related out, so the import keeps its related Categories", () => {
+    const catalog = parseCatalog({ categories: [{ name: "A" }, { name: "B", related: [] }] });
+    expect(catalog.categories.map((c) => c.keepsDatabaseRelated)).toEqual([true, undefined]);
   });
 
   test("refuses a fourth level and cycles", () => {

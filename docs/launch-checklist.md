@@ -213,7 +213,7 @@ the host's settings, never a committed file, a command line or a log.
 ## 5. Monitoring
 
 - [ ] **Uptime monitor on `https://<site>/health/sync`**, alerting the Admin on
-      a non-200 answer (503 means a Source has failed for over a day, or the
+      a non-200 answer (503 means a Source, news feeds aside, has failed for over a day, or the
       newest Sync is more than twice its interval old). Check it every 5 to 15
       minutes.
 - [ ] **Liveness check on `https://<site>/health`** (the host's health check,
