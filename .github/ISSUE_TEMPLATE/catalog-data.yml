@@ -1,0 +1,38 @@
+name: Wrong or missing Catalog data
+description: A wrong Match, or a missing Product, Vendor or feed
+title: "Catalog: "
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong?
+      options:
+        - An Advisory is matched to the wrong Product
+        - An Advisory is missing from a Product
+        - A Product is missing
+        - A Vendor is missing or wrong
+        - A feed is missing or broken
+        - A Product is in the wrong Category
+        - Something else in the Catalog
+    validations:
+      required: true
+  - type: input
+    id: subject
+    attributes:
+      label: Product, Vendor or feed
+      placeholder: WordPress, or https://example.com/feed.xml
+    validations:
+      required: true
+  - type: input
+    id: advisory
+    attributes:
+      label: Advisory
+      description: Its CVE, GHSA or other ID, if this is about a Match.
+      placeholder: CVE-2026-12345
+  - type: textarea
+    id: details
+    attributes:
+      label: What should it say, and how do you know?
+      description: Link to a public page that shows it, such as the vendor's advisory or the package page.
+    validations:
+      required: true

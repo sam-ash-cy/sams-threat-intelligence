@@ -73,6 +73,7 @@ Two set the site's identity and override what the Admin sets at `/admin/settings
 - [Development](docs/development.md): set up, run, test, every command
 - [Security](docs/security.md): the rules every change follows
 - [Operations](docs/operations.md), [Launch checklist](docs/launch-checklist.md), [Privacy record](docs/privacy-record.md)
+- [Contributing](CONTRIBUTING.md): how a change reaches `main` and becomes a release; [Changelog](CHANGELOG.md)
 - [Glossary](CONTEXT.md) and [reporting a vulnerability](SECURITY.md)
 
 ## Data sources and attribution

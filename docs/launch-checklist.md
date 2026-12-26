@@ -250,8 +250,6 @@ the host's settings, never a committed file, a command line or a log.
 
   The security half ran on 2026-12-25 (branch `chore/security-audit`). Left
   for the launch:
-  - [ ] Turn on GitHub secret scanning and push protection (Settings,
-        Advanced Security): the repository is public and both are off.
   - [ ] `bun audit` lists one moderate advisory, GHSA-67mh-4wv8-2f99, in
         esbuild 0.18 under `drizzle-kit`. It affects esbuild's dev server
         only, which nothing here runs, and drizzle-kit is a dev tool that is

@@ -16,12 +16,15 @@ the test needs a database).
 │   └── testing/         @sti/testing: test data builders and recorded Source records, for tests only
 ├── catalog/             the Catalog as YAML: the taxonomy, Vendors and Products by domain
 ├── docs/                these documents, the design rules, screenshots and the logo
-├── scripts/             test coverage merging, database backup and restore test
+├── scripts/             test coverage merging, release checks and notes, database backup and restore test
 ├── .github/
-│   ├── workflows/       CI (tests, Docker site), CodeQL, dependency review, secret scan, Scorecard
+│   ├── workflows/       CI (tests, Docker site, release), release pull request checks, CodeQL, dependency review, secret scan, Scorecard
+│   ├── ISSUE_TEMPLATE/  the issue forms
 │   └── actions/         shared CI steps
 ├── Dockerfile           the site image
 ├── compose.yaml         the site and Postgres in Docker (`bun run site:up`)
+├── CHANGELOG.md         what changed in each release
+├── CONTRIBUTING.md      how a change reaches main, and how a release is made
 ├── CONTEXT.md           the words the project uses, and what each means
 └── SECURITY.md          how to report a vulnerability
 ```
