@@ -1,6 +1,7 @@
 {
   "name": "sams-threat-intelligence",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "packageManager": "bun@1.5.0",
   "workspaces": [
@@ -8,6 +9,11 @@
     "packages/*"
   ],
   "trustedDependencies": [],
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  },
   "scripts": {
     "setup": "bun install --frozen-lockfile && bun run catalog:load-all --new-only",
     "dev": "bun run catalog:load-all --new-only && bun --watch apps/server/src/start-server.ts",
@@ -48,8 +54,8 @@
     "launch:check": "bun packages/sync/src/cli/check-launch-readiness.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@types/bun": "1.4.5",
+    "@biomejs/biome": "2.6.12",
+    "@types/bun": "1.5.0",
     "drizzle-kit": "0.31.11",
     "typescript": "7.1.2"
   }

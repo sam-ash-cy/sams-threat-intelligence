@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import * as fc from "fast-check";
+import { advisoryFilterSchema } from "./advisory-filter.ts";
 import { parseSearchQuery } from "./parse-search-query.ts";
 
 describe("parseSearchQuery", () => {
@@ -43,5 +45,32 @@ describe("parseSearchQuery", () => {
   test("a value past the filter's limits stays text", () => {
     const many = Array.from({ length: 51 }, (_, i) => i + 1).join(",");
     expect(parseSearchQuery(`cwe:${many}`).filter).toBeNull();
+  });
+});
+
+// Property tests: the search box takes any text a visitor types.
+describe("parseSearchQuery on arbitrary text", () => {
+  const anyText = fc.oneof(
+    fc.string({ unit: "grapheme", maxLength: 300 }),
+    fc
+      .array(
+        fc.oneof(
+          fc.constantFrom("cwe:", "kev:", "epss>", "epss>=", "severity:", "ecosystem:", "CWE-"),
+          fc.string({ maxLength: 12 }),
+          fc.constantFrom(" ", ",", "true", "0.5", "-1", "1e309", "NaN"),
+        ),
+        { maxLength: 40 },
+      )
+      .map((parts) => parts.join("")),
+  );
+
+  test("never throws, keeps only valid filters and never grows the text", () => {
+    fc.assert(
+      fc.property(anyText, (q) => {
+        const { text, filter } = parseSearchQuery(q);
+        expect(text.length).toBeLessThanOrEqual(q.length);
+        if (filter !== null) expect(advisoryFilterSchema.safeParse(filter).success).toBe(true);
+      }),
+    );
   });
 });
