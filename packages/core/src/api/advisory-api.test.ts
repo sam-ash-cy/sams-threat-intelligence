@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import * as fc from "fast-check";
 import { advisoryListQuerySchema, advisorySummarySchema } from "./advisory-api.ts";
 import { encodePageCursor } from "./page-cursor.ts";
 
@@ -71,4 +72,24 @@ test("advisorySummarySchema sends dates as ISO strings and reads them back", () 
   const wire = advisorySummarySchema.encode(summary);
   expect(wire.publishedAt).toBe("2026-12-01T00:00:00.000Z");
   expect(advisorySummarySchema.parse(wire)).toEqual(summary);
+});
+
+// Property test: every query parameter comes from a visitor's URL.
+describe("advisoryListQuerySchema on arbitrary query strings", () => {
+  const keys = Object.keys(advisoryListQuerySchema.shape);
+  test("never throws, and what it accepts stays within its limits", () => {
+    fc.assert(
+      fc.property(
+        fc.dictionary(fc.constantFrom(...keys), fc.string({ unit: "grapheme", maxLength: 400 })),
+        (query) => {
+          const result = advisoryListQuerySchema.safeParse(query);
+          if (!result.success) return;
+          expect(result.data.q?.length ?? 0).toBeLessThanOrEqual(200);
+          expect(result.data.product?.length ?? 0).toBeLessThanOrEqual(200);
+          expect(result.data.vendor?.length ?? 0).toBeLessThanOrEqual(200);
+          expect(result.data.limit).toBeGreaterThanOrEqual(1);
+        },
+      ),
+    );
+  });
 });

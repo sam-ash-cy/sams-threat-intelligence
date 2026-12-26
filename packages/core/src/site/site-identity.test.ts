@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import * as fc from "fast-check";
 import { checkLogo, siteNameSchema } from "./site-identity.ts";
 
 const text = (s: string) => new TextEncoder().encode(s);
@@ -39,4 +40,23 @@ test("an SVG that can run code or load another file is refused", () => {
   ]) {
     expect(checkLogo(text(svg))).toMatchObject({ ok: false });
   }
+});
+
+// Property tests: a logo upload is untrusted bytes.
+test("checkLogo never throws on arbitrary bytes", () => {
+  fc.assert(
+    fc.property(fc.uint8Array({ maxLength: 2048 }), (bytes) => {
+      const result = checkLogo(bytes);
+      expect(typeof result.ok).toBe("boolean");
+    }),
+  );
+});
+
+test("an SVG with a script anywhere in it is always refused", () => {
+  const svgText = fc.string({ maxLength: 200 }).filter((s) => !s.includes("<"));
+  fc.assert(
+    fc.property(svgText, svgText, fc.constantFrom("<script>", "<s:script>"), (a, b, script) => {
+      expect(checkLogo(text(`<svg>${a}${script}${b}</svg>`)).ok).toBe(false);
+    }),
+  );
 });

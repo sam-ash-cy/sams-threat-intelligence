@@ -2,9 +2,19 @@
 
 ## Reporting a vulnerability
 
-Please report security problems privately through GitHub: on this repository, open the **Security** tab and choose **Report a vulnerability** (GitHub private vulnerability reporting). Do not open a public issue or pull request for a security problem.
+Please report security problems privately through GitHub private vulnerability reporting: <https://github.com/sam-ash-cy/sams-threat-intelligence/security/advisories/new>. Do not open a public issue or pull request for a security problem.
 
-Include what you found, how to reproduce it, and what an attacker could do with it. You will get an acknowledgement within a few days, and a fix or a plan before anything is disclosed.
+Include what you found, how to reproduce it, and what an attacker could do with it.
+
+## Supported versions
+
+Only the `main` branch is supported. Fixes land on `main`; there are no release branches.
+
+## Disclosure timeline
+
+- Acknowledgement within 3 working days.
+- A first assessment, and a fix or a plan, within 14 days.
+- Public disclosure through a GitHub security advisory once a fix is on `main`, or after 90 days, whichever comes first. The reporter is credited unless they ask not to be.
 
 ## Scope
 

@@ -21,6 +21,9 @@ test("About gives the method, who runs the site, the NVD notice and a link to th
   );
   const footer = within(app.getByRole("navigation", { name: "Footer" }));
   expect(footer.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("page");
+  expect(footer.getByRole("link", { name: "Source code" }).getAttribute("href")).toBe(
+    "https://github.com/sam-ash-cy/sams-threat-intelligence",
+  );
 });
 
 test("each page names the tab as the server's head does", async () => {

@@ -84,4 +84,8 @@ Vulnerabilities, FIRST EPSS, Wordfence Intelligence, MITRE CWE, CAPEC and ATT&CK
 MISP galaxy, CSAF vendor advisories, Microsoft MSRC, endoflife.date and vendor and
 official news feeds. Their content stays under its publishers' licences.
 
-The repository has no licence file yet.
+## Licence
+
+Licensed under the GNU AGPL v3.0 or later. If you run a modified version as a network service, you must offer its source to its users. See [LICENSE](LICENSE).
+
+Copyright (C) 2026 sam-ash-cy

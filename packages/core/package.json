@@ -10,11 +10,12 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "fast-xml-parser": "5.12.1",
+    "fast-xml-parser": "5.12.2",
     "openpgp": "6.3.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@sti/testing": "workspace:*"
+    "@sti/testing": "workspace:*",
+    "fast-check": "5.0.1"
   }
 }

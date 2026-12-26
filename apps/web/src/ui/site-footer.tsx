@@ -37,12 +37,22 @@ export function SiteFooter() {
                 {label}
               </Link>
             ))}
+            {/* AGPL-3.0 section 13: offer the source to every user of the site. */}
+            <a
+              href={SOURCE_CODE_URL}
+              rel="noreferrer"
+              className="inline-flex min-h-target items-center font-medium hover:text-text"
+            >
+              Source code
+            </a>
           </nav>
         </div>
       </div>
     </footer>
   );
 }
+
+const SOURCE_CODE_URL = "https://github.com/sam-ash-cy/sams-threat-intelligence";
 
 const FOOTER_LINKS = [
   ["/about", "About"],
