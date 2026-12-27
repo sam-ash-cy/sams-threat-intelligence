@@ -74,6 +74,13 @@ export const useProductList = (slugs: readonly string[]) =>
     placeholderData: keepPreviousData,
   });
 
+/** The Advisories of these Products, counted, by slug: the first 200, as one request allows. */
+export function useAdvisoriesOfProducts(products: readonly { slug: string }[]) {
+  const slugs = products.slice(0, MAX_PRODUCTS_PER_REQUEST).map((p) => p.slug);
+  const items = useProductList(slugs).data?.items ?? [];
+  return new Map(items.map((p) => [p.slug, p.advisories]));
+}
+
 /** Every Product in the Catalog by name, with its Vendor: the A to Z page. */
 export const useAllProducts = () =>
   useQuery({
@@ -137,12 +144,11 @@ export const useAdvisory = (id: string) =>
     queryFn: () => readApi(`/api/advisories/${seg(id)}`, advisoryPageResponseSchema),
   });
 
-export const useAdvisorySourceRecords = (id: string, enabled: boolean) =>
+export const useAdvisorySourceRecords = (id: string) =>
   useQuery({
     queryKey: ["advisory-source-records", id],
     queryFn: () =>
       readApi(`/api/advisories/${seg(id)}/source-records`, advisorySourceRecordsResponseSchema),
-    enabled,
   });
 
 export const useEcosystems = () =>

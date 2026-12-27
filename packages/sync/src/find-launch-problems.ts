@@ -1,4 +1,4 @@
-import { blocksCommercialUse, type Env, SITE_DOMAIN, type Source } from "@sti/core";
+import { blocksCommercialUse, DAY_MS, type Env, SITE_DOMAIN, type Source } from "@sti/core";
 import { sourceKeysFromEnv } from "./source-keys-from-env.ts";
 
 /**
@@ -58,7 +58,7 @@ export const RESTORE_TEST_EVERY_DAYS = 90;
 export function restoreTestReminder(lastPassedAt: Date | null, now: Date): string | undefined {
   const run = "run `bun run db:test-restore` (docs/operations.md)";
   if (lastPassedAt === null) return `No restore test recorded: ${run}`;
-  const days = Math.floor((now.getTime() - lastPassedAt.getTime()) / 86_400_000);
+  const days = Math.floor((now.getTime() - lastPassedAt.getTime()) / DAY_MS);
   if (days <= RESTORE_TEST_EVERY_DAYS) return undefined;
   return `The last restore test passed ${days} days ago, over ${RESTORE_TEST_EVERY_DAYS}: ${run}`;
 }

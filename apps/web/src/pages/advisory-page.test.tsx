@@ -51,7 +51,7 @@ describe("Advisory page", () => {
     expect(answer.textContent).toContain("scored by NVD");
     expect(answer.textContent).toContain("Fixed in8.4.9");
     expect(answer.textContent).toContain("PHP exact match");
-    const row = app.getByRole("cell", { name: "package Packagist/php/php-src" }).closest("tr");
+    const row = app.getByRole("rowheader", { name: "package Packagist/php/php-src" }).closest("tr");
     // The fixture's OSV record has no attribution, so its Source ID stands in for the name.
     expect(row?.textContent).toBe("package Packagist/php/php-src>= 8.4.0, < 8.4.98.4.9osv");
     for (const link of app.getAllByRole("link", { name: "PHP" })) {

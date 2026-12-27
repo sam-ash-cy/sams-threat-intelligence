@@ -1,25 +1,12 @@
 import { expect, test } from "bun:test";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { runWithStandInDocker } from "./run-with-stand-in-docker.ts";
 
 const OLD = "sams-threat-intelligence_postgres-data";
 const NEW = "sams-threat-intelligence_postgres-19-data";
 
-/** Runs the check with a stand-in `docker` that lists these volumes. */
-function exitCode(volumes: string[], dockerExit = 0): number | null {
-  const folder = mkdtempSync(join(tmpdir(), "sti-volume-check-"));
-  try {
-    const docker = join(folder, "docker");
-    writeFileSync(docker, `#!/bin/sh\nprintf '%s\\n' ${volumes.join(" ")}\nexit ${dockerExit}\n`);
-    chmodSync(docker, 0o755);
-    return Bun.spawnSync(["sh", join(import.meta.dir, "check-database-volume.sh")], {
-      env: { PATH: `${folder}:${process.env["PATH"]}` },
-    }).exitCode;
-  } finally {
-    rmSync(folder, { recursive: true });
-  }
-}
+/** Runs the check with a `docker` that lists these volumes. */
+const exitCode = (volumes: string[], exit = 0) =>
+  runWithStandInDocker("check-database-volume.sh", { prints: volumes, exit }).exitCode;
 
 test("stops while the Postgres 17 data has not been moved", () => {
   expect(exitCode([OLD])).toBe(1);

@@ -1,3 +1,4 @@
+import { FIXED_PAGE_TITLES } from "@sti/core";
 import { Link } from "@tanstack/react-router";
 import {
   scopeParams,
@@ -7,25 +8,25 @@ import {
   useStats,
 } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
-import { useFollowed } from "../following/following-store.ts";
-import { BulletinRow, BulletinTableHead } from "../ui/bulletin-row.tsx";
+import { followsAnything, useFollowed } from "../following/following-store.ts";
+import { BULLETIN_COLUMNS, BulletinRow, bulletinKey } from "../ui/bulletin-row.tsx";
 import { buttonClass } from "../ui/button.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
+import { countOf } from "../ui/count-text.ts";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FlameIcon, GlyphIcon, HomeRadarArt, StarIcon } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
+import { LinkRowTable } from "../ui/link-row-table.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { SiteSearchForm } from "../ui/site-search-form.tsx";
+import { LAST_7_DAYS, useWeekTiles } from "../ui/week-counts.ts";
 
 /** How many Advisories of each Fix this first list the overview shows. */
 const FIX_FIRST_SHOWN = "5";
 
-/** The Breaking strip shows this many items at most. */
-const BREAKING_SHOWN = "5";
-const BREAKING_PARAMS = new URLSearchParams({ breaking: "true", limit: BREAKING_SHOWN });
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const lastWeek = (weeks: number[] | undefined) => weeks?.at(-1);
+/** The Breaking strip: the newest 5 at most. */
+const BREAKING_PARAMS = new URLSearchParams({ breaking: "true", limit: "5" });
 
 /**
  * This week in one sentence, each number a link to the list it counts. Nothing
@@ -36,22 +37,22 @@ function ThisWeekLine() {
   if (stats === undefined) return null;
   const count = (weeks: number[]) => weeks.at(-1) ?? 0;
   // Underlined: links inside a sentence must not rely on colour alone (WCAG 1.4.1).
-  const link = "font-semibold text-on-navy underline underline-offset-2";
+  const link = linkClass("on-navy-strong");
   return (
     <p>
       <Link to="/this-week" className={link}>
         In the last 7 days
       </Link>
       :{" "}
-      <Link to="/" search={{ published: "7d" }} className={link}>
-        {plural(count(stats.newAdvisories), "new advisory", "new advisories")}
+      <Link {...LAST_7_DAYS.advisories} className={link}>
+        {countOf(count(stats.newAdvisories), "new advisory", "new advisories")}
       </Link>
       ,{" "}
-      <Link to="/" search={{ published: "7d", severity: "critical" }} className={link}>
+      <Link {...LAST_7_DAYS.critical} className={link}>
         {count(stats.critical)} critical
       </Link>{" "}
-      and {/* The same set the count counts: added to CISA KEV in the last 7 whole UTC days. */}
-      <Link to="/exploited" search={{ added: "7d" }} className={link}>
+      and{" "}
+      <Link {...LAST_7_DAYS.exploited} className={link}>
         {count(stats.exploited)} newly known to be exploited
       </Link>
       .
@@ -61,33 +62,16 @@ function ThisWeekLine() {
 
 /** The hero's four tiles: this week's counts, each a link to its list, and how many Sources are current. */
 function useHomeStats(): HeroStat[] {
-  const stats = useStats().data;
+  const week = useWeekTiles();
   // As the server's freshness judges it: a Source with no key set, or on its first Sync, never had data to be late with.
   const sources = useSources().data?.items.filter(
     (s) => s.status !== null && s.status !== "needs-key",
   );
   const current = sources?.filter((s) => !s.behind && s.lastSuccessAt !== null).length;
   return [
-    {
-      label: "New advisories",
-      value: lastWeek(stats?.newAdvisories) ?? "–",
-      detail: "last 7 days",
-      link: { to: "/", search: { published: "7d" } },
-    },
-    {
-      label: "Critical",
-      value: lastWeek(stats?.critical) ?? "–",
-      detail: "last 7 days",
-      tone: "red",
-      link: { to: "/", search: { published: "7d", severity: "critical" } },
-    },
-    {
-      label: "Newly exploited",
-      value: lastWeek(stats?.exploited) ?? "–",
-      detail: "added to CISA KEV, last 7 days",
-      tone: "red",
-      link: { to: "/exploited", search: { added: "7d" } },
-    },
+    { ...week.advisories, detail: "last 7 days" },
+    { ...week.critical, label: "Critical", detail: "last 7 days" },
+    { ...week.exploited, detail: "added to CISA KEV, last 7 days" },
     {
       label: "Data sources up to date",
       value: sources === undefined ? "–" : `${current} / ${sources.length}`,
@@ -107,7 +91,7 @@ export function HomeHero({ searching }: { searching: boolean }) {
   const stats = useHomeStats();
   if (searching)
     return (
-      <PageHero title="Latest security advisories">
+      <PageHero title={FIXED_PAGE_TITLES["/"]}>
         <div className="max-w-2xl">
           <SiteSearchForm />
         </div>
@@ -161,15 +145,11 @@ function BreakingStrip() {
   if (items.length === 0) return null;
   return (
     <PageSection title="Official and vendor news, last 24 hours">
-      <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
-        <BulletinTableHead />
+      <LinkRowTable columns={BULLETIN_COLUMNS}>
         {items.map((bulletin) => (
-          <BulletinRow
-            key={`${bulletin.source.id} ${bulletin.url} ${bulletin.title}`}
-            bulletin={bulletin}
-          />
+          <BulletinRow key={bulletinKey(bulletin)} bulletin={bulletin} />
         ))}
-      </div>
+      </LinkRowTable>
     </PageSection>
   );
 }
@@ -186,10 +166,7 @@ export function BrowseByCategory({ searching }: { searching: boolean }) {
     <PageSection title="Browse by category">
       <div className="flex flex-wrap items-center gap-2">
         {featured.length > 0 && <CategoryLinks label="Featured categories" categories={featured} />}
-        <Link
-          to="/categories"
-          className="inline-flex min-h-target items-center font-semibold text-accent"
-        >
+        <Link to="/categories" className={linkClass("action")}>
           All categories
         </Link>
       </div>
@@ -213,14 +190,14 @@ export function HomeMore({ searching }: { searching: boolean }) {
 
 function FixFirstSection() {
   const followed = useFollowed();
-  const following = followed.products.length > 0 || followed.vendors.length > 0;
+  const following = followsAnything(followed);
   const params = following ? scopeParams(followed) : new URLSearchParams({ catalog: "true" });
   params.set("limit", FIX_FIRST_SHOWN);
   return (
     <PageSection title="Fix this first">
       <p className="text-dense text-text-secondary">
         {following ? "Across what you follow." : "Across every tracked product."}{" "}
-        <Link to="/fix-first" className="font-semibold text-accent underline underline-offset-2">
+        <Link to="/fix-first" className={linkClass()}>
           See the full list and how it is ranked
         </Link>
       </p>

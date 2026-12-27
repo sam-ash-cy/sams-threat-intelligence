@@ -19,6 +19,7 @@ import {
   adminZeroDayLabelRemoveRequestSchema,
   adminZeroDayLabelRequestSchema,
   endOfDay,
+  HOUR_MS,
   sourceIdSchema,
 } from "@sti/core";
 import {
@@ -206,7 +207,7 @@ export function addAdminReviewRoutes(
     // Each press reserves its slot in one statement, so presses sent together cannot all pass.
     const sessionKey = `sync-now-session:${c.get("adminSession").idHash}`;
     const sourceKey = `sync-now-source:${id}`;
-    const presses = await countRateLimitHit(db, sessionKey, 3_600_000, now);
+    const presses = await countRateLimitHit(db, sessionKey, HOUR_MS, now);
     const sourcePresses = await countRateLimitHit(db, sourceKey, SYNC_NOW_GAP_MS, now);
     const release = async () => {
       await takeBackRateLimitHit(db, sessionKey);

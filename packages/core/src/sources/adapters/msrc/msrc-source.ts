@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { daysBefore } from "../../../domain/dates-and-times.ts";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { Source, SyncCursor } from "../../source.ts";
 import { fetchListedDocument } from "../fetch-listed-document.ts";
@@ -148,7 +149,7 @@ export const msrcSource: Source = {
     const saved = cursorSchema.safeParse(cursor);
     const since = saved.success
       ? new Date(saved.data.releasedSince)
-      : new Date(now.getTime() - MSRC_FIRST_SYNC_DAYS * 86_400_000);
+      : daysBefore(now, MSRC_FIRST_SYNC_DAYS);
     const list = readResponseShape(
       await request.fetch(MSRC_UPDATES_URL, { headers: { accept: "application/json" } }),
       updatesSchema,

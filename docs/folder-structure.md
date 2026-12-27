@@ -17,6 +17,7 @@ the test needs a database).
 ├── catalog/             the Catalog as YAML: the taxonomy, Vendors and Products by domain
 ├── docs/                these documents, the design rules, screenshots and the logo
 ├── scripts/             test coverage merging, release checks and notes, database backup and restore test
+│   └── stand-in-docker/ a stand-in `docker` command, for the script tests only
 ├── .github/
 │   ├── workflows/       CI (tests, Docker site, release), release pull request checks, CodeQL, dependency review, secret scan, Scorecard
 │   ├── ISSUE_TEMPLATE/  the issue forms

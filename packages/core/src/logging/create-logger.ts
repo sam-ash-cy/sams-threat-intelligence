@@ -1,3 +1,4 @@
+import { REDACTED } from "../config/secret.ts";
 /**
  * The app's one logger. Each entry is a level, a message and fields.
  * In production it writes one JSON object per line to stdout, so Docker and any
@@ -47,7 +48,6 @@ export interface LoggerOptions {
 }
 
 const LEVELS: Record<LogLevel, number> = { debug: 10, info: 20, warn: 30, error: 40 };
-const REDACTED = "[redacted]";
 
 /** Field names whose values are never logged. */
 const SENSITIVE_FIELD =

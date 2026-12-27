@@ -1,28 +1,27 @@
 import type { CategoryPageResponse } from "@sti/core";
-import { getRouteApi, Link, Navigate } from "@tanstack/react-router";
+import { getRouteApi, Navigate } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  MAX_PRODUCTS_PER_REQUEST,
-  useAdvisoryList,
-  useCategory,
-  useProductList,
-} from "../api/api-queries.ts";
-import { advisoryListParams } from "../filters/advisory-filters.ts";
+import { useAdvisoriesOfProducts, useAdvisoryList, useCategory } from "../api/api-queries.ts";
+import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
 import { followAll, unfollow, useFollowed } from "../following/following-store.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Button } from "../ui/button.tsx";
-import { Card, cardClass } from "../ui/card.tsx";
+import { Card } from "../ui/card.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
+import { countText } from "../ui/count-text.ts";
+import { doAndToast } from "../ui/do-and-toast.ts";
+import { EntryTile, EntryTiles } from "../ui/entry-tiles.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
 import { FilteredAdvisoryList, FilteredFixFirstList } from "../ui/filtered-advisory-list.tsx";
+import { advisoryCountStats } from "../ui/hero-actions.tsx";
 import { HeroArt, PlusIcon } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { totalOf } from "../ui/severity-counts.tsx";
 import { LongOptionList } from "../ui/show-more.tsx";
-import { showToast } from "../ui/toast.tsx";
 import {
   CATEGORY_KIND_LABELS,
   describeCategoryFill,
@@ -80,29 +79,21 @@ function CountedHero({ category: c }: { category: CategoryPageResponse }) {
   // The list's total and severity counts are the Category's own counts.
   const all = useAdvisoryList(count({})).data;
   const exploited = useAdvisoryList(count({ exploited: "true" })).data;
-  const shown = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString("en"));
-  const here = { to: "/categories/$slug", params: { slug: c.slug } } as const;
   return (
     <CategoryHeroWith
       category={c}
       stats={[
         ...(c.kind === "advisory-filter"
           ? []
-          : [{ label: "Products", value: c.products.length.toLocaleString("en") }]),
-        { label: "Advisories", value: shown(all?.total) },
-        {
-          label: "Exploited",
-          value: shown(exploited?.total),
-          detail: "in CISA KEV",
-          tone: "red",
-          link: { ...here, search: { tab: "advisories", exploited: true } },
-        },
-        {
-          label: "Critical",
-          value: shown(all?.bySeverity.critical),
-          tone: "red",
-          link: { ...here, search: { tab: "advisories", severity: "critical" } },
-        },
+          : [{ label: "Products", value: countText(c.products.length) }]),
+        ...advisoryCountStats(
+          { to: "/categories/$slug", params: { slug: c.slug } },
+          {
+            advisories: all?.total,
+            exploited: exploited?.total,
+            critical: all?.bySeverity.critical,
+          },
+        ),
       ]}
     />
   );
@@ -155,30 +146,23 @@ function FollowAllButton({ category: c }: { category: CategoryPageResponse }) {
   const [problem, setProblem] = useState<string | null>(null);
   const slugs = c.products.map((p) => p.slug);
   const missing = slugs.filter((s) => !followed.includes(s));
-  const toggle = () => {
-    try {
-      if (missing.length === 0) for (const s of slugs) unfollow("products", s);
-      else followAll("products", missing);
-      setProblem(null);
-      showToast(
-        missing.length === 0
-          ? `Unfollowed the ${slugs.length.toLocaleString("en")} products in ${c.name}.`
-          : `Following the ${slugs.length.toLocaleString("en")} products in ${c.name}.`,
-      );
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Could not save your Following list.";
-      setProblem(message);
-      showToast(message, "error");
-    }
-  };
+  const all = missing.length === 0;
+  const toggle = () =>
+    setProblem(
+      doAndToast(
+        () => {
+          if (all) for (const s of slugs) unfollow("products", s);
+          else followAll("products", missing);
+        },
+        `${all ? "Unfollowed" : "Following"} the ${countText(slugs.length)} products in ${c.name}.`,
+        "Could not save your Following list.",
+      ),
+    );
   return (
     <span className="inline-flex flex-col gap-1">
-      <Button variant="on-dark" size="large" pressed={missing.length === 0} onClick={toggle}>
+      <Button variant="on-dark" size="large" pressed={all} onClick={toggle}>
         <PlusIcon />
-        {missing.length === 0
-          ? `Following all ${slugs.length}`
-          : `Follow all ${slugs.length.toLocaleString("en")}`}
+        {all ? `Following all ${countText(slugs.length)}` : `Follow all ${countText(slugs.length)}`}
       </Button>
       {problem && (
         <span role="status" className="text-dense text-on-navy">
@@ -211,25 +195,16 @@ function CategoryDetails({ category: c }: { category: CategoryPageResponse }) {
         {c.kind === "directory" && links}
         {c.children.length > 0 && (
           <PageSection title={`In ${c.name}`}>
-            <ul
-              aria-label={`In ${c.name}`}
-              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-            >
+            <EntryTiles label={`In ${c.name}`}>
               {c.children.map((child) => (
-                <li key={child.slug}>
-                  <Link
-                    to="/categories/$slug"
-                    params={{ slug: child.slug }}
-                    className={`${cardClass("interactive")} flex h-full flex-col gap-1`}
-                  >
-                    <span className="font-semibold text-accent">{child.name}</span>
-                    <span className="text-dense text-text-secondary">
-                      {CATEGORY_KIND_LABELS[child.kind]}
-                    </span>
-                  </Link>
-                </li>
+                <EntryTile
+                  key={child.slug}
+                  link={{ to: "/categories/$slug", params: { slug: child.slug } }}
+                  name={child.name}
+                  detail={CATEGORY_KIND_LABELS[child.kind]}
+                />
               ))}
-            </ul>
+            </EntryTiles>
           </PageSection>
         )}
         {!isOnlyAGroup(c) && <CategoryMainList category={c} />}
@@ -270,6 +245,7 @@ function CategoryMainList({ category: c }: { category: CategoryPageResponse }) {
 function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
   const { tab = "advisories", ...filters } = route.useSearch();
   const navigate = route.useNavigate();
+  const setFilters = (next: AdvisoryFilters) => navigate({ search: { ...next, tab } });
   return (
     <PageTabs
       tabs={[
@@ -281,7 +257,7 @@ function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
       {tab === "fix-first" ? (
         <FilteredFixFirstList
           filters={filters}
-          onChange={(next) => navigate({ search: { ...next, tab } })}
+          onChange={setFilters}
           scope={new URLSearchParams({ category: slug })}
           empty={`No Advisories in ${name} affect a Product in the Catalog yet.`}
         />
@@ -289,7 +265,7 @@ function AdvisoriesOfFilter({ slug, name }: { slug: string; name: string }) {
         <FilteredAdvisoryList
           filters={filters}
           showCategory={false}
-          onChange={(next) => navigate({ search: { ...next, tab } })}
+          onChange={setFilters}
           params={advisoryListParams({ ...filters, category: slug })}
           empty={`No Advisories in ${name} match these filters.`}
         />
@@ -310,17 +286,11 @@ function ProductsOfCategory({
 }) {
   const { tab = "advisories", ...filters } = route.useSearch();
   const navigate = route.useNavigate();
+  const setFilters = (next: AdvisoryFilters) => navigate({ search: { ...next, tab } });
   const scoped = { ...filters, category: slug };
-  // A pressed chip narrows every tab to that Product.
   // Each Product's Advisories, so a long row of buttons keeps the busiest ones shown.
-  const advisoryCounts = new Map(
-    (
-      useProductList(products.slice(0, MAX_PRODUCTS_PER_REQUEST).map((p) => p.slug)).data?.items ??
-      []
-    ).map(
-      (p) => [p.slug, Object.values(p.advisories.bySeverity).reduce((a, n) => a + n, 0)] as const,
-    ),
-  );
+  const advisories = useAdvisoriesOfProducts(products);
+  // A pressed chip narrows every tab to that Product.
   const scopeParams = () =>
     new URLSearchParams(filters.product ? { product: filters.product } : { category: slug });
   return (
@@ -330,7 +300,10 @@ function ProductsOfCategory({
         <LongOptionList
           options={products}
           nameOf={(p) => p.name}
-          countOf={(p) => advisoryCounts.get(p.slug)}
+          countOf={(p) => {
+            const counts = advisories.get(p.slug);
+            return counts && totalOf(counts.bySeverity);
+          }}
           isSelected={(p) => p.slug === filters.product}
           noun="products"
         >
@@ -370,7 +343,7 @@ function ProductsOfCategory({
           <FilteredAdvisoryList
             filters={filters}
             showCategory={false}
-            onChange={(next) => navigate({ search: { ...next, tab } })}
+            onChange={setFilters}
             params={advisoryListParams(scoped)}
             empty={`No Advisories for ${name} match these filters.`}
           />
@@ -378,7 +351,7 @@ function ProductsOfCategory({
         {tab === "fix-first" && (
           <FilteredFixFirstList
             filters={filters}
-            onChange={(next) => navigate({ search: { ...next, tab } })}
+            onChange={setFilters}
             scope={scopeParams()}
             empty={`No Advisories for ${name} yet.`}
           />

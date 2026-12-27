@@ -30,6 +30,7 @@ import {
   sourceRecords,
 } from "../schema.ts";
 import { advisoryIdsNamed } from "./advisory-ids-named.ts";
+import { readCvssScore } from "./advisory-summary.ts";
 
 /**
  * The Advisory page, by display ID or any Alias. Only
@@ -132,7 +133,7 @@ export async function readAdvisoryPage(
     title: advisory.title,
     description: advisory.description,
     severity: advisory.severity,
-    cvssScore: advisory.cvssScore === null ? null : Number(advisory.cvssScore),
+    cvssScore: readCvssScore(advisory.cvssScore),
     cvssVersion: advisory.cvssVersion as CvssVersion | null,
     publishedAt: advisory.publishedAt,
     modifiedAt: advisory.modifiedAt,

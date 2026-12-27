@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Card } from "./card.tsx";
+import { linkClass } from "./link-class.ts";
 import { Select } from "./select.tsx";
 import { Switch } from "./switch.tsx";
 
@@ -98,13 +99,13 @@ export function NoNameMatch({ noun, q }: { noun: "product" | "vendor"; q: string
       <p className="mt-1 text-text-secondary">
         {words !== "" && (
           <>
-            <Link to="/search" search={{ q: words }} className="text-accent underline">
+            <Link to="/search" search={{ q: words }} className={linkClass()}>
               Search everything for “{words}”
             </Link>{" "}
             or{" "}
           </>
         )}
-        <Link to="/suggest" className="text-accent underline">
+        <Link to="/suggest" className={linkClass()}>
           suggest a product
         </Link>{" "}
         to track.

@@ -17,9 +17,13 @@ import {
   useFollowed,
 } from "../following/following-store.ts";
 import { Button, buttonClass } from "../ui/button.tsx";
+import { countText } from "../ui/count-text.ts";
+import { doAndToast } from "../ui/do-and-toast.ts";
+import { downloadText } from "../ui/download-text.ts";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FollowedList, useFollowedPage } from "../ui/followed-list.tsx";
 import { DownloadIcon, FlagIcon, HeroArt, PlusIcon } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, ErrorState } from "../ui/page-states.tsx";
@@ -33,7 +37,7 @@ type HeroProps = Parameters<typeof PageHero>[0];
 const route = getRouteApi("/following");
 
 /** The top of the Following list's ranking: a short list above the feed. */
-const fixFirstParams = (products: readonly string[], vendors: readonly string[]) => {
+const topOfRankingParams = (products: readonly string[], vendors: readonly string[]) => {
   const params = scopeParams({ products, vendors });
   params.set("limit", "10");
   return params;
@@ -50,14 +54,14 @@ function FollowedCounts({ followed, hero }: { followed: FollowScope; hero: HeroP
     ...followedTotals(followed),
     {
       label: "Exploited advisories",
-      value: exploited?.toLocaleString("en") ?? "–",
+      value: countText(exploited),
       detail: "affecting what you follow",
       tone: "red",
       link: { to: "/following", search: { exploited: true } },
     },
     {
       label: "New this week",
-      value: latest?.toLocaleString("en") ?? "–",
+      value: countText(latest),
       detail: latest === undefined ? "advisories, last 7 days" : changeText(latest - before),
       link: { to: "/following", search: { published: "7d" } },
     },
@@ -66,8 +70,8 @@ function FollowedCounts({ followed, hero }: { followed: FollowScope; hero: HeroP
 }
 
 const followedTotals = (followed: FollowScope): HeroStat[] => [
-  { label: "Products", value: followed.products.length.toLocaleString("en") },
-  { label: "Vendors", value: followed.vendors.length.toLocaleString("en") },
+  { label: "Products", value: countText(followed.products.length) },
+  { label: "Vendors", value: countText(followed.vendors.length) },
 ];
 
 /**
@@ -99,38 +103,21 @@ export function FollowingPage() {
   const fileInput = useRef<HTMLInputElement>(null);
 
   const download = () => {
-    const url = URL.createObjectURL(new Blob([exportFollowing()], { type: "application/json" }));
-    const link = Object.assign(document.createElement("a"), {
-      href: url,
-      download: "following.json",
-    });
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadText("following.json", exportFollowing(), "application/json");
     showToast("Downloaded following.json.");
   };
   const upload = async (file: File | undefined) => {
     if (!file) return;
-    try {
-      importFollowing(await file.text());
-      setMessage("Imported.");
-      showToast("Imported your Following list.");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Could not import that file.";
-      setMessage(message);
-      showToast(message, "error");
-    }
+    const text = await file.text().catch(() => "");
+    const problem = doAndToast(
+      () => importFollowing(text),
+      "Imported your Following list.",
+      "Could not import that file.",
+    );
+    setMessage(problem ?? "Imported.");
   };
-
-  const remove = (kind: FollowKind) => (slug: string) => {
-    try {
-      unfollow(kind, slug);
-      showToast("Unfollowed.");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Could not unfollow.";
-      setMessage(message);
-      showToast(message, "error");
-    }
-  };
+  const remove = (kind: FollowKind) => (slug: string) =>
+    setMessage(doAndToast(() => unfollow(kind, slug), "Unfollowed.", "Could not unfollow."));
 
   const hero: HeroProps = {
     eyebrow: "Following",
@@ -188,32 +175,29 @@ export function FollowingPage() {
         <PageHero {...hero} stats={followedTotals(followed)} />
       )}
       <div className="space-y-6">
-        {names.isError && !names.data && (
-          <ErrorState
-            what="the Product names"
-            error={names.error}
-            onRetry={() => names.refetch()}
-          />
-        )}
-        {vendors.isError && !vendors.data && (
-          <ErrorState
-            what="the Vendor names"
-            error={vendors.error}
-            onRetry={() => vendors.refetch()}
-          />
+        {[
+          { what: "the Product names", query: names },
+          { what: "the Vendor names", query: vendors },
+        ].map(
+          ({ what, query }) =>
+            query.isError &&
+            !query.data && (
+              <ErrorState
+                key={what}
+                what={what}
+                error={query.error}
+                onRetry={() => query.refetch()}
+              />
+            ),
         )}
         {total > 0 && (
           <PageSection title="Fix this first">
             <FixFirstList
-              params={fixFirstParams(slugs, followed.vendors)}
+              params={topOfRankingParams(slugs, followed.vendors)}
               preview
               empty="Nothing you follow has an Advisory yet."
             />
-            <Link
-              to="/fix-first"
-              search={{ scope: "following" }}
-              className="inline-flex min-h-target items-center font-semibold text-accent hover:underline"
-            >
+            <Link to="/fix-first" search={{ scope: "following" }} className={linkClass("action")}>
               See the whole Fix this first list
             </Link>
           </PageSection>

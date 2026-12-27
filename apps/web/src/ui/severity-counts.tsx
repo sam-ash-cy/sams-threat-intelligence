@@ -1,4 +1,5 @@
 import { SEVERITIES, type Severity } from "@sti/core";
+import { countText } from "./count-text.ts";
 import { SeverityScore } from "./severity-score.tsx";
 
 /** The total of a `bySeverity` count. */
@@ -11,11 +12,11 @@ export const totalOf = (bySeverity: Record<Severity, number>) =>
  */
 export function SeverityCounts({
   bySeverity,
-  label,
+  of,
 }: {
   bySeverity: Record<Severity, number>;
-  /** What is counted, for screen readers: "Advisories of WordPress by severity". */
-  label: string;
+  /** Whose Advisories these are, for screen readers: "WordPress". */
+  of: string;
 }) {
   const shown = SEVERITIES.filter((s) => bySeverity[s] > 0);
   if (shown.length === 0)
@@ -25,11 +26,11 @@ export function SeverityCounts({
       </span>
     );
   return (
-    <ul aria-label={label} className="flex flex-wrap gap-1">
+    <ul aria-label={`Advisories of ${of} by severity`} className="flex flex-wrap gap-1">
       {shown.map((s) => (
         <li key={s}>
           <SeverityScore severity={s} size="small">
-            {bySeverity[s].toLocaleString("en")}
+            {countText(bySeverity[s])}
           </SeverityScore>
         </li>
       ))}

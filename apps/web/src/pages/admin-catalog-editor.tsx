@@ -1,19 +1,20 @@
 import type { AdminCatalogPreviewResponse, AdminCatalogSaveResponse } from "@sti/core";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useEffect, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import {
   deleteCatalogEntry,
   previewCatalogFilters,
   readCatalogEntryYaml,
   saveCatalogEdit,
 } from "../api/admin-catalog-requests.ts";
-import { ApiRequestError } from "../api/read-api.ts";
+import { isNotFound } from "../api/read-api.ts";
+import { useRefreshAdminLists } from "../api/use-refresh-admin-lists.ts";
 import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
-import { controlBox } from "../ui/control-style.ts";
+import { FormField, FormProblem } from "../ui/form-field.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { Select } from "../ui/select.tsx";
-import { TextInput } from "../ui/text-input.tsx";
+import { TextArea, TextInput } from "../ui/text-input.tsx";
 import { showToast } from "../ui/toast.tsx";
 import type { CatalogDraft } from "./admin-suggestions.tsx";
 
@@ -56,7 +57,7 @@ export function AdminCatalogEditor({
   draft?: CatalogDraft | undefined;
   onUnsavedChange?: (unsaved: boolean) => void;
 }) {
-  const client = useQueryClient();
+  const refresh = useRefreshAdminLists();
   const [kind, setKind] = useState<Kind>("products");
   const [slug, setSlug] = useState(draft !== undefined && "slug" in draft ? draft.slug : "");
   const [yaml, setYaml] = useState(draft !== undefined && "yaml" in draft ? draft.yaml : "");
@@ -93,7 +94,7 @@ export function AdminCatalogEditor({
       setKept(saved);
     },
     onError: () => showToast("Could not save. Try again.", "error"),
-    onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),
+    onSettled: refresh,
   });
   const remove = useMutation({
     mutationFn: (entry: { kind: Kind; slug: string }) =>
@@ -103,7 +104,7 @@ export function AdminCatalogEditor({
         ? showToast(`Deleted ${entry.slug}.`)
         : showToast(`Could not delete ${entry.slug}.`, "error"),
     onError: () => showToast("Could not delete. Try again.", "error"),
-    onSettled: () => void client.invalidateQueries({ queryKey: ["admin", "audit"] }),
+    onSettled: refresh,
   });
   const what = kind === "products" ? "Product" : "Category";
   const confirmDelete = () => {
@@ -155,17 +156,15 @@ export function AdminCatalogEditor({
           </div>
         )}
         <form onSubmit={submitOpen} className="flex flex-wrap items-end gap-3" aria-label="Open">
-          <label className="space-y-1">
-            <span className="block font-medium">Kind</span>
+          <FormField label="Kind" className="">
             <Select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
               <option value="products">Product</option>
               <option value="categories">Category</option>
             </Select>
-          </label>
-          <label className="min-w-48 flex-1 space-y-1">
-            <span className="block font-medium">Slug</span>
+          </FormField>
+          <FormField label="Slug" className="min-w-48 flex-1">
             <TextInput value={slug} onChange={(e) => setSlug(e.target.value)} />
-          </label>
+          </FormField>
           <Button type="submit" loading={open.isPending}>
             Open
           </Button>
@@ -187,43 +186,37 @@ export function AdminCatalogEditor({
           </Button>
         </form>
         {remove.isError && (
-          <p role="alert" className="text-text-secondary">
-            {remove.error instanceof ApiRequestError && remove.error.status === 404
+          <FormProblem>
+            {isNotFound(remove.error)
               ? `No ${what} has that slug.`
               : "Could not delete that entry."}
-          </p>
+          </FormProblem>
         )}
         {remove.data?.result === "deleted" && (
-          <p role="status" className="rounded-control border border-hairline p-3">
+          <Done>
             Deleted {remove.variables?.slug}. The audit log keeps its YAML, to paste back and Save
             if you need it again.
-          </p>
+          </Done>
         )}
         {remove.data?.result === "invalid" && (
-          <ul role="alert" className="list-disc pl-5 text-text-secondary">
-            {remove.data.problems.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
+          <div role="alert">
+            <Problems problems={remove.data.problems} />
+          </div>
         )}
         {open.isError && (
-          <p role="alert" className="text-text-secondary">
-            {open.error instanceof ApiRequestError && open.error.status === 404
-              ? `No ${kind === "products" ? "Product" : "Category"} has that slug.`
-              : "Could not open that entry."}
-          </p>
+          <FormProblem>
+            {isNotFound(open.error) ? `No ${what} has that slug.` : "Could not open that entry."}
+          </FormProblem>
         )}
-        <label htmlFor="catalog-yaml" className="block font-medium">
-          Catalog YAML
-        </label>
-        <textarea
-          id="catalog-yaml"
-          value={yaml}
-          onChange={(e) => setYaml(e.target.value)}
-          rows={16}
-          spellCheck={false}
-          className={`${controlBox} w-full py-2 font-mono`}
-        />
+        <FormField label="Catalog YAML">
+          <TextArea
+            value={yaml}
+            onChange={(e) => setYaml(e.target.value)}
+            rows={16}
+            spellCheck={false}
+            className="font-mono"
+          />
+        </FormField>
         {preview?.result === "valid" &&
           preview.filters.map((f) => (
             <p key={f.slug} role="status" className="text-text-secondary">
@@ -265,18 +258,25 @@ function SaveResult({ result }: { result: AdminCatalogSaveResponse }) {
     return (
       <div role="alert" className="space-y-1">
         <p className="font-medium">Not saved:</p>
-        <ul className="list-disc pl-5 text-text-secondary">
-          {result.problems.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
+        <Problems problems={result.problems} />
       </div>
     );
   }
   const saved = [...result.products, ...result.categories].join(", ");
-  return (
-    <p role="status" className="rounded-control border border-hairline p-3">
-      Saved {saved}. It shows on the site now.
-    </p>
-  );
+  return <Done>Saved {saved}. It shows on the site now.</Done>;
 }
+
+/** A box that says an action worked, and what it did. */
+const Done = ({ children }: { children: ReactNode }) => (
+  <p role="status" className="rounded-control border border-hairline p-3">
+    {children}
+  </p>
+);
+
+const Problems = ({ problems }: { problems: readonly string[] }) => (
+  <ul className="list-disc pl-5 text-text-secondary">
+    {problems.map((p) => (
+      <li key={p}>{p}</li>
+    ))}
+  </ul>
+);

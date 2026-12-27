@@ -1,3 +1,4 @@
+import { utcDay } from "../domain/dates-and-times.ts";
 import type { AdvisoryListItem } from "./advisory-api.ts";
 import type { FixFirstItem } from "./fix-first-api.ts";
 
@@ -20,7 +21,14 @@ function cell(value: string): string {
 export const csvText = (rows: readonly (readonly string[])[]) =>
   `${rows.map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
 
-const day = (date: Date | null) => (date ? date.toISOString().slice(0, 10) : "");
+const day = (date: Date | null) => (date ? utcDay(date) : "");
+
+/** The cells under "CVSS", "Products" and "Exploited", which both lists have. */
+const cvssProductsExploited = (a: AdvisoryListItem | FixFirstItem) => [
+  a.cvssScore === null ? "" : String(a.cvssScore),
+  a.products.map((p) => p.name).join("; "),
+  day(a.exploitedAt),
+];
 
 /** The Advisories as CSV text, one row each, with a header row. */
 export function advisoriesToCsv(items: readonly AdvisoryListItem[]): string {
@@ -30,9 +38,7 @@ export function advisoriesToCsv(items: readonly AdvisoryListItem[]): string {
       a.id,
       a.title,
       a.severity,
-      a.cvssScore === null ? "" : String(a.cvssScore),
-      a.products.map((p) => p.name).join("; "),
-      day(a.exploitedAt),
+      ...cvssProductsExploited(a),
       a.fixStated ? "yes" : "no",
       day(a.publishedAt),
     ]),
@@ -49,9 +55,7 @@ export function fixFirstToCsv(items: readonly FixFirstItem[]): string {
       a.id,
       a.title,
       a.severity,
-      a.cvssScore === null ? "" : String(a.cvssScore),
-      a.products.map((p) => p.name).join("; "),
-      day(a.exploitedAt),
+      ...cvssProductsExploited(a),
       a.reasons.join("; "),
     ]),
   ]);

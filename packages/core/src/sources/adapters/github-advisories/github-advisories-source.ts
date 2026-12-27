@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { daysBefore } from "../../../domain/dates-and-times.ts";
 import { parseRetryAfter } from "../../parse-retry-after.ts";
 import type { Source, SyncCursor } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
@@ -164,9 +165,7 @@ export const githubAdvisoriesSource: Source = {
   async *sync({ cursor, request, hasKey, now }) {
     const saved = cursorSchema.safeParse(cursor);
     const since = toGithubTime(
-      saved.success
-        ? new Date(saved.data.updatedSince)
-        : new Date(now.getTime() - FIRST_SYNC_DAYS * 86_400_000),
+      saved.success ? new Date(saved.data.updatedSince) : daysBefore(now, FIRST_SYNC_DAYS),
     );
     const maxPages = hasKey
       ? GITHUB_PAGES_PER_SYNC_WITH_TOKEN

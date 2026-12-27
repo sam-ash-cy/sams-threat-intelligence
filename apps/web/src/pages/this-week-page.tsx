@@ -1,18 +1,19 @@
 import { FIXED_PAGE_TITLES } from "@sti/core";
 import { Link } from "@tanstack/react-router";
-import { useStats } from "../api/api-queries.ts";
 import { advisoryListParams, publishedSince } from "../filters/advisory-filters.ts";
 import { AdvisoryList, BulletinList } from "../ui/advisory-list.tsx";
 import { buttonClass } from "../ui/button.tsx";
 import { FlagIcon, FlameIcon, HeroArt } from "../ui/icons.tsx";
-import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
+import { linkClass } from "../ui/link-class.ts";
+import { PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { LAST_7_DAYS, useWeekTiles } from "../ui/week-counts.ts";
 
 /** Rows per page of each list; each list also links to its full one. */
 const SHOWN = "10";
 
-const fullList = "inline-flex min-h-target items-center text-accent hover:underline";
+const fullList = linkClass("listed");
 
 const short = (params: URLSearchParams) => {
   params.set("limit", SHOWN);
@@ -21,37 +22,6 @@ const short = (params: URLSearchParams) => {
 
 const dayMonth = (date: Date) =>
   date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-
-/** The hero's tiles: the last of the 12 weeks `/api/stats` counts, each a link to its list. */
-function useWeekStats(): HeroStat[] {
-  const stats = useStats().data;
-  const n = (weeks: number[] | undefined) => weeks?.at(-1)?.toLocaleString("en") ?? "–";
-  return [
-    {
-      label: "New advisories",
-      value: n(stats?.newAdvisories),
-      link: { to: "/", search: { published: "7d" } },
-    },
-    {
-      label: "New critical",
-      value: n(stats?.critical),
-      tone: "red",
-      link: { to: "/", search: { severity: "critical", published: "7d" } },
-    },
-    {
-      label: "Newly exploited",
-      value: n(stats?.exploited),
-      detail: "added to CISA KEV",
-      tone: "red",
-      link: { to: "/exploited", search: { added: "7d" } },
-    },
-    {
-      label: "News items",
-      value: n(stats?.bulletins),
-      link: { to: "/news", search: { published: "7d" } },
-    },
-  ];
-}
 
 /**
  * `/this-week`: the home sentence's three counts as three paged lists, the
@@ -91,7 +61,7 @@ export function ThisWeekPage() {
             </Link>
           </>
         }
-        stats={useWeekStats()}
+        stats={Object.values(useWeekTiles())}
         art={<HeroArt glyph="calendar" />}
       />
       <div className="space-y-8">
@@ -101,7 +71,7 @@ export function ThisWeekPage() {
             empty="CISA added no advisory to its exploited list in the last 7 days."
             pageField="exploitedPage"
           />
-          <Link to="/exploited" search={{ added: "7d" }} className={fullList}>
+          <Link {...LAST_7_DAYS.exploited} className={fullList}>
             See every advisory added to CISA KEV in the last 7 days
           </Link>
         </PageSection>
@@ -111,7 +81,7 @@ export function ThisWeekPage() {
             empty="No critical advisory was published in the last 7 days."
             pageField="criticalPage"
           />
-          <Link to="/" search={{ severity: "critical", published: "7d" }} className={fullList}>
+          <Link {...LAST_7_DAYS.critical} className={fullList}>
             See every critical advisory from the last 7 days
           </Link>
         </PageSection>
@@ -121,7 +91,7 @@ export function ThisWeekPage() {
             empty="No news in the last 7 days."
             pageField="newsPage"
           />
-          <Link to="/news" search={{ published: "7d" }} className={fullList}>
+          <Link {...LAST_7_DAYS.news} className={fullList}>
             See all news from the last 7 days
           </Link>
         </PageSection>

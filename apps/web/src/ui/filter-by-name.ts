@@ -4,17 +4,21 @@ export function letterOf(name: string): string {
   return first >= "A" && first <= "Z" ? first : "#";
 }
 
+/** Whether the texts together hold every word of the filter, any case. No words match all. */
+export function hasEveryWord(filter: string, ...texts: (string | null | undefined)[]): boolean {
+  const text = texts.join(" ").toLowerCase();
+  return filter
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
+}
+
 /** Entries whose name or detail holds every word of the filter, any case. */
 export function filterEntries<T extends { name: string; detail?: string | null }>(
   items: readonly T[],
   filter: string,
 ): T[] {
-  const words = filter.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [...items];
-  return items.filter((item) => {
-    const text = `${item.name} ${item.detail ?? ""}`.toLowerCase();
-    return words.every((w) => text.includes(w));
-  });
+  return items.filter((item) => hasEveryWord(filter, item.name, item.detail));
 }
 
 /** The letters some name starts with, A to Z, then "#". */

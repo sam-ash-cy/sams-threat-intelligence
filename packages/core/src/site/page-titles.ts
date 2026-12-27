@@ -1,11 +1,12 @@
+import type { ThreatProfileKind } from "../domain/threat-profile.ts";
 import { DEFAULT_SITE_NAME } from "./site-identity.ts";
 
 /**
- * The titles of the site's fixed pages, shared by the server's
- * `<head>` and the browser's in-app navigation, so a page opened
- * either way gets the same tab title.
+ * Every page's title, shared by the server's `<head>` and the browser's
+ * in-app navigation, so a page opened either way gets the same tab title.
  */
 
+/** The fixed pages. A new one needs its description in the server's `read-page-head.ts` too. */
 export const FIXED_PAGE_TITLES = {
   "/": "Latest security advisories",
   "/products": "Products",
@@ -20,7 +21,6 @@ export const FIXED_PAGE_TITLES = {
   "/threat-profiles": "Threat profiles",
   "/following": "Following",
   "/suggest": "Suggest a product",
-  "/admin": "Admin",
   "/ecosystems": "Package ecosystems",
   "/status": "Data sources and status",
   "/privacy": "Privacy notice",
@@ -42,6 +42,30 @@ export const ADMIN_PAGE_TITLES = {
   "/admin/settings": "Admin: site name and logo",
 } as const;
 export type AdminPagePath = keyof typeof ADMIN_PAGE_TITLES;
+
+/** An unknown address, slug or ID. */
+export const NOT_FOUND_TITLE = "Page not found";
+
+/** `/products/:slug`, e.g. "nginx by F5". */
+export const productPageTitle = (name: string, vendorName: string | null) =>
+  vendorName === null ? name : `${name} by ${vendorName}`;
+
+/** `/advisories/:id`: the ID, then the title when the Source gave one. */
+export const advisoryPageTitle = (id: string, title: string) =>
+  title === id ? id : `${id}: ${title}`;
+
+/** A threat profile's kind on its own, where nothing around it says it is one. */
+export const THREAT_PROFILE_KIND_NAMES: Record<ThreatProfileKind, string> = {
+  actor: "Threat actor",
+  malware: "Malware",
+  tool: "Tool",
+  campaign: "Campaign",
+  technique: "ATT&CK technique",
+};
+
+/** `/threat-profiles/:sourceId/:externalId`, e.g. "APT28 (Threat actor)". */
+export const threatProfilePageTitle = (name: string, kind: ThreatProfileKind) =>
+  `${name} (${THREAT_PROFILE_KIND_NAMES[kind]})`;
 
 /** `/ecosystems/:name`, e.g. "npm advisories". */
 export const ecosystemPageTitle = (name: string) => `${name} advisories`;

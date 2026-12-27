@@ -1,20 +1,29 @@
 import type { ProductPageResponse } from "@sti/core";
+import { productPageTitle } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useFixFirst, useProduct } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
-import { buttonClass } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
-import { ExternalLink, isWebUrl } from "../ui/external-link.tsx";
-import { FeedLink, HeroFeedLink } from "../ui/feed-link.tsx";
+import { CardSection } from "../ui/card-section.tsx";
+import { countText } from "../ui/count-text.ts";
+import { DataTable } from "../ui/data-table.tsx";
+import { ExternalLink } from "../ui/external-link.tsx";
+import { FeedLink } from "../ui/feed-link.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
-import { ExternalIcon, FlameIcon, GlyphIcon, HeroArt } from "../ui/icons.tsx";
+import {
+  advisoryCountStats,
+  HeroExploitedLink,
+  HeroExternalLink,
+  HeroFeedLink,
+} from "../ui/hero-actions.tsx";
+import { HeroArt } from "../ui/icons.tsx";
 import { LifecycleSummary, RecentReleases } from "../ui/lifecycle-summary.tsx";
+import { linkClass } from "../ui/link-class.ts";
 import { PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
-import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
+import { QueryState, SkeletonPage, StatusNote } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { ProductFixesList } from "../ui/product-fixes-list.tsx";
@@ -36,28 +45,20 @@ function FixFirstBox({ product: p }: { product: ProductPageResponse }) {
   const full =
     data !== undefined && (data.total > FIX_FIRST_SHOWN || data.possibleTotal > FIX_FIRST_SHOWN);
   return (
-    <Card
-      as="section"
-      aria-labelledby="fix-first"
+    <CardSection
+      title="Fix this first"
+      glyph="target"
       className="space-y-3 border-l-4 border-l-critical"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="fix-first" className="flex items-center gap-2 font-semibold text-heading">
-          <GlyphIcon glyph="target" size={18} />
-          Fix this first
-        </h2>
-        {full && (
-          <Link
-            to="/fix-first"
-            search={{ product: p.slug }}
-            className="inline-flex min-h-target items-center font-semibold text-accent hover:underline"
-          >
+      beside={
+        full && (
+          <Link to="/fix-first" search={{ product: p.slug }} className={linkClass("action")}>
             See the full Fix this first list for {p.name}
           </Link>
-        )}
-      </div>
+        )
+      }
+    >
       <FixFirstList params={params} preview empty={`No advisories for ${p.name} yet.`} />
-    </Card>
+    </CardSection>
   );
 }
 
@@ -70,7 +71,7 @@ export function ProductPage() {
   const { slug } = route.useParams();
   const product = useProduct(slug);
   const p = product.data;
-  usePageTitle(p && (p.vendor === null ? p.name : `${p.name} by ${p.vendor.name}`));
+  usePageTitle(p && productPageTitle(p.name, p.vendor?.name ?? null));
 
   return (
     <QueryState
@@ -84,9 +85,8 @@ export function ProductPage() {
   );
 }
 
-const heroLink = "underline underline-offset-4 hover:text-on-navy";
-
 function ProductHero({ product: p }: { product: ProductPageResponse }) {
+  const here = { to: "/products/$slug", params: { slug: p.slug } } as const;
   const firstCategory = p.categories[0];
   const latest = p.lifecycle.find((c) => c.latestVersion !== null);
   const release =
@@ -111,7 +111,11 @@ function ProductHero({ product: p }: { product: ProductPageResponse }) {
         ) : (
           <>
             <span>Product</span>
-            <Link to="/vendors/$slug" params={{ slug: p.vendor.slug }} className={heroLink}>
+            <Link
+              to="/vendors/$slug"
+              params={{ slug: p.vendor.slug }}
+              className={linkClass("on-navy")}
+            >
               {p.vendor.name}
             </Link>
           </>
@@ -127,7 +131,11 @@ function ProductHero({ product: p }: { product: ProductPageResponse }) {
               {p.categories.map((c, i) => (
                 <span key={c.slug}>
                   {i > 0 && ", "}
-                  <Link to="/categories/$slug" params={{ slug: c.slug }} className={heroLink}>
+                  <Link
+                    to="/categories/$slug"
+                    params={{ slug: c.slug }}
+                    className={linkClass("on-navy")}
+                  >
                     {c.name}
                   </Link>
                 </span>
@@ -139,59 +147,17 @@ function ProductHero({ product: p }: { product: ProductPageResponse }) {
       actions={
         <>
           <FollowButton slug={p.slug} name={p.name} />
-          {p.stats.exploited > 0 && (
-            <Link
-              to="/products/$slug"
-              params={{ slug: p.slug }}
-              search={{ tab: "advisories", exploited: true }}
-              className={buttonClass("red", "large")}
-            >
-              <FlameIcon />
-              {p.stats.exploited.toLocaleString("en")} exploited
-            </Link>
-          )}
+          <HeroExploitedLink here={here} count={p.stats.exploited} />
           <HeroFeedLink href={`/feeds/products/${p.slug}.atom`} what={`${p.name} advisories`} />
-          {p.website && isWebUrl(p.website) && (
-            <a
-              href={p.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClass("on-dark", "large")}
-            >
-              Website
-              <ExternalIcon />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          )}
+          <HeroExternalLink href={p.website}>Website</HeroExternalLink>
         </>
       }
       stats={[
-        {
-          label: "Advisories",
-          value: p.stats.advisories.toLocaleString("en"),
-          link: { to: "/products/$slug", params: { slug: p.slug }, search: { tab: "advisories" } },
-        },
-        {
-          label: "Exploited",
-          value: p.stats.exploited.toLocaleString("en"),
-          detail: "in CISA KEV",
-          tone: "red",
-          link: {
-            to: "/products/$slug",
-            params: { slug: p.slug },
-            search: { tab: "advisories", exploited: true },
-          },
-        },
-        {
-          label: "Critical",
-          value: p.stats.bySeverity.critical.toLocaleString("en"),
-          tone: "red",
-          link: {
-            to: "/products/$slug",
-            params: { slug: p.slug },
-            search: { tab: "advisories", severity: "critical" },
-          },
-        },
+        ...advisoryCountStats(here, {
+          advisories: p.stats.advisories,
+          exploited: p.stats.exploited,
+          critical: p.stats.bySeverity.critical,
+        }),
         {
           label: "Latest release",
           value: <span className="font-mono">{release?.version ?? "–"}</span>,
@@ -212,10 +178,7 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
       <div className="space-y-6">
         <FixFirstBox product={p} />
         <div className="grid gap-4 md:grid-cols-3">
-          <Card as="section" aria-labelledby="releases" className="space-y-2">
-            <h2 id="releases" className="font-semibold text-heading">
-              Releases and support
-            </h2>
+          <CardSection title="Releases and support">
             {p.lifecycle.length > 0 ? (
               <LifecycleSummary product={p} />
             ) : (
@@ -228,16 +191,13 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
                 to="/products/$slug"
                 params={{ slug: p.slug }}
                 search={{ tab: "bulletins" }}
-                className="inline-flex min-h-target items-center text-accent hover:underline"
+                className={linkClass("listed")}
               >
                 Recent releases ({p.releases.length})
               </Link>
             )}
-          </Card>
-          <Card as="section" aria-labelledby="feeds" className="space-y-2">
-            <h2 id="feeds" className="font-semibold text-heading">
-              Feeds
-            </h2>
+          </CardSection>
+          <CardSection title="Feeds">
             <FeedLink href={`/feeds/products/${p.slug}.atom`} what={`${p.name} advisories`} />
             {p.feeds.length > 0 ? (
               <>
@@ -255,11 +215,8 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
                 {p.name} has no news feeds in our catalog.
               </p>
             )}
-          </Card>
-          <Card as="section" aria-labelledby="identifiers" className="space-y-2">
-            <h2 id="identifiers" className="font-semibold text-heading">
-              Identifiers
-            </h2>
+          </CardSection>
+          <CardSection title="Identifiers">
             {p.identifiers.length > 0 ? (
               <>
                 <p className="text-dense text-text-secondary">
@@ -282,11 +239,11 @@ function ProductDetails({ product: p }: { product: ProductPageResponse }) {
                 No identifiers yet, so no advisory can be linked to {p.name}.
               </p>
             )}
-          </Card>
+          </CardSection>
         </div>
         <PageTabs
           tabs={[
-            { id: "advisories", label: `Advisories (${p.stats.advisories.toLocaleString("en")})` },
+            { id: "advisories", label: `Advisories (${countText(p.stats.advisories)})` },
             { id: "fixes", label: "Fixes" },
             { id: "bulletins", label: "Releases and news" },
             { id: "coverage", label: "Data sources" },
@@ -347,59 +304,31 @@ function CoverageTab({ product }: { product: ProductPageResponse }) {
   return (
     <div className="space-y-4">
       {why !== null && (
-        <p role="status" className="rounded-control border border-border p-3">
+        <StatusNote>
           {name} is not covered: {why}
-        </p>
+        </StatusNote>
       )}
       {coverage.length > 0 && (
-        // Wide table pattern: scrolls sideways, first column stays.
-        <section
-          aria-label="Coverage table"
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
-          tabIndex={0}
-          className="overflow-x-auto"
-        >
-          <table className="w-full min-w-xl border-collapse text-left text-dense">
-            <caption className="sr-only">Data sources that cover {name}, and their health</caption>
-            <thead className="text-text-secondary">
-              <tr>
-                <th scope="col" className="sticky left-0 bg-page py-1 pr-3 font-normal">
-                  Source
-                </th>
-                <th scope="col" className="py-1 font-normal">
-                  Matches on
-                </th>
-                <th scope="col" className="py-1 font-normal">
-                  Status
-                </th>
-                <th scope="col" className="py-1 font-normal">
-                  Last synced
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {coverage.map((s) => (
-                <tr key={s.sourceId} className="border-hairline border-t align-top">
-                  <th scope="row" className="sticky left-0 bg-page py-2 pr-3 font-normal">
-                    {s.name}
-                  </th>
-                  <td className="py-2 font-mono text-dense">
-                    {s.matchesOn.map((m) => (
-                      <div key={m}>{m}</div>
-                    ))}
-                  </td>
-                  <td className="py-2">
-                    {/* The error text is for the Admin page; visitors see only the status. */}
-                    <SourceStatus status={s.status} />
-                  </td>
-                  <td className="py-2">
-                    <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+        <DataTable
+          caption={`Data sources that cover ${name}, and their health`}
+          wide="min-w-xl"
+          columns={[
+            { label: "Source", rowHeader: true, cell: (s) => s.name },
+            {
+              label: "Matches on",
+              className: "font-mono",
+              cell: (s) => s.matchesOn.map((m) => <div key={m}>{m}</div>),
+            },
+            // The error text is for the Admin page; visitors see only the status.
+            { label: "Status", cell: (s) => <SourceStatus status={s.status} /> },
+            {
+              label: "Last synced",
+              cell: (s) => <RelativeTime iso={s.lastSuccessAt?.toISOString() ?? null} />,
+            },
+          ]}
+          rows={coverage}
+          rowKey={(s) => s.sourceId}
+        />
       )}
     </div>
   );

@@ -2,12 +2,17 @@ import {
   ADMIN_PAGE_TITLES,
   type AdminPagePath,
   advisoryIdSchema,
+  advisoryPageTitle,
   ecosystemPageTitle,
   FIXED_PAGE_TITLES,
+  NOT_FOUND_TITLE,
   osvEcosystemNameSchema,
+  productPageTitle,
   slugSchema,
   sourceIdSchema,
+  THREAT_PROFILE_KIND_NAMES,
   threatProfileExternalIdSchema,
+  threatProfilePageTitle,
 } from "@sti/core";
 import {
   type Database,
@@ -22,108 +27,92 @@ import { feedPaths } from "../feeds/create-feed-routes.ts";
 import type { PageHead } from "./render-page-head.ts";
 
 const NOT_FOUND = (path: string): PageHead => ({
-  title: "Page not found",
+  title: NOT_FOUND_TITLE,
   description: "This page does not exist.",
   path,
   noindex: true,
   notFound: true,
 });
 
-/** A fixed page's head, by path; `noindex` ones are never indexed. */
-const FIXED: Record<string, Omit<PageHead, "path">> = {
+type FixedPagePath = keyof typeof FIXED_PAGE_TITLES;
+
+/** What each fixed page's head has besides its title; `noindex` ones are never indexed. */
+const FIXED: Record<FixedPagePath, Omit<PageHead, "path" | "title">> = {
   "/": {
-    title: FIXED_PAGE_TITLES["/"],
     description:
       "The latest published vulnerabilities and security advisories, grouped by Product and Category, from official sources.",
     noindex: false,
   },
   "/categories": {
-    title: FIXED_PAGE_TITLES["/categories"],
     description:
       "Every Category of watched technologies, with the Products and advisories in each.",
     noindex: false,
   },
   "/about": {
-    title: FIXED_PAGE_TITLES["/about"],
     description:
       "How this site matches advisories to products, who runs it and how to report a mistake.",
     noindex: false,
   },
   "/search": {
-    title: FIXED_PAGE_TITLES["/search"],
     description: "Search Products, Vendors and advisories.",
     noindex: true,
   },
   "/threat-profiles": {
-    title: FIXED_PAGE_TITLES["/threat-profiles"],
     description:
       "Threat actors, malware, tools, campaigns and techniques from MITRE ATT&CK and the MISP galaxy.",
     noindex: false,
   },
   "/following": {
-    title: FIXED_PAGE_TITLES["/following"],
     description: "The Products and Vendors you follow.",
     noindex: true,
   },
   "/suggest": {
-    title: FIXED_PAGE_TITLES["/suggest"],
     description: "Suggest a Product to track, or a correction.",
     noindex: true,
   },
   "/products": {
-    title: FIXED_PAGE_TITLES["/products"],
     description: "Every tracked product, A to Z, with its security advisories.",
     noindex: false,
   },
   "/vendors": {
-    title: FIXED_PAGE_TITLES["/vendors"],
     description: "Every vendor of a tracked product, A to Z.",
     noindex: false,
   },
   "/news": {
-    title: FIXED_PAGE_TITLES["/news"],
     description: "Release notes and security news from official and vendor feeds.",
     noindex: false,
   },
   "/exploited": {
-    title: FIXED_PAGE_TITLES["/exploited"],
     description:
       "Advisories CISA lists as known to be exploited, newest added first, with zero-day labels.",
     noindex: false,
     feed: { title: "Newly known to be exploited", path: feedPaths.exploited },
   },
   "/this-week": {
-    title: FIXED_PAGE_TITLES["/this-week"],
     description:
       "The last 7 days: newly exploited and new critical advisories, and the latest security news.",
     noindex: false,
   },
   "/fix-first": {
-    title: FIXED_PAGE_TITLES["/fix-first"],
     description:
       "Advisories for tracked products, most urgent first, with the rule in plain words.",
     noindex: false,
   },
-  "/admin": { title: ADMIN_PAGE_TITLES["/admin"], description: "The Admin area.", noindex: true },
   "/ecosystems": {
-    title: FIXED_PAGE_TITLES["/ecosystems"],
     description:
       "Security advisories by package ecosystem: npm, PyPI, Maven, Go, crates.io, NuGet, RubyGems and more.",
     noindex: false,
   },
   "/status": {
-    title: FIXED_PAGE_TITLES["/status"],
     description: "Every data source this site reads, when each last synced, its health and terms.",
     noindex: false,
   },
   "/privacy": {
-    title: FIXED_PAGE_TITLES["/privacy"],
     description:
       "What personal data this site keeps, why, for how long, who processes it and your rights.",
     noindex: false,
   },
   "/terms": {
-    title: FIXED_PAGE_TITLES["/terms"],
     description: "The terms for using this site and its data, which is given as it is.",
     noindex: false,
   },
@@ -136,14 +125,14 @@ const FIXED: Record<string, Omit<PageHead, "path">> = {
  */
 export async function readPageHead(db: Database, rawPath: string): Promise<PageHead> {
   const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, "") : rawPath;
-  const fixed = FIXED[path];
-  if (fixed !== undefined) {
-    return { ...fixed, path };
+  if (Object.hasOwn(FIXED, path)) {
+    const fixed = path as FixedPagePath;
+    return { ...FIXED[fixed], title: FIXED_PAGE_TITLES[fixed], path };
   }
   // Admin pages are never indexed, whatever their sub-path.
-  if (path.startsWith("/admin/")) {
-    const title = ADMIN_PAGE_TITLES[path as AdminPagePath] ?? FIXED_PAGE_TITLES["/admin"];
-    return { ...NOT_FOUND(path), title, notFound: false };
+  if (path === "/admin" || path.startsWith("/admin/")) {
+    const title = ADMIN_PAGE_TITLES[path as AdminPagePath] ?? "Admin";
+    return { title, description: "The Admin area.", path, noindex: true };
   }
 
   const [, section, rawKey, ...rest] = path.split("/");
@@ -164,7 +153,7 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
       const product = slug.success ? await readProductHeadFacts(db, slug.data) : null;
       if (!slug.success || product === null) return NOT_FOUND(path);
       return {
-        title: product.vendor === null ? product.name : `${product.name} by ${product.vendor}`,
+        title: productPageTitle(product.name, product.vendor),
         description:
           product.description ??
           `Security advisories, fixes and support status for ${product.name}.`,
@@ -219,10 +208,7 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
       const id = advisoryIdSchema.safeParse(key);
       const advisory = id.success ? await readAdvisoryHeadFacts(db, id.data) : null;
       if (!id.success || advisory === null) return NOT_FOUND(path);
-      const title =
-        advisory.title === advisory.displayId
-          ? advisory.displayId
-          : `${advisory.displayId}: ${advisory.title}`;
+      const title = advisoryPageTitle(advisory.displayId, advisory.title);
       return {
         title,
         description: advisory.description === "" ? title : advisory.description,
@@ -262,14 +248,6 @@ export async function readPageHead(db: Database, rawPath: string): Promise<PageH
   }
 }
 
-const KIND_LABEL = {
-  actor: "Threat actor",
-  malware: "Malware",
-  tool: "Tool",
-  campaign: "Campaign",
-  technique: "ATT&CK technique",
-} as const;
-
 /** `/threat-profiles/:sourceId/:externalId`. */
 async function readThreatProfileHead(
   db: Database,
@@ -290,7 +268,7 @@ async function readThreatProfileHead(
   if (!source.success || !external.success) return NOT_FOUND(path);
   const profile = await readThreatProfileHeadFacts(db, source.data, external.data);
   if (profile === null) return NOT_FOUND(path);
-  const label = KIND_LABEL[profile.kind];
+  const label = THREAT_PROFILE_KIND_NAMES[profile.kind];
   // Descriptions keep Markdown links and ATT&CK citations; the tag wants plain words.
   const plain = profile.description
     .replace(/\(Citation: [^)]*\)/g, "")
@@ -298,7 +276,7 @@ async function readThreatProfileHead(
     .replace(/\s+/g, " ")
     .trim();
   return {
-    title: `${profile.name} (${label})`,
+    title: threatProfilePageTitle(profile.name, profile.kind),
     description:
       plain === "" ? `${label} ${profile.name}: aliases, relations and linked advisories.` : plain,
     path: `/threat-profiles/${encodeURIComponent(source.data)}/${encodeURIComponent(external.data)}`,

@@ -1,24 +1,25 @@
 import { FIXED_PAGE_TITLES, PUBLISHER_KINDS, type PublisherKind } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { scopeParams, useNewsPublishers } from "../api/api-queries.ts";
 import {
-  PUBLISHED_WINDOWS,
-  type PublishedWindow,
+  PUBLISHED_OPTIONS,
   publishedSince,
   toggleInList,
   windowLabel,
 } from "../filters/advisory-filters.ts";
-import { useFollowed } from "../following/following-store.ts";
+import { followsAnything, useFollowed } from "../following/following-store.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
-import { Checkbox, SegmentedControl } from "../ui/filter-panel.tsx";
+import { Checkbox, ChoiceGroup } from "../ui/choice-group.tsx";
 import { HeroArt } from "../ui/icons.tsx";
+import { LinkButton } from "../ui/link-button.tsx";
+import { linkClass } from "../ui/link-class.ts";
+import { ListSearchBox } from "../ui/list-search-box.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { SearchInput } from "../ui/search-input.tsx";
 import { LongOptionList } from "../ui/show-more.tsx";
+import { UrlChoice } from "../ui/url-choice.tsx";
 
 const route = getRouteApi("/news");
 
@@ -30,18 +31,6 @@ const PUBLISHER_LABELS: Record<PublisherKind, string> = {
   research: "Researchers",
   outlet: "News sites",
 };
-
-/** Typing waits this long before the list follows, so each key is not a request. */
-const TYPING_PAUSE_MS = 300;
-
-const WINDOW_OPTIONS = [
-  { value: "any" as const, label: "Any", name: "Published any time" },
-  ...(Object.keys(PUBLISHED_WINDOWS) as PublishedWindow[]).map((w) => ({
-    value: w,
-    label: w,
-    name: `${w}, published in the ${windowLabel(w)}`,
-  })),
-];
 
 /**
  * `/news`: every Bulletin, newest first, from official, vendor and other feeds,
@@ -55,21 +44,8 @@ export function NewsPage() {
   const publishers = useNewsPublishers().data?.items ?? [];
   const picked = publisher ? publisher.split(",") : [];
   const followed = useFollowed();
-  const [typed, setTyped] = useState(q);
-  // Only a URL change from elsewhere (Back, "Clear the filters") resets the box:
-  // the trimmed q we wrote ourselves must not eat a space the reader just typed.
-  useEffect(() => setTyped((t) => (t.trim() === q.trim() ? t : q)), [q]);
-  useEffect(() => {
-    if (typed.trim() === q.trim()) return;
-    const timer = setTimeout(
-      () => navigate({ search: (s) => ({ ...s, q: typed.trim() || undefined }), replace: true }),
-      TYPING_PAUSE_MS,
-    );
-    return () => clearTimeout(timer);
-  }, [typed, q, navigate]);
 
   const following = scope === "following";
-  const followsNothing = followed.products.length === 0 && followed.vendors.length === 0;
   const params = following ? scopeParams(followed) : new URLSearchParams();
   if (published) params.set("publishedFrom", publishedSince(published).toISOString());
   if (q.trim()) params.set("q", q.trim());
@@ -89,48 +65,30 @@ export function NewsPage() {
           </p>
         }
       >
-        <SearchInput
-          aria-label="Search news titles"
-          placeholder="Search news titles"
-          value={typed}
-          maxLength={200}
-          onChange={(event) => setTyped(event.target.value)}
-          className="w-full max-w-xl"
-        />
+        <ListSearchBox asksServer label="Search news titles" className="w-full max-w-xl" />
       </PageHero>
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <Card as="aside" aria-label="News filters" className="space-y-5 self-start">
-          <fieldset className="space-y-2">
-            <legend className="mb-1 font-semibold">Show</legend>
-            <SegmentedControl
-              value={following ? "following" : "everything"}
-              options={[
-                { value: "everything", label: "Everything" },
-                { value: "following", label: "Following" },
-              ]}
-              onChange={(next) =>
-                navigate({
-                  search: (s) => ({ ...s, scope: next === "following" ? next : undefined }),
-                })
-              }
-            />
-          </fieldset>
-          <fieldset className="space-y-2">
-            <legend className="mb-1 font-semibold">Published</legend>
-            <SegmentedControl
-              value={published ?? "any"}
-              options={WINDOW_OPTIONS}
-              onChange={(next) =>
-                navigate({
-                  search: (s) => ({ ...s, published: next === "any" ? undefined : next }),
-                })
-              }
-            />
-          </fieldset>
+          <UrlChoice
+            name="Show"
+            field="scope"
+            value={scope}
+            none="everything"
+            options={[
+              { value: "everything", label: "Everything" },
+              { value: "following", label: "Following" },
+            ]}
+          />
+          <UrlChoice
+            name="Published"
+            field="published"
+            value={published}
+            none="any"
+            options={PUBLISHED_OPTIONS}
+          />
           {/* Only kinds that have posted, so no choice shows an empty list. */}
           {publishers.length > 0 && (
-            <fieldset className="space-y-1">
-              <legend className="mb-1 font-semibold">Posted by</legend>
+            <ChoiceGroup name="Posted by">
               <LongOptionList
                 options={PUBLISHER_KINDS.filter(
                   (k) => publishers.includes(k) || picked.includes(k),
@@ -150,6 +108,7 @@ export function NewsPage() {
                             // From the URL as it is now, so two quick clicks both count.
                             search: (s) => ({
                               ...s,
+                              page: undefined,
                               publisher: toggleInList(s.publisher?.split(",") ?? [], kind),
                             }),
                           })
@@ -161,7 +120,7 @@ export function NewsPage() {
                   </div>
                 )}
               </LongOptionList>
-            </fieldset>
+            </ChoiceGroup>
           )}
           {anyFilter && (
             <Button className="w-full" onClick={() => navigate({ search: {} })}>
@@ -173,18 +132,15 @@ export function NewsPage() {
           {published && (
             <p className="flex flex-wrap items-center gap-x-3 text-dense">
               <span>Published in the {windowLabel(published)}.</span>
-              <Link
-                to="/news"
-                className="inline-flex min-h-target items-center text-accent hover:underline"
-              >
+              <Link to="/news" className={linkClass("listed")}>
                 Show all news
               </Link>
             </p>
           )}
-          {following && followsNothing ? (
+          {following && !followsAnything(followed) ? (
             <p className="text-text-secondary">
               You follow nothing yet.{" "}
-              <Link to="/products" className="text-accent underline underline-offset-2">
+              <Link to="/products" className={linkClass()}>
                 Find products to follow
               </Link>
               .
@@ -196,13 +152,9 @@ export function NewsPage() {
                 filtered ? (
                   <>
                     No news matches these filters.{" "}
-                    <button
-                      type="button"
-                      className="text-accent underline underline-offset-2"
-                      onClick={() => navigate({ search: {} })}
-                    >
+                    <LinkButton onClick={() => navigate({ search: {} })}>
                       Clear the filters
-                    </button>
+                    </LinkButton>
                   </>
                 ) : published ? (
                   `No news in the ${windowLabel(published)}.`

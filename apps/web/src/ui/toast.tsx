@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { IconButton } from "./icon-button.tsx";
 
 type Toast = { id: number; message: string; tone: "success" | "error" };
 
@@ -47,14 +48,14 @@ export function ToastStack() {
           className={`pointer-events-auto flex items-start gap-2 rounded-control border-l-4 bg-navy py-2.5 pr-1.5 pl-3 text-on-navy shadow-overlay ${t.tone === "error" ? "border-critical" : "border-fixed"}`}
         >
           <p className="flex-1 pt-0.5">{t.message}</p>
-          <button
-            type="button"
-            aria-label="Dismiss"
+          <IconButton
+            label="Dismiss"
+            onNavy
             onClick={() => dismissToast(t.id)}
-            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-control text-on-navy-secondary hover:bg-navy-control hover:text-on-navy"
+            className="size-8 shrink-0"
           >
-            <X size={14} aria-hidden="true" />
-          </button>
+            <X size={14} />
+          </IconButton>
         </div>
       ))}
     </section>

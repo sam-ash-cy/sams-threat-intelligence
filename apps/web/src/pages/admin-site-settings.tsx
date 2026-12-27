@@ -11,6 +11,7 @@ import {
 import { ApiRequestError } from "../api/read-api.ts";
 import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
+import { FormField } from "../ui/form-field.tsx";
 import { SiteLogo } from "../ui/icons.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { QueryState } from "../ui/page-states.tsx";
@@ -91,8 +92,7 @@ export function SiteSettings({ csrfToken }: { csrfToken: string }) {
           return (
             <div className="space-y-4">
               <Card as="form" onSubmit={nameSubmit} className="space-y-3" aria-label="Site name">
-                <label className="block space-y-1">
-                  <span className="block font-medium">Site name</span>
+                <FormField label="Site name">
                   <TextInput
                     value={s.nameFromEnv ? s.shown.name : typed}
                     placeholder={DEFAULT_SITE_NAME}
@@ -101,7 +101,7 @@ export function SiteSettings({ csrfToken }: { csrfToken: string }) {
                     aria-describedby={s.nameFromEnv ? "site-name-env" : undefined}
                     onChange={(e) => setName(e.target.value)}
                   />
-                </label>
+                </FormField>
                 {s.nameFromEnv && (
                   <p id="site-name-env" className="text-text-secondary">
                     Set by SITE_NAME env variable.
@@ -137,17 +137,14 @@ export function SiteSettings({ csrfToken }: { csrfToken: string }) {
                 {s.logoFromEnv ? (
                   <p className="text-text-secondary">Set by SITE_LOGO_PATH env variable.</p>
                 ) : (
-                  <label className="block space-y-1">
-                    <span className="block font-medium">
-                      New logo (PNG, WebP or SVG, 256 KB at most)
-                    </span>
+                  <FormField label="New logo (PNG, WebP or SVG, 256 KB at most)">
                     <input
                       type="file"
                       accept="image/png,image/webp,image/svg+xml"
                       onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                       className="block"
                     />
-                  </label>
+                  </FormField>
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button

@@ -45,8 +45,33 @@ The stat tiles have their own loading ("–") and "Unavailable" looks in the sam
 
 ## Responsive patterns
 
-- **Wide table:** scrolls sideways in a focusable, named region with a sticky first column. Used by the Product Coverage table.
+- **Wide table:** scrolls sideways in a focusable, named region with a sticky first column. Used by `DataTable` with `wide`.
 - **Latest news:** on Latest and Following, under the Advisory list, with a link to `/news`.
+
+## Tables, lists and controls every page shares
+
+A page never writes these itself: `apps/web/src/only-shared-controls.test.ts` fails on a raw `<table>`, `<button>`, `<select>`, `<input>`, `<textarea>` or `<details>` outside `ui/`.
+
+| Component (file)                                                                                                | Purpose                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `DataTable` (`data-table.tsx`)                                                                                  | The one table: a card, quiet column names, a hairline between rows, an optional detail under a row.                 |
+| `LinkRowTable`, `LinkRowList` (`link-row-table.tsx`)                                                            | Rows that are one link each (Advisories, news, followed entries), under the same column names.                      |
+| `ListSearchBox` (`list-search-box.tsx`)                                                                         | The box that searches the list on its page. The words are `q` in the URL. `asksServer` waits for a pause in typing. |
+| `ListFilters` (`list-filters.tsx`), `UrlChoice` (`url-choice.tsx`)                                              | Filters kept in the URL: a row of selects, or one choice of a few.                                                  |
+| `WithPagination`, `PagedRows` (`pagination.tsx`)                                                                | The pager under a list the server pages, or under one the page already holds.                                       |
+| `CatalogueList` (`catalogue-list.tsx`), `DirectoryPanel` (`directory-panel.tsx`)                                | The Products and Vendors lists with their left panel.                                                               |
+| `ChoiceGroup`, `SegmentedControl`, `Checkbox` (`choice-group.tsx`)                                              | A named group of choices, and what goes in it.                                                                      |
+| `FormField`, `FormProblem` (`form-field.tsx`), `TextArea` (`text-input.tsx`)                                    | A labelled field with its hint, what is wrong with the form, and a text field of several lines.                     |
+| `LinkButton` (`link-button.tsx`), `CopyButton` (`copy-button.tsx`), `FollowButton` (`follow-button.tsx`)        | An action that reads as a link; copy to the clipboard; follow or unfollow.                                          |
+| `ExternalLink` (`external-link.tsx`), `linkClass` (`link-class.ts`)                                             | A safe link to another site, and the look of a text link.                                                           |
+| `AdvisoryLink`, `ProductLink` (`record-links.tsx`), `ThreatProfileLink` (`threat-profile-link.tsx`)             | A record's name, linked to its page.                                                                                |
+| `HeroExternalLink`, `HeroFeedLink`, `HeroExploitedLink`, `SuggestProductLink` (`hero-actions.tsx`)              | The actions in a navy hero.                                                                                         |
+| `CardSection` (`card-section.tsx`), `TextCard` (`text-card.tsx`), `EntryTiles`, `EntryTile` (`entry-tiles.tsx`) | A card with a heading, a card of paragraphs, and a grid of cards that each open one thing.                          |
+| `Disclosure` (`disclosure.tsx`), `FactList` (`fact-list.tsx`), `SeverityCounts` (`severity-counts.tsx`)         | Content folded under one line, names and values in two columns, and counts by severity.                             |
+| `PhoneDialog` (`phone-dialog.tsx`)                                                                              | The frame of the phone menu and the filter sheet.                                                                   |
+| `SourceNotices`, `OwnNotice`, `SourceLicence` (`source-notices.tsx`)                                            | The credit, licence and notice each Source asks for.                                                                |
+
+Helpers beside them: `countText` and `countOf` (numbers as text), `hasEveryWord` and `filterEntries` (filter by name), `saveCsv` and `downloadText` (files), `doAndToast` (save in this browser and say so), `useWeekTiles` (this week's counts).
 
 ## Shell and filters
 
@@ -88,4 +113,4 @@ The stat tiles have their own loading ("–") and "Unavailable" looks in the sam
 
 ## Not built yet
 
-`RecordList`, `DataTable`, `StatCard`, `StatGrid`, `Sparkline`, `MetadataList`, `Timeline`, `ProductCard`, `CoverageBadge`, `ConfidenceBadge` and `SourceCoverageTable` come with the page steps that need them.
+`RecordList`, `StatCard`, `StatGrid`, `Sparkline`, `MetadataList`, `Timeline`, `ProductCard`, `CoverageBadge`, `ConfidenceBadge` and `SourceCoverageTable` come with the page steps that need them.

@@ -5,12 +5,14 @@ import { useId, useState } from "react";
 import { useCategories } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { shownProductCount } from "../pages/describe-category-fill.ts";
+import { hasEveryWord } from "./filter-by-name.ts";
 import { IconButton } from "./icon-button.tsx";
 import { ErrorState } from "./page-states.tsx";
+import { SearchInput } from "./search-input.tsx";
 
 type CategoryItem = CategoryListResponse["items"][number];
 
-const linkClass =
+const menuRow =
   "flex min-h-control flex-1 items-center justify-between gap-2 rounded-control px-2 hover:bg-hairline";
 
 /**
@@ -23,8 +25,7 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
   const [opened, setOpened] = useState<readonly string[]>([]);
   const categories = useCategories();
   const listId = useId();
-  const needle = filter.trim().toLowerCase();
-  const matches = (c: CategoryItem) => c.name.toLowerCase().includes(needle);
+  const matches = (c: CategoryItem) => hasEveryWord(filter, c.name);
   const items = categories.data?.items ?? [];
   const childrenOf = (slug: string) =>
     items
@@ -36,7 +37,7 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
       .map((entry) => entry.c);
   const shown = topLevelCategories(items).flatMap((category) => {
     const children = childrenOf(category.slug);
-    const hits = needle === "" ? [] : children.filter(matches);
+    const hits = filter.trim() === "" ? [] : children.filter(matches);
     // A filter hit on a child holds its parent open.
     const held = hits.length > 0;
     if (matches(category)) {
@@ -45,12 +46,7 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
     return held ? [{ category, children: hits, held, open: true }] : [];
   });
   const link = (c: CategoryItem) => (
-    <Link
-      to="/categories/$slug"
-      params={{ slug: c.slug }}
-      onClick={onNavigate}
-      className={linkClass}
-    >
+    <Link to="/categories/$slug" params={{ slug: c.slug }} onClick={onNavigate} className={menuRow}>
       <span>{c.name}</span>
       {c.kind === "products" && shownProductCount(c) > 0 && (
         <span className="text-text-secondary tabular-nums">{shownProductCount(c)}</span>
@@ -60,13 +56,12 @@ export function CategoryMenuList({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <div>
-      <input
-        type="search"
+      <SearchInput
         aria-label="Filter Categories"
         placeholder="Filter…"
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
-        className="mb-2 min-h-control w-full rounded-control border border-border bg-page px-2"
+        className="mb-2 w-full"
       />
       {categories.isPending && <p className="px-2 text-text-secondary">Loading…</p>}
       {categories.isError && !categories.data && (

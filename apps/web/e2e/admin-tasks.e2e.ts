@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { settled } from "./wait-until-loaded.ts";
 
 /**
  * The Admin's tasks of docs/ui-design.md, walked in a real browser against
@@ -7,9 +8,6 @@ import { expect, type Page, test } from "@playwright/test";
  * a failing Source, decide a Match, accept a Suggestion, label a zero-day,
  * undo a decision, resolve a merge conflict. Plus axe on every Admin page.
  */
-
-const settled = (page: Page) =>
-  expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 10_000 });
 
 async function signIn(page: Page, path = "/admin") {
   await page.goto(path);

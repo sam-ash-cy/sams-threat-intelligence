@@ -10,7 +10,7 @@ import {
 import { and, asc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { aliases, sourceRecords } from "../schema.ts";
-import { splitIntoBatches } from "../split-into-batches.ts";
+import { IDS_PER_STATEMENT, splitIntoBatches } from "../split-into-batches.ts";
 
 /**
  * Picks the next batch of records to merge, and reads them: up to `PENDING_RECORDS_PER_BATCH`
@@ -29,7 +29,6 @@ import { splitIntoBatches } from "../split-into-batches.ts";
 
 export const PENDING_RECORDS_PER_BATCH = 500;
 const ALIASES_PER_QUERY = 1_000;
-const IDS_PER_QUERY = 5_000;
 
 export interface RecordsToMerge {
   readonly drafts: SourcedAdvisoryDraft[];
@@ -186,7 +185,7 @@ export async function readRecordsToMerge(
         .where(inArray(aliases.alias, chunk));
       for (const { advisoryId } of owners) addAdvisory(advisoryId);
     }
-    for (const chunk of splitIntoBatches(advisoryQueue.splice(0), IDS_PER_QUERY)) {
+    for (const chunk of splitIntoBatches(advisoryQueue.splice(0), IDS_PER_STATEMENT)) {
       if (sourceIds.length === 0) break;
       const rows = await db
         .select(columns)
@@ -206,7 +205,7 @@ export async function markRecordsMerged(
   db: Database,
   merged: RecordsToMerge["merged"],
 ): Promise<void> {
-  for (const slice of splitIntoBatches(merged, IDS_PER_QUERY)) {
+  for (const slice of splitIntoBatches(merged, IDS_PER_STATEMENT)) {
     await db.execute(sql`
       UPDATE source_records AS r
       SET aliases = v.aliases, merge_pending = false

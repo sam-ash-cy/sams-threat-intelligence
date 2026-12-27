@@ -1,26 +1,12 @@
 import { FIXED_PAGE_TITLES, PRIVACY_EMAIL } from "@sti/core";
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { buttonClass } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
+import { DataTable, type TableColumn } from "../ui/data-table.tsx";
 import { HeroArt } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
 import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-
-export const inlineLink = "text-accent underline underline-offset-2";
-
-/** One titled part of the privacy notice or the terms of use. */
-export function NoticeSection({ title, children }: { title: string; children: ReactNode }) {
-  const id = `notice-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-  return (
-    <Card as="section" aria-labelledby={id} className="space-y-2">
-      <h2 id={id} className="font-semibold text-heading">
-        {title}
-      </h2>
-      <div className="space-y-2 text-body text-text-secondary">{children}</div>
-    </Card>
-  );
-}
+import { BulletPoints, TextCard } from "../ui/text-card.tsx";
 
 /**
  * The privacy contact. The server puts PRIVACY_CONTACT_EMAIL in a meta tag on every page;
@@ -36,7 +22,7 @@ export function privacyEmail(): string {
 
 /** The site's privacy contact as a mail link. */
 export const PrivacyEmailLink = () => (
-  <a href={`mailto:${privacyEmail()}`} className={inlineLink}>
+  <a href={`mailto:${privacyEmail()}`} className={linkClass()}>
     {privacyEmail()}
   </a>
 );
@@ -45,7 +31,14 @@ export const PrivacyEmailLink = () => (
  * Each item of visitors' personal data, as docs/privacy-record.md lists it. Keep the two in
  * step. Data about the site's own operator is in the record only.
  */
-const DATA: readonly { what: string; why: string; basis: string; kept: string }[] = [
+interface PersonalData {
+  what: string;
+  why: string;
+  basis: string;
+  kept: string;
+}
+
+const DATA: readonly PersonalData[] = [
   {
     what: "Your IP address, in a rate-limit counter",
     why: "Limiting how many requests one address can make, to keep the site safe and working",
@@ -102,48 +95,11 @@ const DATA: readonly { what: string; why: string; basis: string; kept: string }[
   },
 ];
 
-/** A small table of the DATA items, with a visually hidden caption. */
-function DataTable({
-  caption,
-  columns,
-}: {
-  caption: string;
-  columns: readonly { label: string; value: (d: (typeof DATA)[number]) => string }[];
-}) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[32rem] border-collapse text-left text-dense">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="bg-surface-sunken text-text">
-          <tr>
-            <th scope="col" className="px-3 py-2 font-semibold">
-              Data
-            </th>
-            {columns.map((c) => (
-              <th key={c.label} scope="col" className="px-3 py-2 font-semibold">
-                {c.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {DATA.map((d) => (
-            <tr key={d.what} className="border-divider border-t align-top">
-              <th scope="row" className="px-3 py-2 font-medium text-text">
-                {d.what}
-              </th>
-              {columns.map((c) => (
-                <td key={c.label} className="px-3 py-2">
-                  {c.value(d)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+const DATA_COLUMN: TableColumn<PersonalData> = {
+  label: "Data",
+  rowHeader: true,
+  cell: (d) => <span className="font-medium text-text">{d.what}</span>,
+};
 
 /**
  * `/privacy`: the privacy notice, in the order the ICO's guidance on the right to be
@@ -171,24 +127,29 @@ export function PrivacyPage() {
         }
       />
       <div className="space-y-4">
-        <NoticeSection title="Who we are">
+        <TextCard title="Who we are">
           <p>
             This site is run independently from the United Kingdom. Its operator is the controller
             of the personal data described here. You can contact us about this notice at{" "}
             <PrivacyEmailLink />.
           </p>
-        </NoticeSection>
-        <NoticeSection title="What we collect and why">
+        </TextCard>
+        <TextCard title="What we collect and why">
           <p>
             We collect only what the site needs to work. You do not have to give us any personal
             data to use it, and we make no decisions about you by automated means.
           </p>
           <DataTable
             caption="Each item of personal data, why we use it and our lawful basis"
+            wide="min-w-[32rem]"
+            boxed={false}
             columns={[
-              { label: "Why we use it", value: (d) => d.why },
-              { label: "Lawful basis", value: (d) => d.basis },
+              DATA_COLUMN,
+              { label: "Why we use it", cell: (d) => d.why },
+              { label: "Lawful basis", cell: (d) => d.basis },
             ]}
+            rows={DATA}
+            rowKey={(d) => d.what}
           />
           <p>
             Where we rely on legitimate interests, our interest is keeping the site safe, working
@@ -196,19 +157,23 @@ export function PrivacyPage() {
             without, which the Privacy and Electronic Communications Regulations allow without
             consent. That is why there is no cookie banner.
           </p>
-        </NoticeSection>
-        <NoticeSection title="How long we keep it">
+        </TextCard>
+        <TextCard title="How long we keep it">
           <DataTable
             caption="How long each item of personal data is kept"
-            columns={[{ label: "Kept for", value: (d) => d.kept }]}
+            wide="min-w-[32rem]"
+            boxed={false}
+            columns={[DATA_COLUMN, { label: "Kept for", cell: (d) => d.kept }]}
+            rows={DATA}
+            rowKey={(d) => d.what}
           />
-        </NoticeSection>
-        <NoticeSection title="Who we share it with">
+        </TextCard>
+        <TextCard title="Who we share it with">
           <p>
             We do not sell or share your data. These processors handle it for us, under contracts
             that require them to protect it:
           </p>
-          <ul className="list-disc space-y-1 pl-5">
+          <BulletPoints>
             <li>Hetzner Online, which hosts the server.</li>
             <li>
               Cloudflare, which delivers the site, protects it from attacks, stores the backups and
@@ -216,9 +181,9 @@ export function PrivacyPage() {
             </li>
             <li>Our email provider, for emails you send us.</li>
             <li>An error reporting service, if we use one, for browser error reports.</li>
-          </ul>
-        </NoticeSection>
-        <NoticeSection title="International transfers">
+          </BulletPoints>
+        </TextCard>
+        <TextCard title="International transfers">
           <p>
             The server is in Germany or Finland and the backups are kept in the EU. The UK has
             adequacy regulations for the EEA, so no further safeguards are needed. Cloudflare may
@@ -226,24 +191,24 @@ export function PrivacyPage() {
             processing addendum, which includes the UK's standard transfer safeguards; a copy is on
             Cloudflare's website.
           </p>
-        </NoticeSection>
-        <NoticeSection title="Your rights">
+        </TextCard>
+        <TextCard title="Your rights">
           <p>You have the right to:</p>
-          <ul className="list-disc space-y-1 pl-5">
+          <BulletPoints>
             <li>ask for a copy of your personal data</li>
             <li>have it corrected if it is wrong</li>
             <li>have it erased</li>
             <li>restrict how we use it</li>
             <li>object to how we use it</li>
             <li>data portability</li>
-          </ul>
+          </BulletPoints>
           <p>
             To use any of these rights, email <PrivacyEmailLink />. We will reply within one month.
             Because there are no accounts, we often hold nothing that can be linked to you; if so,
             we will tell you.
           </p>
-        </NoticeSection>
-        <NoticeSection title="How to complain">
+        </TextCard>
+        <TextCard title="How to complain">
           <p>
             If you are unhappy with how we use your data, please email <PrivacyEmailLink /> first.
             We will acknowledge your complaint within 30 days.
@@ -252,21 +217,21 @@ export function PrivacyPage() {
             You can also complain to the Information Commissioner's Office (ICO), the UK's data
             protection regulator: Wycliffe House, Water Lane, Wilmslow, Cheshire SK9 5AF; helpline
             0303 123 1113; or online at{" "}
-            <a href="https://ico.org.uk/make-a-complaint/" className={inlineLink}>
+            <a href="https://ico.org.uk/make-a-complaint/" className={linkClass()}>
               ico.org.uk/make-a-complaint
             </a>
             .
           </p>
-        </NoticeSection>
-        <NoticeSection title="Contact us">
+        </TextCard>
+        <TextCard title="Contact us">
           <p>
             Email <PrivacyEmailLink /> about this notice or your data. The{" "}
-            <Link to="/terms" className={inlineLink}>
+            <Link to="/terms" className={linkClass()}>
               terms of use
             </Link>{" "}
             cover how you may use the site.
           </p>
-        </NoticeSection>
+        </TextCard>
       </div>
     </>
   );

@@ -1,6 +1,6 @@
 import type { PublisherKind, Severity } from "@sti/core";
+import { SEVERITY_LABELS } from "@sti/core";
 import type { ReactNode } from "react";
-import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
 import { Badge } from "./badge.tsx";
 
 const FILL: Record<Severity, string> = {

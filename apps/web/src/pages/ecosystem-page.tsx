@@ -4,19 +4,22 @@ import {
   osvEcosystemNameSchema,
 } from "@sti/core";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useEcosystemPackages, useEcosystems } from "../api/api-queries.ts";
 import { advisoryListParams } from "../filters/advisory-filters.ts";
 import { Button } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
-import { HeroFeedLink } from "../ui/feed-link.tsx";
+import { countText } from "../ui/count-text.ts";
+import { DataTable } from "../ui/data-table.tsx";
+import { filterEntries } from "../ui/filter-by-name.ts";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
+import { advisoryCountStats, HeroFeedLink } from "../ui/hero-actions.tsx";
 import { HeroArt } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
 import { PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
 import { PageTabs } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { Pagination, pageOf, usePageNumber, withPage } from "../ui/pagination.tsx";
+import { PagedRows, usePageNumber, withPage } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SearchInput } from "../ui/search-input.tsx";
 import { SeverityCounts } from "../ui/severity-counts.tsx";
@@ -24,9 +27,6 @@ import { ECOSYSTEM_LANGUAGES } from "./ecosystem-languages.ts";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/ecosystems/$name");
-
-const count = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString("en"));
-const cell = "py-2.5 pr-3 align-middle";
 
 /**
  * `/ecosystems/:name`: the packages this ecosystem's Advisories name, newest Advisory
@@ -69,19 +69,15 @@ function EcosystemDetails({ name }: { name: string }) {
           />
         }
         stats={[
-          { label: "Packages", value: count(packages.data?.total) },
-          { label: "Advisories", value: count(summary?.advisoryCount) },
-          { label: "Critical", value: count(summary?.bySeverity.critical), tone: "red" },
-          {
-            label: "Exploited",
-            value: count(summary?.exploitedCount),
-            tone: "red",
-            link: {
-              to: "/ecosystems/$name",
-              params: { name },
-              search: { tab: "advisories", exploited: true },
+          { label: "Packages", value: countText(packages.data?.total) },
+          ...advisoryCountStats(
+            { to: "/ecosystems/$name", params: { name } },
+            {
+              advisories: summary?.advisoryCount,
+              exploited: summary?.exploitedCount,
+              critical: summary?.bySeverity.critical,
             },
-          },
+          ),
         ]}
         art={<HeroArt glyph="package" />}
       />
@@ -125,12 +121,9 @@ function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemP
   const [find, setFind] = useState("");
   const page = usePageNumber();
   const navigate = useNavigate();
-  const top = useRef<HTMLElement>(null);
-  const words = find.trim().toLowerCase();
-  const shown =
-    words === "" ? data.items : data.items.filter((p) => p.name.toLowerCase().includes(words));
+  const shown = filterEntries(data.items, find);
   return (
-    <section ref={top} aria-label="Packages" className="scroll-mt-24 space-y-3">
+    <section aria-label="Packages" className="space-y-3">
       <SearchInput
         aria-label={`Filter ${ecosystem} packages by name`}
         placeholder="Filter packages by name"
@@ -149,8 +142,8 @@ function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemP
       />
       {data.total > data.items.length && (
         <p className="text-dense text-text-secondary">
-          The {data.items.length.toLocaleString("en")} packages with the newest advisories, of{" "}
-          {data.total.toLocaleString("en")}. Search the advisories for any other.
+          The {countText(data.items.length)} packages with the newest advisories, of{" "}
+          {countText(data.total)}. Search the advisories for any other.
         </p>
       )}
       {shown.length === 0 ? (
@@ -165,7 +158,7 @@ function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemP
                 to="/ecosystems/$name"
                 params={{ name: ecosystem }}
                 search={{ tab: "advisories", package: find.trim() }}
-                className="text-accent hover:underline"
+                className={linkClass()}
               >
                 Show advisories naming “{find.trim()}”
               </Link>
@@ -175,52 +168,44 @@ function PackageTable({ ecosystem, data }: { ecosystem: string; data: EcosystemP
           )}
         </EmptyState>
       ) : (
-        <Card className="p-0! px-4!">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">{ecosystem} packages, newest advisory first</caption>
-            <thead className="text-dense text-text-secondary">
-              <tr>
-                <th scope="col" className={`${cell} font-normal`}>
-                  Package
-                </th>
-                <th scope="col" className={`${cell} font-normal`}>
-                  Advisories by severity
-                </th>
-                <th scope="col" className={`${cell} hidden font-normal sm:table-cell`}>
-                  Newest advisory
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageOf(shown, page).map((p) => (
-                <tr key={p.name} className="border-hairline border-t">
-                  <th scope="row" className={`${cell} font-normal [overflow-wrap:anywhere]`}>
+        <PagedRows items={shown} label="Packages">
+          {(rows) => (
+            <DataTable
+              caption={`${ecosystem} packages, newest advisory first`}
+              columns={[
+                {
+                  label: "Package",
+                  rowHeader: true,
+                  cell: (p) => (
                     <Link
                       to="/ecosystems/$name"
                       params={{ name: ecosystem }}
                       search={{ tab: "advisories", package: p.name }}
-                      className="font-mono font-semibold text-accent hover:underline"
+                      className={`font-mono ${linkClass("name")}`}
                     >
                       {p.name}
                     </Link>
-                  </th>
-                  <td className={cell}>
-                    <SeverityCounts
-                      bySeverity={p.bySeverity}
-                      label={`Advisories of ${p.name} by severity`}
-                    />
-                  </td>
-                  <td className={`${cell} hidden text-text-secondary sm:table-cell`}>
-                    <RelativeTime iso={p.newestAt?.toISOString() ?? null} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      )}
-      {shown.length > 0 && (
-        <Pagination page={page} total={shown.length} label="Packages" top={top} />
+                  ),
+                },
+                {
+                  label: "Advisories by severity",
+                  cell: (p) => <SeverityCounts bySeverity={p.bySeverity} of={p.name} />,
+                },
+                {
+                  label: "Newest advisory",
+                  className: "hidden sm:table-cell",
+                  cell: (p) => (
+                    <span className="text-text-secondary">
+                      <RelativeTime iso={p.newestAt?.toISOString() ?? null} />
+                    </span>
+                  ),
+                },
+              ]}
+              rows={rows}
+              rowKey={(p) => p.name}
+            />
+          )}
+        </PagedRows>
       )}
     </section>
   );

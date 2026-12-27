@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { type ReactNode, type RefObject, useRef } from "react";
+import { type ComponentProps, type ReactNode, type RefObject, useRef } from "react";
 import { buttonClass } from "./button.tsx";
+import { countText } from "./count-text.ts";
 
 /** Rows on one page of every paged list: small, so the first page loads quickly. */
 export const PAGE_SIZE = 25;
@@ -82,8 +83,8 @@ export function Pagination({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-dense text-text-secondary tabular-nums">
         {page > last
-          ? `Page ${page.toLocaleString("en")} is past the last page.`
-          : `Showing ${from.toLocaleString("en")}–${to.toLocaleString("en")} of ${total.toLocaleString("en")}`}
+          ? `Page ${countText(page)} is past the last page.`
+          : `Showing ${countText(from)}–${countText(to)} of ${countText(total)}`}
       </p>
       {last > 1 && (
         <nav aria-label={`Pages of ${label}`}>
@@ -117,7 +118,7 @@ export function Pagination({
                     aria-current={n === page ? "page" : undefined}
                     className={`${step} tabular-nums aria-[current=page]:border-text aria-[current=page]:bg-inverse aria-[current=page]:text-on-inverse`}
                   >
-                    {n.toLocaleString("en")}
+                    {countText(n)}
                   </Link>
                 </li>
               ),
@@ -161,9 +162,23 @@ export function startListsAgainOnChange({
   );
 }
 
+/** One page of a list with `Pagination` under it, which scrolls back to its top. */
+export function WithPagination({
+  children,
+  ...paging
+}: Omit<ComponentProps<typeof Pagination>, "top"> & { children: ReactNode }) {
+  const top = useRef<HTMLDivElement>(null);
+  return (
+    <div ref={top} className="scroll-mt-24 space-y-3">
+      {children}
+      <Pagination {...paging} top={top} />
+    </div>
+  );
+}
+
 /**
- * A list that is loaded whole, shown a page at a time: `children` draws one page's rows,
- * and `Pagination` sits under them. Removing the last row of the last page shows the one before.
+ * A list that is loaded whole, shown a page at a time: `children` draws one page's rows.
+ * Removing the last row of the last page shows the one before.
  */
 export function PagedRows<T>({
   items,
@@ -179,18 +194,9 @@ export function PagedRows<T>({
   children: (rows: readonly T[]) => ReactNode;
 }) {
   const page = Math.min(usePageNumber(field), Math.max(1, Math.ceil(items.length / size)));
-  const top = useRef<HTMLDivElement>(null);
   return (
-    <div ref={top} className="scroll-mt-24 space-y-3">
+    <WithPagination page={page} total={items.length} field={field} size={size} label={label}>
       {children(pageOf(items, page, size))}
-      <Pagination
-        page={page}
-        total={items.length}
-        field={field}
-        size={size}
-        label={label}
-        top={top}
-      />
-    </div>
+    </WithPagination>
   );
 }

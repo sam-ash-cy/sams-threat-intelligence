@@ -1,7 +1,10 @@
 import {
   ADVISORY_SORTS,
+  DAY_MS,
+  HOUR_MS,
   MAX_SOURCES_PER_FILTER,
   SEVERITIES,
+  SEVERITY_LABELS,
   type Severity,
   slugSchema,
   sourceIdSchema,
@@ -15,6 +18,11 @@ import { z } from "zod";
 export const PUBLISHED_WINDOWS = { "24h": 1, "7d": 7, "30d": 30, "90d": 90 } as const;
 export type PublishedWindow = keyof typeof PUBLISHED_WINDOWS;
 
+const windowSchema = z
+  .enum(Object.keys(PUBLISHED_WINDOWS) as [PublishedWindow, ...PublishedWindow[]])
+  .optional()
+  .catch(undefined);
+
 export const advisoryFiltersSchema = z.object({
   /** Comma list, e.g. `critical,high`, as in the API. */
   severity: z
@@ -24,10 +32,7 @@ export const advisoryFiltersSchema = z.object({
     .catch(undefined),
   exploited: z.boolean().optional().catch(undefined),
   // shortcut: fixed windows only, no custom date range; add from/to fields when Visitors ask.
-  published: z
-    .enum(Object.keys(PUBLISHED_WINDOWS) as [PublishedWindow, ...PublishedWindow[]])
-    .optional()
-    .catch(undefined),
+  published: windowSchema,
   category: slugSchema.optional().catch(undefined),
   product: slugSchema.optional().catch(undefined),
   /** Comma list of Source IDs, at most MAX_SOURCES_PER_FILTER. */
@@ -45,10 +50,7 @@ export const advisoryFiltersSchema = z.object({
   q: z.string().trim().min(1).max(200).optional().catch(undefined),
   possible: z.boolean().optional().catch(undefined),
   /** Added to CISA KEV in this window: the Exploited page and the home sentence. */
-  added: z
-    .enum(Object.keys(PUBLISHED_WINDOWS) as [PublishedWindow, ...PublishedWindow[]])
-    .optional()
-    .catch(undefined),
+  added: windowSchema,
   /** Left out: newest published first. */
   sort: z.enum(ADVISORY_SORTS).optional().catch(undefined),
 });
@@ -67,14 +69,6 @@ export function toggleInList(list: readonly string[], item: string): string | un
   const next = list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
   return next.length > 0 ? next.join(",") : undefined;
 }
-
-export const SEVERITY_LABELS: Record<Severity, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-  unscored: "Unscored",
-};
 
 /**
  * Every filter, picked Product and sort off; only a search (`q`) stays, as it has its own Clear.
@@ -98,8 +92,16 @@ export const SORT_LABELS = {
 export const windowLabel = (window: PublishedWindow) =>
   window === "24h" ? "last 24 hours" : `last ${PUBLISHED_WINDOWS[window]} days`;
 
-const DAY = 86_400_000;
-const HOUR = 3_600_000;
+/** The choices of a "Published" filter, for `SegmentedControl`. */
+export const PUBLISHED_OPTIONS: { value: "any" | PublishedWindow; label: string; name: string }[] =
+  [
+    { value: "any", label: "Any", name: "Any time" },
+    ...(Object.keys(PUBLISHED_WINDOWS) as PublishedWindow[]).map((w) => ({
+      value: w,
+      label: w,
+      name: `Last ${w}`,
+    })),
+  ];
 
 /**
  * The start of a published window, rounded down to the hour, so re-renders
@@ -109,7 +111,7 @@ const HOUR = 3_600_000;
 // shortcut: the key still changes once an hour, resetting a long-open list; keep the
 // window's start in the URL if that bites.
 export function publishedSince(window: PublishedWindow, now = Date.now()): Date {
-  return new Date(Math.floor(now / HOUR) * HOUR - PUBLISHED_WINDOWS[window] * DAY);
+  return new Date(Math.floor(now / HOUR_MS) * HOUR_MS - PUBLISHED_WINDOWS[window] * DAY_MS);
 }
 
 /**
@@ -118,7 +120,7 @@ export function publishedSince(window: PublishedWindow, now = Date.now()): Date 
  */
 export function addedSince(window: PublishedWindow, now = Date.now()): Date {
   const days = PUBLISHED_WINDOWS[window];
-  return new Date(Math.floor(now / DAY) * DAY - (days - 1) * DAY);
+  return new Date(Math.floor(now / DAY_MS) * DAY_MS - (days - 1) * DAY_MS);
 }
 
 /** One entry per filter that is on, with the filters left once it is removed. */
@@ -171,13 +173,7 @@ export function advisoryListParams(
     now = Date.now(),
   }: { products?: readonly string[]; vendors?: readonly string[]; now?: number } = {},
 ): URLSearchParams {
-  const params = new URLSearchParams();
-  const severities = selectedSeverities(filters);
-  if (severities.length > 0) params.set("severity", severities.join(","));
-  if (filters.exploited) params.set("exploited", "true");
-  if (filters.published) {
-    params.set("publishedFrom", publishedSince(filters.published, now).toISOString());
-  }
+  const params = fixFirstParams(new URLSearchParams(), filters, now);
   if (filters.added) params.set("exploitedFrom", addedSince(filters.added, now).toISOString());
   if (filters.sort) params.set("sort", filters.sort);
   if (filters.category) params.set("category", filters.category);

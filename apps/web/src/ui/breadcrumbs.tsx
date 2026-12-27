@@ -1,10 +1,11 @@
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode } from "react";
+import type { RouteLink } from "./route-link.ts";
 
 export type Crumb = {
   label: ReactNode;
   /** Where it goes. Leave out for the current page, which is the last crumb. */
-  link?: Pick<LinkProps, "to" | "params">;
+  link?: RouteLink;
   mono?: boolean;
 };
 

@@ -1,6 +1,7 @@
-import { Link, type LinkProps } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb } from "./breadcrumbs.tsx";
+import type { RouteLink } from "./route-link.ts";
 
 export type HeroStat = {
   label: string;
@@ -9,7 +10,7 @@ export type HeroStat = {
   /** A short line under the number, such as "in the last 7 days". */
   detail?: ReactNode;
   /** Where the tile goes: the list behind the number. */
-  link?: Pick<LinkProps, "to" | "search" | "params">;
+  link?: RouteLink;
   /** red for exploited or critical counts, green for fixed or working ones. */
   tone?: "red" | "green" | "amber";
 };
@@ -92,6 +93,9 @@ export function PageHero({
   );
 }
 
+/** The box of one tile on the navy hero. */
+export const HERO_TILE = "rounded-button border border-[#233149] bg-navy-raised p-4";
+
 function StatTile({ stat }: { stat: HeroStat }) {
   const body = (
     <>
@@ -106,7 +110,7 @@ function StatTile({ stat }: { stat: HeroStat }) {
       )}
     </>
   );
-  const box = "block h-full rounded-button border border-[#233149] bg-navy-raised p-4";
+  const box = `block h-full ${HERO_TILE}`;
   return stat.link ? (
     <Link {...stat.link} className={`${box} hover:border-navy-line hover:bg-navy-control`}>
       {body}

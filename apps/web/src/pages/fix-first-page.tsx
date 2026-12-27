@@ -15,22 +15,21 @@ import {
 } from "../api/api-queries.ts";
 import { readApi } from "../api/read-api.ts";
 import { fixFirstParams } from "../filters/advisory-filters.ts";
-import { useFollowed } from "../following/following-store.ts";
+import { followsAnything, useFollowed } from "../following/following-store.ts";
 import { Button, buttonClass } from "../ui/button.tsx";
 import { CopyButton } from "../ui/copy-button.tsx";
-import { downloadText } from "../ui/download-text.ts";
+import { countText } from "../ui/count-text.ts";
 import { FilteredFixFirstList } from "../ui/filtered-advisory-list.tsx";
 import { fixFirstPageParams } from "../ui/fix-first-list.tsx";
 import { DownloadIcon, HeroArt, StarIcon } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { usePageNumber } from "../ui/pagination.tsx";
-import { showToast } from "../ui/toast.tsx";
+import type { RouteLink } from "../ui/route-link.ts";
+import { saveCsv } from "../ui/save-csv.ts";
 
 const route = getRouteApi("/fix-first");
-
-const tabLink =
-  "inline-flex min-h-target items-center text-accent hover:underline aria-[current=page]:font-medium aria-[current=page]:text-text";
 
 /**
  * `/fix-first`: the whole Fix this first list, for one Product,
@@ -43,7 +42,7 @@ export function FixFirstPage() {
   const filters = { severity, exploited, published };
   const navigate = route.useNavigate();
   const followed = useFollowed();
-  const following = followed.products.length > 0 || followed.vendors.length > 0;
+  const following = followsAnything(followed);
   const named = search.product ?? search.vendor ?? search.category;
   const scope = search.scope ?? (following ? "following" : "everything");
 
@@ -64,31 +63,25 @@ export function FixFirstPage() {
   const list = useFixFirst(
     fixFirstPageParams(params, usePageNumber("page"), usePageNumber("possiblePage")),
   ).data;
-  const count = (n: number | undefined) => n?.toLocaleString("en") ?? "–";
   const stats: HeroStat[] = [
     {
       label: "Exploited",
-      value: count(list?.tierCounts[0]),
+      value: countText(list?.tierCounts[0]),
       detail: "fix these today",
       tone: "red",
     },
-    { label: "Exploitation reported", value: count(list?.tierCounts[1]), tone: "amber" },
-    { label: "Ranked", value: count(list?.total), detail: "sure matches" },
+    { label: "Exploitation reported", value: countText(list?.tierCounts[1]), tone: "amber" },
+    { label: "Ranked", value: countText(list?.total), detail: "sure matches" },
   ];
   const [exporting, setExporting] = useState(false);
   const exportCsv = async () => {
     setExporting(true);
-    try {
+    await saveCsv("fix-this-first.csv", async () => {
       const top = new URLSearchParams(params);
       top.set("limit", String(FIX_FIRST_MAX_LIMIT));
-      const all = await readApi("/api/fix-first", fixFirstResponseSchema, top);
-      downloadText("fix-this-first.csv", fixFirstToCsv(all.items));
-      showToast("Downloaded fix-this-first.csv.");
-    } catch {
-      showToast("Could not make the CSV. Try again.", "error");
-    } finally {
-      setExporting(false);
-    }
+      return fixFirstToCsv((await readApi("/api/fix-first", fixFirstResponseSchema, top)).items);
+    });
+    setExporting(false);
   };
   // What you follow lives in this browser only, so a link to it would show the reader's own.
   const shareable = named !== undefined || !(scope === "following" && following);
@@ -145,7 +138,7 @@ export function FixFirstPage() {
       />
       <div className="space-y-4">
         {named ? (
-          <Link to="/fix-first" search={{ scope: "everything" }} className={scopeLink}>
+          <Link to="/fix-first" search={{ scope: "everything" }} className={linkClass()}>
             Show every tracked product instead
           </Link>
         ) : (
@@ -156,7 +149,7 @@ export function FixFirstPage() {
                 search={{ ...filters, scope: "following" }}
                 activeOptions={{ exact: true, includeSearch: true }}
                 aria-current={scope === "following" ? "page" : undefined}
-                className={tabLink}
+                className={linkClass("choice")}
               >
                 What you follow
               </Link>
@@ -165,7 +158,7 @@ export function FixFirstPage() {
                 search={{ ...filters, scope: "everything" }}
                 activeOptions={{ exact: true, includeSearch: true }}
                 aria-current={scope === "everything" ? "page" : undefined}
-                className={tabLink}
+                className={linkClass("choice")}
               >
                 Every tracked product
               </Link>
@@ -190,15 +183,12 @@ export function FixFirstPage() {
   );
 }
 
-const scopeLink = "text-accent underline underline-offset-2";
-const heroLink = "font-semibold text-on-navy underline underline-offset-2";
-
-function ProductScope({ slug }: { slug: string }) {
-  const name = useProduct(slug).data?.name ?? slug;
+/** "For the products in CMS.", with a link to the page of the one thing the list is for. */
+function ScopeLine({ words, name, link }: { words: string; name: string; link: RouteLink }) {
   return (
     <>
-      For{" "}
-      <Link to="/products/$slug" params={{ slug }} className={heroLink}>
+      {words}{" "}
+      <Link {...link} className={linkClass("on-navy-strong")}>
         {name}
       </Link>
       .
@@ -206,28 +196,26 @@ function ProductScope({ slug }: { slug: string }) {
   );
 }
 
-function VendorScope({ slug }: { slug: string }) {
-  const name = useVendor(slug).data?.name ?? slug;
-  return (
-    <>
-      For every product by{" "}
-      <Link to="/vendors/$slug" params={{ slug }} className={heroLink}>
-        {name}
-      </Link>
-      .
-    </>
-  );
-}
+const ProductScope = ({ slug }: { slug: string }) => (
+  <ScopeLine
+    words="For"
+    name={useProduct(slug).data?.name ?? slug}
+    link={{ to: "/products/$slug", params: { slug } }}
+  />
+);
 
-function CategoryScope({ slug }: { slug: string }) {
-  const name = useCategory(slug).data?.name ?? slug;
-  return (
-    <>
-      For the products in{" "}
-      <Link to="/categories/$slug" params={{ slug }} className={heroLink}>
-        {name}
-      </Link>
-      .
-    </>
-  );
-}
+const VendorScope = ({ slug }: { slug: string }) => (
+  <ScopeLine
+    words="For every product by"
+    name={useVendor(slug).data?.name ?? slug}
+    link={{ to: "/vendors/$slug", params: { slug } }}
+  />
+);
+
+const CategoryScope = ({ slug }: { slug: string }) => (
+  <ScopeLine
+    words="For the products in"
+    name={useCategory(slug).data?.name ?? slug}
+    link={{ to: "/categories/$slug", params: { slug } }}
+  />
+);

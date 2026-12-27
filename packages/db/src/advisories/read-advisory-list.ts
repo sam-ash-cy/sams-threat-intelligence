@@ -3,7 +3,6 @@ import {
   type AdvisoryListItem,
   type AdvisoryListQuery,
   type AdvisorySummary,
-  type CvssVersion,
   describeStatedVersions,
   type MatchTier,
   type PageCursor,
@@ -28,6 +27,7 @@ import {
   vendors,
   zeroDayLabels,
 } from "../schema.ts";
+import { advisorySummaryColumns, advisorySummaryOf, readCvssScore } from "./advisory-summary.ts";
 import { advisoryFilterCondition, isZeroDay } from "./compile-advisory-filter.ts";
 
 /** How many Advisories a list holds at one severity. */
@@ -170,17 +170,7 @@ export async function readAdvisoryList(
 
   const [rows, counted] = await Promise.all([
     db
-      .select({
-        id: advisories.id,
-        displayId: advisories.displayId,
-        title: advisories.title,
-        severity: advisories.severity,
-        cvssScore: advisories.cvssScore,
-        cvssVersion: advisories.cvssVersion,
-        publishedAt: advisories.publishedAt,
-        exploitedAt: advisories.exploitedAt,
-        affected: advisories.affected,
-      })
+      .select({ ...advisorySummaryColumns, affected: advisories.affected })
       .from(advisories)
       .where(paged)
       .orderBy(sql`${sortedOn} DESC NULLS LAST`, sql`${advisories.id} DESC NULLS LAST`)
@@ -213,14 +203,7 @@ export async function readAdvisoryList(
   const last = page.at(-1);
   return {
     items: page.map((row) => ({
-      id: row.displayId,
-      title: row.title,
-      severity: row.severity,
-      cvssScore: row.cvssScore === null ? null : Number(row.cvssScore),
-      cvssVersion: row.cvssVersion as CvssVersion | null,
-      publishedAt: row.publishedAt,
-      exploitedAt: row.exploitedAt,
-      products: productsByAdvisory.get(row.id) ?? [],
+      ...advisorySummaryOf(row, productsByAdvisory.get(row.id)),
       bulletinCount: bulletinCounts.get(row.id) ?? 0,
       fixStated: statesAFix(row.affected),
       zeroDay: zeroDays.get(row.id) ?? null,
@@ -233,7 +216,7 @@ export async function readAdvisoryList(
           ? {
               publishedAt: null,
               id: last.id,
-              score: last.cvssScore === null ? null : Number(last.cvssScore),
+              score: readCvssScore(last.cvssScore),
             }
           : { publishedAt: byExploited ? last.exploitedAt : last.publishedAt, id: last.id }
         : null,
@@ -455,16 +438,7 @@ export async function readNewlyExploitedAdvisories(
 ): Promise<AdvisorySummary[]> {
   const tiers: MatchTier[] = ["exact", "name"];
   const rows = await db
-    .select({
-      id: advisories.id,
-      displayId: advisories.displayId,
-      title: advisories.title,
-      severity: advisories.severity,
-      cvssScore: advisories.cvssScore,
-      cvssVersion: advisories.cvssVersion,
-      publishedAt: advisories.publishedAt,
-      exploitedAt: advisories.exploitedAt,
-    })
+    .select(advisorySummaryColumns)
     .from(advisories)
     .where(and(isNotNull(advisories.exploitedAt), matchedToCatalog(db, { tiers })))
     .orderBy(sql`${advisories.exploitedAt} DESC`, sql`${advisories.id} DESC`)
@@ -474,14 +448,5 @@ export async function readNewlyExploitedAdvisories(
     rows.map((r) => r.id),
     tiers,
   );
-  return rows.map((row) => ({
-    id: row.displayId,
-    title: row.title,
-    severity: row.severity,
-    cvssScore: row.cvssScore === null ? null : Number(row.cvssScore),
-    cvssVersion: row.cvssVersion as CvssVersion | null,
-    publishedAt: row.publishedAt,
-    exploitedAt: row.exploitedAt,
-    products: productsByAdvisory.get(row.id) ?? [],
-  }));
+  return rows.map((row) => advisorySummaryOf(row, productsByAdvisory.get(row.id)));
 }

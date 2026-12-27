@@ -12,14 +12,16 @@ import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { sendSuggestion } from "../api/suggestion-requests.ts";
 import { Button, buttonClass } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
-import { controlBox } from "../ui/control-style.ts";
-import { SegmentedControl } from "../ui/filter-panel.tsx";
+import { CardSection } from "../ui/card-section.tsx";
+import { ChoiceGroup, SegmentedControl } from "../ui/choice-group.tsx";
+import { FormField, FormProblem } from "../ui/form-field.tsx";
 import { HeroArt } from "../ui/icons.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { ProductLink } from "../ui/record-links.tsx";
 import { Select } from "../ui/select.tsx";
 import { SiteSearchForm } from "../ui/site-search-form.tsx";
-import { TextInput } from "../ui/text-input.tsx";
+import { TextArea, TextInput } from "../ui/text-input.tsx";
 import { showToast } from "../ui/toast.tsx";
 
 const FIX_LABELS: Record<Exclude<SuggestionKind, "product">, string> = {
@@ -96,8 +98,7 @@ export function SuggestPage() {
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Card as="form" onSubmit={submit} className="space-y-4" aria-label="Suggest a product">
-          <fieldset className="space-y-2">
-            <legend className="mb-1 font-medium">What are you suggesting?</legend>
+          <ChoiceGroup name="What are you suggesting?">
             <SegmentedControl
               value={forTracked ? "fix" : "add"}
               options={[
@@ -108,10 +109,9 @@ export function SuggestPage() {
                 setForm({ ...form, kind: mode === "add" ? "product" : "correction" })
               }
             />
-          </fieldset>
+          </ChoiceGroup>
           {forTracked && (
-            <label className="block space-y-1">
-              <span className="block font-medium">What needs fixing?</span>
+            <FormField label="What needs fixing?">
               <Select
                 value={form.kind}
                 onChange={(e) => setForm({ ...form, kind: e.target.value as SuggestionKind })}
@@ -122,43 +122,38 @@ export function SuggestPage() {
                   </option>
                 ))}
               </Select>
-            </label>
+            </FormField>
           )}
-          <label className="block space-y-1">
-            <span className="block font-medium">Product name</span>
+          <FormField label="Product name">
             <TextInput
               required
               maxLength={100}
               value={form.productName}
               onChange={(e) => setForm({ ...form, productName: e.target.value })}
             />
-          </label>
+          </FormField>
           {forTracked && (
-            <label className="block space-y-1">
-              <span className="block font-medium">Product slug</span>
-              <span className="block text-text-secondary text-dense">
-                The last part of its page address, such as nginx in /products/nginx.
-              </span>
+            <FormField
+              label="Product slug"
+              hint="The last part of its page address, such as nginx in /products/nginx."
+            >
               <TextInput
                 required
                 maxLength={200}
                 value={form.productSlug}
                 onChange={(e) => setForm({ ...form, productSlug: e.target.value })}
               />
-            </label>
+            </FormField>
           )}
-          <label htmlFor="suggestion-details" className="block font-medium">
-            Details (optional)
-          </label>
-          <textarea
-            id="suggestion-details"
-            value={form.details}
-            maxLength={MAX_SUGGESTION_DETAILS}
-            rows={5}
-            placeholder="Its website, a CPE or package name, a feed address, or what is wrong."
-            onChange={(e) => setForm({ ...form, details: e.target.value })}
-            className={`${controlBox} w-full py-2`}
-          />
+          <FormField label="Details (optional)">
+            <TextArea
+              value={form.details}
+              maxLength={MAX_SUGGESTION_DETAILS}
+              rows={5}
+              placeholder="Its website, a CPE or package name, a feed address, or what is wrong."
+              onChange={(e) => setForm({ ...form, details: e.target.value })}
+            />
+          </FormField>
           {/* The spam trap: hidden from people and screen readers, so only a bot fills it. */}
           <div aria-hidden="true" className="hidden">
             <label>
@@ -172,11 +167,7 @@ export function SuggestPage() {
               />
             </label>
           </div>
-          {(problem ?? failure) && (
-            <p role="alert" className="text-text-secondary">
-              {problem ?? failure}
-            </p>
-          )}
+          <FormProblem>{problem ?? failure}</FormProblem>
           {send.data?.result === "received" && (
             <p role="status" className="text-text-secondary">
               Thank you. We will review your suggestion.
@@ -185,13 +176,9 @@ export function SuggestPage() {
           {send.data?.result === "already-tracked" && (
             <p role="status" className="text-text-secondary">
               That Product is already tracked:{" "}
-              <Link
-                to="/products/$slug"
-                params={{ slug: send.data.productSlug }}
-                className="text-accent"
-              >
+              <ProductLink slug={send.data.productSlug} look="inline">
                 see its page
-              </Link>
+              </ProductLink>
               .
             </p>
           )}
@@ -205,23 +192,17 @@ export function SuggestPage() {
           </div>
         </Card>
         <aside className="space-y-4">
-          <Card as="section" aria-labelledby="suggest-check" className="space-y-3">
-            <h2 id="suggest-check" className="font-semibold text-heading">
-              Check first
-            </h2>
+          <CardSection title="Check first" className="space-y-3">
             <p className="text-text-secondary">It may already be tracked under another name.</p>
             <SiteSearchForm />
-          </Card>
-          <Card as="section" aria-labelledby="suggest-next" className="space-y-3">
-            <h2 id="suggest-next" className="font-semibold text-heading">
-              What happens next
-            </h2>
+          </CardSection>
+          <CardSection title="What happens next" className="space-y-3">
             <ol className="list-decimal space-y-1 pl-5 text-text-secondary">
               <li>We read your suggestion.</li>
               <li>We check it against the data sources.</li>
               <li>If it is right, the product or fix appears on the site.</li>
             </ol>
-          </Card>
+          </CardSection>
         </aside>
       </div>
     </>

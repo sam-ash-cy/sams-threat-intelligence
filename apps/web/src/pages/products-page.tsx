@@ -1,40 +1,22 @@
 import { FIXED_PAGE_TITLES, type ProductListResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useRef } from "react";
 import { useAllProducts, useCategories } from "../api/api-queries.ts";
-import { buttonClass } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
-import { DirectoryPanel, type DirectoryView, NoNameMatch } from "../ui/directory-panel.tsx";
-import { filterEntries, letterOf, lettersIn } from "../ui/filter-by-name.ts";
+import { CatalogueList } from "../ui/catalogue-list.tsx";
+import { countText } from "../ui/count-text.ts";
+import { DataTable, type TableColumn } from "../ui/data-table.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
-import { HeroArt, PlusIcon } from "../ui/icons.tsx";
+import { SuggestProductLink } from "../ui/hero-actions.tsx";
+import { HeroArt } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
+import { ListSearchBox } from "../ui/list-search-box.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { Pagination, pageOf, usePageNumber } from "../ui/pagination.tsx";
-import { SearchInput } from "../ui/search-input.tsx";
-import { SeverityCounts, totalOf } from "../ui/severity-counts.tsx";
+import { SeverityCounts } from "../ui/severity-counts.tsx";
 
 const route = getRouteApi("/products");
 
 type Product = ProductListResponse["items"][number];
-
-/** The Products the panel and the name filter keep, in the chosen order. */
-export function shownProducts(items: readonly Product[], q: string, view: DirectoryView) {
-  const kept = filterEntries(
-    items.map((p) => ({ ...p, detail: p.vendor })),
-    q,
-  ).filter(
-    (p) =>
-      (view.letter === undefined || letterOf(p.name) === view.letter) &&
-      (!view.exploited || p.advisories.exploited > 0),
-  );
-  if (view.order === "advisories")
-    kept.sort((a, b) => totalOf(b.advisories.bySeverity) - totalOf(a.advisories.bySeverity));
-  return kept;
-}
-
-const count = (n: number | undefined) => (n === undefined ? "–" : n.toLocaleString("en"));
 
 /** `/products`: every tracked Product, with a name filter, panel and order in the URL. */
 export function ProductsPage() {
@@ -49,49 +31,42 @@ export function ProductsPage() {
         eyebrow="Catalogue"
         title="Products"
         description="Every product this site tracks. Open one to see its advisories, fixes and news, or follow it."
-        actions={
-          <Link to="/suggest" className={buttonClass("on-dark", "large")}>
-            <PlusIcon />
-            Suggest a product
-          </Link>
-        }
+        actions={<SuggestProductLink />}
         stats={[
-          { label: "Products", value: count(products.data?.items.length) },
-          { label: "Vendors", value: count(products.data?.vendorCount), link: { to: "/vendors" } },
-          { label: "Categories", value: count(categories), link: { to: "/categories" } },
+          { label: "Products", value: countText(products.data?.items.length) },
+          {
+            label: "Vendors",
+            value: countText(products.data?.vendorCount),
+            link: { to: "/vendors" },
+          },
+          { label: "Categories", value: countText(categories), link: { to: "/categories" } },
         ]}
         art={<HeroArt glyph="box" />}
       >
-        <div className="max-w-2xl">
-          <SearchInput
-            aria-label="Filter products by name or vendor"
-            placeholder="Filter products by name or vendor"
-            value={q}
-            onChange={(e) =>
-              navigate({ search: { ...view, q: e.target.value || undefined }, replace: true })
-            }
-          />
-        </div>
+        <ListSearchBox label="Filter products by name or vendor" />
       </PageHero>
       <QueryState query={products} what="the products" loading={<SkeletonRows />}>
         {({ items }) =>
           items.length === 0 ? (
             <EmptyState>No tracked products yet.</EmptyState>
           ) : (
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
-              <DirectoryPanel
-                view={view}
-                letters={lettersIn(items.map((p) => p.name))}
-                onChange={(next) => navigate({ search: { q: q || undefined, ...next } })}
-              />
-              <ProductTable
-                // A new filter starts again at the first rows.
-                key={`${q} ${view.letter} ${view.exploited} ${view.order}`}
-                items={shownProducts(items, q, view)}
-                total={items.length}
-                q={q}
-              />
-            </div>
+            <CatalogueList
+              noun="product"
+              label="Products"
+              items={items.map((p) => ({ ...p, detail: p.vendor }))}
+              q={q}
+              view={view}
+              onChange={(next) => navigate({ search: { q: q || undefined, ...next } })}
+            >
+              {(rows) => (
+                <DataTable
+                  caption="Tracked products and their advisories"
+                  columns={COLUMNS}
+                  rows={rows}
+                  rowKey={(p) => p.slug}
+                />
+              )}
+            </CatalogueList>
           )
         }
       </QueryState>
@@ -99,102 +74,50 @@ export function ProductsPage() {
   );
 }
 
-const cell = "py-2.5 pr-3 align-middle";
-
-function ProductTable({
-  items,
-  total,
-  q,
-}: {
-  items: readonly Product[];
-  total: number;
-  q: string;
-}) {
-  const page = usePageNumber();
-  const top = useRef<HTMLElement>(null);
-  return (
-    <section ref={top} aria-label="Products" className="min-w-0 flex-1 scroll-mt-24 space-y-3">
-      <p role="status" className="text-dense text-text-secondary">
-        {items.length === total
-          ? `${total.toLocaleString("en")} products`
-          : `${items.length.toLocaleString("en")} of ${total.toLocaleString("en")} products`}
-      </p>
-      {items.length === 0 ? (
-        <NoNameMatch noun="product" q={q} />
+const COLUMNS: readonly TableColumn<Product>[] = [
+  {
+    label: "Product",
+    rowHeader: true,
+    cell: (p) => (
+      <>
+        <Link to="/products/$slug" params={{ slug: p.slug }} className={linkClass("name")}>
+          {p.name}
+        </Link>
+        {p.vendor !== null && (
+          <span className="block text-dense text-text-secondary md:hidden">{p.vendor}</span>
+        )}
+      </>
+    ),
+  },
+  {
+    label: "Vendor",
+    className: "hidden md:table-cell",
+    cell: (p) => <span className="text-text-secondary">{p.vendor ?? "–"}</span>,
+  },
+  {
+    label: "Category",
+    className: "hidden xl:table-cell",
+    cell: (p) =>
+      p.category === null ? (
+        "–"
       ) : (
-        <Card className="p-0! px-4!">
-          <table className="w-full border-collapse text-left">
-            <caption className="sr-only">Tracked products and their advisories</caption>
-            <thead className="text-dense text-text-secondary">
-              <tr>
-                <th scope="col" className={`${cell} font-normal`}>
-                  Product
-                </th>
-                <th scope="col" className={`${cell} hidden font-normal md:table-cell`}>
-                  Vendor
-                </th>
-                <th scope="col" className={`${cell} hidden font-normal xl:table-cell`}>
-                  Category
-                </th>
-                <th scope="col" className={`${cell} font-normal`}>
-                  Advisories by severity
-                </th>
-                <th scope="col" className={`${cell} pr-0 text-right font-normal`}>
-                  <span className="sr-only">Follow</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageOf(items, page).map((p) => (
-                <tr key={p.slug} className="border-hairline border-t">
-                  <th scope="row" className={`${cell} font-normal`}>
-                    <Link
-                      to="/products/$slug"
-                      params={{ slug: p.slug }}
-                      className="font-semibold text-accent hover:underline"
-                    >
-                      {p.name}
-                    </Link>
-                    {p.vendor !== null && (
-                      <span className="block text-dense text-text-secondary md:hidden">
-                        {p.vendor}
-                      </span>
-                    )}
-                  </th>
-                  <td className={`${cell} hidden text-text-secondary md:table-cell`}>
-                    {p.vendor ?? "–"}
-                  </td>
-                  <td className={`${cell} hidden xl:table-cell`}>
-                    {p.category === null ? (
-                      "–"
-                    ) : (
-                      <Link
-                        to="/categories/$slug"
-                        params={{ slug: p.category.slug }}
-                        className="text-text-secondary hover:underline"
-                      >
-                        {p.category.name}
-                      </Link>
-                    )}
-                  </td>
-                  <td className={cell}>
-                    <SeverityCounts
-                      bySeverity={p.advisories.bySeverity}
-                      label={`Advisories of ${p.name} by severity`}
-                    />
-                  </td>
-                  <td className={`${cell} pr-0 text-right`}>
-                    <FollowButton slug={p.slug} name={p.name} shortcut={false} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
-      )}
-      {items.length > 0 && (
-        <Pagination page={page} total={items.length} label="Products" top={top} />
-      )}
-    </section>
-  );
-}
+        <Link
+          to="/categories/$slug"
+          params={{ slug: p.category.slug }}
+          className="text-text-secondary hover:underline"
+        >
+          {p.category.name}
+        </Link>
+      ),
+  },
+  {
+    label: "Advisories by severity",
+    cell: (p) => <SeverityCounts bySeverity={p.advisories.bySeverity} of={p.name} />,
+  },
+  {
+    label: "Follow",
+    hideLabel: true,
+    className: "text-right",
+    cell: (p) => <FollowButton slug={p.slug} name={p.name} shortcut={false} />,
+  },
+];

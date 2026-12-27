@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { controlBox } from "./control-style.ts";
 
 /** A one-line text field. Give it a visible label or `aria-label`; `invalid` sets `aria-invalid`. */
@@ -20,4 +20,9 @@ export function TextInput({
       className={`${controlBox} w-full ${className ?? ""}`.trim()}
     />
   );
+}
+
+/** A field of several lines, with the same look. */
+export function TextArea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...rest} className={`${controlBox} w-full py-2 ${className ?? ""}`.trim()} />;
 }

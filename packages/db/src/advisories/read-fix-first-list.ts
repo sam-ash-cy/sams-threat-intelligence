@@ -1,5 +1,4 @@
 import {
-  type CvssVersion,
   FIX_FIRST_EPSS_THRESHOLD,
   FIX_FIRST_METHOD,
   FIX_FIRST_TIER_LABELS,
@@ -39,6 +38,7 @@ import {
   epssScores,
   identifiers,
 } from "../schema.ts";
+import { advisorySummaryColumns, advisorySummaryOf } from "./advisory-summary.ts";
 import { advisoryFilterCondition } from "./compile-advisory-filter.ts";
 import { matchedToCatalog, readCategoryFilter, readMatchedProducts } from "./read-advisory-list.ts";
 
@@ -184,7 +184,7 @@ async function rankAdvisories(
     const row = rowById.get(id);
     // Deleted between the two reads.
     if (row === undefined) return [];
-    const cvssScore = row.cvssScore === null ? null : Number(row.cvssScore);
+    const summary = advisorySummaryOf(row, productsByAdvisory.get(row.id));
     const signals: FixFirstSignals = {
       exploitedAt: row.exploitedAt,
       knownRansomwareUse: row.kevRansomwareUse,
@@ -193,7 +193,7 @@ async function rankAdvisories(
       epss: epssById.get(row.id) ?? null,
       hasExploitReference: row.hasExploitReference,
       severity: row.severity,
-      cvssScore,
+      cvssScore: summary.cvssScore,
       cvssVector: row.cvssVector,
       publishedAt: row.publishedAt,
       osvFixedVersions: osvFixedVersions(row.affected, packagesById.get(row.id) ?? new Set()),
@@ -201,14 +201,7 @@ async function rankAdvisories(
     const t = fixFirstTier(signals);
     return [
       {
-        id: row.displayId,
-        title: row.title,
-        severity: row.severity,
-        cvssScore,
-        cvssVersion: row.cvssVersion as CvssVersion | null,
-        publishedAt: row.publishedAt,
-        exploitedAt: row.exploitedAt,
-        products: productsByAdvisory.get(row.id) ?? [],
+        ...summary,
         tier: t,
         tierLabel: FIX_FIRST_TIER_LABELS[t - 1] ?? "Other",
         reasons: fixFirstReasons(signals),
@@ -222,15 +215,8 @@ async function rankAdvisories(
 async function readShownAdvisories(db: Database, advisoryIds: number[]) {
   const rows = await db
     .select({
-      id: advisories.id,
-      displayId: advisories.displayId,
-      title: advisories.title,
-      severity: advisories.severity,
-      cvssScore: advisories.cvssScore,
-      cvssVersion: advisories.cvssVersion,
+      ...advisorySummaryColumns,
       cvssVector: advisories.cvssVector,
-      publishedAt: advisories.publishedAt,
-      exploitedAt: advisories.exploitedAt,
       kevRansomwareUse: advisories.kevRansomwareUse,
       hasExploitReference: advisories.hasExploitReference,
       affected: advisories.affected,

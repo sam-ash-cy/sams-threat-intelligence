@@ -24,6 +24,7 @@ import {
   type FixFirstResponse,
   fixFirstQuerySchema,
   fixFirstResponseSchema,
+  HOUR_MS,
   isSourceBehind,
   newsPublishersResponseSchema,
   osvEcosystemNameSchema,
@@ -308,7 +309,7 @@ export function createApiRoutes(
             sourceIds: [...sources.values()]
               .filter((s) => s.publisherKind === "official" || s.publisherKind === "vendor")
               .map((s) => s.id),
-            since: new Date(Date.now() - BREAKING_HOURS * 3_600_000),
+            since: new Date(Date.now() - BREAKING_HOURS * HOUR_MS),
           };
     const fromSources =
       query.publisher === undefined

@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+/** The look of one tab: a link, marked `aria-current` when it is the page shown. */
+export const TAB =
+  "-mb-px flex min-h-11 items-center border-transparent border-b-[3px] px-3 font-semibold text-text-secondary hover:text-text aria-[current=page]:border-accent aria-[current=page]:text-text";
+
 /**
  * Tabs that live in the URL's `tab` field, so each tab can be linked to. Links
  * rather than a Radix tab widget, because each tab is its own address. The tab's content sits
@@ -25,7 +29,7 @@ export function PageTabs<T extends string>({
             to="."
             search={(prev: Record<string, unknown>) => ({ ...prev, tab: t.id })}
             aria-current={t.id === current ? "page" : undefined}
-            className={`-mb-px flex min-h-11 items-center border-b-[3px] px-3 font-semibold ${t.id === current ? "border-accent text-text" : "border-transparent text-text-secondary hover:text-text"}`}
+            className={TAB}
           >
             {t.label}
           </Link>

@@ -23,6 +23,13 @@ export interface ZeroDayLabel {
 /** The most zero-day labels the Admin page loads: it pages them in the browser. */
 export const ZERO_DAY_LABELS_MAX = ADMIN_QUEUE_MAX;
 
+const labelColumns = {
+  advisoryDisplayId: zeroDayLabels.advisoryDisplayId,
+  proofUrl: zeroDayLabels.proofUrl,
+  statedBy: zeroDayLabels.statedBy,
+  statedOn: zeroDayLabels.statedOn,
+};
+
 /**
  * The labels (at most `ZERO_DAY_LABELS_MAX`), by display ID, with `shownOn`: the display ID of the Advisory
  * it is shown on now, found by display ID or Alias (a rebuild can give a
@@ -34,10 +41,7 @@ export async function readZeroDayLabels(
   const viaAlias = alias(advisories, "via_alias");
   const rows = await db
     .select({
-      advisoryDisplayId: zeroDayLabels.advisoryDisplayId,
-      proofUrl: zeroDayLabels.proofUrl,
-      statedBy: zeroDayLabels.statedBy,
-      statedOn: zeroDayLabels.statedOn,
+      ...labelColumns,
       labelledAt: zeroDayLabels.labelledAt,
       direct: advisories.displayId,
       aliased: viaAlias.displayId,
@@ -58,12 +62,7 @@ export async function readZeroDayLabel(
 ): Promise<ZeroDayLabel | null> {
   if (ids.length === 0) return null;
   const rows = await db
-    .select({
-      advisoryDisplayId: zeroDayLabels.advisoryDisplayId,
-      proofUrl: zeroDayLabels.proofUrl,
-      statedBy: zeroDayLabels.statedBy,
-      statedOn: zeroDayLabels.statedOn,
-    })
+    .select(labelColumns)
     .from(zeroDayLabels)
     .where(inArray(zeroDayLabels.advisoryDisplayId, [...ids]));
   return ids.map((id) => rows.find((r) => r.advisoryDisplayId === id)).find(Boolean) ?? null;

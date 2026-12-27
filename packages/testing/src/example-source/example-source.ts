@@ -1,4 +1,10 @@
-import { defaultFeedTerms, type Source, type SourceRecordDraft, type SyncCursor } from "@sti/core";
+import {
+  daysBefore,
+  defaultFeedTerms,
+  type Source,
+  type SourceRecordDraft,
+  type SyncCursor,
+} from "@sti/core";
 import { z } from "zod";
 
 /**
@@ -13,7 +19,8 @@ import { z } from "zod";
 export const EXAMPLE_SOURCE_ID = "example";
 export const EXAMPLE_SOURCE_HOST = "api.example-advisories.test";
 
-const itemSchema = z.object({
+/** One item as the Source gives it, and as it is stored. */
+export const exampleItemSchema = z.object({
   id: z.string().min(1),
   aliases: z.array(z.string()),
   summary: z.string(),
@@ -23,7 +30,7 @@ const itemSchema = z.object({
 });
 
 const pageSchema = z.object({
-  items: z.array(itemSchema),
+  items: z.array(exampleItemSchema),
   next_page: z.number().int().positive().nullable(),
 });
 
@@ -60,7 +67,7 @@ export const exampleSource: Source = {
     const parsedCursor = cursorSchema.safeParse(cursor);
     const since = parsedCursor.success
       ? parsedCursor.data.since
-      : new Date(now.getTime() - FIRST_SYNC_DAYS * 86_400_000).toISOString();
+      : daysBefore(now, FIRST_SYNC_DAYS).toISOString();
     let newest = since;
     let page: number | null = 1;
     while (page !== null) {
