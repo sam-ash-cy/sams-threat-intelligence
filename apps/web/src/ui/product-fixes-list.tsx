@@ -1,8 +1,9 @@
 import type { ProductFixesResponse } from "@sti/core";
 import { useProductFixes } from "../api/api-queries.ts";
 import { PagedList } from "./advisory-list.tsx";
-import { AdvisoryTableRow } from "./advisory-table.tsx";
+import { AdvisoryTableRow, advisoryColumns } from "./advisory-table.tsx";
 import { ExternalLink } from "./external-link.tsx";
+import { rowWithDetailClass } from "./link-row-table.tsx";
 import { usePageNumber } from "./pagination.tsx";
 import { VendorFixPanel } from "./vendor-fix-panel.tsx";
 
@@ -26,19 +27,17 @@ export function ProductFixesList({ slug, name }: { slug: string; name: string })
       </p>
       <PagedList
         query={query}
+        columns={advisoryColumns()}
         label="Fixes"
         empty={`No Advisories for ${name} yet.`}
         paging={{ field: "fixesPage", page }}
       >
         {query.data?.items.map((item) => (
-          <div
-            key={item.id}
-            className="border-divider border-b bg-surface last:border-b-0 [&>a]:border-b-0"
-          >
+          <div key={item.id} className={rowWithDetailClass}>
             <AdvisoryTableRow advisory={item} />
             <StatedFixes item={item} />
             {item.remediations.length > 0 && (
-              <div className="px-3 pb-2">
+              <div className="px-4 pb-2">
                 <VendorFixPanel
                   remediations={item.remediations}
                   sourceName={(id) => item.versions.find((v) => v.sourceId === id)?.source ?? id}
@@ -58,7 +57,7 @@ function StatedFixes({ item }: { item: FixItem }) {
     item.patches.length > 0 ||
     item.remediations.some((r) => r.kind === "vendor-fix");
   return (
-    <div className="space-y-0.5 px-3 pb-2 text-dense text-text-secondary">
+    <div className="space-y-0.5 px-4 pb-2 text-dense text-text-secondary">
       {item.versions.map((v) => (
         <p key={v.sourceId}>
           <span className="text-text">{v.source}:</span>{" "}

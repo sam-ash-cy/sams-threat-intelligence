@@ -1,21 +1,19 @@
 import { expect, test } from "bun:test";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { runWithStandInDocker } from "./run-with-stand-in-docker.ts";
 
 /** Runs the backup with a stand-in `docker` that writes half a dump, then exits with this code. */
 function backUp(dockerExit: number) {
-  const folder = mkdtempSync(join(tmpdir(), "sti-back-up-"));
+  const backups = mkdtempSync(join(tmpdir(), "sti-back-up-"));
   try {
-    const docker = join(folder, "docker");
-    writeFileSync(docker, `#!/bin/sh\necho dump\nexit ${dockerExit}\n`);
-    chmodSync(docker, 0o755);
-    const backups = join(folder, "backups");
-    mkdirSync(backups);
     // Another run's file, which this run must leave alone.
     writeFileSync(join(backups, "other.dump.partial"), "");
-    const run = Bun.spawnSync(["sh", join(import.meta.dir, "back-up-database.sh"), backups], {
-      env: { PATH: `${folder}:${process.env["PATH"]}` },
+    const run = runWithStandInDocker("back-up-database.sh", {
+      args: [backups],
+      prints: ["dump"],
+      exit: dockerExit,
     });
     return {
       exitCode: run.exitCode,
@@ -24,7 +22,7 @@ function backUp(dockerExit: number) {
       keptOther: readdirSync(backups).includes("other.dump.partial"),
     };
   } finally {
-    rmSync(folder, { recursive: true });
+    rmSync(backups, { recursive: true });
   }
 }
 

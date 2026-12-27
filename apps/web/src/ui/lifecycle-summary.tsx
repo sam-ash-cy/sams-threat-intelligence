@@ -1,5 +1,9 @@
 import type { ProductPageResponse } from "@sti/core";
+import { utcDay } from "@sti/core";
 import { Badge } from "./badge.tsx";
+import { countOf } from "./count-text.ts";
+import { DataTable } from "./data-table.tsx";
+import { Disclosure } from "./disclosure.tsx";
 import { ExternalLink } from "./external-link.tsx";
 
 /** A date, `yes` (ended) or `no` (not ended); null when the Source does not track it. */
@@ -15,8 +19,6 @@ function describeEnd(end: End, today: string): string {
   return hasEnded(end, today) ? `Ended ${end}` : end;
 }
 
-const head = "py-1 pr-3 font-normal";
-
 /**
  * The latest version and which release cycles are still supported, then
  * every cycle's dates on request, from the lifecycle Source. Nothing when no Source gives cycles.
@@ -25,7 +27,7 @@ const head = "py-1 pr-3 font-normal";
 export function LifecycleSummary({ product }: { product: ProductPageResponse }) {
   const { lifecycle, name } = product;
   if (lifecycle.length === 0) return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = utcDay(new Date());
   const latest = lifecycle.find((c) => c.latestVersion !== null);
   // Supported only when the Source says so: a null end of life is "not stated", not support.
   const supported = lifecycle.filter((c) => c.eol !== null && !hasEnded(c.eol, today));
@@ -62,7 +64,7 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
             {ended > 0 && (
               <span className="text-text-secondary">
                 {" "}
-                {ended} {ended === 1 ? "cycle has" : "cycles have"} reached end of life.
+                {countOf(ended, "cycle has", "cycles have")} reached end of life.
               </span>
             )}
             {unstated > 0 && (
@@ -71,48 +73,35 @@ export function LifecycleSummary({ product }: { product: ProductPageResponse }) 
           </>
         )}
       </p>
-      <details className="text-dense">
-        <summary className="min-h-target cursor-pointer">
-          All release cycles ({lifecycle.length})
-        </summary>
-        {/* Wide table pattern: scrolls sideways, first column stays. */}
-        <section
-          aria-label="Lifecycle table"
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard
-          tabIndex={0}
-          className="mt-2 overflow-x-auto"
-        >
-          <table className="w-full min-w-xl border-collapse text-left">
-            <caption className="sr-only">Release cycles of {name} and their support dates</caption>
-            <thead className="text-text-secondary">
-              <tr>
-                <th scope="col" className={`sticky left-0 bg-surface ${head}`}>
-                  Cycle
-                </th>
-                {["Released", "Latest", "Active support until", "End of life"].map((h) => (
-                  <th key={h} scope="col" className={head}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {lifecycle.map((c) => (
-                <tr key={c.cycle} className="border-hairline border-t align-top">
-                  <th scope="row" className="sticky left-0 bg-surface py-2 pr-3 font-normal">
-                    <span className="font-mono">{c.cycle}</span> {c.lts && <Badge>LTS</Badge>}{" "}
-                    {hasEnded(c.eol, today) && <Badge variant="muted">End of life</Badge>}
-                  </th>
-                  <td className="py-2 pr-3">{c.releasedOn ?? "Not stated"}</td>
-                  <td className="py-2 pr-3 font-mono">{c.latestVersion ?? "Not stated"}</td>
-                  <td className="py-2 pr-3">{describeEnd(c.supportUntil, today)}</td>
-                  <td className="py-2 pr-3">{describeEnd(c.eol, today)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      </details>
+      <Disclosure look="plain" summary={`All release cycles (${lifecycle.length})`}>
+        <DataTable
+          caption={`Release cycles of ${name} and their support dates`}
+          wide="min-w-xl"
+          boxed={false}
+          columns={[
+            {
+              label: "Cycle",
+              rowHeader: true,
+              cell: (c) => (
+                <>
+                  <span className="font-mono">{c.cycle}</span> {c.lts && <Badge>LTS</Badge>}{" "}
+                  {hasEnded(c.eol, today) && <Badge variant="muted">End of life</Badge>}
+                </>
+              ),
+            },
+            { label: "Released", cell: (c) => c.releasedOn ?? "Not stated" },
+            {
+              label: "Latest",
+              className: "font-mono",
+              cell: (c) => c.latestVersion ?? "Not stated",
+            },
+            { label: "Active support until", cell: (c) => describeEnd(c.supportUntil, today) },
+            { label: "End of life", cell: (c) => describeEnd(c.eol, today) },
+          ]}
+          rows={lifecycle}
+          rowKey={(c) => c.cycle}
+        />
+      </Disclosure>
       <LifecycleCredit product={product} />
     </div>
   );

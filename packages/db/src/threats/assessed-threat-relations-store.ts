@@ -66,11 +66,7 @@ export async function saveAssessedRelation(
   db: Database,
   input: AssessedRelationKey & { readonly reason: string; readonly now: Date },
 ): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(${THREAT_REBUILD_LOCK_KEY})`);
-    const ids = await profileIds(tx, input);
-    if (ids === null) return false;
-    const before = await assessedRow(tx, ids, input.type);
+  return changeAssessedRelation(db, input, async (tx, ids, before) => {
     await tx
       .insert(threatRelations)
       .values({
@@ -107,11 +103,7 @@ export async function removeAssessedRelation(
   db: Database,
   input: AssessedRelationKey & { readonly now: Date },
 ): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(${THREAT_REBUILD_LOCK_KEY})`);
-    const ids = await profileIds(tx, input);
-    if (ids === null) return false;
-    const before = await assessedRow(tx, ids, input.type);
+  return changeAssessedRelation(db, input, async (tx, ids, before) => {
     if (before === undefined) return false;
     await tx
       .delete(threatRelations)
@@ -148,6 +140,23 @@ export async function threatProfileIdOf(
       and(eq(threatProfiles.sourceId, ref.sourceId), eq(threatProfiles.externalId, ref.externalId)),
     );
   return row?.id ?? null;
+}
+
+/** Runs `change` under the rebuild lock with both profiles' row IDs and the relation as it is now. */
+async function changeAssessedRelation(
+  db: Database,
+  key: AssessedRelationKey,
+  change: (
+    tx: Tx,
+    ids: { fromId: number; toId: number },
+    before: { reason: string | null } | undefined,
+  ) => Promise<boolean>,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(${THREAT_REBUILD_LOCK_KEY})`);
+    const ids = await profileIds(tx, key);
+    return ids !== null && change(tx, ids, await assessedRow(tx, ids, key.type));
+  });
 }
 
 async function profileIds(tx: Tx, key: AssessedRelationKey) {

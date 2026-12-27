@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { lockRebuild } from "../advisories/mark-records-pending.ts";
 import type { Database } from "../open-db.ts";
 import { mergeConflicts, sourceRecords, sourceSkips } from "../schema.ts";
+import { sourceSkipColumns } from "../sync/record-source-skips.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
@@ -35,14 +36,7 @@ export async function readMergeConflicts(db: Database, limit = 200) {
 /** Every Source's skips not dismissed, most recently seen first. */
 export async function readAllSourceSkips(db: Database, limit = 200) {
   return db
-    .select({
-      sourceId: sourceSkips.sourceId,
-      kind: sourceSkips.kind,
-      key: sourceSkips.key,
-      reason: sourceSkips.reason,
-      firstSeenAt: sourceSkips.firstSeenAt,
-      lastSeenAt: sourceSkips.lastSeenAt,
-    })
+    .select({ sourceId: sourceSkips.sourceId, ...sourceSkipColumns })
     .from(sourceSkips)
     .where(isNull(sourceSkips.dismissedAt))
     .orderBy(desc(sourceSkips.lastSeenAt), asc(sourceSkips.id))

@@ -15,6 +15,7 @@ import { FilterChip } from "./filter-chip.tsx";
 import { FilterPanel } from "./filter-panel.tsx";
 import { FilterSheet } from "./filter-sheet.tsx";
 import { FixFirstList } from "./fix-first-list.tsx";
+import { Select } from "./select.tsx";
 
 /**
  * The one filter layout of every Advisory list: a left panel from 1024 px, a bottom sheet
@@ -68,7 +69,7 @@ export function FilteredAdvisoryList({
               {chips}
               <label className="ml-auto flex min-w-0 max-w-full items-center gap-2 text-dense">
                 <span className="font-semibold text-text-secondary">Sort</span>
-                <select
+                <Select
                   value={filters.sort ?? defaultSort}
                   onChange={(e) => {
                     const sort = e.currentTarget.value;
@@ -77,7 +78,6 @@ export function FilteredAdvisoryList({
                       sort: ADVISORY_SORTS.find((known) => known === sort && known !== defaultSort),
                     });
                   }}
-                  className="min-h-control min-w-0 max-w-full rounded-control border border-border bg-surface px-2.5"
                 >
                   {Object.entries(SORT_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
@@ -85,7 +85,7 @@ export function FilteredAdvisoryList({
                       {value === "exploited" ? " (exploited only)" : ""}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
             </>
           }

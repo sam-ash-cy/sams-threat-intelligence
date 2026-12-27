@@ -1,4 +1,5 @@
 import type { AdvisoryPageResponse, RemediationKind } from "@sti/core";
+import { Disclosure } from "./disclosure.tsx";
 import { ExternalLink } from "./external-link.tsx";
 import { PageSection } from "./page-section.tsx";
 import { SectionHeading } from "./section-heading.tsx";
@@ -63,13 +64,12 @@ function AppliesTo({ products }: { products: readonly string[] }) {
     return <p className="text-text-secondary">For {products.join(", ")}</p>;
   }
   return (
-    <details className="text-text-secondary">
-      <summary className="cursor-pointer">For {products.length} products</summary>
-      <ul className="mt-1 list-disc pl-5">
+    <Disclosure summary={`For ${products.length} products`}>
+      <ul className="list-disc pl-5 text-text-secondary">
         {products.map((name) => (
           <li key={name}>{name}</li>
         ))}
       </ul>
-    </details>
+    </Disclosure>
   );
 }

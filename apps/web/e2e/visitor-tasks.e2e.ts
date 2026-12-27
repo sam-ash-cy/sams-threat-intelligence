@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { settled } from "./wait-until-loaded.ts";
 
 /**
  * The three visitor tasks of docs/ui-design.md, walked in a real browser
@@ -6,9 +7,6 @@ import { expect, type Page, test } from "@playwright/test";
  * one CVE, and what is new today. Plus the shell: titles, skip link, keyboard
  * and the 375 px phone layout.
  */
-
-const settled = (page: Page) =>
-  expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 10_000 });
 
 test("home says what the site is, offers its key actions first, then the Advisory list", async ({
   page,

@@ -6,6 +6,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { countText } from "./count-text.ts";
+import { hasEveryWord } from "./filter-by-name.ts";
+import { linkClass } from "./link-class.ts";
 import { SearchInput } from "./search-input.tsx";
 
 /** The toggle under a shortened text or list: a real button that says what it opens. */
@@ -27,7 +30,7 @@ function ShowMoreButton({
       aria-expanded={open}
       aria-controls={controls}
       onClick={onToggle}
-      className="inline-flex min-h-target cursor-pointer items-center font-semibold text-accent hover:underline"
+      className={`cursor-pointer ${linkClass("action")}`}
     >
       {open ? "Show less" : more}
     </button>
@@ -106,7 +109,7 @@ export function ShowMoreList<T>({
         <ShowMoreButton
           open={open}
           controls={id}
-          more={`Show all ${items.length.toLocaleString("en")}${noun ? ` ${noun}` : ""}`}
+          more={`Show all ${countText(items.length)}${noun ? ` ${noun}` : ""}`}
           onToggle={() => setOpen(!open)}
         />
       )}
@@ -151,14 +154,10 @@ export function LongOptionList<T>({
   const chosen = options.filter(isSelected);
   const rest = options.filter((o) => !isSelected(o));
   const byCount = countOf ? [...rest].sort((a, b) => (countOf(b) ?? 0) - (countOf(a) ?? 0)) : rest;
-  const words = find.toLowerCase().split(/\s+/).filter(Boolean);
   const visible = !long
     ? options
     : open
-      ? [
-          ...chosen,
-          ...byCount.filter((o) => words.every((w) => nameOf(o).toLowerCase().includes(w))),
-        ]
+      ? [...chosen, ...byCount.filter((o) => hasEveryWord(find, nameOf(o)))]
       : [...chosen, ...byCount.slice(0, Math.max(0, OPTIONS_SHOWN - chosen.length))];
   return (
     <div className="space-y-1">
@@ -172,7 +171,7 @@ export function LongOptionList<T>({
         />
       )}
       <div id={id}>{children(visible)}</div>
-      {long && open && visible.length === chosen.length && words.length > 0 && (
+      {long && open && visible.length === chosen.length && find.trim() !== "" && (
         <p role="status" className="text-dense text-text-secondary">
           No {noun} match "{find}".
         </p>
@@ -181,7 +180,7 @@ export function LongOptionList<T>({
         <ShowMoreButton
           open={open}
           controls={id}
-          more={`Show all ${options.length.toLocaleString("en")} ${noun}`}
+          more={`Show all ${countText(options.length)} ${noun}`}
           onToggle={() => {
             setOpen(!open);
             setFind("");

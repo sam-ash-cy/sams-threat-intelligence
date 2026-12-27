@@ -1,9 +1,7 @@
 import { inArray, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { advisoryEpss, aliases, epssScores } from "../schema.ts";
-import { splitIntoBatches } from "../split-into-batches.ts";
-
-const IDS_PER_STATEMENT = 5_000;
+import { IDS_PER_STATEMENT, splitIntoBatches } from "../split-into-batches.ts";
 
 /**
  * Makes `advisory_epss` hold the highest EPSS score among each of these

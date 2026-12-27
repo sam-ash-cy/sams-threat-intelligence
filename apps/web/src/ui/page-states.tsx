@@ -91,6 +91,21 @@ export function ErrorState({
   );
 }
 
+/** A boxed remark about the page's data, announced when it appears. */
+export function StatusNote({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div role="status" className={`rounded-control border border-border p-3 ${className}`.trim()}>
+      {children}
+    </div>
+  );
+}
+
 function Notice({
   children,
   action = "Try again",
@@ -102,13 +117,10 @@ function Notice({
   onRetry: () => void;
 }) {
   return (
-    <div
-      role="status"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-border p-3"
-    >
+    <StatusNote className="flex flex-wrap items-center justify-between gap-2">
       <p>{children}</p>
       <Button onClick={onRetry}>{action}</Button>
-    </div>
+    </StatusNote>
   );
 }
 

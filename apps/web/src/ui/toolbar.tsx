@@ -23,7 +23,7 @@ export function Toolbar({
         {detail && <p className="text-dense text-text-secondary">{detail}</p>}
       </div>
       {controls && (
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{controls}</div>
+        <div className="flex min-w-56 flex-1 flex-wrap items-center gap-2">{controls}</div>
       )}
       {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

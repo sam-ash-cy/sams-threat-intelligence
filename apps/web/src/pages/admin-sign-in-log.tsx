@@ -1,16 +1,14 @@
 import { ADMIN_SIGN_IN_EVENTS, type AdminSignInEvent, adminSignInQuerySchema } from "@sti/core";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import { isSentFilter } from "../api/admin-review-requests.ts";
 import { readAdminSignInSummary, readAdminSignIns } from "../api/admin-sign-in-requests.ts";
-import { DataTable } from "../ui/data-table.tsx";
-import { ListFilters, useListFilters } from "../ui/list-filters.tsx";
+import { countOf } from "../ui/count-text.ts";
+import { Disclosure } from "../ui/disclosure.tsx";
+import { FactList } from "../ui/fact-list.tsx";
 import { PageSection } from "../ui/page-section.tsx";
-import { EmptyState, QueryState } from "../ui/page-states.tsx";
-import { PAGE_SIZE, Pagination, usePageNumber } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
-import { useAfterTyping } from "../ui/use-after-typing.ts";
+import { AdminPagedLog } from "./admin-paged-log.tsx";
 
 const EVENT_WORDS: Record<AdminSignInEvent, string> = {
   "login-success": "Signed in",
@@ -20,35 +18,25 @@ const EVENT_WORDS: Record<AdminSignInEvent, string> = {
   "session-ended": "Session ended",
 };
 
-const FILTERS = ["event", "ip", "country", "from", "to"] as const;
 const isSignInFilter = (key: string, value: string) =>
   isSentFilter(adminSignInQuerySchema, key, value);
+
+const Mono = ({ children }: { children: string }) => <span className="font-mono">{children}</span>;
 
 /**
  * Every sign-in attempt, sign-out and ended session, newest first, a page at a time from
  * the server, with the client's IP, country and browser. Kept 180 days.
  */
 export function SignInLog() {
-  const filters = useListFilters(FILTERS);
-  const page = usePageNumber("signInsPage");
-  const ip = useAfterTyping(filters.ip.trim());
-  const query = { ...filters, ip, offset: (page - 1) * PAGE_SIZE };
-  const signIns = useQuery({
-    queryKey: [...ADMIN_KEYS.signIns, query],
-    queryFn: () => readAdminSignIns(query),
-    placeholderData: keepPreviousData,
-  });
-  const top = useRef<HTMLDivElement>(null);
-  const filtered = FILTERS.some((k) => isSignInFilter(k, filters[k]));
   return (
     <PageSection id="sign-ins" title="Sign-in log">
       <p className="text-text-secondary">
         Every Admin sign-in, failed attempt and sign-out, newest first, kept for 180 days. Only you
         should sign in: a sign-in you do not know is a reason to change the password.
       </p>
-      <ListFilters
-        label="Filter the sign-in log"
-        isApplied={isSignInFilter}
+      <AdminPagedLog
+        queryKey={ADMIN_KEYS.signIns}
+        read={readAdminSignIns}
         filters={[
           {
             key: "event",
@@ -61,91 +49,68 @@ export function SignInLog() {
           { key: "from", label: "From", type: "date" },
           { key: "to", label: "To", type: "date" },
         ]}
-      />
-      <QueryState query={signIns} what="the sign-in log">
-        {({ items, total }) =>
-          total === 0 ? (
-            <EmptyState>
-              {filtered ? "No sign-ins pass these filters." : "No sign-ins recorded yet."}
-            </EmptyState>
-          ) : (
-            <div ref={top} className="scroll-mt-24 space-y-3">
-              <DataTable
-                caption="Sign-in log"
-                rows={items}
-                rowKey={(r) => String(r.id)}
-                columns={[
-                  {
-                    label: "When",
-                    className: "whitespace-nowrap text-dense text-text-secondary",
-                    cell: (r) => <RelativeTime iso={r.at.toISOString()} />,
-                  },
-                  {
-                    label: "Event",
-                    cell: (r) => (
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">{EVENT_WORDS[r.event]}</span>
-                        {r.newIp && (
-                          <span className="rounded-pill border border-warning px-2 font-semibold text-dense text-warning">
-                            New IP
-                          </span>
-                        )}
-                        {r.failureCount !== null && (
-                          <span className="text-dense text-text-secondary">
-                            {r.failureCount} in a row
-                          </span>
-                        )}
-                      </span>
-                    ),
-                  },
-                  {
-                    label: "IP address",
-                    cell: (r) => <span className="break-all font-mono">{r.ip ?? "–"}</span>,
-                  },
-                  { label: "Country", cell: (r) => r.country ?? "–" },
-                  {
-                    label: "Browser",
-                    className: "hidden max-w-xs text-dense text-text-secondary lg:table-cell",
-                    cell: (r) => (
-                      <span className="line-clamp-2 break-all" title={r.userAgent ?? undefined}>
-                        {r.userAgent ?? "–"}
-                      </span>
-                    ),
-                  },
-                ]}
-                detail={(r) => (
-                  <details className="text-dense">
-                    <summary className="cursor-pointer text-text-secondary">All details</summary>
-                    <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 break-all">
-                      <dt className="text-text-secondary">Time</dt>
-                      <dd>{r.at.toISOString()}</dd>
-                      <dt className="text-text-secondary">Browser</dt>
-                      <dd>{r.userAgent ?? "–"}</dd>
-                      <dt className="text-text-secondary">Languages</dt>
-                      <dd>{r.acceptLanguage ?? "–"}</dd>
-                      <dt className="text-text-secondary">Request</dt>
-                      <dd className="font-mono">
-                        {r.method ?? ""} {r.path ?? "–"}
-                      </dd>
-                      <dt className="text-text-secondary">Cloudflare ray</dt>
-                      <dd className="font-mono">{r.cfRay ?? "–"}</dd>
-                      <dt className="text-text-secondary">Session</dt>
-                      <dd className="font-mono">{r.sessionRef ?? "–"}</dd>
-                    </dl>
-                  </details>
+        typed="ip"
+        isApplied={isSignInFilter}
+        what="the sign-in log"
+        filterLabel="Filter the sign-in log"
+        none="No sign-ins recorded yet."
+        noneLeft="No sign-ins pass these filters."
+        pageField="signInsPage"
+        caption="Sign-in log"
+        rowKey={(r) => String(r.id)}
+        columns={[
+          {
+            label: "When",
+            className: "whitespace-nowrap text-dense text-text-secondary",
+            cell: (r) => <RelativeTime iso={r.at.toISOString()} />,
+          },
+          {
+            label: "Event",
+            cell: (r) => (
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">{EVENT_WORDS[r.event]}</span>
+                {r.newIp && (
+                  <span className="rounded-pill border border-warning px-2 font-semibold text-dense text-warning">
+                    New IP
+                  </span>
                 )}
-              />
-              <Pagination
-                page={page}
-                total={total}
-                field="signInsPage"
-                label="Sign-in log"
-                top={top}
-              />
-            </div>
-          )
-        }
-      </QueryState>
+                {r.failureCount !== null && (
+                  <span className="text-dense text-text-secondary">{r.failureCount} in a row</span>
+                )}
+              </span>
+            ),
+          },
+          {
+            label: "IP address",
+            cell: (r) => <span className="break-all font-mono">{r.ip ?? "–"}</span>,
+          },
+          { label: "Country", cell: (r) => r.country ?? "–" },
+          {
+            label: "Browser",
+            className: "hidden max-w-xs text-dense text-text-secondary lg:table-cell",
+            cell: (r) => (
+              <span className="line-clamp-2 break-all" title={r.userAgent ?? undefined}>
+                {r.userAgent ?? "–"}
+              </span>
+            ),
+          },
+        ]}
+        detail={(r) => (
+          <Disclosure summary="All details">
+            <FactList
+              className="break-all"
+              facts={[
+                ["Time", r.at.toISOString()],
+                ["Browser", r.userAgent ?? "–"],
+                ["Languages", r.acceptLanguage ?? "–"],
+                ["Request", <Mono key="request">{`${r.method ?? ""} ${r.path ?? "–"}`}</Mono>],
+                ["Cloudflare ray", <Mono key="ray">{r.cfRay ?? "–"}</Mono>],
+                ["Session", <Mono key="session">{r.sessionRef ?? "–"}</Mono>],
+              ]}
+            />
+          </Disclosure>
+        )}
+      />
     </PageSection>
   );
 }
@@ -171,7 +136,7 @@ export function LastSignInBanner() {
       )}
       {failedSince > 0 && (
         <strong className="ml-1 font-semibold">
-          {failedSince} failed {failedSince === 1 ? "attempt" : "attempts"}{" "}
+          {countOf(failedSince, "failed attempt")}{" "}
           {last === null ? "before this sign-in." : "since your last sign-in."}
         </strong>
       )}

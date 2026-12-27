@@ -8,8 +8,10 @@ import {
 } from "../api/api-queries.ts";
 import { type AdvisoryFilters, advisoryListParams } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
-import { SEGMENT } from "../ui/filter-panel.tsx";
+import { SEGMENT, SEGMENTS } from "../ui/choice-group.tsx";
 import { FilteredAdvisoryList } from "../ui/filtered-advisory-list.tsx";
+import { LinkButton } from "../ui/link-button.tsx";
+import { linkClass } from "../ui/link-class.ts";
 import { PartialNotice } from "../ui/page-states.tsx";
 
 const switchClass = `${SEGMENT} flex items-center justify-center px-3`;
@@ -57,13 +59,9 @@ export function AdvisoryFeedView({
       {filters.q && (
         <p>
           Advisories matching “{filters.q}”{" "}
-          <button
-            type="button"
-            className="min-h-target font-semibold text-accent"
-            onClick={() => onFiltersChange({ ...filters, q: undefined })}
-          >
+          <LinkButton look="action" onClick={() => onFiltersChange({ ...filters, q: undefined })}>
             Clear search
-          </button>
+          </LinkButton>
         </p>
       )}
       <FilteredAdvisoryList
@@ -72,10 +70,7 @@ export function AdvisoryFeedView({
         params={params}
         empty="No Advisories match these filters. Try a wider date range or fewer filters."
         panelExtra={
-          <nav
-            aria-label="Everything or Following"
-            className="flex min-w-56 rounded-control bg-page p-1"
-          >
+          <nav aria-label="Everything or Following" className={`${SEGMENTS} min-w-56`}>
             <Link
               to="/"
               search={filters}
@@ -98,10 +93,7 @@ export function AdvisoryFeedView({
       <section aria-label="Latest news" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-bold text-[20px]">Latest news</h2>
-          <Link
-            to="/news"
-            className="inline-flex min-h-target items-center font-semibold text-accent"
-          >
+          <Link to="/news" className={linkClass("action")}>
             All news
           </Link>
         </div>

@@ -1,34 +1,44 @@
 import {
   type AdvisoryPageResponse,
+  advisoryPageTitle,
   describeStatedVersions,
-  NVD_NOTICE,
   type ReferenceType,
+  SEVERITY_LABELS,
+  utcDay,
 } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useAdvisory, useAdvisorySourceRecords } from "../api/api-queries.ts";
-import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
 import { BulletinList } from "../ui/advisory-list.tsx";
 import { ExploitedTag } from "../ui/advisory-tags.tsx";
 import { buttonClass } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { CopyButton } from "../ui/copy-button.tsx";
+import { countOf } from "../ui/count-text.ts";
+import { DataTable } from "../ui/data-table.tsx";
+import { Disclosure } from "../ui/disclosure.tsx";
 import { ExternalLink, isWebUrl } from "../ui/external-link.tsx";
 import { FollowButton } from "../ui/follow-button.tsx";
-import { CheckIcon, ExternalIcon, FlameIcon } from "../ui/icons.tsx";
-import { PageHero } from "../ui/page-hero.tsx";
+import { HeroExternalLink } from "../ui/hero-actions.tsx";
+import { CheckIcon, FlameIcon } from "../ui/icons.tsx";
+import { HERO_TILE, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState, SkeletonPage, SkeletonRows } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { PagedRows } from "../ui/pagination.tsx";
+import { ProductLink } from "../ui/record-links.tsx";
 import { SectionHeading } from "../ui/section-heading.tsx";
 import { SeverityScore } from "../ui/severity-score.tsx";
 import { ShowMoreList, ShowMoreText } from "../ui/show-more.tsx";
+import { OwnNotice } from "../ui/source-notices.tsx";
 import { VendorFixPanel } from "../ui/vendor-fix-panel.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/advisories/$id");
-const day = (date: Date | null) => date?.toISOString().slice(0, 10) ?? "unknown";
+const day = (date: Date | null) => (date ? utcDay(date) : "unknown");
+/** A Source that gives a fix may name no fixed version. */
+const hasVendorFix = (a: AdvisoryPageResponse) =>
+  a.remediations.some((r) => r.kind === "vendor-fix");
 
 /** `/advisories/:id`: one Advisory; any Alias moves the URL to its display ID. */
 export function AdvisoryPage() {
@@ -36,7 +46,7 @@ export function AdvisoryPage() {
   const navigate = route.useNavigate();
   const advisory = useAdvisory(id);
   const a = advisory.data;
-  usePageTitle(a && (a.title === a.id ? a.id : `${a.id}: ${a.title}`));
+  usePageTitle(a && advisoryPageTitle(a.id, a.title));
   const displayId = advisory.data?.id;
 
   useEffect(() => {
@@ -134,18 +144,7 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
             >
               Copy IDs
             </CopyButton>
-            {vendorAdvisory && (
-              <a
-                href={vendorAdvisory.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClass("on-dark", "large")}
-              >
-                <ExternalIcon />
-                Vendor advisory
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            )}
+            <HeroExternalLink href={vendorAdvisory?.url}>Vendor advisory</HeroExternalLink>
           </>
         }
       >
@@ -202,14 +201,13 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
                         )
                       </span>
                     )}
-                    {/* The NVD notice is shown once, on /about and /terms. */}
-                    {s.attribution?.notice && s.attribution.notice !== NVD_NOTICE && (
-                      <p className="text-dense text-text-secondary">{s.attribution.notice}</p>
-                    )}
+                    <OwnNotice of={s.attribution} className="text-dense text-text-secondary" />
                   </li>
                 ))}
               </ul>
-              <RawSourceRecords id={a.id} count={a.sources.length} sourceName={sourceName} />
+              <Disclosure look="section" lazy summary={`Raw source records (${a.sources.length})`}>
+                <RawSourceRecords id={a.id} sourceName={sourceName} />
+              </Disclosure>
             </Card>
           </PageSection>
           <PageSection title="News">
@@ -277,64 +275,82 @@ function AdvisoryDetails({ advisory: a }: { advisory: AdvisoryPageResponse }) {
   );
 }
 
-const tileBox = "rounded-button border border-[#233149] bg-navy-raised p-4";
-
 /** The hero's three tiles: how bad, whether it is exploited, and whether a fix is stated. */
 function HeroTiles({ advisory: a, fixes }: { advisory: AdvisoryPageResponse; fixes: string[] }) {
-  const vendorFix = a.remediations.some((r) => r.kind === "vendor-fix");
+  const vendorFix = hasVendorFix(a);
   const fixed = fixes.length > 0 || vendorFix;
   return (
     <ul aria-label="At a glance" className="grid gap-3 pt-2 sm:grid-cols-3 lg:max-w-3xl">
-      <li className={tileBox}>
-        <span className="block text-dense text-on-navy-secondary">
-          {a.cvssVersion ? `CVSS ${a.cvssVersion}` : "Severity"}
-        </span>
-        <span className="mt-2 flex items-center gap-3">
-          <SeverityScore severity={a.severity} score={a.cvssScore} />
-          <span className="font-bold">{SEVERITY_LABELS[a.severity]}</span>
-        </span>
-      </li>
-      <li className={tileBox}>
-        <span className="block text-dense text-on-navy-secondary">Exploited</span>
-        <span className="mt-2 flex items-center gap-3">
-          <span
-            className={`flex size-10 items-center justify-center rounded-control ${a.exploitedAt ? "bg-exploited" : "bg-navy-control"}`}
-          >
-            <FlameIcon />
-          </span>
-          <span>
-            <span className={`block font-bold ${a.exploitedAt ? "text-on-navy-critical" : ""}`}>
-              {a.exploitedAt ? "Yes" : "Not known"}
-            </span>
-            <span className="block text-dense text-on-navy-secondary">
-              {a.exploitedAt ? `since ${day(a.exploitedAt)}` : "not in CISA KEV"}
-            </span>
-          </span>
-        </span>
-      </li>
-      <li className={tileBox}>
-        <span className="block text-dense text-on-navy-secondary">Fix</span>
-        <span className="mt-2 flex items-center gap-3">
-          <span
-            className={`flex size-10 items-center justify-center rounded-control ${fixed ? "bg-fixed" : "bg-navy-control"}`}
-          >
-            <CheckIcon size={18} />
-          </span>
-          <span>
-            <span className={`block font-bold ${fixed ? "text-on-navy-fixed" : ""}`}>
-              {fixed ? "Available" : "None stated"}
-            </span>
-            <span className="block break-all text-dense text-on-navy-secondary">
-              {fixes.length > 0
-                ? `fixed in ${fixes.slice(0, 2).join(", ")}${fixes.length > 2 ? " and more" : ""}`
-                : vendorFix
-                  ? "the vendor gives a fix"
-                  : "no fixed version stated"}
-            </span>
-          </span>
-        </span>
-      </li>
+      <GlanceTile label={a.cvssVersion ? `CVSS ${a.cvssVersion}` : "Severity"}>
+        <SeverityScore severity={a.severity} score={a.cvssScore} />
+        <span className="font-bold">{SEVERITY_LABELS[a.severity]}</span>
+      </GlanceTile>
+      <GlanceTile label="Exploited">
+        <GlanceAnswer
+          icon={<FlameIcon />}
+          look={a.exploitedAt ? "exploited" : "no"}
+          detail={a.exploitedAt ? `since ${day(a.exploitedAt)}` : "not in CISA KEV"}
+        >
+          {a.exploitedAt ? "Yes" : "Not known"}
+        </GlanceAnswer>
+      </GlanceTile>
+      <GlanceTile label="Fix">
+        <GlanceAnswer
+          icon={<CheckIcon size={18} />}
+          look={fixed ? "fixed" : "no"}
+          detail={
+            fixes.length > 0
+              ? `fixed in ${fixes.slice(0, 2).join(", ")}${fixes.length > 2 ? " and more" : ""}`
+              : vendorFix
+                ? "the vendor gives a fix"
+                : "no fixed version stated"
+          }
+        >
+          {fixed ? "Available" : "None stated"}
+        </GlanceAnswer>
+      </GlanceTile>
     </ul>
+  );
+}
+
+function GlanceTile({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <li className={HERO_TILE}>
+      <span className="block text-dense text-on-navy-secondary">{label}</span>
+      <span className="mt-2 flex items-center gap-3">{children}</span>
+    </li>
+  );
+}
+
+const GLANCE_LOOK = {
+  exploited: { icon: "bg-exploited", word: "text-on-navy-critical" },
+  fixed: { icon: "bg-fixed", word: "text-on-navy-fixed" },
+  no: { icon: "bg-navy-control", word: "" },
+} as const;
+
+function GlanceAnswer({
+  icon,
+  look,
+  detail,
+  children,
+}: {
+  icon: ReactNode;
+  look: keyof typeof GLANCE_LOOK;
+  detail: string;
+  children: string;
+}) {
+  return (
+    <>
+      <span
+        className={`flex size-10 shrink-0 items-center justify-center rounded-control ${GLANCE_LOOK[look].icon}`}
+      >
+        {icon}
+      </span>
+      <span>
+        <span className={`block font-bold ${GLANCE_LOOK[look].word}`}>{children}</span>
+        <span className="block break-all text-dense text-on-navy-secondary">{detail}</span>
+      </span>
+    </>
   );
 }
 
@@ -353,7 +369,7 @@ function AnswerBlock({
   sourceName: (id: string) => string;
 }) {
   const scorer = a.scores.find((s) => s.score === a.cvssScore && s.version === a.cvssVersion);
-  const vendorFix = a.remediations.some((r) => r.kind === "vendor-fix");
+  const vendorFix = hasVendorFix(a);
   return (
     <Card as="section" aria-labelledby="answer-heading">
       <h2 id="answer-heading" className="sr-only">
@@ -433,13 +449,9 @@ function AnswerBlock({
                 <ul className="space-y-1">
                   {shown.map((p) => (
                     <li key={p.slug}>
-                      <Link
-                        to="/products/$slug"
-                        params={{ slug: p.slug }}
-                        className="text-accent underline underline-offset-2"
-                      >
+                      <ProductLink slug={p.slug} look="inline">
                         {p.name}
-                      </Link>{" "}
+                      </ProductLink>{" "}
                       <span className="text-text-secondary">
                         {TIER_WORDS[p.tier]}
                         {p.identifier && (
@@ -476,46 +488,39 @@ function StatedVersionsTable({
       ) : (
         <PagedRows items={versions} field="versionsPage" label="Versions">
           {(rows) => (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[36rem] border-collapse text-left text-dense">
-                <thead className="text-text-secondary">
-                  <tr className="border-hairline border-b">
-                    <th scope="col" className="py-2 pr-4 font-normal">
-                      Package or product
-                    </th>
-                    <th scope="col" className="py-2 pr-4 font-normal">
-                      Affected
-                    </th>
-                    <th scope="col" className="py-2 pr-4 font-normal">
-                      Fixed in
-                    </th>
-                    <th scope="col" className="py-2 font-normal">
-                      Stated by
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((item) => (
-                    <tr key={`${item.sourceId} ${item.label}`} className="border-hairline border-b">
-                      <td className="break-all py-2 pr-4 align-top font-mono">{item.label}</td>
-                      <td className="py-2 pr-4 align-top font-mono">
-                        {item.stated.affected.length > 0 ? (
-                          <ShowMoreText lines={3}>{item.stated.affected.join(", ")}</ShowMoreText>
-                        ) : (
-                          <span className="font-sans text-text-secondary">Not stated</span>
-                        )}
-                      </td>
-                      <td className="py-2 pr-4 align-top font-mono">
-                        {item.stated.fixed.join(", ") || (
-                          <span className="font-sans text-text-secondary">No fix stated</span>
-                        )}
-                      </td>
-                      <td className="py-2 align-top">{sourceName(item.sourceId)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              caption="Affected and fixed versions, as each Source states them"
+              wide="min-w-[36rem]"
+              boxed={false}
+              columns={[
+                {
+                  label: "Package or product",
+                  rowHeader: true,
+                  cell: (item) => <span className="break-all font-mono">{item.label}</span>,
+                },
+                {
+                  label: "Affected",
+                  className: "font-mono",
+                  cell: ({ stated }) =>
+                    stated.affected.length > 0 ? (
+                      <ShowMoreText lines={3}>{stated.affected.join(", ")}</ShowMoreText>
+                    ) : (
+                      <span className="font-sans text-text-secondary">Not stated</span>
+                    ),
+                },
+                {
+                  label: "Fixed in",
+                  className: "font-mono",
+                  cell: ({ stated }) =>
+                    stated.fixed.join(", ") || (
+                      <span className="font-sans text-text-secondary">No fix stated</span>
+                    ),
+                },
+                { label: "Stated by", cell: (item) => sourceName(item.sourceId) },
+              ]}
+              rows={rows}
+              rowKey={(item) => `${item.sourceId} ${item.label}`}
+            />
           )}
         </PagedRows>
       )}
@@ -653,11 +658,8 @@ function AttackPatterns({
 }) {
   if (patterns.length === 0) return null;
   return (
-    <details className="text-dense">
-      <summary className="cursor-pointer text-text-secondary">
-        {patterns.length} CAPEC attack {patterns.length === 1 ? "pattern" : "patterns"}
-      </summary>
-      <ul className="mt-1 space-y-1">
+    <Disclosure summary={countOf(patterns.length, "CAPEC attack pattern")}>
+      <ul className="space-y-1">
         {patterns.map((c) => (
           <li key={c.capecId}>
             <ExternalLink
@@ -669,49 +671,31 @@ function AttackPatterns({
           </li>
         ))}
       </ul>
-    </details>
+    </Disclosure>
   );
 }
 
-/** Collapsed until opened, then loads the raw records and shows them as escaped text. */
-function RawSourceRecords({
-  id,
-  count,
-  sourceName,
-}: {
-  id: string;
-  count: number;
-  sourceName: (id: string) => string;
-}) {
-  const [open, setOpen] = useState(false);
-  const records = useAdvisorySourceRecords(id, open);
+/** The raw records as escaped text, loaded when this is first drawn: keep it in a lazy `Disclosure`. */
+function RawSourceRecords({ id, sourceName }: { id: string; sourceName: (id: string) => string }) {
+  const records = useAdvisorySourceRecords(id);
   return (
-    <details
-      className="border-hairline border-t pt-4"
-      onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}
-    >
-      <summary className="cursor-pointer">Raw source records ({count})</summary>
-      {open && (
-        <QueryState query={records} what="the raw records" loading={<SkeletonRows count={2} />}>
-          {({ items }) =>
-            items.length === 0 ? (
-              <EmptyState>No raw records are stored for this Advisory.</EmptyState>
-            ) : (
-              items.map((r) => (
-                <section key={`${r.sourceId} ${r.externalId}`} className="mt-3">
-                  <h3 className="text-dense">
-                    {sourceName(r.sourceId)} record{" "}
-                    <span className="font-mono">{r.externalId}</span>
-                  </h3>
-                  <pre className="mt-1 max-h-96 overflow-auto rounded-control bg-page p-2 font-mono text-dense">
-                    {JSON.stringify(r.payload, null, 2)}
-                  </pre>
-                </section>
-              ))
-            )
-          }
-        </QueryState>
-      )}
-    </details>
+    <QueryState query={records} what="the raw records" loading={<SkeletonRows count={2} />}>
+      {({ items }) =>
+        items.length === 0 ? (
+          <EmptyState>No raw records are stored for this Advisory.</EmptyState>
+        ) : (
+          items.map((r) => (
+            <section key={`${r.sourceId} ${r.externalId}`} className="mt-3">
+              <h3 className="text-dense">
+                {sourceName(r.sourceId)} record <span className="font-mono">{r.externalId}</span>
+              </h3>
+              <pre className="mt-1 max-h-96 overflow-auto rounded-control bg-page p-2 font-mono text-dense">
+                {JSON.stringify(r.payload, null, 2)}
+              </pre>
+            </section>
+          ))
+        )
+      }
+    </QueryState>
   );
 }

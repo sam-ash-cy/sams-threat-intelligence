@@ -1,37 +1,11 @@
 import { FIXED_PAGE_TITLES, NVD_NOTICE } from "@sti/core";
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { buttonClass } from "../ui/button.tsx";
-import { Card } from "../ui/card.tsx";
-import { GlyphIcon, HeroArt, type HeroGlyph } from "../ui/icons.tsx";
+import { HeroArt } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
 import { PageHero } from "../ui/page-hero.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-
-const inline = "text-accent underline underline-offset-2";
-
-function AboutCard({
-  glyph,
-  title,
-  children,
-}: {
-  glyph: HeroGlyph;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <Card as="section" aria-labelledby={`about-${glyph}`} className="space-y-3">
-      <div className="flex items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-button bg-page text-accent">
-          <GlyphIcon glyph={glyph} />
-        </span>
-        <h2 id={`about-${glyph}`} className="font-semibold text-heading">
-          {title}
-        </h2>
-      </div>
-      <div className="space-y-2 text-body text-text-secondary">{children}</div>
-    </Card>
-  );
-}
+import { TextCard } from "../ui/text-card.tsx";
 
 /** `/about`: the method, who runs the site and how to report a mistake. Sources are on /status. */
 export function AboutPage() {
@@ -66,14 +40,14 @@ export function AboutPage() {
         }
       />
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <AboutCard glyph="target" title="Coverage">
+        <TextCard glyph="target" title="Coverage">
           <p>
             Coverage says which data sources are currently able to report on a product. A product
             with no working source is shown as not covered, so an empty list there does not mean it
             has no vulnerabilities.
           </p>
-        </AboutCard>
-        <AboutCard glyph="search" title="How matching works">
+        </TextCard>
+        <TextCard glyph="search" title="How matching works">
           <p>
             An advisory is linked to a product by an <strong>exact</strong> match when a data source
             names the product's package, CPE, WordPress slug or GitHub repository; by a{" "}
@@ -81,34 +55,34 @@ export function AboutPage() {
             records; and by a <strong>possible</strong> match when only a keyword fits. Possible
             matches are hidden unless you ask for them.
           </p>
-        </AboutCard>
-        <AboutCard glyph="calendar" title="Data sources and how fresh the data is">
+        </TextCard>
+        <TextCard glyph="calendar" title="Data sources and how fresh the data is">
           <p>
             Each data source is checked on its own schedule, from every hour to once a day. The{" "}
-            <Link to="/status" className={inline}>
+            <Link to="/status" className={linkClass()}>
               data sources and status
             </Link>{" "}
             page lists every source, when it last synced, whether it is working, and its terms of
             use.
           </p>
           <p>{NVD_NOTICE}</p>
-        </AboutCard>
-        <AboutCard glyph="building" title="Who runs this site">
+        </TextCard>
+        <TextCard glyph="building" title="Who runs this site">
           <p>
             This site is run independently. It is not affiliated with, endorsed by or sponsored by
             any vendor, project or agency it lists, including NIST, CISA and MITRE.
           </p>
-        </AboutCard>
-        <AboutCard glyph="bubble" title="Get in touch">
+        </TextCard>
+        <TextCard glyph="bubble" title="Get in touch">
           <p>
             Spotted a wrong match or a missing product? Tell us through{" "}
-            <Link to="/suggest" className={inline}>
+            <Link to="/suggest" className={linkClass()}>
               Suggest a product
             </Link>
             , and say what is wrong in the details. For a mistake in an advisory itself, the
             advisory page links to each source that published it.
           </p>
-        </AboutCard>
+        </TextCard>
       </div>
     </>
   );

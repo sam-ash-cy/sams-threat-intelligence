@@ -6,6 +6,21 @@ What changed in each release, newest first. The format follows
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-27
+
+### Changed
+
+- Every table, search box, button, form, filter, pager and dialog is now one shared component, so pages look and behave the same. A test keeps it that way.
+- Tab titles are the same whether a page is opened directly or from a link.
+- Package ecosystem pages count Packages, Advisories, exploited and critical Advisories, each count linked to its list.
+- Products, Vendors and Packages go back to the top of the list when you change page.
+- The first start after this update merges every Advisory again once, in the background.
+
+### Fixed
+
+- The Advisory table on Category and other narrow pages shows its column names, and on phones each row names its Product, Exploited and Fix.
+- The Sort box over the Advisory list is no longer squashed on phones.
+
 ## [1.0.2] - 2026-12-27
 
 ### Changed

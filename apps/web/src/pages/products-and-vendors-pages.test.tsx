@@ -5,8 +5,9 @@ import { aBulletin, bulletinListWire, sourcesWire } from "../test/api-fixtures.t
 import { keepDomForThisFile } from "../test/keep-dom-for-this-file.ts";
 import { renderAppAt } from "../test/render-app-at.tsx";
 import { typeInto } from "../test/type-into.ts";
+import { shownEntries } from "../ui/catalogue-list.tsx";
+import type { DirectoryView } from "../ui/directory-panel.tsx";
 import { filterEntries, letterOf } from "../ui/filter-by-name.ts";
-import { shownProducts } from "./products-page.tsx";
 
 keepDomForThisFile();
 
@@ -113,8 +114,7 @@ describe("/products", () => {
 
   test("the side panel keeps exploited ones, a letter, or the most advisories first", () => {
     const { items } = api["/api/products"];
-    const names = (view: Parameters<typeof shownProducts>[2]) =>
-      shownProducts(items, "", view).map((p) => p.name);
+    const names = (view: DirectoryView) => shownEntries(items, "", view).map((p) => p.name);
     expect(names({ exploited: true })).toEqual(["WordPress"]);
     expect(names({ letter: "#" })).toEqual(["7-Zip"]);
     expect(names({ order: "advisories" })).toEqual(["WordPress", "Drupal", "7-Zip", "PHP"]);

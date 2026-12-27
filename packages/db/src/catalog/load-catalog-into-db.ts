@@ -12,6 +12,7 @@ import {
 import { and, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { lockRebuild, markRecordsPending } from "../advisories/mark-records-pending.ts";
+import { countUpsertedRows, insertedFlag } from "../count-upserted-rows.ts";
 import type { Database } from "../open-db.ts";
 import {
   adminAudit,
@@ -72,13 +73,9 @@ export class CatalogConflictError extends Error {
   }
 }
 
-/** `xmax = 0` is true for a row this statement inserted, false for one it updated. */
-const insertedFlag = sql<boolean>`(xmax = 0)`;
-
 function counts(total: number, rows: readonly { inserted: boolean }[]): LoadCounts {
-  const created = rows.filter((r) => r.inserted).length;
-  const updated = rows.length - created;
-  return { created, updated, unchanged: total - created - updated };
+  const { inserted: created, ...rest } = countUpsertedRows(total, rows);
+  return { created, ...rest };
 }
 
 const keyOf = (kind: string, value: string) => `${kind}\u0000${value}`;
@@ -99,6 +96,17 @@ async function inSlices<K, R>(
   const results: R[] = [];
   for (const slice of splitIntoBatches(keys, size)) results.push(...(await query(slice)));
   return results;
+}
+
+/** The row IDs of the Categories with these slugs, by slug; an unknown slug is left out. */
+async function readCategoryIds(tx: Database, wanted: readonly string[]) {
+  const rows = await inSlices(wanted, KEYS_PER_LOOKUP, (slugs) =>
+    tx
+      .select({ id: categories.id, slug: categories.slug })
+      .from(categories)
+      .where(inArray(categories.slug, slugs)),
+  );
+  return new Map(rows.map((r) => [r.slug, r.id]));
 }
 
 function identifierData(identifier: Identifier): Record<string, string> {
@@ -636,18 +644,9 @@ async function writeCategoryFeeds(
   catalog: Catalog,
 ): Promise<{ added: number; removed: number }> {
   if (catalog.categories.length === 0) return { added: 0, removed: 0 };
-  const idOf = new Map(
-    (
-      await inSlices(
-        catalog.categories.map((c) => c.slug),
-        KEYS_PER_LOOKUP,
-        (slugs) =>
-          tx
-            .select({ id: categories.id, slug: categories.slug })
-            .from(categories)
-            .where(inArray(categories.slug, slugs)),
-      )
-    ).map((r) => [r.slug, r.id]),
+  const idOf = await readCategoryIds(
+    tx,
+    catalog.categories.map((c) => c.slug),
   );
   const wanted = catalog.categories.flatMap((c) =>
     c.feeds.map((f) => ({
@@ -760,27 +759,11 @@ async function writeCategoryFeeds(
 /** Makes each file Category's parents and related Categories equal the file's. */
 async function writeCategoryTree(tx: Database, catalog: Catalog): Promise<void> {
   if (catalog.categories.length === 0) return;
-  const idOf = new Map(
-    (
-      await inSlices(
-        [
-          ...new Set(
-            catalog.categories.flatMap((c) => [
-              c.slug,
-              ...c.parents.map((p) => p.slug),
-              ...c.related,
-            ]),
-          ),
-        ],
-        KEYS_PER_LOOKUP,
-        (slugs) =>
-          tx
-            .select({ id: categories.id, slug: categories.slug })
-            .from(categories)
-            .where(inArray(categories.slug, slugs)),
-      )
-    ).map((r) => [r.slug, r.id]),
-  );
+  const idOf = await readCategoryIds(tx, [
+    ...new Set(
+      catalog.categories.flatMap((c) => [c.slug, ...c.parents.map((p) => p.slug), ...c.related]),
+    ),
+  ]);
   const id = (slug: string): number => {
     const found = idOf.get(slug);
     if (found === undefined) throw new CatalogConflictError(`Category "${slug}" does not exist`);
@@ -1130,16 +1113,7 @@ function importCatalog(db: Database, file: Catalog): Promise<LoadSummary> {
     const ids = [...productIds.values()];
 
     const wantedCategorySlugs = [...new Set(catalog.products.flatMap((p) => p.categories))];
-    const categoryIds = new Map(
-      (
-        await inSlices(wantedCategorySlugs, KEYS_PER_LOOKUP, (slugs) =>
-          tx
-            .select({ id: categories.id, slug: categories.slug })
-            .from(categories)
-            .where(inArray(categories.slug, slugs)),
-        )
-      ).map((r) => [r.slug, r.id]),
-    );
+    const categoryIds = await readCategoryIds(tx, wantedCategorySlugs);
 
     // ---- Category links
     const wantedLinks = new Map<string, { productId: number; categoryId: number }>();

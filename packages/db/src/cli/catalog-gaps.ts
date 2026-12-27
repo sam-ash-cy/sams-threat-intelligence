@@ -1,7 +1,7 @@
 // `bun run catalog:gaps [--days N]`: lists recent CVEs from known Vendors that
 // matched none of their Products, so the Admin can add the Product or an
 // Identifier. Read-only; the Admin review queue replaces it.
-import { loadEnv } from "@sti/core";
+import { daysBefore, loadEnv, utcDay } from "@sti/core";
 import { findCatalogGaps } from "../catalog/find-catalog-gaps.ts";
 import { dbConfigFromEnv, openDb } from "../open-db.ts";
 
@@ -21,7 +21,7 @@ const printable = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f]/g
 const handle = await openDb(dbConfigFromEnv(env));
 try {
   await handle.migrate();
-  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const since = daysBefore(new Date(), days);
   const gaps = await findCatalogGaps(handle.db, { since });
   if (gaps.length === 0) {
     console.log(
@@ -31,7 +31,7 @@ try {
   for (const gap of gaps) {
     console.log(`${gap.vendor.name} (${gap.vendor.slug}): ${gap.advisories.length} unmatched CVEs`);
     for (const a of gap.advisories) {
-      const date = a.publishedAt?.toISOString().slice(0, 10) ?? "undated";
+      const date = a.publishedAt ? utcDay(a.publishedAt) : "undated";
       console.log(
         printable(`  ${a.displayId}  ${date}  names ${a.products.join(", ")}  ${a.title}`),
       );

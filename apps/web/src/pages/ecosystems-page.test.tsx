@@ -52,7 +52,7 @@ test("the ecosystems list links each ecosystem with its language and counts", as
   const row = npm.closest("tr") as HTMLElement;
   expect(row.textContent).toContain("JavaScript");
   expect(row.textContent).toContain("9");
-  expect(within(row).getByRole("list", { name: "npm advisories by severity" })).toBeTruthy();
+  expect(within(row).getByRole("list", { name: "Advisories of npm by severity" })).toBeTruthy();
 });
 
 test("the search narrows the list and goes into the URL", async () => {

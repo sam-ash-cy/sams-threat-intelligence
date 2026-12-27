@@ -1,6 +1,5 @@
 import type { AdvisoryDraftReader } from "@sti/core";
-import { z } from "zod";
-import { EXAMPLE_SOURCE_ID } from "./example-source.ts";
+import { EXAMPLE_SOURCE_ID, exampleItemSchema } from "./example-source.ts";
 
 /**
  * The Advisory draft reader for the made-up example Source, so
@@ -8,20 +7,11 @@ import { EXAMPLE_SOURCE_ID } from "./example-source.ts";
  * adapter's reader looks the same: validate the stored payload, then map it.
  */
 
-const itemSchema = z.object({
-  id: z.string().min(1),
-  aliases: z.array(z.string()),
-  summary: z.string(),
-  package: z.object({ ecosystem: z.string(), name: z.string() }),
-  published: z.iso.datetime(),
-  modified: z.iso.datetime(),
-});
-
 export const exampleAdvisoryDraftReader: AdvisoryDraftReader = {
   sourceId: EXAMPLE_SOURCE_ID,
   origin: "other",
   read({ payload }) {
-    const item = itemSchema.parse(payload);
+    const item = exampleItemSchema.parse(payload);
     return {
       aliases: [item.id, ...item.aliases],
       title: item.summary,

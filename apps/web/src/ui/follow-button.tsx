@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { type FollowKind, follow, unfollow, useFollowed } from "../following/following-store.ts";
 import { Button } from "./button.tsx";
+import { doAndToast } from "./do-and-toast.ts";
 import { isTyping } from "./move-through-rows.ts";
-import { showToast } from "./toast.tsx";
 
 /**
  * Follow or unfollow a Product or Vendor in this browser; on a page about one thing,
@@ -22,19 +22,14 @@ export function FollowButton({
   const following = useFollowed()[kind].includes(slug);
   const [problem, setProblem] = useState<string | null>(null);
   // The store throws a readable message when it cannot save (storage blocked, or the cap).
-  const toggle = () => {
-    try {
-      if (following) unfollow(kind, slug);
-      else follow(kind, slug);
-      setProblem(null);
-      showToast(following ? `Unfollowed ${name}.` : `Following ${name}.`);
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Could not save your Following list.";
-      setProblem(message);
-      showToast(message, "error");
-    }
-  };
+  const toggle = () =>
+    setProblem(
+      doAndToast(
+        () => (following ? unfollow : follow)(kind, slug),
+        following ? `Unfollowed ${name}.` : `Following ${name}.`,
+        "Could not save your Following list.",
+      ),
+    );
 
   useEffect(() => {
     if (!shortcut) return;

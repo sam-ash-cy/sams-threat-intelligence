@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stands in for Docker in the script tests: prints what the test says, one word a line, then exits.
+printf '%s\n' $STAND_IN_PRINTS
+exit "$STAND_IN_EXIT"

@@ -1,9 +1,9 @@
-import { type SourceFreshnessInput, summarizeSourceFreshness } from "@sti/core";
+import { DAY_MS, type SourceFreshnessInput, summarizeSourceFreshness } from "@sti/core";
 import { type Database, readSourceHealth } from "@sti/db";
 import { registeredSources } from "@sti/sync";
 
 /** A Source failing this long is worth an alert. */
-const FAILING_TOO_LONG_MS = 24 * 3_600_000;
+const FAILING_TOO_LONG_MS = DAY_MS;
 
 export interface SyncHealth {
   /** False when a Source has failed for over a day or the newest Sync is twice its interval old. */

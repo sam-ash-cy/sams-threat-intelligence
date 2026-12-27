@@ -1,4 +1,5 @@
 import type { AdvisorySummary } from "@sti/core";
+import { SEVERITY_LABELS, utcDay } from "@sti/core";
 
 /** One Atom feed (RFC 4287): its own address, the page it mirrors, and its Advisories. */
 export interface AtomFeed {
@@ -32,13 +33,7 @@ export function escapeXml(text: string): string {
     .replaceAll("'", "&apos;");
 }
 
-const SEVERITY_WORD = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-  unscored: "Not scored",
-} as const;
+const SEVERITY_WORD = { ...SEVERITY_LABELS, unscored: "Not scored" };
 
 /** The entry's one-paragraph summary, in the site's plain words. */
 function summaryOf(a: AdvisorySummary): string {
@@ -48,7 +43,7 @@ function summaryOf(a: AdvisorySummary): string {
       : `${SEVERITY_WORD[a.severity]} ${a.cvssScore}`,
   ];
   if (a.exploitedAt !== null) {
-    parts.push(`Known to be exploited since ${a.exploitedAt.toISOString().slice(0, 10)}`);
+    parts.push(`Known to be exploited since ${utcDay(a.exploitedAt)}`);
   }
   if (a.products.length > 0) parts.push(`Affects ${a.products.map((p) => p.name).join(", ")}`);
   return `${parts.join(". ")}.`;

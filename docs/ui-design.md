@@ -72,7 +72,7 @@ Rules for every page:
 - Keep every feature the page had; move it, never drop it silently.
 - Red, green and amber only with their meaning. No gradients and no new colours: add a token to `styles.css` and a pairing to `token-contrast.test.ts` if one is truly needed.
 - Every control has a visible label, a focus ring and works from the keyboard. At 375 px there is no horizontal scroll.
-- One component per thing: when a new one replaces an old one, delete the old one and move its callers.
+- One component per thing: when a new one replaces an old one, delete the old one and move its callers. The second time a page needs something, it moves into `ui/`; `only-shared-controls.test.ts` keeps raw controls out of pages.
 
 ## Pages and navigation
 

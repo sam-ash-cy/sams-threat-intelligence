@@ -5,11 +5,14 @@ import { useCategories } from "../api/api-queries.ts";
 import { topLevelCategories } from "../api/top-level-categories.ts";
 import { buttonClass } from "../ui/button.tsx";
 import { CategoryCard } from "../ui/category-card.tsx";
+import { countText } from "../ui/count-text.ts";
+import { hasEveryWord } from "../ui/filter-by-name.ts";
 import { HeroArt } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
+import { ListSearchBox } from "../ui/list-search-box.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState, SkeletonCards } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
-import { SearchInput } from "../ui/search-input.tsx";
 import { CategoryIcon } from "./category-icon.tsx";
 
 const route = getRouteApi("/categories");
@@ -29,7 +32,6 @@ const childrenOf = (items: readonly CategoryItem[], slug: string) =>
 export function CategoriesPage() {
   usePageTitle(FIXED_PAGE_TITLES["/categories"]);
   const { q = "" } = route.useSearch();
-  const navigate = route.useNavigate();
   const categories = useCategories();
   const items = categories.data?.items;
   return (
@@ -46,28 +48,16 @@ export function CategoriesPage() {
         stats={[
           {
             label: "Sections",
-            value:
-              items === undefined ? "–" : topLevelCategories(items).length.toLocaleString("en"),
+            value: countText(items && topLevelCategories(items).length),
           },
           {
             label: "Categories",
-            value: items === undefined ? "–" : items.length.toLocaleString("en"),
+            value: countText(items?.length),
           },
         ]}
         art={<HeroArt glyph="grid" />}
       >
-        <SearchInput
-          aria-label="Find a category"
-          placeholder="Find a category"
-          className="w-full max-w-md"
-          value={q}
-          onChange={(e) =>
-            navigate({
-              search: { q: e.target.value === "" ? undefined : e.target.value },
-              replace: true,
-            })
-          }
-        />
+        <ListSearchBox label="Find a category" className="w-full max-w-md" />
       </PageHero>
       <QueryState
         query={categories}
@@ -103,11 +93,7 @@ function Section({ section: s, items }: { section: CategoryItem; items: readonly
           {s.name}
         </h2>
         {children.length > 0 && (
-          <Link
-            to="/categories/$slug"
-            params={{ slug: s.slug }}
-            className="inline-flex min-h-target items-center font-semibold text-accent hover:underline"
-          >
+          <Link to="/categories/$slug" params={{ slug: s.slug }} className={linkClass("action")}>
             Open {s.name}
           </Link>
         )}
@@ -127,10 +113,7 @@ function Section({ section: s, items }: { section: CategoryItem; items: readonly
 }
 
 function Matches({ items, q }: { items: readonly CategoryItem[]; q: string }) {
-  const words = q.toLowerCase();
-  const found = items.filter(
-    (c) => c.name.toLowerCase().includes(words) || c.description?.toLowerCase().includes(words),
-  );
+  const found = items.filter((c) => hasEveryWord(q, c.name, c.description));
   if (found.length === 0)
     return <EmptyState>No category matches “{q}”. Try a shorter word.</EmptyState>;
   return (

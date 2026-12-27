@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Severity } from "../domain/advisory.ts";
+import { SEVERITY_LABELS, type Severity } from "../domain/advisory.ts";
+import { utcDay } from "../domain/dates-and-times.ts";
 import { matchKey } from "../matching/match-advisory-to-products.ts";
 import type { SsvcExploitation } from "../merge/advisory-draft.ts";
 import { describeStatedVersions } from "../merge/describe-stated-versions.ts";
@@ -110,8 +111,6 @@ export function osvFixedVersions(affected: unknown, packages: ReadonlySet<string
 /** How many fixed versions a reason names before "and N more". */
 const FIXED_VERSIONS_SHOWN = 3;
 
-const day = (date: Date) => date.toISOString().slice(0, 10);
-
 /**
  * Two significant digits, so a tiny score never reads as 0.00, cut down rather
  * than rounded, so a score below the 0.1 threshold never reads as 0.1.
@@ -122,14 +121,6 @@ export function epssForDisplay(score: number): number {
   // The tiny nudge stops float error turning 0.29 * 100 into 28.999...
   return Math.floor(score * scale * (1 + 1e-12)) / scale;
 }
-const SEVERITY_WORDS: Record<Severity, string> = {
-  critical: "Critical",
-  high: "High",
-  medium: "Medium",
-  low: "Low",
-  unscored: "Unscored",
-};
-
 /**
  * Why it ranks where it does, in plain words, e.g. "Exploited
  * (KEV, 2026-11-03)", "EPSS 0.94 (2026-12-19)", "Critical 9.8", "Fixed in
@@ -139,11 +130,11 @@ const SEVERITY_WORDS: Record<Severity, string> = {
  */
 export function fixFirstReasons(s: FixFirstSignals): string[] {
   const reasons: string[] = [];
-  if (s.exploitedAt !== null) reasons.push(`Exploited (KEV, ${day(s.exploitedAt)})`);
+  if (s.exploitedAt !== null) reasons.push(`Exploited (KEV, ${utcDay(s.exploitedAt)})`);
   if (s.knownRansomwareUse === true) reasons.push("Known ransomware use (KEV)");
   if (s.ssvcExploitation === "active" || s.ssvcExploitation === "poc") {
     const what = s.ssvcExploitation === "active" ? "Exploitation reported" : "Proof of concept";
-    const when = s.ssvcAssessedAt === null ? "" : `, ${day(s.ssvcAssessedAt)}`;
+    const when = s.ssvcAssessedAt === null ? "" : `, ${utcDay(s.ssvcAssessedAt)}`;
     reasons.push(`${what} (CISA SSVC${when})`);
   }
   if (s.hasExploitReference) reasons.push("Exploit link in references");
@@ -155,7 +146,7 @@ export function fixFirstReasons(s: FixFirstSignals): string[] {
   if (s.cvssScore === null) reasons.push("no CVSS score");
   else {
     const network = hasNetworkAttackVector(s.cvssVector) ? ", network" : "";
-    reasons.push(`${SEVERITY_WORDS[s.severity]} ${s.cvssScore.toFixed(1)}${network}`);
+    reasons.push(`${SEVERITY_LABELS[s.severity]} ${s.cvssScore.toFixed(1)}${network}`);
   }
   const fixed = s.osvFixedVersions ?? [];
   if (fixed.length > 0) {

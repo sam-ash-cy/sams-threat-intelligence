@@ -4,9 +4,8 @@ import {
   adminAuditQuerySchema,
   type MatchDecision,
 } from "@sti/core";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { type KeyboardEvent, useRef, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { type KeyboardEvent, useState } from "react";
 import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import {
   decidePossibleMatch,
@@ -19,17 +18,27 @@ import {
   undoMatchDecision,
 } from "../api/admin-review-requests.ts";
 import { isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
+import { useRefreshAdminLists } from "../api/use-refresh-admin-lists.ts";
 import { Button } from "../ui/button.tsx";
-import { DataTable } from "../ui/data-table.tsx";
-import { ListFilters, matchesText, useListFilters } from "../ui/list-filters.tsx";
+import { countText } from "../ui/count-text.ts";
+import { Disclosure } from "../ui/disclosure.tsx";
+import { FactList } from "../ui/fact-list.tsx";
+import { hasEveryWord } from "../ui/filter-by-name.ts";
+import { useListFilters } from "../ui/list-filters.tsx";
 import { isTyping } from "../ui/move-through-rows.ts";
 import { PageSection } from "../ui/page-section.tsx";
-import { EmptyState, QueryState } from "../ui/page-states.tsx";
-import { PAGE_SIZE, PagedRows, Pagination, usePageNumber } from "../ui/pagination.tsx";
+import { QueryState } from "../ui/page-states.tsx";
+import { AdvisoryLink, ProductLink } from "../ui/record-links.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
-import { useAfterTyping } from "../ui/use-after-typing.ts";
 import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
+import {
+  AdminFilteredTable,
+  DECISION_OPTIONS,
+  DECISION_WORDS,
+  RowActions,
+} from "./admin-filtered-table.tsx";
+import { AdminPagedLog } from "./admin-paged-log.tsx";
 
 /**
  * The Admin's possible Matches with Undo, the Sources with "Sync now" and their
@@ -40,16 +49,9 @@ import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 type Pair = { advisoryDisplayId: string; productSlug: string };
 type PossibleMatch = AdminPossibleMatchList["items"][number];
 
-const linkClass = "font-medium text-accent";
-
 /** Confirm or reject one pair, and undo it: shared by the queue and the decided list. */
 function useMatchActions(csrfToken: string, setNotice: (n: ActionNotice | null) => void) {
-  const client = useQueryClient();
-  const refresh = () => {
-    void client.invalidateQueries({ queryKey: ADMIN_KEYS.matches });
-    void client.invalidateQueries({ queryKey: ADMIN_KEYS.decisions });
-    void client.invalidateQueries({ queryKey: ADMIN_KEYS.audit });
-  };
+  const refresh = useRefreshAdminLists(ADMIN_KEYS.matches, ADMIN_KEYS.decisions);
   const undo = useMutation({
     mutationFn: (pair: Pair) => undoMatchDecision(csrfToken, pair),
     onSuccess: (_, p) =>
@@ -69,7 +71,7 @@ function useMatchActions(csrfToken: string, setNotice: (n: ActionNotice | null) 
     onSuccess: (_, { decision, ...pair }) =>
       setNotice({
         done: true,
-        text: `${decision === "confirmed" ? "Confirmed" : "Rejected"}: ${pair.advisoryDisplayId} and ${pair.productSlug}.`,
+        text: `${DECISION_WORDS[decision]}: ${pair.advisoryDisplayId} and ${pair.productSlug}.`,
         undo: () => undo.mutate(pair),
       }),
     onError: () =>
@@ -118,110 +120,74 @@ export function PossibleMatchQueue({ csrfToken }: { csrfToken: string }) {
       <ActionNoticeLine notice={notice} />
       <QueryState query={matches} what="the possible Matches">
         {({ items }) => {
-          if (items.length === 0) return <EmptyState>No possible Matches to review.</EmptyState>;
           const products = [...new Map(items.map((m) => [m.productSlug, m.productName]))]
             .sort((a, b) => a[1].localeCompare(b[1]))
             .map(([value, label]) => ({ value, label }));
-          const shown = items.filter(
-            (m) =>
-              (product === "" || m.productSlug === product) &&
-              matchesText(q, m.advisoryDisplayId, m.advisoryTitle),
-          );
           return (
-            <>
-              <ListFilters
-                label="Filter the possible Matches"
-                filters={[
-                  { key: "matchProduct", label: "Product", type: "select", options: products },
-                  { key: "matchQ", label: "Advisory", type: "text", placeholder: "ID or title" },
-                ]}
-              />
-              {shown.length === 0 ? (
-                <EmptyState>No possible Matches pass these filters.</EmptyState>
-              ) : (
-                <PagedRows items={shown} field="matchesPage" label="Possible Matches">
-                  {(rows) => (
-                    <DataTable
-                      caption="Possible Matches"
-                      rows={rows}
-                      rowKey={(m) => `${m.advisoryDisplayId} ${m.productSlug}`}
-                      rowProps={(m) => ({
-                        "data-row": true,
-                        tabIndex: 0,
-                        "aria-label": `${m.advisoryDisplayId} and ${m.productName}`,
-                        onKeyDown: (e) => onRowKey(e, m),
-                        className:
-                          "border-hairline border-t focus-visible:outline-2 focus-visible:outline-accent",
-                      })}
-                      columns={[
-                        {
-                          label: "Advisory",
-                          cell: (m) => (
-                            <div className="space-y-0.5">
-                              <Link
-                                to="/advisories/$id"
-                                params={{ id: m.advisoryDisplayId }}
-                                className={`${linkClass} font-mono`}
-                              >
-                                {m.advisoryDisplayId}
-                              </Link>
-                              <p>{m.advisoryTitle}</p>
-                            </div>
-                          ),
-                        },
-                        {
-                          label: "Product",
-                          cell: (m) => (
-                            <Link
-                              to="/products/$slug"
-                              params={{ slug: m.productSlug }}
-                              className={linkClass}
-                            >
-                              {m.productName}
-                            </Link>
-                          ),
-                        },
-                        {
-                          label: "Why",
-                          className: "hidden text-dense text-text-secondary lg:table-cell",
-                          cell: (m) => matchReason(m),
-                        },
-                        {
-                          label: "Found",
-                          className: "hidden whitespace-nowrap text-dense md:table-cell",
-                          cell: (m) => <RelativeTime iso={m.matchedAt.toISOString()} />,
-                        },
-                        {
-                          label: "Decide",
-                          hideLabel: true,
-                          cell: (m) => {
-                            const label = `${m.advisoryDisplayId} and ${m.productName}`;
-                            return (
-                              <div className="flex flex-wrap justify-end gap-2">
-                                <Button
-                                  disabled={decide.isPending}
-                                  aria-label={`Confirm ${label}`}
-                                  onClick={() => decideRow(m, "confirmed")}
-                                >
-                                  Confirm
-                                </Button>
-                                <Button
-                                  disabled={decide.isPending}
-                                  aria-label={`Reject ${label}`}
-                                  onClick={() => decideRow(m, "rejected")}
-                                >
-                                  Reject
-                                </Button>
-                              </div>
-                            );
-                          },
-                        },
+            <AdminFilteredTable
+              items={items}
+              passes={(m) =>
+                (product === "" || m.productSlug === product) &&
+                hasEveryWord(q, m.advisoryDisplayId, m.advisoryTitle)
+              }
+              things="possible Matches"
+              none="No possible Matches to review."
+              filterLabel="Filter the possible Matches"
+              filters={[
+                { key: "matchProduct", label: "Product", type: "select", options: products },
+                { key: "matchQ", label: "Advisory", type: "text", placeholder: "ID or title" },
+              ]}
+              pageField="matchesPage"
+              caption="Possible Matches"
+              rowKey={(m) => `${m.advisoryDisplayId} ${m.productSlug}`}
+              rowProps={(m) => ({
+                "data-row": true,
+                tabIndex: 0,
+                "aria-label": `${m.advisoryDisplayId} and ${m.productName}`,
+                onKeyDown: (e) => onRowKey(e, m),
+                className:
+                  "border-hairline border-t focus-visible:outline-2 focus-visible:outline-accent",
+              })}
+              columns={[
+                {
+                  label: "Advisory",
+                  cell: (m) => (
+                    <div className="space-y-0.5">
+                      <AdvisoryLink id={m.advisoryDisplayId} />
+                      <p>{m.advisoryTitle}</p>
+                    </div>
+                  ),
+                },
+                {
+                  label: "Product",
+                  cell: (m) => <ProductLink slug={m.productSlug}>{m.productName}</ProductLink>,
+                },
+                {
+                  label: "Why",
+                  className: "hidden text-dense text-text-secondary lg:table-cell",
+                  cell: (m) => matchReason(m),
+                },
+                {
+                  label: "Found",
+                  className: "hidden whitespace-nowrap text-dense md:table-cell",
+                  cell: (m) => <RelativeTime iso={m.matchedAt.toISOString()} />,
+                },
+                {
+                  label: "Decide",
+                  hideLabel: true,
+                  cell: (m) => (
+                    <RowActions
+                      about={`${m.advisoryDisplayId} and ${m.productName}`}
+                      disabled={decide.isPending}
+                      actions={[
+                        { label: "Confirm", onClick: () => decideRow(m, "confirmed") },
+                        { label: "Reject", onClick: () => decideRow(m, "rejected") },
                       ]}
                     />
-                  )}
-                </PagedRows>
-              )}
-            </>
+                  ),
+                },
+              ]}
+            />
           );
         }}
       </QueryState>
@@ -243,101 +209,66 @@ export function MatchDecisionList({ csrfToken }: { csrfToken: string }) {
       </p>
       <ActionNoticeLine notice={notice} />
       <QueryState query={decisions} what="your decisions">
-        {({ items }) => {
-          if (items.length === 0) return <EmptyState>No decisions yet.</EmptyState>;
-          const shown = items.filter(
-            (d) =>
+        {({ items }) => (
+          <AdminFilteredTable
+            items={items}
+            passes={(d) =>
               (decision === "" || d.decision === decision) &&
-              matchesText(q, d.advisoryDisplayId, d.productSlug),
-          );
-          return (
-            <>
-              <ListFilters
-                label="Filter your decisions"
-                filters={[
-                  {
-                    key: "decision",
-                    label: "Decision",
-                    type: "select",
-                    options: [
-                      { value: "confirmed", label: "Confirmed" },
-                      { value: "rejected", label: "Rejected" },
-                    ],
-                  },
-                  { key: "decisionQ", label: "Advisory or product", type: "text" },
-                ]}
-              />
-              {shown.length === 0 ? (
-                <EmptyState>No decisions pass these filters.</EmptyState>
-              ) : (
-                <PagedRows items={shown} field="decisionsPage" label="Match decisions">
-                  {(rows) => (
-                    <DataTable
-                      caption="Your Match decisions"
-                      rows={rows}
-                      rowKey={(d) => `${d.advisoryDisplayId} ${d.productSlug}`}
-                      columns={[
-                        {
-                          label: "Decision",
-                          className: "font-medium",
-                          cell: (d) => (d.decision === "confirmed" ? "Confirmed" : "Rejected"),
-                        },
-                        {
-                          label: "Advisory",
-                          cell: (d) => (
-                            <Link
-                              to="/advisories/$id"
-                              params={{ id: d.advisoryDisplayId }}
-                              className={`${linkClass} font-mono`}
-                            >
-                              {d.advisoryDisplayId}
-                            </Link>
-                          ),
-                        },
-                        {
-                          label: "Product",
-                          cell: (d) => (
-                            <Link
-                              to="/products/$slug"
-                              params={{ slug: d.productSlug }}
-                              className={linkClass}
-                            >
-                              {d.productSlug}
-                            </Link>
-                          ),
-                        },
-                        {
-                          label: "When",
-                          className: "hidden whitespace-nowrap text-text-secondary md:table-cell",
-                          cell: (d) => <RelativeTime iso={d.decidedAt.toISOString()} />,
-                        },
-                        {
-                          label: "Undo",
-                          hideLabel: true,
-                          className: "text-right",
-                          cell: (d) => (
-                            <Button
-                              disabled={undo.isPending}
-                              aria-label={`Undo ${d.advisoryDisplayId} and ${d.productSlug}`}
-                              onClick={() =>
-                                undo.mutate({
-                                  advisoryDisplayId: d.advisoryDisplayId,
-                                  productSlug: d.productSlug,
-                                })
-                              }
-                            >
-                              Undo
-                            </Button>
-                          ),
-                        },
-                      ]}
-                    />
-                  )}
-                </PagedRows>
-              )}
-            </>
-          );
-        }}
+              hasEveryWord(q, d.advisoryDisplayId, d.productSlug)
+            }
+            things="decisions"
+            none="No decisions yet."
+            filterLabel="Filter your decisions"
+            filters={[
+              { key: "decision", label: "Decision", type: "select", options: DECISION_OPTIONS },
+              { key: "decisionQ", label: "Advisory or product", type: "text" },
+            ]}
+            pageField="decisionsPage"
+            caption="Your Match decisions"
+            rowKey={(d) => `${d.advisoryDisplayId} ${d.productSlug}`}
+            columns={[
+              {
+                label: "Decision",
+                className: "font-medium",
+                cell: (d) => DECISION_WORDS[d.decision],
+              },
+              {
+                label: "Advisory",
+                cell: (d) => <AdvisoryLink id={d.advisoryDisplayId} />,
+              },
+              {
+                label: "Product",
+                cell: (d) => <ProductLink slug={d.productSlug}>{d.productSlug}</ProductLink>,
+              },
+              {
+                label: "When",
+                className: "hidden whitespace-nowrap text-text-secondary md:table-cell",
+                cell: (d) => <RelativeTime iso={d.decidedAt.toISOString()} />,
+              },
+              {
+                label: "Undo",
+                hideLabel: true,
+                className: "text-right",
+                cell: (d) => (
+                  <RowActions
+                    about={`${d.advisoryDisplayId} and ${d.productSlug}`}
+                    disabled={undo.isPending}
+                    actions={[
+                      {
+                        label: "Undo",
+                        onClick: () =>
+                          undo.mutate({
+                            advisoryDisplayId: d.advisoryDisplayId,
+                            productSlug: d.productSlug,
+                          }),
+                      },
+                    ]}
+                  />
+                ),
+              },
+            ]}
+          />
+        )}
       </QueryState>
     </PageSection>
   );
@@ -352,7 +283,7 @@ export const byAttention = (a: AdminSource, b: AdminSource) =>
 const syncLabel = (s: AdminSource) => (s.syncing ? "Syncing" : s.queued ? "Waiting" : "Sync now");
 
 export function SourceHealthList({ csrfToken }: { csrfToken: string }) {
-  const client = useQueryClient();
+  const refresh = useRefreshAdminLists(ADMIN_KEYS.sources);
   const sources = useQuery({
     queryKey: ADMIN_KEYS.sources,
     queryFn: readAdminSources,
@@ -381,10 +312,7 @@ export function SourceHealthList({ csrfToken }: { csrfToken: string }) {
           ? rateLimitedMessage(error)
           : "Could not start a Sync. Try again.",
       }),
-    onSettled: () => {
-      void client.invalidateQueries({ queryKey: ADMIN_KEYS.sources });
-      void client.invalidateQueries({ queryKey: ADMIN_KEYS.audit });
-    },
+    onSettled: refresh,
   });
   return (
     <PageSection id="sources" title="Data sources">
@@ -392,89 +320,81 @@ export function SourceHealthList({ csrfToken }: { csrfToken: string }) {
         Failing ones first. Sync now runs one again as soon as there is room beside the Syncs
         already running; it can run once a minute.
       </p>
-      <ListFilters
-        label="Filter the data sources"
-        filters={[
-          {
-            key: "status",
-            label: "Status",
-            type: "select",
-            options: [
-              { value: "failing", label: "Failing" },
-              { value: "needs-key", label: "Needs a key" },
-              { value: "never", label: "Never synced" },
-              { value: "working", label: "Working" },
-            ],
-          },
-        ]}
-      />
       <QueryState query={sources} what="the data sources">
-        {({ items }) => {
-          const shown = [...items]
-            .filter((s) => status === "" || (s.status ?? "never") === status)
-            .sort(byAttention);
-          if (shown.length === 0) return <EmptyState>No data sources pass this filter.</EmptyState>;
-          return (
-            <PagedRows items={shown} field="sourcesPage" label="Data sources">
-              {(rows) => (
-                <DataTable
-                  caption="Data sources"
-                  rows={rows}
-                  rowKey={(s) => s.id}
-                  columns={[
-                    {
-                      label: "Source",
-                      cell: (s) => <span className="break-all font-medium font-mono">{s.id}</span>,
-                    },
-                    { label: "Status", cell: (s) => <SourceStatus status={s.status} /> },
-                    {
-                      label: "Last worked",
-                      className: "hidden text-dense text-text-secondary md:table-cell",
-                      cell: (s) => (
-                        <>
-                          {s.status === "failing" && s.failingSince && (
-                            <>
-                              Failing since <RelativeTime iso={s.failingSince.toISOString()} />.{" "}
-                            </>
-                          )}
-                          {s.lastSuccessAt ? (
-                            <RelativeTime iso={s.lastSuccessAt.toISOString()} />
-                          ) : (
-                            "Never worked yet."
-                          )}
-                        </>
-                      ),
-                    },
-                    {
-                      label: "Sync",
-                      hideLabel: true,
-                      className: "text-right",
-                      cell: (s) => (
-                        <Button
-                          loading={sync.isPending && sync.variables === s.id}
-                          disabled={s.syncing || s.queued}
-                          aria-label={`${syncLabel(s)}: ${s.id}`}
-                          onClick={() => sync.mutate(s.id)}
-                        >
-                          {syncLabel(s)}
-                        </Button>
-                      ),
-                    },
-                  ]}
-                  detail={(s) => (
-                    <div className="space-y-1">
-                      {s.status === "failing" && s.lastError !== null && (
-                        <p className="break-words font-mono text-dense">{s.lastError}</p>
-                      )}
-                      <ActionNoticeLine notice={notices[s.id] ?? null} />
-                      <SourceTerms source={s} />
-                    </div>
-                  )}
-                />
-              )}
-            </PagedRows>
-          );
-        }}
+        {({ items }) => (
+          <AdminFilteredTable
+            items={[...items].sort(byAttention)}
+            passes={(s) => status === "" || (s.status ?? "never") === status}
+            things="data sources"
+            none="No data sources are set up yet."
+            filterLabel="Filter the data sources"
+            filters={[
+              {
+                key: "status",
+                label: "Status",
+                type: "select",
+                options: [
+                  { value: "failing", label: "Failing" },
+                  { value: "needs-key", label: "Needs a key" },
+                  { value: "never", label: "Never synced" },
+                  { value: "working", label: "Working" },
+                ],
+              },
+            ]}
+            pageField="sourcesPage"
+            caption="Data sources"
+            rowKey={(s) => s.id}
+            columns={[
+              {
+                label: "Source",
+                cell: (s) => <span className="break-all font-medium font-mono">{s.id}</span>,
+              },
+              { label: "Status", cell: (s) => <SourceStatus status={s.status} /> },
+              {
+                label: "Last worked",
+                className: "hidden text-dense text-text-secondary md:table-cell",
+                cell: (s) => (
+                  <>
+                    {s.status === "failing" && s.failingSince && (
+                      <>
+                        Failing since <RelativeTime iso={s.failingSince.toISOString()} />.{" "}
+                      </>
+                    )}
+                    {s.lastSuccessAt ? (
+                      <RelativeTime iso={s.lastSuccessAt.toISOString()} />
+                    ) : (
+                      "Never worked yet."
+                    )}
+                  </>
+                ),
+              },
+              {
+                label: "Sync",
+                hideLabel: true,
+                className: "text-right",
+                cell: (s) => (
+                  <Button
+                    loading={sync.isPending && sync.variables === s.id}
+                    disabled={s.syncing || s.queued}
+                    aria-label={`${syncLabel(s)}: ${s.id}`}
+                    onClick={() => sync.mutate(s.id)}
+                  >
+                    {syncLabel(s)}
+                  </Button>
+                ),
+              },
+            ]}
+            detail={(s) => (
+              <div className="space-y-1">
+                {s.status === "failing" && s.lastError !== null && (
+                  <p className="break-words font-mono text-dense">{s.lastError}</p>
+                )}
+                <ActionNoticeLine notice={notices[s.id] ?? null} />
+                <SourceTerms source={s} />
+              </div>
+            )}
+          />
+        )}
       </QueryState>
     </PageSection>
   );
@@ -488,23 +408,19 @@ function SourceTerms({ source: s }: { source: AdminSource }) {
   const t = s.terms;
   const needsReview = t.review !== "reviewed";
   return (
-    <details className="text-dense">
-      <summary className="cursor-pointer text-text-secondary">
-        {needsReview ? `Terms need a review (${t.review})` : `Terms reviewed ${t.reviewedAt}`}
-      </summary>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        <dt className="text-text-secondary">Store</dt>
-        <dd>{t.store}</dd>
-        <dt className="text-text-secondary">Display</dt>
-        <dd>{t.display}</dd>
-        <dt className="text-text-secondary">Redistribute</dt>
-        <dd>{t.redistribute}</dd>
-        <dt className="text-text-secondary">Commercial use</dt>
-        <dd>{t.commercial}</dd>
-        <dt className="text-text-secondary">Last read</dt>
-        <dd>{t.reviewedAt}</dd>
-      </dl>
-    </details>
+    <Disclosure
+      summary={needsReview ? `Terms need a review (${t.review})` : `Terms reviewed ${t.reviewedAt}`}
+    >
+      <FactList
+        facts={[
+          ["Store", t.store],
+          ["Display", t.display],
+          ["Redistribute", t.redistribute],
+          ["Commercial use", t.commercial],
+          ["Last read", t.reviewedAt],
+        ]}
+      />
+    </Disclosure>
   );
 }
 
@@ -533,11 +449,10 @@ const AUDIT_DETAIL_MAX = 4000;
 const auditJson = (value: unknown) => {
   const text = JSON.stringify(value, null, 2) ?? "null";
   return text.length > AUDIT_DETAIL_MAX
-    ? `${text.slice(0, AUDIT_DETAIL_MAX)}\n… cut: ${(text.length - AUDIT_DETAIL_MAX).toLocaleString("en")} more characters`
+    ? `${text.slice(0, AUDIT_DETAIL_MAX)}\n… cut: ${countText(text.length - AUDIT_DETAIL_MAX)} more characters`
     : text;
 };
 
-const AUDIT_FILTERS = ["action", "q", "from", "to"] as const;
 const isAuditFilter = (key: string, value: string) =>
   isSentFilter(adminAuditQuerySchema, key, value);
 
@@ -546,23 +461,12 @@ const isAuditFilter = (key: string, value: string) =>
  * (action, target text, day range) live in the URL and run on the server, over every row.
  */
 export function AuditLog() {
-  const filters = useListFilters(AUDIT_FILTERS);
-  const page = usePageNumber("auditPage");
-  const q = useAfterTyping(filters.q.trim());
-  const query = { ...filters, q, offset: (page - 1) * PAGE_SIZE };
-  const audit = useQuery({
-    queryKey: [...ADMIN_KEYS.audit, query],
-    queryFn: () => readAdminAudit(query),
-    placeholderData: keepPreviousData,
-  });
-  const top = useRef<HTMLDivElement>(null);
-  const filtered = AUDIT_FILTERS.some((k) => isAuditFilter(k, filters[k]));
   return (
     <PageSection id="audit" title="Audit log">
       <p className="text-text-secondary">Every change made here, newest first.</p>
-      <ListFilters
-        label="Filter the audit log"
-        isApplied={isAuditFilter}
+      <AdminPagedLog
+        queryKey={ADMIN_KEYS.audit}
+        read={readAdminAudit}
         filters={[
           {
             key: "action",
@@ -574,54 +478,39 @@ export function AuditLog() {
           { key: "from", label: "From", type: "date" },
           { key: "to", label: "To", type: "date" },
         ]}
+        typed="q"
+        isApplied={isAuditFilter}
+        what="the audit log"
+        filterLabel="Filter the audit log"
+        none="No changes yet."
+        noneLeft="No changes pass these filters."
+        pageField="auditPage"
+        caption="Audit log"
+        rowKey={(e) => String(e.id)}
+        columns={[
+          {
+            label: "When",
+            className: "whitespace-nowrap text-dense text-text-secondary",
+            cell: (e) => <RelativeTime iso={e.at.toISOString()} />,
+          },
+          {
+            label: "Action",
+            className: "font-medium",
+            cell: (e) => AUDIT_WORDS[e.action] ?? e.action,
+          },
+          {
+            label: "Target",
+            cell: (e) => <span className="break-all font-mono">{e.target}</span>,
+          },
+        ]}
+        detail={(e) => (
+          <Disclosure summary="Before and after">
+            <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words font-mono">
+              {`Before: ${auditJson(e.before)}\nAfter: ${auditJson(e.after)}`}
+            </pre>
+          </Disclosure>
+        )}
       />
-      <QueryState query={audit} what="the audit log">
-        {({ items, total }) => {
-          if (total === 0) {
-            return (
-              <EmptyState>
-                {filtered ? "No changes pass these filters." : "No changes yet."}
-              </EmptyState>
-            );
-          }
-          return (
-            <div ref={top} className="scroll-mt-24 space-y-3">
-              <DataTable
-                caption="Audit log"
-                rows={items}
-                rowKey={(e) => String(e.id)}
-                columns={[
-                  {
-                    label: "When",
-                    className: "whitespace-nowrap text-dense text-text-secondary",
-                    cell: (e) => <RelativeTime iso={e.at.toISOString()} />,
-                  },
-                  {
-                    label: "Action",
-                    className: "font-medium",
-                    cell: (e) => AUDIT_WORDS[e.action] ?? e.action,
-                  },
-                  {
-                    label: "Target",
-                    cell: (e) => <span className="break-all font-mono">{e.target}</span>,
-                  },
-                ]}
-                detail={(e) => (
-                  <details className="text-dense">
-                    <summary className="cursor-pointer text-text-secondary">
-                      Before and after
-                    </summary>
-                    <pre className="mt-1 max-h-96 overflow-auto whitespace-pre-wrap break-words font-mono">
-                      {`Before: ${auditJson(e.before)}\nAfter: ${auditJson(e.after)}`}
-                    </pre>
-                  </details>
-                )}
-              />
-              <Pagination page={page} total={total} field="auditPage" label="Audit log" top={top} />
-            </div>
-          );
-        }}
-      </QueryState>
     </PageSection>
   );
 }

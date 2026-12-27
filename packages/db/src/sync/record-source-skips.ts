@@ -47,16 +47,19 @@ export interface StoredSourceSkip extends SourceSkip {
   readonly lastSeenAt: Date;
 }
 
+/** What a skip's readers show of it. */
+export const sourceSkipColumns = {
+  kind: sourceSkips.kind,
+  key: sourceSkips.key,
+  reason: sourceSkips.reason,
+  firstSeenAt: sourceSkips.firstSeenAt,
+  lastSeenAt: sourceSkips.lastSeenAt,
+};
+
 /** A Source's skips, oldest first. */
 export async function readSourceSkips(db: Database, sourceId: string): Promise<StoredSourceSkip[]> {
   return db
-    .select({
-      kind: sourceSkips.kind,
-      key: sourceSkips.key,
-      reason: sourceSkips.reason,
-      firstSeenAt: sourceSkips.firstSeenAt,
-      lastSeenAt: sourceSkips.lastSeenAt,
-    })
+    .select(sourceSkipColumns)
     .from(sourceSkips)
     .where(eq(sourceSkips.sourceId, sourceId))
     .orderBy(asc(sourceSkips.firstSeenAt), asc(sourceSkips.id));

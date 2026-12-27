@@ -2,6 +2,7 @@ import type { EpssScore } from "@sti/core";
 import { inArray, sql } from "drizzle-orm";
 import { lockRebuild } from "../advisories/mark-records-pending.ts";
 import { refreshAdvisoryEpss } from "../advisories/refresh-advisory-epss.ts";
+import { countUpsertedRows, insertedFlag } from "../count-upserted-rows.ts";
 import type { Database } from "../open-db.ts";
 import { aliases, epssScores } from "../schema.ts";
 import type { StoredRecordCounts } from "./store-source-records.ts";
@@ -42,9 +43,7 @@ export async function storeEpssScores(
     }
     return changed;
   });
-  const inserted = rows.filter((r) => r.inserted).length;
-  const updated = rows.length - inserted;
-  return { inserted, updated, unchanged: scores.length - inserted - updated };
+  return countUpsertedRows(scores.length, rows);
 }
 
 /** The rows it inserted or changed. */
@@ -65,9 +64,8 @@ const upsertScores = (db: Database, unique: EpssScore[]) =>
         IS DISTINCT FROM
         (excluded.score, excluded.percentile, excluded.score_date, excluded.model_version)`,
     })
-    // `xmax = 0` is true for a row this statement inserted, false for one it updated.
     .returning({
       cveId: epssScores.cveId,
-      inserted: sql<boolean>`(xmax = 0)`,
+      inserted: insertedFlag,
       scoreMoved: sql<boolean>`(old.score IS DISTINCT FROM new.score)`,
     });
