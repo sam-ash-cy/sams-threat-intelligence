@@ -6,6 +6,8 @@ What changed in each release, newest first. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-27
+
 ### Security
 
 - Slow public requests can no longer hold up Syncs or the Admin: they have their own database connections and a 10-second limit.
