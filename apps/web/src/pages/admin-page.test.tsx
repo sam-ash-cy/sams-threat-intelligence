@@ -341,6 +341,53 @@ test("the Catalog editor opens an entry, previews its filter and shows the save'
   expect(JSON.parse(String(save?.body))).toEqual({ yaml });
 });
 
+test("the Catalog editor asks before Open or Undo replaces typed text", async () => {
+  const saved = "products:\n  - name: nginx\n    slug: nginx\n";
+  const edited = `${saved}    aliases: [ngx]\n`;
+  const app = renderAppAt("/admin/catalog", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/catalog/products/nginx": { yaml: saved },
+    "/api/admin/catalog": { result: "saved", products: ["nginx"], categories: [] },
+  });
+  const inits = recordInits();
+  const box = (await app.findByLabelText("Catalog YAML")) as HTMLTextAreaElement;
+  const saves = () => inits.filter((r) => r.path === "/api/admin/catalog").length;
+  const confirm = window.confirm;
+  const asked: string[] = [];
+  let answer = false;
+  window.confirm = (text) => {
+    asked.push(String(text));
+    return answer;
+  };
+  try {
+    typeInto(app.getByLabelText("Slug"), "nginx");
+    fireEvent.click(app.getByRole("button", { name: "Open" }));
+    await waitFor(() => expect(box.value).toBe(saved));
+    expect(asked).toEqual([]);
+
+    typeInto(box, edited);
+    fireEvent.click(app.getByRole("button", { name: "Open" }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(box.value).toBe(edited);
+    expect(asked).toHaveLength(1);
+
+    fireEvent.click(app.getByRole("button", { name: "Save" }));
+    const undo = await app.findByRole("button", { name: "Undo this save" });
+    typeInto(box, `${edited}# more\n`);
+    fireEvent.click(undo);
+    expect(box.value).toBe(`${edited}# more\n`);
+    expect(asked).toHaveLength(2);
+    expect(saves()).toBe(1);
+
+    answer = true;
+    fireEvent.click(undo);
+    await waitFor(() => expect(box.value).toBe(saved));
+    await waitFor(() => expect(saves()).toBe(2));
+  } finally {
+    window.confirm = confirm;
+  }
+});
+
 test("the Admin resolves a merge conflict and dismisses a skip, with the CSRF token", async () => {
   const confirm = window.confirm;
   window.confirm = () => true;
