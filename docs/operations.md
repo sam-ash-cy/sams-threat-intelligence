@@ -175,6 +175,11 @@ in single quotes: `ADMIN_PASSWORD_HASH='$argon2id$v=19$...'`. `SITE_URL` and
 
 ## Postgres settings
 
+The server opens up to 20 connections: 10 for visitors' requests, 10 for the Syncs,
+rebuilds and the Admin. The visitors' connections ask for a `statement_timeout` of 10
+seconds as they connect. PgBouncer refuses such a connection unless
+`ignore_startup_parameters` lists `statement_timeout`; then set the time limit another way.
+
 Migration 0026 turns `jit` off for the database (`ALTER DATABASE ... SET jit = off`):
 on large Advisory lists JIT compiling added about 5 s and saved nothing. It is a database setting, not a connection parameter, so poolers such
 as PgBouncer need no change. Only the database owner may set it: if the site's

@@ -101,6 +101,12 @@ const BREAKING_HOURS = 24;
  */
 /** CSV exports one IP may start in a minute. */
 export const CSV_EXPORTS_PER_MINUTE = 5;
+/**
+ * Searches and Fix this first lists one IP may read in a minute, together: each may rank
+ * very many Advisories. A page asks for one, and a search runs only on Enter, so a person
+ * would have to open one a second for a whole minute to reach it.
+ */
+export const RANKED_READS_PER_MINUTE = 60;
 /** Rows read per query while walking an export; larger than a list page, so fewer queries. */
 const CSV_PAGE_ROWS = 1_000;
 
@@ -126,6 +132,14 @@ export function createApiRoutes(
     );
   });
   api.use(limitRequestsPerIp(db, rateLimit));
+
+  const limitRankedReads = limitRequestsPerIp(
+    db,
+    { ...rateLimit, requestsPerMinute: RANKED_READS_PER_MINUTE },
+    "ranked",
+  );
+  api.use("/search", limitRankedReads);
+  api.use("/fix-first", limitRankedReads);
 
   api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
