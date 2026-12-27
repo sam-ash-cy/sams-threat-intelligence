@@ -111,6 +111,13 @@ test("a third password check at the same time is refused without counting as a f
   const app = appWith();
   let finish: (matches: boolean) => void = () => {};
   const result = new Promise<boolean>((resolve) => (finish = resolve));
+  const blockedRows = async () =>
+    JSON.stringify(
+      await handle.db.execute(
+        sql`SELECT count(*)::int FROM admin_sign_in WHERE event = 'login-blocked'`,
+      ),
+    );
+  const blockedBefore = await blockedRows();
   const verify = spyOn(Bun.password, "verify").mockReturnValue(result);
   try {
     const running = [login(app, "wrong"), login(app, "wrong")];
@@ -127,6 +134,8 @@ test("a third password check at the same time is refused without counting as a f
     sql`SELECT count FROM rate_limits WHERE key LIKE 'login-failure:%'`,
   );
   expect(JSON.stringify(failures)).toContain('"count":2');
+  // Busy is not blocked: the sign-in log shows no lockout.
+  expect(await blockedRows()).toBe(blockedBefore);
   // Both places are free again.
   expect((await login(app, PASSWORD)).status).toBe(200);
 });

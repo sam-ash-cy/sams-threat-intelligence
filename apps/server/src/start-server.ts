@@ -6,6 +6,7 @@ import { dbConfigFromEnv, deleteOldAdminSignIns, openDb } from "@sti/db";
 import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
 import { createErrorSender } from "./logging/send-errors-to-dsn.ts";
+import { openVisitorDb } from "./open-visitor-db.ts";
 import { shutDownServer } from "./shut-down-server.ts";
 import { readEnvLogo } from "./site/read-env-logo.ts";
 
@@ -73,11 +74,7 @@ await handle.migrate().catch((error: unknown) => {
 });
 serverLog.info("Migrations applied");
 
-// Visitors' requests get their own connections, and Postgres cancels a statement that
-// runs over 10 seconds, so costly reads cannot starve the Syncs, rebuilds and the Admin,
-// which keep `handle` and no time limit. PGlite allows one handle per folder.
-const visitorHandle =
-  dbConfig.kind === "postgres" ? await openDb({ ...dbConfig, statementTimeoutMs: 10_000 }) : handle;
+const visitorHandle = await openVisitorDb(dbConfig, handle, serverLog);
 
 // Sources sync on a timer inside the server, never when a page loads;
 // the Admin's "Sync now" uses the same runner.

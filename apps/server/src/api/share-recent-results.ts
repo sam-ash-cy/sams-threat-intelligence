@@ -11,11 +11,13 @@ export const STALE_MS = 5 * 60_000;
  * the first one starts computing the new result behind it. So a list asked for
  * regularly is never slow, and an answer is never older than `ttlMs` plus
  * `STALE_MS`: that is the longest a Sync's news or an Admin's edit can wait here.
+ * A `staleMs` of 0 turns that off, for a total shown with rows that are read afresh.
  */
 export function shareRecentResults<T>(
   ttlMs: number,
   maxEntries: number,
   now: () => number = Date.now,
+  staleMs = STALE_MS,
 ): (key: string, compute: () => Promise<T>) => Promise<T> {
   interface Entry {
     readonly at: number;
@@ -29,7 +31,7 @@ export function shareRecentResults<T>(
     entries.delete(key);
     // A Map lists its oldest entry first: drop those past their limit, and more if it is full.
     for (const [oldKey, old] of entries) {
-      if (entries.size < maxEntries && now() - old.at < ttlMs + STALE_MS) break;
+      if (entries.size < maxEntries && now() - old.at < ttlMs + staleMs) break;
       entries.delete(oldKey);
     }
     entries.set(key, entry);
@@ -54,7 +56,7 @@ export function shareRecentResults<T>(
     const hit = entries.get(key);
     const age = hit === undefined ? Number.POSITIVE_INFINITY : now() - hit.at;
     if (hit !== undefined && age < ttlMs) return hit.result;
-    if (hit?.computed && age < ttlMs + STALE_MS) {
+    if (hit?.computed && age < ttlMs + staleMs) {
       if (!hit.refreshing) refresh(key, hit, compute);
       return hit.result;
     }

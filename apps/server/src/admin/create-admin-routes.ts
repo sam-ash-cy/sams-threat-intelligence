@@ -174,6 +174,8 @@ export function createAdminRoutes(
       // The whole body first (kept for the handler), so a slow sender cannot hold a place.
       await c.req.text().catch(() => "");
       if (passwordChecks >= MAX_PASSWORD_CHECKS) {
+        // Busy, not blocked: the sign-in log keeps its one blocked row for the lockout.
+        c.set("signInRecorded", true);
         c.header("Retry-After", "1");
         return apiErrorResponse(c, 429, "rate-limited");
       }

@@ -145,7 +145,8 @@ export function createApiRoutes(
 
   // The severity counts read every matching row: one read a minute per set of filters serves
   // every page of that list (the next pages ask with the same filters) and every client.
-  const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000);
+  // Never an older one: the rows are read afresh, and the last page number comes from the total.
+  const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000, Date.now, 0);
   api.get("/advisories", async (c) => {
     const query = readQuery(c, advisoryListQuerySchema);
     const {
@@ -266,8 +267,8 @@ export function createApiRoutes(
   };
 
   // Counting a list reads every matching Bulletin: one count a minute per set of filters
-  // serves every page of it.
-  const shareBulletinCount = shareRecentResults<number>(60_000, 1_000);
+  // serves every page of it. Never an older one, as for the Advisories.
+  const shareBulletinCount = shareRecentResults<number>(60_000, 1_000, Date.now, 0);
   api.get("/bulletins", async (c) => {
     const { sources, feedOf, shown } = await readFeedSources();
     const query = readQuery(c, bulletinListQuerySchema);

@@ -82,3 +82,12 @@ test("when full, drops entries past their limit, then only the oldest", async ()
   expect(await kept("c")).toBe(true);
   expect(await kept("a")).toBe(false);
 });
+
+test("with no stale time, an expired result is computed again before the answer", async () => {
+  let clock = 0;
+  let runs = 0;
+  const share = shareRecentResults<number>(60_000, 10, () => clock, 0);
+  expect(await share("a", async () => ++runs)).toBe(1);
+  clock = 60_000;
+  expect(await share("a", async () => ++runs)).toBe(2);
+});

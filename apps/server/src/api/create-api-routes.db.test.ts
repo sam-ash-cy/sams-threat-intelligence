@@ -327,6 +327,10 @@ describe("GET /api/advisories filters", () => {
     // Only excluded words would match nearly everything, so they match nothing.
     ["?q=-zzz", []],
     ["?q=block%20or%20-zzz", []],
+    // With another filter, they are taken out of its list.
+    ["?category=cms&q=-block", ["S-2", "S-4"]],
+    ["?q=severity:critical%20-zzz%20-%22no%20such%22", ["CVE-2024-4577"]],
+    ["?q=severity:critical%20-php", []],
   ])("%s", async (query, ids) => {
     expect(await listIds(query)).toEqual(ids);
   });
