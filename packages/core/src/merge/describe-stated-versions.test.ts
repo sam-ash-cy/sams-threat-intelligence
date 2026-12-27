@@ -67,7 +67,7 @@ describe("describeStatedVersions", () => {
     });
   });
 
-  test("a CVE range marked unaffected is a fix only when nothing above it is left open", () => {
+  test("a CVE range marked unaffected is no fix when the flaw came in after it", () => {
     // Unaffected before the flaw came in: 4.0 fixes nothing.
     expect(
       describeStatedVersions("cve-list", [
@@ -80,7 +80,15 @@ describe("describeStatedVersions", () => {
         { version: "3.0", lessThanOrEqual: "3.9", status: "unaffected" },
         { version: "6.9", lessThanOrEqual: "*", status: "unaffected" },
       ]),
-    ).toEqual({ affected: [], fixed: ["6.9"] });
+    ).toEqual({ affected: [], fixed: ["3.0", "6.9"] });
+    // A fixed branch written with its end, below an affected one.
+    expect(
+      describeStatedVersions("cve-list", [
+        { version: "2.4.5", lessThan: "2.5", status: "unaffected" },
+        { version: "2.4", lessThan: "2.4.5", status: "affected" },
+        { version: "2.5", lessThan: "2.5.3", status: "affected" },
+      ]).fixed,
+    ).toEqual(["2.4.5", "2.5.3"]);
   });
 
   test("NVD's range is affected only: its end is never called a fix", () => {

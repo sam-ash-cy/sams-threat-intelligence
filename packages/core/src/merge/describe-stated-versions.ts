@@ -73,6 +73,18 @@ const isVersion = (v: unknown): v is string => version.safeParse(v).success;
 /** "0" and "*" mean "from the first version" in OSV and CVE records. */
 const fromStart = (v: string | undefined) => v === undefined || v === "0" || v === "*" || v === "";
 
+/** Whether one record's version `a` comes before its version `b`, by their numbers alone. */
+function isBelow(a: string | undefined, b: string): boolean {
+  if (fromStart(a)) return true;
+  const numbers = (v: string) => (v.match(/\d+/g) ?? []).map(Number);
+  const [left, right] = [numbers(a ?? ""), numbers(b)];
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const difference = (left[i] ?? 0) - (right[i] ?? 0);
+    if (difference !== 0) return difference < 0;
+  }
+  return false;
+}
+
 function osvVersions(stated: unknown): StatedVersions {
   const parsed = osvVersionsSchema.safeParse(stated);
   if (!parsed.success) return { affected: [], fixed: [] };
@@ -109,15 +121,22 @@ function cveVersions(stated: unknown): StatedVersions {
   if (!parsed.success) return { affected: [], fixed: [] };
   const affected: string[] = [];
   const fixed: string[] = [];
+  // Where the affected versions start. None listed: the record affects all but the unaffected.
+  const starts = parsed.data
+    .filter((v) => v.status === "affected" && v.versionType !== "git")
+    .map((v) => v.version);
   for (const v of parsed.data) {
     if (v.versionType === "git") continue;
     // `defaultStatus: affected` records (the Linux kernel CNA's, for one) list
     // each fixed branch as "unaffected from X" up to "6.6.*" or "*": X is where the fix
-    // lands. A range that ends at a version was unaffected before the flaw came in.
+    // lands. A range that ends at a version is a fix too, unless every affected range
+    // starts above it: then it was unaffected before the flaw came in.
     if (v.status === "unaffected") {
       const end = v.lessThan ?? v.lessThanOrEqual;
-      const isOpen = end === "*" || end?.endsWith(".*");
-      if (isOpen && !fromStart(v.version) && isVersion(v.version)) fixed.push(v.version);
+      if (end === undefined || fromStart(v.version) || !isVersion(v.version)) continue;
+      const from = v.version;
+      if (end.endsWith("*") || starts.length === 0 || starts.some((s) => isBelow(s, from)))
+        fixed.push(from);
       continue;
     }
     if (v.status !== "affected") continue;

@@ -56,7 +56,7 @@ const keyOf = (sourceId: string, externalId: string) => `${sourceId} ${externalI
  * transaction. Both together, because a MISP value links to ATT&CK profiles:
  * a fresh ATT&CK Sync keeps MISP's links, and the other way round. Profiles
  * keep their IDs; one no record names any more is deleted with its relations,
- * unless the Admin assessed a relation of it or decided a link to it: deleting
+ * unless the Admin assessed a relation of it or confirmed a link to it: deleting
  * it would delete that work too. One whose record no longer reads also stays.
  * Records upstream removed are already gone: the runner deletes them after a
  * whole read (`deleteUnseenSourceRecords`). Rebuilds take a lock, so two never overlap.
@@ -214,7 +214,12 @@ export async function rebuildThreatProfiles(db: Database): Promise<RebuiltThreat
           tx
             .select({ one: sql`1` })
             .from(threatProfileLinks)
-            .where(eq(threatProfileLinks.profileId, threatProfiles.id)),
+            .where(
+              and(
+                eq(threatProfileLinks.profileId, threatProfiles.id),
+                eq(threatProfileLinks.decision, "confirmed"),
+              ),
+            ),
         ),
       ),
     );
