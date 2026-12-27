@@ -75,7 +75,9 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
 - Session in a `__Host-` cookie: `httpOnly`, `Secure`, `SameSite=Strict`, with idle
   and absolute expiry; logout ends it on the server.
 - Every Admin write needs a CSRF token and passes a `Sec-Fetch-Site` or Origin check.
-- Login locks after five wrong passwords in 15 minutes, and fails closed.
+- Login locks after five wrong passwords in 15 minutes, and fails closed. At most two
+  passwords are checked at once, since each check takes 64 MB; a login beyond that gets
+  a 429 and does not count as a wrong password.
 - Hosted, Cloudflare Access sits in front of `admin`, `admin/*`, `api/admin` and
   `api/admin/*`. The server refuses Admin paths reached only by percent-decoding
   or written in another letter case.
@@ -100,7 +102,11 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
 ### Abuse
 
 - The public API is read-only, rate-limited per IP (counted in Postgres, shared by
-  every server instance) and cacheable.
+  every server instance) and cacheable. Search and Fix this first share a lower limit
+  (60 a minute), and CSV exports have their own (5 a minute).
+- On Postgres, visitors' requests have their own 10 connections, and a statement that
+  runs over 10 seconds is cancelled. Migrations, Syncs, rebuilds and the Admin API use
+  other connections, without a time limit.
 - The client IP comes only from the configured proxy header
   (`TRUSTED_PROXY_IP_HEADER`), otherwise the socket address.
 - Suggestions are rate-limited, size-limited, have a spam trap and wait for the
@@ -121,9 +127,10 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
 ### Containers
 
 - The site runs as the unprivileged `bun` user, with a read-only filesystem, every
-  capability dropped and `no-new-privileges`.
+  capability dropped and `no-new-privileges`. Postgres has `no-new-privileges` too.
 - Local ports (site 3000, Postgres 5432) listen on 127.0.0.1 only.
-- `.dockerignore` keeps `.env*`, keys, local data and `.git` out of the image.
+- `.dockerignore` keeps `.env*` and keys (in any folder), local data and
+  `.git` out of the image.
 
 ### Logs and privacy
 

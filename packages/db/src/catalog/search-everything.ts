@@ -238,7 +238,7 @@ const advisorySearchConditions = (
   filter: AdvisoryFilter | null,
 ): (SQL | undefined)[] => [
   filter === null ? undefined : advisoryFilterCondition(db, filter),
-  text === "" ? undefined : advisoryTextMatches(text),
+  text === "" ? undefined : advisoryTextMatches(text, filter !== null),
 ];
 
 function searchAdvisories(db: Database, text: string, filter: AdvisoryFilter | null) {
