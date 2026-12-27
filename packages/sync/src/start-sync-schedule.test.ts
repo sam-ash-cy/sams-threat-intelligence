@@ -1,5 +1,14 @@
 import { expect, test } from "bun:test";
-import { cveListSource, nvdSource, osvSource, type Source } from "@sti/core";
+import {
+  cveListSource,
+  githubAdvisoriesSource,
+  mispGalaxySource,
+  mitreAttackSource,
+  nvdSource,
+  osvSource,
+  type Source,
+  wordfenceSource,
+} from "@sti/core";
 import { captureLogMessages, exampleSource } from "@sti/testing";
 import type { SyncOutcome } from "./create-sync-runner.ts";
 import { type ScheduleTimers, startSyncSchedule } from "./start-sync-schedule.ts";
@@ -200,14 +209,31 @@ test("two Sources on one host never run together, and others pass the one that w
   await run.schedule.stop();
 });
 
-test("bulk Sources leave places for the short ones", async () => {
-  const run = startAllAtOnce([nvdSource, cveListSource, osvSource, onHost("a"), onHost("b")]);
-  expect([...run.running.keys()]).toEqual(["nvd", "cve-list", "a", "b"]);
+test("bulk exports leave places for the short ones, and NVD and GitHub Advisories hold none", async () => {
+  const run = startAllAtOnce([
+    nvdSource,
+    githubAdvisoriesSource,
+    cveListSource,
+    osvSource,
+    wordfenceSource,
+    onHost("a"),
+    onHost("b"),
+  ]);
+  const together = ["nvd", "github-advisories", "cve-list", "osv", "a", "b"];
+  expect([...run.running.keys()]).toEqual(together);
   await run.finish("a");
-  expect(run.running.has("osv")).toBeFalse();
-  await run.finish("nvd");
-  expect(run.running.has("osv")).toBeTrue();
-  for (const id of ["b", "cve-list", "osv"]) await run.finish(id);
+  expect(run.running.has("wordfence")).toBeFalse();
+  await run.finish("osv");
+  expect(run.running.has("wordfence")).toBeTrue();
+  for (const id of [...together, "wordfence"]) await run.finish(id);
+  await run.schedule.stop();
+});
+
+test("a long CVE List Sync does not hold up the small Sources on GitHub's hosts", async () => {
+  const run = startAllAtOnce([cveListSource, mitreAttackSource, mispGalaxySource]);
+  // ATT&CK and MISP still take turns on their host.
+  expect([...run.running.keys()]).toEqual(["cve-list", "mitre-attack"]);
+  for (const id of ["mitre-attack", "misp-galaxy", "cve-list"]) await run.finish(id);
   await run.schedule.stop();
 });
 

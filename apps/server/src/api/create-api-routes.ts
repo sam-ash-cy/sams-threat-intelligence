@@ -338,13 +338,10 @@ export function createApiRoutes(
     ),
   );
 
-  const shareHasAdvisories = shareRecentResults<boolean>(10 * 60_000, 50);
   const sharePackages = shareRecentResults<EcosystemPackagesResponse>(10 * 60_000, 50);
   api.get("/ecosystems/:name/packages", async (c) => {
     const name = readParam(c, "name", osvEcosystemNameSchema);
-    if (!(await shareHasAdvisories(name, () => hasEcosystemAdvisories(db, name)))) {
-      return notFound(c);
-    }
+    if (!(await hasEcosystemAdvisories(db, name))) return notFound(c);
     return c.json(
       ecosystemPackagesResponseSchema.encode(
         await sharePackages(name, () => readEcosystemPackages(db, name)),
