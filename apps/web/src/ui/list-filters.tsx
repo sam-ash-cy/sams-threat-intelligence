@@ -23,9 +23,18 @@ export function useListFilters<K extends string>(keys: readonly K[]): Record<K, 
 /**
  * A list's filters, kept in the URL so a filtered list can be shared and Back returns to it.
  * A change starts the list again at page 1 (the router's `startListsAgainOnChange`), and
- * keeps the window where it is. Each set filter shows as a chip that removes it.
+ * keeps the window where it is. Each set filter shows as a chip that removes it, but not
+ * one that `isApplied` says the list ignores, such as half a country code.
  */
-export function ListFilters({ label, filters }: { label: string; filters: readonly ListFilter[] }) {
+export function ListFilters({
+  label,
+  filters,
+  isApplied = (_, value) => value !== "",
+}: {
+  label: string;
+  filters: readonly ListFilter[];
+  isApplied?: (key: string, value: string) => boolean;
+}) {
   const navigate = useNavigate();
   const values = useListFilters(filters.map((f) => f.key));
   const set = (changes: Record<string, string>) =>
@@ -38,7 +47,7 @@ export function ListFilters({ label, filters }: { label: string; filters: readon
       replace: true,
       resetScroll: false,
     } as never);
-  const active = filters.filter((f) => values[f.key] !== "");
+  const active = filters.filter((f) => isApplied(f.key, values[f.key] ?? ""));
   const shown = (f: ListFilter) =>
     f.type === "select"
       ? (f.options.find((o) => o.value === values[f.key])?.label ?? values[f.key])

@@ -127,7 +127,12 @@ export async function readAdvisoryList(
     // The search's field filters (`kev:true cwe:89`) narrow the list; the words left match text or an Alias.
     const { text, filter: fields } = parseSearchQuery(query.q);
     if (fields !== null) conditions.push(advisoryFilterCondition(db, fields));
-    if (text !== "") {
+    const { q: _q, sort: _s, limit: _l, offset: _o, cursor: _c, possible: _p, ...filters } = query;
+    const narrowed = fields !== null || Object.values(filters).some((v) => v !== undefined);
+    if (narrowed && ONLY_EXCLUDED_WORDS.test(text)) {
+      // On the list's own rows, not every Advisory: the other filters decide which are read.
+      conditions.push(advisoryTextMatches(text, true));
+    } else if (text !== "") {
       // One list of IDs, not `text OR alias`: Postgres cannot use the text index under an OR,
       // and reads the text of every Advisory instead (a minute on the full database).
       const byText = db
@@ -239,9 +244,21 @@ export async function readAdvisoryList(
 export const advisoryTextVector = () =>
   sql`to_tsvector('english', ${advisories.title} || ' ' || ${advisories.description})`;
 
-/** The Advisory's title or description has these words (`websearch_to_tsquery` syntax). */
-export const advisoryTextMatches = (q: string) =>
-  sql`${advisoryTextVector()} @@ websearch_to_tsquery('english', ${q})`;
+/**
+ * The Advisory's title or description has these words (`websearch_to_tsquery` syntax).
+ * A search for excluded words only (`-word`) matches nothing: it would match nearly every
+ * Advisory and no index can answer it, which is when `querytree` says 'T'. When other
+ * filters have `narrowed` the list, it takes those words out of it.
+ */
+export const advisoryTextMatches = (q: string, narrowed = false) => {
+  const matches = sql`${advisoryTextVector()} @@ websearch_to_tsquery('english', ${q})`;
+  return narrowed
+    ? matches
+    : sql`(querytree(websearch_to_tsquery('english', ${q})) <> 'T' AND ${matches})`;
+};
+
+/** Every word or quoted phrase of a search is excluded: `-php`, `-"block editor" -php`. */
+const ONLY_EXCLUDED_WORDS = /^-(?:"[^"]*"|[^\s"]+)(?:\s+-(?:"[^"]*"|[^\s"]+))*$/;
 
 /**
  * An Advisory has a Match at one of `tiers`, for one of `product` or a

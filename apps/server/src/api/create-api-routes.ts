@@ -101,6 +101,12 @@ const BREAKING_HOURS = 24;
  */
 /** CSV exports one IP may start in a minute. */
 export const CSV_EXPORTS_PER_MINUTE = 5;
+/**
+ * Searches and Fix this first lists one IP may read in a minute, together: each may rank
+ * very many Advisories. A page asks for one, and a search runs only on Enter, so a person
+ * would have to open one a second for a whole minute to reach it.
+ */
+export const RANKED_READS_PER_MINUTE = 60;
 /** Rows read per query while walking an export; larger than a list page, so fewer queries. */
 const CSV_PAGE_ROWS = 1_000;
 
@@ -127,6 +133,14 @@ export function createApiRoutes(
   });
   api.use(limitRequestsPerIp(db, rateLimit));
 
+  const limitRankedReads = limitRequestsPerIp(
+    db,
+    { ...rateLimit, requestsPerMinute: RANKED_READS_PER_MINUTE },
+    "ranked",
+  );
+  api.use("/search", limitRankedReads);
+  api.use("/fix-first", limitRankedReads);
+
   api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
   // Every registered Source and Catalog feed by ID. News, search, Advisory and Status pages
@@ -145,7 +159,8 @@ export function createApiRoutes(
 
   // The severity counts read every matching row: one read a minute per set of filters serves
   // every page of that list (the next pages ask with the same filters) and every client.
-  const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000);
+  // Never an older one: the rows are read afresh, and the last page number comes from the total.
+  const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000, Date.now, 0);
   api.get("/advisories", async (c) => {
     const query = readQuery(c, advisoryListQuerySchema);
     const {
@@ -266,8 +281,8 @@ export function createApiRoutes(
   };
 
   // Counting a list reads every matching Bulletin: one count a minute per set of filters
-  // serves every page of it.
-  const shareBulletinCount = shareRecentResults<number>(60_000, 1_000);
+  // serves every page of it. Never an older one, as for the Advisories.
+  const shareBulletinCount = shareRecentResults<number>(60_000, 1_000, Date.now, 0);
   api.get("/bulletins", async (c) => {
     const { sources, feedOf, shown } = await readFeedSources();
     const query = readQuery(c, bulletinListQuerySchema);

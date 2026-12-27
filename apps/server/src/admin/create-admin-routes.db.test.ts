@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, expect, test } from "bun:test";
+import { afterAll, beforeEach, expect, spyOn, test } from "bun:test";
 import { Secret } from "@sti/core";
 import { createTestDb } from "@sti/db/testing";
 import { sql } from "drizzle-orm";
@@ -100,10 +100,44 @@ test("Sec-Fetch-Site decides alone, so a proxy that rewrites Host does not block
 });
 
 test("parallel wrong guesses still stop at five", async () => {
-  const app = appWith();
-  const answers = await Promise.all(Array.from({ length: 8 }, () => login(app, "wrong")));
+  // Two guesses at each of four server instances: one instance checks no more at a time.
+  const apps = [appWith(), appWith(), appWith(), appWith()];
+  const answers = await Promise.all([...apps, ...apps].map((app) => login(app, "wrong")));
   expect(answers.filter((r) => r.status === 401)).toHaveLength(5);
   expect(answers.filter((r) => r.status === 429)).toHaveLength(3);
+});
+
+test("a third password check at the same time is refused without counting as a failure", async () => {
+  const app = appWith();
+  let finish: (matches: boolean) => void = () => {};
+  const result = new Promise<boolean>((resolve) => (finish = resolve));
+  const blockedRows = async () =>
+    JSON.stringify(
+      await handle.db.execute(
+        sql`SELECT count(*)::int FROM admin_sign_in WHERE event = 'login-blocked'`,
+      ),
+    );
+  const blockedBefore = await blockedRows();
+  const verify = spyOn(Bun.password, "verify").mockReturnValue(result);
+  try {
+    const running = [login(app, "wrong"), login(app, "wrong")];
+    while (verify.mock.calls.length < 2) await Bun.sleep(1);
+    const refused = await login(app, PASSWORD);
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("retry-after")).toBe("1");
+    finish(false);
+    expect((await Promise.all(running)).map((r) => r.status)).toEqual([401, 401]);
+  } finally {
+    verify.mockRestore();
+  }
+  const failures = await handle.db.execute(
+    sql`SELECT count FROM rate_limits WHERE key LIKE 'login-failure:%'`,
+  );
+  expect(JSON.stringify(failures)).toContain('"count":2');
+  // Busy is not blocked: the sign-in log shows no lockout.
+  expect(await blockedRows()).toBe(blockedBefore);
+  // Both places are free again.
+  expect((await login(app, PASSWORD)).status).toBe(200);
 });
 
 test("the session answers with its CSRF token; logout needs that token", async () => {

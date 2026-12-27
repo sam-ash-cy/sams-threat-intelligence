@@ -39,7 +39,10 @@ USER bun
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 EXPOSE 3000
 
-HEALTHCHECK --interval=5s --timeout=3s --retries=20 \
+# Migrations run before the server listens, so failures in the first 5 minutes do not
+# count. Docker (since version 25) checks every 5 seconds until the first success, so
+# `bun run site:up` does not wait longer than it must, and every 30 seconds after it.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5m --retries=3 \
   CMD ["bun", "-e", "const r = await fetch('http://127.0.0.1:3000/health'); process.exit(r.ok ? 0 : 1)"]
 
 # Seed every Catalog file into a new database only (applies migrations first):

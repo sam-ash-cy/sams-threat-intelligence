@@ -7,10 +7,10 @@ data
 backups
 coverage
 docs
-.env
-.env.*
-*.pem
-*.key
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
 **/*.test.ts
 **/*.test.tsx
 **/dist

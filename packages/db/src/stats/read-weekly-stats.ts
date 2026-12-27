@@ -1,6 +1,11 @@
-import { STATS_WEEKS, type StatsQuery, type StatsResponse } from "@sti/core";
+import { type MatchTier, STATS_WEEKS, type StatsQuery, type StatsResponse } from "@sti/core";
 import { and, type Column, gt, inArray, lte, type SQL, sql } from "drizzle-orm";
-import { matchedToCatalog, productIdsChosen } from "../advisories/read-advisory-list.ts";
+import { advisoryFilterCondition } from "../advisories/compile-advisory-filter.ts";
+import {
+  matchedToCatalog,
+  productIdsChosen,
+  readCategoryFilter,
+} from "../advisories/read-advisory-list.ts";
 import { bulletinsInCategory } from "../bulletins/read-bulletin-list.ts";
 import type { Database } from "../open-db.ts";
 import { advisories, bulletins } from "../schema.ts";
@@ -16,12 +21,22 @@ export async function readWeeklyStats(
   query: StatsQuery,
   to: Date,
 ): Promise<StatsResponse> {
-  const matched = matchedToCatalog(db, {
-    tiers: ["exact", "name"],
+  const narrowed = {
+    tiers: ["exact", "name"] as MatchTier[],
     product: query.product,
     vendor: query.vendor,
-    category: query.category,
-  });
+  };
+  // As the Advisory list: a filter Category is its filter over every Advisory, Matched or not.
+  const filter = query.category === undefined ? null : await readCategoryFilter(db, query.category);
+  const inScope =
+    filter === null
+      ? matchedToCatalog(db, { ...narrowed, category: query.category })
+      : and(
+          advisoryFilterCondition(db, filter),
+          query.product === undefined && query.vendor === undefined
+            ? undefined
+            : matchedToCatalog(db, narrowed),
+        );
   const bulletinScope: SQL[] = [];
   const chosen = productIdsChosen(db, query);
   if (chosen !== undefined) bulletinScope.push(inArray(bulletins.productId, chosen));
@@ -42,12 +57,12 @@ export async function readWeeklyStats(
         critical: sql<number>`(count(*) filter (where ${advisories.severity} = 'critical'))::int`,
       })
       .from(advisories)
-      .where(and(inWindow(advisories.publishedAt, to), matched))
+      .where(and(inWindow(advisories.publishedAt, to), inScope))
       .groupBy(sql`1`),
     db
       .select({ week: exploited, all: sql<number>`count(*)::int` })
       .from(advisories)
-      .where(and(inWindow(advisories.exploitedAt, to), matched))
+      .where(and(inWindow(advisories.exploitedAt, to), inScope))
       .groupBy(sql`1`),
     db
       .select({ week: posted, all: sql<number>`count(*)::int` })

@@ -1,7 +1,7 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { act, fireEvent, waitFor, within } from "@testing-library/react";
-import { follow } from "../following/following-store.ts";
+import { follow, importFollowing } from "../following/following-store.ts";
 import {
   advisoryListWire,
   anAdvisorySummary,
@@ -130,6 +130,17 @@ describe("Following", () => {
     expect(app.router.state.location.search).toMatchObject({ productsPage: 2 });
     act(() => fireEvent.click(within(table).getByRole("button", { name: "Unfollow p39" })));
     expect(within(table).getAllByRole("button")).toHaveLength(4);
+  });
+
+  test("the Products tile counts every followed Product, not only the ones asked for", async () => {
+    // One at a time takes seconds: write the browser's list as an import does.
+    importFollowing(
+      JSON.stringify({ version: 1, productSlugs: Array.from({ length: 205 }, (_, i) => `p${i}`) }),
+    );
+    const app = renderAppAt("/following", api);
+    expect(await app.findByRole("heading", { name: "Products (205)" })).toBeTruthy();
+    const tiles = within(app.getByRole("main")).getAllByRole("listitem");
+    expect(tiles.find((t) => t.textContent?.startsWith("Products"))?.textContent).toContain("205");
   });
 
   test("still lists a followed Vendor's Advisories when its name cannot be read", async () => {

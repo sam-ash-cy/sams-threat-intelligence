@@ -46,6 +46,7 @@ beforeAll(async () => {
   await add("exactly-a-week", daysAgo(7), { php: "exact" }, { exploitedAt: daysAgo(1) });
   await add("possible-only", daysAgo(1), { wordpress: "possible" });
   await add("unmatched", daysAgo(1), {});
+  await add("unmatched-critical", daysAgo(2), {}, { severity: "critical" });
   await add("too-old", daysAgo(84), { php: "exact" });
   await add("oldest-week", daysAgo(83), { php: "exact" });
   await add("future", new Date(TO.getTime() + 1000), { php: "exact" });
@@ -96,4 +97,19 @@ test("limits every count to some Products or a Category", async () => {
 
   const languages = await readWeeklyStats(db, { category: "languages-runtimes" }, TO);
   expect(languages.bulletins).toEqual(weeks({ 0: 1, 2: 1 }));
+});
+
+test("an advisory-filter Category counts the Advisories its filter passes, as its list does", async () => {
+  await db.insert(schema.categories).values({
+    slug: "critical-only",
+    name: "Critical only",
+    kind: "advisory-filter",
+    filter: { severity: ["critical"] },
+  });
+  const all = await readWeeklyStats(db, { category: "critical-only" }, TO);
+  expect(all.newAdvisories).toEqual(weeks({ 0: 2 }));
+  expect(all.critical).toEqual(weeks({ 0: 2 }));
+
+  const wordpress = { category: "critical-only", product: ["wordpress"] };
+  expect((await readWeeklyStats(db, wordpress, TO)).newAdvisories).toEqual(weeks({ 0: 1 }));
 });
