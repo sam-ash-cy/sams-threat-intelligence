@@ -16,6 +16,12 @@ What changed in each release, newest first. The format follows
 
 ### Changed
 
+- Source, Category and weekly stats answers are shared for a minute.
+- The Products and Vendors pages no longer download each other's list.
+- Scheduled Syncs run at most four at a time, besides the slow NVD and GitHub Advisories, and bulk Sources leave room for short ones.
+- Feed Syncs write only the Bulletins that changed.
+- Restarts skip Catalog files with nothing new.
+- Pages load their code on hover, and lists that change slowly are asked for less often.
 - Lists asked for regularly answer at once while they refresh, so they can be up to 5 minutes older than before.
 - The server shuts down within Docker's time limit even with a slow request open, and its health check costs far less.
 

@@ -79,9 +79,13 @@ try {
                 `(${left.slice(0, 10).join(", ")}${left.length > 10 ? ", ..." : ""}); load them with catalog:load-all`,
             );
           }
+          // The usual restart: nothing to write, so do not wait for a rebuild to let the load in.
+          const { categories, vendors, products } = fresh.catalog;
+          if (categories.length + vendors.length + products.length === 0) return undefined;
           return loadCatalog(tx, fresh.catalog);
         });
-        printSummary(one.file, handle.kind, summary);
+        if (summary === undefined) console.log(`${one.file}: nothing new`);
+        else printSummary(one.file, handle.kind, summary);
       } catch (error) {
         if (!(error instanceof CatalogConflictError)) throw error;
         // At start-up the site still starts, on the Catalog it already has.

@@ -29,10 +29,14 @@ import { readApi } from "./read-api.ts";
 
 const seg = encodeURIComponent;
 
+/** For data a visit does not need newer: going back to a page asks nothing for five minutes. */
+const SLOW_CHANGING = 5 * 60_000;
+
 export const useCategories = () =>
   useQuery({
     queryKey: ["categories"],
     queryFn: () => readApi("/api/categories", categoryListResponseSchema),
+    staleTime: SLOW_CHANGING,
   });
 
 /** The kinds of publisher that have posted news, for News's "Posted by" filter. */
@@ -40,6 +44,7 @@ export const useNewsPublishers = () =>
   useQuery({
     queryKey: ["news-publishers"],
     queryFn: () => readApi("/api/bulletins/publishers", newsPublishersResponseSchema),
+    staleTime: SLOW_CHANGING,
   });
 
 export const useCategory = (slug: string) =>
@@ -75,7 +80,7 @@ export const useAllProducts = () =>
     // Its own key: a followed Product with slug "all" must not share the cache.
     queryKey: ["product-directory"],
     queryFn: () => readApi("/api/products", productListResponseSchema),
-    staleTime: 5 * 60_000,
+    staleTime: SLOW_CHANGING,
   });
 
 /** Every Vendor by name: the A to Z page. */
@@ -83,7 +88,7 @@ export const useAllVendors = () =>
   useQuery({
     queryKey: ["vendor-directory"],
     queryFn: () => readApi("/api/vendors", vendorListResponseSchema),
-    staleTime: 5 * 60_000,
+    staleTime: SLOW_CHANGING,
   });
 
 export const useVendor = (slug: string) =>
@@ -112,6 +117,7 @@ export const useThreatProfileList = () =>
   useQuery({
     queryKey: ["threat-profiles", "all"],
     queryFn: () => readApi("/api/threat-profiles", threatProfileListResponseSchema),
+    staleTime: SLOW_CHANGING,
   });
 
 export const useThreatProfile = (sourceId: string, externalId: string) =>
@@ -122,6 +128,7 @@ export const useThreatProfile = (sourceId: string, externalId: string) =>
         `/api/threat-profiles/${seg(sourceId)}/${seg(externalId)}`,
         threatProfilePageResponseSchema,
       ),
+    staleTime: SLOW_CHANGING,
   });
 
 export const useAdvisory = (id: string) =>
@@ -142,6 +149,7 @@ export const useEcosystems = () =>
   useQuery({
     queryKey: ["ecosystems"],
     queryFn: () => readApi("/api/ecosystems", ecosystemListResponseSchema),
+    staleTime: SLOW_CHANGING,
   });
 
 /** The packages one ecosystem's Advisories name, newest Advisory first. */
@@ -153,7 +161,7 @@ export const useEcosystemPackages = (name: string) =>
         `/api/ecosystems/${encodeURIComponent(name)}/packages`,
         ecosystemPackagesResponseSchema,
       ),
-    staleTime: 5 * 60_000,
+    staleTime: SLOW_CHANGING,
   });
 
 export const useSources = () =>
@@ -185,6 +193,7 @@ export const useStats = (scope?: FollowScope) => {
   return useQuery({
     queryKey: ["stats", params?.toString() ?? ""],
     queryFn: () => readApi("/api/stats", statsResponseSchema, params),
+    staleTime: SLOW_CHANGING,
   });
 };
 
@@ -193,6 +202,7 @@ export const useFixFirst = (params: URLSearchParams) =>
   useQuery({
     queryKey: ["fix-first", params.toString()],
     queryFn: () => readApi("/api/fix-first", fixFirstResponseSchema, params),
+    staleTime: SLOW_CHANGING,
   });
 
 export const useSearch = (q: string) =>

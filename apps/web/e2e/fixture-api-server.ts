@@ -265,6 +265,7 @@ function answer(url: URL): unknown {
     }));
     return productListResponseSchema.encode({
       items: slugs === undefined ? withVendor : withVendor.filter((p) => slugs.includes(p.slug)),
+      ...(slugs === undefined && { vendorCount: vendors.length }),
     });
   }
   if (path === "/api/vendors") {
@@ -273,6 +274,7 @@ function answer(url: URL): unknown {
       items: (slugs === undefined ? vendors : vendors.filter((v) => slugs.includes(v.slug))).map(
         (v) => ({ ...v, advisories: { bySeverity: NO_SEVERITIES, exploited: 0 } }),
       ),
+      ...(slugs === undefined && { productCount: products.length }),
     });
   }
   const [, , section, key, sub] = path.split("/");

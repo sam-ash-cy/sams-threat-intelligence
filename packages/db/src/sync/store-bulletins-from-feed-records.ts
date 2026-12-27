@@ -81,6 +81,8 @@ export async function storeBulletinsFromFeedRecords(
           aliases: sql`excluded.aliases`,
           linkKey: sql`excluded.link_key`,
         },
+        // Every Sync stores every record of the feed again: leave the unchanged ones alone.
+        setWhere: sql`(${bulletins.productId}, ${bulletins.title}, ${bulletins.url}, ${bulletins.summary}, ${bulletins.publishedAt}, ${bulletins.aliases}, ${bulletins.linkKey}) IS DISTINCT FROM (excluded.product_id, excluded.title, excluded.url, excluded.summary, excluded.published_at, excluded.aliases, excluded.link_key)`,
       });
   }
   return { stored: rows.length, skipped: parsed.length - rows.length };

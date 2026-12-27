@@ -1,7 +1,7 @@
 import { FIXED_PAGE_TITLES, type VendorListResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useRef } from "react";
-import { useAllProducts, useAllVendors } from "../api/api-queries.ts";
+import { useAllVendors } from "../api/api-queries.ts";
 import { buttonClass } from "../ui/button.tsx";
 import { cardClass } from "../ui/card.tsx";
 import { DirectoryPanel, type DirectoryView, NoNameMatch } from "../ui/directory-panel.tsx";
@@ -43,7 +43,6 @@ export function VendorsPage() {
   const { q = "", ...view } = route.useSearch();
   const navigate = route.useNavigate();
   const vendors = useAllVendors();
-  const products = useAllProducts().data?.items.length;
   return (
     <>
       <PageHero
@@ -58,7 +57,11 @@ export function VendorsPage() {
         }
         stats={[
           { label: "Vendors", value: count(vendors.data?.items.length) },
-          { label: "Products", value: count(products), link: { to: "/products" } },
+          {
+            label: "Products",
+            value: count(vendors.data?.productCount),
+            link: { to: "/products" },
+          },
         ]}
         art={<HeroArt glyph="building" />}
       >

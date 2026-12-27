@@ -306,6 +306,9 @@ export function createAppRouter(history?: RouterHistory) {
   const router = createRouter({
     routeTree: rootRoute.addChildren(routes),
     scrollRestoration: true,
+    // Pointing at a link loads the next page's code file. No route has a loader, so it
+    // never asks the API, whose requests are limited per IP.
+    defaultPreload: "intent",
     // A page's code still loading, or failing to load or render: never a blank screen.
     defaultPendingComponent: () => <SkeletonPage />,
     defaultErrorComponent: () => (
