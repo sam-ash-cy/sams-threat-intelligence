@@ -599,6 +599,21 @@ test("the Admin accepts Suggestions into the Catalogue tab and rejects one, then
   }
 });
 
+test("a failed re-read of the session keeps the text typed in the Catalog editor", async () => {
+  const api: Record<string, unknown> = {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/logout": refused(500, "internal"),
+  };
+  const app = renderAppAt("/admin/catalog", api);
+  typeInto(await app.findByLabelText("Catalog YAML"), "products: []\n");
+  // A refused sign-out reads the session again, which fails too.
+  api["/api/admin/session"] = refused(500, "internal");
+  fireEvent.click(app.getByRole("button", { name: "Sign out" }));
+  expect(await app.findByText(/Could not sign out/)).toBeTruthy();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect((app.getByLabelText("Catalog YAML") as HTMLTextAreaElement).value).toBe("products: []\n");
+});
+
 test("the audit log filter keeps the space being typed", async () => {
   const app = renderAppAt("/admin/audit", {
     "/api/admin/session": { csrfToken: TOKEN },
