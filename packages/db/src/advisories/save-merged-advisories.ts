@@ -10,6 +10,7 @@ import {
   sourceRecords,
 } from "../schema.ts";
 import { splitIntoBatches } from "../split-into-batches.ts";
+import { refreshAdvisoryEpss } from "./refresh-advisory-epss.ts";
 
 /**
  * Makes the stored Advisories, Aliases, record links and merge conflicts in
@@ -250,6 +251,15 @@ async function saveAliases(
         set: { advisoryId: sql`excluded.advisory_id`, kind: sql`excluded.kind` },
       });
   }
+  // An Advisory that gained or lost an Alias may have another highest EPSS score.
+  await refreshAdvisoryEpss(
+    db,
+    [...removed, ...changed.map((c) => c.alias)].flatMap((alias) =>
+      [storedByAlias.get(alias)?.advisoryId, wanted.get(alias)?.advisoryId].filter(
+        (id) => id !== undefined,
+      ),
+    ),
+  );
 }
 
 /**

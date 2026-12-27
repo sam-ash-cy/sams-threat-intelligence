@@ -2,6 +2,7 @@ import { type Env, type Logger, type Source, silentLogger, systemClock } from "@
 import { type Database, deleteOldDecidedSuggestions } from "@sti/db";
 import { createAdvisoryRebuilder } from "./create-advisory-rebuilder.ts";
 import { createSyncRunner, type SyncOutcome } from "./create-sync-runner.ts";
+import { hashMergeCode } from "./hash-merge-code.ts";
 import { readSourcesToRun } from "./read-sources-to-run.ts";
 import { registeredAdvisoryDraftReaders } from "./registered-advisory-draft-readers.ts";
 import { resolveHostAddresses } from "./resolve-host-addresses.ts";
@@ -41,13 +42,16 @@ export async function startServerSyncSchedule(
     keys: sourceKeysFromEnv(env),
     log,
   });
+  const readers = registeredAdvisoryDraftReaders();
   const rebuilder = createAdvisoryRebuilder({
     db,
-    readers: registeredAdvisoryDraftReaders(),
+    readers,
     clock: systemClock,
     log,
-    // Catch up on records a restart left unmerged, and on Catalog changes.
+    // Catch up on records a restart left unmerged, and on an update of the code.
     pendingAtStart: true,
+    // Hashed now: an update can change the files while this process runs the old code.
+    mergeCodeVersion: await hashMergeCode(readers.map((r) => r.sourceId)),
     minRebuildGapMs: 5 * 60_000,
   });
   // Old decided Suggestions go on the Sync path, at most once a day.

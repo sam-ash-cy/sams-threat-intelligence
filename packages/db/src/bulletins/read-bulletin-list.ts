@@ -1,6 +1,7 @@
 import type { BulletinListQuery, BulletinSummary, PageCursor, PublisherKind } from "@sti/core";
 import { and, eq, exists, gte, inArray, or, type SQL, sql } from "drizzle-orm";
 import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
+import { advisoryIdsNamed } from "../advisories/advisory-ids-named.ts";
 import {
   categoryIdsUnder,
   productIdsChosen,
@@ -8,15 +9,7 @@ import {
 } from "../advisories/read-advisory-list.ts";
 import { afterPageCursor } from "../after-page-cursor.ts";
 import type { Database } from "../open-db.ts";
-import {
-  advisories,
-  aliases,
-  bulletins,
-  categories,
-  categoryFeeds,
-  products,
-  sources,
-} from "../schema.ts";
+import { aliases, bulletins, categoryFeeds, products, sources } from "../schema.ts";
 
 /** `bulletins` or an alias of it: the columns a filter reads. */
 type BulletinsTable = Record<
@@ -46,15 +39,10 @@ export function bulletinsInCategory(
 
 /** Bulletins naming any Alias of the Advisory known by `id`, its display ID or an Alias. */
 function bulletinsAboutAdvisory(db: Database, id: string, table: BulletinsTable): SQL {
-  const advisoryIds = db
-    .select({ id: advisories.id })
-    .from(advisories)
-    .leftJoin(aliases, eq(aliases.advisoryId, advisories.id))
-    .where(or(eq(advisories.displayId, id), eq(aliases.alias, id)));
   const named = db
     .select({ alias: aliases.alias })
     .from(aliases)
-    .where(inArray(aliases.advisoryId, advisoryIds));
+    .where(sql`${aliases.advisoryId} IN ${advisoryIdsNamed(db, id)}`);
   return sql`${table.aliases} && ARRAY(${named})`;
 }
 

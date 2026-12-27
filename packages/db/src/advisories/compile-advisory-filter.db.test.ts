@@ -3,6 +3,7 @@ import { type AdvisoryFilter, advisoryFilterSchema } from "@sti/core";
 import { readCategoryPage } from "../catalog/read-catalog-pages.ts";
 import { schema } from "../index.ts";
 import type { Database } from "../open-db.ts";
+import { storeEpssScores } from "../sync/store-epss-scores.ts";
 import { createTestDb } from "../test-database.ts";
 import { readAdvisoryList } from "./read-advisory-list.ts";
 
@@ -95,7 +96,7 @@ beforeAll(async () => {
     { id: "CAPEC-66", name: "SQL Injection", description: "", cweIds: ["CWE-89", "CWE-1286"] },
     { id: "CAPEC-63", name: "XSS", description: "", cweIds: ["CWE-79"] },
   ]);
-  await db.insert(schema.epssScores).values([
+  await storeEpssScores(db, [
     {
       cveId: "CVE-2026-0002",
       score: 0.2,

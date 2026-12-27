@@ -3,6 +3,7 @@ import { compareFixFirst, type FixFirstSignals, type SsvcExploitation } from "@s
 import { loadCatalog } from "../catalog/load-catalog-into-db.ts";
 import { readCatalogFile } from "../catalog/read-catalog-file.ts";
 import { schema } from "../index.ts";
+import { storeEpssScores } from "../sync/store-epss-scores.ts";
 import { createTestDb } from "../test-database.ts";
 import { readFixFirstList } from "./read-fix-first-list.ts";
 
@@ -130,13 +131,15 @@ beforeAll(async () => {
     if (s.ssvc !== undefined)
       await db.insert(schema.advisorySsvc).values({ advisoryId, exploitation: s.ssvc });
     if (s.epss !== undefined)
-      await db.insert(schema.epssScores).values({
-        cveId: s.id,
-        score: s.epss,
-        percentile: 0.5,
-        scoreDate: "2026-12-19",
-        modelVersion: "v2025.03.14",
-      });
+      await storeEpssScores(db, [
+        {
+          cveId: s.id,
+          score: s.epss,
+          percentile: 0.5,
+          scoreDate: "2026-12-19",
+          modelVersion: "v2025.03.14",
+        },
+      ]);
     for (const [slug, tier] of Object.entries(s.matches)) {
       const productId = products.find((p) => p.slug === slug)?.id ?? 0;
       await db.insert(schema.advisoryProducts).values({ advisoryId, productId, tier });

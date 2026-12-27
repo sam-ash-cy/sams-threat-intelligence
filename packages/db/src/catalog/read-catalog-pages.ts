@@ -277,20 +277,24 @@ async function countMatchedAdvisories(
   ids?: readonly number[],
 ): Promise<Map<number, AdvisoryCounts>> {
   if (ids !== undefined && ids.length === 0) return new Map();
-  const matched = db
-    .selectDistinct({
-      owner: sql<number>`${by}`.as("owner"),
-      advisoryId: advisoryProducts.advisoryId,
-    })
-    .from(advisoryProducts)
-    .innerJoin(products, eq(products.id, advisoryProducts.productId))
-    .where(
-      and(
-        inArray(advisoryProducts.tier, ["exact", "name"]),
-        ids === undefined ? sql`${by} IS NOT NULL` : inArray(by, [...ids]),
-      ),
-    )
-    .as("matched");
+  const pair = {
+    owner: sql<number>`${by}`.as("owner"),
+    advisoryId: advisoryProducts.advisoryId,
+  };
+  const inScope = and(
+    inArray(advisoryProducts.tier, ["exact", "name"]),
+    ids === undefined ? sql`${by} IS NOT NULL` : inArray(by, [...ids]),
+  );
+  // Product and Advisory are the table's primary key, so only Vendors can repeat a pair.
+  const matched =
+    by === advisoryProducts.productId
+      ? db.select(pair).from(advisoryProducts).where(inScope).as("matched")
+      : db
+          .selectDistinct(pair)
+          .from(advisoryProducts)
+          .innerJoin(products, eq(products.id, advisoryProducts.productId))
+          .where(inScope)
+          .as("matched");
   const rows = await db
     .select({
       owner: matched.owner,

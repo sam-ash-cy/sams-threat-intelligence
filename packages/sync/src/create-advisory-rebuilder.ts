@@ -3,6 +3,7 @@ import {
   type Database,
   describeRebuild,
   hasRecordsToMerge,
+  markRecordsPendingIfCodeChanged,
   type RebuildSummary,
   rebuildAdvisories,
 } from "@sti/db";
@@ -17,9 +18,11 @@ import type { SyncOutcome } from "./create-sync-runner.ts";
  * `rebuildAdvisories` stops two processes overlapping.
  *
  * After a Sync, only the records it changed, and those related to them, are
- * merged again; `rebuild()` and the first rebuild of a rebuilder
- * made with `pendingAtStart` merge and match everything, which also picks up
- * Catalog changes. Changes that arrive while one runs, or within
+ * merged again; `rebuild()` merges and matches everything. So does the first
+ * rebuild of a rebuilder given a `mergeCodeVersion` other than the stored one,
+ * i.e. after an update that may read, merge or match records differently. A
+ * plain restart merges only what is pending: Catalog and Admin changes mark
+ * the records they affect. Changes that arrive while one runs, or within
  * `minRebuildGapMs` of the last start, wait as "pending" and are all taken by
  * one rebuild after the next Sync.
  *
@@ -31,7 +34,7 @@ import type { SyncOutcome } from "./create-sync-runner.ts";
  * records are stored, and the rebuilder stays "pending", so the next
  * `afterSync` rebuilds even if that Sync stored nothing new. A rebuilder made
  * with `pendingAtStart` rebuilds after its first Sync whatever it stored,
- * which catches up records left unmerged by a restart, and Catalog changes.
+ * which catches up records left unmerged by a restart.
  */
 
 export interface AdvisoryRebuilderDeps {
@@ -41,6 +44,8 @@ export interface AdvisoryRebuilderDeps {
   readonly log?: Logger;
   /** Rebuild after the first Sync even if it stored nothing new. */
   readonly pendingAtStart?: boolean;
+  /** The version of the merge and match code: a new one merges every record again, once. */
+  readonly mergeCodeVersion?: string;
   /** The least time from the start of one `afterSync` rebuild to the next, failed ones included. */
   readonly minRebuildGapMs?: number;
 }
@@ -72,8 +77,7 @@ export function createAdvisoryRebuilder(deps: AdvisoryRebuilderDeps): AdvisoryRe
   const log = deps.log ?? silentLogger;
   let queue: Promise<unknown> = Promise.resolve();
   let pending = deps.pendingAtStart === true;
-  // The first rebuild after start merges everything, catching up on Catalog changes.
-  let fullNext = deps.pendingAtStart === true;
+  let codeChecked = deps.mergeCodeVersion === undefined;
   let rebuilding = false;
   let lastStartedAt = Number.NEGATIVE_INFINITY;
   const minGapMs = deps.minRebuildGapMs ?? 0;
@@ -103,8 +107,12 @@ export function createAdvisoryRebuilder(deps: AdvisoryRebuilderDeps): AdvisoryRe
       rebuilding = true;
       lastStartedAt = startedAt;
       try {
-        const summary = await rebuild(!fullNext);
-        fullNext = false;
+        if (!codeChecked && deps.mergeCodeVersion !== undefined) {
+          const sourceIds = deps.readers.map((r) => r.sourceId);
+          await markRecordsPendingIfCodeChanged(deps.db, deps.mergeCodeVersion, sourceIds);
+          codeChecked = true;
+        }
+        const summary = await rebuild(true);
         log.info(describeRebuild(summary), {
           ...summary,
           durationMs: deps.clock.now().getTime() - startedAt,
