@@ -56,6 +56,8 @@ export const ADMIN_SESSION_LIMITS: AdminSessionLimits = {
 };
 /** Most login attempts one client may make per minute, before the lockout counts failures. */
 export const ADMIN_LOGINS_PER_MINUTE = 10;
+/** Password checks running at once: argon2id takes 64 MB for each, so a flood could use up the memory. */
+const MAX_PASSWORD_CHECKS = 2;
 /**
  * The login lockout: after this many wrong passwords from one client
  * within the window, that client is refused until the window ends. Counted in
@@ -152,6 +154,7 @@ export function createAdminRoutes(
     }
   };
 
+  let passwordChecks = 0;
   admin.post(
     "/login",
     // A login the per-minute limit refuses never reaches the handler: record it here.
@@ -166,6 +169,21 @@ export function createAdminRoutes(
       { ...rateLimit, requestsPerMinute: ADMIN_LOGINS_PER_MINUTE },
       "admin-login",
     ),
+    // Before the failure count, so a login refused here does not lead to the lockout.
+    async (c, next) => {
+      // The whole body first (kept for the handler), so a slow sender cannot hold a place.
+      await c.req.text().catch(() => "");
+      if (passwordChecks >= MAX_PASSWORD_CHECKS) {
+        c.header("Retry-After", "1");
+        return apiErrorResponse(c, 429, "rate-limited");
+      }
+      passwordChecks++;
+      try {
+        await next();
+      } finally {
+        passwordChecks--;
+      }
+    },
     async (c) => {
       const lockoutKey = `login-failure:${rateLimitKey(clientIp(c, rateLimit.trustedProxyIpHeader))}`;
       // Every attempt counts as a failure at once, in one statement, so parallel
