@@ -6,6 +6,15 @@ What changed in each release, newest first. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Source, Category and weekly stats answers are shared for a minute.
+- The Products and Vendors pages no longer download each other's list.
+- Scheduled Syncs run at most four at a time, never two on one host, and bulk Sources leave room for short ones.
+- Feed Syncs write only the Bulletins that changed.
+- Restarts skip Catalog files with nothing new.
+- Pages load their code on hover, and lists that change slowly are asked for less often.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added
