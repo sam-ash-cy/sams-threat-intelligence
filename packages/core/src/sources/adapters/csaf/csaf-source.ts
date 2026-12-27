@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { daysBefore } from "../../../domain/dates-and-times.ts";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
 import type { ConditionalFetch } from "../../conditional-fetch.ts";
 import type { Source, SourceAttribution, SyncCursor } from "../../source.ts";
@@ -129,7 +130,7 @@ export function createCsafSource(provider: CsafProvider): Source {
       const saved = cursorSchema.safeParse(cursor);
       const since = saved.success
         ? new Date(saved.data.updatedSince)
-        : new Date(now.getTime() - CSAF_FIRST_SYNC_DAYS * 86_400_000);
+        : daysBefore(now, CSAF_FIRST_SYNC_DAYS);
       const response = await request.fetch(provider.feedUrl, {
         headers: { accept: "application/json" },
       });

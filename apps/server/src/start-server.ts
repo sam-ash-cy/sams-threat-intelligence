@@ -1,7 +1,7 @@
 // Starts the web server: `bun run dev` locally, or the `site` service in Docker.
 // Reads settings from the environment, applies migrations, starts the Sync
 // schedule, then listens.
-import { createLoggerFromEnv, type LogEntry, loadEnv, PRIVACY_EMAIL } from "@sti/core";
+import { createLoggerFromEnv, DAY_MS, type LogEntry, loadEnv, PRIVACY_EMAIL } from "@sti/core";
 import { dbConfigFromEnv, deleteOldAdminSignIns, openDb } from "@sti/db";
 import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
@@ -86,7 +86,7 @@ const purgeOldSignIns = () =>
     serverLog.error("Sign-in log purge failed", { error }),
   );
 await purgeOldSignIns();
-const signInPurge = setInterval(() => void purgeOldSignIns(), 86_400_000);
+const signInPurge = setInterval(() => void purgeOldSignIns(), DAY_MS);
 
 const server = Bun.serve({
   hostname: env.HOST,

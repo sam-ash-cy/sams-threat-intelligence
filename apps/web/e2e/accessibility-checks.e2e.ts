@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { settled } from "./wait-until-loaded.ts";
 
 /** axe-core's WCAG 2.2 A and AA rules on the public pages (docs/ui-design.md). */
 const PAGES = [
@@ -25,7 +26,7 @@ const PAGES = [
 for (const path of PAGES) {
   test(`${path} has no axe violations`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0, { timeout: 10_000 });
+    await settled(page);
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();

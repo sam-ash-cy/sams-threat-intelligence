@@ -11,6 +11,7 @@ import {
 } from "../api/admin-review-requests.ts";
 import { readThreatLinkCandidates } from "../api/admin-threat-requests.ts";
 import { cardClass } from "../ui/card.tsx";
+import { countOf, countText } from "../ui/count-text.ts";
 import { PageSection } from "../ui/page-section.tsx";
 
 type AdminPath =
@@ -119,7 +120,7 @@ export function NeedsAttention() {
           ? "Checking the queues."
           : waiting === 0
             ? "Nothing needs you today."
-            : `${waiting} ${waiting === 1 ? "thing needs" : "things need"} you today.`}
+            : `${countOf(waiting, "thing needs", "things need")} you today.`}
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {ordered.map((i) => (
@@ -132,7 +133,7 @@ export function NeedsAttention() {
               <span
                 className={`min-w-10 text-right font-semibold text-heading tabular-nums ${i.count ? "" : "text-text-secondary"}`}
               >
-                {i.query.isError ? "?" : (i.count ?? "–")}
+                {i.query.isError ? "?" : countText(i.count)}
               </span>
               <span className="min-w-0 flex-1">
                 {i.label}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DAY_MS, daysBefore, HOUR_MS } from "../../../domain/dates-and-times.ts";
 import type { SourceRecordDraft } from "../../../domain/source.ts";
 import type { ConditionalFetch } from "../../conditional-fetch.ts";
 import type { Source, SyncCursor } from "../../source.ts";
@@ -28,7 +29,6 @@ export const NVD_SOURCE_ID = "nvd";
 export const NVD_HOST = "services.nvd.nist.gov";
 const NVD_CVES_URL = `https://${NVD_HOST}/rest/json/cves/2.0`;
 
-const DAY_MS = 86_400_000;
 /** NVD refuses a last-modified range longer than this. */
 export const NVD_MAX_WINDOW_DAYS = 120;
 /**
@@ -46,7 +46,7 @@ const FIRST_SYNC_DAYS = 365;
  * change a little after its last-modified time. Records seen twice are stored
  * once.
  */
-export const NVD_WINDOW_OVERLAP_MS = 60 * 60_000;
+export const NVD_WINDOW_OVERLAP_MS = HOUR_MS;
 /** A runaway guard: 1,000,000 CVEs changed in one window is not a real answer. */
 const MAX_PAGES_PER_WINDOW = 1000;
 
@@ -208,7 +208,7 @@ export const nvdSource: Source = {
     const saved = cursorSchema.safeParse(cursor);
     const from = saved.success
       ? new Date(new Date(saved.data.lastModifiedUntil).getTime() - NVD_WINDOW_OVERLAP_MS)
-      : new Date(now.getTime() - FIRST_SYNC_DAYS * DAY_MS);
+      : daysBefore(now, FIRST_SYNC_DAYS);
     let finishedUntil: Date | undefined;
     for (const window of nvdLastModifiedWindows(from, now)) {
       try {

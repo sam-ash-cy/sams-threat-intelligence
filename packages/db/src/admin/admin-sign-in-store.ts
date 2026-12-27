@@ -1,4 +1,5 @@
 import type { AdminSignInEvent } from "@sti/core";
+import { daysBefore } from "@sti/core";
 import {
   and,
   count,
@@ -54,9 +55,7 @@ export async function recordAdminSignIn(db: Database, row: AdminSignInRow): Prom
 
 /** Deletes rows older than `ADMIN_SIGN_IN_KEEP_DAYS`. */
 export async function deleteOldAdminSignIns(db: Database, now: Date): Promise<void> {
-  await db
-    .delete(adminSignIn)
-    .where(lt(adminSignIn.at, new Date(now.getTime() - ADMIN_SIGN_IN_KEEP_DAYS * 86_400_000)));
+  await db.delete(adminSignIn).where(lt(adminSignIn.at, daysBefore(now, ADMIN_SIGN_IN_KEEP_DAYS)));
 }
 
 export interface AdminSignInQuery {

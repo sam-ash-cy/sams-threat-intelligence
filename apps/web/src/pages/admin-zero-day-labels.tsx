@@ -1,6 +1,5 @@
-import { ADMIN_QUEUE_MAX, adminZeroDayLabelRequestSchema } from "@sti/core";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { adminZeroDayLabelRequestSchema } from "@sti/core";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import {
@@ -8,20 +7,21 @@ import {
   removeZeroDayLabel,
   setZeroDayLabel,
 } from "../api/admin-review-requests.ts";
-import { ApiRequestError } from "../api/read-api.ts";
+import { isNotFound } from "../api/read-api.ts";
+import { useRefreshAdminLists } from "../api/use-refresh-admin-lists.ts";
 import { Button } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
-import { DataTable } from "../ui/data-table.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
-import { ListFilters, matchesText, useListFilters } from "../ui/list-filters.tsx";
+import { hasEveryWord } from "../ui/filter-by-name.ts";
+import { FormField, FormProblem } from "../ui/form-field.tsx";
+import { useListFilters } from "../ui/list-filters.tsx";
 import { PageSection } from "../ui/page-section.tsx";
-import { EmptyState, QueryState } from "../ui/page-states.tsx";
-import { PagedRows } from "../ui/pagination.tsx";
+import { QueryState } from "../ui/page-states.tsx";
+import { AdvisoryLink } from "../ui/record-links.tsx";
 import { TextInput } from "../ui/text-input.tsx";
 import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
+import { AdminFilteredTable, RowActions } from "./admin-filtered-table.tsx";
 
-const LABELS_KEY = ADMIN_KEYS.zeroDays;
-const AUDIT_KEY = ADMIN_KEYS.audit;
 const EMPTY = { advisoryDisplayId: "", proofUrl: "", statedBy: "", statedOn: "" };
 
 /**
@@ -31,15 +31,11 @@ const EMPTY = { advisoryDisplayId: "", proofUrl: "", statedBy: "", statedOn: "" 
  */
 export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
   const { labelQ: q } = useListFilters(["labelQ"]);
-  const client = useQueryClient();
-  const labels = useQuery({ queryKey: LABELS_KEY, queryFn: readZeroDayLabels });
+  const labels = useQuery({ queryKey: ADMIN_KEYS.zeroDays, queryFn: readZeroDayLabels });
   const [form, setForm] = useState(EMPTY);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<ActionNotice | null>(null);
-  const refresh = () => {
-    void client.invalidateQueries({ queryKey: LABELS_KEY });
-    void client.invalidateQueries({ queryKey: AUDIT_KEY });
-  };
+  const refresh = useRefreshAdminLists(ADMIN_KEYS.zeroDays);
   const set = useMutation({
     mutationFn: (body: typeof EMPTY) => setZeroDayLabel(csrfToken, body),
     onSuccess: (_, body) => {
@@ -56,9 +52,7 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
     },
     onError: (error) =>
       setProblem(
-        error instanceof ApiRequestError && error.status === 404
-          ? "No Advisory has that display ID."
-          : "Could not save that label.",
+        isNotFound(error) ? "No Advisory has that display ID." : "Could not save that label.",
       ),
     onSettled: refresh,
   });
@@ -88,8 +82,7 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
     placeholder?: string,
     type: "text" | "url" | "date" = "text",
   ) => (
-    <label className="min-w-0 flex-1 basis-48 space-y-1">
-      <span className="block font-medium">{label}</span>
+    <FormField label={label} className="min-w-0 flex-1 basis-48">
       <TextInput
         required
         type={type}
@@ -97,7 +90,7 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
         value={form[name]}
         onChange={(e) => setForm({ ...form, [name]: e.target.value })}
       />
-    </label>
+    </FormField>
   );
 
   return (
@@ -113,103 +106,76 @@ export function ZeroDayLabels({ csrfToken }: { csrfToken: string }) {
           {field("statedBy", "Said by (vendor or CISA)")}
           {field("statedOn", "Said on", "YYYY-MM-DD", "date")}
         </div>
-        {problem && (
-          <p role="alert" className="text-text-secondary">
-            {problem}
-          </p>
-        )}
+        <FormProblem>{problem}</FormProblem>
         <Button type="submit" loading={set.isPending}>
           Set label
         </Button>
       </Card>
       <ActionNoticeLine notice={notice} />
       <QueryState query={labels} what="the zero-day labels">
-        {({ items }) => {
-          if (items.length === 0) return <EmptyState>No zero-day labels.</EmptyState>;
-          const shown = items.filter((l) =>
-            matchesText(q, l.advisoryDisplayId, l.statedBy, l.shownOn),
-          );
-          return (
-            <>
-              <ListFilters
-                label="Filter the zero-day labels"
-                filters={[{ key: "labelQ", label: "Advisory or who said so", type: "text" }]}
-              />
-              {items.length >= ADMIN_QUEUE_MAX && (
-                <p className="text-text-secondary">
-                  Only the first {ADMIN_QUEUE_MAX.toLocaleString("en")} zero-day labels are loaded,
-                  so the filter and pages cover those only.
-                </p>
-              )}
-              {shown.length === 0 ? (
-                <EmptyState>No zero-day labels pass this filter.</EmptyState>
-              ) : (
-                <PagedRows items={shown} field="labelsPage" label="Zero-day labels">
-                  {(rows) => (
-                    <DataTable
-                      caption="Zero-day labels"
-                      rows={rows}
-                      rowKey={(l) => l.advisoryDisplayId}
-                      columns={[
-                        {
-                          label: "Advisory",
-                          cell: (l) => (
-                            <div>
-                              <Link
-                                to="/advisories/$id"
-                                params={{ id: l.shownOn ?? l.advisoryDisplayId }}
-                                className="font-medium font-mono text-accent"
-                              >
-                                {l.advisoryDisplayId}
-                              </Link>
-                              {l.shownOn === null ? (
-                                <div className="text-dense text-text-secondary">
-                                  Not shown: no Advisory has this ID now.
-                                </div>
-                              ) : (
-                                l.shownOn !== l.advisoryDisplayId && (
-                                  <div className="text-dense text-text-secondary">
-                                    Shown on {l.shownOn}.
-                                  </div>
-                                )
-                              )}
-                            </div>
-                          ),
-                        },
-                        {
-                          label: "Proof",
-                          cell: (l) => (
-                            <ExternalLink href={l.proofUrl}>
-                              Exploited before a fix ({l.statedBy}, {l.statedOn})
-                            </ExternalLink>
-                          ),
-                        },
-                        {
-                          label: "Remove",
-                          hideLabel: true,
-                          className: "text-right",
-                          cell: (l) => (
-                            <Button
-                              disabled={remove.isPending}
-                              aria-label={`Remove the zero-day label of ${l.advisoryDisplayId}`}
-                              onClick={() =>
-                                window.confirm(
-                                  `Remove the zero-day label of ${l.advisoryDisplayId}?`,
-                                ) && remove.mutate(l.advisoryDisplayId)
-                              }
-                            >
-                              Remove
-                            </Button>
-                          ),
-                        },
-                      ]}
+        {({ items }) => (
+          <AdminFilteredTable
+            items={items}
+            passes={(l) => hasEveryWord(q, l.advisoryDisplayId, l.statedBy, l.shownOn)}
+            things="zero-day labels"
+            none="No zero-day labels."
+            filterLabel="Filter the zero-day labels"
+            filters={[{ key: "labelQ", label: "Advisory or who said so", type: "text" }]}
+            queue
+            pageField="labelsPage"
+            caption="Zero-day labels"
+            rowKey={(l) => l.advisoryDisplayId}
+            columns={[
+              {
+                label: "Advisory",
+                cell: (l) => (
+                  <div>
+                    <AdvisoryLink
+                      id={l.shownOn ?? l.advisoryDisplayId}
+                      shownAs={l.advisoryDisplayId}
                     />
-                  )}
-                </PagedRows>
-              )}
-            </>
-          );
-        }}
+                    {l.shownOn === null ? (
+                      <div className="text-dense text-text-secondary">
+                        Not shown: no Advisory has this ID now.
+                      </div>
+                    ) : (
+                      l.shownOn !== l.advisoryDisplayId && (
+                        <div className="text-dense text-text-secondary">Shown on {l.shownOn}.</div>
+                      )
+                    )}
+                  </div>
+                ),
+              },
+              {
+                label: "Proof",
+                cell: (l) => (
+                  <ExternalLink href={l.proofUrl}>
+                    Exploited before a fix ({l.statedBy}, {l.statedOn})
+                  </ExternalLink>
+                ),
+              },
+              {
+                label: "Remove",
+                hideLabel: true,
+                className: "text-right",
+                cell: (l) => (
+                  <RowActions
+                    about={`the zero-day label of ${l.advisoryDisplayId}`}
+                    disabled={remove.isPending}
+                    actions={[
+                      {
+                        label: "Remove",
+                        onClick: () =>
+                          window.confirm(`Remove the zero-day label of ${l.advisoryDisplayId}?`) &&
+                          remove.mutate(l.advisoryDisplayId),
+                      },
+                    ]}
+                  />
+                ),
+              },
+            ]}
+          />
+        )}
       </QueryState>
     </PageSection>
   );

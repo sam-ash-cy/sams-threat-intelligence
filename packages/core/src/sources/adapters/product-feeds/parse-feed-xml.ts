@@ -1,4 +1,4 @@
-import { XMLParser } from "fast-xml-parser";
+import { createXmlParser } from "../create-xml-parser.ts";
 import { decodeHtmlEntities, htmlToPlainText } from "./html-to-plain-text.ts";
 
 /**
@@ -44,18 +44,7 @@ export class FeedParseError extends Error {
 /** Elements whose content is HTML, or may be: they are kept as raw text and stripped by us. */
 const TEXT_ELEMENTS = ["title", "summary", "content", "description", "content:encoded"];
 
-const parser = new XMLParser({
-  ignoreAttributes: false,
-  attributeNamePrefix: "@_",
-  textNodeName: "#text",
-  processEntities: false,
-  htmlEntities: false,
-  parseTagValue: false,
-  parseAttributeValue: false,
-  ignoreDeclaration: true,
-  ignorePiTags: true,
-  trimValues: true,
-  maxNestedTags: 64,
+const parser = createXmlParser({
   stopNodes: TEXT_ELEMENTS.map((name) => `..${name}`),
   isArray: (name) => name === "item" || name === "entry" || name === "link",
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DAY_MS } from "../domain/dates-and-times.ts";
 import { MATCH_DECISIONS } from "../domain/identifier.ts";
 import { COVERAGE_STATUSES, ROUTES, SOURCE_SKIP_KINDS } from "../domain/source.ts";
 import { MAX_SKIP_KEY_LENGTH } from "../sources/check-source-skip.ts";
@@ -97,7 +98,7 @@ export const adminLogRangeSchema = z.object({ from: queryDay.optional(), to: que
 
 /** The end of a range's last day, for a `<` comparison: `to` plus one day. */
 export const endOfDay = (day: Date | undefined) =>
-  day === undefined ? undefined : new Date(day.getTime() + 86_400_000);
+  day === undefined ? undefined : new Date(day.getTime() + DAY_MS);
 
 /** The most rows an Admin queue loads whole, to page and filter in the browser. */
 export const ADMIN_QUEUE_MAX = 1000;

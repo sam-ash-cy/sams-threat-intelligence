@@ -9,7 +9,7 @@ import {
   mergeConflicts,
   sourceRecords,
 } from "../schema.ts";
-import { splitIntoBatches } from "../split-into-batches.ts";
+import { IDS_PER_STATEMENT, splitIntoBatches } from "../split-into-batches.ts";
 import { refreshAdvisoryEpss } from "./refresh-advisory-epss.ts";
 
 /**
@@ -45,7 +45,6 @@ export interface SaveAdvisoriesResult {
 }
 
 const ROWS_PER_STATEMENT = 500;
-const IDS_PER_STATEMENT = 5_000;
 
 type AdvisoryRow = typeof advisories.$inferSelect;
 

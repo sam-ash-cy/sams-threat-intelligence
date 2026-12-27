@@ -1,5 +1,6 @@
 import type { WeaknessCatalogEntry } from "@sti/core";
 import { sql } from "drizzle-orm";
+import { countUpsertedRows, insertedFlag } from "../count-upserted-rows.ts";
 import type { Database } from "../open-db.ts";
 import { capecEntries, cweEntries } from "../schema.ts";
 import type { StoredRecordCounts } from "./store-source-records.ts";
@@ -32,8 +33,7 @@ export async function storeWeaknessCatalog(
           },
           setWhere: sql`(${cweEntries.name}, ${cweEntries.description}) IS DISTINCT FROM (excluded.name, excluded.description)`,
         })
-        // `xmax = 0` is true for a row this statement inserted, false for one it updated.
-        .returning({ inserted: sql<boolean>`(xmax = 0)` })),
+        .returning({ inserted: insertedFlag })),
     );
   }
   if (capecs.length > 0) {
@@ -52,10 +52,8 @@ export async function storeWeaknessCatalog(
           setWhere: sql`(${capecEntries.name}, ${capecEntries.description}, ${capecEntries.cweIds})
             IS DISTINCT FROM (excluded.name, excluded.description, excluded.cwe_ids)`,
         })
-        .returning({ inserted: sql<boolean>`(xmax = 0)` })),
+        .returning({ inserted: insertedFlag })),
     );
   }
-  const inserted = rows.filter((r) => r.inserted).length;
-  const updated = rows.length - inserted;
-  return { inserted, updated, unchanged: entries.length - inserted - updated };
+  return countUpsertedRows(entries.length, rows);
 }

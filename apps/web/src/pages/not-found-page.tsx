@@ -1,3 +1,4 @@
+import { NOT_FOUND_TITLE } from "@sti/core";
 import { Link } from "@tanstack/react-router";
 import { buttonClass } from "../ui/button.tsx";
 import { HeroArt } from "../ui/icons.tsx";
@@ -7,7 +8,7 @@ import { SiteSearchForm } from "../ui/site-search-form.tsx";
 
 /** An unknown address, slug or ID: a way on, by search, Categories or home. */
 export function NotFoundPage({ what = "page" }: { what?: string }) {
-  usePageTitle("Page not found");
+  usePageTitle(NOT_FOUND_TITLE);
   return (
     <PageHero
       eyebrow="404 Page not found"

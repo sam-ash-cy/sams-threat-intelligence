@@ -1,5 +1,6 @@
 import { withinIsoYears } from "@sti/core";
 import { sql } from "drizzle-orm";
+import { countUpsertedRows, insertedFlag } from "../count-upserted-rows.ts";
 import type { Database } from "../open-db.ts";
 import { sourceRecords } from "../schema.ts";
 
@@ -22,9 +23,6 @@ export interface StoredRecordCounts {
   readonly updated: number;
   readonly unchanged: number;
 }
-
-/** `xmax = 0` is true for a row this statement inserted, false for one it updated. */
-const insertedFlag = sql<boolean>`(xmax = 0)`;
 
 export function hashPayload(payloadJson: string): string {
   return new Bun.CryptoHasher("sha256").update(payloadJson).digest("hex");
@@ -65,7 +63,5 @@ export async function storeSourceRecords(
       setWhere: sql`${sourceRecords.contentHash} IS DISTINCT FROM excluded.content_hash`,
     })
     .returning({ inserted: insertedFlag });
-  const inserted = rows.filter((r) => r.inserted).length;
-  const updated = rows.length - inserted;
-  return { inserted, updated, unchanged: records.length - inserted - updated };
+  return countUpsertedRows(records.length, rows);
 }

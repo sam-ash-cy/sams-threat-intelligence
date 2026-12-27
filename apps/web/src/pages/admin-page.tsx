@@ -14,9 +14,12 @@ import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import { readAdminSession, signInAsAdmin, signOutAdmin } from "../api/admin-session-requests.ts";
 import { ApiRequestError, isRateLimited, rateLimitedMessage } from "../api/read-api.ts";
 import { Button } from "../ui/button.tsx";
+import { countOf, countText } from "../ui/count-text.ts";
+import { FormField, FormProblem } from "../ui/form-field.tsx";
 import { HeroArt } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { ErrorState, SkeletonPage } from "../ui/page-states.tsx";
+import { TAB } from "../ui/page-tabs.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { TextInput } from "../ui/text-input.tsx";
 import { AdminCatalogEditor } from "./admin-catalog-editor.tsx";
@@ -41,7 +44,12 @@ const SESSION_KEY = ADMIN_KEYS.session;
  * own top-level route wrapped in this layout: nesting them under an `/admin` layout route broke
  * the router's types for every other page.
  */
-function AdminLayout({ children }: { children: ReactNode }) {
+function AdminLayout({
+  children,
+}: {
+  /** A page that changes something is a function of the session's CSRF token. */
+  children: ReactNode | ((csrfToken: string) => ReactNode);
+}) {
   const path = useLocation({ select: (l) => l.pathname.replace(/\/+$/, "") });
   usePageTitle(ADMIN_PAGE_TITLES[path as AdminPagePath] ?? ADMIN_PAGE_TITLES["/admin"]);
   const session = useQuery({ queryKey: SESSION_KEY, queryFn: readAdminSession, retry: false });
@@ -56,14 +64,10 @@ function AdminLayout({ children }: { children: ReactNode }) {
   return session.data === null ? (
     <AdminSignIn />
   ) : (
-    <AdminArea csrfToken={session.data.csrfToken}>{children}</AdminArea>
+    <AdminArea csrfToken={session.data.csrfToken}>
+      {typeof children === "function" ? children(session.data.csrfToken) : children}
+    </AdminArea>
   );
-}
-
-/** The session's CSRF token, for a page inside `AdminLayout`, which only shows them signed in. */
-function useCsrfToken(): string {
-  const session = useQuery({ queryKey: SESSION_KEY, queryFn: readAdminSession, retry: false });
-  return session.data?.csrfToken ?? "";
 }
 
 function AdminSignIn() {
@@ -104,12 +108,8 @@ function AdminSignIn() {
           </h1>
           <p className="text-text-secondary">Only the site's admin can sign in here.</p>
         </div>
-        <div className="space-y-1">
-          <label htmlFor="admin-password" className="block font-medium">
-            Password
-          </label>
+        <FormField label="Password">
           <TextInput
-            id="admin-password"
             type="password"
             autoComplete="current-password"
             required
@@ -118,12 +118,8 @@ function AdminSignIn() {
             {...(problem ? { "aria-describedby": "admin-sign-in-problem" } : {})}
             onChange={(event) => setPassword(event.target.value)}
           />
-        </div>
-        {problem && (
-          <p id="admin-sign-in-problem" role="alert" className="font-medium">
-            {problem}
-          </p>
-        )}
+        </FormField>
+        <FormProblem id="admin-sign-in-problem">{problem}</FormProblem>
         <Button type="submit" variant="primary" loading={signIn.isPending}>
           Sign in
         </Button>
@@ -156,8 +152,6 @@ const TABS: readonly { to: AdminPagePath; label: string }[] = [
 // Set by a tab click and read when the new tab's page mounts, so only a tab click moves focus.
 let focusAfterTabClick = false;
 
-const shown = (n: number | undefined) => n ?? "–";
-
 function AdminArea({ csrfToken, children }: { csrfToken: string; children: ReactNode }) {
   const client = useQueryClient();
   const signOut = useMutation({
@@ -186,17 +180,21 @@ function AdminArea({ csrfToken, children }: { csrfToken: string; children: React
     heading.focus({ preventScroll: true });
   }, []);
   const stats: HeroStat[] = [
-    { label: "Possible matches", value: shown(counts.matches), link: { to: "/admin/matches" } },
-    { label: "Suggestions", value: shown(counts.suggestions), link: { to: "/admin/suggestions" } },
+    { label: "Possible matches", value: countText(counts.matches), link: { to: "/admin/matches" } },
+    {
+      label: "Suggestions",
+      value: countText(counts.suggestions),
+      link: { to: "/admin/suggestions" },
+    },
     {
       label: "Merge conflicts",
-      value: shown(counts.conflicts),
+      value: countText(counts.conflicts),
       link: { to: "/admin/conflicts" },
       ...(counts.conflicts ? { tone: "amber" as const } : {}),
     },
     {
       label: "Sources with a problem",
-      value: shown(counts.failing),
+      value: countText(counts.failing),
       link: { to: "/admin/sources" },
       ...(counts.failing ? { tone: "red" as const } : {}),
     },
@@ -210,7 +208,7 @@ function AdminArea({ csrfToken, children }: { csrfToken: string; children: React
             ? "Checking what needs your attention."
             : waiting === 0
               ? "Nothing needs your attention."
-              : `${waiting} ${waiting === 1 ? "thing needs" : "things need"} your attention.`
+              : `${countOf(waiting, "thing needs", "things need")} your attention.`
         }
         description="You are signed in as the Admin."
         art={<HeroArt glyph="gear" />}
@@ -241,7 +239,7 @@ function AdminArea({ csrfToken, children }: { csrfToken: string; children: React
                   onClick={() => {
                     focusAfterTabClick = true;
                   }}
-                  className="-mb-px block min-h-control whitespace-nowrap border-transparent border-b-2 px-3 py-1.5 text-text-secondary data-[status=active]:border-text data-[status=active]:font-medium data-[status=active]:text-text"
+                  className={`${TAB} whitespace-nowrap`}
                 >
                   {t.label}
                 </Link>
@@ -271,20 +269,18 @@ export function AdminAttentionPage() {
 
 /** `/admin/suggestions`: visitors' Suggestions; Accept opens the draft in the Catalogue tab. */
 export function AdminSuggestionsPage() {
-  const csrfToken = useCsrfToken();
   const navigate = useNavigate();
   const openInEditor = (draft: CatalogDraft) =>
     void navigate({ to: "/admin/catalog", state: { catalogDraft: { n: Date.now(), draft } } });
   return (
     <AdminLayout>
-      <SuggestionQueue csrfToken={csrfToken} onAccepted={openInEditor} />
+      {(csrfToken) => <SuggestionQueue csrfToken={csrfToken} onAccepted={openInEditor} />}
     </AdminLayout>
   );
 }
 
 /** `/admin/catalog`: the Catalog editor, opened on an accepted Suggestion's draft if there is one. */
 export function AdminCatalogPage() {
-  const csrfToken = useCsrfToken();
   const navigate = useNavigate();
   const fromHistory = useRouterState({ select: (r) => r.location.state.catalogDraft });
   const [opened] = useState(fromHistory);
@@ -306,83 +302,73 @@ export function AdminCatalogPage() {
   });
   return (
     <AdminLayout>
-      <AdminCatalogEditor
-        key={opened?.n ?? 0}
-        csrfToken={csrfToken}
-        draft={opened?.draft}
-        onUnsavedChange={keepUnsaved}
-      />
+      {(csrfToken) => (
+        <AdminCatalogEditor
+          key={opened?.n ?? 0}
+          csrfToken={csrfToken}
+          draft={opened?.draft}
+          onUnsavedChange={keepUnsaved}
+        />
+      )}
     </AdminLayout>
   );
 }
 
 /** `/admin/matches`: possible Matches waiting, then the Admin's past decisions to undo. */
 export function AdminMatchesPage() {
-  const csrfToken = useCsrfToken();
   return (
     <AdminLayout>
-      <div className="space-y-8">
-        <PossibleMatchQueue csrfToken={csrfToken} />
-        <MatchDecisionList csrfToken={csrfToken} />
-      </div>
+      {(csrfToken) => (
+        <div className="space-y-8">
+          <PossibleMatchQueue csrfToken={csrfToken} />
+          <MatchDecisionList csrfToken={csrfToken} />
+        </div>
+      )}
     </AdminLayout>
   );
 }
 
 /** `/admin/conflicts`: CVE IDs the rebuild would not merge, to resolve or dismiss. */
 export function AdminConflictsPage() {
-  const csrfToken = useCsrfToken();
-  return (
-    <AdminLayout>
-      <MergeConflictList csrfToken={csrfToken} />
-    </AdminLayout>
-  );
+  return <AdminLayout>{(csrfToken) => <MergeConflictList csrfToken={csrfToken} />}</AdminLayout>;
 }
 
 /** `/admin/labels`: the Admin's zero-day labels, each with its proof. */
 export function AdminLabelsPage() {
-  const csrfToken = useCsrfToken();
-  return (
-    <AdminLayout>
-      <ZeroDayLabels csrfToken={csrfToken} />
-    </AdminLayout>
-  );
+  return <AdminLayout>{(csrfToken) => <ZeroDayLabels csrfToken={csrfToken} />}</AdminLayout>;
 }
 
 /** `/admin/threats`: threat profile mentions to review, then the Admin's assessed relations. */
 export function AdminThreatsPage() {
-  const csrfToken = useCsrfToken();
   return (
     <AdminLayout>
-      <div className="space-y-8">
-        <ThreatLinkQueue csrfToken={csrfToken} />
-        <AssessedRelations csrfToken={csrfToken} />
-      </div>
+      {(csrfToken) => (
+        <div className="space-y-8">
+          <ThreatLinkQueue csrfToken={csrfToken} />
+          <AssessedRelations csrfToken={csrfToken} />
+        </div>
+      )}
     </AdminLayout>
   );
 }
 
 /** `/admin/sources`: each data source's health, "Sync now" and terms, then what Syncs skipped. */
 export function AdminSourcesPage() {
-  const csrfToken = useCsrfToken();
   return (
     <AdminLayout>
-      <div className="space-y-8">
-        <SourceHealthList csrfToken={csrfToken} />
-        <SourceSkipList csrfToken={csrfToken} />
-      </div>
+      {(csrfToken) => (
+        <div className="space-y-8">
+          <SourceHealthList csrfToken={csrfToken} />
+          <SourceSkipList csrfToken={csrfToken} />
+        </div>
+      )}
     </AdminLayout>
   );
 }
 
 /** `/admin/settings`: the site's name and logo. */
 export function AdminSettingsPage() {
-  const csrfToken = useCsrfToken();
-  return (
-    <AdminLayout>
-      <SiteSettings csrfToken={csrfToken} />
-    </AdminLayout>
-  );
+  return <AdminLayout>{(csrfToken) => <SiteSettings csrfToken={csrfToken} />}</AdminLayout>;
 }
 
 /** `/admin/audit`: every Admin change, a page at a time, filtered in the URL. */

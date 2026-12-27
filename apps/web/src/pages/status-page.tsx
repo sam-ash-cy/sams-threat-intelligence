@@ -1,26 +1,33 @@
 import type { SourceListResponse } from "@sti/core";
-import { FIXED_PAGE_TITLES, NVD_NOTICE } from "@sti/core";
+import { DAY_MS, FIXED_PAGE_TITLES } from "@sti/core";
 import { getRouteApi } from "@tanstack/react-router";
 import { useSources } from "../api/api-queries.ts";
+import { Badge } from "../ui/badge.tsx";
 import { Card } from "../ui/card.tsx";
+import { countOf, countText } from "../ui/count-text.ts";
+import { DataTable, type TableColumn } from "../ui/data-table.tsx";
+import { Disclosure } from "../ui/disclosure.tsx";
 import { ExternalLink } from "../ui/external-link.tsx";
-import { SegmentedControl } from "../ui/filter-panel.tsx";
+import { hasEveryWord } from "../ui/filter-by-name.ts";
 import { HeroArt } from "../ui/icons.tsx";
+import { ListSearchBox } from "../ui/list-search-box.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { EmptyState, QueryState, SkeletonRows } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { RelativeTime } from "../ui/relative-time.tsx";
-import { SearchInput } from "../ui/search-input.tsx";
 import { SectionHeading } from "../ui/section-heading.tsx";
+import { OwnNotice, SourceLicence } from "../ui/source-notices.tsx";
+import { UrlChoice } from "../ui/url-choice.tsx";
 
 type Source = SourceListResponse["items"][number];
+/** A Source whose terms are written down: only these are listed. */
+type ListedSource = Source & { terms: NonNullable<Source["terms"]> };
+const isListed = (s: Source): s is ListedSource => s.terms !== null;
 
 const route = getRouteApi("/status");
 
 /** Above this many data sources the list gets a filter. */
 const MOST_UNFILTERED = 20;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** By the data each gives. A feed Source's ID starts `feed:`; its posts become Bulletins. */
 const GROUPS: readonly { title: string; has: (s: Source) => boolean }[] = [
@@ -82,11 +89,10 @@ export function StatusPage() {
   usePageTitle(FIXED_PAGE_TITLES["/status"]);
   const sources = useSources();
   const { q = "", show } = route.useSearch();
-  const navigate = route.useNavigate();
-  const listed = sources.data?.items.filter((s) => s.terms !== null) ?? [];
+  const listed = sources.data?.items.filter(isListed) ?? [];
   const working = listed.filter((s) => !isProblem(s)).length;
   const count = (healths: Health[]) =>
-    sources.data ? listed.filter((s) => healths.includes(sourceHealth(s))).length : "–";
+    countText(sources.data && listed.filter((s) => healths.includes(sourceHealth(s))).length);
   const lastUpdate = listed
     .map((s) => s.lastSuccessAt)
     .filter((d) => d !== null)
@@ -118,38 +124,26 @@ export function StatusPage() {
         }
         stats={stats}
       >
-        <fieldset className="max-w-xs">
-          <legend className="sr-only">Show</legend>
-          <SegmentedControl
-            value={show ?? "all"}
-            options={[
-              { value: "all", label: "All" },
-              {
-                value: "problems",
-                label: "Problems",
-                name: "Problems: only sources with a problem",
-              },
-            ]}
-            onChange={(next) =>
-              navigate({
-                search: (prev) => ({ ...prev, show: next === "all" ? undefined : next }),
-                replace: true,
-              })
-            }
-          />
-        </fieldset>
+        <UrlChoice
+          name="Show"
+          hideName
+          className="max-w-xs"
+          field="show"
+          value={show}
+          none="all"
+          options={[
+            { value: "all", label: "All" },
+            {
+              value: "problems",
+              label: "Problems",
+              name: "Problems: only sources with a problem",
+            },
+          ]}
+          replace
+        />
       </PageHero>
       <QueryState query={sources} what="the data sources" loading={<SkeletonRows count={6} />}>
-        {(data) => (
-          <SourceDirectory
-            data={data}
-            filter={q}
-            problemsOnly={show === "problems"}
-            onFilterChange={(next) =>
-              navigate({ search: (prev) => ({ ...prev, q: next || undefined }), replace: true })
-            }
-          />
-        )}
+        {(data) => <SourceDirectory data={data} filter={q} problemsOnly={show === "problems"} />}
       </QueryState>
     </>
   );
@@ -176,7 +170,7 @@ function OverallLine({ data }: { data: SourceListResponse }) {
       </p>
       <p className="text-text-secondary">
         {data.sourcesBehind > 0 &&
-          `${data.sourcesBehind} ${data.sourcesBehind === 1 ? "source is" : "sources are"} late. `}
+          `${countOf(data.sourcesBehind, "source is", "sources are")} late. `}
         {parts.join(", ")}.
       </p>
     </div>
@@ -190,9 +184,7 @@ function FailingSources({ sources }: { sources: Source[] }) {
   return (
     <Card as="section" aria-label="Failing data sources" className="border-l-4 border-l-critical">
       <h2 className="font-semibold text-heading">
-        {failing.length === 1
-          ? "1 data source is failing"
-          : `${failing.length} data sources are failing`}
+        {countOf(failing.length, "data source is", "data sources are")} failing
       </h2>
       <ul className="mt-2 space-y-1 text-text-secondary">
         {failing.map((s) => (
@@ -219,31 +211,26 @@ function SourceDirectory({
   data,
   filter,
   problemsOnly,
-  onFilterChange,
 }: {
   data: SourceListResponse;
   filter: string;
   problemsOnly: boolean;
-  onFilterChange: (next: string) => void;
 }) {
-  const sources = data.items.filter((s) => s.terms !== null);
+  const sources = data.items.filter(isListed);
   if (sources.length === 0) return <EmptyState>No data sources are set up yet.</EmptyState>;
-  const wanted = filter.trim().toLowerCase();
+  const wanted = filter.trim();
   const shown = sources.filter(
     (s) =>
-      `${s.attribution?.name} ${s.terms?.credit}`.toLowerCase().includes(wanted) &&
-      (!problemsOnly || isProblem(s)),
+      hasEveryWord(filter, s.attribution?.name, s.terms.credit) && (!problemsOnly || isProblem(s)),
   );
   return (
     <div className="space-y-6">
       <OverallLine data={data} />
       <FailingSources sources={sources} />
       {sources.length > MOST_UNFILTERED && (
-        <SearchInput
-          aria-label="Filter data sources"
+        <ListSearchBox
+          label="Filter data sources"
           placeholder="Filter data sources by name"
-          value={filter}
-          onChange={(event) => onFilterChange(event.target.value)}
           className="max-w-sm"
         />
       )}
@@ -253,45 +240,25 @@ function SourceDirectory({
       </p>
       {shown.length === 0 && (
         <EmptyState>
-          {wanted ? `No data source matches “${filter.trim()}”.` : "Every data source is working."}
+          {wanted ? `No data source matches “${wanted}”.` : "Every data source is working."}
         </EmptyState>
       )}
       {GROUPS.map(({ title, has }) => {
         const members = shown.filter(has);
         if (members.length === 0) return null;
         return (
-          <section key={title} aria-label={title} className="space-y-2">
+          <div key={title} className="space-y-2">
             <SectionHeading>
               {title} <span className="font-normal text-text-secondary">({members.length})</span>
             </SectionHeading>
-            <div className="overflow-x-auto rounded-card border border-hairline bg-surface">
-              <table className="w-full min-w-[56rem] text-left text-dense">
-                <thead className="border-hairline border-b text-text-secondary">
-                  <tr>
-                    {[
-                      "Source",
-                      "Status",
-                      "Checked",
-                      "Last success",
-                      "Licence",
-                      "Reuse",
-                      "Commercial",
-                      "Terms",
-                    ].map((h) => (
-                      <th key={h} scope="col" className="px-3 py-2 font-semibold">
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-hairline">
-                  {members.map((s) => (
-                    <SourceRow key={s.id} source={s} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+            <DataTable
+              caption={title}
+              columns={COLUMNS}
+              rows={members}
+              rowKey={(s) => s.id}
+              wide="min-w-[56rem]"
+            />
+          </div>
         );
       })}
     </div>
@@ -299,71 +266,78 @@ function SourceDirectory({
 }
 
 /** One data source: name, health, schedule, last Sync, licence and reuse, then its terms folded away. */
-function SourceRow({ source: s }: { source: Source }) {
-  const look = HEALTH_LOOK[sourceHealth(s)];
-  const terms = s.terms;
-  if (terms === null) return null;
-  return (
-    <tr className="align-top">
-      <th scope="row" className="px-3 py-2 font-medium">
-        <ExternalLink href={s.attribution?.homepage ?? ""}>{s.attribution?.name}</ExternalLink>
-      </th>
-      <td className="px-3 py-2">
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden="true" className={look.tone}>
-            {look.shape}
-          </span>
-          {look.label}
-        </span>
-        {s.syncing && <span className="text-text-secondary">Syncing now</span>}
-      </td>
-      <td className="px-3 py-2 text-text-secondary">
-        {s.syncIntervalMinutes === null ? "–" : `Every ${intervalText(s.syncIntervalMinutes)}`}
-      </td>
-      <td className="px-3 py-2 text-text-secondary">
-        {s.lastSuccessAt === null ? (
-          "Never synced"
-        ) : (
-          <RelativeTime iso={s.lastSuccessAt.toISOString()} />
-        )}
-      </td>
-      <td className="px-3 py-2">
-        {s.attribution?.licence == null ? (
-          "Not recorded, see the terms"
-        ) : s.attribution.licenceUrl !== null ? (
-          <ExternalLink href={s.attribution.licenceUrl}>{s.attribution.licence}</ExternalLink>
-        ) : (
-          s.attribution.licence
-        )}
-      </td>
-      <td className="px-3 py-2">{plain(terms.redistribute)}</td>
-      <td className="px-3 py-2">{plain(terms.commercial)}</td>
-      <td className="px-3 py-2">
-        <details>
-          <summary className="inline-flex min-h-target cursor-pointer items-center text-accent">
-            Terms and credit
-          </summary>
-          <div className="max-w-xs space-y-2 pb-1">
-            <p>{terms.credit}</p>
-            <p>
-              <ExternalLink href={s.attribution?.termsUrl ?? ""}>Terms of use</ExternalLink>,{" "}
-              {terms.review === "reviewed" ? "reviewed" : "not yet reviewed"} on {terms.reviewedAt}
-            </p>
-            <p>Shown here: {plain(terms.display)}</p>
-            {/* The NVD notice is shown once, on /about and /terms. */}
-            {s.attribution?.notice && s.attribution.notice !== NVD_NOTICE && (
-              <p>{s.attribution.notice}</p>
-            )}
-            {terms.caveats && <p>Limits: {terms.caveats}</p>}
-          </div>
-        </details>
-      </td>
-    </tr>
-  );
-}
+const COLUMNS: readonly TableColumn<ListedSource>[] = [
+  {
+    label: "Source",
+    rowHeader: true,
+    cell: (s) => (
+      <ExternalLink href={s.attribution?.homepage ?? ""}>{s.attribution?.name}</ExternalLink>
+    ),
+  },
+  {
+    label: "Status",
+    cell: (s) => {
+      const look = HEALTH_LOOK[sourceHealth(s)];
+      return (
+        <>
+          <Badge>
+            <span aria-hidden="true" className={look.tone}>
+              {look.shape}
+            </span>
+            {look.label}
+          </Badge>
+          {s.syncing && <span className="block text-text-secondary">Syncing now</span>}
+        </>
+      );
+    },
+  },
+  {
+    label: "Checked",
+    className: "text-text-secondary",
+    cell: (s) =>
+      s.syncIntervalMinutes === null ? "–" : `Every ${intervalText(s.syncIntervalMinutes)}`,
+  },
+  {
+    label: "Last success",
+    className: "text-text-secondary",
+    cell: (s) =>
+      s.lastSuccessAt === null ? (
+        "Never synced"
+      ) : (
+        <RelativeTime iso={s.lastSuccessAt.toISOString()} />
+      ),
+  },
+  {
+    label: "Licence",
+    cell: (s) => <SourceLicence of={s.attribution} unknown="Not recorded, see the terms" />,
+  },
+  { label: "Reuse", cell: (s) => plain(s.terms.redistribute) },
+  { label: "Commercial", cell: (s) => plain(s.terms.commercial) },
+  {
+    label: "Terms",
+    cell: ({ attribution, terms }) => (
+      <Disclosure look="link" summary="Terms and credit">
+        <div className="max-w-xs space-y-2 pb-1">
+          <p>{terms.credit}</p>
+          <p>
+            <ExternalLink href={attribution?.termsUrl ?? ""}>Terms of use</ExternalLink>,{" "}
+            {terms.review === "reviewed" ? "reviewed" : "not yet reviewed"} on {terms.reviewedAt}
+          </p>
+          <p>Shown here: {plain(terms.display)}</p>
+          <OwnNotice of={attribution} />
+          {terms.caveats && <p>Limits: {terms.caveats}</p>}
+        </div>
+      </Disclosure>
+    ),
+  },
+];
 
 function intervalText(minutes: number): string {
-  if (minutes % 1440 === 0) return minutes === 1440 ? "day" : `${minutes / 1440} days`;
-  if (minutes % 60 === 0) return minutes === 60 ? "hour" : `${minutes / 60} hours`;
+  for (const [unit, size] of [
+    ["day", 1440],
+    ["hour", 60],
+  ] as const) {
+    if (minutes % size === 0) return minutes === size ? unit : countOf(minutes / size, unit);
+  }
   return `${minutes} minutes`;
 }

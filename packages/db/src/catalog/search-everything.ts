@@ -286,42 +286,38 @@ function searchAdvisories(db: Database, text: string, filter: AdvisoryFilter | n
  * of `cwes`, fewest CWEs first, then those whose name or slug has the words.
  */
 async function searchCategories(db: Database, text: string, cwes: number[]) {
+  const find = (condition: SQL | undefined, ...order: SQL[]) =>
+    db
+      .select({ slug: categories.slug, name: categories.name })
+      .from(categories)
+      .where(and(eq(categories.active, true), condition))
+      .orderBy(...order)
+      .limit(LIMIT);
   const weakness =
     cwes.length === 0
       ? []
-      : await db
-          .select({ slug: categories.slug, name: categories.name })
-          .from(categories)
-          .where(
-            and(
-              eq(categories.active, true),
-              eq(categories.kind, "advisory-filter"),
-              or(
-                ...cwes.map(
-                  (n) => sql`${categories.filter} @> ${JSON.stringify({ cwe: [n] })}::text::jsonb`,
-                ),
+      : await find(
+          and(
+            eq(categories.kind, "advisory-filter"),
+            or(
+              ...cwes.map(
+                (n) => sql`${categories.filter} @> ${JSON.stringify({ cwe: [n] })}::text::jsonb`,
               ),
             ),
-          )
-          .orderBy(sql`jsonb_array_length(${categories.filter}->'cwe')`, asc(categories.name))
-          .limit(LIMIT);
+          ),
+          sql`jsonb_array_length(${categories.filter}->'cwe')`,
+          asc(categories.name),
+        );
   const named =
     text === ""
       ? []
-      : await db
-          .select({ slug: categories.slug, name: categories.name })
-          .from(categories)
-          .where(
-            and(
-              eq(categories.active, true),
-              or(
-                ilike(categories.name, `%${escapeLike(text)}%`),
-                ilike(categories.slug, `%${escapeLike(text)}%`),
-              ),
-            ),
-          )
-          .orderBy(...byName(categories.name, text))
-          .limit(LIMIT);
+      : await find(
+          or(
+            ilike(categories.name, `%${escapeLike(text)}%`),
+            ilike(categories.slug, `%${escapeLike(text)}%`),
+          ),
+          ...byName(categories.name, text),
+        );
   const seen = new Set(weakness.map((c) => c.slug));
   return [
     ...weakness.map((c) => ({ ...c, weakness: true })),

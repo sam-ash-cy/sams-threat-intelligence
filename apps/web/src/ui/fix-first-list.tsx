@@ -1,9 +1,11 @@
 import { FIX_FIRST_EPSS_THRESHOLD, FIX_FIRST_TIER_LABELS, type FixFirstItem } from "@sti/core";
-import { Fragment, type ReactNode, useRef } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useFixFirst } from "../api/api-queries.ts";
-import { AdvisoryTableHead, AdvisoryTableRow } from "./advisory-table.tsx";
+import { AdvisoryTableRow, advisoryColumns } from "./advisory-table.tsx";
+import { Disclosure } from "./disclosure.tsx";
+import { LinkRowTable, rowWithDetailClass } from "./link-row-table.tsx";
 import { EmptyState, QueryState } from "./page-states.tsx";
-import { PAGE_SIZE, Pagination, usePageNumber } from "./pagination.tsx";
+import { PAGE_SIZE, usePageNumber, WithPagination } from "./pagination.tsx";
 import { SectionHeading } from "./section-heading.tsx";
 
 /**
@@ -26,52 +28,49 @@ export function FixFirstList({
   const page = usePageNumber("page");
   const possiblePage = usePageNumber("possiblePage");
   const query = useFixFirst(preview ? params : fixFirstPageParams(params, page, possiblePage));
-  const size = Number(params.get("limit") ?? PAGE_SIZE);
-  const sure = useRef<HTMLElement>(null);
-  const possible = useRef<HTMLElement>(null);
+  const paged = (label: string, field: string, at: number, total: number, rows: ReactNode) =>
+    preview ? (
+      rows
+    ) : (
+      <WithPagination page={at} total={total} field={field} size={pageSize(params)} label={label}>
+        {rows}
+      </WithPagination>
+    );
   return (
     <QueryState query={query} what="the Fix this first list">
       {(list) => (
         <div className="space-y-4">
           {ruleOpen && <HowThisIsRanked method={list.method} open />}
-          <section ref={sure} aria-label="Ranked" className="scroll-mt-24 space-y-3">
-            {list.total === 0 ? (
-              <EmptyState>{empty}</EmptyState>
-            ) : list.items.length === 0 ? (
-              <EmptyState>No rows on this page.</EmptyState>
-            ) : (
-              <RankedRows label="Fix this first" items={list.items} />
-            )}
-            {!preview && (
-              <Pagination
-                page={page}
-                total={list.total}
-                size={size}
-                label="Fix this first"
-                top={sure}
-              />
-            )}
-          </section>
-          {list.possibleTotal > 0 && (
-            <section ref={possible} className="scroll-mt-24 space-y-2">
-              <SectionHeading>Possibly affects</SectionHeading>
-              <p className="text-text-secondary">
-                These match only by a keyword in the text, not by a product identifier, so they may
-                not affect it.
-              </p>
-              <RankedRows label="Possibly affects" items={list.possible} />
-              {!preview && (
-                <Pagination
-                  page={possiblePage}
-                  total={list.possibleTotal}
-                  field="possiblePage"
-                  size={size}
-                  label="Possibly affects"
-                  top={possible}
-                />
+          {paged(
+            "Fix this first",
+            "page",
+            page,
+            list.total,
+            <section aria-label="Ranked">
+              {list.total === 0 ? (
+                <EmptyState>{empty}</EmptyState>
+              ) : list.items.length === 0 ? (
+                <EmptyState>No rows on this page.</EmptyState>
+              ) : (
+                <RankedRows label="Fix this first" items={list.items} />
               )}
-            </section>
+            </section>,
           )}
+          {list.possibleTotal > 0 &&
+            paged(
+              "Possibly affects",
+              "possiblePage",
+              possiblePage,
+              list.possibleTotal,
+              <section className="space-y-2">
+                <SectionHeading>Possibly affects</SectionHeading>
+                <p className="text-text-secondary">
+                  These match only by a keyword in the text, not by a product identifier, so they
+                  may not affect it.
+                </p>
+                <RankedRows label="Possibly affects" items={list.possible} />
+              </section>,
+            )}
           {!ruleOpen && <HowThisIsRanked method={list.method} />}
         </div>
       )}
@@ -79,10 +78,13 @@ export function FixFirstList({
   );
 }
 
+/** Rows on one page of each list: `limit` in the query, else the site's own size. */
+const pageSize = (params: URLSearchParams) => Number(params.get("limit") ?? PAGE_SIZE);
+
 /** The list's params for one page of each of its two lists, 25 rows unless `limit` says. */
 export function fixFirstPageParams(params: URLSearchParams, page: number, possiblePage: number) {
   const paged = new URLSearchParams(params);
-  const size = Number(params.get("limit") ?? PAGE_SIZE);
+  const size = pageSize(params);
   paged.set("limit", String(size));
   if (page > 1) paged.set("offset", String((page - 1) * size));
   if (possiblePage > 1) paged.set("possibleOffset", String((possiblePage - 1) * size));
@@ -91,8 +93,7 @@ export function fixFirstPageParams(params: URLSearchParams, page: number, possib
 
 function RankedRows({ label, items }: { label: string; items: readonly FixFirstItem[] }) {
   return (
-    <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
-      <AdvisoryTableHead />
+    <LinkRowTable columns={advisoryColumns()}>
       <ol aria-label={label}>
         {items.map((item, i) => (
           <Fragment key={item.id}>
@@ -101,8 +102,7 @@ function RankedRows({ label, items }: { label: string; items: readonly FixFirstI
                 Tier {item.tier}: {item.tierLabel}
               </li>
             )}
-            {/* The reasons sit under the row, so the row drops its own bottom line. */}
-            <li className="border-divider border-b bg-surface last:border-b-0 [&>a]:border-b-0">
+            <li className={rowWithDetailClass}>
               <AdvisoryTableRow advisory={item} />
               <p className="px-4 pb-3 text-dense text-text-secondary">
                 Why: {item.reasons.join("; ")}.
@@ -111,7 +111,7 @@ function RankedRows({ label, items }: { label: string; items: readonly FixFirstI
           </Fragment>
         ))}
       </ol>
-    </div>
+    </LinkRowTable>
   );
 }
 
@@ -157,9 +157,8 @@ function HowThisIsRanked({ method, open = false }: { method: string; open?: bool
     );
   }
   return (
-    <details className="rounded-control border border-hairline p-3 text-dense">
-      <summary className="min-h-target cursor-pointer">How this is ranked</summary>
-      <div className="mt-2">{rule}</div>
-    </details>
+    <Disclosure look="boxed" summary="How this is ranked">
+      {rule}
+    </Disclosure>
   );
 }

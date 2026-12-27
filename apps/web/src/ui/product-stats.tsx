@@ -1,6 +1,6 @@
-import { type ProductPageResponse, SEVERITIES } from "@sti/core";
-import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
-import { Card } from "./card.tsx";
+import { type ProductPageResponse, SEVERITIES, SEVERITY_LABELS } from "@sti/core";
+import { CardSection } from "./card-section.tsx";
+import { countOf, countText } from "./count-text.ts";
 import { SeverityScore } from "./severity-score.tsx";
 
 /** "3%", or "under 1%" so a few Exploited never read as none. */
@@ -32,15 +32,10 @@ export function ProductStats({ stats }: { stats: ProductPageResponse["stats"] })
   const most = Math.max(1, ...years.map((y) => y.advisories));
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <Card as="section" aria-labelledby="by-severity" className="space-y-3">
-        <h2 id="by-severity" className="font-semibold text-heading">
-          By severity
-        </h2>
+      <CardSection title="By severity" className="space-y-3">
         <p className="text-dense text-text-secondary">
-          {stats.advisories.toLocaleString("en")}{" "}
-          {stats.advisories === 1 ? "advisory" : "advisories"},{" "}
-          {stats.exploited.toLocaleString("en")} known to be exploited (
-          {shareText(stats.exploited, stats.advisories)}, in CISA KEV).
+          {countOf(stats.advisories, "advisory", "advisories")}, {countText(stats.exploited)} known
+          to be exploited ({shareText(stats.exploited, stats.advisories)}, in CISA KEV).
         </p>
         <div aria-hidden="true" className="flex h-3 overflow-hidden rounded-pill bg-hairline">
           {SEVERITIES.map((s) => (
@@ -55,7 +50,7 @@ export function ProductStats({ stats }: { stats: ProductPageResponse["stats"] })
           {SEVERITIES.map((s) => (
             <li key={s} className="flex items-center gap-1.5">
               <SeverityScore severity={s} size="small">
-                {stats.bySeverity[s].toLocaleString("en")}
+                {countText(stats.bySeverity[s])}
               </SeverityScore>
               <span aria-hidden="true" className="text-dense">
                 {SEVERITY_LABELS[s]}
@@ -63,11 +58,8 @@ export function ProductStats({ stats }: { stats: ProductPageResponse["stats"] })
             </li>
           ))}
         </ul>
-      </Card>
-      <Card as="section" aria-labelledby="by-year" className="space-y-3">
-        <h2 id="by-year" className="font-semibold text-heading">
-          By year published
-        </h2>
+      </CardSection>
+      <CardSection title="By year published" className="space-y-3">
         <ul className="flex h-36 items-end gap-1.5">
           {years.map((y) => (
             <li
@@ -103,7 +95,7 @@ export function ProductStats({ stats }: { stats: ProductPageResponse["stats"] })
             exploited
           </span>
         </p>
-      </Card>
+      </CardSection>
     </div>
   );
 }

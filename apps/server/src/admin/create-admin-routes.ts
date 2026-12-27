@@ -3,6 +3,7 @@ import {
   ADMIN_CSRF_HEADER,
   adminLoginRequestSchema,
   adminSessionResponseSchema,
+  HOUR_MS,
   MAX_CATALOG_EDIT_BYTES,
   MAX_LOGO_BYTES,
   type Secret,
@@ -52,7 +53,7 @@ export interface AdminSettings {
 /** A session ends after 30 minutes unused, or 8 hours after login. */
 export const ADMIN_SESSION_LIMITS: AdminSessionLimits = {
   idleMs: 30 * 60_000,
-  maxAgeMs: 8 * 3_600_000,
+  maxAgeMs: 8 * HOUR_MS,
 };
 /** Most login attempts one client may make per minute, before the lockout counts failures. */
 export const ADMIN_LOGINS_PER_MINUTE = 10;

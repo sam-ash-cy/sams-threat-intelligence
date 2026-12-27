@@ -1,7 +1,7 @@
-import { XMLParser } from "fast-xml-parser";
 import { z } from "zod";
 import type { Source } from "../../source.ts";
 import { describeUrlForErrors, SourceFetchError } from "../../source-fetch-error.ts";
+import { createXmlParser } from "../create-xml-parser.ts";
 import { readZipEntries } from "../cve-list/read-zip-entries.ts";
 import {
   decodeHtmlEntities,
@@ -53,18 +53,7 @@ export const weaknessCatalogEntrySchema = z.object({
 export type WeaknessCatalogEntry = z.output<typeof weaknessCatalogEntrySchema>;
 
 // Descriptions are kept raw (`stopNodes`) and reduced to plain text by us.
-const parser = new XMLParser({
-  ignoreAttributes: false,
-  attributeNamePrefix: "@_",
-  textNodeName: "#text",
-  processEntities: false,
-  htmlEntities: false,
-  parseTagValue: false,
-  parseAttributeValue: false,
-  ignoreDeclaration: true,
-  ignorePiTags: true,
-  trimValues: true,
-  maxNestedTags: 64,
+const parser = createXmlParser({
   stopNodes: ["*.Description", "*.Summary"],
   isArray: (name) =>
     ["Weakness", "Category", "Grouping", "Attack_Pattern", "Related_Weakness"].includes(name),

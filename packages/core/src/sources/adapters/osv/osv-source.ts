@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { daysBefore } from "../../../domain/dates-and-times.ts";
 import type { Identifier } from "../../../domain/identifier.ts";
 import type { SourceRecordDraft } from "../../../domain/source.ts";
 import { isStorableSourceRecord } from "../../check-source-record-draft.ts";
@@ -48,7 +49,6 @@ export const MAX_RECORDS_ONE_BY_ONE = 3000;
 /** Record fetches failing one after another: the export is down, so stop until next Sync. */
 const MAX_FAILURES_IN_A_ROW = 3;
 /** A listed record missing for less than this is asked again; after it, it is recorded and passed. */
-const DAY_MS = 24 * 3_600_000;
 
 /**
  * Buffered whole, since a zip is read from its end. PyPI's zip was 39 MB on
@@ -294,7 +294,7 @@ async function* recordsOneByOne(
   rows: readonly CsvRow[],
   { request, now, budget, skip }: EcosystemContext,
 ): AsyncGenerator<SourceRecordDraft, string | undefined, void> {
-  const recent = osvTimeKey(new Date(now.getTime() - DAY_MS).toISOString());
+  const recent = osvTimeKey(daysBefore(now, 1).toISOString());
   let restartAt: string | undefined;
   const retryFrom = (row: CsvRow) => {
     if (restartAt === undefined || osvTimeKey(row.modified) < osvTimeKey(restartAt)) {

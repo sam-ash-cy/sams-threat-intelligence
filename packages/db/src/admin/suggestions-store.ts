@@ -1,4 +1,4 @@
-import { type SuggestionKind, type SuggestionRequest, slugify } from "@sti/core";
+import { daysBefore, type SuggestionKind, type SuggestionRequest, slugify } from "@sti/core";
 import { and, asc, count, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import { products, suggestions } from "../schema.ts";
@@ -161,7 +161,7 @@ export const KEEP_DECIDED_SUGGESTIONS_DAYS = 180;
 
 /** Deletes Suggestions decided over 180 days ago, and returns how many. */
 export async function deleteOldDecidedSuggestions(db: Database, now: Date): Promise<number> {
-  const before = new Date(now.getTime() - KEEP_DECIDED_SUGGESTIONS_DAYS * 86_400_000);
+  const before = daysBefore(now, KEEP_DECIDED_SUGGESTIONS_DAYS);
   const deleted = await db
     .delete(suggestions)
     .where(and(isNotNull(suggestions.decidedAt), lt(suggestions.decidedAt, before)))

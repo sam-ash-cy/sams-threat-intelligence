@@ -1,29 +1,26 @@
 import type { ThreatProfileKind, ThreatProfilePageResponse } from "@sti/core";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { threatProfilePageTitle } from "@sti/core";
+import { getRouteApi } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { useSources, useThreatProfile } from "../api/api-queries.ts";
-import { buttonClass } from "../ui/button.tsx";
+import { useThreatProfile } from "../api/api-queries.ts";
+import { Badge } from "../ui/badge.tsx";
 import { Card, cardClass } from "../ui/card.tsx";
-import { ExternalLink, isWebUrl } from "../ui/external-link.tsx";
+import { ExternalLink } from "../ui/external-link.tsx";
+import { HeroExternalLink } from "../ui/hero-actions.tsx";
 import { HeroArt } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { QueryState, SkeletonPage } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { PagedRows } from "../ui/pagination.tsx";
+import { AdvisoryLink } from "../ui/record-links.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { ShowMoreList, ShowMoreText } from "../ui/show-more.tsx";
+import { SourceNotices, useSourceNames } from "../ui/source-notices.tsx";
+import { THREAT_KIND_LABELS, ThreatProfileLink } from "../ui/threat-profile-link.tsx";
 import { NotFoundPage } from "./not-found-page.tsx";
 
 const route = getRouteApi("/threat-profiles/$sourceId/$externalId");
-
-export const THREAT_KIND_LABELS: Record<ThreatProfileKind, string> = {
-  actor: "Actor",
-  malware: "Malware",
-  tool: "Tool",
-  campaign: "Campaign",
-  technique: "Technique",
-};
 
 type Relation = ThreatProfilePageResponse["relations"][number];
 
@@ -46,7 +43,7 @@ export function ThreatProfilePage() {
   const { sourceId, externalId } = route.useParams();
   const profile = useThreatProfile(sourceId, externalId);
   const t = profile.data;
-  usePageTitle(t && `${t.name} (${THREAT_KIND_LABELS[t.kind]})`);
+  usePageTitle(t && threatProfilePageTitle(t.name, t.kind));
   return (
     <QueryState
       query={profile}
@@ -81,20 +78,7 @@ function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageRespon
         }
         title={p.name}
         art={<HeroArt glyph="mask" />}
-        actions={
-          p.url &&
-          isWebUrl(p.url) && (
-            <a
-              href={p.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={buttonClass("on-dark", "large")}
-            >
-              Open on {sourceName(p.sourceId)}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-          )
-        }
+        actions={<HeroExternalLink href={p.url}>Open on {sourceName(p.sourceId)}</HeroExternalLink>}
         stats={stats}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -121,8 +105,8 @@ function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageRespon
                           >
                             <div className="flex items-start justify-between gap-2">
                               <RelationLine relation={r} />
-                              <span className="shrink-0 rounded-tag bg-page px-2 py-0.5 font-medium text-dense">
-                                {THREAT_KIND_LABELS[r.profile.kind]}
+                              <span className="shrink-0 text-dense">
+                                <Badge variant="tag">{THREAT_KIND_LABELS[r.profile.kind]}</Badge>
                               </span>
                             </div>
                             <div className="text-dense text-text-secondary">
@@ -150,14 +134,7 @@ function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageRespon
                   <Card as="ul" variant="compact" className="divide-y divide-hairline py-0">
                     {rows.map((a) => (
                       <li key={a.displayId} className="py-2">
-                        <Link
-                          to="/advisories/$id"
-                          params={{ id: a.displayId }}
-                          className="font-mono text-accent"
-                        >
-                          {a.displayId}
-                        </Link>{" "}
-                        {a.title}
+                        <AdvisoryLink id={a.displayId} /> {a.title}
                       </li>
                     ))}
                   </Card>
@@ -191,22 +168,16 @@ function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageRespon
         </div>
         <Card as="aside" aria-label="About this profile" className="space-y-4 self-start">
           {p.aliases.length > 0 && (
-            <div>
-              <h2 className="font-semibold">Also known as</h2>
-              <p className="text-text-secondary">{p.aliases.join(", ")}</p>
-            </div>
+            <AsideFact title="Also known as">{p.aliases.join(", ")}</AsideFact>
           )}
           {p.sourceModifiedAt && (
-            <div>
-              <h2 className="font-semibold">Changed at the Source</h2>
-              <p className="text-text-secondary">
-                <RelativeTime iso={p.sourceModifiedAt.toISOString()} />
-              </p>
-            </div>
+            <AsideFact title="Changed at the Source">
+              <RelativeTime iso={p.sourceModifiedAt.toISOString()} />
+            </AsideFact>
           )}
           <div className="space-y-1">
             <h2 className="font-semibold">Sources and licences</h2>
-            <ThreatSourceNotices
+            <SourceNotices
               sourceIds={[...new Set([p.sourceId, ...p.relations.map((r) => r.profile.sourceId)])]}
             />
           </div>
@@ -216,16 +187,17 @@ function ThreatProfileDetails({ profile: p }: { profile: ThreatProfilePageRespon
   );
 }
 
-function RelationLine({ relation: r }: { relation: Relation }) {
-  const other = (
-    <Link
-      to="/threat-profiles/$sourceId/$externalId"
-      params={{ sourceId: r.profile.sourceId, externalId: r.profile.externalId }}
-      className="font-medium text-accent"
-    >
-      {r.profile.name}
-    </Link>
+function AsideFact({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h2 className="font-semibold">{title}</h2>
+      <p className="text-text-secondary">{children}</p>
+    </div>
   );
+}
+
+function RelationLine({ relation: r }: { relation: Relation }) {
+  const other = <ThreatProfileLink profile={r.profile} />;
   return r.direction === "out" ? (
     <div>
       <span className="text-text-secondary">{r.type}</span> {other}
@@ -260,38 +232,5 @@ function ThreatDescription({ text }: { text: string }) {
         return <p key={i}>{parts}</p>;
       })}
     </div>
-  );
-}
-
-/** Each Source's name, from `/api/sources`, or its ID until that loads. */
-export function useSourceNames() {
-  const sources = useSources();
-  return (id: string) => sources.data?.items.find((s) => s.id === id)?.attribution?.name ?? id;
-}
-
-/** The credit, licence and terms each Source asks for. */
-export function ThreatSourceNotices({ sourceIds }: { sourceIds: string[] }) {
-  const sources = useSources();
-  const shown = (sources.data?.items ?? []).filter(
-    (s) => sourceIds.includes(s.id) && s.attribution !== null,
-  );
-  if (shown.length === 0) return null;
-  return (
-    <section aria-label="Sources and licences" className="space-y-2 text-dense text-text-secondary">
-      {shown.map(({ id, attribution: a }) => (
-        <p key={id}>
-          From <ExternalLink href={a?.homepage ?? ""}>{a?.name}</ExternalLink>. Licence:{" "}
-          {a?.licence == null ? (
-            "not recorded, see the terms"
-          ) : a.licenceUrl !== null ? (
-            <ExternalLink href={a.licenceUrl}>{a.licence}</ExternalLink>
-          ) : (
-            a.licence
-          )}
-          . <ExternalLink href={a?.termsUrl ?? ""}>Terms of use</ExternalLink>.
-          {a?.notice && <> {a.notice}</>}
-        </p>
-      ))}
-    </section>
   );
 }

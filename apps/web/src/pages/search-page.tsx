@@ -1,22 +1,34 @@
 import type { SearchResponse } from "@sti/core";
-import { FIXED_PAGE_TITLES, parseSearchQuery } from "@sti/core";
+import { FIXED_PAGE_TITLES, parseSearchQuery, SEVERITY_LABELS } from "@sti/core";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useSearch } from "../api/api-queries.ts";
-import { SEVERITY_LABELS } from "../filters/advisory-filters.ts";
-import { BulletinRow, BulletinTableHead } from "../ui/bulletin-row.tsx";
+import { BULLETIN_COLUMNS, BulletinRow, bulletinKey } from "../ui/bulletin-row.tsx";
 import { CategoryLinks } from "../ui/category-links.tsx";
+import { countText } from "../ui/count-text.ts";
 import { HeroArt } from "../ui/icons.tsx";
+import { linkClass } from "../ui/link-class.ts";
+import {
+  type LinkRowColumns,
+  LinkRowList,
+  LinkRowTable,
+  linkRowClass,
+} from "../ui/link-row-table.tsx";
 import { PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
 import { SeverityScore } from "../ui/severity-score.tsx";
 import { SiteSearchForm } from "../ui/site-search-form.tsx";
-import { THREAT_KIND_LABELS } from "./threat-profile-page.tsx";
+import { THREAT_KIND_LABELS, ThreatProfileLink } from "../ui/threat-profile-link.tsx";
 
 const route = getRouteApi("/search");
-const linkClass = "inline-flex min-h-target items-center text-accent";
+const listed = linkClass("listed");
+/** The search answer has no Product, exploited or fix cell, so this Advisory table is shorter. */
+const FOUND_COLUMNS: LinkRowColumns = {
+  widths: "@2xl:grid-cols-[4.5rem_11rem_minmax(0,1fr)]",
+  labels: ["Severity", "ID", "Title"],
+};
 
 /**
  * `/search?q=`: one search across everything, grouped by type.
@@ -85,7 +97,7 @@ function SearchHelp() {
       <ul aria-label="Example searches" className="space-y-1">
         {EXAMPLES.map((e) => (
           <li key={e.q}>
-            <Link to="/search" search={{ q: e.q }} className={linkClass}>
+            <Link to="/search" search={{ q: e.q }} className={listed}>
               <code>{e.q}</code>
             </Link>
             <span className="text-text-secondary">, {e.what}</span>
@@ -95,9 +107,6 @@ function SearchHelp() {
     </div>
   );
 }
-
-/** A section title with how many match in all, so a visitor sees where the matches are. */
-const titled = (title: string, n: number) => `${title} (${n.toLocaleString("en")})`;
 
 type Group = { id: string; title: string; count: number };
 
@@ -116,7 +125,7 @@ function GroupLinks({ groups }: { groups: readonly Group[] }) {
             >
               {g.title}
               <span className="font-mono text-dense text-text-secondary tabular-nums">
-                {g.count.toLocaleString("en")}
+                {countText(g.count)}
               </span>
             </a>
           </li>
@@ -126,18 +135,39 @@ function GroupLinks({ groups }: { groups: readonly Group[] }) {
   );
 }
 
-/** "All N": the group's own list, paged, when it has more than the few shown here. */
-function AllLink({
+/**
+ * One kind of result, titled with how many match in all, so a visitor sees where the
+ * matches are. `all` links to the kind's own paged list when it has more than are shown.
+ */
+function FoundGroup({
+  id,
+  title,
   count,
   shown,
+  all,
   children,
-}: {
-  count: number;
+}: Group & {
   shown: number;
+  all?: {
+    to: "/products" | "/vendors" | "/threat-profiles" | "/news";
+    words: string;
+    what: string;
+  };
   children: ReactNode;
 }) {
-  if (count <= shown) return null;
-  return <div className="pt-1">{children}</div>;
+  if (shown === 0) return null;
+  return (
+    <PageSection id={id} title={`${title} (${countText(count)})`}>
+      {children}
+      {all && count > shown && (
+        <div className="pt-1">
+          <Link to={all.to} search={{ q: all.words }} className={listed}>
+            All {countText(count)} {all.what} matching “{all.words}”
+          </Link>
+        </div>
+      )}
+    </PageSection>
+  );
 }
 
 const LOOKS_LIKE_ID = /^(CVE-\d{4}-\d+|GHSA(-[a-z0-9]{4}){3})$/i;
@@ -153,18 +183,17 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
   const { counts } = data;
   // Other lists match names, so their links carry the words without field filters.
   const words = parseSearchQuery(q).text;
+  const groups = {
+    products: { id: "products", title: "Products", count: counts.products },
+    vendors: { id: "vendors", title: "Vendors", count: counts.vendors },
+    advisories: { id: "advisories", title: "Advisories", count: counts.advisories },
+    categories: { id: "categories", title: "Categories", count: counts.categories },
+    threats: { id: "threat-profiles", title: "Threat profiles", count: counts.threatProfiles },
+    news: { id: "news", title: "News", count: counts.bulletins },
+  };
   return (
     <div className="space-y-6">
-      <GroupLinks
-        groups={[
-          { id: "products", title: "Products", count: counts.products },
-          { id: "vendors", title: "Vendors", count: counts.vendors },
-          { id: "advisories", title: "Advisories", count: counts.advisories },
-          { id: "categories", title: "Categories", count: counts.categories },
-          { id: "threat-profiles", title: "Threat profiles", count: counts.threatProfiles },
-          { id: "news", title: "News", count: counts.bulletins },
-        ]}
-      />
+      <GroupLinks groups={Object.values(groups)} />
       {data.filter !== null && (
         <p className="text-text-secondary">Advisories filtered to: {data.filter}.</p>
       )}
@@ -175,126 +204,101 @@ function SearchResults({ q, data }: { q: string; data: SearchResponse }) {
             : `No matches for “${q}”. Try fewer words, or a product or vendor name.`}
         </EmptyState>
       )}
-      {data.products.length > 0 && (
-        <PageSection id="products" title={titled("Products", counts.products)}>
-          <LinkList
-            label="Products found"
-            items={data.products.map((p) => ({
-              key: p.slug,
-              link: (
-                <Link to="/products/$slug" params={{ slug: p.slug }} className={linkClass}>
-                  {p.name}
-                </Link>
-              ),
-            }))}
-          />
-          <AllLink count={counts.products} shown={data.products.length}>
-            <Link to="/products" search={{ q: words }} className={linkClass}>
-              All {counts.products.toLocaleString("en")} products matching “{words}”
-            </Link>
-          </AllLink>
-        </PageSection>
-      )}
-      {data.vendors.length > 0 && (
-        <PageSection id="vendors" title={titled("Vendors", counts.vendors)}>
-          <LinkList
-            label="Vendors found"
-            items={data.vendors.map((v) => ({
-              key: v.slug,
-              link: (
-                <Link to="/vendors/$slug" params={{ slug: v.slug }} className={linkClass}>
-                  {v.name}
-                </Link>
-              ),
-            }))}
-          />
-          <AllLink count={counts.vendors} shown={data.vendors.length}>
-            <Link to="/vendors" search={{ q: words }} className={linkClass}>
-              All {counts.vendors.toLocaleString("en")} vendors matching “{words}”
-            </Link>
-          </AllLink>
-        </PageSection>
-      )}
-      {data.advisories.length > 0 && (
-        <PageSection id="advisories" title={titled("Advisories", counts.advisories)}>
-          <ul aria-label="Advisories found">
-            {data.advisories.map((a) => (
-              <li key={a.id}>
-                <Link
-                  to="/advisories/$id"
-                  params={{ id: a.id }}
-                  data-row=""
-                  className="flex min-h-10 items-center gap-3 border-hairline border-b bg-surface px-3 py-2 text-dense hover:bg-page"
-                >
+      <FoundGroup
+        {...groups.products}
+        shown={data.products.length}
+        all={{ to: "/products", words, what: "products" }}
+      >
+        <LinkList
+          label="Products found"
+          items={data.products.map((p) => ({
+            key: p.slug,
+            link: (
+              <Link to="/products/$slug" params={{ slug: p.slug }} className={listed}>
+                {p.name}
+              </Link>
+            ),
+          }))}
+        />
+      </FoundGroup>
+      <FoundGroup
+        {...groups.vendors}
+        shown={data.vendors.length}
+        all={{ to: "/vendors", words, what: "vendors" }}
+      >
+        <LinkList
+          label="Vendors found"
+          items={data.vendors.map((v) => ({
+            key: v.slug,
+            link: (
+              <Link to="/vendors/$slug" params={{ slug: v.slug }} className={listed}>
+                {v.name}
+              </Link>
+            ),
+          }))}
+        />
+      </FoundGroup>
+      <FoundGroup {...groups.advisories} shown={data.advisories.length}>
+        <LinkRowTable columns={FOUND_COLUMNS}>
+          <LinkRowList label="Advisories found" items={data.advisories} itemKey={(a) => a.id}>
+            {(a) => (
+              <Link
+                to="/advisories/$id"
+                params={{ id: a.id }}
+                data-row=""
+                className={`${linkRowClass(FOUND_COLUMNS)} min-h-10 py-2 text-dense`}
+              >
+                <span>
                   <SeverityScore severity={a.severity} size="small">
                     {SEVERITY_LABELS[a.severity]}
                   </SeverityScore>
-                  <span className="shrink-0 font-mono">{a.id}</span>
-                  <span className="truncate text-text-secondary">{a.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link to="/" search={{ q }} className={linkClass}>
-            {/* The list shows only Advisories matched to tracked products, so no count here. */}
-            See the advisories matching “{q}” for tracked products, with filters
-          </Link>
-        </PageSection>
-      )}
-      {data.categories.length > 0 && (
-        <PageSection id="categories" title={titled("Categories", counts.categories)}>
-          <CategoryLinks categories={data.categories} label="Categories found" />
-        </PageSection>
-      )}
-      {data.threatProfiles.length > 0 && (
-        <PageSection id="threat-profiles" title={titled("Threat profiles", counts.threatProfiles)}>
-          <LinkList
-            label="Threat profiles found"
-            items={data.threatProfiles.map((p) => ({
-              key: `${p.sourceId} ${p.externalId}`,
-              link: (
-                <Link
-                  to="/threat-profiles/$sourceId/$externalId"
-                  params={{ sourceId: p.sourceId, externalId: p.externalId }}
-                  className={linkClass}
-                >
-                  {p.name}
-                  <span className="ml-1 text-dense text-text-secondary">
-                    ({THREAT_KIND_LABELS[p.kind].toLowerCase()})
-                  </span>
-                </Link>
-              ),
-            }))}
-          />
-          <AllLink count={counts.threatProfiles} shown={data.threatProfiles.length}>
-            <Link to="/threat-profiles" search={{ q: words }} className={linkClass}>
-              All {counts.threatProfiles.toLocaleString("en")} threat profiles matching “{words}”
-            </Link>
-          </AllLink>
-        </PageSection>
-      )}
-      {data.bulletins.length > 0 && (
-        <PageSection id="news" title={titled("News", counts.bulletins)}>
-          <div className="@container overflow-hidden rounded-button border border-hairline bg-surface">
-            <BulletinTableHead />
-            <ul aria-label="News found">
-              {data.bulletins.map((b) => (
-                <li
-                  key={`${b.source.id} ${b.url} ${b.title}`}
-                  className="border-divider border-b last:border-b-0"
-                >
-                  <BulletinRow bulletin={b} />
-                </li>
-              ))}
-            </ul>
-          </div>
-          <AllLink count={counts.bulletins} shown={data.bulletins.length}>
-            <Link to="/news" search={{ q: words }} className={linkClass}>
-              All {counts.bulletins.toLocaleString("en")} news items matching “{words}”
-            </Link>
-          </AllLink>
-        </PageSection>
-      )}
+                </span>
+                <span className="shrink-0 font-mono">{a.id}</span>
+                <span className="min-w-0 truncate text-text-secondary max-@2xl:basis-full">
+                  {a.title}
+                </span>
+              </Link>
+            )}
+          </LinkRowList>
+        </LinkRowTable>
+        <Link to="/" search={{ q }} className={listed}>
+          {/* The list shows only Advisories matched to tracked products, so no count here. */}
+          See the advisories matching “{q}” for tracked products, with filters
+        </Link>
+      </FoundGroup>
+      <FoundGroup {...groups.categories} shown={data.categories.length}>
+        <CategoryLinks categories={data.categories} label="Categories found" />
+      </FoundGroup>
+      <FoundGroup
+        {...groups.threats}
+        shown={data.threatProfiles.length}
+        all={{ to: "/threat-profiles", words, what: "threat profiles" }}
+      >
+        <LinkList
+          label="Threat profiles found"
+          items={data.threatProfiles.map((p) => ({
+            key: `${p.sourceId} ${p.externalId}`,
+            link: (
+              <ThreatProfileLink profile={p} look="listed">
+                <span className="ml-1 text-dense text-text-secondary">
+                  ({THREAT_KIND_LABELS[p.kind].toLowerCase()})
+                </span>
+              </ThreatProfileLink>
+            ),
+          }))}
+        />
+      </FoundGroup>
+      <FoundGroup
+        {...groups.news}
+        shown={data.bulletins.length}
+        all={{ to: "/news", words, what: "news items" }}
+      >
+        <LinkRowTable columns={BULLETIN_COLUMNS}>
+          <LinkRowList label="News found" items={data.bulletins} itemKey={bulletinKey}>
+            {(b) => <BulletinRow bulletin={b} />}
+          </LinkRowList>
+        </LinkRowTable>
+      </FoundGroup>
     </div>
   );
 }

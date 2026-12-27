@@ -4,6 +4,14 @@ import type { MatchTier } from "./identifier.ts";
 export const SEVERITIES = ["critical", "high", "medium", "low", "unscored"] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
+export const SEVERITY_LABELS: Record<Severity, string> = {
+  critical: "Critical",
+  high: "High",
+  medium: "Medium",
+  low: "Low",
+  unscored: "Unscored",
+};
+
 export function severityFromScore(score: number | null | undefined): Severity {
   if (score === null || score === undefined || Number.isNaN(score)) return "unscored";
   if (score < 0 || score > 10) throw new RangeError(`CVSS score out of range: ${score}`);

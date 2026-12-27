@@ -96,6 +96,9 @@ export function useFollowed(): Followed {
 
 export type FollowKind = keyof Followed;
 
+export const followsAnything = (followed: Followed) =>
+  followed.products.length > 0 || followed.vendors.length > 0;
+
 export function follow(kind: FollowKind, slug: string) {
   const followed = readFollowed();
   writeFollowed({ ...followed, [kind]: [...followed[kind], slug] });

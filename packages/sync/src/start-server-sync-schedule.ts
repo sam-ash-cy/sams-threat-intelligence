@@ -1,12 +1,11 @@
-import { type Env, type Logger, type Source, silentLogger, systemClock } from "@sti/core";
+import { DAY_MS, type Env, type Logger, type Source, silentLogger, systemClock } from "@sti/core";
 import { type Database, deleteOldDecidedSuggestions } from "@sti/db";
 import { createAdvisoryRebuilder } from "./create-advisory-rebuilder.ts";
-import { createSyncRunner, type SyncOutcome } from "./create-sync-runner.ts";
+import type { SyncOutcome } from "./create-sync-runner.ts";
+import { createSyncRunnerFromEnv } from "./create-sync-runner-from-env.ts";
 import { hashMergeCode } from "./hash-merge-code.ts";
 import { readSourcesToRun } from "./read-sources-to-run.ts";
 import { registeredAdvisoryDraftReaders } from "./registered-advisory-draft-readers.ts";
-import { resolveHostAddresses } from "./resolve-host-addresses.ts";
-import { sourceKeysFromEnv } from "./source-keys-from-env.ts";
 import { startSyncSchedule } from "./start-sync-schedule.ts";
 
 /** The server's Syncs: the schedule, and the Admin's "Sync now". */
@@ -39,14 +38,7 @@ export async function startServerSyncSchedule(
   logger: Logger = silentLogger,
 ): Promise<ServerSyncs> {
   const log = logger.child({ component: "sync" });
-  const runner = createSyncRunner({
-    db,
-    fetch: (url, init) => fetch(url, init),
-    resolveHostAddresses,
-    clock: systemClock,
-    keys: sourceKeysFromEnv(env),
-    log,
-  });
+  const runner = createSyncRunnerFromEnv(db, env, log);
   const readers = registeredAdvisoryDraftReaders();
   const rebuilder = createAdvisoryRebuilder({
     db,
@@ -63,7 +55,7 @@ export async function startServerSyncSchedule(
   let lastCleanupAt = 0;
   const deleteOldSuggestions = async () => {
     const now = systemClock.now().getTime();
-    if (now - lastCleanupAt < 86_400_000) return;
+    if (now - lastCleanupAt < DAY_MS) return;
     lastCleanupAt = now;
     try {
       const deleted = await deleteOldDecidedSuggestions(db, new Date(now));

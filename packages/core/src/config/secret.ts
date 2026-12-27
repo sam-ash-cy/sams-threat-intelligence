@@ -1,4 +1,5 @@
-const REDACTED = "[redacted]";
+/** What stands in for a secret wherever text is printed. */
+export const REDACTED = "[redacted]";
 
 /**
  * Wraps a secret (API key, token, database URL) so it cannot leak by accident

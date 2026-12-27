@@ -1,6 +1,9 @@
 import type { AdvisorySummary } from "@sti/core";
+import { utcDay } from "@sti/core";
 import { Link } from "@tanstack/react-router";
 import { ExploitedTag, FixedTag } from "./advisory-tags.tsx";
+import { countOf } from "./count-text.ts";
+import { CellLabel, type LinkRowColumns, linkRowClass } from "./link-row-table.tsx";
 import { RelativeTime } from "./relative-time.tsx";
 import { SeverityScore } from "./severity-score.tsx";
 
@@ -14,26 +17,22 @@ type RowAdvisory = AdvisorySummary & {
   zeroDay?: { statedBy: string; statedOn: string } | null;
 };
 
-/** The table's columns, from a 768 px wide list up; below that a row stacks. */
-const COLUMNS =
-  "@3xl:grid @3xl:grid-cols-[2.5rem_minmax(0,1fr)_10rem_9rem_7rem_7rem] @3xl:items-center @3xl:gap-4";
+/** The Advisory table's columns, for `LinkRowTable`: narrower ones until the list is 768 px wide. */
+export const advisoryColumns = (date: "published" | "exploited" = "published"): LinkRowColumns => ({
+  widths:
+    "@2xl:grid-cols-[2.5rem_minmax(0,1fr)_7rem_6rem_5.5rem_5.5rem] @3xl:grid-cols-[2.5rem_minmax(0,1fr)_10rem_9rem_7rem_7rem]",
+  labels: [
+    "Score",
+    "Advisory",
+    "Product",
+    "Exploited",
+    "Fix",
+    date === "exploited" ? "Added to KEV" : "Published",
+  ],
+  dateLast: true,
+});
 
-/** The column names over a list of `AdvisoryTableRow`s. Each row says its own, for screen readers. */
-export function AdvisoryTableHead({ date = "published" }: { date?: "published" | "exploited" }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`hidden border-divider border-b bg-surface-sunken px-4 py-2.5 font-semibold text-[12px] text-text-secondary ${COLUMNS}`}
-    >
-      <span>Score</span>
-      <span>Advisory</span>
-      <span>Product</span>
-      <span>Exploited</span>
-      <span>Fix</span>
-      <span>{date === "exploited" ? "Added to KEV" : "Published"}</span>
-    </div>
-  );
-}
+const ROW = `${linkRowClass(advisoryColumns())} py-3 text-body`;
 
 /**
  * One Advisory as one table row: score, ID and title (with zero-day and the news that names it),
@@ -50,14 +49,9 @@ export function AdvisoryTableRow({
   const named = advisory.bulletinCount ?? 0;
   const shown = advisory.products.slice(0, MAX_PRODUCTS).map((p) => p.name);
   const more = advisory.products.length - shown.length;
-  const kevDay = advisory.exploitedAt?.toISOString().slice(0, 10);
+  const kevDay = advisory.exploitedAt && utcDay(advisory.exploitedAt);
   return (
-    <Link
-      to="/advisories/$id"
-      params={{ id: advisory.id }}
-      data-row=""
-      className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 border-divider border-b bg-surface px-4 py-3 text-body text-text last:border-b-0 hover:bg-[#f7f9ff] ${COLUMNS}`}
-    >
+    <Link to="/advisories/$id" params={{ id: advisory.id }} data-row="" className={ROW}>
       <SeverityScore severity={advisory.severity} score={advisory.cvssScore} />
       <span className="min-w-0 flex-1 basis-48">
         <span className="block font-mono font-semibold text-dense">{advisory.id}</span>
@@ -65,12 +59,12 @@ export function AdvisoryTableRow({
         {(advisory.zeroDay || named > 0) && (
           <span className="mt-0.5 flex flex-wrap gap-x-3 text-dense text-text-secondary">
             {advisory.zeroDay && <span className="font-semibold text-text">Zero-day</span>}
-            {named > 0 && <span>{named === 1 ? "1 news item" : `${named} news items`}</span>}
+            {named > 0 && <span>{countOf(named, "news item")}</span>}
           </span>
         )}
       </span>
-      <span className="min-w-0 truncate text-dense text-text-secondary max-@3xl:basis-full">
-        <span className="sr-only">Product: </span>
+      <span className="min-w-0 truncate text-dense text-text-secondary max-@2xl:basis-full">
+        <CellLabel>Product</CellLabel>
         {shown.length > 0 ? shown.join(", ") : "No Product matched"}
         {more > 0 && ` and ${more} more`}
       </span>
@@ -79,7 +73,7 @@ export function AdvisoryTableRow({
           <ExploitedTag />
         ) : (
           <span className="text-text-secondary">
-            <span className="sr-only">Exploited: </span>No
+            <CellLabel>Exploited</CellLabel>No
           </span>
         )}
       </span>
@@ -88,14 +82,14 @@ export function AdvisoryTableRow({
           <FixedTag />
         ) : (
           <span className="text-text-secondary">
-            <span className="sr-only">Fix: </span>None stated
+            <CellLabel>Fix</CellLabel>None stated
           </span>
         )}
       </span>
-      <span className="text-dense text-text-secondary @3xl:text-right">
+      <span className="text-dense text-text-secondary @2xl:text-right">
         {date === "exploited" && kevDay ? (
           <>
-            <span className="@3xl:sr-only">Added to KEV </span>
+            <CellLabel>Added to KEV</CellLabel>
             <time dateTime={kevDay} className="tabular-nums">
               {kevDay}
             </time>

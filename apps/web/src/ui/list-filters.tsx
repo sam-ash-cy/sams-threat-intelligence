@@ -115,13 +115,3 @@ export function ListFilters({
     </search>
   );
 }
-
-/** Rows whose text has every word of `q`, ignoring case. */
-export function matchesText(q: string, ...texts: (string | null | undefined)[]): boolean {
-  const hay = texts.join(" ").toLowerCase();
-  return q
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .every((w) => hay.includes(w));
-}
