@@ -4,10 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createLogger, type LogEntry } from "@sti/core";
 import type { DbHandle } from "@sti/db";
-import { acquireSyncLease, loadCatalog, recordSyncFailure, registerSource } from "@sti/db";
+import { acquireSyncLease, loadCatalog, openDb, recordSyncFailure, registerSource } from "@sti/db";
 import { createTestDb } from "@sti/db/testing";
 import { aCatalog, aCategory, aProduct, keyword } from "@sti/testing";
 import { sql } from "drizzle-orm";
+import { RANKED_READS_PER_MINUTE } from "./api/create-api-routes.ts";
 import { createApp } from "./create-app.ts";
 
 let handle: DbHandle;
@@ -143,6 +144,16 @@ describe("with a loaded Catalog", () => {
     expect((await limited.request("/api/catalog")).status).toBe(429);
   });
 
+  test("search and Fix this first share a lower limit of their own", async () => {
+    for (let i = 0; i < RANKED_READS_PER_MINUTE; i++) {
+      const path = i % 2 === 0 ? "/api/search?q=php" : "/api/fix-first?product=php";
+      expect((await app.request(path)).status).toBe(200);
+    }
+    expect((await app.request("/api/search?q=php")).status).toBe(429);
+    expect((await app.request("/api/fix-first?product=php")).status).toBe(429);
+    expect((await app.request("/api/advisories")).status).toBe(200);
+  });
+
   test("feeds count apart from pages, with five times their limit", async () => {
     const limited = createApp(handle.db, { websiteDir, rateLimit: { requestsPerMinute: 1 } });
     for (let i = 0; i < 5; i++) {
@@ -156,6 +167,26 @@ describe("with a loaded Catalog", () => {
     expect((await limited.request("/products/wordpress")).status).toBe(200);
     expect((await limited.request("/advisories/CVE-2026-00001")).status).toBe(429);
     expect((await limited.request("/about")).status).toBe(200);
+  });
+
+  test("GET /health only asks whether the database answers, and reads no table", async () => {
+    const empty = await openDb({ kind: "pglite" });
+    const res = await createApp(empty.db, { websiteDir }).request("/health");
+    await empty.close();
+    expect(res.status).toBe(200);
+  });
+
+  test("the Admin API uses its own database handle, the public API the Visitors'", async () => {
+    const closed = await createTestDb();
+    await closed.close();
+    const split = createApp(closed.db, { adminDb: handle.db, websiteDir });
+    const login = await split.request("/api/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ password: "a wrong password" }),
+    });
+    expect(login.status).toBe(401);
+    expect((await split.request("/api/catalog")).status).toBe(500);
   });
 
   test("GET /health/sync is healthy with nothing synced yet", async () => {

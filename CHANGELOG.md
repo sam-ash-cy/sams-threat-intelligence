@@ -6,6 +6,19 @@ What changed in each release, newest first. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Slow public requests can no longer hold up Syncs or the Admin: they have their own database connections and a 10-second limit.
+- Search and "Fix this first" allow 60 requests a minute per Visitor, together.
+- An Advisory search with only excluded words finds nothing instead of nearly everything, unless a filter narrows the list.
+- The server checks at most two Admin passwords at once.
+- The Docker image leaves out secret files in any folder, and Postgres cannot gain privileges.
+
+### Changed
+
+- Lists asked for regularly answer at once while they refresh, so they can be up to 5 minutes older than before.
+- The server shuts down within Docker's time limit even with a slow request open, and its health check costs far less.
+
 ### Fixed
 
 - Threat profile links stay when an Advisory's ID changes, such as a GHSA that gains a CVE.

@@ -323,6 +323,14 @@ describe("GET /api/advisories filters", () => {
     ["?q=cve-2024-4577", ["CVE-2024-4577"]],
     ["?q=GHSA-x7p5-p2c9-phvg", ["CVE-2021-21263"]],
     ["?q=%27%3B%20DROP%20TABLE%20advisories", []],
+    ["?q=block%20-php", ["S-1"]],
+    // Only excluded words would match nearly everything, so they match nothing.
+    ["?q=-zzz", []],
+    ["?q=block%20or%20-zzz", []],
+    // With another filter, they are taken out of its list.
+    ["?category=cms&q=-block", ["S-2", "S-4"]],
+    ["?q=severity:critical%20-zzz%20-%22no%20such%22", ["CVE-2024-4577"]],
+    ["?q=severity:critical%20-php", []],
   ])("%s", async (query, ids) => {
     expect(await listIds(query)).toEqual(ids);
   });
@@ -1038,6 +1046,7 @@ describe("GET /api/search", () => {
         (a) => a.id,
       );
     expect(await ids("block editor")).toEqual(["S-1"]);
+    expect(await ids("-zzz")).toEqual([]);
     expect(await ids("severity:high")).toContain("S-1");
     expect(await ids("severity:low cwe:79")).toEqual([]);
     expect(await ids("kev:true")).toEqual(["CVE-2024-4577"]);
