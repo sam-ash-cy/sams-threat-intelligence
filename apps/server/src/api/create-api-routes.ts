@@ -1,6 +1,7 @@
 import {
   ADVISORY_CSV_MAX_ROWS,
   type AdvisoryDraftReader,
+  type AdvisoryFilter,
   type AdvisoryListItem,
   advisoriesToCsv,
   advisoryIdSchema,
@@ -299,12 +300,13 @@ export function createApiRoutes(
     );
   });
 
-  // The header menu reads this on every page, so a section's Advisory count is made once a minute.
-  const shareCount = shareRecentResults<number>(60_000, 100);
+  // The header menu reads this on every page, and a Category page shows the same count, so
+  // each filter's Advisories are counted once a minute.
+  const shareCount = shareRecentResults<number>(60_000, 1_000);
+  const countPassing = (filter: AdvisoryFilter) =>
+    shareCount(JSON.stringify(filter), () => countAdvisories(db, filter));
   api.get("/categories", async (c) => {
-    const list = await readCategoryList(db, (filter) =>
-      shareCount(JSON.stringify(filter), () => countAdvisories(db, filter)),
-    );
+    const list = await readCategoryList(db, countPassing);
     return c.json(categoryListResponseSchema.encode(list));
   });
 
@@ -330,7 +332,7 @@ export function createApiRoutes(
   });
 
   api.get("/categories/:slug", async (c) => {
-    const page = await readCategoryPage(db, readParam(c, "slug", slugSchema));
+    const page = await readCategoryPage(db, readParam(c, "slug", slugSchema), countPassing);
     return page === null ? notFound(c) : c.json(categoryPageResponseSchema.encode(page));
   });
 

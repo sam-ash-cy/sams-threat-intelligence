@@ -29,8 +29,9 @@ A finished release branch stays: the branch rules stop its deletion.
 
 ## What the checks need
 
-- **Into a release branch**: "Required checks" (every CI job) passes.
-- **Into main**: "Required checks" and "Release checks" pass. "Release checks" accepts only
+- **Into a release branch**: "Required checks" (every CI job), Gitleaks, bun audit, GitHub
+  dependency review and CodeQL (its analysis and its result) pass.
+- **Into main**: the same checks and "Release checks" pass. "Release checks" accepts only
   this repository's `release/vX.Y.Z` branch, whose version is the one in `package.json`, has
   a changelog section and is not tagged yet, or a `hotfix/` branch of this repository. One
   approval is needed too. Nobody can approve their own pull request, so a lone maintainer
@@ -59,8 +60,9 @@ work branch from it, merge `origin/main` into that, settle the conflicts and ope
 request from there.
 
 If a check cannot pass, for example because GitHub Actions is down, only the admin role can
-bypass the rules, and only by merging a pull request: nobody pushes straight to `main` or a
-release branch. The bypass skips the failed checks too, so say why in the pull request. CI
+bypass the rules. On a release branch the bypass works only by merging a pull request. On
+`main` GitHub would also let the admin push straight to it: merge a pull request there too.
+The bypass skips the failed checks too, so say why in the pull request. CI
 still has to pass on `main` before it makes the release; if it did not run, start it by hand
 with `gh workflow run ci.yml --ref main`. If GitHub refuses to tag a commit because a workflow
 file has changed on `main` since, make that release by hand:
