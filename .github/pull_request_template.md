@@ -1,4 +1,4 @@
-<!-- Base branch: the current release/vX.Y.Z, not main. See CONTRIBUTING.md. -->
+<!-- Base branch: the current release/vX.Y.Z, not main (only an urgent hotfix/ branch goes into main). See CONTRIBUTING.md. -->
 
 ## What
 

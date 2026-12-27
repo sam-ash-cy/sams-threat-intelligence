@@ -22,13 +22,27 @@ test.each([
   "release/v1.2.0/extra",
   "x/release/v1.2.0",
   "release/v1.2.0\n",
+  "hotfix/",
+  "hotfix/a/b",
+  "x/hotfix/thing",
+  "hotfix/thing\n",
   "",
 ])("refuses the branch %j", (headBranch) => {
   expect(findReleaseProblems({ ...ready, headBranch })).toHaveLength(1);
 });
 
-test("refuses a fork, even with a release branch name", () => {
-  expect(findReleaseProblems({ ...ready, fromThisRepository: false })).toHaveLength(1);
+test("a hotfix branch needs no new version", () => {
+  const hotfix = { ...ready, headBranch: "hotfix/postgres-19", packageVersion: "1.1.0" };
+  expect(findReleaseProblems(hotfix)).toEqual([]);
+  expect(findReleaseProblems({ ...hotfix, packageVersion: "0.0.0" })).toEqual([]);
+});
+
+test("refuses a hotfix whose merge would make a release", () => {
+  expect(findReleaseProblems({ ...ready, headBranch: "hotfix/thing" })).toHaveLength(1);
+});
+
+test.each(["release/v1.2.0", "hotfix/thing"])("refuses %j from a fork", (headBranch) => {
+  expect(findReleaseProblems({ ...ready, headBranch, fromThisRepository: false })).toHaveLength(1);
 });
 
 test("names each thing that would stop the release", () => {

@@ -114,7 +114,7 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
 - Dependabot updates packages, Actions and Docker images weekly. Dependency review
   checks pull requests, and CodeQL and Scorecard scan the code. GitHub secret scanning
   and push protection are on.
-- Changes reach `main` only from a `release/vX.Y.Z` branch ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+- Changes reach `main` only from a `release/vX.Y.Z` or `hotfix/` branch ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 - **GitHub Actions are pinned by full commit SHA**, workflows default to
   `permissions: contents: read`, and Docker images are pinned by digest.
 

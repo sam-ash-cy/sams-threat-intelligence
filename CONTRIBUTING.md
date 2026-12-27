@@ -32,9 +32,9 @@ A finished release branch stays: the branch rules stop its deletion.
 - **Into a release branch**: "Required checks" (every CI job) passes.
 - **Into main**: "Required checks" and "Release checks" pass. "Release checks" accepts only
   this repository's `release/vX.Y.Z` branch, whose version is the one in `package.json`, has
-  a changelog section and is not tagged yet. One approval is needed too. Nobody can approve
-  their own pull request, so a lone maintainer merges with "bypass rules". That skips the checks
-  as well, so first see that both are green.
+  a changelog section and is not tagged yet, or a `hotfix/` branch of this repository. One
+  approval is needed too. Nobody can approve their own pull request, so a lone maintainer
+  merges with "bypass rules". That skips the checks as well, so first see that both are green.
 
 ## Dependabot
 
@@ -47,8 +47,14 @@ gh pr edit <number> --base release/vX.Y.Z
 
 ## In an emergency
 
-For an urgent fix, cut a new patch branch from `main` (such as `release/v1.0.1`), and take
-the steps above with only that fix. Give any other open release branch the fix too: make a
+For an urgent fix, branch from `main` as `hotfix/<name>` and open the pull request straight
+into `main`. It skips the release branch and the version check, not the tests, the other
+checks or the approval. Add its line to "Unreleased" in the changelog: a hotfix makes no
+release, so leave `version` alone, and the change goes out in the next one. To release a fix at once, cut a new patch
+branch from `main` instead (such as `release/v1.0.1`), and take the steps above with only
+that fix.
+
+Give any other open release branch the fix too: make a
 work branch from it, merge `origin/main` into that, settle the conflicts and open the pull
 request from there.
 
