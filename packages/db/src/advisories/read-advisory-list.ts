@@ -42,7 +42,8 @@ export type SeverityCount = { severity: Severity; n: number };
  * count only when asked for. The published order walks
  * `advisories_published_id_idx`, the score order `advisories_score_id_idx`.
  * With `counted: false` (a walk over every page, such as the CSV export) the
- * counts are skipped and come back as 0. `shareCounts` may hand back counts
+ * counts are skipped and come back as 0, and so are each Advisory's Bulletin
+ * count and zero-day label (null), which only the website shows. `shareCounts` may hand back counts
  * already read for the same filters, such as an earlier page's: the count
  * reads every matching row, so it costs far more than the page.
  */
@@ -206,8 +207,8 @@ export async function readAdvisoryList(
   const ids = page.map((r) => r.id);
   const [productsByAdvisory, bulletinCounts, zeroDays] = await Promise.all([
     readMatchedProducts(db, ids, tiers),
-    readBulletinCounts(db, ids),
-    readZeroDays(db, page),
+    withCounts ? readBulletinCounts(db, ids) : new Map<number, number>(),
+    withCounts ? readZeroDays(db, page) : new Map<number, AdvisoryListItem["zeroDay"]>(),
   ]);
   const last = page.at(-1);
   return {

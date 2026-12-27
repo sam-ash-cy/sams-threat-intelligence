@@ -262,7 +262,13 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       await keepLease(true);
       logProgress();
     };
+    // A threat dataset is read whole or not at all (a 304): what a whole read left out was removed upstream.
+    const seen = source.builds === "threat-profiles" ? new Set<string>() : undefined;
+    let leftOutUnknown = false;
     const recordSkip = (skip: SourceSkip) => {
+      // Unreadable is not removed. Without its ID, nothing can be told from a removed record.
+      if (!isValidSourceSkip(skip) || skip.key === "unknown") leftOutUnknown = true;
+      else seen?.add(skip.key);
       // Checked like a record: only a short ID and reason, never upstream text.
       if (!isValidSourceSkip(skip)) {
         log.warn(`${source.id}: left out a skip it could not record`, { sourceId: source.id });
@@ -271,8 +277,6 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       skips.push(skip);
     };
 
-    // A threat dataset is read whole or not at all (a 304): what a whole read left out was removed upstream.
-    const seen = source.builds === "threat-profiles" ? new Set<string>() : undefined;
     const generator = source.sync({
       cursor: state.cursor,
       readIdentifiers: () => readCatalogIdentifiers(db),
@@ -323,7 +327,7 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     }
     // ATT&CK and MISP profiles are rebuilt together, so links between them survive either Sync.
     if (source.builds === "threat-profiles") {
-      if (seen !== undefined && seen.size > 0) {
+      if (seen !== undefined && seen.size > 0 && !leftOutUnknown) {
         const removed = await deleteUnseenSourceRecords(db, source.id, seen);
         if (removed > 0)
           log.info(`${source.id}: removed ${removed} record(s) no longer in the dataset`);

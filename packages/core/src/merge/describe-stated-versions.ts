@@ -10,8 +10,9 @@ import { WORDFENCE_SOURCE_ID } from "../sources/adapters/wordfence/wordfence-sou
  * Read from the versions stored exactly as published; nothing is evaluated
  * against a version, and nothing is called a fix unless the
  * Source says so: OSV `fixed` events, CVE `lessThan`, `changes` to
- * unaffected and ranges marked unaffected from a version, Wordfence's patched versions. NVD's end of range and GitHub's
- * range text say what is affected, never what fixes it.
+ * unaffected and ranges marked unaffected from a version onwards, Wordfence's
+ * patched versions. NVD's end of range and GitHub's range text say what is
+ * affected, never what fixes it.
  */
 export interface StatedVersions {
   readonly affected: string[];
@@ -72,6 +73,18 @@ const isVersion = (v: unknown): v is string => version.safeParse(v).success;
 /** "0" and "*" mean "from the first version" in OSV and CVE records. */
 const fromStart = (v: string | undefined) => v === undefined || v === "0" || v === "*" || v === "";
 
+/** Whether one record's version `a` comes before its version `b`, by their numbers alone. */
+function isBelow(a: string | undefined, b: string): boolean {
+  if (fromStart(a)) return true;
+  const numbers = (v: string) => (v.match(/\d+/g) ?? []).map(Number);
+  const [left, right] = [numbers(a ?? ""), numbers(b)];
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const difference = (left[i] ?? 0) - (right[i] ?? 0);
+    if (difference !== 0) return difference < 0;
+  }
+  return false;
+}
+
 function osvVersions(stated: unknown): StatedVersions {
   const parsed = osvVersionsSchema.safeParse(stated);
   if (!parsed.success) return { affected: [], fixed: [] };
@@ -108,13 +121,22 @@ function cveVersions(stated: unknown): StatedVersions {
   if (!parsed.success) return { affected: [], fixed: [] };
   const affected: string[] = [];
   const fixed: string[] = [];
+  // Where the affected versions start. None listed: the record affects all but the unaffected.
+  const starts = parsed.data
+    .filter((v) => v.status === "affected" && v.versionType !== "git")
+    .map((v) => v.version);
   for (const v of parsed.data) {
     if (v.versionType === "git") continue;
     // `defaultStatus: affected` records (the Linux kernel CNA's, for one) list
-    // each fixed branch as "unaffected from X": X is where the fix lands.
+    // each fixed branch as "unaffected from X" up to "6.6.*" or "*": X is where the fix
+    // lands. A range that ends at a version is a fix too, unless every affected range
+    // starts above it: then it was unaffected before the flaw came in.
     if (v.status === "unaffected") {
-      const ranged = v.lessThan !== undefined || v.lessThanOrEqual !== undefined;
-      if (ranged && !fromStart(v.version) && isVersion(v.version)) fixed.push(v.version);
+      const end = v.lessThan ?? v.lessThanOrEqual;
+      if (end === undefined || fromStart(v.version) || !isVersion(v.version)) continue;
+      const from = v.version;
+      if (end.endsWith("*") || starts.length === 0 || starts.some((s) => isBelow(s, from)))
+        fixed.push(from);
       continue;
     }
     if (v.status !== "affected") continue;

@@ -245,6 +245,8 @@ export const productListResponseSchema = z.object({
       advisories: advisoryCountsSchema,
     }),
   ),
+  /** How many Vendors the Catalog has; only with the full list, for the Products page. */
+  vendorCount: z.number().int().optional(),
 });
 export type ProductListResponse = z.output<typeof productListResponseSchema>;
 
@@ -264,6 +266,8 @@ export const vendorListResponseSchema = z.object({
       advisories: advisoryCountsSchema,
     }),
   ),
+  /** How many Products the Catalog has; only with the full list, for the Vendors page. */
+  productCount: z.number().int().optional(),
 });
 export type VendorListResponse = z.output<typeof vendorListResponseSchema>;
 

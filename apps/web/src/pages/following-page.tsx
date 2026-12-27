@@ -40,14 +40,22 @@ const fixFirstParams = (products: readonly string[], vendors: readonly string[])
 };
 
 /** The hero's tiles for what is followed: only asked for once something is. */
-function FollowedCounts({ scope, hero }: { scope: FollowScope; hero: HeroProps }) {
+function FollowedCounts({
+  scope,
+  followed,
+  hero,
+}: {
+  scope: FollowScope;
+  followed: FollowScope;
+  hero: HeroProps;
+}) {
   const params = scopeParams(scope);
   params.set("exploited", "true");
   params.set("limit", "1");
   const exploited = useAdvisoryList(params).data?.total;
   const [before = 0, latest] = useStats(scope).data?.newAdvisories.slice(-2) ?? [];
   const stats: HeroStat[] = [
-    ...followedTotals(scope),
+    ...followedTotals(followed),
     {
       label: "Exploited advisories",
       value: exploited?.toLocaleString("en") ?? "–",
@@ -65,9 +73,10 @@ function FollowedCounts({ scope, hero }: { scope: FollowScope; hero: HeroProps }
   return <PageHero {...hero} stats={stats} />;
 }
 
-const followedTotals = (scope: FollowScope): HeroStat[] => [
-  { label: "Products", value: scope.products.length.toLocaleString("en") },
-  { label: "Vendors", value: scope.vendors.length.toLocaleString("en") },
+/** Counted from the whole list: `scope` holds at most what one request takes. */
+const followedTotals = (followed: FollowScope): HeroStat[] => [
+  { label: "Products", value: followed.products.length.toLocaleString("en") },
+  { label: "Vendors", value: followed.vendors.length.toLocaleString("en") },
 ];
 
 /**
@@ -183,9 +192,9 @@ export function FollowingPage() {
   return (
     <>
       {total > 0 ? (
-        <FollowedCounts scope={scope} hero={hero} />
+        <FollowedCounts scope={scope} followed={followed} hero={hero} />
       ) : (
-        <PageHero {...hero} stats={followedTotals(scope)} />
+        <PageHero {...hero} stats={followedTotals(followed)} />
       )}
       <div className="space-y-6">
         {names.isError && !names.data && (
