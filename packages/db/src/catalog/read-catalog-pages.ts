@@ -157,6 +157,7 @@ export async function countAdvisories(db: Database, filter: AdvisoryFilter): Pro
 export async function readCategoryPage(
   db: Database,
   slug: string,
+  countPassing = (filter: AdvisoryFilter) => countAdvisories(db, filter),
 ): Promise<CategoryPageResponse | null> {
   const [category] = await db
     .select()
@@ -189,7 +190,7 @@ export async function readCategoryPage(
       .innerJoin(other, eq(other.id, categoryRelated.relatedId))
       .where(and(eq(categoryRelated.categoryId, category.id), eq(other.active, true)))
       .orderBy(asc(other.name)),
-    filter === null ? Promise.resolve(null) : countAdvisories(db, filter),
+    filter === null ? Promise.resolve(null) : countPassing(filter),
     db
       .select({
         url: categoryFeeds.url,

@@ -5,6 +5,7 @@ import {
   advisories,
   advisoryWeaknesses,
   aliases,
+  attackVectorLetter,
   capecEntries,
   epssScores,
   zeroDayLabels,
@@ -71,9 +72,7 @@ export function advisoryFilterCondition(db: Database, filter: AdvisoryFilter): S
   }
   if (filter.attackVector) {
     const letters = filter.attackVector.map((v) => ATTACK_VECTOR_LETTER[v]);
-    clauses.push(
-      inArray(sql`substring(${advisories.cvssVector} from '(?:^|/)AV:([NALP])')`, letters),
-    );
+    clauses.push(inArray(attackVectorLetter(advisories.cvssVector), letters));
   }
   if (filter.zeroDay) clauses.push(isZeroDay(db));
   if (filter.exploitReference) clauses.push(sql`${advisories.hasExploitReference}`);
