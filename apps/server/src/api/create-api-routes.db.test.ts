@@ -839,6 +839,14 @@ describe("GET /api/products", () => {
 });
 
 describe("Vendor routes", () => {
+  test("each full list says how many the other one holds", async () => {
+    type FullList = { items: unknown[]; vendorCount?: number; productCount?: number };
+    const products = (await get("/api/products")).body as FullList;
+    const vendors = (await get("/api/vendors")).body as FullList;
+    expect(products.vendorCount).toBe(vendors.items.length);
+    expect(vendors.productCount).toBe(products.items.length);
+  });
+
   test("GET /api/vendors lists every Vendor with its Products' slugs, or some by slug", async () => {
     const all = (await get("/api/vendors")).body as { items: { slug: string }[] };
     expect(all.items.map((v) => v.slug)).toEqual([

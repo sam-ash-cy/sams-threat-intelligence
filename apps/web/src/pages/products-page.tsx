@@ -1,7 +1,7 @@
 import { FIXED_PAGE_TITLES, type ProductListResponse } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useRef } from "react";
-import { useAllProducts, useAllVendors, useCategories } from "../api/api-queries.ts";
+import { useAllProducts, useCategories } from "../api/api-queries.ts";
 import { buttonClass } from "../ui/button.tsx";
 import { Card } from "../ui/card.tsx";
 import { DirectoryPanel, type DirectoryView, NoNameMatch } from "../ui/directory-panel.tsx";
@@ -42,7 +42,6 @@ export function ProductsPage() {
   const { q = "", ...view } = route.useSearch();
   const navigate = route.useNavigate();
   const products = useAllProducts();
-  const vendors = useAllVendors().data?.items.length;
   const categories = useCategories().data?.items.length;
   return (
     <>
@@ -58,7 +57,7 @@ export function ProductsPage() {
         }
         stats={[
           { label: "Products", value: count(products.data?.items.length) },
-          { label: "Vendors", value: count(vendors), link: { to: "/vendors" } },
+          { label: "Vendors", value: count(products.data?.vendorCount), link: { to: "/vendors" } },
           { label: "Categories", value: count(categories), link: { to: "/categories" } },
         ]}
         art={<HeroArt glyph="box" />}
