@@ -1,7 +1,8 @@
-import { ADMIN_SIGN_IN_EVENTS, type AdminSignInEvent } from "@sti/core";
+import { ADMIN_SIGN_IN_EVENTS, type AdminSignInEvent, adminSignInQuerySchema } from "@sti/core";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useDeferredValue, useRef } from "react";
+import { useRef } from "react";
 import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
+import { isSentFilter } from "../api/admin-review-requests.ts";
 import { readAdminSignInSummary, readAdminSignIns } from "../api/admin-sign-in-requests.ts";
 import { DataTable } from "../ui/data-table.tsx";
 import { ListFilters, useListFilters } from "../ui/list-filters.tsx";
@@ -9,6 +10,7 @@ import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { PAGE_SIZE, Pagination, usePageNumber } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
+import { useAfterTyping } from "../ui/use-after-typing.ts";
 
 const EVENT_WORDS: Record<AdminSignInEvent, string> = {
   "login-success": "Signed in",
@@ -19,6 +21,8 @@ const EVENT_WORDS: Record<AdminSignInEvent, string> = {
 };
 
 const FILTERS = ["event", "ip", "country", "from", "to"] as const;
+const isSignInFilter = (key: string, value: string) =>
+  isSentFilter(adminSignInQuerySchema, key, value);
 
 /**
  * Every sign-in attempt, sign-out and ended session, newest first, a page at a time from
@@ -27,7 +31,7 @@ const FILTERS = ["event", "ip", "country", "from", "to"] as const;
 export function SignInLog() {
   const filters = useListFilters(FILTERS);
   const page = usePageNumber("signInsPage");
-  const ip = useDeferredValue(filters.ip.trim());
+  const ip = useAfterTyping(filters.ip.trim());
   const query = { ...filters, ip, offset: (page - 1) * PAGE_SIZE };
   const signIns = useQuery({
     queryKey: [...ADMIN_KEYS.signIns, query],
@@ -35,7 +39,7 @@ export function SignInLog() {
     placeholderData: keepPreviousData,
   });
   const top = useRef<HTMLDivElement>(null);
-  const filtered = FILTERS.some((k) => filters[k] !== "");
+  const filtered = FILTERS.some((k) => isSignInFilter(k, filters[k]));
   return (
     <PageSection id="sign-ins" title="Sign-in log">
       <p className="text-text-secondary">
@@ -44,6 +48,7 @@ export function SignInLog() {
       </p>
       <ListFilters
         label="Filter the sign-in log"
+        isApplied={isSignInFilter}
         filters={[
           {
             key: "event",

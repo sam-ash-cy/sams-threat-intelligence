@@ -671,6 +671,40 @@ test("the audit log filter keeps the space being typed", async () => {
   await waitFor(() => expect(box.value).toBe("zero "));
 });
 
+test("a log filter the server would refuse is not shown as set", async () => {
+  const audit = renderAppAt("/admin/audit?action=Bad&q=nginx", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/audit": { items: [], total: 0 },
+  });
+  expect(await audit.findByText("Target: nginx")).toBeTruthy();
+  expect(audit.queryByText("Action: Bad")).toBeNull();
+  audit.unmount();
+
+  const signIns = renderAppAt("/admin/sign-ins?ip=unknown&country=G", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/sign-ins": { items: [], total: 0 },
+  });
+  // Nothing was filtered, so the empty list must not blame the filters.
+  expect(await signIns.findByText("No sign-ins recorded yet.")).toBeTruthy();
+  expect(signIns.queryByText("IP address: unknown")).toBeNull();
+  expect(signIns.queryByText("Country: G")).toBeNull();
+});
+
+test("typing in a log's text filter asks the server once, after a pause", async () => {
+  const app = renderAppAt("/admin/audit", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/audit": { items: [], total: 0 },
+  });
+  const box = (await app.findByLabelText("Target")) as HTMLInputElement;
+  for (const text of ["n", "ng", "ngi"]) {
+    typeInto(box, text);
+    await waitFor(() => expect(box.value).toBe(text));
+  }
+  const asked = () => app.requests.filter((r) => r.startsWith("/api/admin/audit?q="));
+  await waitFor(() => expect(asked()).toContain("/api/admin/audit?q=ngi"), { timeout: 2000 });
+  expect(asked()).toEqual(["/api/admin/audit?q=ngi"]);
+});
+
 test("the banner shows the last sign-in and the failed attempts since", async () => {
   const app = renderAppAt("/admin/sign-ins", {
     "/api/admin/session": { csrfToken: TOKEN },
