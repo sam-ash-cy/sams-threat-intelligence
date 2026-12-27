@@ -8,9 +8,15 @@ import {
   mispClusterRecordSchema,
   type ThreatProfileKind,
 } from "@sti/core";
-import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, notExists, notInArray, or, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
-import { sourceRecords, threatProfileAliases, threatProfiles, threatRelations } from "../schema.ts";
+import {
+  sourceRecords,
+  threatProfileAliases,
+  threatProfileLinks,
+  threatProfiles,
+  threatRelations,
+} from "../schema.ts";
 import { splitIntoBatches } from "../split-into-batches.ts";
 
 const ROWS_PER_INSERT = 500;
@@ -49,10 +55,11 @@ const keyOf = (sourceId: string, externalId: string) => `${sourceId} ${externalI
  * the MISP galaxy from their stored Source Records, in one
  * transaction. Both together, because a MISP value links to ATT&CK profiles:
  * a fresh ATT&CK Sync keeps MISP's links, and the other way round. Profiles
- * keep their IDs; one no record names any more is deleted with its relations.
- * The Admin's `assessed` relations are never touched. Records upstream removed
- * are already gone: the runner deletes them after a whole read
- * (`deleteUnseenSourceRecords`). Rebuilds take a lock, so two never overlap.
+ * keep their IDs; one no record names any more is deleted with its relations,
+ * unless the Admin assessed a relation of it or decided a link to it: deleting
+ * it would delete that work too. One whose record no longer reads also stays.
+ * Records upstream removed are already gone: the runner deletes them after a
+ * whole read (`deleteUnseenSourceRecords`). Rebuilds take a lock, so two never overlap.
  *
  * A MISP value links to an ATT&CK profile only when it cites it: an
  * attack.mitre.org link in its refs (`cites`) or the ATT&CK object's UUID in
@@ -72,7 +79,7 @@ export async function rebuildThreatProfiles(db: Database): Promise<RebuiltThreat
       .from(sourceRecords)
       .where(inArray(sourceRecords.sourceId, THREAT_SOURCES));
 
-    let unreadable = 0;
+    const unreadable: string[] = [];
     const profiles = new Map<string, ProfileRow>();
     // ATT&CK relations name STIX IDs; MISP names UUIDs, of its own values or of ATT&CK objects.
     const attackKeyByStixId = new Map<string, string>();
@@ -85,7 +92,7 @@ export async function rebuildThreatProfiles(db: Database): Promise<RebuiltThreat
       if (r.sourceId === MITRE_ATTACK_SOURCE_ID) {
         const parsed = attackRecordSchema.safeParse(r.payload);
         if (!parsed.success) {
-          unreadable += 1;
+          unreadable.push(r.externalId);
           continue;
         }
         const record = parsed.data;
@@ -109,7 +116,7 @@ export async function rebuildThreatProfiles(db: Database): Promise<RebuiltThreat
       } else {
         const parsed = mispClusterRecordSchema.safeParse(r.payload);
         if (!parsed.success) {
-          unreadable += 1;
+          unreadable.push(r.externalId);
           continue;
         }
         const record = parsed.data;
@@ -184,13 +191,33 @@ export async function rebuildThreatProfiles(db: Database): Promise<RebuiltThreat
     }
     const kept = [...idByKey.values()];
     const ofThreatSources = inArray(threatProfiles.sourceId, THREAT_SOURCES);
-    await tx
-      .delete(threatProfiles)
-      .where(
-        kept.length === 0
-          ? ofThreatSources
-          : and(ofThreatSources, notInArray(threatProfiles.id, kept)),
-      );
+    await tx.delete(threatProfiles).where(
+      and(
+        ofThreatSources,
+        kept.length === 0 ? undefined : notInArray(threatProfiles.id, kept),
+        unreadable.length === 0 ? undefined : notInArray(threatProfiles.externalId, unreadable),
+        notExists(
+          tx
+            .select({ one: sql`1` })
+            .from(threatRelations)
+            .where(
+              and(
+                eq(threatRelations.claim, "assessed"),
+                or(
+                  eq(threatRelations.fromId, threatProfiles.id),
+                  eq(threatRelations.toId, threatProfiles.id),
+                ),
+              ),
+            ),
+        ),
+        notExists(
+          tx
+            .select({ one: sql`1` })
+            .from(threatProfileLinks)
+            .where(eq(threatProfileLinks.profileId, threatProfiles.id)),
+        ),
+      ),
+    );
 
     if (kept.length > 0) {
       await tx.delete(threatProfileAliases).where(inArray(threatProfileAliases.profileId, kept));
@@ -221,6 +248,6 @@ export async function rebuildThreatProfiles(db: Database): Promise<RebuiltThreat
       await tx.insert(threatRelations).values(batch).onConflictDoNothing();
     }
 
-    return { profiles: profiles.size, relations: relations.size, unreadable };
+    return { profiles: profiles.size, relations: relations.size, unreadable: unreadable.length };
   });
 }

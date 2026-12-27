@@ -192,6 +192,7 @@ export const mitreAttackSource: Source = {
 async function* syncMitreAttack({
   request,
   note = () => {},
+  recordSkip,
 }: SourceSyncInput): AsyncGenerator<SourceRecordDraft, SyncCursor | undefined, void> {
   const response = await request.fetch(MITRE_ATTACK_URL, { conditional: true, stream: true });
   if (response.notModified) return undefined;
@@ -223,8 +224,11 @@ async function* syncMitreAttack({
   } finally {
     await response.discardBody();
   }
-  // Unreadable objects have no ID safe to record, so they are only counted.
-  if (unreadable > 0) note(`left out ${unreadable} ATT&CK object(s) without the expected shape`);
+  // Unreadable objects have no ID safe to record, so they are counted and recorded as one skip.
+  if (unreadable > 0) {
+    note(`left out ${unreadable} ATT&CK object(s) without the expected shape`);
+    recordSkip?.({ kind: "skipped-record", key: "unknown", reason: "unreadable" });
+  }
   if (profiles === 0) throw invalid();
   return undefined;
 }

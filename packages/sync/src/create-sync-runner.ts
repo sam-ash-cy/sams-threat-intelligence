@@ -262,7 +262,9 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
       await keepLease(true);
       logProgress();
     };
+    let leftOutRecords = false;
     const recordSkip = (skip: SourceSkip) => {
+      leftOutRecords = true;
       // Checked like a record: only a short ID and reason, never upstream text.
       if (!isValidSourceSkip(skip)) {
         log.warn(`${source.id}: left out a skip it could not record`, { sourceId: source.id });
@@ -323,7 +325,8 @@ export function createSyncRunner(deps: SyncRunnerDeps): SyncRunner {
     }
     // ATT&CK and MISP profiles are rebuilt together, so links between them survive either Sync.
     if (source.builds === "threat-profiles") {
-      if (seen !== undefined && seen.size > 0) {
+      // A record the adapter could not read is not in `seen`, but it is still in the dataset.
+      if (seen !== undefined && seen.size > 0 && !leftOutRecords) {
         const removed = await deleteUnseenSourceRecords(db, source.id, seen);
         if (removed > 0)
           log.info(`${source.id}: removed ${removed} record(s) no longer in the dataset`);
