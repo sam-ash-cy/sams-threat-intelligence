@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import {
-  MAX_PRODUCTS_PER_REQUEST,
   scopeParams,
   useBulletinList,
   useCategories,
@@ -214,21 +213,13 @@ export function HomeMore({ searching }: { searching: boolean }) {
 
 function FixFirstSection() {
   const followed = useFollowed();
-  const { vendors } = followed;
-  const products = followed.products.slice(0, MAX_PRODUCTS_PER_REQUEST);
-  const following = products.length > 0 || vendors.length > 0;
-  const params = following
-    ? scopeParams({ products, vendors })
-    : new URLSearchParams({ catalog: "true" });
+  const following = followed.products.length > 0 || followed.vendors.length > 0;
+  const params = following ? scopeParams(followed) : new URLSearchParams({ catalog: "true" });
   params.set("limit", FIX_FIRST_SHOWN);
   return (
     <PageSection title="Fix this first">
       <p className="text-dense text-text-secondary">
-        {!following && "Across every tracked product."}
-        {following &&
-          (followed.products.length > products.length
-            ? `Across your vendors and the first ${MAX_PRODUCTS_PER_REQUEST} products you follow.`
-            : "Across what you follow.")}{" "}
+        {following ? "Across what you follow." : "Across every tracked product."}{" "}
         <Link to="/fix-first" className="font-semibold text-accent underline underline-offset-2">
           See the full list and how it is ranked
         </Link>

@@ -101,7 +101,8 @@ XML, scripts in HTML, redirects to internal addresses), and the supply chain
 
 ### Abuse
 
-- The public API is read-only, rate-limited per IP (counted in Postgres, shared by
+- The public API is read-only (its lists also take a POST, for a query too long for a URL),
+  rate-limited per IP (counted in Postgres, shared by
   every server instance) and cacheable. Search and Fix this first share a lower limit
   (60 a minute), and CSV exports have their own (5 a minute).
 - On Postgres, visitors' requests have their own 10 connections, and a statement that

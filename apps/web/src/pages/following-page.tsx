@@ -3,7 +3,6 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import {
   type FollowScope,
-  MAX_PRODUCTS_PER_REQUEST,
   scopeParams,
   useAdvisoryList,
   useProductList,
@@ -19,12 +18,13 @@ import {
 } from "../following/following-store.ts";
 import { Button, buttonClass } from "../ui/button.tsx";
 import { FixFirstList } from "../ui/fix-first-list.tsx";
-import { FollowedList } from "../ui/followed-list.tsx";
+import { FollowedList, useFollowedPage } from "../ui/followed-list.tsx";
 import { DownloadIcon, FlagIcon, HeroArt, PlusIcon } from "../ui/icons.tsx";
 import { type HeroStat, PageHero } from "../ui/page-hero.tsx";
 import { PageSection } from "../ui/page-section.tsx";
 import { EmptyState, ErrorState } from "../ui/page-states.tsx";
 import { usePageTitle } from "../ui/page-title.ts";
+import { pageOf } from "../ui/pagination.tsx";
 import { showToast } from "../ui/toast.tsx";
 import { AdvisoryFeedView } from "./advisory-feed-view.tsx";
 
@@ -40,20 +40,12 @@ const fixFirstParams = (products: readonly string[], vendors: readonly string[])
 };
 
 /** The hero's tiles for what is followed: only asked for once something is. */
-function FollowedCounts({
-  scope,
-  followed,
-  hero,
-}: {
-  scope: FollowScope;
-  followed: FollowScope;
-  hero: HeroProps;
-}) {
-  const params = scopeParams(scope);
+function FollowedCounts({ followed, hero }: { followed: FollowScope; hero: HeroProps }) {
+  const params = scopeParams(followed);
   params.set("exploited", "true");
   params.set("limit", "1");
   const exploited = useAdvisoryList(params).data?.total;
-  const [before = 0, latest] = useStats(scope).data?.newAdvisories.slice(-2) ?? [];
+  const [before = 0, latest] = useStats(followed).data?.newAdvisories.slice(-2) ?? [];
   const stats: HeroStat[] = [
     ...followedTotals(followed),
     {
@@ -73,7 +65,6 @@ function FollowedCounts({
   return <PageHero {...hero} stats={stats} />;
 }
 
-/** Counted from the whole list: `scope` holds at most what one request takes. */
 const followedTotals = (followed: FollowScope): HeroStat[] => [
   { label: "Products", value: followed.products.length.toLocaleString("en") },
   { label: "Vendors", value: followed.vendors.length.toLocaleString("en") },
@@ -89,8 +80,9 @@ export function FollowingPage() {
   const navigate = route.useNavigate();
   const followed = useFollowed();
   const slugs = followed.products;
-  const firstSlugs = slugs.slice(0, MAX_PRODUCTS_PER_REQUEST);
-  const names = useProductList(firstSlugs);
+  // Names only for the rows shown: the list can hold thousands.
+  const shownSlugs = pageOf(slugs, useFollowedPage("products", slugs.length));
+  const names = useProductList(shownSlugs);
   const vendors = useVendorList(followed.vendors);
   const nameOf = new Map(names.data?.items.map((p) => [p.slug, p.name]));
   const vendorNameOf = new Map(vendors.data?.items.map((v) => [v.slug, v.name]));
@@ -98,14 +90,13 @@ export function FollowingPage() {
   const untracked = (slug: string) =>
     names.data !== undefined &&
     !names.isPlaceholderData &&
-    firstSlugs.includes(slug) &&
+    shownSlugs.includes(slug) &&
     !nameOf.has(slug);
   const untrackedVendor = (slug: string) =>
     vendors.data !== undefined && !vendors.isPlaceholderData && !vendorNameOf.has(slug);
   const total = slugs.length + followed.vendors.length;
   const [message, setMessage] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const scope = { products: firstSlugs, vendors: followed.vendors };
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportFollowing()], { type: "application/json" }));
@@ -192,7 +183,7 @@ export function FollowingPage() {
   return (
     <>
       {total > 0 ? (
-        <FollowedCounts scope={scope} followed={followed} hero={hero} />
+        <FollowedCounts followed={followed} hero={hero} />
       ) : (
         <PageHero {...hero} stats={followedTotals(followed)} />
       )}
@@ -214,7 +205,7 @@ export function FollowingPage() {
         {total > 0 && (
           <PageSection title="Fix this first">
             <FixFirstList
-              params={fixFirstParams(firstSlugs, followed.vendors)}
+              params={fixFirstParams(slugs, followed.vendors)}
               preview
               empty="Nothing you follow has an Advisory yet."
             />
@@ -249,11 +240,6 @@ export function FollowingPage() {
             />
           </PageSection>
         )}
-        {slugs.length > MAX_PRODUCTS_PER_REQUEST && (
-          <p role="status">
-            Showing Advisories for the first {MAX_PRODUCTS_PER_REQUEST} followed Products.
-          </p>
-        )}
         {total === 0 ? (
           <EmptyState>
             You are not following anything yet. Open a Product or Vendor and press Follow, or import
@@ -265,7 +251,7 @@ export function FollowingPage() {
             <AdvisoryFeedView
               filters={filters}
               onFiltersChange={(search) => navigate({ search: { ...search, tab } })}
-              following={{ products: firstSlugs, vendors: followed.vendors }}
+              following={followed}
             />
           </>
         )}

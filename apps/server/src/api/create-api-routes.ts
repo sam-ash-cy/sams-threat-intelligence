@@ -83,6 +83,7 @@ import {
 } from "@sti/db";
 import { readSourcesToRun, registeredAdvisoryDraftReaders, registeredSources } from "@sti/sync";
 import { type Context, Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { z } from "zod";
 import { judgeSyncHealth } from "../check-sync-health.ts";
 import { readCatalogOverview } from "../read-catalog-overview.ts";
@@ -107,6 +108,13 @@ export const CSV_EXPORTS_PER_MINUTE = 5;
  * would have to open one a second for a whole minute to reach it.
  */
 export const RANKED_READS_PER_MINUTE = 60;
+/**
+ * The lists that take many slugs also answer a POST with the same fields as a form body: a
+ * long Following list does not fit in a URL. It reads only, like the GET.
+ */
+const GET_OR_POST = ["GET", "POST"];
+/** Room for the most followed Products, at far more than a slug's usual length. */
+const MAX_LIST_BODY_BYTES = 1024 * 1024;
 /** Rows read per query while walking an export; larger than a list page, so fewer queries. */
 const CSV_PAGE_ROWS = 1_000;
 
@@ -140,6 +148,18 @@ export function createApiRoutes(
   );
   api.use("/search", limitRankedReads);
   api.use("/fix-first", limitRankedReads);
+  // One export does the work of several list pages, so it has its own, lower limit.
+  api.use(
+    "/advisories.csv",
+    limitRequestsPerIp(db, { ...rateLimit, requestsPerMinute: CSV_EXPORTS_PER_MINUTE }, "csv"),
+  );
+  // After every per-IP limit: it can replace the request, which loses the client's address.
+  api.use(
+    bodyLimit({
+      maxSize: MAX_LIST_BODY_BYTES,
+      onError: (c) => apiErrorResponse(c, 400, "invalid-request"),
+    }),
+  );
 
   api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
 
@@ -161,8 +181,8 @@ export function createApiRoutes(
   // every page of that list (the next pages ask with the same filters) and every client.
   // Never an older one: the rows are read afresh, and the last page number comes from the total.
   const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000, Date.now, 0);
-  api.get("/advisories", async (c) => {
-    const query = readQuery(c, advisoryListQuerySchema);
+  api.on(GET_OR_POST, "/advisories", async (c) => {
+    const query = await readListQuery(c, advisoryListQuerySchema);
     const {
       cursor: _cursor,
       limit: _limit,
@@ -171,7 +191,7 @@ export function createApiRoutes(
       ...filters
     } = query;
     const { items, total, bySeverity, next } = await readAdvisoryList(db, query, {
-      shareCounts: (count) => shareSeverityCounts(JSON.stringify(filters), count),
+      shareCounts: (count) => shareSeverityCounts(shareKey(filters), count),
     });
     return c.json(
       advisoryListResponseSchema.encode({
@@ -184,35 +204,30 @@ export function createApiRoutes(
   });
 
   // Every page of the same list, walked by cursor, up to the cap; the list's own sort and filters.
-  // One export does the work of several list pages, so it has its own, lower limit.
-  api.get(
-    "/advisories.csv",
-    limitRequestsPerIp(db, { ...rateLimit, requestsPerMinute: CSV_EXPORTS_PER_MINUTE }, "csv"),
-    async (c) => {
-      const query = readQuery(c, advisoryListQuerySchema);
-      const items: AdvisoryListItem[] = [];
-      let cursor = query.cursor;
-      while (items.length < ADVISORY_CSV_MAX_ROWS) {
-        const page = await readAdvisoryList(
-          db,
-          {
-            ...query,
-            cursor,
-            // The cursor walks on from the last chunk; an offset would skip rows in every chunk.
-            offset: cursor === query.cursor ? query.offset : undefined,
-            limit: Math.min(CSV_PAGE_ROWS, ADVISORY_CSV_MAX_ROWS - items.length),
-          },
-          { counted: false },
-        );
-        items.push(...page.items);
-        if (page.next === null) break;
-        cursor = page.next;
-      }
-      c.header("Content-Type", "text/csv; charset=utf-8");
-      c.header("Content-Disposition", 'attachment; filename="advisories.csv"');
-      return c.body(advisoriesToCsv(items));
-    },
-  );
+  api.on(GET_OR_POST, "/advisories.csv", async (c) => {
+    const query = await readListQuery(c, advisoryListQuerySchema);
+    const items: AdvisoryListItem[] = [];
+    let cursor = query.cursor;
+    while (items.length < ADVISORY_CSV_MAX_ROWS) {
+      const page = await readAdvisoryList(
+        db,
+        {
+          ...query,
+          cursor,
+          // The cursor walks on from the last chunk; an offset would skip rows in every chunk.
+          offset: cursor === query.cursor ? query.offset : undefined,
+          limit: Math.min(CSV_PAGE_ROWS, ADVISORY_CSV_MAX_ROWS - items.length),
+        },
+        { counted: false },
+      );
+      items.push(...page.items);
+      if (page.next === null) break;
+      cursor = page.next;
+    }
+    c.header("Content-Type", "text/csv; charset=utf-8");
+    c.header("Content-Disposition", 'attachment; filename="advisories.csv"');
+    return c.body(advisoriesToCsv(items));
+  });
 
   api.get("/advisories/:id", async (c) => {
     const page = await readAdvisoryPage(db, readParam(c, "id", advisoryIdSchema), {
@@ -233,8 +248,8 @@ export function createApiRoutes(
   // scope is ranked once a minute in blocks of the largest page, and every page, preview and
   // CSV export inside a block is cut from it.
   const shareFixFirst = shareRecentResults<FixFirstResponse>(60_000, 1_000);
-  api.get("/fix-first", async (c) => {
-    const query = readQuery(c, fixFirstQuerySchema);
+  api.on(GET_OR_POST, "/fix-first", async (c) => {
+    const query = await readListQuery(c, fixFirstQuerySchema);
     const { limit, offset = 0, possibleOffset = 0 } = query;
     const at = blockStart(offset);
     const possibleAt = blockStart(possibleOffset);
@@ -244,7 +259,7 @@ export function createApiRoutes(
     const read = fits
       ? { ...query, limit: FIX_FIRST_MAX_LIMIT, offset: at, possibleOffset: possibleAt }
       : query;
-    const list = await shareFixFirst(JSON.stringify(read), () => readFixFirstList(db, read));
+    const list = await shareFixFirst(shareKey(read), () => readFixFirstList(db, read));
     return c.json(
       fixFirstResponseSchema.encode(
         fits
@@ -283,9 +298,9 @@ export function createApiRoutes(
   // Counting a list reads every matching Bulletin: one count a minute per set of filters
   // serves every page of it. Never an older one, as for the Advisories.
   const shareBulletinCount = shareRecentResults<number>(60_000, 1_000, Date.now, 0);
-  api.get("/bulletins", async (c) => {
+  api.on(GET_OR_POST, "/bulletins", async (c) => {
     const { sources, feedOf, shown } = await readFeedSources();
-    const query = readQuery(c, bulletinListQuerySchema);
+    const query = await readListQuery(c, bulletinListQuerySchema);
     const breaking =
       query.breaking === undefined
         ? undefined
@@ -308,7 +323,7 @@ export function createApiRoutes(
       feedOf,
       breaking,
       fromSources,
-      (count) => shareBulletinCount(JSON.stringify(filters), count),
+      (count) => shareBulletinCount(shareKey(filters), count),
     );
     return c.json(
       bulletinListResponseSchema.encode({
@@ -371,8 +386,8 @@ export function createApiRoutes(
 
   // The full lists count every matched Advisory; a minute old is fresh enough to share.
   const shareProducts = shareRecentResults<string>(60_000, 1);
-  api.get("/products", async (c) => {
-    const { slug } = readQuery(c, productListQuerySchema);
+  api.on(GET_OR_POST, "/products", async (c) => {
+    const { slug } = await readListQuery(c, productListQuerySchema);
     if (slug !== undefined) {
       return c.json(productListResponseSchema.encode(await readProductList(db, slug)));
     }
@@ -429,8 +444,8 @@ export function createApiRoutes(
   });
 
   const shareVendors = shareRecentResults<string>(60_000, 1);
-  api.get("/vendors", async (c) => {
-    const { slug } = readQuery(c, vendorListQuerySchema);
+  api.on(GET_OR_POST, "/vendors", async (c) => {
+    const { slug } = await readListQuery(c, vendorListQuerySchema);
     if (slug !== undefined) {
       return c.json(vendorListResponseSchema.encode(await readVendorList(db, slug)));
     }
@@ -497,11 +512,11 @@ export function createApiRoutes(
 
   // Four counts over twelve weeks of Advisories and Bulletins, the same for everyone who asks.
   const shareStats = shareRecentResults<string>(60_000, 1_000);
-  api.get("/stats", async (c) => {
-    const query = readQuery(c, statsQuerySchema);
+  api.on(GET_OR_POST, "/stats", async (c) => {
+    const query = await readListQuery(c, statsQuerySchema);
     return jsonText(
       c,
-      await shareStats(JSON.stringify(query), async () =>
+      await shareStats(shareKey(query), async () =>
         JSON.stringify(statsResponseSchema.encode(await readWeeklyStats(db, query, new Date()))),
       ),
     );
@@ -563,8 +578,24 @@ const jsonText = (c: Context, text: string) =>
 
 const notFound = (c: Context) => apiErrorResponse(c, 404, "not-found");
 
-function readQuery<T extends z.ZodType>(c: Context, schema: T): z.output<T> {
-  const result = schema.safeParse(c.req.query());
+/** A short key for a query, since one can hold thousands of slugs. */
+const shareKey = (query: object) =>
+  new Bun.CryptoHasher("sha256").update(JSON.stringify(query)).digest("base64");
+
+/** The query of a `GET_OR_POST` route: from the URL, or from a POST's form body. */
+const readListQuery = async <T extends z.ZodType>(c: Context, schema: T): Promise<z.output<T>> =>
+  c.req.method === "POST"
+    ? parseQuery(Object.fromEntries(new URLSearchParams(await c.req.text())), schema)
+    : readQuery(c, schema);
+
+const readQuery = <T extends z.ZodType>(c: Context, schema: T): z.output<T> =>
+  parseQuery(c.req.query(), schema);
+
+function parseQuery<T extends z.ZodType>(
+  query: Record<string, string | undefined>,
+  schema: T,
+): z.output<T> {
+  const result = schema.safeParse(query);
   if (!result.success) throw new InvalidRequestError(fieldsOf(result.error));
   return result.data;
 }

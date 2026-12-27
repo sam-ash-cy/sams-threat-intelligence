@@ -13,6 +13,7 @@ import {
   commaList,
   identifierLabelSchema,
   isoDateTime,
+  MAX_FOLLOWED_PRODUCTS,
   pageLimitSchema,
   pageOffsetSchema,
   queryBoolean,
@@ -56,7 +57,7 @@ export const advisoryListQuerySchema = z.object({
   /** Only Advisories matching a Product in this Category. */
   category: slugSchema.optional(),
   /** Only Advisories matching one of these Products, e.g. a Visitor's Follows. */
-  product: commaList(slugSchema, 200).optional(),
+  product: commaList(slugSchema, MAX_FOLLOWED_PRODUCTS).optional(),
   /**
    * Only Advisories matching a Product of one of these Vendors, including
    * Products added later. With `product`, either one counts: the

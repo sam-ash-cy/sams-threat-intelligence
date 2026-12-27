@@ -4,6 +4,7 @@ import {
   advisoryIdSchema,
   commaList,
   isoDateTime,
+  MAX_FOLLOWED_PRODUCTS,
   pageLimitSchema,
   pageOffsetSchema,
   productLinkSchema,
@@ -18,7 +19,7 @@ import { pageCursorSchema } from "./page-cursor.ts";
  */
 export const bulletinListQuerySchema = z.object({
   category: slugSchema.optional(),
-  product: commaList(slugSchema, 200).optional(),
+  product: commaList(slugSchema, MAX_FOLLOWED_PRODUCTS).optional(),
   /** A Product of one of these Vendors; with `product`, either one counts. */
   vendor: commaList(slugSchema, 200).optional(),
   /** Only feeds of these publisher kinds, e.g. `official,vendor`. */

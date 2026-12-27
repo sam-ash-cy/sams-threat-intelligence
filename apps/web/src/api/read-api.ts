@@ -13,6 +13,37 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** A URL much longer than this is refused by servers and proxies on the way. */
+const MAX_QUERY_CHARACTERS = 7_000;
+
+/**
+ * Asks one route of our own API. A query too long for a URL, such as a long Following
+ * list, goes as a POST body; the API's list routes read it the same way.
+ */
+async function askApi(path: string, params?: URLSearchParams): Promise<Response> {
+  const query = params?.toString() ?? "";
+  const long = isLongQuery(query);
+  const response = await fetch(query && !long ? `${path}?${query}` : path, {
+    headers: { accept: "application/json" },
+    ...(long && { method: "POST", body: new URLSearchParams(query) }),
+  });
+  if (response.ok) return response;
+  const body = apiErrorSchema.safeParse(await response.json().catch(() => null));
+  const wait = Number(response.headers.get("retry-after"));
+  throw new ApiRequestError(
+    response.status,
+    body.success ? body.data.error.code : null,
+    Number.isInteger(wait) && wait > 0 ? wait : null,
+  );
+}
+
+/** True for a query that only a POST can carry, so a plain link cannot. */
+export const isLongQuery = (query: string) => query.length > MAX_QUERY_CHARACTERS;
+
+/** Reads a route that answers with text, such as a CSV export. */
+export const readApiText = async (path: string, params: URLSearchParams) =>
+  (await askApi(path, params)).text();
+
 /**
  * Reads one route of our own API and checks the answer against the
  * contract's zod schema, which also turns ISO date strings into Dates. A
@@ -23,20 +54,7 @@ export async function readApi<T extends z.ZodType>(
   schema: T,
   params?: URLSearchParams,
 ): Promise<z.output<T>> {
-  const query = params?.toString();
-  const response = await fetch(query ? `${path}?${query}` : path, {
-    headers: { accept: "application/json" },
-  });
-  if (!response.ok) {
-    const body = apiErrorSchema.safeParse(await response.json().catch(() => null));
-    const wait = Number(response.headers.get("retry-after"));
-    throw new ApiRequestError(
-      response.status,
-      body.success ? body.data.error.code : null,
-      Number.isInteger(wait) && wait > 0 ? wait : null,
-    );
-  }
-  return schema.parse(await response.json());
+  return schema.parse(await (await askApi(path, params)).json());
 }
 
 /**

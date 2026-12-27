@@ -1,7 +1,7 @@
 import { FIXED_PAGE_TITLES, PUBLISHER_KINDS, type PublisherKind } from "@sti/core";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { MAX_PRODUCTS_PER_REQUEST, scopeParams, useNewsPublishers } from "../api/api-queries.ts";
+import { scopeParams, useNewsPublishers } from "../api/api-queries.ts";
 import {
   PUBLISHED_WINDOWS,
   type PublishedWindow,
@@ -70,12 +70,7 @@ export function NewsPage() {
 
   const following = scope === "following";
   const followsNothing = followed.products.length === 0 && followed.vendors.length === 0;
-  // The bulletin API takes at most 200 product slugs, so a longer list would fail.
-  const products = followed.products.slice(0, MAX_PRODUCTS_PER_REQUEST);
-  const productsCut = following && followed.products.length > MAX_PRODUCTS_PER_REQUEST;
-  const params = following
-    ? scopeParams({ products, vendors: followed.vendors })
-    : new URLSearchParams();
+  const params = following ? scopeParams(followed) : new URLSearchParams();
   if (published) params.set("publishedFrom", publishedSince(published).toISOString());
   if (q.trim()) params.set("q", q.trim());
   if (publisher) params.set("publisher", publisher);
@@ -184,11 +179,6 @@ export function NewsPage() {
               >
                 Show all news
               </Link>
-            </p>
-          )}
-          {productsCut && (
-            <p className="text-dense text-text-secondary">
-              Across your vendors and the first {MAX_PRODUCTS_PER_REQUEST} products you follow.
             </p>
           )}
           {following && followsNothing ? (

@@ -143,6 +143,25 @@ describe("Following", () => {
     expect(tiles.find((t) => t.textContent?.startsWith("Products"))?.textContent).toContain("205");
   });
 
+  test("names the followed Products of the page shown, and lists Advisories for them all", async () => {
+    const slugs = Array.from({ length: 1_500 }, (_, i) => `p${i + 1_000}`);
+    importFollowing(JSON.stringify({ version: 1, productSlugs: slugs }));
+    const app = renderAppAt("/following?productsPage=60", api);
+    await app.findByRole("heading", { name: "Products (1500)" });
+    const asked = (path: string) =>
+      app.requests
+        .filter((r) => r.startsWith(`${path}?`))
+        .map((r) => new URL(r, "http://x").searchParams);
+    await waitFor(() => expect(asked("/api/advisories")).not.toHaveLength(0));
+    expect(asked("/api/products").map((p) => p.get("slug"))).toEqual([slugs.slice(-25).join(",")]);
+    for (const path of ["/api/advisories", "/api/stats", "/api/fix-first"]) {
+      for (const params of asked(path)) expect(params.get("product")).toBe(slugs.join(","));
+    }
+    // Too long for a link, so a button asks for the CSV.
+    fireEvent.click(await app.findByRole("button", { name: "Export CSV" }));
+    await waitFor(() => expect(asked("/api/advisories.csv")).toHaveLength(1));
+  });
+
   test("still lists a followed Vendor's Advisories when its name cannot be read", async () => {
     follow("vendors", "microsoft");
     const app = renderAppAt("/following", {

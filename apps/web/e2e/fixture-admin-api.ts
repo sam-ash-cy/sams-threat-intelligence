@@ -95,6 +95,7 @@ function source(id: string, status: string, syncing: boolean, lastError: string 
     lastError,
     failingSince: status === "failing" ? AT : null,
     syncing,
+    queued: false,
     terms: {
       credit: id,
       store: "full",

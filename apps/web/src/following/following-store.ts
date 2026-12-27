@@ -1,3 +1,4 @@
+import { MAX_FOLLOWED_PRODUCTS } from "@sti/core";
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
@@ -7,8 +8,6 @@ import { z } from "zod";
  * can later move into an account. Following a Vendor means every Product it has.
  */
 const STORAGE_KEY = "sti.following";
-/** The most Products one browser can Follow; reading and writing both keep to it. */
-const MAX_FOLLOWED = 5000;
 /** The most Vendors one browser can Follow: what `GET /api/vendors?slug=` takes in one request. */
 const MAX_FOLLOWED_VENDORS = 200;
 
@@ -19,7 +18,7 @@ const slug = z
 /** An older export without `vendors` still imports. */
 const followingFile = z.object({
   version: z.literal(1),
-  productSlugs: z.array(slug).max(MAX_FOLLOWED),
+  productSlugs: z.array(slug).max(MAX_FOLLOWED_PRODUCTS),
   vendors: z.array(slug).max(MAX_FOLLOWED_VENDORS).default([]),
 });
 export type FollowingFile = z.output<typeof followingFile>;
@@ -62,8 +61,8 @@ function readFollowed(): Followed {
 function writeFollowed({ products, vendors }: Followed) {
   const unique = [...new Set(products)].sort();
   const uniqueVendors = [...new Set(vendors)].sort();
-  if (unique.length > MAX_FOLLOWED) {
-    throw new Error(`You can follow at most ${MAX_FOLLOWED} Products.`);
+  if (unique.length > MAX_FOLLOWED_PRODUCTS) {
+    throw new Error(`You can follow at most ${MAX_FOLLOWED_PRODUCTS} Products.`);
   }
   if (uniqueVendors.length > MAX_FOLLOWED_VENDORS) {
     throw new Error(`You can follow at most ${MAX_FOLLOWED_VENDORS} Vendors.`);
