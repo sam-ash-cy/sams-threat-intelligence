@@ -25,11 +25,13 @@ import {
   lte,
   not,
   type SQL,
+  type SQLWrapper,
   sql,
 } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
+  advisoryEpss,
   advisoryProducts,
   advisorySsvc,
   aliases,
@@ -110,76 +112,68 @@ async function rankAdvisories(
   offset: number,
   chipTiers: MatchTier[],
 ): Promise<{ items: FixFirstItem[]; total: number; tierCounts: number[] }> {
-  // An Advisory has one CVE; if it ever has more, the highest score counts.
-  // A lateral join, not a subquery in the select list: Postgres inlines
-  // `candidates`, so a select-list lookup ran twice per Advisory in scope,
-  // once for the tier and once for the order.
-  const epss = db
-    .select({ score: sql<number | null>`max(${epssScores.score})`.as("epss") })
-    .from(epssScores)
-    .innerJoin(aliases, eq(aliases.alias, epssScores.cveId))
-    .where(eq(aliases.advisoryId, advisories.id))
-    .as("epss_lookup");
+  const tier = sql<number>`CASE
+    WHEN ${advisories.exploitedAt} IS NOT NULL THEN 1
+    WHEN ${advisorySsvc.exploitation} = 'active' THEN 2
+    WHEN ${advisoryEpss.score} >= ${FIX_FIRST_EPSS_THRESHOLD} OR ${advisorySsvc.exploitation} = 'poc' OR ${advisories.hasExploitReference} THEN 3
+    WHEN ${advisories.cvssScore} >= 9 OR (${advisories.cvssScore} >= 7 AND ${attackVectorLetter(advisories.cvssVector)} = 'N') THEN 4
+    ELSE 5 END`;
   // Only what ranks: `advisories_counted_idx` holds every advisories column named here, so
   // ranking never reads the much larger table. What is shown is read below, for the page only.
-  const candidates = db
+  // Postgres works out a CTE used twice once, so the tiers are too.
+  const candidates = db.$with("candidates").as(
+    db
+      .select({
+        id: advisories.id,
+        tier: tier.as("tier"),
+        epss: advisoryEpss.score,
+        cvssScore: advisories.cvssScore,
+        publishedAt: advisories.publishedAt,
+      })
+      .from(advisories)
+      .leftJoin(advisorySsvc, eq(advisorySsvc.advisoryId, advisories.id))
+      .leftJoin(advisoryEpss, eq(advisoryEpss.advisoryId, advisories.id))
+      .where(where),
+  );
+  const inOrder = (c: Record<"id" | "tier" | "epss" | "cvssScore" | "publishedAt", SQLWrapper>) => [
+    sql`${c.tier}`,
+    sql`${c.epss} DESC NULLS LAST`,
+    sql`${c.cvssScore} DESC NULLS LAST`,
+    sql`${c.publishedAt} DESC NULLS LAST`,
+    desc(c.id),
+  ];
+  const counts = db
     .select({
-      id: advisories.id,
-      cvssScore: advisories.cvssScore,
-      cvssVector: advisories.cvssVector,
-      publishedAt: advisories.publishedAt,
-      exploitedAt: advisories.exploitedAt,
-      hasExploitReference: advisories.hasExploitReference,
-      ssvcExploitation: advisorySsvc.exploitation,
-      epss: epss.score,
-    })
-    .from(advisories)
-    .leftJoin(advisorySsvc, eq(advisorySsvc.advisoryId, advisories.id))
-    .leftJoinLateral(epss, sql`true`)
-    .where(where)
-    .as("candidates");
-  const c = candidates;
-  const tier = sql`CASE
-    WHEN ${c.exploitedAt} IS NOT NULL THEN 1
-    WHEN ${c.ssvcExploitation} = 'active' THEN 2
-    WHEN ${c.epss} >= ${FIX_FIRST_EPSS_THRESHOLD} OR ${c.ssvcExploitation} = 'poc' OR ${c.hasExploitReference} THEN 3
-    WHEN ${c.cvssScore} >= 9 OR (${c.cvssScore} >= 7 AND ${attackVectorLetter(c.cvssVector)} = 'N') THEN 4
-    ELSE 5 END`;
-  // Window counts are taken over every candidate before the limit, in the same scan as the sort.
-  const ranked = await db
-    .select({
-      id: c.id,
-      total: sql<number>`count(*) over ()`.mapWith(Number),
-      ...Object.fromEntries(
-        FIX_FIRST_TIER_LABELS.map((_, i) => [
-          `tier${i + 1}`,
-          sql<number>`count(*) filter (where ${tier} = ${i + 1}) over ()`.mapWith(Number),
-        ]),
-      ),
+      total: sql<number>`count(*)`.mapWith(Number).as("total"),
+      // JSON, not an array: the Postgres driver gives an integer array as an Int32Array.
+      byTier: sql<number[]>`json_build_array(${sql.join(
+        FIX_FIRST_TIER_LABELS.map(
+          (_, i) =>
+            sql`count(*) FILTER (WHERE ${candidates.tier} = ${sql.raw(String(i + 1))})::int`,
+        ),
+        sql`, `,
+      )})`.as("by_tier"),
     })
     .from(candidates)
-    .orderBy(
-      tier,
-      sql`${c.epss} DESC NULLS LAST`,
-      sql`${c.cvssScore} DESC NULLS LAST`,
-      sql`${c.publishedAt} DESC NULLS LAST`,
-      desc(c.id),
-    )
+    .as("counts");
+  const page = db
+    .select()
+    .from(candidates)
+    .orderBy(...inOrder(candidates))
     .limit(limit)
-    .offset(offset);
-  // A page past the end has no row to carry the counts: take them from the first page.
-  if (ranked.length === 0 && offset > 0) {
-    const { total, tierCounts } = await rankAdvisories(db, where, 1, 0, chipTiers);
-    return { items: [], total, tierCounts };
-  }
-  const first = ranked[0];
-  const total = first?.total ?? 0;
-  const tierCounts = FIX_FIRST_TIER_LABELS.map(
-    (_, i) =>
-      ((first as Record<string, unknown> | undefined)?.[`tier${i + 1}`] as number | undefined) ?? 0,
-  );
+    .offset(offset)
+    .as("page");
+  // The counts come first, so a page past the end still has them.
+  const ranked = await db
+    .with(candidates)
+    .select({ id: page.id, total: counts.total, tierCounts: counts.byTier })
+    .from(counts)
+    .leftJoin(page, sql`true`)
+    .orderBy(...inOrder(page));
+  const total = ranked[0]?.total ?? 0;
+  const tierCounts = ranked[0]?.tierCounts ?? FIX_FIRST_TIER_LABELS.map(() => 0);
 
-  const ids = ranked.map((r) => r.id);
+  const ids = ranked.flatMap((r) => (r.id === null ? [] : [r.id]));
   const [rowById, productsByAdvisory, epssById, packagesById] = await Promise.all([
     readShownAdvisories(db, ids),
     readMatchedProducts(db, ids, chipTiers),

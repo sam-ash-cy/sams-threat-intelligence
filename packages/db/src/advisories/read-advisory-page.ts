@@ -13,7 +13,7 @@ import {
   parseAlias,
   type SourceAttribution,
 } from "@sti/core";
-import { arrayOverlaps, asc, desc, eq, or } from "drizzle-orm";
+import { arrayOverlaps, asc, desc, eq, sql } from "drizzle-orm";
 import { readZeroDayLabel } from "../admin/zero-day-labels-store.ts";
 import type { Database } from "../open-db.ts";
 import {
@@ -29,6 +29,7 @@ import {
   products,
   sourceRecords,
 } from "../schema.ts";
+import { advisoryIdsNamed } from "./advisory-ids-named.ts";
 
 /**
  * The Advisory page, by display ID or any Alias. Only
@@ -229,12 +230,11 @@ function identifierLabel(identifier: Identifier) {
 export async function findAdvisory(db: Database, idOrAlias: string) {
   const id = parseAlias(idOrAlias).id;
   const [row] = await db
-    .select({ advisory: advisories })
+    .select()
     .from(advisories)
-    .leftJoin(aliases, eq(aliases.advisoryId, advisories.id))
-    .where(or(eq(advisories.displayId, id), eq(aliases.alias, id)))
+    .where(sql`${advisories.id} IN ${advisoryIdsNamed(db, id)}`)
     .limit(1);
-  return row?.advisory ?? null;
+  return row ?? null;
 }
 
 function readLinkedRecords(db: Database, advisoryId: number) {

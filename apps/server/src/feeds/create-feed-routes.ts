@@ -114,7 +114,11 @@ export function createFeedRoutes(
     return send(c, feedPaths.product(slug), async () => {
       const product = await readProductHeadFacts(db, slug);
       if (product === null) return null;
-      const { items } = await readAdvisoryList(db, { product: [slug], limit: FEED_ENTRIES });
+      const { items } = await readAdvisoryList(
+        db,
+        { product: [slug], limit: FEED_ENTRIES },
+        { counted: false },
+      );
       return render(
         feedPaths.product(slug),
         `/products/${slug}`,
@@ -131,7 +135,11 @@ export function createFeedRoutes(
     return send(c, feedPaths.vendor(slug), async () => {
       const vendor = await readVendorHeadFacts(db, slug);
       if (vendor === null) return null;
-      const { items } = await readAdvisoryList(db, { vendor: [slug], limit: FEED_ENTRIES });
+      const { items } = await readAdvisoryList(
+        db,
+        { vendor: [slug], limit: FEED_ENTRIES },
+        { counted: false },
+      );
       return render(
         feedPaths.vendor(slug),
         `/vendors/${slug}`,
@@ -148,7 +156,11 @@ export function createFeedRoutes(
     const path = feedPaths.ecosystem(name.data);
     return send(c, path, async () => {
       if (!(await hasEcosystemAdvisories(db, name.data))) return null;
-      const { items } = await readAdvisoryList(db, { ecosystem: name.data, limit: FEED_ENTRIES });
+      const { items } = await readAdvisoryList(
+        db,
+        { ecosystem: name.data, limit: FEED_ENTRIES },
+        { counted: false },
+      );
       return render(
         path,
         `/ecosystems/${encodeURIComponent(name.data)}`,

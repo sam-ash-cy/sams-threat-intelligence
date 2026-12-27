@@ -3,11 +3,11 @@ import { and, eq, exists, gte, inArray, isNotNull, type SQL, sql } from "drizzle
 import type { Database } from "../open-db.ts";
 import {
   advisories,
+  advisoryEpss,
   advisoryWeaknesses,
   aliases,
   attackVectorLetter,
   capecEntries,
-  epssScores,
   zeroDayLabels,
 } from "../schema.ts";
 
@@ -57,15 +57,16 @@ export function advisoryFilterCondition(db: Database, filter: AdvisoryFilter): S
   if (filter.exploited) clauses.push(isNotNull(advisories.exploitedAt));
   if (filter.ransomwareUse) clauses.push(sql`${advisories.kevRansomwareUse}`);
   if (filter.epssAtLeast !== undefined) {
-    // EPSS is keyed by CVE: found through any CVE Alias, as the Advisory page finds it.
     clauses.push(
       exists(
         db
           .select({ one: sql`1` })
-          .from(aliases)
-          .innerJoin(epssScores, eq(epssScores.cveId, aliases.alias))
+          .from(advisoryEpss)
           .where(
-            and(eq(aliases.advisoryId, advisories.id), gte(epssScores.score, filter.epssAtLeast)),
+            and(
+              eq(advisoryEpss.advisoryId, advisories.id),
+              gte(advisoryEpss.score, filter.epssAtLeast),
+            ),
           ),
       ),
     );

@@ -6,6 +6,12 @@ What changed in each release, newest first. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- "Fix this first", Category, Product, Vendor and Bulletin lists, search and feeds read the database far less, so they load faster on a full database.
+- Restarting the site no longer merges every Source Record again. It does so only when the merge code changed, so the first start with this version does it once more.
+- Merging Source Records into Advisories is about twice as fast.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

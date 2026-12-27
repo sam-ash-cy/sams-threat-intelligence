@@ -33,7 +33,7 @@ afterAll(() => handle.close());
 
 beforeEach(async () => {
   await db.execute(
-    sql`TRUNCATE sources, advisories, merge_conflicts, products, categories RESTART IDENTITY CASCADE`,
+    sql`TRUNCATE sources, advisories, merge_conflicts, merge_code_state, products, categories RESTART IDENTITY CASCADE`,
   );
 });
 
@@ -204,6 +204,24 @@ test("pendingAtStart and markPending rebuild at the next Sync whatever it stored
   expect(await atStart.afterSync(nothingNew)).toBeUndefined();
   atStart.markPending();
   expect(await atStart.afterSync(nothingNew)).toBeDefined();
+});
+
+test("a restart merges everything again only when the merge code changed", async () => {
+  const quiet: SyncOutcome = { sourceId: "example", result: "already-running" };
+  const start = (version: string) =>
+    createAdvisoryRebuilder({
+      db,
+      readers: [exampleAdvisoryDraftReader],
+      clock,
+      pendingAtStart: true,
+      mergeCodeVersion: version,
+    });
+  await syncExampleSource();
+  expect((await start("one").afterSync(quiet))?.records).toBe(3);
+  expect((await start("one").afterSync(quiet))?.records).toBe(0);
+  const updated = start("two");
+  expect((await updated.afterSync(quiet))?.records).toBe(3);
+  expect(await updated.afterSync(quiet)).toBeUndefined();
 });
 
 const changed = (sourceId: string): SyncOutcome => ({
