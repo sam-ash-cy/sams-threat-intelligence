@@ -45,7 +45,9 @@ function AdminLayout({ children }: { children: ReactNode }) {
   const path = useLocation({ select: (l) => l.pathname.replace(/\/+$/, "") });
   usePageTitle(ADMIN_PAGE_TITLES[path as AdminPagePath] ?? ADMIN_PAGE_TITLES["/admin"]);
   const session = useQuery({ queryKey: SESSION_KEY, queryFn: readAdminSession, retry: false });
-  if (session.error) {
+  // Only before the first answer: a later read that fails must not close the page under the
+  // Admin, which would lose any text typed in it.
+  if (session.error && session.data === undefined) {
     return (
       <ErrorState what="the Admin area" error={session.error} onRetry={() => session.refetch()} />
     );

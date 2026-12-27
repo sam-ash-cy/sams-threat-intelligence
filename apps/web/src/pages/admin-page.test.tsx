@@ -341,6 +341,53 @@ test("the Catalog editor opens an entry, previews its filter and shows the save'
   expect(JSON.parse(String(save?.body))).toEqual({ yaml });
 });
 
+test("the Catalog editor asks before Open or Undo replaces typed text", async () => {
+  const saved = "products:\n  - name: nginx\n    slug: nginx\n";
+  const edited = `${saved}    aliases: [ngx]\n`;
+  const app = renderAppAt("/admin/catalog", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/catalog/products/nginx": { yaml: saved },
+    "/api/admin/catalog": { result: "saved", products: ["nginx"], categories: [] },
+  });
+  const inits = recordInits();
+  const box = (await app.findByLabelText("Catalog YAML")) as HTMLTextAreaElement;
+  const saves = () => inits.filter((r) => r.path === "/api/admin/catalog").length;
+  const confirm = window.confirm;
+  const asked: string[] = [];
+  let answer = false;
+  window.confirm = (text) => {
+    asked.push(String(text));
+    return answer;
+  };
+  try {
+    typeInto(app.getByLabelText("Slug"), "nginx");
+    fireEvent.click(app.getByRole("button", { name: "Open" }));
+    await waitFor(() => expect(box.value).toBe(saved));
+    expect(asked).toEqual([]);
+
+    typeInto(box, edited);
+    fireEvent.click(app.getByRole("button", { name: "Open" }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(box.value).toBe(edited);
+    expect(asked).toHaveLength(1);
+
+    fireEvent.click(app.getByRole("button", { name: "Save" }));
+    const undo = await app.findByRole("button", { name: "Undo this save" });
+    typeInto(box, `${edited}# more\n`);
+    fireEvent.click(undo);
+    expect(box.value).toBe(`${edited}# more\n`);
+    expect(asked).toHaveLength(2);
+    expect(saves()).toBe(1);
+
+    answer = true;
+    fireEvent.click(undo);
+    await waitFor(() => expect(box.value).toBe(saved));
+    await waitFor(() => expect(saves()).toBe(2));
+  } finally {
+    window.confirm = confirm;
+  }
+});
+
 test("the Admin resolves a merge conflict and dismisses a skip, with the CSRF token", async () => {
   const confirm = window.confirm;
   window.confirm = () => true;
@@ -599,6 +646,21 @@ test("the Admin accepts Suggestions into the Catalogue tab and rejects one, then
   }
 });
 
+test("a failed re-read of the session keeps the text typed in the Catalog editor", async () => {
+  const api: Record<string, unknown> = {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/logout": refused(500, "internal"),
+  };
+  const app = renderAppAt("/admin/catalog", api);
+  typeInto(await app.findByLabelText("Catalog YAML"), "products: []\n");
+  // A refused sign-out reads the session again, which fails too.
+  api["/api/admin/session"] = refused(500, "internal");
+  fireEvent.click(app.getByRole("button", { name: "Sign out" }));
+  expect(await app.findByText(/Could not sign out/)).toBeTruthy();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect((app.getByLabelText("Catalog YAML") as HTMLTextAreaElement).value).toBe("products: []\n");
+});
+
 test("the audit log filter keeps the space being typed", async () => {
   const app = renderAppAt("/admin/audit", {
     "/api/admin/session": { csrfToken: TOKEN },
@@ -607,6 +669,40 @@ test("the audit log filter keeps the space being typed", async () => {
   const box = (await app.findByLabelText("Target")) as HTMLInputElement;
   typeInto(box, "zero ");
   await waitFor(() => expect(box.value).toBe("zero "));
+});
+
+test("a log filter the server would refuse is not shown as set", async () => {
+  const audit = renderAppAt("/admin/audit?action=Bad&q=nginx", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/audit": { items: [], total: 0 },
+  });
+  expect(await audit.findByText("Target: nginx")).toBeTruthy();
+  expect(audit.queryByText("Action: Bad")).toBeNull();
+  audit.unmount();
+
+  const signIns = renderAppAt("/admin/sign-ins?ip=unknown&country=G", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/sign-ins": { items: [], total: 0 },
+  });
+  // Nothing was filtered, so the empty list must not blame the filters.
+  expect(await signIns.findByText("No sign-ins recorded yet.")).toBeTruthy();
+  expect(signIns.queryByText("IP address: unknown")).toBeNull();
+  expect(signIns.queryByText("Country: G")).toBeNull();
+});
+
+test("typing in a log's text filter asks the server once, after a pause", async () => {
+  const app = renderAppAt("/admin/audit", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/audit": { items: [], total: 0 },
+  });
+  const box = (await app.findByLabelText("Target")) as HTMLInputElement;
+  for (const text of ["n", "ng", "ngi"]) {
+    typeInto(box, text);
+    await waitFor(() => expect(box.value).toBe(text));
+  }
+  const asked = () => app.requests.filter((r) => r.startsWith("/api/admin/audit?q="));
+  await waitFor(() => expect(asked()).toContain("/api/admin/audit?q=ngi"), { timeout: 2000 });
+  expect(asked()).toEqual(["/api/admin/audit?q=ngi"]);
 });
 
 test("the banner shows the last sign-in and the failed attempts since", async () => {

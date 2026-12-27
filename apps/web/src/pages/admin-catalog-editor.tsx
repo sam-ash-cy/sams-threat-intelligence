@@ -132,9 +132,12 @@ export function AdminCatalogEditor({
     };
   }, [csrfToken, yaml]);
 
+  /** Asks first when the box has text that would be lost. */
+  const mayReplaceText = (by: string) =>
+    yaml === kept || window.confirm(`Replace the unsaved text with ${by}?`);
   const submitOpen = (event: FormEvent) => {
     event.preventDefault();
-    if (slug.trim() !== "") open.mutate();
+    if (slug.trim() !== "" && mayReplaceText("the saved entry")) open.mutate();
   };
 
   return (
@@ -168,9 +171,7 @@ export function AdminCatalogEditor({
           </Button>
           <Button
             onClick={() => {
-              if (yaml !== kept && !window.confirm("Replace the unsaved text with the template?")) {
-                return;
-              }
+              if (!mayReplaceText("the template")) return;
               setYaml(kind === "products" ? PRODUCT_TEMPLATE : CATEGORY_TEMPLATE);
             }}
           >
@@ -246,6 +247,7 @@ export function AdminCatalogEditor({
           <Button
             loading={save.isPending}
             onClick={() => {
+              if (!mayReplaceText("the text before this save")) return;
               setYaml(beforeSave);
               save.mutate(beforeSave);
             }}

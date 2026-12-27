@@ -5,10 +5,10 @@ import {
   type ThreatProfileLink,
   type ThreatProfileRef,
 } from "@sti/core";
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { recordAdminAudit } from "../admin/admin-audit-store.ts";
 import type { Database } from "../open-db.ts";
-import { advisories, bulletins, threatProfileLinks, threatProfiles } from "../schema.ts";
+import { advisories, aliases, bulletins, threatProfileLinks, threatProfiles } from "../schema.ts";
 import { threatProfileIdOf } from "./assessed-threat-relations-store.ts";
 
 /**
@@ -32,10 +32,41 @@ export interface ThreatLinkCandidate {
   readonly publishedAt: Date | null;
 }
 
+/**
+ * The newest decision on each profile and Advisory. A decision keeps the display
+ * ID the Advisory had that day, so it is also found by Alias: a rebuild can give
+ * a GHSA-only Advisory its CVE as display ID.
+ */
+export function advisoryLinkDecisions(db: Database) {
+  return db
+    .selectDistinctOn([threatProfileLinks.profileId, advisories.id], {
+      profileId: threatProfileLinks.profileId,
+      advisoryId: advisories.id,
+      decision: threatProfileLinks.decision,
+    })
+    .from(threatProfileLinks)
+    .leftJoin(aliases, eq(aliases.alias, threatProfileLinks.advisoryDisplayId))
+    .innerJoin(
+      advisories,
+      or(
+        eq(advisories.displayId, threatProfileLinks.advisoryDisplayId),
+        eq(advisories.id, aliases.advisoryId),
+      ),
+    )
+    .orderBy(
+      asc(threatProfileLinks.profileId),
+      asc(advisories.id),
+      desc(threatProfileLinks.decidedAt),
+      desc(threatProfileLinks.id),
+    )
+    .as("advisory_link_decisions");
+}
+
 /** Mentions of ATT&CK profiles waiting for a decision, newest first. */
 export async function readThreatLinkCandidates(db: Database): Promise<ThreatLinkCandidate[]> {
   const recentAdvisories = db
     .select({
+      id: advisories.id,
       displayId: advisories.displayId,
       title: advisories.title,
       text: sql<string>`${advisories.title} || ' ' || ${advisories.description}`.as("text"),
@@ -91,29 +122,29 @@ export async function readThreatLinkCandidates(db: Database): Promise<ThreatLink
       ),
     );
   if (profiles.length === 0) return [];
-  const decided = new Set(
-    (
-      await db
-        .select({
-          profileId: threatProfileLinks.profileId,
-          advisoryDisplayId: threatProfileLinks.advisoryDisplayId,
-          bulletinId: threatProfileLinks.bulletinId,
-        })
-        .from(threatProfileLinks)
-        .where(
-          inArray(
-            threatProfileLinks.profileId,
-            profiles.map((p) => p.id),
-          ),
-        )
-    ).map((d) => `${d.profileId} ${d.advisoryDisplayId ?? `#${d.bulletinId}`}`),
-  );
-  const keyOf = (profileId: number, t: ThreatLinkTarget) =>
-    `${profileId} ${t.kind === "advisory" ? t.displayId : `#${t.id}`}`;
+  const profileIds = profiles.map((p) => p.id);
+  const advisoryDecisions = advisoryLinkDecisions(db);
+  const decidedAdvisories = await db
+    .select({ profileId: advisoryDecisions.profileId, id: advisoryDecisions.advisoryId })
+    .from(advisoryDecisions)
+    .where(inArray(advisoryDecisions.profileId, profileIds));
+  const decidedBulletins = await db
+    .select({ profileId: threatProfileLinks.profileId, id: threatProfileLinks.bulletinId })
+    .from(threatProfileLinks)
+    .where(
+      and(
+        inArray(threatProfileLinks.profileId, profileIds),
+        isNotNull(threatProfileLinks.bulletinId),
+      ),
+    );
+  const decided = new Set([
+    ...decidedAdvisories.map((d) => `${d.profileId} advisory ${d.id}`),
+    ...decidedBulletins.map((d) => `${d.profileId} bulletin ${d.id}`),
+  ]);
 
   const candidates = mentions.flatMap((m) =>
     profiles
-      .filter((p) => m.ids.has(p.externalId) && !decided.has(keyOf(p.id, m.target)))
+      .filter((p) => m.ids.has(p.externalId) && !decided.has(`${p.id} ${m.target.kind} ${m.id}`))
       .map(({ id: _id, ...profile }) => ({
         profile,
         target: m.target,
@@ -197,15 +228,12 @@ export async function decideThreatLink(
 
 /** A profile's confirmed Advisories and Bulletins, newest first. */
 export async function readConfirmedThreatLinks(db: Database, profileId: number) {
-  const confirmed = and(
-    eq(threatProfileLinks.profileId, profileId),
-    eq(threatProfileLinks.decision, "confirmed"),
-  );
+  const decisions = advisoryLinkDecisions(db);
   const linkedAdvisories = await db
     .select({ displayId: advisories.displayId, title: advisories.title })
-    .from(threatProfileLinks)
-    .innerJoin(advisories, eq(advisories.displayId, threatProfileLinks.advisoryDisplayId))
-    .where(and(confirmed, isNotNull(threatProfileLinks.advisoryDisplayId)))
+    .from(decisions)
+    .innerJoin(advisories, eq(advisories.id, decisions.advisoryId))
+    .where(and(eq(decisions.profileId, profileId), eq(decisions.decision, "confirmed")))
     .orderBy(sql`${advisories.publishedAt} DESC NULLS LAST`, advisories.displayId);
   const linkedBulletins = await db
     .select({
@@ -216,7 +244,12 @@ export async function readConfirmedThreatLinks(db: Database, profileId: number) 
     })
     .from(threatProfileLinks)
     .innerJoin(bulletins, eq(bulletins.id, threatProfileLinks.bulletinId))
-    .where(confirmed)
+    .where(
+      and(
+        eq(threatProfileLinks.profileId, profileId),
+        eq(threatProfileLinks.decision, "confirmed"),
+      ),
+    )
     .orderBy(sql`${bulletins.publishedAt} DESC NULLS LAST`, desc(bulletins.id));
   return { advisories: linkedAdvisories, bulletins: linkedBulletins };
 }

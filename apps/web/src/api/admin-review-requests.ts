@@ -107,6 +107,12 @@ interface QuerySchema {
   readonly shape: Record<string, { safeParse(value: unknown): { success: boolean } }>;
 }
 
+/** Whether a filter's text is set and one the server accepts, so `listQuery` sends it. */
+export function isSentFilter(schema: QuerySchema, key: string, value: string): boolean {
+  const field = schema.shape[key];
+  return value.trim() !== "" && (field === undefined || field.safeParse(value).success);
+}
+
 /**
  * A list's query string: the page and the filters that are set. With `schema`, a value the
  * server would refuse, such as half a country code being typed, is left out, not sent.
