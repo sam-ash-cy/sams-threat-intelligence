@@ -6,6 +6,8 @@ import { dbConfigFromEnv, deleteOldAdminSignIns, openDb } from "@sti/db";
 import { startServerSyncSchedule } from "@sti/sync";
 import { createApp } from "./create-app.ts";
 import { createErrorSender } from "./logging/send-errors-to-dsn.ts";
+import { openVisitorDb } from "./open-visitor-db.ts";
+import { shutDownServer } from "./shut-down-server.ts";
 import { readEnvLogo } from "./site/read-env-logo.ts";
 
 const env = loadEnv(process.env);
@@ -60,7 +62,8 @@ serverLog.info("Server starting", {
   siteLogoFromEnv: envLogo !== undefined,
 });
 
-const handle = await openDb(dbConfigFromEnv(env)).catch((error: unknown) => {
+const dbConfig = dbConfigFromEnv(env);
+const handle = await openDb(dbConfig).catch((error: unknown) => {
   serverLog.error("Database did not open", { error });
   throw error;
 });
@@ -70,6 +73,8 @@ await handle.migrate().catch((error: unknown) => {
   throw error;
 });
 serverLog.info("Migrations applied");
+
+const visitorHandle = await openVisitorDb(dbConfig, handle, serverLog);
 
 // Sources sync on a timer inside the server, never when a page loads;
 // the Admin's "Sync now" uses the same runner.
@@ -86,7 +91,8 @@ const signInPurge = setInterval(() => void purgeOldSignIns(), 86_400_000);
 const server = Bun.serve({
   hostname: env.HOST,
   port: env.PORT,
-  fetch: createApp(handle.db, {
+  fetch: createApp(visitorHandle.db, {
+    adminDb: handle.db,
     logger: log,
     syncIntervalMinutes: env.SYNC_INTERVAL_MINUTES,
     searchEngines: {
@@ -120,13 +126,16 @@ if (env.ADMIN_PASSWORD_HASH === undefined) {
   );
 }
 
+let shuttingDown = false;
 const shutDown = async (signal: string) => {
+  // A second Ctrl-C or SIGTERM must not start over.
+  if (shuttingDown) return;
+  shuttingDown = true;
   serverLog.info("Shutting down", { signal });
   try {
-    await server.stop();
     clearInterval(signInPurge);
-    await syncs.stop();
-    await handle.close();
+    const databases = visitorHandle === handle ? [handle] : [visitorHandle, handle];
+    await shutDownServer({ server, syncs, databases });
   } catch (error) {
     serverLog.error("Shutdown failed", { error });
     process.exit(1);

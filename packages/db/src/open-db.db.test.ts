@@ -85,5 +85,19 @@ describe.skipIf(serverUrl === undefined || serverUrl === "")("Postgres server vi
     } finally {
       await fresh.close();
     }
+    const timed = await openDb({
+      kind: "postgres",
+      url: new Secret(url.toString()),
+      statementTimeoutMs: 100,
+    });
+    try {
+      const slow = await timed.db.execute(sql`SELECT pg_sleep(5)`).then(
+        () => "finished",
+        (error: Error) => String(error.cause ?? error),
+      );
+      expect(slow).toContain("statement timeout");
+    } finally {
+      await timed.close();
+    }
   }, 30_000);
 });

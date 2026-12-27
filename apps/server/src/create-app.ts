@@ -1,6 +1,7 @@
 import { type Logger, silentLogger } from "@sti/core";
 import type { Database } from "@sti/db";
 import { registeredAdvisoryDraftReaders } from "@sti/sync";
+import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { compress } from "hono/compress";
 import { secureHeaders } from "hono/secure-headers";
@@ -13,7 +14,6 @@ import { limitRequestsPerIp, type RateLimitSettings } from "./api/limit-requests
 import { checkSyncHealth } from "./check-sync-health.ts";
 import { createFeedRoutes } from "./feeds/create-feed-routes.ts";
 import { logRequests, requestLog } from "./logging/log-requests.ts";
-import { readCatalogOverview } from "./read-catalog-overview.ts";
 import { addSearchEngineRoutes } from "./seo/add-search-engine-routes.ts";
 import type { SearchEngineSettings } from "./seo/render-page-head.ts";
 import { builtWebsiteDir, serveWebsite } from "./serve-website.ts";
@@ -40,6 +40,8 @@ const ANY_CASE_ADMIN_PATH = /^\/(api\/)?admin(\/|$)/i;
  *   GET /robots.txt, /sitemap.xml, /sitemaps/...  for search engines
  *   GET anything else the built website, from `websiteDir`
  *
+ * `adminDb` serves the Admin API: on Postgres `db` cancels a slow statement, and an
+ * Admin's Catalog edit may have to wait longer than that for a rebuild to finish.
  * `rateLimit` caps /api requests per client IP; tests pass their own.
  * `syncIntervalMinutes` is the schedule's default, for /api/sources' freshness.
  * `admin` holds the Admin's password hash; with none, the Admin login refuses everyone.
@@ -49,6 +51,7 @@ const ANY_CASE_ADMIN_PATH = /^\/(api\/)?admin(\/|$)/i;
 export function createApp(
   db: Database,
   {
+    adminDb = db,
     websiteDir = builtWebsiteDir,
     rateLimit = { requestsPerMinute: 300 },
     syncIntervalMinutes = 60,
@@ -57,6 +60,7 @@ export function createApp(
     logger = silentLogger,
     siteIdentity = {},
   }: {
+    adminDb?: Database;
     websiteDir?: string;
     rateLimit?: RateLimitSettings;
     syncIntervalMinutes?: number;
@@ -138,12 +142,12 @@ export function createApp(
   });
 
   app.get("/health", async (c) => {
-    await readCatalogOverview(db);
+    await db.execute(sql`select 1`);
     return c.text("ok");
   });
 
   // Before the public API, so its public cache headers never reach an Admin answer.
-  app.route("/api/admin", createAdminRoutes(db, admin, rateLimit, site));
+  app.route("/api/admin", createAdminRoutes(adminDb, admin, rateLimit, site));
   app.route("/api/site", createSiteRoutes(db, site, rateLimit));
   app.route("/api/suggestions", createSuggestionRoutes(db, rateLimit));
   app.route("/api/client-errors", createClientErrorRoutes(db, rateLimit));
