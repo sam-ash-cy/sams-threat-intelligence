@@ -12,6 +12,10 @@ What changed in each release, newest first. The format follows
 - Restarting the site no longer merges every Source Record again. It does so only when the merge code changed, so the first start with this version does it once more.
 - Merging Source Records into Advisories is about twice as fast.
 
+### Fixed
+
+- Confirmed and rejected possible Matches hold when an Advisory's ID changes, such as a GHSA that gains a CVE.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added

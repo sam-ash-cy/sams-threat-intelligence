@@ -1,10 +1,11 @@
 import type { MatchDecision } from "@sti/core";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { lockRebuild } from "../advisories/mark-records-pending.ts";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
   advisoryProducts,
+  aliases,
   identifiers,
   matchDecisions,
   products,
@@ -139,21 +140,29 @@ export async function undoMatchDecision(
 ): Promise<boolean> {
   return db.transaction(async (tx) => {
     await lockRebuild(tx);
+    const [advisory] = await tx
+      .select({ id: aliases.advisoryId })
+      .from(aliases)
+      .where(eq(aliases.alias, input.advisoryDisplayId));
+    // Every decision under any of its IDs, or an older one would count again.
+    const itsIds = tx
+      .select({ id: aliases.alias })
+      .from(aliases)
+      .where(eq(aliases.advisoryId, advisory?.id ?? -1));
     const [undone] = await tx
       .delete(matchDecisions)
       .where(
         and(
-          eq(matchDecisions.advisoryDisplayId, input.advisoryDisplayId),
+          or(
+            eq(matchDecisions.advisoryDisplayId, input.advisoryDisplayId),
+            inArray(matchDecisions.advisoryDisplayId, itsIds),
+          ),
           eq(matchDecisions.productSlug, input.productSlug),
         ),
       )
       .returning({ decision: matchDecisions.decision });
     if (undone === undefined) return false;
 
-    const [advisory] = await tx
-      .select({ id: advisories.id })
-      .from(advisories)
-      .where(eq(advisories.displayId, input.advisoryDisplayId));
     // Only the matcher knows the Match's tier without the decision, so the next
     // rebuild matches this Advisory again instead of guessing it here.
     if (advisory !== undefined) {

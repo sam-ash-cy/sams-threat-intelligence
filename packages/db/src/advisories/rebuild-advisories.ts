@@ -177,8 +177,7 @@ async function rebuildOneBatch(
     for (const m of matches) matched.push({ advisoryId, ...m });
   }
   // The Admin's confirmed and rejected possible Matches survive every rebuild.
-  const displayIdById = new Map([...saved.idByDisplayId].map(([displayId, id]) => [id, displayId]));
-  const wanted = await applyMatchDecisions(db, matched, (id) => displayIdById.get(id));
+  const wanted = await applyMatchDecisions(db, matched);
   // Frozen Advisories (linked to an unreadable record) keep their Matches as they are.
   const frozen = read.frozenAdvisoryIds;
   const matches = await saveMatches(
