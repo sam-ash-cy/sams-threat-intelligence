@@ -238,9 +238,13 @@ export async function readAdvisoryList(
 export const advisoryTextVector = () =>
   sql`to_tsvector('english', ${advisories.title} || ' ' || ${advisories.description})`;
 
-/** The Advisory's title or description has these words (`websearch_to_tsquery` syntax). */
+/**
+ * The Advisory's title or description has these words (`websearch_to_tsquery` syntax).
+ * A search for excluded words only (`-word`) matches nothing: it would match nearly every
+ * Advisory and no index can answer it, which is when `querytree` says 'T'.
+ */
 export const advisoryTextMatches = (q: string) =>
-  sql`${advisoryTextVector()} @@ websearch_to_tsquery('english', ${q})`;
+  sql`(querytree(websearch_to_tsquery('english', ${q})) <> 'T' AND ${advisoryTextVector()} @@ websearch_to_tsquery('english', ${q}))`;
 
 /**
  * An Advisory has a Match at one of `tiers`, for one of `product` or a
