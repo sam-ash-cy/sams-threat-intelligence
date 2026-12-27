@@ -5,16 +5,10 @@ import {
   type ThreatProfileListQuery,
   type ThreatProfilePageResponse,
 } from "@sti/core";
-import { aliasedTable, and, asc, countDistinct, eq, or } from "drizzle-orm";
+import { aliasedTable, and, asc, count, eq, or } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
-import {
-  advisories,
-  threatProfileAliases,
-  threatProfileLinks,
-  threatProfiles,
-  threatRelations,
-} from "../schema.ts";
-import { readConfirmedThreatLinks } from "./threat-profile-links-store.ts";
+import { threatProfileAliases, threatProfiles, threatRelations } from "../schema.ts";
+import { advisoryLinkDecisions, readConfirmedThreatLinks } from "./threat-profile-links-store.ts";
 
 const linkColumns = {
   kind: threatProfiles.kind,
@@ -29,6 +23,7 @@ export async function readThreatProfileList(
   query: ThreatProfileListQuery,
 ): Promise<{ items: (ThreatProfileLink & { aliases: string[]; advisoryCount: number })[] }> {
   const ofKind = query.kind === undefined ? undefined : eq(threatProfiles.kind, query.kind);
+  const decisions = advisoryLinkDecisions(db);
   const [rows, aliasRows, countRows] = await Promise.all([
     db
       .select({ ...linkColumns, id: threatProfiles.id })
@@ -42,15 +37,11 @@ export async function readThreatProfileList(
       .where(ofKind)
       .orderBy(asc(threatProfileAliases.alias)),
     db
-      // Joined like the profile page, so both count only Advisories that exist.
-      .select({
-        profileId: threatProfileLinks.profileId,
-        advisories: countDistinct(advisories.displayId),
-      })
-      .from(threatProfileLinks)
-      .innerJoin(advisories, eq(advisories.displayId, threatProfileLinks.advisoryDisplayId))
-      .where(eq(threatProfileLinks.decision, "confirmed"))
-      .groupBy(threatProfileLinks.profileId),
+      // The profile page's rows, so both count only Advisories that exist.
+      .select({ profileId: decisions.profileId, advisories: count() })
+      .from(decisions)
+      .where(eq(decisions.decision, "confirmed"))
+      .groupBy(decisions.profileId),
   ]);
   const advisoriesOf = new Map(countRows.map((r) => [r.profileId, r.advisories]));
   const aliasesOf = new Map<number, string[]>();
