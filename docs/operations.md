@@ -57,10 +57,10 @@ Dependabot therefore proposes only minor versions. A move to a new major changes
 the image and the volume name in `compose.yaml`, and the image in
 `.github/workflows/ci.yml`, together.
 
-From 17 (volume `postgres-data`) to 19 (volume `postgres-19-data`): **if you pull
-this change and run `bun run site:up` without these steps, the site starts on a
-new, empty database**, loads the Catalog files into it and syncs again. Your data
-is still in the old volume, but the site does not use it.
+From 17 (volume `postgres-data`) to 19 (volume `postgres-19-data`): `bun run site:up`
+stops until you have moved the data. **A plain `docker compose up` does not stop: it
+starts the site on a new, empty database**, loads the Catalog files into it and syncs
+again. Your data is still in the old volume, but the site does not use it.
 
 You need the 17 site still running, and disk space for a second copy of the
 database. Stop if a step fails.
@@ -84,9 +84,17 @@ database. Stop if a step fails.
 
    ```sh
    dump=backups/sti-2026-12-26T220000Z.dump
-   docker compose exec -T postgres pg_restore --username=sti --dbname=sti --no-owner --exit-on-error <"$dump"
-   docker compose exec -T postgres psql --username=sti --dbname=sti --command=ANALYZE
+   docker compose exec -T postgres pg_restore --username=sti --dbname=sti --no-owner --exit-on-error <"$dump" &&
+   docker compose exec -T postgres psql --username=sti --dbname=sti --command=ANALYZE &&
    bun run site:up
+   ```
+
+   If the restore fails, the site does not start. To try again, delete the half-filled
+   volume, then go back to step 2:
+
+   ```sh
+   docker compose down
+   docker volume rm sams-threat-intelligence_postgres-19-data
    ```
 
 **If you already started the site on the new, empty database**, go back to 17

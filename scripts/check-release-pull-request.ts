@@ -2,7 +2,7 @@
  * Checks a pull request into main: it must come from this repository's
  * `release/vX.Y.Z` branch, and that version must be ready to release, so the
  * release cannot fail after the merge. A `hotfix/` branch of this repository
- * passes as it is: it releases nothing. CI runs it (.github/workflows/release-pull-request.yml).
+ * needs no new version, and must not cause a release. CI runs it (.github/workflows/release-pull-request.yml).
  *
  *   HEAD_BRANCH=release/v1.0.0 HEAD_REPO=owner/name GITHUB_REPOSITORY=owner/name \
  *     bun scripts/check-release-pull-request.ts
@@ -21,7 +21,14 @@ export function findReleaseProblems(pullRequest: {
   tags: readonly string[];
 }): string[] {
   const { headBranch, fromThisRepository, packageVersion, changelog, tags } = pullRequest;
-  if (fromThisRepository && HOTFIX_BRANCH.test(headBranch)) return [];
+  if (fromThisRepository && HOTFIX_BRANCH.test(headBranch)) {
+    // CI on main releases any version that has no tag yet (ci.yml, "release").
+    return packageVersion === "0.0.0" || tags.includes(`v${packageVersion}`)
+      ? []
+      : [
+          `v${packageVersion} in package.json is not released yet, so this merge would release it. Use a release branch.`,
+        ];
+  }
   const version = RELEASE_BRANCH.exec(headBranch)?.[1];
   if (version === undefined || !fromThisRepository) {
     return [

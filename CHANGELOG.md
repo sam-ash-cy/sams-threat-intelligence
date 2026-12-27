@@ -19,4 +19,4 @@ What changed in each release, newest first. The format follows
 
 ### Changed
 
-- The Docker site runs Postgres 19, on a new volume. Before `site:up`, move your data as `docs/operations.md`, "Upgrade Postgres", says, or the site starts on an empty database.
+- The Docker site runs Postgres 19, on a new volume. `site:up` stops until you have moved your data as `docs/operations.md`, "Upgrade Postgres", says.

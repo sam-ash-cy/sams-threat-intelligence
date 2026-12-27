@@ -34,6 +34,11 @@ test.each([
 test("a hotfix branch needs no new version", () => {
   const hotfix = { ...ready, headBranch: "hotfix/postgres-19", packageVersion: "1.1.0" };
   expect(findReleaseProblems(hotfix)).toEqual([]);
+  expect(findReleaseProblems({ ...hotfix, packageVersion: "0.0.0" })).toEqual([]);
+});
+
+test("refuses a hotfix whose merge would make a release", () => {
+  expect(findReleaseProblems({ ...ready, headBranch: "hotfix/thing" })).toHaveLength(1);
 });
 
 test.each(["release/v1.2.0", "hotfix/thing"])("refuses %j from a fork", (headBranch) => {

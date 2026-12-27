@@ -37,8 +37,8 @@ bun run site:down   # stop it; the data is kept for next time
 Run `bun run site:up` again after changing code: it rebuilds the image. The site is
 reachable only from your own machine. CI builds this Docker site and checks its
 pages, so `site:up` must keep working. When a pull moves Postgres to a new major
-version, follow [Upgrade Postgres](operations.md#upgrade-postgres) before `site:up`,
-or the site starts on an empty database.
+version, `site:up` stops until you have followed
+[Upgrade Postgres](operations.md#upgrade-postgres).
 
 ## Test
 

@@ -50,7 +50,7 @@ gh pr edit <number> --base release/vX.Y.Z
 For an urgent fix, branch from `main` as `hotfix/<name>` and open the pull request straight
 into `main`. It skips the release branch and the version check, not the tests, the other
 checks or the approval. Add its line to "Unreleased" in the changelog: a hotfix makes no
-release, so the change goes out in the next one. To release a fix at once, cut a new patch
+release, so leave `version` alone, and the change goes out in the next one. To release a fix at once, cut a new patch
 branch from `main` instead (such as `release/v1.0.1`), and take the steps above with only
 that fix.
 
