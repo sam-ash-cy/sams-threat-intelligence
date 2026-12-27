@@ -6,6 +6,8 @@ What changed in each release, newest first. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-27
+
 ### Added
 
 - Advisories merged from the CVE List, NVD, GitHub, OSV, CISA, Wordfence, Microsoft and CSAF vendor Sources, each fact with its Source.
@@ -20,3 +22,7 @@ What changed in each release, newest first. The format follows
 ### Changed
 
 - The Docker site runs Postgres 19, on a new volume. `site:up` stops until you have moved your data as `docs/operations.md`, "Upgrade Postgres", says.
+
+### Fixed
+
+- The remote code execution pages ("Fix this first" and the Category page) load in about a second or two on a full database, not 5 to 13 seconds.

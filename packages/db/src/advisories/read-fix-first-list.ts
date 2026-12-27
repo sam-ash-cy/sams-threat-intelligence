@@ -33,6 +33,7 @@ import {
   advisoryProducts,
   advisorySsvc,
   aliases,
+  attackVectorLetter,
   epssScores,
   identifiers,
 } from "../schema.ts";
@@ -119,21 +120,17 @@ async function rankAdvisories(
     .innerJoin(aliases, eq(aliases.alias, epssScores.cveId))
     .where(eq(aliases.advisoryId, advisories.id))
     .as("epss_lookup");
+  // Only what ranks: `advisories_counted_idx` holds every advisories column named here, so
+  // ranking never reads the much larger table. What is shown is read below, for the page only.
   const candidates = db
     .select({
       id: advisories.id,
-      displayId: advisories.displayId,
-      title: advisories.title,
-      severity: advisories.severity,
       cvssScore: advisories.cvssScore,
-      cvssVersion: advisories.cvssVersion,
       cvssVector: advisories.cvssVector,
       publishedAt: advisories.publishedAt,
       exploitedAt: advisories.exploitedAt,
-      kevRansomwareUse: advisories.kevRansomwareUse,
       hasExploitReference: advisories.hasExploitReference,
       ssvcExploitation: advisorySsvc.exploitation,
-      ssvcAssessedAt: advisorySsvc.assessedAt,
       epss: epss.score,
     })
     .from(advisories)
@@ -146,25 +143,12 @@ async function rankAdvisories(
     WHEN ${c.exploitedAt} IS NOT NULL THEN 1
     WHEN ${c.ssvcExploitation} = 'active' THEN 2
     WHEN ${c.epss} >= ${FIX_FIRST_EPSS_THRESHOLD} OR ${c.ssvcExploitation} = 'poc' OR ${c.hasExploitReference} THEN 3
-    WHEN ${c.cvssScore} >= 9 OR (${c.cvssScore} >= 7 AND ${c.cvssVector} ~ '(^|/)AV:N(/|$)') THEN 4
+    WHEN ${c.cvssScore} >= 9 OR (${c.cvssScore} >= 7 AND ${attackVectorLetter(c.cvssVector)} = 'N') THEN 4
     ELSE 5 END`;
   // Window counts are taken over every candidate before the limit, in the same scan as the sort.
-  const rows = await db
+  const ranked = await db
     .select({
       id: c.id,
-      displayId: c.displayId,
-      title: c.title,
-      severity: c.severity,
-      cvssScore: c.cvssScore,
-      cvssVersion: c.cvssVersion,
-      cvssVector: c.cvssVector,
-      publishedAt: c.publishedAt,
-      exploitedAt: c.exploitedAt,
-      kevRansomwareUse: c.kevRansomwareUse,
-      hasExploitReference: c.hasExploitReference,
-      ssvcExploitation: c.ssvcExploitation,
-      ssvcAssessedAt: c.ssvcAssessedAt,
-      epss: c.epss,
       total: sql<number>`count(*) over ()`.mapWith(Number),
       ...Object.fromEntries(
         FIX_FIRST_TIER_LABELS.map((_, i) => [
@@ -184,25 +168,28 @@ async function rankAdvisories(
     .limit(limit)
     .offset(offset);
   // A page past the end has no row to carry the counts: take them from the first page.
-  if (rows.length === 0 && offset > 0) {
+  if (ranked.length === 0 && offset > 0) {
     const { total, tierCounts } = await rankAdvisories(db, where, 1, 0, chipTiers);
     return { items: [], total, tierCounts };
   }
-  const first = rows[0];
+  const first = ranked[0];
   const total = first?.total ?? 0;
   const tierCounts = FIX_FIRST_TIER_LABELS.map(
     (_, i) =>
       ((first as Record<string, unknown> | undefined)?.[`tier${i + 1}`] as number | undefined) ?? 0,
   );
 
-  const ids = rows.map((r) => r.id);
-  const [productsByAdvisory, epssById, affectedById, packagesById] = await Promise.all([
+  const ids = ranked.map((r) => r.id);
+  const [rowById, productsByAdvisory, epssById, packagesById] = await Promise.all([
+    readShownAdvisories(db, ids),
     readMatchedProducts(db, ids, chipTiers),
     readEpss(db, ids),
-    readAffected(db, ids),
     readMatchedPackages(db, ids, chipTiers),
   ]);
-  const items = rows.map((row) => {
+  const items = ids.flatMap((id) => {
+    const row = rowById.get(id);
+    // Deleted between the two reads.
+    if (row === undefined) return [];
     const cvssScore = row.cvssScore === null ? null : Number(row.cvssScore);
     const signals: FixFirstSignals = {
       exploitedAt: row.exploitedAt,
@@ -215,37 +202,51 @@ async function rankAdvisories(
       cvssScore,
       cvssVector: row.cvssVector,
       publishedAt: row.publishedAt,
-      osvFixedVersions: osvFixedVersions(
-        affectedById.get(row.id),
-        packagesById.get(row.id) ?? new Set(),
-      ),
+      osvFixedVersions: osvFixedVersions(row.affected, packagesById.get(row.id) ?? new Set()),
     };
     const t = fixFirstTier(signals);
-    return {
-      id: row.displayId,
-      title: row.title,
-      severity: row.severity,
-      cvssScore,
-      cvssVersion: row.cvssVersion as CvssVersion | null,
-      publishedAt: row.publishedAt,
-      exploitedAt: row.exploitedAt,
-      products: productsByAdvisory.get(row.id) ?? [],
-      tier: t,
-      tierLabel: FIX_FIRST_TIER_LABELS[t - 1] ?? "Other",
-      reasons: fixFirstReasons(signals),
-    };
+    return [
+      {
+        id: row.displayId,
+        title: row.title,
+        severity: row.severity,
+        cvssScore,
+        cvssVersion: row.cvssVersion as CvssVersion | null,
+        publishedAt: row.publishedAt,
+        exploitedAt: row.exploitedAt,
+        products: productsByAdvisory.get(row.id) ?? [],
+        tier: t,
+        tierLabel: FIX_FIRST_TIER_LABELS[t - 1] ?? "Other",
+        reasons: fixFirstReasons(signals),
+      },
+    ];
   });
   return { items, total, tierCounts };
 }
 
-/** Each Advisory's affected ranges as stored, read only for the rows shown. */
-async function readAffected(db: Database, advisoryIds: number[]) {
-  if (advisoryIds.length === 0) return new Map<number, unknown>();
+/** What the list shows of each Advisory, read only for the page's rows. */
+async function readShownAdvisories(db: Database, advisoryIds: number[]) {
   const rows = await db
-    .select({ id: advisories.id, affected: advisories.affected })
+    .select({
+      id: advisories.id,
+      displayId: advisories.displayId,
+      title: advisories.title,
+      severity: advisories.severity,
+      cvssScore: advisories.cvssScore,
+      cvssVersion: advisories.cvssVersion,
+      cvssVector: advisories.cvssVector,
+      publishedAt: advisories.publishedAt,
+      exploitedAt: advisories.exploitedAt,
+      kevRansomwareUse: advisories.kevRansomwareUse,
+      hasExploitReference: advisories.hasExploitReference,
+      affected: advisories.affected,
+      ssvcExploitation: advisorySsvc.exploitation,
+      ssvcAssessedAt: advisorySsvc.assessedAt,
+    })
     .from(advisories)
+    .leftJoin(advisorySsvc, eq(advisorySsvc.advisoryId, advisories.id))
     .where(inArray(advisories.id, advisoryIds));
-  return new Map(rows.map((r) => [r.id, r.affected]));
+  return new Map(rows.map((r) => [r.id, r]));
 }
 
 /** The `matchKey`s of the package Identifiers of each Advisory's Matched Products, at `tiers`. */

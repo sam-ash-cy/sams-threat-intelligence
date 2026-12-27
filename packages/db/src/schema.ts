@@ -30,7 +30,7 @@ import {
   VENDOR_NAME_KINDS,
   WATCH_ALL_KINDS,
 } from "@sti/core";
-import { sql } from "drizzle-orm";
+import { type SQLWrapper, sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -328,6 +328,13 @@ export const syncCursors = pgTable(
 
 // ---------------------------------------------------------------- Intelligence
 
+/**
+ * The attack vector's letter (N, A, L or P) in a CVSS 2, 3 or 4 vector. Plain string functions:
+ * the regular expression with a capture this replaced took 40 times as long, 20 s over every Advisory.
+ */
+export const attackVectorLetter = (cvssVector: SQLWrapper) =>
+  sql`split_part(split_part('/' || ${cvssVector}, '/AV:', 2), '/', 1)`;
+
 export const advisories = pgTable(
   "advisories",
   {
@@ -361,9 +368,18 @@ export const advisories = pgTable(
     // "Newest" means published date; the ID breaks ties for cursor pages.
     index("advisories_published_id_idx").on(t.publishedAt.desc().nullsLast(), t.id.desc()),
     index("advisories_score_id_idx").on(t.cvssScore.desc().nullsLast(), t.id.desc()),
-    // The list's severity counts and each Product's and Vendor's counts read only these columns
-    // of every Advisory: this index answers them without reading the much larger table.
-    index("advisories_counted_idx").on(t.id, t.severity, t.exploitedAt),
+    // The list's severity counts, each Product's and Vendor's counts, a filter Category's count
+    // and the Fix this first ranking read only these columns of very many Advisories: this index
+    // answers them without reading the much larger table.
+    index("advisories_counted_idx").on(
+      t.id,
+      t.severity,
+      t.exploitedAt,
+      t.publishedAt,
+      t.cvssScore,
+      t.hasExploitReference,
+      t.cvssVector,
+    ),
     // The Newly Exploited stat tile counts by KEV date; few Advisories have one.
     index("advisories_exploited_at_idx").on(t.exploitedAt).where(sql`exploited_at IS NOT NULL`),
     // Full-text search over the title and description. Queries must repeat this expression.
@@ -375,9 +391,7 @@ export const advisories = pgTable(
     index("advisories_severity_idx").on(t.severity),
     index("advisories_ransomware_idx").on(t.id).where(sql`kev_ransomware_use`),
     index("advisories_exploit_reference_idx").on(t.id).where(sql`has_exploit_reference`),
-    index("advisories_attack_vector_idx").on(
-      sql`substring(${t.cvssVector} from '(?:^|/)AV:([NALP])')`,
-    ),
+    index("advisories_attack_vector_idx").on(attackVectorLetter(t.cvssVector)),
     index("advisories_affected_idx").using("gin", sql`${t.affected} jsonb_path_ops`),
   ],
 );
