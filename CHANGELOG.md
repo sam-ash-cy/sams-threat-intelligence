@@ -16,17 +16,21 @@ What changed in each release, newest first. The format follows
 
 ### Changed
 
+- "Fix this first", Category, Product, Vendor and Bulletin lists, search and feeds read the database far less, so they load faster on a full database.
+- Restarting the site no longer merges every Source Record again. It does so only when the merge code changed, so the first start with this version does it once more.
+- Merging Source Records into Advisories is about twice as fast.
+- Lists asked for regularly answer at once while they refresh, so they can be up to 5 minutes older than before.
+- The server shuts down within Docker's time limit even with a slow request open, and its health check costs far less.
 - Source, Category and weekly stats answers are shared for a minute.
 - The Products and Vendors pages no longer download each other's list.
 - Scheduled Syncs run at most four at a time, besides the slow NVD and GitHub Advisories, and bulk Sources leave room for short ones.
 - Feed Syncs write only the Bulletins that changed.
 - Restarts skip Catalog files with nothing new.
 - Pages load their code on hover, and lists that change slowly are asked for less often.
-- Lists asked for regularly answer at once while they refresh, so they can be up to 5 minutes older than before.
-- The server shuts down within Docker's time limit even with a slow request open, and its health check costs far less.
 
 ### Fixed
 
+- Confirmed and rejected possible Matches hold when an Advisory's ID changes, such as a GHSA that gains a CVE.
 - Threat profile links stay when an Advisory's ID changes, such as a GHSA that gains a CVE.
 - A threat profile the Admin assessed or linked is kept when its Source drops it or a record cannot be read.
 - A failed session check no longer closes the Admin page and loses typed text.

@@ -7,6 +7,7 @@ export * from "./admin/read-merge-conflicts-and-skips.ts";
 export * from "./admin/suggestions-store.ts";
 export * from "./admin/zero-day-labels-store.ts";
 export * from "./advisories/compile-advisory-filter.ts";
+export { markRecordsPendingIfCodeChanged } from "./advisories/mark-records-pending.ts";
 export * from "./advisories/read-advisory-list.ts";
 export * from "./advisories/read-advisory-page.ts";
 export * from "./advisories/read-catalog-match-index.ts";

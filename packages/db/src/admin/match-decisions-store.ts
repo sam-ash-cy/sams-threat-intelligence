@@ -1,17 +1,16 @@
 import type { MatchDecision } from "@sti/core";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, or } from "drizzle-orm";
 import { lockRebuild } from "../advisories/mark-records-pending.ts";
-import type { WantedMatch } from "../advisories/save-matches.ts";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
   advisoryProducts,
+  aliases,
   identifiers,
   matchDecisions,
   products,
   sourceRecords,
 } from "../schema.ts";
-import { splitIntoBatches } from "../split-into-batches.ts";
 import { recordAdminAudit } from "./admin-audit-store.ts";
 
 /**
@@ -141,21 +140,37 @@ export async function undoMatchDecision(
 ): Promise<boolean> {
   return db.transaction(async (tx) => {
     await lockRebuild(tx);
-    const [undone] = await tx
+    const [advisory] = await tx
+      .select({ id: aliases.advisoryId })
+      .from(aliases)
+      .where(eq(aliases.alias, input.advisoryDisplayId));
+    // Every decision under any of its IDs, or an older one would count again.
+    const itsIds = tx
+      .select({ id: aliases.alias })
+      .from(aliases)
+      .where(eq(aliases.advisoryId, advisory?.id ?? -1));
+    const undone = await tx
       .delete(matchDecisions)
       .where(
         and(
-          eq(matchDecisions.advisoryDisplayId, input.advisoryDisplayId),
+          or(
+            eq(matchDecisions.advisoryDisplayId, input.advisoryDisplayId),
+            inArray(matchDecisions.advisoryDisplayId, itsIds),
+          ),
           eq(matchDecisions.productSlug, input.productSlug),
         ),
       )
-      .returning({ decision: matchDecisions.decision });
-    if (undone === undefined) return false;
+      .returning({
+        advisoryDisplayId: matchDecisions.advisoryDisplayId,
+        decision: matchDecisions.decision,
+        decidedAt: matchDecisions.decidedAt,
+      });
+    // The newest is the one that was in force.
+    const [inForce, ...older] = undone.sort(
+      (a, b) => b.decidedAt.getTime() - a.decidedAt.getTime(),
+    );
+    if (inForce === undefined) return false;
 
-    const [advisory] = await tx
-      .select({ id: advisories.id })
-      .from(advisories)
-      .where(eq(advisories.displayId, input.advisoryDisplayId));
     // Only the matcher knows the Match's tier without the decision, so the next
     // rebuild matches this Advisory again instead of guessing it here.
     if (advisory !== undefined) {
@@ -169,44 +184,14 @@ export async function undoMatchDecision(
       at: input.now,
       action: "match.undo",
       target: `${input.advisoryDisplayId} ${input.productSlug}`,
-      before: { decision: undone.decision },
+      before: {
+        decision: inForce.decision,
+        ...(older.length > 0 && {
+          older: older.map((d) => ({ id: d.advisoryDisplayId, decision: d.decision })),
+        }),
+      },
       after: null,
     });
     return true;
-  });
-}
-
-/**
- * The matcher's side: drops rejected possible Matches and lifts
- * confirmed ones to the name tier. Matches at other tiers are left alone.
- */
-export async function applyMatchDecisions(
-  db: Database,
-  wanted: readonly WantedMatch[],
-  displayIdOf: (advisoryId: number) => string | undefined,
-): Promise<WantedMatch[]> {
-  const displayIds = [
-    ...new Set(wanted.filter((m) => m.tier === "possible").map((m) => displayIdOf(m.advisoryId))),
-  ].filter((id) => id !== undefined);
-  if (displayIds.length === 0) return [...wanted];
-
-  const decided = new Map<string, MatchDecision>();
-  for (const slice of splitIntoBatches(displayIds, 1_000)) {
-    const rows = await db
-      .select({
-        advisoryDisplayId: matchDecisions.advisoryDisplayId,
-        productId: products.id,
-        decision: matchDecisions.decision,
-      })
-      .from(matchDecisions)
-      .innerJoin(products, eq(products.slug, matchDecisions.productSlug))
-      .where(inArray(matchDecisions.advisoryDisplayId, slice));
-    for (const r of rows) decided.set(`${r.advisoryDisplayId} ${r.productId}`, r.decision);
-  }
-  return wanted.flatMap((m) => {
-    if (m.tier !== "possible") return [m];
-    const decision = decided.get(`${displayIdOf(m.advisoryId)} ${m.productId}`);
-    if (decision === "rejected") return [];
-    return decision === "confirmed" ? [{ ...m, tier: "name" as const }] : [m];
   });
 }

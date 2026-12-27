@@ -164,6 +164,10 @@ export async function readRecordsToMerge(
     }
   };
 
+  // Most related records were read already, and sending a payload again costs more than finding it.
+  const unread = () =>
+    sql`${sourceRecords.id} <> ALL (ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify([...result.recordIds])}::text::jsonb)::bigint))`;
+
   for (const row of pending) visit(row);
   addAliases(startAliases);
   while (aliasQueue.length > 0 || advisoryQueue.length > 0) {
@@ -173,7 +177,7 @@ export async function readRecordsToMerge(
         const rows = await db
           .select(columns)
           .from(sourceRecords)
-          .where(and(sql`${sourceRecords.aliases} ?| ${list}`, ofReaders));
+          .where(and(sql`${sourceRecords.aliases} ?| ${list}`, ofReaders, unread()));
         for (const row of rows) visit(row);
       }
       const owners = await db
@@ -187,7 +191,7 @@ export async function readRecordsToMerge(
       const rows = await db
         .select(columns)
         .from(sourceRecords)
-        .where(and(inArray(sourceRecords.advisoryId, chunk), ofReaders));
+        .where(and(inArray(sourceRecords.advisoryId, chunk), ofReaders, unread()));
       for (const row of rows) visit(row);
     }
   }

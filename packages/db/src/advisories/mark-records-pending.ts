@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "../open-db.ts";
-import { sourceRecords } from "../schema.ts";
+import { mergeCodeState, sourceRecords } from "../schema.ts";
 
 /** An arbitrary constant naming the rebuild lock: "STIA" in ASCII. */
 const REBUILD_LOCK_KEY = 0x53544941;
@@ -33,4 +33,28 @@ export async function markRecordsPending(
         sourceIds === undefined ? undefined : inArray(sourceRecords.sourceId, [...sourceIds]),
       ),
     );
+}
+
+/**
+ * Marks every record of `sourceIds` pending if the merge and match code is not
+ * the version that last did so, and remembers it. Both happen in one
+ * transaction, so a restart part-way through the rebuild carries on with the
+ * records still pending. Returns true when it marked them.
+ */
+export async function markRecordsPendingIfCodeChanged(
+  db: Database,
+  version: string,
+  sourceIds: readonly string[],
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    await lockRebuild(tx);
+    const [stored] = await tx.select({ version: mergeCodeState.version }).from(mergeCodeState);
+    if (stored?.version === version) return false;
+    await markRecordsPending(tx, sourceIds);
+    await tx
+      .insert(mergeCodeState)
+      .values({ version })
+      .onConflictDoUpdate({ target: mergeCodeState.id, set: { version } });
+    return true;
+  });
 }

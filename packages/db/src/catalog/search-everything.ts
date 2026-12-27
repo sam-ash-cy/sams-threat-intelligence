@@ -8,13 +8,13 @@ import {
 } from "@sti/core";
 import { and, asc, desc, eq, exists, ilike, inArray, or, type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
+import { advisoryIdsNamed } from "../advisories/advisory-ids-named.ts";
 import { advisoryFilterCondition } from "../advisories/compile-advisory-filter.ts";
 import { advisoryTextMatches, advisoryTextVector } from "../advisories/read-advisory-list.ts";
 import { readBulletinList } from "../bulletins/read-bulletin-list.ts";
 import type { Database } from "../open-db.ts";
 import {
   advisories,
-  aliases,
   bulletins,
   categories,
   products,
@@ -100,7 +100,17 @@ export async function searchEverything(
           .orderBy(...byName(vendors.name, text))
           .limit(LIMIT),
     searchCategories(db, text, filter?.cwe ?? []),
-    text === "" ? null : readBulletinList(db, { q: text, limit: LIMIT }, feedOf),
+    text === ""
+      ? null
+      : // `countMatches` counts them: no second count here.
+        readBulletinList(
+          db,
+          { q: text, limit: LIMIT },
+          feedOf,
+          undefined,
+          undefined,
+          async () => 0,
+        ),
     text === ""
       ? none
       : db
@@ -209,19 +219,12 @@ const advisoryColumns = {
 /** The Advisory with this display ID or Alias that passes the filter, as a list of zero or one. */
 function findAdvisoryByAlias(db: Database, text: string, filter: AdvisoryFilter | null) {
   const id = parseAlias(text).id;
-  // Two index lookups joined by UNION ALL: an OR across a join to `aliases` made Postgres
-  // scan every Advisory (over a second for a word that is no ID).
-  const byDisplayId = db
-    .select({ id: advisories.id })
-    .from(advisories)
-    .where(eq(advisories.displayId, id));
-  const byAlias = db.select({ id: aliases.advisoryId }).from(aliases).where(eq(aliases.alias, id));
   return db
     .select(advisoryColumns)
     .from(advisories)
     .where(
       and(
-        sql`${advisories.id} IN (${byDisplayId} UNION ALL ${byAlias})`,
+        sql`${advisories.id} IN ${advisoryIdsNamed(db, id)}`,
         filter === null ? undefined : advisoryFilterCondition(db, filter),
       ),
     )

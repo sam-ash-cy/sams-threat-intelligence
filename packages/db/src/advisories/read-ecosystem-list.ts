@@ -68,21 +68,20 @@ export async function readEcosystemList(db: Database) {
 export async function readEcosystemPackages(db: Database, ecosystem: string) {
   const inEcosystem = sql`${advisories.affected} @> ${JSON.stringify([{ identifier: { kind: "package", ecosystem } }])}::text::jsonb
     AND e->'identifier'->>'ecosystem' = ${ecosystem}`;
-  const [rows, [total]] = await Promise.all([
-    db
-      .select({
-        name: sql<string>`p.package`,
-        advisoryCount: sql<number>`count(DISTINCT p.id)::int`,
-        newestAt: sql<Date | null>`max(p.at)`.mapWith((v) => (v === null ? null : new Date(v))),
-        ...bySeverityColumns,
-      })
-      .from(namedPackages(inEcosystem))
-      .where(sql`p.package IS NOT NULL`)
-      .groupBy(sql`p.package`)
-      .orderBy(sql`max(p.at) DESC NULLS LAST`, sql`p.package`)
-      .limit(ECOSYSTEM_PACKAGES_SHOWN),
-    db.select({ n: sql<number>`count(DISTINCT p.package)::int` }).from(namedPackages(inEcosystem)),
-  ]);
+  const rows = await db
+    .select({
+      name: sql<string>`p.package`,
+      advisoryCount: sql<number>`count(DISTINCT p.id)::int`,
+      newestAt: sql<Date | null>`max(p.at)`.mapWith((v) => (v === null ? null : new Date(v))),
+      // Every package, counted after grouping and before the limit.
+      total: sql<number>`(count(*) over ())::int`,
+      ...bySeverityColumns,
+    })
+    .from(namedPackages(inEcosystem))
+    .where(sql`p.package IS NOT NULL`)
+    .groupBy(sql`p.package`)
+    .orderBy(sql`max(p.at) DESC NULLS LAST`, sql`p.package`)
+    .limit(ECOSYSTEM_PACKAGES_SHOWN);
   return {
     items: rows.map((r) => ({
       name: r.name,
@@ -90,7 +89,7 @@ export async function readEcosystemPackages(db: Database, ecosystem: string) {
       newestAt: r.newestAt,
       bySeverity: bySeverityOf(r),
     })),
-    total: total?.n ?? 0,
+    total: rows[0]?.total ?? 0,
   };
 }
 

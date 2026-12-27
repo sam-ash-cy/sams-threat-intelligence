@@ -5,10 +5,10 @@ import {
   mergeAdvisoryDrafts,
 } from "@sti/core";
 import { and, eq, inArray, isNotNull, notExists, sql } from "drizzle-orm";
-import { applyMatchDecisions } from "../admin/match-decisions-store.ts";
 import type { Database } from "../open-db.ts";
 import { advisories, aliases, mergeConflicts, sourceRecords } from "../schema.ts";
 import { splitIntoBatches } from "../split-into-batches.ts";
+import { applyMatchDecisions } from "./apply-match-decisions.ts";
 import { lockRebuild, markRecordsPending } from "./mark-records-pending.ts";
 import { type ReadCatalogMatchIndex, readCatalogMatchIndex } from "./read-catalog-match-index.ts";
 import { readLatestKevCatalog } from "./read-latest-kev-catalog.ts";
@@ -177,8 +177,7 @@ async function rebuildOneBatch(
     for (const m of matches) matched.push({ advisoryId, ...m });
   }
   // The Admin's confirmed and rejected possible Matches survive every rebuild.
-  const displayIdById = new Map([...saved.idByDisplayId].map(([displayId, id]) => [id, displayId]));
-  const wanted = await applyMatchDecisions(db, matched, (id) => displayIdById.get(id));
+  const wanted = await applyMatchDecisions(db, matched);
   // Frozen Advisories (linked to an unreadable record) keep their Matches as they are.
   const frozen = read.frozenAdvisoryIds;
   const matches = await saveMatches(
@@ -220,10 +219,19 @@ async function removeUnbackedAdvisories(
           sourceIds.length === 0 ? sql`false` : inArray(sourceRecords.sourceId, [...sourceIds]),
         ),
       );
-  const removed = await db
-    .delete(advisories)
-    .where(notExists(backed(advisories.id)))
-    .returning({ id: advisories.id });
+  // Found from the indexes alone, then deleted: one DELETE reads both tables whole, every rebuild.
+  const unbacked = await db
+    .select({ id: advisories.id })
+    .from(advisories)
+    .where(notExists(backed(advisories.id)));
+  for (const slice of splitIntoBatches(unbacked, 5_000)) {
+    await db.delete(advisories).where(
+      inArray(
+        advisories.id,
+        slice.map((a) => a.id),
+      ),
+    );
+  }
 
   const conflicts = await db.select().from(mergeConflicts);
   const recordIds = [...new Set(conflicts.flatMap((c) => c.sourceRecordIds as number[]))];
@@ -242,7 +250,7 @@ async function removeUnbackedAdvisories(
     .filter((c) => !(c.sourceRecordIds as number[]).some((id) => left.has(id)))
     .map((c) => c.id);
   if (gone.length > 0) await db.delete(mergeConflicts).where(inArray(mergeConflicts.id, gone));
-  return removed.length;
+  return unbacked.length;
 }
 
 /** One line for logs and the CLI. Counts only: never record content. */

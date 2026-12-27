@@ -441,6 +441,19 @@ export const advisorySsvc = pgTable(
   ],
 );
 
+/**
+ * The highest EPSS score among an Advisory's Aliases, so ranking and filtering
+ * read one small table instead of looking a score up for every Advisory. Not a
+ * column of `advisories`: scores change daily, and changing a row there rewrites
+ * it in every index of that table. `refreshAdvisoryEpss` keeps it current.
+ */
+export const advisoryEpss = pgTable("advisory_epss", {
+  advisoryId: integer("advisory_id")
+    .primaryKey()
+    .references(() => advisories.id, { onDelete: "cascade" }),
+  score: doublePrecision("score").notNull(),
+});
+
 /** Every ID an Advisory is known by. An Alias names one Advisory. */
 export const aliases = pgTable(
   "aliases",
@@ -960,6 +973,19 @@ export const rateLimits = pgTable("rate_limits", {
 });
 
 // ---------------------------------------------------------------- Site identity
+
+/**
+ * The version of the merge and match code that last marked every Source Record
+ * pending: one row. A start with the same code merges only what changed.
+ */
+export const mergeCodeState = pgTable(
+  "merge_code_state",
+  {
+    id: integer("id").primaryKey().default(1),
+    version: text("version").notNull(),
+  },
+  () => [check("merge_code_state_one_row_check", sql`id = 1`)],
+);
 
 /**
  * The Admin's site name and logo: one row, id 1, or none. A null column means

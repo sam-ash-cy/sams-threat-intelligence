@@ -139,3 +139,73 @@ test("undoing a decision makes the Match possible again at the next rebuild, and
     ["match.decide", `${CVE} page-builders`, { tier: "possible" }],
   ]);
 });
+
+test("decisions stay, and can be undone, when the Advisory's display ID changes", async () => {
+  const GHSA = "GHSA-2222-3333-4444";
+  const fixture = (await readAdvisoryFixture(`github-advisories-${GHSA}.json`)) as object;
+  await registerSource(db, { id: "github-advisories", route: "aggregator" });
+  const store = async (cve: string | null) => {
+    const payload = {
+      ...fixture,
+      summary: "Stored cross-site scripting",
+      cve_id: cve,
+      identifiers: [
+        { type: "GHSA", value: GHSA },
+        ...(cve === null ? [] : [{ type: "CVE", value: cve }]),
+      ],
+    };
+    const record = { externalId: GHSA, payload, payloadJson: JSON.stringify(payload) };
+    await storeSourceRecords(db, "github-advisories", [{ ...record, modifiedAt: null }], NOW);
+    await rebuild();
+  };
+  const tiersOf = async (displayId: string) => {
+    const rows = await db
+      .select({ product: schema.products.slug, tier: schema.advisoryProducts.tier })
+      .from(schema.advisoryProducts)
+      .innerJoin(schema.products, eq(schema.products.id, schema.advisoryProducts.productId))
+      .innerJoin(schema.advisories, eq(schema.advisories.id, schema.advisoryProducts.advisoryId))
+      .where(eq(schema.advisories.displayId, displayId));
+    return Object.fromEntries(rows.map((r) => [r.product, r.tier]));
+  };
+  const NEW_CVE = "CVE-2026-20001";
+
+  await store(null);
+  const decide = (productSlug: string, decision: "confirmed" | "rejected") =>
+    decidePossibleMatch(db, { advisoryDisplayId: GHSA, productSlug, decision, now: NOW });
+  expect(await decide("page-builders", "confirmed")).toBeTrue();
+  expect(await decide("form-plugins", "rejected")).toBeTrue();
+
+  await store(NEW_CVE);
+  expect(await tiersOf(NEW_CVE)).toEqual({ "page-builders": "name" });
+
+  // The list of decisions still names the old ID, so Undo sends that one.
+  const undo = { advisoryDisplayId: GHSA, productSlug: "form-plugins", now: NOW };
+  expect(await undoMatchDecision(db, undo)).toBeTrue();
+  await rebuildAdvisories(db, {
+    readers: fixtureAdvisoryDraftReaders,
+    now: NOW,
+    onlyChanged: true,
+  });
+  expect(await tiersOf(NEW_CVE)).toEqual({ "form-plugins": "possible", "page-builders": "name" });
+});
+
+test("undoing records every decision it removes, the newest as the one in force", async () => {
+  const GHSA = "GHSA-2222-3333-4444";
+  const [advisory] = await db.select({ id: schema.advisories.id }).from(schema.advisories);
+  await db
+    .insert(schema.aliases)
+    .values({ alias: GHSA, kind: "ghsa", advisoryId: advisory?.id ?? -1 });
+  const older = { decision: "rejected" as const, decidedAt: new Date("2026-12-01T12:00:00Z") };
+  await db
+    .insert(schema.matchDecisions)
+    .values({ advisoryDisplayId: GHSA, productSlug: "form-plugins", ...older });
+  const pair = { advisoryDisplayId: CVE, productSlug: "form-plugins", now: NOW };
+  expect(await decidePossibleMatch(db, { ...pair, decision: "confirmed" })).toBeTrue();
+
+  expect(await undoMatchDecision(db, pair)).toBeTrue();
+  expect(await readMatchDecisions(db)).toEqual([]);
+  expect((await readAdminAudit(db, { limit: 1 })).items[0]?.before).toEqual({
+    decision: "confirmed",
+    older: [{ id: GHSA, decision: "rejected" }],
+  });
+});

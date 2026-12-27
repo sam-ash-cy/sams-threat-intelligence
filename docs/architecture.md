@@ -32,6 +32,9 @@
    that share an Alias (a CVE ID, a GHSA ID) merge into one Advisory. The matcher
    links it to Products by Identifier, in three tiers: exact, name and possible.
    Only changed records are rebuilt, in batches.
+   All of them are queued again only when the merge code itself changed: the site
+   keeps a hash of that code (`merge_code_state`), so a restart with the same code
+   queues nothing.
 5. **Enrich.** KEV marks Exploited, EPSS adds likelihood, CWE and CAPEC add
    weakness names, endoflife.date adds releases and support dates.
 6. **Serve.** The Hono server answers the read API, Atom feeds and the Admin API,
@@ -76,6 +79,8 @@ records that led to them.
 - Every Source records its terms: what we may store, show and reuse, and whether
   commercial use is allowed. Every piece of data shows where it came from.
 - A fix is shown only when a Source states it; it is never guessed from releases.
+- An Advisory's EPSS score (the highest of its CVEs) is kept in `advisory_epss`,
+  refreshed when scores or Aliases change, so no list looks scores up per Advisory.
 - Fix this first ranks by tiers (exploited, exploitation reported, likely, severe,
   other), with the reasons shown and no hidden score.
 - Threat profiles (actors, malware, campaigns, techniques) are reference pages, each
