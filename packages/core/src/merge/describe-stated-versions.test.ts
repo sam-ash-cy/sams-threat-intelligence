@@ -67,6 +67,22 @@ describe("describeStatedVersions", () => {
     });
   });
 
+  test("a CVE range marked unaffected is a fix only when nothing above it is left open", () => {
+    // Unaffected before the flaw came in: 4.0 fixes nothing.
+    expect(
+      describeStatedVersions("cve-list", [
+        { version: "4.0", lessThan: "4.2", status: "unaffected" },
+        { version: "4.2", lessThan: "4.5", status: "affected" },
+      ]),
+    ).toEqual({ affected: [">= 4.2, < 4.5"], fixed: ["4.5"] });
+    expect(
+      describeStatedVersions("cve-list", [
+        { version: "3.0", lessThanOrEqual: "3.9", status: "unaffected" },
+        { version: "6.9", lessThanOrEqual: "*", status: "unaffected" },
+      ]),
+    ).toEqual({ affected: [], fixed: ["6.9"] });
+  });
+
   test("NVD's range is affected only: its end is never called a fix", () => {
     expect(
       describeStatedVersions("nvd", {

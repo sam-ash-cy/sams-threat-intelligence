@@ -10,8 +10,9 @@ import { WORDFENCE_SOURCE_ID } from "../sources/adapters/wordfence/wordfence-sou
  * Read from the versions stored exactly as published; nothing is evaluated
  * against a version, and nothing is called a fix unless the
  * Source says so: OSV `fixed` events, CVE `lessThan`, `changes` to
- * unaffected and ranges marked unaffected from a version, Wordfence's patched versions. NVD's end of range and GitHub's
- * range text say what is affected, never what fixes it.
+ * unaffected and ranges marked unaffected from a version onwards, Wordfence's
+ * patched versions. NVD's end of range and GitHub's range text say what is
+ * affected, never what fixes it.
  */
 export interface StatedVersions {
   readonly affected: string[];
@@ -111,10 +112,12 @@ function cveVersions(stated: unknown): StatedVersions {
   for (const v of parsed.data) {
     if (v.versionType === "git") continue;
     // `defaultStatus: affected` records (the Linux kernel CNA's, for one) list
-    // each fixed branch as "unaffected from X": X is where the fix lands.
+    // each fixed branch as "unaffected from X" up to "6.6.*" or "*": X is where the fix
+    // lands. A range that ends at a version was unaffected before the flaw came in.
     if (v.status === "unaffected") {
-      const ranged = v.lessThan !== undefined || v.lessThanOrEqual !== undefined;
-      if (ranged && !fromStart(v.version) && isVersion(v.version)) fixed.push(v.version);
+      const end = v.lessThan ?? v.lessThanOrEqual;
+      const isOpen = end === "*" || end?.endsWith(".*");
+      if (isOpen && !fromStart(v.version) && isVersion(v.version)) fixed.push(v.version);
       continue;
     }
     if (v.status !== "affected") continue;
