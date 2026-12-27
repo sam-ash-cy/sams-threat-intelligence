@@ -1,10 +1,21 @@
-import { type Logger, type Source, silentLogger } from "@sti/core";
+import {
+  cveListSource,
+  githubAdvisoriesSource,
+  type Logger,
+  nvdSource,
+  osvSource,
+  type Source,
+  silentLogger,
+  wordfenceSource,
+} from "@sti/core";
 import type { SyncOutcome } from "./create-sync-runner.ts";
 
 /**
  * The in-process schedule the server starts: each Source runs on
  * its own timer, every `syncIntervalMinutes` (or the default), and the next
  * run is timed from the end of the last, so a slow Source never piles up runs.
+ * A Source whose time has come waits for its turn: at most four run together,
+ * never two on the same host, and bulk Sources never take every place.
  * Pages never trigger a fetch. The runner's lease still guards against a
  * second server, or `bun run sync`, syncing the same Source at once. That
  * needs Postgres: a PGlite folder opens in one process only, and a second
@@ -39,6 +50,13 @@ export interface SyncSchedule {
 const MAX_TIMER_MS = 2 ** 31 - 1;
 /** First runs start this far apart: hundreds of feeds at once would swamp the database. */
 const FIRST_RUN_GAP_MS = 250;
+/** Sources that run together, at most. */
+const MAX_RUNNING = 4;
+/** A first Sync of these can take hours, so they may hold only two of the four places. */
+const BULK_SOURCE_IDS: ReadonlySet<string> = new Set(
+  [nvdSource, githubAdvisoriesSource, cveListSource, osvSource, wordfenceSource].map((s) => s.id),
+);
+const MAX_RUNNING_BULK = 2;
 
 const realTimers: ScheduleTimers = {
   setTimeout: (callback, ms) => setTimeout(callback, ms),
@@ -49,27 +67,53 @@ export function startSyncSchedule(options: SyncScheduleOptions): SyncSchedule {
   const timers = options.timers ?? realTimers;
   const log = options.log ?? silentLogger;
   const handles = new Map<string, unknown>();
-  const running = new Set<Promise<unknown>>();
+  const running = new Map<Source, Promise<unknown>>();
+  let waiting: Source[] = [];
   let stopped = false;
   const stopping = new AbortController();
+
+  const mayStart = (source: Source) => {
+    const others = [...running.keys()];
+    return (
+      others.length < MAX_RUNNING &&
+      !others.some((other) => other.allowedHosts.some((h) => source.allowedHosts.includes(h))) &&
+      (!BULK_SOURCE_IDS.has(source.id) ||
+        others.filter((other) => BULK_SOURCE_IDS.has(other.id)).length < MAX_RUNNING_BULK)
+    );
+  };
+
+  /** Starts every waiting Source that may run now, longest waiting first. */
+  const startWaiting = () => {
+    waiting = waiting.filter((source) => {
+      if (!mayStart(source)) return true;
+      start(source);
+      return false;
+    });
+  };
+
+  const start = (source: Source) => {
+    const run = options
+      .runSource(source, { signal: stopping.signal })
+      .catch((error: unknown) => {
+        log.error(`${source.id}: scheduled Sync failed (${(error as Error).name})`, {
+          sourceId: source.id,
+          error: { name: (error as Error).name },
+        });
+      })
+      .finally(() => {
+        running.delete(source);
+        schedule(source, intervalMs(source));
+        startWaiting();
+      });
+    running.set(source, run);
+  };
 
   const schedule = (source: Source, delayMs: number) => {
     if (stopped) return;
     const handle = timers.setTimeout(() => {
       handles.delete(source.id);
-      const run = options
-        .runSource(source, { signal: stopping.signal })
-        .catch((error: unknown) => {
-          log.error(`${source.id}: scheduled Sync failed (${(error as Error).name})`, {
-            sourceId: source.id,
-            error: { name: (error as Error).name },
-          });
-        })
-        .finally(() => {
-          running.delete(run);
-          schedule(source, intervalMs(source));
-        });
-      running.add(run);
+      waiting.push(source);
+      startWaiting();
     }, delayMs);
     handles.set(source.id, handle);
   };
@@ -92,11 +136,12 @@ export function startSyncSchedule(options: SyncScheduleOptions): SyncSchedule {
       stopping.abort();
       for (const handle of handles.values()) timers.clearTimeout(handle);
       handles.clear();
+      waiting = [];
       // A Sync waiting out a Retry-After cannot be interrupted mid-wait, so
       // never hold shutdown longer than the timeout; its lease then expires.
       let timeout: unknown;
       await Promise.race([
-        Promise.allSettled([...running]),
+        Promise.allSettled(running.values()),
         new Promise((resolve) => {
           timeout = timers.setTimeout(() => resolve(undefined), options.stopTimeoutMs ?? 5_000);
         }),

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { Source } from "@sti/core";
+import { cveListSource, nvdSource, osvSource, type Source } from "@sti/core";
 import { captureLogMessages, exampleSource } from "@sti/testing";
 import type { SyncOutcome } from "./create-sync-runner.ts";
 import { type ScheduleTimers, startSyncSchedule } from "./start-sync-schedule.ts";
@@ -141,4 +141,81 @@ test("with no Sources it schedules nothing and works with real timers", async ()
     defaultIntervalMinutes: 60,
   });
   await schedule.stop();
+});
+
+/** Starts every Source's timer at once; `finish` ends one running Sync. */
+function startAllAtOnce(sources: readonly Source[]) {
+  const { timers, pending, fireAll } = manualTimers();
+  const running = new Map<string, () => void>();
+  const started: string[] = [];
+  const schedule = startSyncSchedule({
+    sources,
+    runSource: (s) =>
+      new Promise<SyncOutcome>((resolve) => {
+        started.push(s.id);
+        running.set(s.id, () => {
+          running.delete(s.id);
+          resolve({ sourceId: s.id, result: "needs-key" });
+        });
+      }),
+    defaultIntervalMinutes: 60,
+    timers,
+  });
+  fireAll();
+  const finish = async (id: string) => {
+    running.get(id)?.();
+    await settle();
+  };
+  return { schedule, running, started, pending, finish };
+}
+
+const onHost = (id: string, host = `${id}.example`): Source => ({
+  ...source(id),
+  allowedHosts: [host],
+});
+
+test("at most four Sources run together, and the next starts when one ends", async () => {
+  const run = startAllAtOnce(["a", "b", "c", "d", "e", "f"].map((id) => onHost(id)));
+  expect([...run.running.keys()]).toEqual(["a", "b", "c", "d"]);
+  await run.finish("b");
+  expect([...run.running.keys()]).toEqual(["a", "c", "d", "e"]);
+  for (const id of ["a", "c", "d", "e", "f"]) await run.finish(id);
+  expect(run.started).toEqual(["a", "b", "c", "d", "e", "f"]);
+  // Every one is timed again, from its own end.
+  expect(run.pending.size).toBe(6);
+  await run.schedule.stop();
+});
+
+test("two Sources on one host never run together, and others pass the one that waits", async () => {
+  const run = startAllAtOnce([
+    onHost("a", "shared.example"),
+    onHost("b", "shared.example"),
+    onHost("c"),
+  ]);
+  expect([...run.running.keys()]).toEqual(["a", "c"]);
+  await run.finish("a");
+  expect([...run.running.keys()]).toEqual(["c", "b"]);
+  await run.finish("b");
+  await run.finish("c");
+  await run.schedule.stop();
+});
+
+test("bulk Sources leave places for the short ones", async () => {
+  const run = startAllAtOnce([nvdSource, cveListSource, osvSource, onHost("a"), onHost("b")]);
+  expect([...run.running.keys()]).toEqual(["nvd", "cve-list", "a", "b"]);
+  await run.finish("a");
+  expect(run.running.has("osv")).toBeFalse();
+  await run.finish("nvd");
+  expect(run.running.has("osv")).toBeTrue();
+  for (const id of ["b", "cve-list", "osv"]) await run.finish(id);
+  await run.schedule.stop();
+});
+
+test("stop drops the Sources still waiting for their turn", async () => {
+  const run = startAllAtOnce([onHost("a", "shared.example"), onHost("b", "shared.example")]);
+  const stopping = run.schedule.stop();
+  await run.finish("a");
+  await stopping;
+  expect(run.started).toEqual(["a"]);
+  expect(run.pending.size).toBe(0);
 });
