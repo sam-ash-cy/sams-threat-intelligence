@@ -6,6 +6,8 @@ What changed in each release, newest first. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-27
+
 ### Changed
 
 - "Sync now" keeps to the limit of four Syncs at a time: it goes first in line and shows that it is waiting.
