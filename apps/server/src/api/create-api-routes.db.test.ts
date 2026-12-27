@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import {
   type AdvisoryListResponse,
   type AdvisoryPageResponse,
@@ -36,7 +36,11 @@ import { CSV_EXPORTS_PER_MINUTE } from "./create-api-routes.ts";
 
 const handle = await createTestDb();
 const db = handle.db;
-const app = createApp(db);
+// A new site for each test: a list one test reads is kept a minute, and the next may change it.
+let app = createApp(db);
+beforeEach(() => {
+  app = createApp(db);
+});
 afterAll(() => handle.close());
 
 const NOW = new Date("2026-12-19T12:00:00Z");
@@ -1238,6 +1242,35 @@ describe("GET /api/sources", () => {
     };
     expect(body.items.every((s) => s.syncIntervalMinutes === null)).toBe(true);
   });
+});
+
+test("the Sources, Categories and each stats query are read once a minute, not per request", async () => {
+  const paths = ["/api/sources", "/api/categories", "/api/stats", "/api/stats?product=php"];
+  const before = await Promise.all(paths.map(get));
+  await registerSource(db, { id: "added-later", route: "aggregator" });
+  await db.insert(schema.categories).values({ slug: "added-later", name: "Added later" });
+  await addAdvisory({
+    id: "S-LATER",
+    publishedAt: new Date(Date.now() - 3_600_000).toISOString(),
+    severity: "critical",
+    matches: { php: "exact" },
+  });
+  try {
+    for (const [i, path] of paths.entries()) {
+      const again = await get(path);
+      expect(again.headers.get("Content-Type")).toStartWith("application/json");
+      expect(again.body).toEqual(before[i]?.body as never);
+      // Another server, with nothing kept yet, reads the change.
+      const fresh = await (await createApp(db).request(path)).json();
+      expect(JSON.stringify(fresh)).not.toBe(JSON.stringify(again.body));
+    }
+    const [all, php] = [before[2], before[3]].map((r) => statsResponseSchema.parse(r?.body));
+    expect(all?.newAdvisories).not.toEqual(php?.newAdvisories);
+  } finally {
+    await db.delete(schema.sources).where(eq(schema.sources.id, "added-later"));
+    await db.delete(schema.categories).where(eq(schema.categories.slug, "added-later"));
+    await db.delete(schema.advisories).where(eq(schema.advisories.displayId, "S-LATER"));
+  }
 });
 
 test("unknown /api paths answer with the JSON error", async () => {
