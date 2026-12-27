@@ -15,7 +15,6 @@ import {
   categoryListResponseSchema,
   categoryPageResponseSchema,
   createProductFeedSource,
-  type EcosystemListResponse,
   type EcosystemPackagesResponse,
   ecosystemListResponseSchema,
   ecosystemPackagesResponseSchema,
@@ -34,7 +33,7 @@ import {
   productListQuerySchema,
   productListResponseSchema,
   productPageResponseSchema,
-  type SourceAttribution,
+  type Source,
   searchQuerySchema,
   searchResponseSchema,
   shownNewsExcerpt,
@@ -79,6 +78,7 @@ import {
   readVendorPage,
   readWeeklyStats,
   type SeverityCount,
+  schema,
   searchEverything,
 } from "@sti/db";
 import { readSourcesToRun, registeredAdvisoryDraftReaders, registeredSources } from "@sti/sync";
@@ -101,6 +101,12 @@ const BREAKING_HOURS = 24;
  */
 /** CSV exports one IP may start in a minute. */
 export const CSV_EXPORTS_PER_MINUTE = 5;
+/**
+ * Searches and Fix this first lists one IP may read in a minute, together: each may rank
+ * very many Advisories. A page asks for one, and a search runs only on Enter, so a person
+ * would have to open one a second for a whole minute to reach it.
+ */
+export const RANKED_READS_PER_MINUTE = 60;
 /** Rows read per query while walking an export; larger than a list page, so fewer queries. */
 const CSV_PAGE_ROWS = 1_000;
 
@@ -127,11 +133,34 @@ export function createApiRoutes(
   });
   api.use(limitRequestsPerIp(db, rateLimit));
 
+  const limitRankedReads = limitRequestsPerIp(
+    db,
+    { ...rateLimit, requestsPerMinute: RANKED_READS_PER_MINUTE },
+    "ranked",
+  );
+  api.use("/search", limitRankedReads);
+  api.use("/fix-first", limitRankedReads);
+
   api.get("/catalog", async (c) => c.json({ categories: await readCatalogOverview(db) }));
+
+  // Every registered Source and Catalog feed by ID. News, search, Advisory and Status pages
+  // all need it, and it changes only when an Admin edits a feed.
+  const shareSourcesById = shareRecentResults<ReadonlyMap<string, Source>>(60_000, 1);
+  const readSourcesById = () =>
+    shareSourcesById(
+      "all",
+      async () => new Map((await readSourcesToRun(db)).map((s) => [s.id, s])),
+    );
+  /** Each Source's attribution, from our own Source definitions, feeds included. */
+  const readAttributions = async () => {
+    const sources = await readSourcesById();
+    return (sourceId: string) => sources.get(sourceId)?.attribution;
+  };
 
   // The severity counts read every matching row: one read a minute per set of filters serves
   // every page of that list (the next pages ask with the same filters) and every client.
-  const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000);
+  // Never an older one: the rows are read afresh, and the last page number comes from the total.
+  const shareSeverityCounts = shareRecentResults<SeverityCount[]>(60_000, 1_000, Date.now, 0);
   api.get("/advisories", async (c) => {
     const query = readQuery(c, advisoryListQuerySchema);
     const {
@@ -188,7 +217,7 @@ export function createApiRoutes(
   api.get("/advisories/:id", async (c) => {
     const page = await readAdvisoryPage(db, readParam(c, "id", advisoryIdSchema), {
       readers,
-      attributionFor: await readAttributions(db),
+      attributionFor: await readAttributions(),
     });
     return page === null ? notFound(c) : c.json(advisoryPageResponseSchema.encode(page));
   });
@@ -234,7 +263,7 @@ export function createApiRoutes(
 
   /** Each feed's name and publisher kind, and its Bulletins with only the excerpt their terms allow. */
   const readFeedSources = async () => {
-    const sources = new Map((await readSourcesToRun(db)).map((s) => [s.id, s]));
+    const sources = await readSourcesById();
     return {
       sources,
       feedOf: (id: string) => ({
@@ -252,8 +281,8 @@ export function createApiRoutes(
   };
 
   // Counting a list reads every matching Bulletin: one count a minute per set of filters
-  // serves every page of it.
-  const shareBulletinCount = shareRecentResults<number>(60_000, 1_000);
+  // serves every page of it. Never an older one, as for the Advisories.
+  const shareBulletinCount = shareRecentResults<number>(60_000, 1_000, Date.now, 0);
   api.get("/bulletins", async (c) => {
     const { sources, feedOf, shown } = await readFeedSources();
     const query = readQuery(c, bulletinListQuerySchema);
@@ -291,10 +320,8 @@ export function createApiRoutes(
   });
 
   api.get("/bulletins/publishers", async (c) => {
-    const { sources } = await readFeedSources();
-    const kinds = new Set(
-      (await readSourceIdsWithBulletins(db)).map((id) => sources.get(id)?.publisherKind),
-    );
+    const [sources, ids] = await Promise.all([readSourcesById(), readSourceIdsWithBulletins(db)]);
+    const kinds = new Set(ids.map((id) => sources.get(id)?.publisherKind));
     return c.json(
       newsPublishersResponseSchema.encode({ items: PUBLISHER_KINDS.filter((k) => kinds.has(k)) }),
     );
@@ -305,17 +332,23 @@ export function createApiRoutes(
   const shareCount = shareRecentResults<number>(60_000, 1_000);
   const countPassing = (filter: AdvisoryFilter) =>
     shareCount(JSON.stringify(filter), () => countAdvisories(db, filter));
-  api.get("/categories", async (c) => {
-    const list = await readCategoryList(db, countPassing);
-    return c.json(categoryListResponseSchema.encode(list));
-  });
+  const shareCategories = shareRecentResults<string>(60_000, 1);
+  api.get("/categories", async (c) =>
+    jsonText(
+      c,
+      await shareCategories("all", async () =>
+        JSON.stringify(categoryListResponseSchema.encode(await readCategoryList(db, countPassing))),
+      ),
+    ),
+  );
 
   // Counting every Advisory's packages takes a moment; ecosystems change slowly.
-  const shareEcosystems = shareRecentResults<EcosystemListResponse>(10 * 60_000, 1);
+  const shareEcosystems = shareRecentResults<string>(10 * 60_000, 1);
   api.get("/ecosystems", async (c) =>
-    c.json(
-      ecosystemListResponseSchema.encode(
-        await shareEcosystems("all", async () => ({ items: await readEcosystemList(db) })),
+    jsonText(
+      c,
+      await shareEcosystems("all", async () =>
+        JSON.stringify(ecosystemListResponseSchema.encode({ items: await readEcosystemList(db) })),
       ),
     ),
   );
@@ -337,20 +370,31 @@ export function createApiRoutes(
   });
 
   // The full lists count every matched Advisory; a minute old is fresh enough to share.
-  const shareProducts = shareRecentResults<Awaited<ReturnType<typeof readProductList>>>(60_000, 1);
+  const shareProducts = shareRecentResults<string>(60_000, 1);
   api.get("/products", async (c) => {
     const { slug } = readQuery(c, productListQuerySchema);
-    const list =
-      slug === undefined
-        ? await shareProducts("all", () => readProductList(db, slug))
-        : await readProductList(db, slug);
-    return c.json(productListResponseSchema.encode(list));
+    if (slug !== undefined) {
+      return c.json(productListResponseSchema.encode(await readProductList(db, slug)));
+    }
+    return jsonText(
+      c,
+      await shareProducts("all", async () => {
+        const [list, vendorCount] = await Promise.all([
+          readProductList(db, undefined),
+          db.$count(schema.vendors),
+        ]);
+        return JSON.stringify(productListResponseSchema.encode({ ...list, vendorCount }));
+      }),
+    );
   });
 
   api.get("/products/:slug", async (c) => {
-    const page = await readProductPage(db, readParam(c, "slug", slugSchema));
+    const slug = readParam(c, "slug", slugSchema);
+    const [page, coveringSourcesOf] = await Promise.all([
+      readProductPage(db, slug),
+      readCoverage(db),
+    ]);
     if (page === null) return notFound(c);
-    const coveringSourcesOf = await readCoverage(db);
     const coverage = coveringSourcesOf(page).map(({ source, matchesOn, health }) => ({
       sourceId: source.id,
       name: source.attribution.name,
@@ -367,7 +411,7 @@ export function createApiRoutes(
   });
 
   api.get("/products/:slug/fixes", async (c) => {
-    const attributionFor = await readAttributions(db);
+    const attributionFor = await readAttributions();
     const page = await readProductFixes(
       db,
       readParam(c, "slug", slugSchema),
@@ -384,23 +428,35 @@ export function createApiRoutes(
     );
   });
 
-  const shareVendors = shareRecentResults<Awaited<ReturnType<typeof readVendorList>>>(60_000, 1);
+  const shareVendors = shareRecentResults<string>(60_000, 1);
   api.get("/vendors", async (c) => {
     const { slug } = readQuery(c, vendorListQuerySchema);
-    const list =
-      slug === undefined
-        ? await shareVendors("all", () => readVendorList(db, slug))
-        : await readVendorList(db, slug);
-    return c.json(vendorListResponseSchema.encode(list));
+    if (slug !== undefined) {
+      return c.json(vendorListResponseSchema.encode(await readVendorList(db, slug)));
+    }
+    return jsonText(
+      c,
+      await shareVendors("all", async () => {
+        const [list, productCount] = await Promise.all([
+          readVendorList(db, undefined),
+          db.$count(schema.products),
+        ]);
+        return JSON.stringify(vendorListResponseSchema.encode({ ...list, productCount }));
+      }),
+    );
   });
 
   api.get("/vendors/:slug", async (c) => {
-    const page = await readVendorPage(db, readParam(c, "slug", slugSchema));
+    const slug = readParam(c, "slug", slugSchema);
+    const [page, coveringSourcesOf] = await Promise.all([
+      readVendorPage(db, slug),
+      readCoverage(db),
+    ]);
     if (page === null) return notFound(c);
     return c.json(
       vendorPageResponseSchema.encode({
         ...page,
-        coverage: summarizeVendorCoverage(page.products, await readCoverage(db)),
+        coverage: summarizeVendorCoverage(page.products, coveringSourcesOf),
       }),
     );
   });
@@ -421,7 +477,7 @@ export function createApiRoutes(
       readParam(c, "externalId", threatProfileExternalIdSchema),
     );
     if (page === null) return notFound(c);
-    const attribution = (await readAttributions(db))(sourceId);
+    const attribution = (await readAttributions())(sourceId);
     return c.json(
       threatProfilePageResponseSchema.encode({
         ...page,
@@ -439,33 +495,42 @@ export function createApiRoutes(
     );
   });
 
-  api.get("/stats", async (c) =>
-    c.json(
-      statsResponseSchema.encode(
-        await readWeeklyStats(db, readQuery(c, statsQuerySchema), new Date()),
+  // Four counts over twelve weeks of Advisories and Bulletins, the same for everyone who asks.
+  const shareStats = shareRecentResults<string>(60_000, 1_000);
+  api.get("/stats", async (c) => {
+    const query = readQuery(c, statsQuerySchema);
+    return jsonText(
+      c,
+      await shareStats(JSON.stringify(query), async () =>
+        JSON.stringify(statsResponseSchema.encode(await readWeeklyStats(db, query, new Date()))),
       ),
-    ),
+    );
+  });
+
+  // The header's freshness mark reads this on every page.
+  const shareSourceList = shareRecentResults<string>(60_000, 1);
+  api.get("/sources", async (c) =>
+    jsonText(c, await shareSourceList("all", async () => JSON.stringify(await readSourceList()))),
   );
 
-  api.get("/sources", async (c) => {
-    const [health, toRun] = await Promise.all([readSourceHealth(db), readSourcesToRun(db)]);
-    const sourceFor = (id: string) => toRun.find((s) => s.id === id);
+  async function readSourceList() {
+    const [health, sources] = await Promise.all([readSourceHealth(db), readSourcesById()]);
     const termsFor = (id: string) => {
-      const terms = sourceFor(id)?.terms;
+      const terms = sources.get(id)?.terms;
       if (terms === undefined) return undefined;
       const { logos: _logos, ...shown } = terms;
       return shown;
     };
     // The same rule as the schedule: each Source's own interval, else the default.
     const intervalFor = (id: string) => {
-      const source = sourceFor(id);
+      const source = sources.get(id);
       if (source === undefined || syncIntervalMinutes === 0) return null;
       return source.syncIntervalMinutes ?? syncIntervalMinutes;
     };
     const now = new Date();
     const advisorySources = new Set(registeredAdvisoryDraftReaders().map((r) => r.sourceId));
     const items = health.map(({ sourceId, ...h }) => {
-      const attribution = sourceFor(sourceId)?.attribution;
+      const attribution = sources.get(sourceId)?.attribution;
       return {
         id: sourceId,
         ...h,
@@ -482,17 +547,19 @@ export function createApiRoutes(
     const shipped = new Set(registeredSources().map((s) => s.id));
     const registered = items.filter((s) => shipped.has(s.id));
     const { healthy } = judgeSyncHealth(registered, now);
-    return c.json(
-      sourceListResponseSchema.encode({
-        ...summarizeSourceFreshness(registered, now),
-        healthy,
-        items,
-      }),
-    );
-  });
+    return sourceListResponseSchema.encode({
+      ...summarizeSourceFreshness(registered, now),
+      healthy,
+      items,
+    });
+  }
 
   return api;
 }
+
+/** A JSON answer already written as text, so a shared one is not written again per request. */
+const jsonText = (c: Context, text: string) =>
+  c.body(text, 200, { "Content-Type": "application/json" });
 
 const notFound = (c: Context) => apiErrorResponse(c, 404, "not-found");
 
@@ -561,12 +628,4 @@ function summarizeVendorCoverage(
     }
   }
   return { uncoveredProducts, sources: [...sources.values()] };
-}
-
-/** Each Source's attribution, from our own Source definitions, feeds included. */
-async function readAttributions(db: Database) {
-  const byId = new Map<string, SourceAttribution>(
-    (await readSourcesToRun(db)).map((s) => [s.id, s.attribution]),
-  );
-  return (sourceId: string) => byId.get(sourceId);
 }

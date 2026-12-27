@@ -38,6 +38,7 @@ const api = {
       },
       { slug: "7zip", name: "7-Zip", vendor: null, category: null, advisories: counts({ low: 1 }) },
     ],
+    vendorCount: 61,
   },
   "/api/vendors": {
     items: [
@@ -49,6 +50,7 @@ const api = {
         advisories: counts({}),
       },
     ],
+    productCount: 74,
   },
   "/api/categories": { items: [] },
   "/api/bulletins": bulletinListWire([aBulletin()]),
@@ -89,6 +91,9 @@ describe("/products", () => {
     expect(app.getByRole("heading", { level: 1, name: "Products" })).toBeTruthy();
     expect(document.title).toBe("Products | Threat Intel");
     expect(app.requests).toContain("/api/products");
+    // The Vendor count comes with the products, not from the whole Vendor list.
+    expect(app.getByText("61")).toBeTruthy();
+    expect(app.requests).not.toContain("/api/vendors");
   });
 
   test("the filter goes into the URL, and a shared URL keeps it", async () => {
@@ -137,6 +142,8 @@ describe("/vendors and /news", () => {
     expect(
       within(drupal).getByRole("list", { name: "Advisories of Drupal by severity" }),
     ).toBeTruthy();
+    expect(app.getByText("74")).toBeTruthy();
+    expect(app.requests).not.toContain("/api/products");
   });
 
   test("news lists Bulletins newest first", async () => {

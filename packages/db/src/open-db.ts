@@ -24,7 +24,13 @@ export const MIGRATIONS_DIR = `${import.meta.dir}/../migrations`;
 
 export type DbConfig =
   | { readonly kind: "pglite"; readonly dataDir?: string; readonly client?: PGlite }
-  | { readonly kind: "postgres"; readonly url: Secret; readonly maxConnections?: number };
+  | {
+      readonly kind: "postgres";
+      readonly url: Secret;
+      readonly maxConnections?: number;
+      /** Postgres cancels any statement that runs longer; unset, none is cancelled. */
+      readonly statementTimeoutMs?: number;
+    };
 
 export interface DbHandle {
   readonly kind: DbConfig["kind"];
@@ -68,7 +74,12 @@ export async function openDb(config: DbConfig): Promise<DbHandle> {
     };
   }
   // The URL is revealed only here, never logged.
-  const client = new SQL(config.url.reveal(), { max: config.maxConnections ?? 10 });
+  const client = new SQL(config.url.reveal(), {
+    max: config.maxConnections ?? 10,
+    ...(config.statementTimeoutMs !== undefined && {
+      connection: { statement_timeout: config.statementTimeoutMs },
+    }),
+  });
   const db = drizzleBunSql({ client, schema });
   return {
     kind: "postgres",

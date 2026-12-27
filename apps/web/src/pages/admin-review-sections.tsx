@@ -1,10 +1,16 @@
-import type { AdminPossibleMatchList, AdminSourceList, MatchDecision } from "@sti/core";
+import {
+  type AdminPossibleMatchList,
+  type AdminSourceList,
+  adminAuditQuerySchema,
+  type MatchDecision,
+} from "@sti/core";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type KeyboardEvent, useDeferredValue, useRef, useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import { ADMIN_KEYS } from "../api/admin-query-keys.ts";
 import {
   decidePossibleMatch,
+  isSentFilter,
   readAdminAudit,
   readAdminSources,
   readMatchDecisions,
@@ -22,6 +28,7 @@ import { EmptyState, QueryState } from "../ui/page-states.tsx";
 import { PAGE_SIZE, PagedRows, Pagination, usePageNumber } from "../ui/pagination.tsx";
 import { RelativeTime } from "../ui/relative-time.tsx";
 import { SourceStatus } from "../ui/source-status.tsx";
+import { useAfterTyping } from "../ui/use-after-typing.ts";
 import { type ActionNotice, ActionNoticeLine } from "./admin-action-notice.tsx";
 
 /**
@@ -526,6 +533,8 @@ const auditJson = (value: unknown) => {
 };
 
 const AUDIT_FILTERS = ["action", "q", "from", "to"] as const;
+const isAuditFilter = (key: string, value: string) =>
+  isSentFilter(adminAuditQuerySchema, key, value);
 
 /**
  * The audit log in words, a page at a time from the server, newest first. The filters
@@ -534,8 +543,7 @@ const AUDIT_FILTERS = ["action", "q", "from", "to"] as const;
 export function AuditLog() {
   const filters = useListFilters(AUDIT_FILTERS);
   const page = usePageNumber("auditPage");
-  // Typing in the target box asks the server once the typing pauses, not on every key.
-  const q = useDeferredValue(filters.q.trim());
+  const q = useAfterTyping(filters.q.trim());
   const query = { ...filters, q, offset: (page - 1) * PAGE_SIZE };
   const audit = useQuery({
     queryKey: [...ADMIN_KEYS.audit, query],
@@ -543,12 +551,13 @@ export function AuditLog() {
     placeholderData: keepPreviousData,
   });
   const top = useRef<HTMLDivElement>(null);
-  const filtered = AUDIT_FILTERS.some((k) => filters[k] !== "");
+  const filtered = AUDIT_FILTERS.some((k) => isAuditFilter(k, filters[k]));
   return (
     <PageSection id="audit" title="Audit log">
       <p className="text-text-secondary">Every change made here, newest first.</p>
       <ListFilters
         label="Filter the audit log"
+        isApplied={isAuditFilter}
         filters={[
           {
             key: "action",

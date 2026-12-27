@@ -88,6 +88,29 @@ test("is safe to repeat: updates changed text and keeps when it was first seen",
   expect(rows[0]?.firstSeenAt).toEqual(before?.firstSeenAt ?? new Date(0));
 });
 
+test("writes only the Bulletins that changed", async () => {
+  // Postgres gives a row a new xmin each time it is written.
+  const writes = async () =>
+    db
+      .select({ id: bulletins.externalId, xmin: sql<string>`${bulletins}.xmin::text` })
+      .from(bulletins)
+      .orderBy(asc(bulletins.externalId));
+  await storeRecords([
+    ["same", payload()],
+    // Null and empty values must count as unchanged too.
+    ["same-undated", payload({ publishedAt: null, url: "" })],
+    ["edited", payload({ aliases: ["CVE-2026-1"] })],
+  ]);
+  await storeBulletinsFromFeedRecords(db, SOURCE);
+  const [edited, ...unchanged] = await writes();
+  await storeRecords([["edited", payload({ aliases: ["CVE-2026-1", "CVE-2026-2"] })]]);
+  expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 3, skipped: 0 });
+  const [editedAfter, ...unchangedAfter] = await writes();
+  expect(unchangedAfter).toEqual(unchanged);
+  expect(editedAfter?.xmin).not.toBe(edited?.xmin as string);
+  expect((await bulletinRows())[0]?.aliases).toEqual(["CVE-2026-1", "CVE-2026-2"]);
+});
+
 test("stores nothing for a feed that has left the Catalog, or without records", async () => {
   expect(await storeBulletinsFromFeedRecords(db, SOURCE)).toEqual({ stored: 0, skipped: 0 });
   await storeRecords([["gone", payload()]]);
