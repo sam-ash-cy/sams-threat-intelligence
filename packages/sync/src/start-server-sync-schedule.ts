@@ -12,11 +12,16 @@ import { startSyncSchedule } from "./start-sync-schedule.ts";
 /** The server's Syncs: the schedule, and the Admin's "Sync now". */
 export interface ServerSyncs {
   /**
-   * Starts one Source's Sync now, on the same runner, lease and rebuilder as
-   * the schedule, and resolves as soon as it started: `done` ends with the
-   * Sync and its rebuild. Undefined for a Source this server does not run.
+   * Runs one Source's Sync as soon as the schedule's limits allow, on the same
+   * runner, lease and rebuilder, and resolves at once: `queued` when it waits for
+   * its turn, `done` ends with the Sync and its rebuild. Undefined for a Source
+   * this server does not run.
    */
-  syncSourceNow(sourceId: string): Promise<{ done: Promise<SyncOutcome> } | undefined>;
+  syncSourceNow(
+    sourceId: string,
+  ): Promise<{ queued: boolean; done: Promise<SyncOutcome> } | undefined>;
+  /** The "Sync now" runs of this server that have not ended yet, by Source ID. */
+  askedRuns(): ReadonlyMap<string, "waiting" | "running">;
   /** Stops the schedule and any Sync it or the Admin started. */
   stop(): Promise<void>;
 }
@@ -75,39 +80,26 @@ export async function startServerSyncSchedule(
     else await rebuilder.afterSync(outcome);
     return outcome;
   };
-  const schedule =
-    env.SYNC_INTERVAL_MINUTES === 0
-      ? undefined
-      : startSyncSchedule({
-          sources: await readSourcesToRun(db, log),
-          runSource,
-          defaultIntervalMinutes: env.SYNC_INTERVAL_MINUTES,
-          log,
-        });
+  // With the schedule off it still runs "Sync now", within the same limits.
+  const schedule = startSyncSchedule({
+    sources: env.SYNC_INTERVAL_MINUTES === 0 ? [] : await readSourcesToRun(db, log),
+    runSource,
+    defaultIntervalMinutes: env.SYNC_INTERVAL_MINUTES,
+    log,
+  });
 
-  const stopping = new AbortController();
-  const running = new Set<Promise<unknown>>();
+  let stopped = false;
   return {
     async syncSourceNow(sourceId) {
-      if (stopping.signal.aborted) return undefined;
+      if (stopped) return undefined;
       // Read now, so a feed added to the Catalog since start-up can be synced.
       const source = (await readSourcesToRun(db)).find((s) => s.id === sourceId);
-      if (source === undefined) return undefined;
-      const run = runSource(source, { signal: stopping.signal });
-      running.add(run);
-      return { done: run.finally(() => running.delete(run)) };
+      return source === undefined ? undefined : schedule.runNow(source);
     },
-    async stop() {
-      stopping.abort();
-      // One 5 s wait for both, inside Docker's 10 s grace; the schedule bounds its own.
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      await Promise.race([
-        Promise.allSettled([schedule?.stop(), ...running]),
-        new Promise((resolve) => {
-          timer = setTimeout(resolve, 5_000);
-        }),
-      ]);
-      clearTimeout(timer);
+    askedRuns: schedule.askedRuns,
+    stop() {
+      stopped = true;
+      return schedule.stop();
     },
   };
 }

@@ -46,7 +46,7 @@ export interface AdminSettings {
   /** Send the cookie only over https. Turn off only for a plain-http host that is not localhost. */
   readonly cookieSecure?: boolean;
   /** The server's Syncs, for "Sync now"; unset, every Source answers 404. */
-  readonly syncs?: Pick<ServerSyncs, "syncSourceNow"> | undefined;
+  readonly syncs?: Pick<ServerSyncs, "syncSourceNow" | "askedRuns"> | undefined;
 }
 
 /** A session ends after 30 minutes unused, or 8 hours after login. */

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { commaList, isoDateTime, slugSchema } from "./api-fields.ts";
+import { commaList, isoDateTime, MAX_FOLLOWED_PRODUCTS, slugSchema } from "./api-fields.ts";
 
 /** How many 7-day weeks `GET /api/stats` counts: a tile's sparkline. */
 export const STATS_WEEKS = 12;
@@ -7,7 +7,7 @@ export const STATS_WEEKS = 12;
 /** `GET /api/stats` query: the whole Catalog, one Category, or some Products (the Following view). */
 export const statsQuerySchema = z.object({
   category: slugSchema.optional(),
-  product: commaList(slugSchema, 200).optional(),
+  product: commaList(slugSchema, MAX_FOLLOWED_PRODUCTS).optional(),
   /** A Product of one of these Vendors; with `product`, either one counts. */
   vendor: commaList(slugSchema, 200).optional(),
 });

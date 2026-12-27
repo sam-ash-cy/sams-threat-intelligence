@@ -33,7 +33,8 @@ const ANY_CASE_ADMIN_PATH = /^\/(api\/)?admin(\/|$)/i;
  *   POST /api/suggestions  a Visitor's Suggestion, in api/create-suggestion-routes.ts
  *   POST /api/client-errors  an error from the website, logged
  *   GET /api/catalog  each Category with its Products, as JSON
- *   GET /api/...      the public read API, in api/create-api-routes.ts
+ *   GET /api/...      the public read API, in api/create-api-routes.ts; its lists also answer a
+ *                     POST with the query as a form body, for one too long for a URL
  *   GET /health       "ok" when the server and database respond
  *   GET /health/sync  503 when a Source other than a news feed has failed for a day, or the data is stale
  *   GET /feeds/...    Atom feeds of the Exploited list, a Product and a Vendor, in feeds/create-feed-routes.ts

@@ -35,14 +35,17 @@ const CVE = "CVE-2026-10003";
 let time = NOW.getTime();
 let finishSync: (outcome: SyncOutcome) => void = () => {};
 let failToStart = false;
+const asked = new Map<string, "waiting" | "running">();
 const started: string[] = [];
 const syncs = {
   async syncSourceNow(sourceId: string) {
     if (sourceId === "unknown") return undefined;
     if (failToStart) throw new Error("runner unavailable");
     started.push(sourceId);
-    return { done: new Promise<SyncOutcome>((resolve) => (finishSync = resolve)) };
+    const done = new Promise<SyncOutcome>((resolve) => (finishSync = resolve));
+    return { queued: asked.get(sourceId) === "waiting", done };
   },
+  askedRuns: () => asked,
 };
 
 beforeEach(async () => {
@@ -52,6 +55,7 @@ beforeEach(async () => {
   time = NOW.getTime();
   started.length = 0;
   failToStart = false;
+  asked.clear();
 });
 
 const app = () =>
@@ -270,6 +274,22 @@ test("Sync now starts at once, logs the outcome later, and is rate-limited", asy
   expect(await (await admin("/sources/osv/sync", null)).json()).toEqual({ result: "started" });
 });
 
+test("Sync now says when a Source waits for its turn", async () => {
+  await registerSource(db, { id: "osv", route: "aggregator" });
+  asked.set("osv", "waiting");
+  const admin = await signIn();
+  expect(await (await admin("/sources/osv/sync", null)).json()).toEqual({ result: "queued" });
+  expect(await auditRows(admin)).toMatchObject([{ after: { result: "queued" } }]);
+  expect(await (await admin("/sources")).json()).toMatchObject({
+    items: [{ queued: true, syncing: false }],
+  });
+  // Started, but its lease is not taken yet.
+  asked.set("osv", "running");
+  expect(await (await admin("/sources")).json()).toMatchObject({
+    items: [{ queued: false, syncing: true }],
+  });
+});
+
 test("presses sent together start one Sync of a Source", async () => {
   await registerSource(db, { id: "osv", route: "aggregator" });
   const admin = await signIn();
@@ -308,6 +328,7 @@ test("Sources show when their failures began, and their terms", async () => {
       lastError: null,
       failingSince: NOW.toISOString(),
       syncing: false,
+      queued: false,
       terms: expect.objectContaining({ review: "reviewed", commercial: "allowed" }),
     },
     expect.objectContaining({ id: "retired", terms: null }),

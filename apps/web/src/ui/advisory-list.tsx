@@ -1,13 +1,16 @@
 import { ADVISORY_CSV_MAX_ROWS } from "@sti/core";
 import { type ReactNode, type RefObject, useRef } from "react";
 import { useAdvisoryList, useBulletinList, type useProductFixes } from "../api/api-queries.ts";
+import { isLongQuery, isRateLimited, rateLimitedMessage, readApiText } from "../api/read-api.ts";
 import { SORT_LABELS } from "../filters/advisory-filters.ts";
 import { AdvisoryTableHead, AdvisoryTableRow } from "./advisory-table.tsx";
 import { BulletinRow, BulletinTableHead } from "./bulletin-row.tsx";
-import { buttonClass } from "./button.tsx";
+import { Button, buttonClass } from "./button.tsx";
+import { downloadText } from "./download-text.ts";
 import { DownloadIcon } from "./icons.tsx";
 import { EmptyState, ErrorState, OutdatedNotice, SkeletonRows } from "./page-states.tsx";
 import { PAGE_SIZE, Pagination, usePageNumber } from "./pagination.tsx";
+import { showToast } from "./toast.tsx";
 import { Toolbar } from "./toolbar.tsx";
 
 type ListQuery =
@@ -164,19 +167,7 @@ export function AdvisoryList({
           count={query.data ? resultCount(total) : "Advisories"}
           detail={SORT_LABELS[sortedBy]}
           controls={controls}
-          actions={
-            <a
-              href={`/api/advisories.csv?${csv}`}
-              download="advisories.csv"
-              title={`Saves every advisory in this list, up to ${ADVISORY_CSV_MAX_ROWS.toLocaleString("en")}, as a CSV file`}
-              aria-disabled={total === 0 || undefined}
-              onClick={(event) => total === 0 && event.preventDefault()}
-              className={buttonClass()}
-            >
-              <DownloadIcon />
-              Export CSV
-            </a>
-          }
+          actions={<ExportCsv params={csv} total={total} />}
         />
       }
     >
@@ -186,6 +177,48 @@ export function AdvisoryList({
       ))}
     </PagedList>
   );
+}
+
+/** A plain download link, or a button when the query is too long for a link's URL. */
+function ExportCsv({ params, total }: { params: URLSearchParams; total: number }) {
+  const title = `Saves every advisory in this list, up to ${ADVISORY_CSV_MAX_ROWS.toLocaleString("en")}, as a CSV file`;
+  const label = (
+    <>
+      <DownloadIcon />
+      Export CSV
+    </>
+  );
+  if (isLongQuery(params.toString())) {
+    return (
+      <Button title={title} disabled={total === 0} onClick={() => downloadLongCsv(params)}>
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <a
+      href={`/api/advisories.csv?${params}`}
+      download="advisories.csv"
+      title={title}
+      aria-disabled={total === 0 || undefined}
+      onClick={(event) => total === 0 && event.preventDefault()}
+      className={buttonClass()}
+    >
+      {label}
+    </a>
+  );
+}
+
+async function downloadLongCsv(params: URLSearchParams) {
+  try {
+    downloadText("advisories.csv", await readApiText("/api/advisories.csv", params));
+    showToast("Downloaded advisories.csv.");
+  } catch (error) {
+    showToast(
+      isRateLimited(error) ? rateLimitedMessage(error) : "Could not make the CSV. Try again.",
+      "error",
+    );
+  }
 }
 
 export const resultCount = (n: number) =>

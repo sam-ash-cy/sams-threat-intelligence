@@ -74,6 +74,8 @@ export const adminSourceListSchema = z.strictObject({
       lastError: z.string().nullable(),
       failingSince: isoDateTime.nullable(),
       syncing: z.boolean(),
+      /** A "Sync now" of it waits for its turn. */
+      queued: z.boolean(),
       /** Its terms and their review status; null for a Source no longer run. */
       terms: sourceTermsSchema.nullable(),
     }),
@@ -81,9 +83,9 @@ export const adminSourceListSchema = z.strictObject({
 });
 export type AdminSourceList = z.output<typeof adminSourceListSchema>;
 
-/** `POST /api/admin/sources/:id/sync` answers at once; the Sync runs in the background. */
+/** `POST /api/admin/sources/:id/sync` answers at once; the Sync runs in the background, `queued` until there is room. */
 export const adminSyncStartSchema = z.strictObject({
-  result: z.enum(["started", "already-running"]),
+  result: z.enum(["started", "queued", "already-running"]),
 });
 export type AdminSyncStart = z.output<typeof adminSyncStartSchema>;
 

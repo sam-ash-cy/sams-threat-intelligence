@@ -96,7 +96,7 @@ test("a Sync that throws is logged and the Source stays scheduled", async () => 
   });
   fireAll();
   await settle();
-  expect(lines).toContain("a: scheduled Sync failed (TypeError)");
+  expect(lines).toContain("a: Sync failed (TypeError)");
   expect(pending.size).toBe(1);
   await schedule.stop();
 });
@@ -244,4 +244,52 @@ test("stop drops the Sources still waiting for their turn", async () => {
   await stopping;
   expect(run.started).toEqual(["a"]);
   expect(run.pending.size).toBe(0);
+});
+
+test("a Sync asked for waits for a place, goes first, and replaces its own timed run", async () => {
+  const run = startAllAtOnce(["a", "b", "c", "d", "e", "f"].map((id) => onHost(id)));
+  expect([...run.running.keys()]).toEqual(["a", "b", "c", "d"]);
+  // Read afresh from the Catalog, so not the same object as the scheduled one.
+  const asked = run.schedule.runNow(onHost("f"));
+  expect(asked.queued).toBeTrue();
+  expect([...run.schedule.askedRuns()]).toEqual([["f", "waiting"]]);
+  // Asked for twice, it still runs once.
+  expect(run.schedule.runNow(onHost("f")).done).toBe(asked.done);
+  await run.finish("a");
+  expect([...run.running.keys()]).toEqual(["b", "c", "d", "f"]);
+  expect([...run.schedule.askedRuns()]).toEqual([["f", "running"]]);
+  await run.finish("f");
+  expect((await asked.done).sourceId).toBe("f");
+  expect(run.schedule.askedRuns().size).toBe(0);
+  for (const id of ["b", "c", "d", "e"]) await run.finish(id);
+  expect(run.started).toEqual(["a", "b", "c", "d", "f", "e"]);
+  // Each Source has one next run.
+  expect(run.pending.size).toBe(6);
+  await run.schedule.stop();
+});
+
+test("a Source asked for while it runs goes again after, and is timed once", async () => {
+  const run = startAllAtOnce([onHost("a")]);
+  expect(run.schedule.runNow(onHost("a")).queued).toBeTrue();
+  await run.finish("a");
+  expect(run.started).toEqual(["a", "a"]);
+  expect(run.pending.size).toBe(0);
+  await run.finish("a");
+  expect(run.pending.size).toBe(1);
+  await run.schedule.stop();
+});
+
+test("a Source off the schedule runs once at once, and stop answers those still waiting", async () => {
+  const run = startAllAtOnce([]);
+  expect(run.schedule.runNow(onHost("a", "shared.example")).queued).toBeFalse();
+  const waiting = run.schedule.runNow(onHost("b", "shared.example"));
+  expect(waiting.queued).toBeTrue();
+  const stopping = run.schedule.stop();
+  expect(await waiting.done).toEqual({ sourceId: "b", result: "not-started" });
+  await run.finish("a");
+  await stopping;
+  expect(run.started).toEqual(["a"]);
+  expect(run.pending.size).toBe(0);
+  const late = run.schedule.runNow(onHost("c"));
+  expect(await late.done).toEqual({ sourceId: "c", result: "not-started" });
 });

@@ -7,6 +7,12 @@ import { PAGE_SIZE, Pagination, pageOf, usePageNumber } from "./pagination.tsx";
 
 const cell = "py-2 pr-3 align-middle";
 
+const PAGE_FIELD = { vendors: "vendorsPage", products: "productsPage" } as const;
+
+/** The page of a Followed list in the URL. Unfollowing the last row of the last page shows the page before it. */
+export const useFollowedPage = (kind: FollowKind, total: number) =>
+  Math.min(usePageNumber(PAGE_FIELD[kind]), Math.max(1, Math.ceil(total / PAGE_SIZE)));
+
 /**
  * The Followed Products or Vendors as a table, a page at a time, each a link with an
  * Unfollow button. A slug with no name yet is shown as it is; one the Catalog no longer
@@ -25,9 +31,8 @@ export function FollowedList({
   untracked: (slug: string) => boolean;
   onUnfollow: (slug: string) => void;
 }) {
-  const field = kind === "vendors" ? "vendorsPage" : "productsPage";
-  // Unfollowing the last row of the last page shows the page before it.
-  const page = Math.min(usePageNumber(field), Math.max(1, Math.ceil(slugs.length / PAGE_SIZE)));
+  const field = PAGE_FIELD[kind];
+  const page = useFollowedPage(kind, slugs.length);
   const top = useRef<HTMLDivElement>(null);
   const noun = kind === "vendors" ? "Vendor" : "Product";
   return (
