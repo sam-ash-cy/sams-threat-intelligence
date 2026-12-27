@@ -149,7 +149,7 @@ export async function undoMatchDecision(
       .select({ id: aliases.alias })
       .from(aliases)
       .where(eq(aliases.advisoryId, advisory?.id ?? -1));
-    const [undone] = await tx
+    const undone = await tx
       .delete(matchDecisions)
       .where(
         and(
@@ -160,8 +160,16 @@ export async function undoMatchDecision(
           eq(matchDecisions.productSlug, input.productSlug),
         ),
       )
-      .returning({ decision: matchDecisions.decision });
-    if (undone === undefined) return false;
+      .returning({
+        advisoryDisplayId: matchDecisions.advisoryDisplayId,
+        decision: matchDecisions.decision,
+        decidedAt: matchDecisions.decidedAt,
+      });
+    // The newest is the one that was in force.
+    const [inForce, ...older] = undone.sort(
+      (a, b) => b.decidedAt.getTime() - a.decidedAt.getTime(),
+    );
+    if (inForce === undefined) return false;
 
     // Only the matcher knows the Match's tier without the decision, so the next
     // rebuild matches this Advisory again instead of guessing it here.
@@ -176,7 +184,12 @@ export async function undoMatchDecision(
       at: input.now,
       action: "match.undo",
       target: `${input.advisoryDisplayId} ${input.productSlug}`,
-      before: { decision: undone.decision },
+      before: {
+        decision: inForce.decision,
+        ...(older.length > 0 && {
+          older: older.map((d) => ({ id: d.advisoryDisplayId, decision: d.decision })),
+        }),
+      },
       after: null,
     });
     return true;
