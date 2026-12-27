@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { FIX_FIRST_METHOD, FIX_FIRST_TIER_LABELS } from "../ranking/rank-fix-first.ts";
 import { advisoryListQuerySchema, advisorySummarySchema } from "./advisory-api.ts";
-import { commaList, pageOffsetSchema, slugSchema } from "./api-fields.ts";
+import { commaList, MAX_FOLLOWED_PRODUCTS, pageOffsetSchema, slugSchema } from "./api-fields.ts";
 
 /** The most rows either list returns. */
 export const FIX_FIRST_MAX_LIMIT = 100;
@@ -16,7 +16,7 @@ export const fixFirstQuerySchema = z
   .object({
     /** A products Category: the Advisories of its Products; an advisory-filter Category: those its filter passes. */
     category: slugSchema.optional(),
-    product: commaList(slugSchema, 200).optional(),
+    product: commaList(slugSchema, MAX_FOLLOWED_PRODUCTS).optional(),
     /** A Product of one of these Vendors; with `product`, either one counts. */
     vendor: commaList(slugSchema, 200).optional(),
     /** The whole Catalog, for the Latest page. */

@@ -7,7 +7,6 @@ import {
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  MAX_PRODUCTS_PER_REQUEST,
   scopeParams,
   useCategory,
   useFixFirst,
@@ -44,8 +43,7 @@ export function FixFirstPage() {
   const filters = { severity, exploited, published };
   const navigate = route.useNavigate();
   const followed = useFollowed();
-  const products = followed.products.slice(0, MAX_PRODUCTS_PER_REQUEST);
-  const following = products.length > 0 || followed.vendors.length > 0;
+  const following = followed.products.length > 0 || followed.vendors.length > 0;
   const named = search.product ?? search.vendor ?? search.category;
   const scope = search.scope ?? (following ? "following" : "everything");
 
@@ -58,7 +56,7 @@ export function FixFirstPage() {
             : { category: named },
       )
     : scope === "following" && following
-      ? scopeParams({ products, vendors: followed.vendors })
+      ? scopeParams(followed)
       : new URLSearchParams({ catalog: "true" });
   const params = fixFirstParams(scopeOnly, filters);
 

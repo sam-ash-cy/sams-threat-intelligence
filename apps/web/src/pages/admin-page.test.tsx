@@ -197,6 +197,7 @@ test("a failing Source shows its error first and the Admin starts a Sync", async
           lastError: "osv.dev answered 503",
           failingSince: "2026-12-19T11:00:00.000Z",
           syncing: false,
+          queued: false,
           terms: {
             credit: "OSV",
             store: "full",
@@ -222,6 +223,30 @@ test("a failing Source shows its error first and the Admin starts a Sync", async
   const sync = inits.find((r) => r.path === "/api/admin/sources/osv/sync")?.init;
   expect(sync?.method).toBe("POST");
   expect(new Headers(sync?.headers).get("x-csrf-token")).toBe(TOKEN);
+});
+
+test("a Source waiting for its turn says so, and cannot be asked for again", async () => {
+  const app = renderAppAt("/admin/sources", {
+    "/api/admin/session": { csrfToken: TOKEN },
+    "/api/admin/sources": {
+      items: [
+        {
+          id: "osv",
+          route: "aggregator",
+          status: "working",
+          lastAttemptAt: null,
+          lastSuccessAt: null,
+          lastError: null,
+          failingSince: null,
+          syncing: false,
+          queued: true,
+          terms: null,
+        },
+      ],
+    },
+  });
+  const button = await app.findByRole("button", { name: "Waiting: osv" });
+  expect((button as HTMLButtonElement).disabled).toBe(true);
 });
 
 test("the Admin confirms a threat profile mention and adds an assessed relation", async () => {

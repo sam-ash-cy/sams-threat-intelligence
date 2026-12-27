@@ -38,6 +38,9 @@ export const commaList = <T extends z.ZodType<unknown, string>>(item: T, max: nu
     .transform((text) => [...new Set(text.split(",").filter((part) => part !== ""))])
     .pipe(z.array(item).min(1).max(max));
 
+/** The most Products a Visitor can Follow, so the most one list is asked for. */
+export const MAX_FOLLOWED_PRODUCTS = 5_000;
+
 /** `true` or `false` in a query string. */
 export const queryBoolean = z.stringbool();
 

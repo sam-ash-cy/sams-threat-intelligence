@@ -176,7 +176,7 @@ export interface FollowScope {
   readonly vendors: readonly string[];
 }
 
-/** The API takes at most 200 Products in one request. */
+/** The API names at most 200 Products in one request. */
 export const MAX_PRODUCTS_PER_REQUEST = 200;
 
 /** The `product` and `vendor` query of a scope, leaving out an empty list. */

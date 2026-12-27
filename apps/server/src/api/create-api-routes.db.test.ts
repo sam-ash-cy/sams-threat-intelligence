@@ -380,6 +380,61 @@ describe("GET /api/advisories pages", () => {
   });
 });
 
+describe("POST of a list's query, for one too long for a URL", () => {
+  const post = (path: string, body: string) =>
+    app.request(path, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body,
+    });
+  const slugs = (count: number) =>
+    ["php", ...Array.from({ length: count - 1 }, (_, i) => `not-in-catalog-${i}`)].join(",");
+
+  test("answers like the GET, for as many Products as a Visitor can Follow", async () => {
+    const query = new URLSearchParams({ product: slugs(5_000) }).toString();
+    for (const path of ["/api/advisories", "/api/bulletins", "/api/fix-first"]) {
+      const { items } = (await (await post(path, query)).json()) as { items: unknown[] };
+      const asGet = (await get(`${path}?product=php`)).body as { items: unknown[] };
+      expect(items.length).toBeGreaterThan(0);
+      expect(items).toEqual(asGet.items);
+    }
+    const stats = statsResponseSchema.parse(await (await post("/api/stats", query)).json());
+    const asGet = statsResponseSchema.parse((await get("/api/stats?product=php")).body);
+    expect(stats.newAdvisories).toEqual(asGet.newAdvisories);
+    const csv = await post("/api/advisories.csv", query);
+    expect(csv.headers.get("content-type")).toBe("text/csv; charset=utf-8");
+  });
+
+  test("refuses too many Products, a bad slug and a body over the limit", async () => {
+    expect((await post("/api/advisories", `product=${slugs(5_001)}`)).status).toBe(400);
+    expect((await post("/api/advisories", "product=Not%20A%20Slug")).status).toBe(400);
+    expect((await post("/api/advisories", `q=${"a".repeat(1024 * 1024)}`)).status).toBe(400);
+  });
+
+  test("a chunked POST counts under its sender's IP in every limit", async () => {
+    const server = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: app.fetch });
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("product=php"));
+        controller.close();
+      },
+    });
+    try {
+      const url = new URL("/api/fix-first", server.url);
+      expect((await fetch(url, { method: "POST", body })).status).toBe(200);
+    } finally {
+      await server.stop(true);
+    }
+    const counted = await db.select({ key: schema.rateLimits.key }).from(schema.rateLimits);
+    const keys = counted.map((row) => row.key).filter((key) => key.startsWith("ranked:"));
+    expect(keys).toContain("ranked:127.0.0.1");
+  });
+
+  test("other routes still take only a GET", async () => {
+    expect((await post("/api/catalog", "")).status).toBe(404);
+  });
+});
+
 describe("GET /api/advisories.csv", () => {
   test("saves the whole filtered list as a CSV file, in the list's sort", async () => {
     const res = await app.request("/api/advisories.csv?sort=score&limit=1");

@@ -24,7 +24,8 @@
 2. **Sync.** The runner starts each Source on its own timer. A lease stops two
    Syncs of one Source running at once; up to four Sources run together, but never
    two small ones on the same host. NVD and GitHub Advisories run beside those four,
-   since they mostly wait on their request limit. Fetches go through an SSRF guard with timeouts and size
+   since they mostly wait on their request limit. The Admin's "Sync now" keeps to the
+   same limits, first in line. Fetches go through an SSRF guard with timeouts and size
    limits. Bulk Sources (OSV, Wordfence, CVE List) pull everything that changed.
 3. **Store.** Raw records are kept in `source_records`, so Advisories can always
    be rebuilt from them.

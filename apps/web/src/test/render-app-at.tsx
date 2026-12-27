@@ -9,12 +9,13 @@ export type FakeApi = Record<string, unknown>;
 /**
  * Renders the whole website at `url` with a fake `/api` in place of fetch. A
  * path not in `api` answers 404 with the contract's error shape. `requests`
- * records every path and query the page asked for.
+ * records every path and query the page asked for, a query sent as a POST body included.
  */
 export function renderAppAt(url: string, api: FakeApi) {
   const requests: string[] = [];
-  globalThis.fetch = (async (input: RequestInfo | URL) => {
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const target = new URL(String(input), "http://localhost");
+    if (init?.body instanceof URLSearchParams) target.search = init.body.toString();
     requests.push(decodeURIComponent(target.pathname + target.search));
     // A key with its query string, such as `/api/bulletins?breaking=true&limit=5`, wins over the bare path.
     const body = api[target.pathname + target.search] ?? api[target.pathname];

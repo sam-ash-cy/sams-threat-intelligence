@@ -1,7 +1,7 @@
 import "../test/register-dom.ts";
 import { describe, expect, test } from "bun:test";
 import { fireEvent, waitFor, within } from "@testing-library/react";
-import { follow, unfollow } from "../following/following-store.ts";
+import { follow, importFollowing, unfollow } from "../following/following-store.ts";
 import {
   aBulletin,
   advisoryListWire,
@@ -125,19 +125,13 @@ describe("Latest", () => {
     }
   });
 
-  test("Fix this first asks about at most 200 followed Products", async () => {
-    const slugs = Array.from({ length: 201 }, (_, i) => `p${i + 100}`);
-    for (const slug of slugs) follow("products", slug);
-    try {
-      const app = renderAppAt("/", api);
-      await app.findByText(/the first 200 products you follow/);
-      const request = app.requests.find((r) => r.startsWith("/api/fix-first")) ?? "";
-      expect(new URL(request, "http://x").searchParams.get("product")?.split(",")).toHaveLength(
-        200,
-      );
-    } finally {
-      for (const slug of slugs) unfollow("products", slug);
-    }
+  test("Fix this first asks about every followed Product, however many", async () => {
+    const slugs = Array.from({ length: 1_500 }, (_, i) => `p${i + 1_000}`);
+    importFollowing(JSON.stringify({ version: 1, productSlugs: slugs }));
+    const app = renderAppAt("/", api);
+    await app.findByText("Across what you follow.");
+    const request = app.requests.find((r) => r.startsWith("/api/fix-first")) ?? "";
+    expect(new URL(request, "http://x").searchParams.get("product")?.split(",")).toEqual(slugs);
   });
 
   test("the search box opens the search page", async () => {

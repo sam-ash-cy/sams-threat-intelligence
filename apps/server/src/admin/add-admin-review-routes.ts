@@ -85,7 +85,7 @@ export const SYNC_NOW_PER_SESSION_PER_HOUR = 20;
 export function addAdminReviewRoutes(
   admin: Hono<AdminEnv>,
   db: Database,
-  syncs: Pick<ServerSyncs, "syncSourceNow"> | undefined,
+  syncs: Pick<ServerSyncs, "syncSourceNow" | "askedRuns"> | undefined,
   clock: () => number,
 ) {
   admin.get("/review/matches", async (c) =>
@@ -179,6 +179,8 @@ export function addAdminReviewRoutes(
   });
 
   admin.get("/sources", async (c) => {
+    // Read before the health: a Source starting in between still counts as not ended.
+    const asked = syncs?.askedRuns();
     const [health, toRun] = await Promise.all([
       readSourceHealth(db, new Date(clock())),
       readSourcesToRun(db),
@@ -187,6 +189,8 @@ export function addAdminReviewRoutes(
     // The terms schema keeps only the fields it names.
     const items = health.map((h) => ({
       ...adminSourceRow(h),
+      syncing: h.syncing || asked?.get(h.sourceId) === "running",
+      queued: asked?.get(h.sourceId) === "waiting",
       terms: termsFor.get(h.sourceId) ?? null,
     }));
     return c.json(adminSourceListSchema.encode({ items }));
@@ -241,7 +245,8 @@ export function addAdminReviewRoutes(
       await release();
       return apiErrorResponse(c, 404, "not-found");
     }
-    const auditId = await audit("started");
+    const result = started.queued ? "queued" : "started";
+    const auditId = await audit(result);
     const log = requestLog(c);
     // The outcome, once known: only the runner's result word, never upstream text.
     void started.done
@@ -249,7 +254,7 @@ export function addAdminReviewRoutes(
       .catch((error: unknown) => {
         log.error("Admin Sync outcome not saved to the audit log", { sourceId: id, error });
       });
-    return c.json(adminSyncStartSchema.encode({ result: "started" }));
+    return c.json(adminSyncStartSchema.encode({ result }));
   });
 
   admin.get("/audit", async (c) => {

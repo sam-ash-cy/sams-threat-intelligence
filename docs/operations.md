@@ -122,7 +122,8 @@ has run well for a while and you have a newer backup, delete the old data by han
   third-party feeds, one is often down. Look for those on `/status` or the
   Admin's Sources page.
 - The Admin's Sources page (`/admin`) shows each Source's last success, error
-  summary and failing-since, and has "Sync now".
+  summary and failing-since, and has "Sync now", which waits for its turn when
+  four Syncs already run.
 - Logs keep no personal data: no IPs, passwords, cookies or keys.
 
 ## Logs

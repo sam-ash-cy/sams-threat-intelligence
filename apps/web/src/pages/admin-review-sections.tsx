@@ -349,13 +349,15 @@ const STATUS_ORDER = ["failing", "needs-key", null, "working"] as const;
 export const byAttention = (a: AdminSource, b: AdminSource) =>
   STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || a.id.localeCompare(b.id);
 
+const syncLabel = (s: AdminSource) => (s.syncing ? "Syncing" : s.queued ? "Waiting" : "Sync now");
+
 export function SourceHealthList({ csrfToken }: { csrfToken: string }) {
   const client = useQueryClient();
   const sources = useQuery({
     queryKey: ADMIN_KEYS.sources,
     queryFn: readAdminSources,
-    // While a Sync runs, look again every 5 seconds, so its end shows without a reload.
-    refetchInterval: (q) => (q.state.data?.items.some((s) => s.syncing) ? 5000 : false),
+    // While a Sync runs or waits, look again every 5 seconds, so its end shows without a reload.
+    refetchInterval: (q) => (q.state.data?.items.some((s) => s.syncing || s.queued) ? 5000 : false),
   });
   const [notices, setNotices] = useState<Record<string, ActionNotice>>({});
   const { status } = useListFilters(["status"]);
@@ -368,7 +370,9 @@ export function SourceHealthList({ csrfToken }: { csrfToken: string }) {
         text:
           result === "started"
             ? "Sync started. This row updates when it ends."
-            : "It is already syncing. This row updates when it ends.",
+            : result === "queued"
+              ? "Waiting for its turn, as only a few Syncs run together. This row updates when it ends."
+              : "It is already syncing. This row updates when it ends.",
       }),
     onError: (error, id) =>
       tell(id, {
@@ -385,7 +389,8 @@ export function SourceHealthList({ csrfToken }: { csrfToken: string }) {
   return (
     <PageSection id="sources" title="Data sources">
       <p className="text-text-secondary">
-        Failing ones first. Sync now runs one again at once; it can run once a minute.
+        Failing ones first. Sync now runs one again as soon as there is room beside the Syncs
+        already running; it can run once a minute.
       </p>
       <ListFilters
         label="Filter the data sources"
@@ -447,11 +452,11 @@ export function SourceHealthList({ csrfToken }: { csrfToken: string }) {
                       cell: (s) => (
                         <Button
                           loading={sync.isPending && sync.variables === s.id}
-                          disabled={s.syncing}
-                          aria-label={`${s.syncing ? "Syncing" : "Sync now"}: ${s.id}`}
+                          disabled={s.syncing || s.queued}
+                          aria-label={`${syncLabel(s)}: ${s.id}`}
                           onClick={() => sync.mutate(s.id)}
                         >
-                          {s.syncing ? "Syncing" : "Sync now"}
+                          {syncLabel(s)}
                         </Button>
                       ),
                     },
