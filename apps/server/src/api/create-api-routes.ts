@@ -305,10 +305,8 @@ export function createApiRoutes(
   });
 
   api.get("/bulletins/publishers", async (c) => {
-    const { sources } = await readFeedSources();
-    const kinds = new Set(
-      (await readSourceIdsWithBulletins(db)).map((id) => sources.get(id)?.publisherKind),
-    );
+    const [sources, ids] = await Promise.all([readSourcesById(), readSourceIdsWithBulletins(db)]);
+    const kinds = new Set(ids.map((id) => sources.get(id)?.publisherKind));
     return c.json(
       newsPublishersResponseSchema.encode({ items: PUBLISHER_KINDS.filter((k) => kinds.has(k)) }),
     );
@@ -340,10 +338,13 @@ export function createApiRoutes(
     ),
   );
 
+  const shareHasAdvisories = shareRecentResults<boolean>(10 * 60_000, 50);
   const sharePackages = shareRecentResults<EcosystemPackagesResponse>(10 * 60_000, 50);
   api.get("/ecosystems/:name/packages", async (c) => {
     const name = readParam(c, "name", osvEcosystemNameSchema);
-    if (!(await hasEcosystemAdvisories(db, name))) return notFound(c);
+    if (!(await shareHasAdvisories(name, () => hasEcosystemAdvisories(db, name)))) {
+      return notFound(c);
+    }
     return c.json(
       ecosystemPackagesResponseSchema.encode(
         await sharePackages(name, () => readEcosystemPackages(db, name)),
@@ -376,9 +377,12 @@ export function createApiRoutes(
   });
 
   api.get("/products/:slug", async (c) => {
-    const page = await readProductPage(db, readParam(c, "slug", slugSchema));
+    const slug = readParam(c, "slug", slugSchema);
+    const [page, coveringSourcesOf] = await Promise.all([
+      readProductPage(db, slug),
+      readCoverage(db),
+    ]);
     if (page === null) return notFound(c);
-    const coveringSourcesOf = await readCoverage(db);
     const coverage = coveringSourcesOf(page).map(({ source, matchesOn, health }) => ({
       sourceId: source.id,
       name: source.attribution.name,
@@ -431,12 +435,16 @@ export function createApiRoutes(
   });
 
   api.get("/vendors/:slug", async (c) => {
-    const page = await readVendorPage(db, readParam(c, "slug", slugSchema));
+    const slug = readParam(c, "slug", slugSchema);
+    const [page, coveringSourcesOf] = await Promise.all([
+      readVendorPage(db, slug),
+      readCoverage(db),
+    ]);
     if (page === null) return notFound(c);
     return c.json(
       vendorPageResponseSchema.encode({
         ...page,
-        coverage: summarizeVendorCoverage(page.products, await readCoverage(db)),
+        coverage: summarizeVendorCoverage(page.products, coveringSourcesOf),
       }),
     );
   });
